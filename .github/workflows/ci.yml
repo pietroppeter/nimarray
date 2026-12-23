@@ -1,0 +1,179 @@
+name: CI
+
+# Runs the tests on both compilers, builds every page and, on main, deploys docs/ to GitHub
+# Pages. The HTML is not committed: it is built here, so it always matches the sources. Pages
+# must use "GitHub Actions" as its source (Settings > Pages).
+#
+# The jobs run side by side:
+# - nim: the tests on the Nim of reference/PIN, built for C and for JavaScript.
+# - nimony: the tests on the Nimony of reference/PIN, built from source (about six minutes) and
+#   kept in a cache, so only a new pin builds it again.
+# - pages: builds and checks the site. Deploy waits for this job only.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # once a week, so a link to another site that broke is caught even when nothing here changed
+  schedule:
+    - cron: "23 5 * * 1"
+
+# A pull request's new commit cancels its older run. On main each commit has its own group, so
+# merges do not queue behind each other (deploy has a group of its own, below).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NIM_VERSION: "2.4.4"   # the NIM of reference/PIN (the step "The pin" checks they agree)
+
+jobs:
+  nim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: ${{ env.NIM_VERSION }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: The pin
+        run: |
+          pinned=$(grep '^NIM=' reference/PIN | cut -d= -f2)
+          [ "$pinned" = "$NIM_VERSION" ] || { echo "::error::reference/PIN says Nim $pinned, this workflow uses $NIM_VERSION"; exit 1; }
+          nim -v | head -1 | grep -F "$pinned"
+
+      - name: Tests on Nim
+        run: nim r tests/all.nim
+
+      # decision 0008: the reference implementation also runs on Nim's JavaScript backend
+      # (Node is on the runner)
+      - name: Tests on JavaScript
+        run: nim js -d:nodejs -r tests/all.nim
+
+  nimony:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: ${{ env.NIM_VERSION }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # the built compiler, with its checkout: tools/setup.sh skips the build when it finds the
+      # pinned commit there
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/nimony
+          key: nimony-${{ runner.os }}-nim${{ env.NIM_VERSION }}-${{ hashFiles('reference/PIN') }}
+
+      - name: Build Nimony at the pin
+        run: |
+          commit=$(grep '^NIMONY=' reference/PIN | cut -d= -f2)
+          home="$HOME/.local/nimony"
+          if [ "$(git -C "$home" rev-parse HEAD 2>/dev/null || true)" = "$commit" ] && [ -x "$home/bin/nimony" ]; then
+            echo "Nimony $commit is in the cache"; exit 0
+          fi
+          rm -rf "$home"; mkdir -p "$home"; git init -q "$home"
+          git -C "$home" remote add origin https://github.com/nim-lang/nimony
+          git -C "$home" fetch -q --depth 1 origin "$commit"
+          git -C "$home" -c advice.detachedHead=false checkout -q FETCH_HEAD
+          cd "$home" && nim c --hints:off -r src/hastur/hastur build all
+
+      - name: Tests on Nimony
+        run: sh tools/nimonytest.sh
+
+  pages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history: a page's version is the commits that changed it
+
+      - name: No committed HTML
+        run: |
+          html=$(git ls-files '*.html')
+          if [ -n "$html" ]; then
+            for f in $html; do echo "::error file=$f::generated page committed: CI builds it, remove it with git rm --cached $f"; done
+            exit 1
+          fi
+
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: ${{ env.NIM_VERSION }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # the same setup as a laptop or a coding-agent sandbox: PCRE for nimib's markdown and the
+      # pages' dependencies at the commits of deps.lock. The pages do not need Nimony.
+      - uses: actions/cache@v4
+        with:
+          path: deps
+          key: deps-${{ hashFiles('deps.lock') }}
+      - run: sh tools/setup.sh --no-nimony
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/nim
+          key: nimcache-pages-${{ env.NIM_VERSION }}-${{ hashFiles('src/**/*.nim', 'docs/**/*.nim', 'tools/*.nim', '*.nims', 'nim.cfg', 'deps.lock') }}
+          restore-keys: nimcache-pages-${{ env.NIM_VERSION }}-
+
+      # compiled and run as two steps, so the timings show which of the two is slow
+      - name: Compile the pages
+        run: nim c -d:nimibQuiet docs/all.nim
+
+      - name: Build the pages
+        run: docs/all
+
+      # Every link of the pages leads to a page (and its #anchor) of the site, or to a file of
+      # this repository. Links to other sites (no 404 or 410) are checked only once a week and by
+      # hand: they break without a change here, and they slow every run.
+      - name: Links
+        run: nim r -d:ssl tools/links.nim ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--external' || '' }}
+
+      - name: No HTML, styles or colours in the pages
+        run: nim r tools/drift.nim --fail --allow:docs/theme.nim --allow:docs/blocks.nim --allow:docs/review.nim docs/
+
+      - name: Assemble site
+        run: |
+          mkdir _site
+          (cd docs && find . -name '*.html' | tar -c -T - | tar -x -C ../_site)
+          # the files every page shares: site.css (written by the build), the fonts, review.js
+          cp -r docs/assets _site/assets
+          # images that posts link to
+          if [ -d docs/devlog/data ]; then (cd docs && find devlog/data -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.svg' -o -name '*.gif' -o -name '*.webp' \) | tar -c -T - | tar -x -C ../_site); fi
+          touch _site/.nojekyll
+          find _site -name '*.html' | sort
+          du -sh _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      # Runs on main no longer wait for each other, so an older one could finish last: only the
+      # run of main's newest commit deploys (the newer run deploys the site of the older commit
+      # too, since it holds it).
+      - name: Still the newest commit of main
+        id: newest
+        run: |
+          head=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main | cut -f1)
+          echo "main is at $head, this run is ${{ github.sha }}"
+          if [ "$head" = "${{ github.sha }}" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; else echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
+      - id: deployment
+        if: steps.newest.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v4

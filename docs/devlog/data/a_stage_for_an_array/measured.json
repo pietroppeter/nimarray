@@ -1,0 +1,7 @@
+{
+  "about": "Measured on 23 December 2026 in a cloud sandbox with 4 cores, for the post A stage for an array.",
+  "nim": "2.4.4",
+  "nimony_build_seconds": 352,
+  "cores": 4,
+  "nimony_version": "0.6.5"
+}

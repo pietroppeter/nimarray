@@ -1,0 +1,12 @@
+{
+  "switches": [
+    {"name": "nimony", "set": "by Nimony itself", "chooses": "What differs on Nimony: today only where `echo` is imported from (`std/syncio`).", "read": "`tests/all.nim`", "ci": "the job *nimony*"},
+    {"name": "js", "set": "by `nim js`", "chooses": "What JavaScript does another way than C (decision 0008). The target is the browser. Nothing reads it yet.", "read": "nothing yet", "ci": "the job *nim*, with `nim js`"},
+    {"name": "nodejs", "set": "`-d:nodejs`, on the command line", "chooses": "Not a target. Nim's own switch, used only by the tests: CI has no browser, so Node runs the JavaScript, and this lets the test program exit with an error there. The library never reads it.", "read": "Nim's standard library", "ci": "the job *nim*, with `nim js`"}
+  ],
+  "combinations": [
+    {"what": "Nim 2, C", "command": "nim r tests/all.nim"},
+    {"what": "Nim 2, JavaScript (run by Node)", "command": "nim js -d:nodejs -r tests/all.nim"},
+    {"what": "Nimony, C", "command": "sh tools/nimonytest.sh"}
+  ]
+}

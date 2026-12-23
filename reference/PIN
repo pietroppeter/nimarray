@@ -1,0 +1,8 @@
+# What nimarray is measured against. Every page shows it in its footer (docs/blocks.nim), the
+# setup script builds the Nimony named here, and CI uses the same versions.
+# The Array API standard says which functions exist; NumPy says which values they return.
+ARRAY_API=2025.12
+NUMPY=2.5.5
+NIM=2.4.4
+NIMONY=26f2211905e14a2dd85bf632e31a509c88907201
+NIMONY_DATE=23 December 2026

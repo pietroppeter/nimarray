@@ -1,0 +1,258 @@
+# Working on nimarray
+
+Notes for coding agents (and people) changing this repository: an array library for Nim, one
+source for Nim 2.4 and Nimony, built one explained step at a time. This file holds the working
+rules. It is rendered on the site as *For coding agents*, so a change here is reviewed like any
+page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
+
+## The goal, and the reference
+
+- nimarray is a generic array interface (concepts that a backend satisfies) and a reference
+  implementation on a CPU. It is the first step of an experiment: how much of SciPy and
+  scikit-learn can be written in Nim. It starts under Pietro's account, and moves to SciNim if
+  it works.
+- One source compiles on Nim 2.4 or later and on Nimony (decision 0002). Code that only one of
+  the two compiles is not merged.
+- The interface and the reference implementation also run on Nim's JavaScript backend, `nim js`
+  (decision 0008), so an array can live in a web page.
+- The reference is pinned in `reference/PIN`: the version of the
+  [Array API standard](https://data-apis.org/array-api/latest/), of NumPy, of Nim, and the commit
+  of Nimony. Every page shows the pin in its footer, read from that file.
+- The standard says which functions exist, their names (in camelCase here), arguments and rules.
+  NumPy says the values. When nimarray and NumPy disagree on a value, nimarray is wrong, unless
+  a decision record says the difference is wanted (decision 0004).
+- nimarray is MIT (`LICENSE`). NumPy is BSD-3-Clause: a file ported from NumPy, or from any
+  other project, starts with a header naming the file it comes from (`## port-of:`), and the
+  first such file adds a `NOTICE` with the copyright notices. Check the licence of anything
+  before reading it closely or reusing it.
+- Everything outside this repository is read only: no issues, comments or pull requests on Nim,
+  Nimony, NumPy, the standard or any other project. What we find about them goes in a post.
+
+## Steps
+
+- The work goes in steps. A step is a well defined task (research, a plan, a piece of the
+  library, tooling), small enough to verify, and it ships with an explainer: a devlog post.
+- **Every big task gets a devlog post**: a step, a tool, a piece of infrastructure, a research
+  finding, a replan. Small fixes do not need one.
+- **Claim before you start.** The roadmap (`docs/data/roadmap.json`, page *Roadmap*) lists the
+  steps with an `owner` field. A thread claims a step by setting `owner` to its thread title and
+  `status` to `started`, in a small pull request merged first, so no step is done twice. A step
+  that is not on the roadmap is added there the same way.
+- One branch and one pull request per step, with the code and the post together.
+- **Who merges** (decision 0007): a thread merges its own pull request when CI is green on
+  both compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record
+  that changes the public interface wait for Pietro.
+- The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap.
+- **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
+  people, the Array API standard and its history, how other languages do arrays): in-depth
+  articles, each from primary sources, each ending with what it changes for nimarray. They are
+  steps like any other, claimed on the roadmap.
+- **Side quests.** Once building has started, from time to time (after a milestone, or about
+  every five build steps) one thread takes a side quest: a post of kind `side` that uses the
+  library for something interesting and playful, or tells a piece of the history of arrays. It
+  is its own step in *Along the way* (`along` in `docs/data/roadmap.json`), added and claimed
+  there first, and it never holds up a step of a phase. The page *Side quests*
+  (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
+  update the page in the pull request that learns something about side quests.
+- The work must survive a session reset. What a later session needs is in the repository (this
+  file, the roadmap, the devlog, decision records), not in a chat.
+
+## Writing for two compilers
+
+- Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
+  and `nim js -d:nodejs -r tests/all.nim` (needs Node, which only runs the tests: the target
+  of the JavaScript is the browser).
+- Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
+  error can show on Nimony alone: fix the code, do not work around the compiler.
+- What differs between the two compilers is on the page *Nim 2 and Nimony*
+  (`docs/two_compilers.nim`, from `docs/data/two_compilers.json`). Read it before writing code
+  for the library. A pull request that finds a new difference, or finds that one is gone, adds
+  or changes its row there, with how it was checked and at which pin.
+- The ones met most often: spell out every requirement of a concept (`proc \`+\`(a, b: Self):
+  Self`; Nim 2 accepts `concept of` and ignores the parent's requirements); a generic that
+  needs a default value asks for it in its concept; a name bound late in a generic is a `mixin`
+  in Nim 2; `echo` is in `std/syncio` on Nimony, imported under `when defined(nimony)`; Nimony
+  reads neither `config.nims` nor `nim.cfg`.
+- Neither compiler names the missing requirement when a type does not satisfy a concept: test
+  each concept with a small type of your own.
+- For JavaScript (decision 0008): no raw pointers, `cast`, `copyMem` or C imports in the
+  interface or the reference implementation, unless a `when defined(js)` branch does the same
+  another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned
+  wrap-around and 32-bit floats there on purpose.
+- The library is a core that both compilers compile, plus compatibility modules for what one
+  of the two lacks (decision 0006). What Nim or Nimony should have in its standard library is
+  written here for now and moves upstream later; so is what is borrowed. `src/` has no package
+  dependency yet: the first one is a new decision (Nimony's package manager is `pnak`).
+- Compile switches (`when defined(...)`) are few, and appear only in the compatibility modules
+  and in the backends, never in the array functions. A piece meant for upstream starts with a
+  line saying where it should go (`## upstream: Nim, std/...`). A new switch adds its row to
+  `docs/data/switches.json` (the page *Switches*) in the same pull request. Not every
+  combination is tested: the page says which ones CI runs.
+- Something fast that is borrowed (matrix multiplication) has one way in from C and another
+  from JavaScript, behind a switch. Its plain version in Nim is always there and is the default;
+  the test of the fast one computes the same thing both ways and compares.
+- When `reference/PIN` moves, check each compatibility piece against the new standard
+  libraries: a piece that upstream now has is removed (it becomes an ambiguous call otherwise).
+- A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
+  also be compiled from source with the program (decision 0003).
+
+## Setup
+
+- In a fresh checkout or sandbox, run `sh tools/setup.sh` first. It installs what is missing
+  (Nim from GitHub nightlies, PCRE for the pages), clones the pages' dependencies (nimib, tabelline, nimaki
+  and what they need) at the commits of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and builds the
+  Nimony of `reference/PIN` into `~/.local/nimony` (about six minutes the first time). Safe to
+  rerun. `--no-nimony` skips Nimony, when only the pages are needed.
+- `nim r tests/all.nim` runs the tests on Nim, `sh tools/nimonytest.sh` on Nimony,
+  `nim js -d:nodejs -r tests/all.nim` on JavaScript.
+  `nim r docs/all.nim` builds every page. The HTML is not committed: CI builds it and deploys
+  `docs/` to GitHub Pages from `main`.
+- To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
+  one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
+  `reference/PIN`, in a pull request of its own.
+- Network: GitHub is enough. If a step needs another host, list it for Pietro and carry on
+  without it.
+
+## Layout
+
+```
+src/nimarray.nim        the entry point
+src/nimarray/           the library; version.nim has the version
+nimarray.nimble         the package, for Nim 2
+tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+reference/PIN           what nimarray is measured against
+tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
+docs/                   the site: every page is a nimib notebook, built by Nim 2
+  all.nim               builds every page in one program; a new page adds its import here
+  theme.nim             the look: fonts, colours, every CSS rule
+  blocks.nim            the blocks of the pages, the pin, and usePage / usePost
+  site.nim              the data the living pages share
+  review.nim            the review mode (tabelline's, copied unchanged), assets/review.js
+  data/roadmap.json     the roadmap
+  decisions/NNNN-*.md   the decision records; decisions.nim is their page
+  side_quests.nim       the page Side quests: guidelines, and the planned ones
+  two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
+  switches.nim          the page Switches: the compile switches the library reads
+  devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
+```
+
+## Decisions
+
+- Read the decision records (`docs/decisions/`, the page *Decisions*) before choosing anything
+  a later session could choose differently. A new choice of that kind is a new record
+  (`docs/decisions/NNNN-slug.md`: front matter with title, domain, status, date; then Context,
+  Decision, Consequences). The page groups records by domain (the list is in
+  `docs/decisions.nim`). A record is `accepted` only when Pietro decided it in his own words,
+  `proposed` until then; once on `main` it is not rewritten, a new one supersedes it.
+- When Pietro decides something in a chat, the thread that hears it writes the record in its
+  next pull request.
+
+## A devlog post
+
+- One notebook, `docs/devlog/<slug>.nim` (snake_case; `a_stage_for_an_array.nim` is served at
+  `devlog/a-stage-for-an-array/`), and one line for it in `docs/all.nim`.
+- Its first line is `## devlog: 23 Dec 2026 A | Title | One-sentence lede.` The letter orders
+  the posts of one day (A, B, C, in the order they were written): take the next free one, also
+  counting the posts of open pull requests. Two posts of one day with the same letter fail the
+  build.
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `article`, `side` for a
+  side quest).
+- After `nbInit`, call `nb.usePost()`: it sets the output file, the look, the title, the
+  contents and the review mode. Then Markdown and blocks, then `nbSave`.
+
+```nim
+## devlog: 23 Dec 2026 B | Broadcasting, explained | How two shapes become one.
+## kind: build
+import nimib
+import ../blocks
+
+nbInit
+nb.usePost()
+
+nbText: """
+## First section
+Markdown here.
+"""
+
+nbSave
+```
+
+- A post tells one step as it happened. It is dated and not rewritten afterwards; typos, links
+  and small corrections are fine. What must stay true goes in a living page or in this file.
+- **When Pietro answers a question a post asks** (an `nkQuestion` note), the post records the
+  answer in that note: **Pietro's answer**, the date, what he chose, and a link to where it is
+  carried out.
+- Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
+  data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
+  this taught nimarray`) and `## Sources`.
+- Explain each concept from scratch, with a small example that runs on the page.
+- Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
+  from code or a data file, not typed by hand. Code in other languages is a fence with its
+  language (`python`, `c`, `sh`, `json`), highlighted at build time.
+- Say what was checked and what was not. A claim about a project or a person links its source.
+  If a source could not be read, say so.
+
+## Pages
+
+- **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
+  and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
+  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbMermaid`, `nbPipeline`, `status`. No HTML tags in `nbText`, no CSS
+  and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,
+  and its CSS goes in `docs/theme.nim`, from the tokens. `nbRawHtml` is a last resort, with a
+  comment saying why.
+- Notes have kinds: `nkReference` for what the standard says or NumPy does (primary colour),
+  `nkNim` for how nimarray does it in Nim and Nimony (secondary), `nkDone` for what was
+  verified, `nkWarning`, `nkQuestion` for what is open (for Pietro or a later step), `nkInfo`,
+  `nkPlain`.
+- Tables and diagrams matter when writing for people: use them where a paragraph would
+  struggle. Tables: a Markdown table for a few rows of text; tabelline (`tabella(rows): ...`
+  with `optCssTheme()`, then `nbTable t`) for data. Diagrams: `nbMermaid(text, caption)`, Mermaid
+  text drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the page is built, in
+  the colours of the look, with its text folded under it; `nbSvg(svgText, caption)` for a
+  drawing the page makes itself.
+- The look is Abaco (`docs/theme.nim`), in two modes, light and dark, from six colour tokens
+  per mode: paper (boxwood), ink (walnut), primary (peony pink: the reference, and what is
+  being built now), secondary (indigo: nimarray, Nim, links), warning (brass, never text),
+  success (jade: done). Check a new block in both modes and at 390px wide.
+- Every page has a table of contents when it has sections (`nbToc`; `usePost` adds it).
+- Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
+- No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
+  them, for a page that must work alone.
+- A living page (home, roadmap, side quests, Nim 2 and Nimony, switches, decisions, this one)
+  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page.
+- Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
+  roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
+  `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files
+  of this repository; `nim r -d:ssl tools/links.nim --external` asks other sites too (404 and
+  410 fail). CI runs the first on every run and the second once a week.
+- `nim r tools/drift.nim --fail --allow:docs/theme.nim --allow:docs/blocks.nim
+  --allow:docs/review.nim docs/` (in CI) fails when a page holds HTML, a style, a script or a
+  hex colour.
+
+## Review mode
+
+- Every page has it (`usePage`, `usePost`): *Version N · updated D* under the lede, and
+  **✎ Review** beside it. The version is the number of commits that changed the page's source,
+  so CI checks out the whole history.
+- Pietro selects text, comments, and exports the comments as Markdown with a YAML block
+  (`format: nimib-review/5`). When such an export is pasted in a chat, follow the skill
+  `.claude/skills/nimib-review/`.
+- `docs/review.nim` and `docs/assets/review.js` are tabelline's, copied unchanged
+  (`docs/assets/REVIEW_VERSION` has the commit). Do not edit them here: change the review mode
+  in tabelline, then `sh tools/sync_review.sh`.
+
+## Tone and privacy
+
+- This is built in public. Professional, playful, kind to every project and person named;
+  credit sources and people for their work. nimarray stands on Arraymancer, NumPy and the Array
+  API standard: never frame it as competing with them.
+- The site says in its footer that the project is independent. Do not use other projects' logos.
+- Nothing personal about Pietro goes in the repository or on the site, beyond his being the
+  author and reviewer.
+
+## Handing work to Pietro
+
+- He reviews mostly on his phone. A reply that delivers a page links it rendered (the GitHub Pages
+  URL after merge; before, a published preview), and links the pull request.
+- A visual change comes with a phone-width screenshot.
+- A change to CI comes with what it costs on every run (measured) and what it catches.
