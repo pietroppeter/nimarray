@@ -73,7 +73,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `docs/data/coverage.json` (the page *Coverage map*) then says `done`.
 - The same value is the same bits, the sign of a zero included. A case may carry a tolerance
   in units in the last place (`tol`) only for a function whose NumPy value moves between
-  machines, with the measurement kept in the repository (decision 0009, proposed).
+  machines, with the measurement kept in the repository (decision 0009).
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - `uv run tools/coverage.py` rewrites the coverage map from the standard's stubs, keeping
   `status` and `note`; run it when the pin moves.

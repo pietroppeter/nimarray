@@ -397,6 +397,9 @@ The referee is built so that each case carries its own tolerance, and three answ
    which is not correctly rounded.
 
 Until Pietro decides, the files carry answer 1, and decision 0009 is *proposed*.
+
+**Pietro's answer** (23 December 2026): answer 1, a tolerance where NumPy moves. Decision 0009
+is [accepted](../../decisions/), and the files already carry it.
 """, nkQuestion, "For Pietro: what is the same value?")
 
 nbText: &"""

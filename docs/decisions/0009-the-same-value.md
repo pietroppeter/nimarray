@@ -1,7 +1,7 @@
 ---
 title: The same value means the same bits, except where NumPy itself moves
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-23
 ---
 
@@ -26,7 +26,6 @@ The numbers are in the post *The referee* and in `docs/devlog/data/the_referee/`
 
 ## Decision
 
-Proposed, for Pietro to decide:
 
 - A case in `reference/values/` carries a tolerance, `tol`, in units in the last place. It is 0
   unless `tools/reference.py` says otherwise: the same bits, the sign of a zero included.
@@ -37,6 +36,10 @@ Proposed, for Pietro to decide:
   compared.
 - The stored values are those of one machine, named in the post that stores them. They are
   not regenerated on another without saying so.
+
+Pietro accepted this record on 23 December 2026: asked on a card what "the same value as NumPy"
+means for `exp`, `log`, `sin` and `cos`, he chose "Tolerance where NumPy moves", over NumPy's
+bits on one machine and over correct rounding.
 
 ## Consequences
 
