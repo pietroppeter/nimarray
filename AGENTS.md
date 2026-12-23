@@ -59,7 +59,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 ## Writing for two compilers
 
 - Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
-  and `nim js -d:nodejs -r tests/all.nim` (needs Node).
+  and `nim js -d:nodejs -r tests/all.nim` (needs Node, which only runs the tests: the target
+  of the JavaScript is the browser).
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
 - What is known to differ, so far (add to this list in the pull request that finds more):

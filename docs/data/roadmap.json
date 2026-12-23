@@ -124,6 +124,14 @@
           "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each.",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "planned"
+        },
+        {
+          "id": "browser-test",
+          "kind": "tooling",
+          "title": "The tests in a real browser",
+          "what": "JavaScript is for the browser (decision 0008), and today Node runs the tests. Run them in a headless browser too, in CI, with the cost of the job measured.",
+          "done_when": "CI loads the compiled tests in a headless browser and fails when one fails.",
+          "status": "planned"
         }
       ]
     }
