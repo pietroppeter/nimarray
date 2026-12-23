@@ -24,6 +24,13 @@ func value(l: Look, role: string): string =
 
 nbLooks looks
 
+nbNote """
+On 24 December 2026 Pietro chose **Tessere**, as it is: its colours, its shapes and its
+typefaces. The site wears it now ([decision 0010](../../decisions/#0010-the-look-is-tessere)).
+The try-out this post describes was removed with the choice, so the buttons that put a look on
+every page are gone; the four looks are still shown below as they were.
+""", nkInfo, "Since then"
+
 nbText: &"""
 ## The short version
 
@@ -63,19 +70,12 @@ is mixed from the six by the browser. That is why a look can be swapped by chang
 
 ## Try a look on
 
-Press a name and this page changes. Then open [the home page](../../), [the
-roadmap](../../roadmap/) or [the first post](../a-stage-for-an-array/), which shows every
-component: they wear the same look. A bar at the top of each page says what is worn and has
-the way back. The button for light and dark in the header still works.
+While the choice was open, this section had three rows of buttons, one row each for the
+colours, the shapes and the typefaces of the four looks. Pressing a name changed this page and
+every other page of the site, in the reader's browser only, and a bar at the top of each page
+said what was worn and had the way back. A choice could be told in three words, colours, shapes
+and fonts, such as `tessere.abaco.abaco`.
 """
-
-nbLookPicker looks
-
-nbNote """
-The choice is kept by your browser for this site, and nobody else sees it. The line under the
-buttons is the look in three words (colours, shapes, fonts): to tell which one you prefer, it is
-enough to copy it, for example `tessere.abaco.abaco`.
-""", nkInfo, "How it works"
 
 nbText: """
 ## The four looks
@@ -273,6 +273,11 @@ Which look should nimarray wear?
 3. The name. If the shapes are kept and the colours change, does the name stay?
 
 Small things can be said in the review mode of this page, on the words they are about.
+
+**Pietro's answer**, 24 December 2026: Tessere, chosen on a card that offered the four looks
+whole. So the three parts are Tessere's (`tessere.tessere.tessere`), and the name is Tessere.
+It is carried out in [decision 0010](../../decisions/#0010-the-look-is-tessere) and in
+`docs/theme.nim`.
 """, nkQuestion, "For Pietro"
 
 nbText: """

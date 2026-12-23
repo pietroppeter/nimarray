@@ -239,14 +239,15 @@ nbSave
   text drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the page is built, in
   the colours of the look, with its text folded under it; `nbSvg(svgText, caption)` for a
   drawing the page makes itself.
-- The look is Abaco (`docs/theme.nim`), in two modes, light and dark, from six colour tokens
-  per mode: paper (boxwood), ink (walnut), primary (peony pink: the reference, and what is
-  being built now), secondary (indigo: nimarray, Nim, links), warning (brass, never text),
-  success (jade: done). Check a new block in both modes and at 390px wide.
-- While the look is being chosen (the post *The look, iterated*), a reader can wear another look
-  on every page: the looks are data (`docs/devlog/data/the_look_iterated/looks.json`), and the
-  try-out (`tryLooks`, `tryCss`, `tryFaces` in `docs/theme.nim`, the scripts in
-  `docs/blocks.nim`) is temporary. The pull request that applies Pietro's choice removes it.
+- The look is Tessere, the tiles of a mosaic (`docs/theme.nim`; decision 0010), in two modes,
+  light and dark, from six colour tokens per mode: paper (marble), ink (basalt), primary
+  (porphyry purple: the reference, and what is being built now), secondary (blue glass:
+  nimarray, Nim, links), warning (gold leaf, never text), success (malachite: done). Corners
+  and dots are square. Check a new block in both modes and at 390px wide.
+- The post *The look, iterated* shows the four looks Tessere was chosen among, from its own
+  data (`docs/devlog/data/the_look_iterated/looks.json`), with the blocks `nbLooks`,
+  `nbLookSpecimen` and `nbFontSample`; the typefaces of the other three (`postFaces` in
+  `docs/theme.nim`) are kept for that page only.
 - Every page has a table of contents when it has sections (`nbToc`; `usePost` adds it).
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines

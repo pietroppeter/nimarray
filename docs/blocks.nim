@@ -9,8 +9,8 @@
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
-## - `nbPipeline stages`: the parts of the library as beads: peony while built, jade when done;
-##   with a link each, `(name, status, href)`, the whole bead is the link
+## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
+##   done; with a link each, `(name, status, href)`, the whole tile is the link
 ## - `status(s)`: a status as Markdown-safe text for a table cell
 ## - colour swatches: a small dot of the colour beside a CSS colour, written `#205ea6`
 ##   (or `rgb(...)`, `hsl(...)`...) as inline code in any Markdown of a page; in a tabelline
@@ -484,7 +484,7 @@ func looksStyle(looks: openArray[LookCandidate]): string =
   ## The classes that give an element a look's colours, shapes or fonts, and the faces of its
   ## fonts: the page that shows looks carries them itself, so it does not depend on the theme.
   result = "<style>\n"
-  for (family, file, weight, style) in tryFaces:
+  for (family, file, weight, style) in postFaces:
     result.add &"@font-face{{font-family:'{family}';src:url(FONTS/{file}) format('woff2');" &
       &"font-weight:{weight};font-style:{style};font-display:swap}}\n"
   for c in looks:
@@ -527,13 +527,11 @@ newNbBlock(NbLookSpecimen):
   toHtml:
     &"""<div class="looks-pair" role="img" aria-label="A small page in the look {esc(blk.name)}, in light and in dark">""" &
       &"""<div aria-hidden="true" style="display:contents">{blk.light}{blk.dark}</div></div>""" &
-      &"""<p class="looks-caption"><span>{esc(blk.name)}, light and dark.</span>""" &
-      &"""<button type="button" class="wear" data-wear="{blk.id}.{blk.id}.{blk.id}" hidden>Wear {esc(blk.name)} on every page</button></p>"""
+      &"""<p class="looks-caption">{esc(blk.name)}, light and dark.</p>"""
 
 template nbLookSpecimen*(c: LookCandidate) =
   ## A look as a small page in a frame: its wordmark, a heading, text, two notes, three steps,
-  ## code and a table, once in light and once in dark, with a button that puts the look on the
-  ## whole site for this reader (`nbLookPicker` has the script). Needs `nbLooks` before it.
+  ## code and a table, once in light and once in dark. Needs `nbLooks` before it.
   nb.add newNbLookSpecimen(id = c.id, name = c.name, light = specimenPage(c, "light"), dark = specimenPage(c, "dark"))
 
 newNbBlock(NbFontSample):
@@ -549,61 +547,6 @@ newNbBlock(NbFontSample):
 template nbFontSample*(c: LookCandidate) =
   ## The three typefaces of a look (headings, text, code) in the colours the page wears.
   nb.add newNbFontSample(id = c.id, who = c.name & ": " & c.fontNames.join(", "))
-
-const pickerScript = """<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var parts = ['tryColours', 'tryShapes', 'tryFonts'], base = TRY_BASE;
-  function now() {
-    var d = document.documentElement.dataset;
-    return parts.map(function (k) { return d[k] || base; });
-  }
-  function show() {
-    var s = now();
-    document.querySelectorAll('.wear[data-part]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(s[Number(b.dataset.part)] === b.dataset.look));
-    });
-    document.querySelectorAll('.wear[data-wear]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(s.join('.') === b.dataset.wear));
-    });
-    var line = document.querySelector('.picker .now code');
-    if (line) line.textContent = s.join('.');
-  }
-  document.querySelectorAll('.wear').forEach(function (b) {
-    b.hidden = false;
-    b.addEventListener('click', function () {
-      var s = now();
-      if (b.dataset.wear) s = b.dataset.wear.split('.'); else s[Number(b.dataset.part)] = b.dataset.look;
-      window.nimarrayWear(s.join('.'));
-    });
-  });
-  var picker = document.querySelector('.picker');
-  if (picker) picker.removeAttribute('data-off');
-  document.addEventListener('nimarray-try', show);
-  show();
-});
-</script>"""
-
-newNbBlock(NbLookPicker):
-  rows: string
-  base: string
-  toHtml:
-    """<div class="picker" data-off>""" & blk.rows &
-      """<p class="now">What this page wears now: <code></code></p></div>""" &
-      pickerScript.replace("TRY_BASE", "'" & blk.base & "'")
-
-func pickerRows(looks: openArray[LookCandidate]): string =
-  for i, part in ["Colours", "Shapes", "Fonts"]:
-    result.add &"""<div class="row" role="group" aria-label="{part}"><span>{part}</span>"""
-    for c in looks:
-      result.add &"""<button type="button" class="wear" data-part="{i}" data-look="{c.id}">{esc(c.name)}</button>"""
-    result.add "</div>"
-
-template nbLookPicker*(looks: openArray[LookCandidate]) =
-  ## Three rows of buttons, the colours, the shapes and the fonts of each look: pressing one puts
-  ## it on the whole page, and on every other page of the site this reader opens, until *Back to*
-  ## in the bar at the top of the page. Without JavaScript it is not shown. The first look is
-  ## the site's own. Once in a page.
-  nb.add newNbLookPicker(rows = pickerRows(looks), base = looks[0].id)
 
 # -------------------------------------------------------------------------------------- pipeline
 
@@ -625,7 +568,7 @@ newNbBlock(NbPipeline):
   stages: seq[string]
   states: seq[string]
   hrefs: seq[string]
-  label: string     # a caption above the beads, such as "Creation functions · 16"
+  label: string     # a caption above the tiles, such as "Creation functions · 16"
   group: string     # a class for the list, or ""
   toHtml:
     var items = ""
@@ -648,7 +591,7 @@ proc addPipeline*(nb: var Nb, stages: openArray[(string, Status)]) =
   nb.add newNbPipeline(stages = names, states = states)
 
 template nbPipeline*(tstages: openArray[(string, Status)]) =
-  ## The steps, in order, as beads: grey (planned), glowing peony (started), jade
+  ## The steps, in order, as tiles: grey (planned), glowing purple (started), malachite
   ## (done). `nbPipeline [("concepts", stStarted), ("creation", stPlanned)]`.
   nb.addPipeline(tstages)
 
@@ -661,7 +604,7 @@ proc addPipeline*(nb: var Nb, stages: openArray[(string, Status, string)], label
   nb.add newNbPipeline(stages = names, states = states, hrefs = hrefs, label = label, group = kind)
 
 template nbPipeline*(tstages: openArray[(string, Status, string)], label = "", kind = "") =
-  ## The same beads, each a link: `nbPipeline [("creation", stDone, "../coverage/#creation")]`,
+  ## The same tiles, each a link: `nbPipeline [("creation", stDone, "../coverage/#creation")]`,
   ## with a caption above them (`label`); `kind` is a class for the list.
   nb.addPipeline(tstages, label, kind)
 
@@ -722,20 +665,6 @@ const lookHeadScript = """<script>
   } catch (e) {}
   document.documentElement.dataset.look = (look === 'dark') ? 'dark' : 'light';
 })();
-(function () {
-  // a look being tried (the post The look, iterated): three names, for colours, shapes and
-  // fonts, from ?try=a.b.c or from what the browser kept; theme.nim has the rules they turn on
-  var t = null;
-  try { t = new URLSearchParams(location.search).get('try'); } catch (e) {}
-  try { if (t) localStorage.setItem('nimarray-try', t); else t = localStorage.getItem('nimarray-try'); } catch (e) {}
-  window.nimarrayTry = function (t) {
-    var d = document.documentElement.dataset, p = /^[a-z]+\.[a-z]+\.[a-z]+$/.test(t || '') ? t.split('.') : null;
-    if (p) { d.tryColours = p[0]; d.tryShapes = p[1]; d.tryFonts = p[2]; }
-    else { delete d.tryColours; delete d.tryShapes; delete d.tryFonts; }
-    return p;
-  };
-  window.nimarrayTry(t);
-})();
 </script>"""
 
 const bodyScript = """<script>
@@ -757,40 +686,6 @@ const bodyScript = """<script>
   show();
 })();
 (function () {
-  // while a look is tried: say so at the top of the page, with the way back; draw its wordmark
-  var looks = TRY_LOOKS, base = TRY_BASE, original = null;
-  function show() {
-    var d = document.documentElement.dataset;
-    var on = d.tryColours && looks[d.tryColours] && looks[d.tryShapes] && looks[d.tryFonts];
-    var mark = document.querySelector('body > header .wordmark svg');
-    if (mark) {
-      if (original === null) original = mark.outerHTML;
-      mark.outerHTML = on ? looks[d.tryShapes].wordmark : original;
-    }
-    var bar = document.querySelector('.trying');
-    if (!on) { if (bar) bar.remove(); return; }
-    if (!bar) {
-      bar = document.createElement('p'); bar.className = 'trying';
-      document.body.insertBefore(bar, document.body.firstChild);
-    }
-    var same = d.tryColours === d.tryShapes && d.tryShapes === d.tryFonts;
-    var text = same ? looks[d.tryColours].name
-      : looks[d.tryColours].name + ' colours, ' + looks[d.tryShapes].name + ' shapes, ' + looks[d.tryFonts].name + ' fonts';
-    bar.textContent = 'Trying a look: ' + text + '. ';
-    var back = document.createElement('button'); back.type = 'button'; back.textContent = 'Back to ' + looks[base].name;
-    back.addEventListener('click', function () { window.nimarrayWear(null); });
-    bar.appendChild(back);
-  }
-  window.nimarrayWear = function (t) {
-    var p = window.nimarrayTry(t);
-    if (p && p[0] === base && p[1] === base && p[2] === base) p = window.nimarrayTry(null);
-    try { if (p) localStorage.setItem('nimarray-try', p.join('.')); else localStorage.removeItem('nimarray-try'); } catch (e) {}
-    show();
-    document.dispatchEvent(new Event('nimarray-try'));
-  };
-  show();
-})();
-(function () {
   // a link to something inside a closed fold (nbFold) opens the fold, then goes there
   function reveal() {
     var id = decodeURIComponent(location.hash.slice(1));
@@ -807,12 +702,6 @@ const bodyScript = """<script>
 })();
 </script>"""
 
-func tryLooksJs(): string =
-  ## The names and wordmarks of the looks a reader can try, for the script of every page.
-  var o = newJObject()
-  for c in tryLooks: o[c.id] = %*{"name": c.name, "wordmark": c.wordmark}
-  $o
-
 func pageText(blk: JsonNode, nb: Nb): string =
   wrapTables(highlightFences(swatchCodes(addHeadingIds(markdownToHtml(blk{"text"}.getStr), nb.doc.context{"toc"}.getBool))))
 
@@ -821,7 +710,7 @@ func pageHeader(blk: JsonNode, nb: Nb): string =
   let home = c{"home_href"}.getStr
   let backLabel = esc(c{"back_label"}.getStr)
   let back = if home.len > 0: &"""<a href="{home}">← {backLabel}</a>""" else: ""
-  let wordmark = wordmarkSvg & "nimarray"   # the mark: a 2 by 2 abacus (theme.nim)
+  let wordmark = wordmarkSvg & "nimarray"   # the mark: four tiles, a 2 by 2 array (theme.nim)
   let wordmarkHref = c{"wordmark_href"}.getStr
   let mark = if wordmarkHref.len > 0: &"""<a class="wordmark" href="{wordmarkHref}">{wordmark}</a>"""
              else: &"""<span class="wordmark">{wordmark}</span>"""
@@ -847,7 +736,7 @@ func pageFooter(blk: JsonNode, nb: Nb): string =
     (if highlighted.len == 0: "" else:
       """<details class="fold source"><summary>Show the nimib source of this page</summary>""" &
       """<pre><code class="nohighlight nim hljs">""" & highlighted & "</code></pre></details>") &
-    "</footer>" & bodyScript.multiReplace(("TRY_LOOKS", tryLooksJs()), ("TRY_BASE", "'" & tryLooks[0].id & "'"))
+    "</footer>" & bodyScript
 
 func emptyPartial(blk: JsonNode, nb: Nb): string = ""
 
