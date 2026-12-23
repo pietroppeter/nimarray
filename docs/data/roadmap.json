@@ -27,8 +27,9 @@
           "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim, on Nimony and on JavaScript in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
           "done_when": "CI is green on both compilers, the site builds and deploys from main, links and drift checks pass.",
           "owner": "Propose nimarray project setup",
-          "status": "started",
-          "post": "a-stage-for-an-array"
+          "status": "done",
+          "post": "a-stage-for-an-array",
+          "pr": "1"
         },
         {
           "id": "reference",
