@@ -1,0 +1,1076 @@
+{
+ "about": "Facts read from the git history of each library by collect.py. No emails are kept.",
+ "collected": "2026-12-23",
+ "repos": [
+  {
+   "parts": {
+    "tensor": 13433,
+    "laser": 6024,
+    "autograd": 1173,
+    "nn": 2977,
+    "nn_primitives": 3162,
+    "linear_algebra": 2556,
+    "ml": 622,
+    "io": 739,
+    "stats": 309,
+    "spatial": 684
+   },
+   "peoplePerYear": {
+    "2017": 4,
+    "2018": 10,
+    "2019": 9,
+    "2020": 7,
+    "2021": 8,
+    "2022": 14,
+    "2023": 5,
+    "2024": 8,
+    "2025": 1,
+    "2026": 6
+   },
+   "repo": "mratsim/Arraymancer",
+   "head": "544515d",
+   "first": "2017-04-13",
+   "last": "2026-11-01",
+   "commits": 1009,
+   "people": 46,
+   "top": [
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 708
+    },
+    {
+     "name": "Vindaar",
+     "commits": 97
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 48
+    },
+    {
+     "name": "Eduardo Bart",
+     "commits": 26
+    },
+    {
+     "name": "Clonkk",
+     "commits": 7
+    }
+   ],
+   "years": {
+    "2017": 486,
+    "2018": 214,
+    "2019": 74,
+    "2020": 47,
+    "2021": 54,
+    "2022": 38,
+    "2023": 30,
+    "2024": 54,
+    "2025": 4,
+    "2026": 8
+   },
+   "lastTag": "v0.7.33 2024-10-11",
+   "tags": 47,
+   "nimble": "0.7.33",
+   "licence": "Apache-2.0",
+   "nimFiles": 332,
+   "nimLines": 51264
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2015": 2,
+    "2016": 4,
+    "2017": 1,
+    "2021": 1
+   },
+   "repo": "andreaferretti/linear-algebra",
+   "head": "450e2f4",
+   "first": "2015-05-28",
+   "last": "2021-01-21",
+   "commits": 413,
+   "people": 5,
+   "top": [
+    {
+     "name": "Andrea Ferretti",
+     "commits": 399
+    },
+    {
+     "name": "Johannes Hofmann",
+     "commits": 1
+    },
+    {
+     "name": "Mihir Paradkar",
+     "commits": 1
+    },
+    {
+     "name": "Sloane Simmons",
+     "commits": 1
+    },
+    {
+     "name": "Andrew Penkrat",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2015": 279,
+    "2016": 112,
+    "2017": 20,
+    "2021": 2
+   },
+   "lastTag": "0.6.6 2017-02-24",
+   "tags": 27,
+   "nimble": "0.6.6",
+   "licence": "Apache-2.0",
+   "nimFiles": 41,
+   "nimLines": 8203
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2017": 1,
+    "2018": 3,
+    "2019": 2,
+    "2020": 2,
+    "2021": 2,
+    "2022": 3,
+    "2023": 3,
+    "2024": 1
+   },
+   "repo": "andreaferretti/neo",
+   "head": "6c6a81c",
+   "first": "2017-05-22",
+   "last": "2024-08-28",
+   "commits": 266,
+   "people": 10,
+   "top": [
+    {
+     "name": "Andrea Ferretti",
+     "commits": 230
+    },
+    {
+     "name": "narimiran",
+     "commits": 5
+    },
+    {
+     "name": "metagn",
+     "commits": 3
+    },
+    {
+     "name": "mhessler97",
+     "commits": 3
+    },
+    {
+     "name": "keyehzy",
+     "commits": 2
+    }
+   ],
+   "years": {
+    "2017": 148,
+    "2018": 71,
+    "2019": 18,
+    "2020": 6,
+    "2021": 3,
+    "2022": 8,
+    "2023": 8,
+    "2024": 4
+   },
+   "lastTag": "0.3.5 2023-09-06",
+   "tags": 18,
+   "nimble": "0.3.5",
+   "licence": "Apache-2.0",
+   "nimFiles": 64,
+   "nimLines": 9427
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2016": 1,
+    "2017": 1,
+    "2018": 1,
+    "2019": 3,
+    "2023": 2,
+    "2024": 2
+   },
+   "repo": "SciNim/nimblas",
+   "head": "93ffdd7",
+   "first": "2016-05-19",
+   "last": "2024-05-23",
+   "commits": 29,
+   "people": 5,
+   "top": [
+    {
+     "name": "Andrea Ferretti",
+     "commits": 17
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 5
+    },
+    {
+     "name": "Vindaar",
+     "commits": 3
+    },
+    {
+     "name": "chimez",
+     "commits": 1
+    },
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2016": 2,
+    "2017": 10,
+    "2018": 1,
+    "2019": 8,
+    "2023": 6,
+    "2024": 2
+   },
+   "lastTag": "v0.3.1 2024-05-23",
+   "tags": 9,
+   "nimble": "0.3.1",
+   "licence": "Apache-2.0",
+   "nimFiles": 4,
+   "nimLines": 1187
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2017": 1,
+    "2018": 1,
+    "2019": 1,
+    "2021": 1,
+    "2022": 1,
+    "2023": 2,
+    "2024": 2
+   },
+   "repo": "SciNim/nimlapack",
+   "head": "231430b",
+   "first": "2017-05-27",
+   "last": "2024-05-23",
+   "commits": 24,
+   "people": 4,
+   "top": [
+    {
+     "name": "Andrea Ferretti",
+     "commits": 11
+    },
+    {
+     "name": "Vindaar",
+     "commits": 5
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 4
+    },
+    {
+     "name": "flywind",
+     "commits": 2
+    }
+   ],
+   "years": {
+    "2017": 8,
+    "2018": 1,
+    "2019": 1,
+    "2021": 1,
+    "2022": 4,
+    "2023": 7,
+    "2024": 2
+   },
+   "lastTag": "v0.3.1 2024-05-23",
+   "tags": 6,
+   "nimble": "0.3.1",
+   "licence": "Apache-2.0",
+   "nimFiles": 2,
+   "nimLines": 4503
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2017": 1,
+    "2018": 2,
+    "2019": 3,
+    "2020": 3,
+    "2022": 1,
+    "2023": 1,
+    "2024": 3
+   },
+   "repo": "SciNim/nimcuda",
+   "head": "319b8de",
+   "first": "2017-05-16",
+   "last": "2024-11-30",
+   "commits": 103,
+   "people": 8,
+   "top": [
+    {
+     "name": "Andrea Ferretti",
+     "commits": 45
+    },
+    {
+     "name": "lilkeet",
+     "commits": 33
+    },
+    {
+     "name": "Vindaar",
+     "commits": 9
+    },
+    {
+     "name": "WBoson",
+     "commits": 3
+    },
+    {
+     "name": "Sloane Simmons",
+     "commits": 2
+    }
+   ],
+   "years": {
+    "2017": 42,
+    "2018": 3,
+    "2019": 8,
+    "2020": 5,
+    "2022": 5,
+    "2023": 2,
+    "2024": 38
+   },
+   "lastTag": "v0.2.2 2024-11-30",
+   "tags": 12,
+   "nimble": "0.2.2",
+   "licence": "Apache-2.0",
+   "nimFiles": 58,
+   "nimLines": 79622
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2018": 1,
+    "2019": 2,
+    "2021": 1,
+    "2024": 1
+   },
+   "repo": "mratsim/laser",
+   "head": "d310294",
+   "first": "2018-10-13",
+   "last": "2024-01-04",
+   "commits": 401,
+   "people": 2,
+   "top": [
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 392
+    },
+    {
+     "name": "awr1",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2018": 276,
+    "2019": 122,
+    "2021": 1,
+    "2024": 2
+   },
+   "lastTag": "",
+   "tags": 0,
+   "nimble": "0.0.1",
+   "licence": "Apache-2.0",
+   "nimFiles": 132,
+   "nimLines": 20084
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2019": 3,
+    "2020": 6,
+    "2021": 3,
+    "2022": 2,
+    "2023": 2
+   },
+   "repo": "mratsim/weave",
+   "head": "b6255af",
+   "first": "2019-07-20",
+   "last": "2023-12-09",
+   "commits": 460,
+   "people": 11,
+   "top": [
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 442
+    },
+    {
+     "name": "ringabout",
+     "commits": 4
+    },
+    {
+     "name": "flywind",
+     "commits": 2
+    },
+    {
+     "name": "metagn",
+     "commits": 1
+    },
+    {
+     "name": "Aleš Najmann",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2019": 380,
+    "2020": 60,
+    "2021": 12,
+    "2022": 6,
+    "2023": 2
+   },
+   "lastTag": "v0.4.10 2023-12-09",
+   "tags": 5,
+   "nimble": "0.4.10",
+   "licence": "Apache-2.0",
+   "nimFiles": 120,
+   "nimLines": 21611
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2020": 1,
+    "2021": 5,
+    "2022": 2,
+    "2023": 2,
+    "2026": 1
+   },
+   "repo": "SciNim/flambeau",
+   "head": "59c77fa",
+   "first": "2020-05-23",
+   "last": "2026-01-21",
+   "commits": 280,
+   "people": 5,
+   "top": [
+    {
+     "name": "Clonkk",
+     "commits": 150
+    },
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 45
+    },
+    {
+     "name": "HugoGranstrom",
+     "commits": 43
+    },
+    {
+     "name": "Vindaar",
+     "commits": 18
+    },
+    {
+     "name": "machineko",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2020": 3,
+    "2021": 209,
+    "2022": 16,
+    "2023": 30,
+    "2026": 22
+   },
+   "lastTag": "v0.1.0 2026-01-21",
+   "tags": 2,
+   "nimble": "0.0.3",
+   "licence": "MIT or Apache-2.0",
+   "nimFiles": 63,
+   "nimLines": 9198
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2018": 5,
+    "2019": 2
+   },
+   "repo": "sinkingsugar/nimtorch",
+   "head": "0ce05bb",
+   "first": "2018-07-26",
+   "last": "2019-06-08",
+   "commits": 877,
+   "people": 5,
+   "top": [
+    {
+     "name": "Giovanni Petrantoni",
+     "commits": 576
+    },
+    {
+     "name": "Jörg Wollenschläger",
+     "commits": 207
+    },
+    {
+     "name": "Timothee Cour",
+     "commits": 3
+    },
+    {
+     "name": "The Gitter Badger",
+     "commits": 1
+    },
+    {
+     "name": "Gerard de Melo",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2018": 795,
+    "2019": 82
+   },
+   "lastTag": "v0.2.3 2019-01-11",
+   "tags": 26,
+   "nimble": "0.2.3",
+   "licence": "MIT",
+   "nimFiles": 32,
+   "nimLines": 13326
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2019": 4,
+    "2020": 2,
+    "2021": 3,
+    "2022": 3,
+    "2023": 1,
+    "2024": 2
+   },
+   "repo": "SciNim/numericalnim",
+   "head": "5156285",
+   "first": "2019-05-31",
+   "last": "2024-09-16",
+   "commits": 283,
+   "people": 8,
+   "top": [
+    {
+     "name": "HugoGranstrom",
+     "commits": 199
+    },
+    {
+     "name": "Vindaar",
+     "commits": 18
+    },
+    {
+     "name": "BarrOff",
+     "commits": 12
+    },
+    {
+     "name": "joe",
+     "commits": 4
+    },
+    {
+     "name": "Hugo",
+     "commits": 4
+    }
+   ],
+   "years": {
+    "2019": 64,
+    "2020": 65,
+    "2021": 49,
+    "2022": 60,
+    "2023": 41,
+    "2024": 4
+   },
+   "lastTag": "v0.8.10 2024-09-16",
+   "tags": 27,
+   "nimble": "0.8.10",
+   "licence": "MIT",
+   "nimFiles": 18,
+   "nimLines": 6504
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2020": 1,
+    "2021": 2,
+    "2022": 4,
+    "2023": 3,
+    "2024": 2,
+    "2025": 1
+   },
+   "repo": "SciNim/Datamancer",
+   "head": "ea8fa6c",
+   "first": "2020-04-05",
+   "last": "2025-04-16",
+   "commits": 525,
+   "people": 8,
+   "top": [
+    {
+     "name": "Vindaar",
+     "commits": 512
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 4
+    },
+    {
+     "name": "HugoGranstrom",
+     "commits": 3
+    },
+    {
+     "name": "Pietro Peterlongo",
+     "commits": 2
+    },
+    {
+     "name": "quimt",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2020": 53,
+    "2021": 146,
+    "2022": 199,
+    "2023": 62,
+    "2024": 62,
+    "2025": 3
+   },
+   "lastTag": "v0.5.1 2025-04-16",
+   "tags": 48,
+   "nimble": "0.5.1",
+   "licence": "MIT",
+   "nimFiles": 22,
+   "nimLines": 14254
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2021": 3,
+    "2022": 1,
+    "2023": 2,
+    "2024": 3,
+    "2025": 1
+   },
+   "repo": "SciNim/scinim",
+   "head": "c5250b4",
+   "first": "2021-06-25",
+   "last": "2025-03-20",
+   "commits": 76,
+   "people": 4,
+   "top": [
+    {
+     "name": "Clonkk",
+     "commits": 41
+    },
+    {
+     "name": "Vindaar",
+     "commits": 20
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 4
+    },
+    {
+     "name": "HugoGranstrom",
+     "commits": 2
+    }
+   ],
+   "years": {
+    "2021": 23,
+    "2022": 3,
+    "2023": 4,
+    "2024": 35,
+    "2025": 11
+   },
+   "lastTag": "v0.2.5 2023-12-04",
+   "tags": 5,
+   "nimble": "0.2.5",
+   "licence": "MIT",
+   "nimFiles": 13,
+   "nimLines": 1360
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2020": 1,
+    "2024": 2
+   },
+   "repo": "SciNim/impulse",
+   "head": "4615a00",
+   "first": "2020-05-30",
+   "last": "2024-12-30",
+   "commits": 49,
+   "people": 3,
+   "top": [
+    {
+     "name": "Vindaar",
+     "commits": 28
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 12
+    },
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 9
+    }
+   ],
+   "years": {
+    "2020": 9,
+    "2024": 40
+   },
+   "lastTag": "v0.1.1 2024-03-04",
+   "tags": 2,
+   "nimble": "0.1.1",
+   "licence": "Apache-2.0",
+   "nimFiles": 17,
+   "nimLines": 3047
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2020": 1,
+    "2021": 2,
+    "2022": 1,
+    "2023": 1,
+    "2025": 1
+   },
+   "repo": "SciNim/nimfftw3",
+   "head": "984471b",
+   "first": "2020-05-19",
+   "last": "2025-07-03",
+   "commits": 161,
+   "people": 3,
+   "top": [
+    {
+     "name": "Caillaud Régis",
+     "commits": 127
+    },
+    {
+     "name": "Carlo Capocasa",
+     "commits": 4
+    },
+    {
+     "name": "Clyybber",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2020": 42,
+    "2021": 105,
+    "2022": 4,
+    "2023": 4,
+    "2025": 6
+   },
+   "lastTag": "v0.5.3 2023-07-04",
+   "tags": 24,
+   "nimble": "0.5.2",
+   "licence": "LGPL-2.1",
+   "nimFiles": 15,
+   "nimLines": 1860
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2021": 1,
+    "2022": 1,
+    "2023": 2,
+    "2024": 1,
+    "2025": 1
+   },
+   "repo": "SciNim/Unchained",
+   "head": "426d72a",
+   "first": "2021-02-14",
+   "last": "2025-11-20",
+   "commits": 346,
+   "people": 2,
+   "top": [
+    {
+     "name": "Vindaar",
+     "commits": 342
+    },
+    {
+     "name": "metagn",
+     "commits": 2
+    }
+   ],
+   "years": {
+    "2021": 114,
+    "2022": 161,
+    "2023": 30,
+    "2024": 15,
+    "2025": 26
+   },
+   "lastTag": "v0.4.8 2025-11-20",
+   "tags": 35,
+   "nimble": "0.4.8",
+   "licence": "MIT",
+   "nimFiles": 21,
+   "nimLines": 5285
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2019": 1,
+    "2020": 6,
+    "2021": 3,
+    "2022": 2,
+    "2023": 1,
+    "2024": 3,
+    "2025": 1,
+    "2026": 1
+   },
+   "repo": "Vindaar/ggplotnim",
+   "head": "36ea228",
+   "first": "2019-05-22",
+   "last": "2026-02-24",
+   "commits": 1622,
+   "people": 10,
+   "top": [
+    {
+     "name": "Vindaar",
+     "commits": 1602
+    },
+    {
+     "name": "Timothee Cour",
+     "commits": 3
+    },
+    {
+     "name": "c-blake",
+     "commits": 2
+    },
+    {
+     "name": "narimiran",
+     "commits": 2
+    },
+    {
+     "name": "Charles Blake",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2019": 426,
+    "2020": 630,
+    "2021": 265,
+    "2022": 106,
+    "2023": 129,
+    "2024": 48,
+    "2025": 6,
+    "2026": 12
+   },
+   "lastTag": "v0.7.6 2026-02-24",
+   "tags": 87,
+   "nimble": "0.7.6",
+   "licence": "MIT",
+   "nimFiles": 104,
+   "nimLines": 13685
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2018": 1,
+    "2019": 1,
+    "2020": 1,
+    "2021": 1,
+    "2023": 2,
+    "2024": 1
+   },
+   "repo": "planetis-m/manu",
+   "head": "7da3cb3",
+   "first": "2018-04-01",
+   "last": "2024-03-21",
+   "commits": 131,
+   "people": 2,
+   "top": [
+    {
+     "name": "Antonis Geralis",
+     "commits": 128
+    },
+    {
+     "name": "ringabout",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2018": 37,
+    "2019": 34,
+    "2020": 17,
+    "2021": 14,
+    "2023": 28,
+    "2024": 1
+   },
+   "lastTag": "v2.3.1 2023-06-05",
+   "tags": 18,
+   "nimble": "2.3.1",
+   "licence": "MIT",
+   "nimFiles": 36,
+   "nimLines": 6358
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2021": 5,
+    "2022": 4,
+    "2023": 1,
+    "2024": 1
+   },
+   "repo": "SciNim/getting-started",
+   "head": "9abfc3a",
+   "first": "2021-01-05",
+   "last": "2024-11-22",
+   "commits": 241,
+   "people": 6,
+   "top": [
+    {
+     "name": "HugoGranstrom",
+     "commits": 84
+    },
+    {
+     "name": "Clonkk",
+     "commits": 62
+    },
+    {
+     "name": "Vindaar",
+     "commits": 36
+    },
+    {
+     "name": "Pietro Peterlongo",
+     "commits": 23
+    },
+    {
+     "name": "Angel Ezquerra",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2021": 191,
+    "2022": 28,
+    "2023": 20,
+    "2024": 2
+   },
+   "lastTag": "",
+   "tags": 0,
+   "nimble": "0.1.0",
+   "licence": "other",
+   "nimFiles": 16,
+   "nimLines": 3783
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2021": 2,
+    "2022": 1
+   },
+   "repo": "can-lehmann/exprgrad",
+   "head": "905752c",
+   "first": "2021-10-06",
+   "last": "2022-12-30",
+   "commits": 143,
+   "people": 2,
+   "top": [
+    {
+     "name": "Can Lehmann",
+     "commits": 142
+    },
+    {
+     "name": "jiro",
+     "commits": 1
+    }
+   ],
+   "years": {
+    "2021": 22,
+    "2022": 121
+   },
+   "lastTag": "v0.1.0 2022-10-22",
+   "tags": 3,
+   "nimble": "0.1.0",
+   "licence": "Apache-2.0",
+   "nimFiles": 46,
+   "nimLines": 11714
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2016": 1,
+    "2020": 1,
+    "2021": 2,
+    "2023": 1,
+    "2024": 1
+   },
+   "repo": "bitstormGER/ArrayFire-Nim",
+   "head": "6079baa",
+   "first": "2016-12-29",
+   "last": "2024-11-08",
+   "commits": 31,
+   "people": 2,
+   "top": [
+    {
+     "name": "bitstormFA",
+     "commits": 29
+    },
+    {
+     "name": "Fuad Abdallah",
+     "commits": 2
+    }
+   ],
+   "years": {
+    "2016": 4,
+    "2020": 9,
+    "2021": 6,
+    "2023": 11,
+    "2024": 1
+   },
+   "lastTag": "v0.3.2 2023-03-05",
+   "tags": 8,
+   "nimble": "0.3.2",
+   "licence": "BSD",
+   "nimFiles": 11,
+   "nimLines": 2932
+  },
+  {
+   "parts": {},
+   "peoplePerYear": {
+    "2023": 1
+   },
+   "repo": "elcritch/platonic",
+   "head": "44e2715",
+   "first": "2023-05-21",
+   "last": "2023-05-26",
+   "commits": 46,
+   "people": 1,
+   "top": [
+    {
+     "name": "Jaremy Creechley",
+     "commits": 46
+    }
+   ],
+   "years": {
+    "2023": 46
+   },
+   "lastTag": "",
+   "tags": 0,
+   "nimble": "0.1.0",
+   "licence": "Apache-2.0",
+   "nimFiles": 6,
+   "nimLines": 540
+  },
+  {
+   "parts": {
+    "tensorcery": 4933,
+    "crucible": 52295,
+    "ceramic": 33406
+   },
+   "peoplePerYear": {
+    "2026": 1
+   },
+   "repo": "mratsim/tattletale",
+   "head": "921bbba",
+   "first": "2026-02-04",
+   "last": "2026-11-30",
+   "commits": 378,
+   "people": 1,
+   "top": [
+    {
+     "name": "Mamy Ratsimbazafy",
+     "commits": 378
+    }
+   ],
+   "years": {
+    "2026": 378
+   },
+   "lastTag": "",
+   "tags": 0,
+   "nimble": "",
+   "licence": "MIT or Apache-2.0",
+   "nimFiles": 1196,
+   "nimLines": 178429
+  }
+ ]
+}

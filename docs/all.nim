@@ -6,3 +6,4 @@
 import index, roadmap, side_quests, two_compilers, switches, agents, decisions
 import devlog/index as devlogIndex
 import devlog/a_stage_for_an_array
+import devlog/tensors_and_arrays_in_nim
