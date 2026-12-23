@@ -57,7 +57,8 @@
           "what": "Abaco was made in one sitting. An article that tries the look in variations (palettes, marks, fonts, how a table and a code block read on a phone), shows them side by side in light and dark, and lets Pietro choose.",
           "done_when": "Pietro has chosen, and docs/theme.nim is the chosen look.",
           "owner": "Iterate on the Abaco look",
-          "status": "started"
+          "status": "started",
+          "post": "the-look-iterated"
         },
         {
           "id": "nim-arrays",

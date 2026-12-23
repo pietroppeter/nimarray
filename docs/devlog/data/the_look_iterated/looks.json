@@ -1,0 +1,197 @@
+{
+ "about": "The looks the post The look, iterated offers: for each, a name, six colours per mode, three typefaces, and its shapes (the mark before a heading, the rule, the wordmark, as SVG text). Read by docs/devlog/the_look_iterated.nim.",
+ "looks": [
+  {
+   "id": "abaco",
+   "name": "Abaco",
+   "means": "abacus",
+   "idea": "Beads on rods in a wooden frame, the oldest array there is. A rod is an axis, a bead is an element.",
+   "light": {
+    "paper": "#F5F1E6",
+    "ink": "#2A211C",
+    "primary": "#B8346F",
+    "secondary": "#2F4FA8",
+    "warning": "#D9A21B",
+    "success": "#2E8B6A",
+    "lift": "#FFFFFF"
+   },
+   "dark": {
+    "paper": "#1C1613",
+    "ink": "#EFE7DA",
+    "primary": "#F283B1",
+    "secondary": "#8FA8F2",
+    "warning": "#EDBE4A",
+    "success": "#6CC9A4",
+    "lift": "#3A2E27"
+   },
+   "names": {
+    "paper": "boxwood",
+    "ink": "walnut",
+    "primary": "peony pink",
+    "secondary": "indigo",
+    "warning": "brass",
+    "success": "jade"
+   },
+   "night": "the same abacus under a lamp",
+   "display": "'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif",
+   "font": "'Source Serif 4', Georgia, 'Times New Roman', serif",
+   "mono": "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+   "fontNames": [
+    "Bricolage Grotesque",
+    "Source Serif 4",
+    "JetBrains Mono"
+   ],
+   "sheet": "6px",
+   "dot": "50%",
+   "paperImage": "none",
+   "shapes": "three beads on a rod before a heading, a rod with its beads as a rule, round dots",
+   "beadsMark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 12\"><path d=\"M0 6h24\" stroke=\"#000\" stroke-width=\"1.4\"/><circle cx=\"5\" cy=\"6\" r=\"3.6\"/><circle cx=\"12.5\" cy=\"6\" r=\"3.6\"/><circle cx=\"20\" cy=\"6\" r=\"3.6\"/></svg>",
+   "rodLine": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 8\"><path d=\"M0 4h32\" stroke=\"#000\" stroke-width=\"1.2\"/><ellipse cx=\"8\" cy=\"4\" rx=\"4.2\" ry=\"3\"/></svg>",
+   "wordmark": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect class=\"frame\" x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"3\"/><circle class=\"bead\" cx=\"10.5\" cy=\"10.5\" r=\"3.4\"/><circle class=\"bead one\" cx=\"21.5\" cy=\"10.5\" r=\"3.4\"/><circle class=\"bead\" cx=\"10.5\" cy=\"21.5\" r=\"3.4\"/><circle class=\"bead\" cx=\"21.5\" cy=\"21.5\" r=\"3.4\"/></svg>"
+  },
+  {
+   "id": "telaio",
+   "name": "Telaio",
+   "means": "loom",
+   "idea": "A cloth is an array made by hand: the warp threads are one axis, the weft is the other. The colours are the old dyes.",
+   "light": {
+    "paper": "#F1EEE6",
+    "ink": "#22263A",
+    "primary": "#B8456A",
+    "secondary": "#2A6A8C",
+    "warning": "#D8B02C",
+    "success": "#5C8A3A",
+    "lift": "#FFFFFF"
+   },
+   "dark": {
+    "paper": "#161B2B",
+    "ink": "#ECE7DA",
+    "primary": "#F090AA",
+    "secondary": "#86C1E0",
+    "warning": "#E9CB5C",
+    "success": "#A9D17F",
+    "lift": "#2E3650"
+   },
+   "names": {
+    "paper": "linen",
+    "ink": "iron gall ink",
+    "primary": "madder rose",
+    "secondary": "woad blue",
+    "warning": "weld yellow",
+    "success": "weld over woad, a leaf green"
+   },
+   "night": "cloth from the indigo vat",
+   "display": "'Fraunces', Georgia, 'Times New Roman', serif",
+   "font": "'Literata', Georgia, 'Times New Roman', serif",
+   "mono": "'Commit Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+   "fontNames": [
+    "Fraunces",
+    "Literata",
+    "Commit Mono"
+   ],
+   "sheet": "3px",
+   "dot": "50%",
+   "paperImage": "none",
+   "shapes": "a weft thread through three warp threads before a heading, a running stitch as a rule, round dots",
+   "beadsMark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 12\"><path d=\"M5 .5v11M12 .5v11M19 .5v11\" stroke=\"#000\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M0 6C2 1.5 5 1.5 8.5 6S13.5 10.5 15.5 6 20 1.5 24 6\" stroke=\"#000\" stroke-width=\"1.9\" fill=\"none\"/></svg>",
+   "rodLine": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 8\"><path d=\"M3 4h10M19 4h10\" stroke=\"#000\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+   "wordmark": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect class=\"frame\" x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"3\"/><rect class=\"bead one\" x=\"6.5\" y=\"8.5\" width=\"9.5\" height=\"5\" rx=\"1.2\"/><rect class=\"bead\" x=\"18.5\" y=\"6.5\" width=\"5\" height=\"9.5\" rx=\"1.2\"/><rect class=\"bead\" x=\"8.5\" y=\"16\" width=\"5\" height=\"9.5\" rx=\"1.2\"/><rect class=\"bead\" x=\"16\" y=\"18.5\" width=\"9.5\" height=\"5\" rx=\"1.2\"/></svg>"
+  },
+  {
+   "id": "tessere",
+   "name": "Tessere",
+   "means": "the tiles of a mosaic",
+   "idea": "A mosaic is an array you can walk on: every tile holds one value, and the picture is all of them. The colours are stone and glass.",
+   "light": {
+    "paper": "#F3F2EE",
+    "ink": "#1F2024",
+    "primary": "#8E3A93",
+    "secondary": "#0E6E9E",
+    "warning": "#D9A91E",
+    "success": "#2F8A57",
+    "lift": "#FFFFFF"
+   },
+   "dark": {
+    "paper": "#15161A",
+    "ink": "#ECEAE4",
+    "primary": "#D68BE0",
+    "secondary": "#6FC3EC",
+    "warning": "#EBC44E",
+    "success": "#7FCF9B",
+    "lift": "#30323A"
+   },
+   "names": {
+    "paper": "marble",
+    "ink": "basalt",
+    "primary": "porphyry purple",
+    "secondary": "blue glass",
+    "warning": "gold leaf",
+    "success": "malachite"
+   },
+   "night": "the same floor by candlelight",
+   "display": "'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif",
+   "font": "'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif",
+   "mono": "'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+   "fontNames": [
+    "Space Grotesk",
+    "Atkinson Hyperlegible Next",
+    "Atkinson Hyperlegible Mono"
+   ],
+   "sheet": "2px",
+   "dot": "18%",
+   "paperImage": "none",
+   "shapes": "three tiles before a heading, a row of tiles as a rule, square dots and square corners",
+   "beadsMark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 12\"><rect x=\".5\" y=\"3\" width=\"6.6\" height=\"6.6\" rx=\".8\"/><rect x=\"8.7\" y=\"1.8\" width=\"6.6\" height=\"6.6\" rx=\".8\"/><rect x=\"16.9\" y=\"3\" width=\"6.6\" height=\"6.6\" rx=\".8\"/></svg>",
+   "rodLine": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 8\"><rect x=\"1\" y=\"1.5\" width=\"5\" height=\"5\" rx=\".6\"/><rect x=\"9\" y=\"1.5\" width=\"5\" height=\"5\" rx=\".6\"/><rect x=\"17\" y=\"1.5\" width=\"5\" height=\"5\" rx=\".6\"/><rect x=\"25\" y=\"1.5\" width=\"5\" height=\"5\" rx=\".6\"/></svg>",
+   "wordmark": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect class=\"bead\" x=\"3\" y=\"3\" width=\"12\" height=\"12\" rx=\"1.6\"/><rect class=\"bead one\" x=\"17\" y=\"3\" width=\"12\" height=\"12\" rx=\"1.6\"/><rect class=\"bead\" x=\"3\" y=\"17\" width=\"12\" height=\"12\" rx=\"1.6\"/><rect class=\"bead\" x=\"17\" y=\"17\" width=\"12\" height=\"12\" rx=\"1.6\"/></svg>"
+  },
+  {
+   "id": "millimetrata",
+   "name": "Millimetrata",
+   "means": "graph paper",
+   "idea": "The paper every plot was drawn on before screens: a grid of small squares, and a ruler. By night it is a blueprint.",
+   "light": {
+    "paper": "#FCFAF6",
+    "ink": "#1B2030",
+    "primary": "#C93A76",
+    "secondary": "#2259B5",
+    "warning": "#E2A51F",
+    "success": "#26895F",
+    "lift": "#FFFFFF"
+   },
+   "dark": {
+    "paper": "#0F2140",
+    "ink": "#E8EFF9",
+    "primary": "#FF9CC0",
+    "secondary": "#9CCBFF",
+    "warning": "#F2C75A",
+    "success": "#7ED6AE",
+    "lift": "#2A4573"
+   },
+   "names": {
+    "paper": "drawing paper",
+    "ink": "technical pen",
+    "primary": "rose pencil",
+    "secondary": "pen blue",
+    "warning": "amber tape",
+    "success": "green pencil"
+   },
+   "night": "a blueprint",
+   "display": "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+   "font": "'IBM Plex Serif', Georgia, 'Times New Roman', serif",
+   "mono": "'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+   "fontNames": [
+    "IBM Plex Sans",
+    "IBM Plex Serif",
+    "IBM Plex Mono"
+   ],
+   "sheet": "1px",
+   "dot": "50%",
+   "paperImage": "linear-gradient(color-mix(in oklab, var(--secondary) 13%, transparent) 1px, transparent 1px) 0 0 / 1rem 1rem, linear-gradient(90deg, color-mix(in oklab, var(--secondary) 13%, transparent) 1px, transparent 1px) 0 0 / 1rem 1rem",
+   "shapes": "the ticks of a ruler before a heading and as a rule, a grid on the paper, round dots like plotted points",
+   "beadsMark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 12\"><path d=\"M1 10.5h22M2 10.5V5.5M7 10.5V7.5M12 10.5V1.5M17 10.5V7.5M22 10.5V5.5\" stroke=\"#000\" stroke-width=\"1.5\" fill=\"none\"/></svg>",
+   "rodLine": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 8\"><path d=\"M0 7h32M.6 7V1M4 7V4.6M8 7V4.6M12 7V4.6M16 7V2.8M20 7V4.6M24 7V4.6M28 7V4.6\" stroke=\"#000\" stroke-width=\"1.1\" fill=\"none\"/></svg>",
+   "wordmark": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect class=\"bead one\" x=\"16\" y=\"3\" width=\"13\" height=\"13\"/><path class=\"frame\" d=\"M16 3v26M3 16h26\"/><rect class=\"frame\" x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"1\"/><circle class=\"bead\" cx=\"9.5\" cy=\"22.5\" r=\"2.6\"/></svg>"
+  }
+ ]
+}

@@ -22,7 +22,7 @@
 ## glowing peony while it is built and jade once it is done. No other module writes CSS or
 ## names a colour: pages use `blocks.nim`.
 
-import std/[os, strformat, strutils]
+import std/[os, strformat, strutils, json, tables]
 when defined(singleFile): import std/base64
 
 const
@@ -65,6 +65,29 @@ const fonts =
   # code
   face("JetBrains Mono", "jetbrains-mono-latin-wght-normal.woff2", "100 800", "normal")
 
+const tryFaces* = [
+  ## The typefaces of the looks that the post *The look, iterated* offers beside Abaco's (Latin
+  ## only): family, file, weights, style. A browser fetches a face only when a page uses it.
+  ("Fraunces", "fraunces-latin-wght-normal.woff2", "100 900", "normal"),
+  ("Literata", "literata-latin-wght-normal.woff2", "200 900", "normal"),
+  ("Literata", "literata-latin-wght-italic.woff2", "200 900", "italic"),
+  ("Commit Mono", "commit-mono-latin-400-normal.woff2", "400", "normal"),
+  ("Commit Mono", "commit-mono-latin-700-normal.woff2", "700", "normal"),
+  ("Space Grotesk", "space-grotesk-latin-wght-normal.woff2", "300 700", "normal"),
+  ("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-wght-normal.woff2", "200 800", "normal"),
+  ("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-wght-italic.woff2", "200 800", "italic"),
+  ("Atkinson Hyperlegible Mono", "atkinson-hyperlegible-mono-latin-wght-normal.woff2", "200 800", "normal"),
+  ("IBM Plex Sans", "ibm-plex-sans-latin-wght-normal.woff2", "100 700", "normal"),
+  ("IBM Plex Serif", "ibm-plex-serif-latin-400-normal.woff2", "400", "normal"),
+  ("IBM Plex Serif", "ibm-plex-serif-latin-400-italic.woff2", "400", "italic"),
+  ("IBM Plex Serif", "ibm-plex-serif-latin-600-normal.woff2", "600", "normal"),
+  ("IBM Plex Mono", "ibm-plex-mono-latin-400-normal.woff2", "400", "normal"),
+  ("IBM Plex Mono", "ibm-plex-mono-latin-600-normal.woff2", "600", "normal")]
+
+func tryFontsCss*(): string =
+  ## The `@font-face` rules of `tryFaces`, for a style sheet that sits in `docs/assets/`.
+  for (family, file, weight, style) in tryFaces: result.add face(family, file, weight, style)
+
 # ------------------------------------------------------------------------------------ the palette
 
 type Look* = object
@@ -89,7 +112,10 @@ const
   softShare* = 20   ## % of a colour in paper, for `--x-soft`
   textShare* = 55   ## % of a colour in ink, for `--x-text`
 
-func tokensCss(): string =
+func derivedCss*(): string =
+  ## The colours mixed from the six values. A custom property is computed where it is declared,
+  ## so an element that sets the six values for itself (`.specimen`, in the post about the look)
+  ## declares these again.
   for i, s in neutralSteps:
     result.add &"--neutral-{i}: color-mix(in oklab, var(--ink) {s}%, var(--paper));\n"
   result.add "--shade: var(--neutral-1); --line: var(--neutral-3); --muted: var(--neutral-7);\n"
@@ -98,12 +124,17 @@ func tokensCss(): string =
     result.add &"--{role}-soft: color-mix(in oklab, var(--{role}) {softShare}%, var(--paper));\n"
     if role != "warning":
       result.add &"--{role}-text: color-mix(in oklab, var(--{role}) {textShare}%, var(--ink));\n"
+
+func tokensCss(): string =
+  result = derivedCss()
   result.add "--font: 'Source Serif 4', Georgia, 'Times New Roman', serif;\n"
   result.add "--display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;\n"
   result.add "--mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;\n"
   result.add "--sheet: 6px;\n"   # the radius of a sheet: square shoulders, like the frame
+  result.add "--dot: 50%;\n"     # the radius of a dot (a step, the kind of a note): round, a bead
+  result.add "--paper-image: none;\n"   # what is drawn on the paper, under everything: nothing
 
-func lookCss(l: Look): string =
+func lookCss*(l: Look): string =
   &"--paper: {l.paper}; --ink: {l.ink}; --primary: {l.primary}; --secondary: {l.secondary}; " &
     &"--warning: {l.warning}; --success: {l.success}; --lift: {l.lift};"
 
@@ -113,7 +144,7 @@ const tokens =
 
 # --------------------------------------------------------------------------------------- the marks
 
-func svgUrl(svg: string): string =
+func svgUrl*(svg: string): string =
   ## An SVG as a CSS `url(...)`, for a mask: its colour is the background it masks.
   "url(\"data:image/svg+xml," &
     svg.multiReplace(("<", "%3C"), (">", "%3E"), ("#", "%23"), ("\"", "'")) & "\")"
@@ -132,7 +163,8 @@ const marks = &"""html {{ --beads-mark: {beadsMark}; --rod-line: {rodLine}; }}
 const rules = """
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
-body { margin: 0 auto; max-width: 44rem; padding: 0 1.1rem 3rem; background: var(--paper); color: var(--ink);
+html { background: var(--paper-image), var(--paper); }
+body { margin: 0 auto; max-width: 44rem; padding: 0 1.1rem 3rem; color: var(--ink);
   font: 400 18px/1.62 var(--font); overflow-wrap: break-word; font-optical-sizing: auto; }
 [hidden] { display: none !important; }
 a { color: var(--secondary-text); text-decoration-color: color-mix(in oklab, var(--secondary) 55%, transparent);
@@ -253,7 +285,7 @@ figure.diagram svg { display: block; margin: 0 auto; }
 .note { margin: 1.2rem 0; padding: .75rem 1.05rem .15rem; background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--sheet); }
 .note .head { display: flex; align-items: center; gap: .5rem; font: 650 .98rem/1.3 var(--display); margin-bottom: .35rem; }
-.note .head::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--neutral-5); flex: none; }
+.note .head::before { content: ""; width: .6rem; height: .6rem; border-radius: var(--dot); background: var(--neutral-5); flex: none; }
 .note .num { display: block; font: 600 .72rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .note.info .head::before { background: var(--ink); }
 .note.reference { border-color: color-mix(in oklab, var(--primary) 45%, var(--paper)); background: var(--primary-soft); }
@@ -285,7 +317,7 @@ details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bot
 /* the chain: one bead per step; it glows as peony while it is built and turns to jade when done */
 .pipeline { display: flex; flex-wrap: wrap; gap: .5rem .35rem; margin: 1.4rem 0; padding: 0; list-style: none; font: 600 .82rem var(--display); }
 .pipeline li { display: flex; align-items: center; gap: .45rem; margin: 0; padding: .38rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
-.pipeline li::before { content: ""; width: .62rem; height: .62rem; border-radius: 50%; background: var(--neutral-2); border: 1px solid var(--neutral-4); }
+.pipeline li::before { content: ""; width: .62rem; height: .62rem; border-radius: var(--dot); background: var(--neutral-2); border: 1px solid var(--neutral-4); }
 .pipeline li.started { color: var(--ink); border-color: var(--primary); }
 .pipeline li.started::before { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 .45rem var(--primary); }
 .pipeline li.done { color: var(--ink); border-color: var(--success); background: var(--success-soft); }
@@ -333,6 +365,110 @@ body > footer details.source > summary { color: var(--muted); font-size: .86rem;
 }
 """
 
+# ------------------------------------------------------------------------------- a look, as data
+
+type LookCandidate* = object
+  ## A look written as data: what the post *The look, iterated* compares. `light` and `dark` are
+  ## its six colours, `names` what each colour is called, `display`, `font` and `mono` its
+  ## typefaces as CSS font stacks, and its shapes: `sheet` and `dot` (two radii), `paperImage`
+  ## (what is drawn on the paper), `beadsMark` (before a heading), `rodLine` (a rule) and
+  ## `wordmark`, three drawings as SVG text.
+  id*, name*, means*, idea*, night*, shapes*: string
+  light*, dark*: Look
+  names*: Table[string, string]
+  display*, font*, mono*: string
+  fontNames*: seq[string]
+  sheet*, dot*, paperImage*: string
+  beadsMark*, rodLine*, wordmark*: string
+
+proc readLooks*(text: string): seq[LookCandidate] =
+  ## The looks of a `looks.json`.
+  for l in parseJson(text)["looks"]: result.add l.to(LookCandidate)
+
+func coloursCss*(c: LookCandidate, dark = false): string =
+  ## The declarations that give an element the colours of `c`, in one mode.
+  if dark: lookCss(c.dark) & " --code-share: 85%; --glow: 1; color-scheme: dark;"
+  else: lookCss(c.light) & " --code-share: 60%; --glow: 0; color-scheme: light;"
+
+func shapesCss*(c: LookCandidate): string =
+  &"--sheet: {c.sheet}; --dot: {c.dot}; --paper-image: {c.paperImage}; " &
+    &"--beads-mark: {svgUrl(c.beadsMark)}; --rod-line: {svgUrl(c.rodLine)};"
+
+func fontsCss*(c: LookCandidate): string =
+  &"--font: {c.font}; --display: {c.display}; --mono: {c.mono};"
+
+# -------------------------------------------------------------------------- trying another look
+#
+# The post *The look, iterated* shows other looks beside Abaco and lets a reader wear one on
+# every page (blocks.nim: `nbLookSpecimen`, `nbLookPicker`, `nbFontSample`). The looks themselves
+# are data of that post; these are the rules of its blocks, from the tokens like every other.
+
+const tryLooks* = readLooks(staticRead(
+  currentSourcePath().parentDir / "devlog" / "data" / "the_look_iterated" / "looks.json"))
+  ## The looks a reader can wear while the choice is open. The first is the look of the site.
+  ## TEMPORARY, with `tryCss`, `tryFaces` and the try-out scripts of blocks.nim: the pull request
+  ## that applies Pietro's choice removes them (the post keeps its own copy of what it shows).
+
+func tryCssOf(looks: openArray[LookCandidate]): string =
+  ## A look worn by the whole page: `<html data-try-colours="telaio" data-try-shapes=...
+  ## data-try-fonts=...>`, set by the script in the head of every page (blocks.nim).
+  for c in looks:
+    result.add &"html:root[data-try-colours=\"{c.id}\"] {{ {c.coloursCss} }}\n"
+    result.add &"html:root[data-try-colours=\"{c.id}\"][data-look=\"dark\"] {{ {c.coloursCss(dark = true)} }}\n"
+    result.add &"html:root[data-try-shapes=\"{c.id}\"] {{ {c.shapesCss} }}\n"
+    result.add &"html:root[data-try-fonts=\"{c.id}\"] {{ {c.fontsCss} }}\n"
+
+const tryCss = tryCssOf(tryLooks)
+
+const tryRules = """
+/* a specimen: a small page in a frame, in the look whose classes it carries */
+.looks-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .8rem; margin: 1.4rem 0 .6rem; }
+.specimen { """ & derivedCss().replace("\n", " ") & """
+  background: var(--paper-image), var(--paper); color: var(--ink); font: 400 15px/1.5 var(--font);
+  border: 1px solid var(--neutral-4); border-radius: 10px; padding: .2rem .9rem .9rem; min-width: 0; color-scheme: light; }
+.specimen.dark { color-scheme: dark; }
+.specimen .masthead { margin-top: .5rem; padding-bottom: .8rem; }
+.specimen .wordmark { font-size: 1.1rem; }
+.specimen h2 { font-size: 1.22rem; margin: 1rem 0 .45rem; padding: 0; }
+.specimen p { margin: 0 0 .6rem; }
+.specimen a { text-decoration: underline; }
+.specimen .note { margin: .6rem 0; padding: .5rem .8rem .05rem; }
+.specimen .note .head { font-size: .9rem; margin-bottom: .15rem; }
+.specimen .pipeline { margin: .8rem 0; font-size: .74rem; gap: .35rem .3rem; }
+.specimen .pipeline li { padding: .28rem .6rem; }
+.specimen pre { margin: .7rem 0; }
+.specimen pre > code { font-size: 12px; padding: .6rem .75rem; }
+.specimen .md-table { margin: .7rem 0; }
+.specimen .md-table table { font-size: .82rem; }
+.specimen hr { margin: .9rem 0 0; }
+.looks-caption { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1.6rem;
+  color: var(--muted); font: 500 .86rem/1.4 var(--display); }
+/* the buttons that put a look on: one of a group is pressed */
+.wear { font: 600 .86rem var(--display); color: var(--ink); background: var(--surface); border: 1px solid var(--neutral-5);
+  border-radius: 999px; min-height: 44px; padding: 0 1rem; cursor: pointer; }
+.wear:hover { border-color: var(--ink); }
+.wear[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.picker { margin: 1.4rem 0; padding: .9rem 1.05rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
+.picker[data-off] { display: none; }
+.picker .row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 .7rem; }
+.picker .row > span { flex: 0 0 100%; font: 650 .74rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.picker .now { margin: .2rem 0 0; font: 500 .9rem/1.4 var(--display); }
+/* the typefaces of a look, in the page's own colours */
+.font-sample { margin: 1rem 0; padding: .8rem 1rem .3rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
+.font-sample .who { font: 600 .72rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 .3rem; }
+.font-sample .big { font: 720 1.5rem/1.2 var(--display); letter-spacing: -.02em; margin: 0 0 .4rem; }
+.font-sample .text { font: 400 1rem/1.6 var(--font); margin: 0 0 .5rem; }
+.font-sample pre { margin: 0 0 .6rem; }
+.font-sample pre > code { font-family: var(--mono); }
+/* on every page, while a look is being tried: what is worn, and the way back */
+.trying { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: 0 -1.1rem; padding: .45rem 1.1rem;
+  background: var(--warning-soft); border-bottom: 1px solid var(--warning); font: 500 .82rem/1.35 var(--display); }
+.trying a { color: var(--ink); }
+.trying button { font: inherit; font-weight: 650; color: var(--ink); background: transparent; border: 1px solid var(--neutral-6);
+  border-radius: 999px; min-height: 32px; padding: 0 .7rem; cursor: pointer; }
+@media print { .trying, .picker { display: none; } }
+"""
+
 func scoped*(rules, scope: string): string =
   ## Puts `scope` before every selector of `rules`; `html` itself becomes `scope`. Rules inside
   ## `@media` are scoped too; comments are kept. (Used by the review mode, `review.nim`.)
@@ -355,7 +491,7 @@ func scoped*(rules, scope: string): string =
       let close = rules.find('}', e)
       result.add sels.join(", ") & " " & rules[e .. close]; i = close + 1
 
-const css* = fonts & tokens & marks & rules
+const css* = fonts & tokens & marks & rules & tryRules & tryFontsCss() & tryCss
   ## All the CSS of a page.
 
 const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true">""" &
