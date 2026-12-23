@@ -1,0 +1,13 @@
+{"about": "Written by experiments.sh: each try, whether it worked, and the line that says why not.",
+ "nim": "2.4.4", "nimony": "0.6.5",
+ "tries": [
+  {"library": "Arraymancer", "target": "Nim 2, native", "ok": true, "seconds": 2.9, "why": ""},
+  {"library": "Arraymancer", "target": "Nim 2, JavaScript", "ok": false, "seconds": 0.5, "why": "mratsim_Arraymancer/src/arraymancer/laser/tensor/datatypes.nim(79, 25) Error: attempting to call undeclared routine: 'deallocShared'"},
+  {"library": "Arraymancer", "target": "Nimony", "ok": false, "seconds": 0.5, "why": "../..mratsim_Arraymancer/src/arraymancer/laser/compiler_optim_hints.nim(6, 7) Error: undeclared identifier: NimMajor"},
+  {"library": "Arraymancer, a matrix product", "target": "Nim 2, native, with the system's BLAS", "ok": true, "seconds": 2.8, "why": ""},
+  {"library": "Arraymancer, a matrix product", "target": "Nim 2, native, told of a BLAS that is not there", "ok": false, "seconds": 1.9, "why": "could not load: libnotthere.so(|.3|.2|.1|.0)"},
+  {"library": "manu", "target": "Nim 2, native", "ok": true, "seconds": 1.1, "why": ""},
+  {"library": "manu", "target": "Nim 2, JavaScript", "ok": false, "seconds": 0.5, "why": "planetis-m_manu/manu/aligned_allocs.nim(19, 16) Error: undeclared identifier: 'alloc'"},
+  {"library": "manu", "target": "Nimony", "ok": false, "seconds": 0.0, "why": "Error: unhandled exception: nifcore.nim(1964, 3) `b.openTags.len > 0` closeTag with no matching openTag [AssertionDefect]"}
+ ]
+}

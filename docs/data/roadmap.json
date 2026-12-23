@@ -64,7 +64,9 @@
           "what": "An in-depth article on what Nim has today: Arraymancer, neo, flambeau, numericalnim, datamancer, nimblas and nimlapack, the SciNim organisation, and what Nimony changes. Who made each, when, what state it is in, how they fit together, and what nimarray should learn or reuse from each.",
           "done_when": "Every library named is described from its own source and history, with links, and the article ends with what it changes for nimarray.",
           "owner": "Research arrays and tensors in Nim",
-          "status": "started"
+          "status": "done",
+          "post": "tensors-and-arrays-in-nim",
+          "pr": "9"
         },
         {
           "id": "array-api-standard",
@@ -131,6 +133,14 @@
           "title": "The backend behind a C ABI: a static library, or from source",
           "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each.",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
+          "status": "planned"
+        },
+        {
+          "id": "arraymancer-bridge",
+          "kind": "build",
+          "title": "A bridge to Arraymancer",
+          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy nimarray's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array nimarray did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript.",
+          "done_when": "A function written against nimarray's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
           "status": "planned"
         },
         {
