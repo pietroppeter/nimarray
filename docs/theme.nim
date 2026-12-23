@@ -280,6 +280,8 @@ details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bot
 .pipeline li.started::before { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 .45rem var(--primary); }
 .pipeline li.done { color: var(--ink); border-color: var(--success); background: var(--success-soft); }
 .pipeline li.done::before { background: var(--success); border-color: var(--success); }
+.pipeline li.blocked { color: var(--ink); border-color: var(--warning); background: var(--warning-soft); }
+.pipeline li.blocked::before { background: var(--warning); border-color: var(--warning); }
 .pipeline li.linked { position: relative; }
 .pipeline li.linked a { color: inherit; text-decoration: none; }
 .pipeline li.linked a::after { content: ""; position: absolute; inset: 0; border-radius: 999px; }

@@ -2,6 +2,7 @@
 ## kind: tooling
 import std/[strutils, strformat, json, os]
 import nimib
+import tabelline, tabelline/nimib
 import ../blocks, ../site
 
 nbInit
@@ -160,6 +161,176 @@ is an element.
 Three beads on a rod mark a heading, a rod with beads is a rule, and a step of the roadmap is a
 bead. The button at the top switches between light and dark. The fonts are the ones nimaki
 uses; only the colours and the marks are new.
+"""
+
+nbText: """
+### The six colours
+
+Every colour of the site is one of six values per mode, or a mix of them made by the browser.
+This table is built from `docs/theme.nim`, so it shows what the pages really use:
+"""
+
+block:
+  type Row = object
+    token, light, dark, role: string
+  let rows = @[
+    Row(token: "paper", light: light.paper, dark: dark.paper, role: "boxwood: the page"),
+    Row(token: "ink", light: light.ink, dark: dark.ink, role: "walnut: text, and the frame of the mark"),
+    Row(token: "primary", light: light.primary, dark: dark.primary, role: "red lacquer: the reference, and the step being built"),
+    Row(token: "secondary", light: light.secondary, dark: dark.secondary, role: "indigo: nimarray, Nim, links, headings"),
+    Row(token: "warning", light: light.warning, dark: dark.warning, role: "brass: something to watch (never text)"),
+    Row(token: "success", light: light.success, dark: dark.success, role: "jade: done"),
+  ]
+  let t = tabella(rows, rownameCol = "token"):
+    tabHeader "Abaco's tokens", "six values per mode"
+    colsLabel {"role": "what it is for"}
+    fmtSwatch ["light", "dark"]
+    optCssTheme()
+  nbTable t
+
+nbText: """
+That table is itself a component: a table made with tabelline, for data. A few rows of text
+are a Markdown table instead, as the one about nimaki's parts above.
+
+### The mark, drawn by the page
+
+A page can draw with code. This abacus is SVG text written by a few lines of Nim when the page
+is built, and it takes its colours from the tokens, so it changes with the mode. Each rod shows
+a digit of the year, as a soroban does: a bead above the bar counts five, each bead below counts
+one, and a bead counts when it touches the bar.
+"""
+
+block:
+  let digits = [2, 0, 2, 6]
+  var svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" width="330" role="img" aria-label="A soroban showing 2026">"""
+  svg.add """<rect x="6" y="6" width="208" height="138" rx="6" fill="none" stroke="currentColor" stroke-width="5"/>"""
+  svg.add """<path d="M6 46h208" stroke="currentColor" stroke-width="5"/>"""
+  for i, d in digits:
+    let x = 38 + i * 48
+    svg.add &"""<path d="M{x} 8v134" stroke="currentColor" stroke-width="2"/>"""
+    # the bead of five: against the bar when the digit is five or more
+    let fiveY = if d >= 5: 34 else: 20
+    svg.add &"""<ellipse cx="{x}" cy="{fiveY}" rx="17" ry="9" fill="var(--primary)"/>"""
+    # the four beads of one: the first `d mod 5` are pushed up against the bar
+    for k in 0 ..< 4:
+      let y = if k < d mod 5: 60 + k * 19 else: 79 + k * 19
+      svg.add &"""<ellipse cx="{x}" cy="{y}" rx="17" ry="9" fill="var(--secondary)"/>"""
+  svg.add "</svg>"
+  nbSvg svg, "`nbSvg`: a soroban showing 2026. Red beads count five, indigo beads count one."
+
+nbText: """
+### Notes
+
+A note is a sheet set apart. Its colour says what it is about. These are all seven kinds:
+"""
+
+nbNote "An aside, with no kind: `nkPlain`.", nkPlain, "Plain"
+nbNote "Information, or a page to go to: `nkInfo`.", nkInfo, "Info"
+nbNote "What the Array API standard says, or what NumPy does: `nkReference`, in red lacquer.", nkReference, "The reference"
+nbNote "How nimarray does it in Nim and Nimony, and why: `nkNim`, in indigo.", nkNim, "Nim"
+nbNote "What is done, and what was checked: `nkDone`, in jade.", nkDone, "Done"
+nbNote "Something to watch out for: `nkWarning`, in brass.", nkWarning, "Warning"
+nbNote "What is still open, for Pietro or for a later step: `nkQuestion`.", nkQuestion, "Question"
+
+nbText: """
+### Cards
+
+Cards are notes in a grid, each with a small line above its title and usually a link. The home
+page and the devlog index are made of them.
+"""
+
+nbCards "examples of cards":
+  nbCard("A card with a link", "../../roadmap/", "kept up to date", nkInfo):
+    nbText "It goes to the roadmap."
+  nbCard("A post about building", "", "23 Dec 2026 B · build", nkReference):
+    nbText "How the devlog shows a post of kind `build`."
+  nbCard("A post of research", "", "23 Dec 2026 C · research", nkNim):
+    nbText "How it shows a post of kind `research`."
+
+nbText: """
+### Beads
+
+A step is a bead, with one of four statuses. In a table the same statuses are words:
+"""
+
+nbPipeline [("planned", stPlanned), ("started", stStarted), ("done", stDone), ("blocked", stBlocked)]
+
+nbText: "| Status | In a table |\n| --- | --- |\n" &
+  "| planned | " & status(stPlanned) & " |\n| started | " & status(stStarted) & " |\n" &
+  "| done | " & status(stDone) & " |\n| blocked | " & status(stBlocked) & " |\n"
+
+nbText: """
+### Code
+
+Nim that can run, runs when the page is built, and its output is shown under it:
+"""
+
+nbCode:
+  var total = 0
+  for bead in [5, 1, 1]: total += bead
+  echo "the rod shows ", total
+
+nbText: """
+Code in other languages is a fence, highlighted when the page is built. Python, as NumPy's
+users write it:
+
+```python
+import numpy as np
+
+a = np.arange(6).reshape(2, 3)   # [[0 1 2] [3 4 5]]
+print(a.sum(axis=0))             # [3 5 7]
+```
+
+A shell command, and some JSON:
+
+```sh
+sh tools/nimonytest.sh
+```
+
+```json
+{"id": "stage", "status": "started"}
+```
+
+Inside a sentence, code looks like `a.sum(axis = 0)`, and a colour written as code gets a
+dot of itself, a swatch.
+
+### Folds
+
+Long listings and raw data are folded away under a line to press:
+"""
+
+nbFold "The pin, as the file has it":
+  nbText: "```text\n" & readFile(repoDir / "reference" / "PIN").strip & "\n```"
+
+nbText: """
+### Text
+
+The text is a serif, [a link is indigo](../../roadmap/), **strong text is heavier** and
+*emphasis is italic*. Headings are a grotesque, with three beads before a section and none
+before a subsection such as this one.
+
+> A quotation is set apart like this.
+
+1. A numbered list counts in indigo.
+2. So does its second item.
+
+- A plain list has beads of its own.
+- Like this.
+
+A rule is a rod with its beads:
+
+---
+
+### What every page has
+
+- **The header**: a way back, the button for light and dark, the mark and the name, the part of
+  the site, and whether the page is kept up to date or dated.
+- **The title**: a small line above it (the date, the letter and the kind of a post), the
+  title, and a lede in italic.
+- **The review line**: the version of the page and the **✎ Review** button, to select text and
+  comment on it.
+- **The contents**, with a small arrow beside every heading that goes back to them.
+- **The footer**: what built the page, the pin, and the page's own source, folded.
 """
 
 nbNote """
