@@ -9,7 +9,7 @@
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
-## - `nbPipeline stages`: the parts of the library as beads: lacquer while built, jade when done;
+## - `nbPipeline stages`: the parts of the library as beads: peony while built, jade when done;
 ##   with a link each, `(name, status, href)`, the whole bead is the link
 ## - `status(s)`: a status as Markdown-safe text for a table cell
 ## - colour swatches: a small dot of the colour beside a CSS colour, written `#205ea6`
@@ -506,7 +506,7 @@ proc addPipeline*(nb: var Nb, stages: openArray[(string, Status)]) =
   nb.add newNbPipeline(stages = names, states = states)
 
 template nbPipeline*(tstages: openArray[(string, Status)]) =
-  ## The steps, in order, as beads: grey (planned), glowing lacquer (started), jade
+  ## The steps, in order, as beads: grey (planned), glowing peony (started), jade
   ## (done). `nbPipeline [("concepts", stStarted), ("creation", stPlanned)]`.
   nb.addPipeline(tstages)
 

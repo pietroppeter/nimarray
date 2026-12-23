@@ -211,7 +211,7 @@ nbSave
   the colours of the look, with its text folded under it; `nbSvg(svgText, caption)` for a
   drawing the page makes itself.
 - The look is Abaco (`docs/theme.nim`), in two modes, light and dark, from six colour tokens
-  per mode: paper (boxwood), ink (walnut), primary (red lacquer: the reference, and what is
+  per mode: paper (boxwood), ink (walnut), primary (peony pink: the reference, and what is
   being built now), secondary (indigo: nimarray, Nim, links), warning (brass, never text),
   success (jade: done). Check a new block in both modes and at 390px wide.
 - Every page has a table of contents when it has sections (`nbToc`; `usePost` adds it).

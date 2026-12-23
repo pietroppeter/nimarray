@@ -23,7 +23,7 @@ nbText: &"""
 ## Where it stands
 
 There is no array yet. Version {nimarrayVersion} is the stage: the rules, the checks and this
-site. Each step below is a bead: grey when planned, red while it is built, green when done.
+site. Each step below is a bead: grey when planned, pink while it is built, green when done.
 """
 
 nbPipeline phases.pipeline("roadmap/")

@@ -11,7 +11,7 @@
 ## they are:
 ##
 ## - paper is boxwood, ink is walnut;
-## - primary is red lacquer, the colour of the reference: what is about the Array API standard
+## - primary is peony pink, the colour of the reference: what is about the Array API standard
 ##   and NumPy, and what is being built now (it glows);
 ## - secondary is indigo, nimarray's colour: what is about Nim and Nimony, links and places;
 ## - warning is brass (never text), success is jade: how a step went.
@@ -19,7 +19,7 @@
 ## Shape says the kind of thing: three beads on a rod are a place (a section heading); a rod
 ## with its beads is a rule (the edge of the masthead and the footer); a sheet with square
 ## shoulders, like the frame, is something set apart (notes, cards, code); a bead is a step,
-## glowing lacquer while it is built and jade once it is done. No other module writes CSS or
+## glowing peony while it is built and jade once it is done. No other module writes CSS or
 ## names a colour: pages use `blocks.nim`.
 
 import std/[os, strformat, strutils]
@@ -74,14 +74,14 @@ type Look* = object
 const
   light* = Look(paper: "#F5F1E6",      # boxwood, pale
                  ink: "#2A211C",        # walnut
-                 primary: "#C2362B",    # red lacquer
+                 primary: "#B8346F",    # peony pink
                  secondary: "#2F4FA8",  # indigo
                  warning: "#D9A21B",    # brass
                  success: "#2E8B6A",    # jade
                  lift: "#FFFFFF")
   dark* = Look(paper: "#1C1613",       # walnut under a lamp
                 ink: "#EFE7DA",
-                primary: "#F0665A",     # lacquer in the lamplight
+                primary: "#F283B1",     # peony in the lamplight
                 secondary: "#8FA8F2",   # indigo, lifted
                 warning: "#EDBE4A", success: "#6CC9A4", lift: "#3A2E27")
 
@@ -282,7 +282,7 @@ details.fold > summary::before { content: "▸"; color: var(--secondary); transi
 details.fold[open] > summary::before { transform: rotate(90deg); }
 details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bottom: .8rem; }
 
-/* the chain: one bead per step; it glows as lacquer while it is built and turns to jade when done */
+/* the chain: one bead per step; it glows as peony while it is built and turns to jade when done */
 .pipeline { display: flex; flex-wrap: wrap; gap: .5rem .35rem; margin: 1.4rem 0; padding: 0; list-style: none; font: 600 .82rem var(--display); }
 .pipeline li { display: flex; align-items: center; gap: .45rem; margin: 0; padding: .38rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 .pipeline li::before { content: ""; width: .62rem; height: .62rem; border-radius: 50%; background: var(--neutral-2); border: 1px solid var(--neutral-4); }
@@ -363,7 +363,7 @@ const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true">""" &
   """<circle class="bead" cx="10.5" cy="10.5" r="3.4"/><circle class="bead one" cx="21.5" cy="10.5" r="3.4"/>""" &
   """<circle class="bead" cx="10.5" cy="21.5" r="3.4"/><circle class="bead" cx="21.5" cy="21.5" r="3.4"/></svg>"""
   ## nimarray's mark: a frame with two rods of two beads, a 2 by 2 array, one bead in the
-  ## reference's lacquer. The header puts it before the name; its colours come from the tokens.
+  ## reference's peony. The header puts it before the name; its colours come from the tokens.
 
 proc assetHref*(name, pageFile: string): string =
   ## The link from a page (its HTML file) to a file the pages share, `docs/assets/<name>`.

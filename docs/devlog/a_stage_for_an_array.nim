@@ -159,7 +159,7 @@ Italian: beads on rods in a wooden frame, the oldest array there is. A rod is an
 is an element.
 
 - Paper is boxwood and ink is walnut.
-- Red lacquer is the reference: what the standard says and what NumPy does, and the step being
+- Peony pink is the reference: what the standard says and what NumPy does, and the step being
   built now.
 - Indigo is nimarray: Nim, Nimony, links.
 - Brass warns, and jade says done.
@@ -182,7 +182,7 @@ block:
   let rows = @[
     Row(token: "paper", light: light.paper, dark: dark.paper, role: "boxwood: the page"),
     Row(token: "ink", light: light.ink, dark: dark.ink, role: "walnut: text, and the frame of the mark"),
-    Row(token: "primary", light: light.primary, dark: dark.primary, role: "red lacquer: the reference, and the step being built"),
+    Row(token: "primary", light: light.primary, dark: dark.primary, role: "peony pink: the reference, and the step being built"),
     Row(token: "secondary", light: light.secondary, dark: dark.secondary, role: "indigo: nimarray, Nim, links, headings"),
     Row(token: "warning", light: light.warning, dark: dark.warning, role: "brass: something to watch (never text)"),
     Row(token: "success", light: light.success, dark: dark.success, role: "jade: done"),
@@ -222,7 +222,7 @@ block:
       let y = if k < d mod 5: 60 + k * 19 else: 79 + k * 19
       svg.add &"""<ellipse cx="{x}" cy="{y}" rx="17" ry="9" fill="var(--secondary)"/>"""
   svg.add "</svg>"
-  nbSvg svg, "`nbSvg`: a soroban showing 2026. Red beads count five, indigo beads count one."
+  nbSvg svg, "`nbSvg`: a soroban showing 2026. Pink beads count five, indigo beads count one."
 
 nbText: """
 ### A diagram
@@ -248,7 +248,7 @@ A note is a sheet set apart. Its colour says what it is about. These are all sev
 
 nbNote "An aside, with no kind: `nkPlain`.", nkPlain, "Plain"
 nbNote "Information, or a page to go to: `nkInfo`.", nkInfo, "Info"
-nbNote "What the Array API standard says, or what NumPy does: `nkReference`, in red lacquer.", nkReference, "The reference"
+nbNote "What the Array API standard says, or what NumPy does: `nkReference`, in peony pink.", nkReference, "The reference"
 nbNote "How nimarray does it in Nim and Nimony, and why: `nkNim`, in indigo.", nkNim, "Nim"
 nbNote "What is done, and what was checked: `nkDone`, in jade.", nkDone, "Done"
 nbNote "Something to watch out for: `nkWarning`, in brass.", nkWarning, "Warning"
@@ -359,6 +359,11 @@ nbNote """
 The look was made in one sitting, without Pietro. Is Abaco the right name and the right
 palette, or should nimarray look like something else? The step `look` of the roadmap is an
 article that tries variations side by side, to choose from.
+
+**Pietro's answer**, 23 December 2026, on the palette: the primary colour, then a red lacquer,
+read as a warning or an error; "a pink or a purple?". It is now a peony pink (a purple would
+sit too close to the indigo), in [the six colours](#the-six-colours) above. The name and the
+rest of the look stay open for the article.
 """, nkQuestion, "For Pietro"
 
 nbText: """
