@@ -1,0 +1,1593 @@
+{
+ "source": "https://github.com/data-apis/array-api",
+ "commit": "ff497ed83220372eb689a4fb0878c831470f93bc",
+ "commit_date": "2026-07-22",
+ "first_commit": "2020-05-11",
+ "first_draft_tagged": "2020-11-10",
+ "commits": 818,
+ "authors": 40,
+ "versions": [
+  {
+   "version": "2021.12",
+   "tagged": "2022-05-02",
+   "sections": {
+    "creation_functions": {
+     "group": "core",
+     "title": "Creation",
+     "names": [
+      "arange",
+      "asarray",
+      "empty",
+      "empty_like",
+      "eye",
+      "from_dlpack",
+      "full",
+      "full_like",
+      "linspace",
+      "meshgrid",
+      "ones",
+      "ones_like",
+      "tril",
+      "triu",
+      "zeros",
+      "zeros_like"
+     ]
+    },
+    "data_type_functions": {
+     "group": "core",
+     "title": "Data types",
+     "names": [
+      "astype",
+      "broadcast_arrays",
+      "broadcast_to",
+      "can_cast",
+      "finfo",
+      "iinfo",
+      "result_type"
+     ]
+    },
+    "elementwise_functions": {
+     "group": "core",
+     "title": "Elementwise",
+     "names": [
+      "abs",
+      "acos",
+      "acosh",
+      "add",
+      "asin",
+      "asinh",
+      "atan",
+      "atan2",
+      "atanh",
+      "bitwise_and",
+      "bitwise_invert",
+      "bitwise_left_shift",
+      "bitwise_or",
+      "bitwise_right_shift",
+      "bitwise_xor",
+      "ceil",
+      "cos",
+      "cosh",
+      "divide",
+      "equal",
+      "exp",
+      "expm1",
+      "floor",
+      "floor_divide",
+      "greater",
+      "greater_equal",
+      "isfinite",
+      "isinf",
+      "isnan",
+      "less",
+      "less_equal",
+      "log",
+      "log10",
+      "log1p",
+      "log2",
+      "logaddexp",
+      "logical_and",
+      "logical_not",
+      "logical_or",
+      "logical_xor",
+      "multiply",
+      "negative",
+      "not_equal",
+      "positive",
+      "pow",
+      "remainder",
+      "round",
+      "sign",
+      "sin",
+      "sinh",
+      "sqrt",
+      "square",
+      "subtract",
+      "tan",
+      "tanh",
+      "trunc"
+     ]
+    },
+    "linear_algebra_functions": {
+     "group": "core",
+     "title": "Linear algebra (core)",
+     "names": [
+      "matmul",
+      "matrix_transpose",
+      "tensordot",
+      "vecdot"
+     ]
+    },
+    "manipulation_functions": {
+     "group": "core",
+     "title": "Manipulation",
+     "names": [
+      "concat",
+      "expand_dims",
+      "flip",
+      "permute_dims",
+      "reshape",
+      "roll",
+      "squeeze",
+      "stack"
+     ]
+    },
+    "searching_functions": {
+     "group": "core",
+     "title": "Searching",
+     "names": [
+      "argmax",
+      "argmin",
+      "nonzero",
+      "where"
+     ]
+    },
+    "set_functions": {
+     "group": "core",
+     "title": "Sets",
+     "names": [
+      "unique_all",
+      "unique_counts",
+      "unique_inverse",
+      "unique_values"
+     ]
+    },
+    "sorting_functions": {
+     "group": "core",
+     "title": "Sorting",
+     "names": [
+      "argsort",
+      "sort"
+     ]
+    },
+    "statistical_functions": {
+     "group": "core",
+     "title": "Statistics",
+     "names": [
+      "max",
+      "mean",
+      "min",
+      "prod",
+      "std",
+      "sum",
+      "var"
+     ]
+    },
+    "utility_functions": {
+     "group": "core",
+     "title": "Utility",
+     "names": [
+      "all",
+      "any"
+     ]
+    },
+    "linalg": {
+     "group": "extension",
+     "title": "linalg extension",
+     "names": [
+      "cholesky",
+      "cross",
+      "det",
+      "diagonal",
+      "eigh",
+      "eigvalsh",
+      "inv",
+      "matmul",
+      "matrix_norm",
+      "matrix_power",
+      "matrix_rank",
+      "matrix_transpose",
+      "outer",
+      "pinv",
+      "qr",
+      "slogdet",
+      "solve",
+      "svd",
+      "svdvals",
+      "tensordot",
+      "trace",
+      "vecdot",
+      "vector_norm"
+     ]
+    },
+    "array_object": {
+     "group": "array",
+     "title": "Array object",
+     "names": [
+      "T",
+      "__abs__",
+      "__add__",
+      "__and__",
+      "__array_namespace__",
+      "__bool__",
+      "__dlpack__",
+      "__dlpack_device__",
+      "__eq__",
+      "__float__",
+      "__floordiv__",
+      "__ge__",
+      "__getitem__",
+      "__gt__",
+      "__index__",
+      "__int__",
+      "__invert__",
+      "__le__",
+      "__lshift__",
+      "__lt__",
+      "__matmul__",
+      "__mod__",
+      "__mul__",
+      "__ne__",
+      "__neg__",
+      "__or__",
+      "__pos__",
+      "__pow__",
+      "__rshift__",
+      "__setitem__",
+      "__sub__",
+      "__truediv__",
+      "__xor__",
+      "device",
+      "dtype",
+      "mT",
+      "ndim",
+      "shape",
+      "size",
+      "to_device"
+     ]
+    },
+    "constants": {
+     "group": "constants",
+     "title": "Constants",
+     "names": [
+      "e",
+      "inf",
+      "nan",
+      "newaxis",
+      "pi"
+     ]
+    }
+   },
+   "added": []
+  },
+  {
+   "version": "2022.12",
+   "tagged": "2022-12-21",
+   "sections": {
+    "creation_functions": {
+     "group": "core",
+     "title": "Creation",
+     "names": [
+      "arange",
+      "asarray",
+      "empty",
+      "empty_like",
+      "eye",
+      "from_dlpack",
+      "full",
+      "full_like",
+      "linspace",
+      "meshgrid",
+      "ones",
+      "ones_like",
+      "tril",
+      "triu",
+      "zeros",
+      "zeros_like"
+     ]
+    },
+    "data_type_functions": {
+     "group": "core",
+     "title": "Data types",
+     "names": [
+      "astype",
+      "can_cast",
+      "finfo",
+      "iinfo",
+      "isdtype",
+      "result_type"
+     ]
+    },
+    "elementwise_functions": {
+     "group": "core",
+     "title": "Elementwise",
+     "names": [
+      "abs",
+      "acos",
+      "acosh",
+      "add",
+      "asin",
+      "asinh",
+      "atan",
+      "atan2",
+      "atanh",
+      "bitwise_and",
+      "bitwise_invert",
+      "bitwise_left_shift",
+      "bitwise_or",
+      "bitwise_right_shift",
+      "bitwise_xor",
+      "ceil",
+      "conj",
+      "cos",
+      "cosh",
+      "divide",
+      "equal",
+      "exp",
+      "expm1",
+      "floor",
+      "floor_divide",
+      "greater",
+      "greater_equal",
+      "imag",
+      "isfinite",
+      "isinf",
+      "isnan",
+      "less",
+      "less_equal",
+      "log",
+      "log10",
+      "log1p",
+      "log2",
+      "logaddexp",
+      "logical_and",
+      "logical_not",
+      "logical_or",
+      "logical_xor",
+      "multiply",
+      "negative",
+      "not_equal",
+      "positive",
+      "pow",
+      "real",
+      "remainder",
+      "round",
+      "sign",
+      "sin",
+      "sinh",
+      "sqrt",
+      "square",
+      "subtract",
+      "tan",
+      "tanh",
+      "trunc"
+     ]
+    },
+    "indexing_functions": {
+     "group": "core",
+     "title": "Indexing",
+     "names": [
+      "take"
+     ]
+    },
+    "linear_algebra_functions": {
+     "group": "core",
+     "title": "Linear algebra (core)",
+     "names": [
+      "matmul",
+      "matrix_transpose",
+      "tensordot",
+      "vecdot"
+     ]
+    },
+    "manipulation_functions": {
+     "group": "core",
+     "title": "Manipulation",
+     "names": [
+      "broadcast_arrays",
+      "broadcast_to",
+      "concat",
+      "expand_dims",
+      "flip",
+      "permute_dims",
+      "reshape",
+      "roll",
+      "squeeze",
+      "stack"
+     ]
+    },
+    "searching_functions": {
+     "group": "core",
+     "title": "Searching",
+     "names": [
+      "argmax",
+      "argmin",
+      "nonzero",
+      "where"
+     ]
+    },
+    "set_functions": {
+     "group": "core",
+     "title": "Sets",
+     "names": [
+      "unique_all",
+      "unique_counts",
+      "unique_inverse",
+      "unique_values"
+     ]
+    },
+    "sorting_functions": {
+     "group": "core",
+     "title": "Sorting",
+     "names": [
+      "argsort",
+      "sort"
+     ]
+    },
+    "statistical_functions": {
+     "group": "core",
+     "title": "Statistics",
+     "names": [
+      "max",
+      "mean",
+      "min",
+      "prod",
+      "std",
+      "sum",
+      "var"
+     ]
+    },
+    "utility_functions": {
+     "group": "core",
+     "title": "Utility",
+     "names": [
+      "all",
+      "any"
+     ]
+    },
+    "linalg": {
+     "group": "extension",
+     "title": "linalg extension",
+     "names": [
+      "cholesky",
+      "cross",
+      "det",
+      "diagonal",
+      "eigh",
+      "eigvalsh",
+      "inv",
+      "matmul",
+      "matrix_norm",
+      "matrix_power",
+      "matrix_rank",
+      "matrix_transpose",
+      "outer",
+      "pinv",
+      "qr",
+      "slogdet",
+      "solve",
+      "svd",
+      "svdvals",
+      "tensordot",
+      "trace",
+      "vecdot",
+      "vector_norm"
+     ]
+    },
+    "fft": {
+     "group": "extension",
+     "title": "fft extension",
+     "names": [
+      "fft",
+      "fftfreq",
+      "fftn",
+      "fftshift",
+      "hfft",
+      "ifft",
+      "ifftn",
+      "ifftshift",
+      "ihfft",
+      "irfft",
+      "irfftn",
+      "rfft",
+      "rfftfreq",
+      "rfftn"
+     ]
+    },
+    "array_object": {
+     "group": "array",
+     "title": "Array object",
+     "names": [
+      "T",
+      "__abs__",
+      "__add__",
+      "__and__",
+      "__array_namespace__",
+      "__bool__",
+      "__complex__",
+      "__dlpack__",
+      "__dlpack_device__",
+      "__eq__",
+      "__float__",
+      "__floordiv__",
+      "__ge__",
+      "__getitem__",
+      "__gt__",
+      "__index__",
+      "__int__",
+      "__invert__",
+      "__le__",
+      "__lshift__",
+      "__lt__",
+      "__matmul__",
+      "__mod__",
+      "__mul__",
+      "__ne__",
+      "__neg__",
+      "__or__",
+      "__pos__",
+      "__pow__",
+      "__rshift__",
+      "__setitem__",
+      "__sub__",
+      "__truediv__",
+      "__xor__",
+      "device",
+      "dtype",
+      "mT",
+      "ndim",
+      "shape",
+      "size",
+      "to_device"
+     ]
+    },
+    "constants": {
+     "group": "constants",
+     "title": "Constants",
+     "names": [
+      "e",
+      "inf",
+      "nan",
+      "newaxis",
+      "pi"
+     ]
+    }
+   },
+   "added": [
+    "conj",
+    "fft.fft",
+    "fft.fftfreq",
+    "fft.fftn",
+    "fft.fftshift",
+    "fft.hfft",
+    "fft.ifft",
+    "fft.ifftn",
+    "fft.ifftshift",
+    "fft.ihfft",
+    "fft.irfft",
+    "fft.irfftn",
+    "fft.rfft",
+    "fft.rfftfreq",
+    "fft.rfftn",
+    "imag",
+    "isdtype",
+    "real",
+    "take"
+   ]
+  },
+  {
+   "version": "2023.12",
+   "tagged": "2024-02-26",
+   "sections": {
+    "creation_functions": {
+     "group": "core",
+     "title": "Creation",
+     "names": [
+      "arange",
+      "asarray",
+      "empty",
+      "empty_like",
+      "eye",
+      "from_dlpack",
+      "full",
+      "full_like",
+      "linspace",
+      "meshgrid",
+      "ones",
+      "ones_like",
+      "tril",
+      "triu",
+      "zeros",
+      "zeros_like"
+     ]
+    },
+    "data_type_functions": {
+     "group": "core",
+     "title": "Data types",
+     "names": [
+      "astype",
+      "can_cast",
+      "finfo",
+      "iinfo",
+      "isdtype",
+      "result_type"
+     ]
+    },
+    "elementwise_functions": {
+     "group": "core",
+     "title": "Elementwise",
+     "names": [
+      "abs",
+      "acos",
+      "acosh",
+      "add",
+      "asin",
+      "asinh",
+      "atan",
+      "atan2",
+      "atanh",
+      "bitwise_and",
+      "bitwise_invert",
+      "bitwise_left_shift",
+      "bitwise_or",
+      "bitwise_right_shift",
+      "bitwise_xor",
+      "ceil",
+      "clip",
+      "conj",
+      "copysign",
+      "cos",
+      "cosh",
+      "divide",
+      "equal",
+      "exp",
+      "expm1",
+      "floor",
+      "floor_divide",
+      "greater",
+      "greater_equal",
+      "hypot",
+      "imag",
+      "isfinite",
+      "isinf",
+      "isnan",
+      "less",
+      "less_equal",
+      "log",
+      "log10",
+      "log1p",
+      "log2",
+      "logaddexp",
+      "logical_and",
+      "logical_not",
+      "logical_or",
+      "logical_xor",
+      "maximum",
+      "minimum",
+      "multiply",
+      "negative",
+      "not_equal",
+      "positive",
+      "pow",
+      "real",
+      "remainder",
+      "round",
+      "sign",
+      "signbit",
+      "sin",
+      "sinh",
+      "sqrt",
+      "square",
+      "subtract",
+      "tan",
+      "tanh",
+      "trunc"
+     ]
+    },
+    "indexing_functions": {
+     "group": "core",
+     "title": "Indexing",
+     "names": [
+      "take"
+     ]
+    },
+    "linear_algebra_functions": {
+     "group": "core",
+     "title": "Linear algebra (core)",
+     "names": [
+      "matmul",
+      "matrix_transpose",
+      "tensordot",
+      "vecdot"
+     ]
+    },
+    "manipulation_functions": {
+     "group": "core",
+     "title": "Manipulation",
+     "names": [
+      "broadcast_arrays",
+      "broadcast_to",
+      "concat",
+      "expand_dims",
+      "flip",
+      "moveaxis",
+      "permute_dims",
+      "repeat",
+      "reshape",
+      "roll",
+      "squeeze",
+      "stack",
+      "tile",
+      "unstack"
+     ]
+    },
+    "searching_functions": {
+     "group": "core",
+     "title": "Searching",
+     "names": [
+      "argmax",
+      "argmin",
+      "nonzero",
+      "searchsorted",
+      "where"
+     ]
+    },
+    "set_functions": {
+     "group": "core",
+     "title": "Sets",
+     "names": [
+      "unique_all",
+      "unique_counts",
+      "unique_inverse",
+      "unique_values"
+     ]
+    },
+    "sorting_functions": {
+     "group": "core",
+     "title": "Sorting",
+     "names": [
+      "argsort",
+      "sort"
+     ]
+    },
+    "statistical_functions": {
+     "group": "core",
+     "title": "Statistics",
+     "names": [
+      "cumulative_sum",
+      "max",
+      "mean",
+      "min",
+      "prod",
+      "std",
+      "sum",
+      "var"
+     ]
+    },
+    "utility_functions": {
+     "group": "core",
+     "title": "Utility",
+     "names": [
+      "all",
+      "any"
+     ]
+    },
+    "info": {
+     "group": "inspection",
+     "title": "Inspection",
+     "names": [
+      "__array_namespace_info__",
+      "capabilities",
+      "default_device",
+      "default_dtypes",
+      "devices",
+      "dtypes"
+     ]
+    },
+    "linalg": {
+     "group": "extension",
+     "title": "linalg extension",
+     "names": [
+      "cholesky",
+      "cross",
+      "det",
+      "diagonal",
+      "eigh",
+      "eigvalsh",
+      "inv",
+      "matmul",
+      "matrix_norm",
+      "matrix_power",
+      "matrix_rank",
+      "matrix_transpose",
+      "outer",
+      "pinv",
+      "qr",
+      "slogdet",
+      "solve",
+      "svd",
+      "svdvals",
+      "tensordot",
+      "trace",
+      "vecdot",
+      "vector_norm"
+     ]
+    },
+    "fft": {
+     "group": "extension",
+     "title": "fft extension",
+     "names": [
+      "fft",
+      "fftfreq",
+      "fftn",
+      "fftshift",
+      "hfft",
+      "ifft",
+      "ifftn",
+      "ifftshift",
+      "ihfft",
+      "irfft",
+      "irfftn",
+      "rfft",
+      "rfftfreq",
+      "rfftn"
+     ]
+    },
+    "array_object": {
+     "group": "array",
+     "title": "Array object",
+     "names": [
+      "T",
+      "__abs__",
+      "__add__",
+      "__and__",
+      "__array_namespace__",
+      "__bool__",
+      "__complex__",
+      "__dlpack__",
+      "__dlpack_device__",
+      "__eq__",
+      "__float__",
+      "__floordiv__",
+      "__ge__",
+      "__getitem__",
+      "__gt__",
+      "__index__",
+      "__int__",
+      "__invert__",
+      "__le__",
+      "__lshift__",
+      "__lt__",
+      "__matmul__",
+      "__mod__",
+      "__mul__",
+      "__ne__",
+      "__neg__",
+      "__or__",
+      "__pos__",
+      "__pow__",
+      "__rshift__",
+      "__setitem__",
+      "__sub__",
+      "__truediv__",
+      "__xor__",
+      "device",
+      "dtype",
+      "mT",
+      "ndim",
+      "shape",
+      "size",
+      "to_device"
+     ]
+    },
+    "constants": {
+     "group": "constants",
+     "title": "Constants",
+     "names": [
+      "e",
+      "inf",
+      "nan",
+      "newaxis",
+      "pi"
+     ]
+    }
+   },
+   "added": [
+    "__array_namespace_info__",
+    "capabilities",
+    "clip",
+    "copysign",
+    "cumulative_sum",
+    "default_device",
+    "default_dtypes",
+    "devices",
+    "dtypes",
+    "hypot",
+    "maximum",
+    "minimum",
+    "moveaxis",
+    "repeat",
+    "searchsorted",
+    "signbit",
+    "tile",
+    "unstack"
+   ]
+  },
+  {
+   "version": "2024.12",
+   "tagged": "2025-02-26",
+   "sections": {
+    "creation_functions": {
+     "group": "core",
+     "title": "Creation",
+     "names": [
+      "arange",
+      "asarray",
+      "empty",
+      "empty_like",
+      "eye",
+      "from_dlpack",
+      "full",
+      "full_like",
+      "linspace",
+      "meshgrid",
+      "ones",
+      "ones_like",
+      "tril",
+      "triu",
+      "zeros",
+      "zeros_like"
+     ]
+    },
+    "data_type_functions": {
+     "group": "core",
+     "title": "Data types",
+     "names": [
+      "astype",
+      "can_cast",
+      "finfo",
+      "iinfo",
+      "isdtype",
+      "result_type"
+     ]
+    },
+    "elementwise_functions": {
+     "group": "core",
+     "title": "Elementwise",
+     "names": [
+      "abs",
+      "acos",
+      "acosh",
+      "add",
+      "asin",
+      "asinh",
+      "atan",
+      "atan2",
+      "atanh",
+      "bitwise_and",
+      "bitwise_invert",
+      "bitwise_left_shift",
+      "bitwise_or",
+      "bitwise_right_shift",
+      "bitwise_xor",
+      "ceil",
+      "clip",
+      "conj",
+      "copysign",
+      "cos",
+      "cosh",
+      "divide",
+      "equal",
+      "exp",
+      "expm1",
+      "floor",
+      "floor_divide",
+      "greater",
+      "greater_equal",
+      "hypot",
+      "imag",
+      "isfinite",
+      "isinf",
+      "isnan",
+      "less",
+      "less_equal",
+      "log",
+      "log10",
+      "log1p",
+      "log2",
+      "logaddexp",
+      "logical_and",
+      "logical_not",
+      "logical_or",
+      "logical_xor",
+      "maximum",
+      "minimum",
+      "multiply",
+      "negative",
+      "nextafter",
+      "not_equal",
+      "positive",
+      "pow",
+      "real",
+      "reciprocal",
+      "remainder",
+      "round",
+      "sign",
+      "signbit",
+      "sin",
+      "sinh",
+      "sqrt",
+      "square",
+      "subtract",
+      "tan",
+      "tanh",
+      "trunc"
+     ]
+    },
+    "indexing_functions": {
+     "group": "core",
+     "title": "Indexing",
+     "names": [
+      "take",
+      "take_along_axis"
+     ]
+    },
+    "linear_algebra_functions": {
+     "group": "core",
+     "title": "Linear algebra (core)",
+     "names": [
+      "matmul",
+      "matrix_transpose",
+      "tensordot",
+      "vecdot"
+     ]
+    },
+    "manipulation_functions": {
+     "group": "core",
+     "title": "Manipulation",
+     "names": [
+      "broadcast_arrays",
+      "broadcast_to",
+      "concat",
+      "expand_dims",
+      "flip",
+      "moveaxis",
+      "permute_dims",
+      "repeat",
+      "reshape",
+      "roll",
+      "squeeze",
+      "stack",
+      "tile",
+      "unstack"
+     ]
+    },
+    "searching_functions": {
+     "group": "core",
+     "title": "Searching",
+     "names": [
+      "argmax",
+      "argmin",
+      "count_nonzero",
+      "nonzero",
+      "searchsorted",
+      "where"
+     ]
+    },
+    "set_functions": {
+     "group": "core",
+     "title": "Sets",
+     "names": [
+      "unique_all",
+      "unique_counts",
+      "unique_inverse",
+      "unique_values"
+     ]
+    },
+    "sorting_functions": {
+     "group": "core",
+     "title": "Sorting",
+     "names": [
+      "argsort",
+      "sort"
+     ]
+    },
+    "statistical_functions": {
+     "group": "core",
+     "title": "Statistics",
+     "names": [
+      "cumulative_prod",
+      "cumulative_sum",
+      "max",
+      "mean",
+      "min",
+      "prod",
+      "std",
+      "sum",
+      "var"
+     ]
+    },
+    "utility_functions": {
+     "group": "core",
+     "title": "Utility",
+     "names": [
+      "all",
+      "any",
+      "diff"
+     ]
+    },
+    "info": {
+     "group": "inspection",
+     "title": "Inspection",
+     "names": [
+      "__array_namespace_info__",
+      "capabilities",
+      "default_device",
+      "default_dtypes",
+      "devices",
+      "dtypes"
+     ]
+    },
+    "linalg": {
+     "group": "extension",
+     "title": "linalg extension",
+     "names": [
+      "cholesky",
+      "cross",
+      "det",
+      "diagonal",
+      "eigh",
+      "eigvalsh",
+      "inv",
+      "matmul",
+      "matrix_norm",
+      "matrix_power",
+      "matrix_rank",
+      "matrix_transpose",
+      "outer",
+      "pinv",
+      "qr",
+      "slogdet",
+      "solve",
+      "svd",
+      "svdvals",
+      "tensordot",
+      "trace",
+      "vecdot",
+      "vector_norm"
+     ]
+    },
+    "fft": {
+     "group": "extension",
+     "title": "fft extension",
+     "names": [
+      "fft",
+      "fftfreq",
+      "fftn",
+      "fftshift",
+      "hfft",
+      "ifft",
+      "ifftn",
+      "ifftshift",
+      "ihfft",
+      "irfft",
+      "irfftn",
+      "rfft",
+      "rfftfreq",
+      "rfftn"
+     ]
+    },
+    "array_object": {
+     "group": "array",
+     "title": "Array object",
+     "names": [
+      "T",
+      "__abs__",
+      "__add__",
+      "__and__",
+      "__array_namespace__",
+      "__bool__",
+      "__complex__",
+      "__dlpack__",
+      "__dlpack_device__",
+      "__eq__",
+      "__float__",
+      "__floordiv__",
+      "__ge__",
+      "__getitem__",
+      "__gt__",
+      "__index__",
+      "__int__",
+      "__invert__",
+      "__le__",
+      "__lshift__",
+      "__lt__",
+      "__matmul__",
+      "__mod__",
+      "__mul__",
+      "__ne__",
+      "__neg__",
+      "__or__",
+      "__pos__",
+      "__pow__",
+      "__rshift__",
+      "__setitem__",
+      "__sub__",
+      "__truediv__",
+      "__xor__",
+      "device",
+      "dtype",
+      "mT",
+      "ndim",
+      "shape",
+      "size",
+      "to_device"
+     ]
+    },
+    "constants": {
+     "group": "constants",
+     "title": "Constants",
+     "names": [
+      "e",
+      "inf",
+      "nan",
+      "newaxis",
+      "pi"
+     ]
+    }
+   },
+   "added": [
+    "count_nonzero",
+    "cumulative_prod",
+    "diff",
+    "nextafter",
+    "reciprocal",
+    "take_along_axis"
+   ]
+  },
+  {
+   "version": "2025.12",
+   "tagged": "2026-02-19",
+   "sections": {
+    "creation_functions": {
+     "group": "core",
+     "title": "Creation",
+     "names": [
+      "arange",
+      "asarray",
+      "empty",
+      "empty_like",
+      "eye",
+      "from_dlpack",
+      "full",
+      "full_like",
+      "linspace",
+      "meshgrid",
+      "ones",
+      "ones_like",
+      "tril",
+      "triu",
+      "zeros",
+      "zeros_like"
+     ]
+    },
+    "data_type_functions": {
+     "group": "core",
+     "title": "Data types",
+     "names": [
+      "astype",
+      "can_cast",
+      "finfo",
+      "iinfo",
+      "isdtype",
+      "result_type"
+     ]
+    },
+    "elementwise_functions": {
+     "group": "core",
+     "title": "Elementwise",
+     "names": [
+      "abs",
+      "acos",
+      "acosh",
+      "add",
+      "asin",
+      "asinh",
+      "atan",
+      "atan2",
+      "atanh",
+      "bitwise_and",
+      "bitwise_invert",
+      "bitwise_left_shift",
+      "bitwise_or",
+      "bitwise_right_shift",
+      "bitwise_xor",
+      "ceil",
+      "clip",
+      "conj",
+      "copysign",
+      "cos",
+      "cosh",
+      "divide",
+      "equal",
+      "exp",
+      "expm1",
+      "floor",
+      "floor_divide",
+      "greater",
+      "greater_equal",
+      "hypot",
+      "imag",
+      "isfinite",
+      "isinf",
+      "isnan",
+      "less",
+      "less_equal",
+      "log",
+      "log10",
+      "log1p",
+      "log2",
+      "logaddexp",
+      "logical_and",
+      "logical_not",
+      "logical_or",
+      "logical_xor",
+      "maximum",
+      "minimum",
+      "multiply",
+      "negative",
+      "nextafter",
+      "not_equal",
+      "positive",
+      "pow",
+      "real",
+      "reciprocal",
+      "remainder",
+      "round",
+      "sign",
+      "signbit",
+      "sin",
+      "sinh",
+      "sqrt",
+      "square",
+      "subtract",
+      "tan",
+      "tanh",
+      "trunc"
+     ]
+    },
+    "indexing_functions": {
+     "group": "core",
+     "title": "Indexing",
+     "names": [
+      "take",
+      "take_along_axis"
+     ]
+    },
+    "linear_algebra_functions": {
+     "group": "core",
+     "title": "Linear algebra (core)",
+     "names": [
+      "matmul",
+      "matrix_transpose",
+      "tensordot",
+      "vecdot"
+     ]
+    },
+    "manipulation_functions": {
+     "group": "core",
+     "title": "Manipulation",
+     "names": [
+      "broadcast_arrays",
+      "broadcast_shapes",
+      "broadcast_to",
+      "concat",
+      "expand_dims",
+      "flip",
+      "moveaxis",
+      "permute_dims",
+      "repeat",
+      "reshape",
+      "roll",
+      "squeeze",
+      "stack",
+      "tile",
+      "unstack"
+     ]
+    },
+    "searching_functions": {
+     "group": "core",
+     "title": "Searching",
+     "names": [
+      "argmax",
+      "argmin",
+      "count_nonzero",
+      "nonzero",
+      "searchsorted",
+      "where"
+     ]
+    },
+    "set_functions": {
+     "group": "core",
+     "title": "Sets",
+     "names": [
+      "isin",
+      "unique_all",
+      "unique_counts",
+      "unique_inverse",
+      "unique_values"
+     ]
+    },
+    "sorting_functions": {
+     "group": "core",
+     "title": "Sorting",
+     "names": [
+      "argsort",
+      "sort"
+     ]
+    },
+    "statistical_functions": {
+     "group": "core",
+     "title": "Statistics",
+     "names": [
+      "cumulative_prod",
+      "cumulative_sum",
+      "max",
+      "mean",
+      "min",
+      "prod",
+      "std",
+      "sum",
+      "var"
+     ]
+    },
+    "utility_functions": {
+     "group": "core",
+     "title": "Utility",
+     "names": [
+      "all",
+      "any",
+      "diff"
+     ]
+    },
+    "info": {
+     "group": "inspection",
+     "title": "Inspection",
+     "names": [
+      "__array_namespace_info__",
+      "capabilities",
+      "default_device",
+      "default_dtypes",
+      "devices",
+      "dtypes"
+     ]
+    },
+    "linalg": {
+     "group": "extension",
+     "title": "linalg extension",
+     "names": [
+      "cholesky",
+      "cross",
+      "det",
+      "diagonal",
+      "eig",
+      "eigh",
+      "eigvals",
+      "eigvalsh",
+      "inv",
+      "matmul",
+      "matrix_norm",
+      "matrix_power",
+      "matrix_rank",
+      "matrix_transpose",
+      "outer",
+      "pinv",
+      "qr",
+      "slogdet",
+      "solve",
+      "svd",
+      "svdvals",
+      "tensordot",
+      "trace",
+      "vecdot",
+      "vector_norm"
+     ]
+    },
+    "fft": {
+     "group": "extension",
+     "title": "fft extension",
+     "names": [
+      "fft",
+      "fftfreq",
+      "fftn",
+      "fftshift",
+      "hfft",
+      "ifft",
+      "ifftn",
+      "ifftshift",
+      "ihfft",
+      "irfft",
+      "irfftn",
+      "rfft",
+      "rfftfreq",
+      "rfftn"
+     ]
+    },
+    "array_object": {
+     "group": "array",
+     "title": "Array object",
+     "names": [
+      "T",
+      "__abs__",
+      "__add__",
+      "__and__",
+      "__array_namespace__",
+      "__bool__",
+      "__complex__",
+      "__dlpack__",
+      "__dlpack_device__",
+      "__eq__",
+      "__float__",
+      "__floordiv__",
+      "__ge__",
+      "__getitem__",
+      "__gt__",
+      "__index__",
+      "__int__",
+      "__invert__",
+      "__le__",
+      "__lshift__",
+      "__lt__",
+      "__matmul__",
+      "__mod__",
+      "__mul__",
+      "__ne__",
+      "__neg__",
+      "__or__",
+      "__pos__",
+      "__pow__",
+      "__rshift__",
+      "__setitem__",
+      "__sub__",
+      "__truediv__",
+      "__xor__",
+      "device",
+      "dtype",
+      "mT",
+      "ndim",
+      "shape",
+      "size",
+      "to_device"
+     ]
+    },
+    "constants": {
+     "group": "constants",
+     "title": "Constants",
+     "names": [
+      "e",
+      "inf",
+      "nan",
+      "newaxis",
+      "pi"
+     ]
+    }
+   },
+   "added": [
+    "broadcast_shapes",
+    "isin",
+    "linalg.eig",
+    "linalg.eigvals"
+   ]
+  }
+ ]
+}
