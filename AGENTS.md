@@ -78,7 +78,18 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   interface or the reference implementation, unless a `when defined(js)` branch does the same
   another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned
   wrap-around and 32-bit floats there on purpose.
-- `src/` imports only the standard library, and only modules both compilers have (decision 0006).
+- The library is a core that both compilers compile, plus compatibility modules for what one
+  of the two lacks (decision 0006). What Nim or Nimony should have in its standard library is
+  written here for now and moves upstream later; so is what is borrowed. `src/` has no package
+  dependency yet: the first one is a new decision (Nimony's package manager is `pnak`).
+- Compile switches (`when defined(...)`) are few. A new one adds its row to
+  `docs/data/switches.json` (the page *Switches*) in the same pull request. Not every
+  combination is tested: the page says which ones CI runs.
+- Something fast that is borrowed (matrix multiplication) has one way in from C and another
+  from JavaScript, behind a switch. Its plain version in Nim is always there and is the default;
+  the test of the fast one computes the same thing both ways and compares.
+- When `reference/PIN` moves, check each compatibility piece against the new standard
+  libraries: a piece that upstream now has is removed (it becomes an ambiguous call otherwise).
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
@@ -117,6 +128,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/roadmap.json     the roadmap
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   side_quests.nim       the page Side quests: guidelines, and the planned ones
+  switches.nim          the page Switches: the compile switches the library reads
   devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
 ```
 
@@ -198,8 +210,8 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, side quests, decisions, this one) is kept up to date and reads its data from
-  `docs/data/`. A new living page gets a card on the home page.
+- A living page (home, roadmap, side quests, switches, decisions, this one) is kept up to date
+  and reads its data from `docs/data/`. A new living page gets a card on the home page.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
   `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files

@@ -58,6 +58,8 @@ nbCards "the pages of the site":
     nbText "The phases, their steps, who is working on each and when each is done."
   nbCard("Side quests", "side-quests/", "kept up to date", nkInfo):
     nbText "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."
+  nbCard("Switches", "switches/", "kept up to date", nkInfo):
+    nbText "The compile switches the library reads, and the combinations that are tested."
   nbCard("Decisions", "decisions/", "kept up to date", nkInfo):
     nbText "Every choice a later session could make another way, short and dated."
   nbCard("Devlog", "devlog/", "dated posts", nkInfo):

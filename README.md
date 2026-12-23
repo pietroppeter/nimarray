@@ -18,6 +18,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 
 - [Roadmap](https://pietroppeter.github.io/nimarray/roadmap/): the steps, and where each stands.
 - [Side quests](https://pietroppeter.github.io/nimarray/side-quests/): playful and historical detours, and their guidelines.
+- [Switches](https://pietroppeter.github.io/nimarray/switches/): the compile switches, and what is tested.
 - [Decisions](https://pietroppeter.github.io/nimarray/decisions/): every choice, short and dated.
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.
   - [A stage for an array](https://pietroppeter.github.io/nimarray/devlog/a-stage-for-an-array/) (23 Dec 2026)
