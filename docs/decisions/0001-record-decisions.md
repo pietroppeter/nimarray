@@ -1,7 +1,7 @@
 ---
 title: Decisions are recorded, short and dated
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-23
 ---
 
@@ -17,6 +17,9 @@ Every choice a later session could reasonably make another way gets a record her
 Context, Decision, Consequences. Records are grouped by domain on the page. A record is `accepted` when Pietro decided it in
 his own words, and `proposed` until then. Once on `main`, a record is not rewritten: a new one
 supersedes it and says so.
+
+Pietro accepted this record on 23 December 2026, in his review of the page Decisions:
+"Proposed stuff is approved".
 
 ## Consequences
 

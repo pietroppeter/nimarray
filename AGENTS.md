@@ -39,8 +39,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `status` to `started`, in a small pull request merged first, so no step is done twice. A step
   that is not on the roadmap is added there the same way.
 - One branch and one pull request per step, with the code and the post together.
-- **Who merges** is decision 0007, which is still *proposed*: until Pietro accepts it, nothing
-  is merged without him. Tags, releases and a new pin always wait for Pietro.
+- **Who merges** (decision 0007): a thread merges its own pull request when CI is green on
+  both compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record
+  that changes the public interface wait for Pietro.
 - The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
@@ -63,18 +64,17 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   of the JavaScript is the browser).
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
-- What is known to differ, so far (add to this list in the pull request that finds more):
-  - Spell a concept out as a list of procs (`proc \`+\`(a, b: Self): Self`); no `concept of`.
-  - A generic that needs a default value asks for it in its concept.
-  - A name bound late in a generic is a `mixin` in Nim 2.
-  - Nimony rejects `x += x`: an argument may not alias the variable it changes.
-  - `echo` is in `std/syncio` on Nimony and in `system` on Nim 2; import it under
-    `when defined(nimony)`.
-  - Nimony does not read `config.nims` or `nim.cfg`, and rejects `{.warning[...]: off.}`. Give
-    it paths on the command line (`tools/nimonytest.sh`), and switch warnings off for Nim 2 in a
-    `config.nims`.
-  - Neither compiler names the missing requirement when a type does not satisfy a concept: test
-    each concept with a small type of your own.
+- What differs between the two compilers is on the page *Nim 2 and Nimony*
+  (`docs/two_compilers.nim`, from `docs/data/two_compilers.json`). Read it before writing code
+  for the library. A pull request that finds a new difference, or finds that one is gone, adds
+  or changes its row there, with how it was checked and at which pin.
+- The ones met most often: spell out every requirement of a concept (`proc \`+\`(a, b: Self):
+  Self`; Nim 2 accepts `concept of` and ignores the parent's requirements); a generic that
+  needs a default value asks for it in its concept; a name bound late in a generic is a `mixin`
+  in Nim 2; `echo` is in `std/syncio` on Nimony, imported under `when defined(nimony)`; Nimony
+  reads neither `config.nims` nor `nim.cfg`.
+- Neither compiler names the missing requirement when a type does not satisfy a concept: test
+  each concept with a small type of your own.
 - For JavaScript (decision 0008): no raw pointers, `cast`, `copyMem` or C imports in the
   interface or the reference implementation, unless a `when defined(js)` branch does the same
   another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned
@@ -83,7 +83,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   of the two lacks (decision 0006). What Nim or Nimony should have in its standard library is
   written here for now and moves upstream later; so is what is borrowed. `src/` has no package
   dependency yet: the first one is a new decision (Nimony's package manager is `pnak`).
-- Compile switches (`when defined(...)`) are few. A new one adds its row to
+- Compile switches (`when defined(...)`) are few, and appear only in the compatibility modules
+  and in the backends, never in the array functions. A piece meant for upstream starts with a
+  line saying where it should go (`## upstream: Nim, std/...`). A new switch adds its row to
   `docs/data/switches.json` (the page *Switches*) in the same pull request. Not every
   combination is tested: the page says which ones CI runs.
 - Something fast that is borrowed (matrix multiplication) has one way in from C and another
@@ -129,6 +131,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/roadmap.json     the roadmap
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   side_quests.nim       the page Side quests: guidelines, and the planned ones
+  two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
   switches.nim          the page Switches: the compile switches the library reads
   devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
 ```
@@ -211,8 +214,8 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, side quests, switches, decisions, this one) is kept up to date
-  and reads its data from `docs/data/`. A new living page gets a card on the home page.
+- A living page (home, roadmap, side quests, Nim 2 and Nimony, switches, decisions, this one)
+  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
   `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files

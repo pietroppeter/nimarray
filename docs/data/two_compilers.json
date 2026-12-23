@@ -1,0 +1,112 @@
+{
+  "findings": [
+    {
+      "id": "concept-of",
+      "area": "Concepts",
+      "title": "`concept of` (a concept that inherits another)",
+      "nim2": "Compiles it, and **ignores the parent's requirements**: a type that lacks them still satisfies the concept. No warning.",
+      "nimony": "Compiles it and checks the parent's requirements. Its own standard library uses it.",
+      "do": "Spell out every requirement in each concept. A `when defined(nimony)` branch with `concept of` and a spelled-out one for Nim 2 does compile on both, but it is two definitions to keep equal, for no gain yet.",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "generic-bodies",
+      "area": "Generics",
+      "title": "When the body of a generic is checked",
+      "nim2": "When the generic is used, with the real type.",
+      "nimony": "When it is declared, against the concept alone.",
+      "do": "An error can show on Nimony alone: fix the code, do not work around the compiler. It finds mistakes Nim 2 would show later.",
+      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+    },
+    {
+      "id": "default",
+      "area": "Generics",
+      "title": "A default value inside a generic",
+      "nim2": "`default(T)` works for any `T`.",
+      "nimony": "The concept must ask for it.",
+      "do": "A generic that needs a default value asks for it in its concept.",
+      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+    },
+    {
+      "id": "mixin",
+      "area": "Generics",
+      "title": "A name bound late in a generic",
+      "nim2": "Needs `mixin name`.",
+      "nimony": "Finds it through the concept.",
+      "do": "Write the `mixin`: Nimony accepts it.",
+      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+    },
+    {
+      "id": "aliasing",
+      "area": "Generics",
+      "title": "`x += x`",
+      "nim2": "Accepts it.",
+      "nimony": "Rejects it: an argument may not alias the variable it changes.",
+      "do": "Write `x = x + x`, or copy first.",
+      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+    },
+    {
+      "id": "missing-requirement",
+      "area": "Concepts",
+      "title": "The error when a type does not satisfy a concept",
+      "nim2": "A type mismatch, without the requirement that is missing.",
+      "nimony": "*does not match constraint*, without the requirement that is missing.",
+      "do": "Test each concept with a small type of your own, one requirement at a time.",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "echo",
+      "area": "Standard library",
+      "title": "Where `echo` is",
+      "nim2": "In `system`, always there.",
+      "nimony": "In `std/syncio`.",
+      "do": "`when defined(nimony): import std/syncio`.",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "stdlib-moves",
+      "area": "Standard library",
+      "title": "The two standard libraries differ, and both move",
+      "nim2": "The reference for names such as `parseFloat`, `parseEnum`, `OrderedSet`.",
+      "nimony": "Gains them over time: `strutils.parseFloat` is there at the pin, and was not a few days before.",
+      "do": "What is missing goes in a compatibility module (decision 0006). When the pin moves, remove what upstream now has: it is an ambiguous call otherwise, as yammy shows.",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "config",
+      "area": "Tooling",
+      "title": "Configuration files and warning pragmas",
+      "nim2": "Reads `config.nims` and `nim.cfg`; accepts `{.warning[...]: off.}`.",
+      "nimony": "Reads neither, and rejects that pragma. It reads `nimony.paths`.",
+      "do": "Give Nimony its paths on the command line (`tools/nimonytest.sh`); switch warnings off for Nim 2 in a `config.nims`.",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "packages",
+      "area": "Tooling",
+      "title": "Package managers",
+      "nim2": "nimble and atlas.",
+      "nimony": "pnak: reads the `requires` lines of the `.nimble` file, clones into `deps/`, writes `nimony.paths` and a lockfile.",
+      "do": "Nothing yet: `src/` has no package dependency (decision 0006).",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "javascript",
+      "area": "Targets",
+      "title": "JavaScript",
+      "nim2": "`nim js`: the tests run on it in CI.",
+      "nimony": "Has a JavaScript backend that needs a tool the standard build did not make. Not tried.",
+      "do": "Decision 0008 asks for Nim 2's `nim js` only.",
+      "checked": "Nim 2 here, at the pin; Nimony not tried"
+    },
+    {
+      "id": "nim-22",
+      "area": "Versions",
+      "title": "Nim before 2.4",
+      "nim2": "Nim 2.2.4 does not compile the style of concepts used here; 2.4 does.",
+      "nimony": "",
+      "do": "The library asks for Nim 2.4 or later.",
+      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ nb.doc.filename = docsDir / "index.html"
 nb.usePage(title = "nimarray", cadence = "kept up to date",
            description = "nimarray: a generic array interface for Nim and Nimony, with a reference implementation.")
 
-nbTitle "An array for scientific Nim", "nimarray: one array, two compilers", """
+nbTitle "An array for scientific Nim", "nimarray: one array interface and a reference implementation, for two compilers", """
 nimarray is an array library for [Nim](https://nim-lang.org): an interface that many backends
 can satisfy, and a reference implementation that runs on a CPU. One source compiles on Nim 2.4
 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim compiler. It is the first step
@@ -58,6 +58,8 @@ nbCards "the pages of the site":
     nbText "The phases, their steps, who is working on each and when each is done."
   nbCard("Side quests", "side-quests/", "kept up to date", nkInfo):
     nbText "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."
+  nbCard("Nim 2 and Nimony", "two-compilers/", "kept up to date", nkNim):
+    nbText "What we found that differs between the two compilers, and what nimarray does about each."
   nbCard("Switches", "switches/", "kept up to date", nkInfo):
     nbText "The compile switches the library reads, and the combinations that are tested."
   nbCard("Decisions", "decisions/", "kept up to date", nkInfo):

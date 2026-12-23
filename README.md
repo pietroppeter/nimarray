@@ -18,6 +18,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 
 - [Roadmap](https://pietroppeter.github.io/nimarray/roadmap/): the steps, and where each stands.
 - [Side quests](https://pietroppeter.github.io/nimarray/side-quests/): playful and historical detours, and their guidelines.
+- [Nim 2 and Nimony](https://pietroppeter.github.io/nimarray/two-compilers/): what differs between the two compilers, as we find it.
 - [Switches](https://pietroppeter.github.io/nimarray/switches/): the compile switches, and what is tested.
 - [Decisions](https://pietroppeter.github.io/nimarray/decisions/): every choice, short and dated.
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.

@@ -1,7 +1,7 @@
 ---
 title: A thread merges its own pull request when CI is green; releases wait for Pietro
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-23
 ---
 
@@ -9,15 +9,16 @@ date: 2026-12-23
 
 Several threads may work at once, and Pietro reviews from his phone, hours later. tabelline
 lets nothing reach `main` without him; gleam-in-nim and nimaki let a thread merge its own pull
-request. The setup proposal recommended the second, and Pietro has not yet said yes or no.
+request. The setup proposal recommended the second.
 
 ## Decision
 
-Proposed: one branch and one pull request per step. A thread merges its own when CI is green
-on both compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record
-that changes the public interface wait for Pietro.
+One branch and one pull request per step. A thread merges its own when CI is green on both
+compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record that
+changes the public interface wait for Pietro.
 
-Until Pietro accepts this record, nothing is merged without him.
+Pietro accepted this record on 23 December 2026, in his review of the page Decisions:
+"Proposed stuff is approved".
 
 ## Consequences
 

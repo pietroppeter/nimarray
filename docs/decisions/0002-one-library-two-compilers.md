@@ -21,8 +21,11 @@ and that Nim 2.2.4 does not compile it. Pietro decided to build one library for 
 
 ## Consequences
 
-- Concepts are spelled out (no `concept of`), a generic that needs a default value asks for it,
-  and a name bound late is a `mixin` in Nim 2. The porting notes in `AGENTS.md` grow as more is found.
+- What differs between the two compilers is kept on the page
+  [Nim 2 and Nimony](../two-compilers/), which grows as more is found. The first findings:
+  every requirement of a concept is spelled out (Nim 2.4.4 accepts `concept of` and then
+  ignores the parent's requirements), a generic that needs a default value asks for it, and a
+  name bound late is a `mixin` in Nim 2.
 - Only Nimony checks the body of a generic before it is used, so Nimony finds errors first:
   an advantage of writing for both, beside reaching the users of each.
 - The pin of Nimony moves on purpose, in a pull request of its own, with the tests green.

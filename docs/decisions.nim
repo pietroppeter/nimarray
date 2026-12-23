@@ -58,7 +58,10 @@ block:
   var accepted = 0
   for r in all:
     if r.status == "accepted": inc accepted
-  nbText: $all.len & " decisions: " & $accepted & " accepted, " & $(all.len - accepted) & " proposed and waiting for Pietro.\n"
+  if accepted == all.len:
+    nbText: $all.len & " decisions, all accepted.\n"
+  else:
+    nbText: $all.len & " decisions: " & $accepted & " accepted, " & $(all.len - accepted) & " proposed and waiting for Pietro.\n"
 
 nbToc
 

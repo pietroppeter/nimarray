@@ -56,7 +56,14 @@ In Pietro's words, from the chat of 23 December 2026:
 - **Not every combination of switches.** "I don't think you need to have all the combination of
   switches. Some switches are orthogonal, but yeah, this is a consideration, and we should be
   careful."
+- **Switches stay at the edges.** A switch (`when defined(...)`) appears only in the
+  compatibility modules and in the backends, never in the array functions.
+- **Upstream-bound pieces say where they go.** Each starts with a line such as
+  `## upstream: Nim, std/...`.
 - **A page lists the main switches**: [Switches](../switches/), kept up to date.
+
+The two rules on the edges and on the `upstream` line were the coordinator's proposals; Pietro
+accepted them in his review of the page Decisions the same day: "Proposed stuff is approved".
 
 The pages still need nimib and tabelline: their commits are in `deps.lock`, `tools/setup.sh`
 clones them into `deps/`, and Nim 2 builds the pages, as in nimaki (decision 0005).
@@ -68,13 +75,3 @@ clones them into `deps/`, and Nim 2 builds the pages, as in nimaki (decision 000
 - A piece that is kept here for upstream is a debt with a date: when the pin moves, each one is
   checked against the new standard libraries, and removed when upstream has it. yammy's
   `parseFloat` shows what happens otherwise.
-
-## Proposed, not decided
-
-These come from the coordinator's recommendation in the same chat. Pietro has not confirmed
-them, so they bind nobody yet:
-
-- A switch (`when defined(...)`) appears only in the compatibility modules and in the backends,
-  never in the array functions.
-- Each piece meant for upstream starts with a line saying where it should go
-  (`## upstream: Nim, std/...`).
