@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 C | Tensors and arrays in Nim: the state of things, and the people | Eleven years of arrays in Nim, read from their own source and history: what exists, who made it, which arguments were already had, and what nimarray takes from each.
+## devlog: 23 Dec 2026 D | Tensors and arrays in Nim: the state of things, and the people | Eleven years of arrays in Nim, read from their own source and history: what exists, who made it, which arguments were already had, and what nimarray takes from each.
 ## kind: research
 import std/[strutils, strformat, json, os, algorithm, sequtils]
 import nimib
