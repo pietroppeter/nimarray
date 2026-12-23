@@ -57,7 +57,7 @@
           "what": "Abaco was made in one sitting. An article that tries the look in variations (palettes, marks, fonts, how a table and a code block read on a phone), shows them side by side in light and dark, and lets Pietro choose.",
           "done_when": "Pietro has chosen, and docs/theme.nim is the chosen look.",
           "owner": "Iterate on the Abaco look",
-          "status": "started",
+          "status": "done",
           "post": "the-look-iterated",
           "pr": "11"
         },
@@ -209,7 +209,7 @@
         "id": "side-abacus",
         "kind": "side",
         "title": "An abacus is an array",
-        "what": "A playful and historical side quest for the look: a soroban as a 2-D array of beads, adding numbers by sliding them, drawn on the page.",
+        "what": "A playful and historical side quest (Abaco, the first look of this site, was named after it): a soroban as a 2-D array of beads, adding numbers by sliding them, drawn on the page.",
         "done_when": "The post ships and its code runs when the page is built.",
         "status": "planned"
       }

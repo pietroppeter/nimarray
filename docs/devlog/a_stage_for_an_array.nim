@@ -169,16 +169,26 @@ bead. The button at the top switches between light and dark. The fonts are the o
 uses; only the colours and the marks are new.
 """
 
+nbNote """
+On 24 December 2026 Pietro chose another look, **Tessere**, among the four of the post
+[The look, iterated](../the-look-iterated/). This page is drawn in it now: where the text below
+says beads, there are tiles; where it says peony pink, there is purple; where it says indigo,
+there is blue. Abaco is still shown, as it was, in that post.
+""", nkInfo, "Since then"
+
 nbText: """
 ### The six colours
 
 Every colour of the site is one of six values per mode, or a mix of them made by the browser.
-This table is built from `docs/theme.nim`, so it shows what the pages really use:
+This table is built from the values of the look, so it shows what the pages really used:
 """
 
 block:
   type Row = object
     token, light, dark, role: string
+  # Abaco's own values, kept with the post that compared the looks (the theme has Tessere's now)
+  let abaco = readLooks(readFile(currentSourcePath().parentDir / "data" / "the_look_iterated" / "looks.json"))[0]
+  let (light, dark) = (abaco.light, abaco.dark)
   let rows = @[
     Row(token: "paper", light: light.paper, dark: dark.paper, role: "boxwood: the page"),
     Row(token: "ink", light: light.ink, dark: dark.ink, role: "walnut: text, and the frame of the mark"),
@@ -364,6 +374,10 @@ article that tries variations side by side, to choose from.
 read as a warning or an error; "a pink or a purple?". It is now a peony pink (a purple would
 sit too close to the indigo), in [the six colours](#the-six-colours) above. The name and the
 rest of the look stay open for the article.
+
+**Pietro's answer**, 24 December 2026, on the name and the rest: neither. Among the four looks
+of [The look, iterated](../the-look-iterated/) he chose Tessere, the tiles of a mosaic
+([decision 0010](../../decisions/#0010-the-look-is-tessere)).
 """, nkQuestion, "For Pietro"
 
 nbText: """

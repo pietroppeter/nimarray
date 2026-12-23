@@ -1,32 +1,33 @@
 ## The look of the pages, in one place: fonts, colours, every CSS rule.
 ##
-## The look is called **Abaco** (abacus, in Italian): beads on rods in a wooden frame, the oldest
-## array there is. A rod is an axis, a bead is an element, and sliding beads is how numbers were
-## computed before anything else. Two modes: *light* (the default: a page without JavaScript is
-## light), boxwood and paper on a desk, and *dark*, the same abacus under a lamp. The header
-## switches them and the browser remembers; the first visit follows the system.
+## The look is called **Tessere** (the tiles of a mosaic, in Italian). A mosaic is an array you
+## can walk on: every tile holds one value, and the picture is all of them. Pietro chose it on
+## 24 December 2026 among four (decision 0010; the post *The look, iterated* shows them). Two
+## modes: *light* (the default: a page without JavaScript is light), a marble floor by day, and
+## *dark*, the same floor by candlelight. The header switches them and the browser remembers;
+## the first visit follows the system.
 ##
 ## Six values per mode, and every other colour is mixed from them in the browser, as in
 ## tabelline's pages, so tabelline's tables (`optCssTheme()`) and the review mode read them as
 ## they are:
 ##
-## - paper is boxwood, ink is walnut;
-## - primary is peony pink, the colour of the reference: what is about the Array API standard
-##   and NumPy, and what is being built now (it glows);
-## - secondary is indigo, nimarray's colour: what is about Nim and Nimony, links and places;
-## - warning is brass (never text), success is jade: how a step went.
+## - paper is marble, ink is basalt;
+## - primary is porphyry purple, the colour of the reference: what is about the Array API
+##   standard and NumPy, and what is being built now (it glows);
+## - secondary is blue glass, nimarray's colour: what is about Nim and Nimony, links and places;
+## - warning is gold leaf (never text), success is malachite: how a step went.
 ##
-## Shape says the kind of thing: three beads on a rod are a place (a section heading); a rod
-## with its beads is a rule (the edge of the masthead and the footer); a sheet with square
-## shoulders, like the frame, is something set apart (notes, cards, code); a bead is a step,
-## glowing peony while it is built and jade once it is done. No other module writes CSS or
-## names a colour: pages use `blocks.nim`.
+## Shape says the kind of thing: three tiles in a row are a place (a section heading); a row of
+## tiles is a rule (the edge of the masthead and the footer); a sheet with square corners is
+## something set apart (notes, cards, code); a small tile is a step, glowing purple while it is
+## built and malachite once it is done. No other module writes CSS or names a colour: pages use
+## `blocks.nim`.
 
 import std/[os, strformat, strutils, json, tables]
 when defined(singleFile): import std/base64
 
 const
-  lookName* = "Abaco"
+  lookName* = "Tessere"
   singleFile* = defined(singleFile)
     ## `-d:singleFile`: every page is one file, its style, fonts and scripts inlined
   assetsDir* = currentSourcePath().parentDir / "assets"
@@ -54,39 +55,37 @@ func face(family, file, weight, style: string, range = ""): string =
   result.add "}\n"
 
 const fonts =
-  # headings: a grotesque with some character
-  face("Bricolage Grotesque", "bricolage-grotesque-latin-wght-normal.woff2", "200 800", "normal", latin) &
-  face("Bricolage Grotesque", "bricolage-grotesque-latin-ext-wght-normal.woff2", "200 800", "normal", latinExt) &
-  # text: a calm serif, for long reading on a phone
-  face("Source Serif 4", "source-serif-4-latin-wght-normal.woff2", "200 900", "normal", latin) &
-  face("Source Serif 4", "source-serif-4-latin-ext-wght-normal.woff2", "200 900", "normal", latinExt) &
-  face("Source Serif 4", "source-serif-4-latin-wght-italic.woff2", "200 900", "italic", latin) &
-  face("Source Serif 4", "source-serif-4-latin-ext-wght-italic.woff2", "200 900", "italic", latinExt) &
-  # code
-  face("JetBrains Mono", "jetbrains-mono-latin-wght-normal.woff2", "100 800", "normal")
+  # headings: a grotesque whose figures are its most recognisable part
+  face("Space Grotesk", "space-grotesk-latin-wght-normal.woff2", "300 700", "normal", latin) &
+  face("Space Grotesk", "space-grotesk-latin-ext-wght-normal.woff2", "300 700", "normal", latinExt) &
+  # text: drawn so that similar letters cannot be mistaken, for long reading on a phone
+  face("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-wght-normal.woff2", "200 800", "normal", latin) &
+  face("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-ext-wght-normal.woff2", "200 800", "normal", latinExt) &
+  face("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-wght-italic.woff2", "200 800", "italic", latin) &
+  face("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-ext-wght-italic.woff2", "200 800", "italic", latinExt) &
+  # code: the same hand, at one width
+  face("Atkinson Hyperlegible Mono", "atkinson-hyperlegible-mono-latin-wght-normal.woff2", "200 800", "normal", latin) &
+  face("Atkinson Hyperlegible Mono", "atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2", "200 800", "normal", latinExt)
 
-const tryFaces* = [
-  ## The typefaces of the looks that the post *The look, iterated* offers beside Abaco's (Latin
-  ## only): family, file, weights, style. A browser fetches a face only when a page uses it.
+const postFaces* = [
+  ## The typefaces of the looks that were not chosen (Latin only): family, file, weights, style.
+  ## Only the post *The look, iterated* uses them, to keep showing the four looks it compared;
+  ## its page declares them itself (blocks.nim), so no other page knows them.
+  ("Bricolage Grotesque", "bricolage-grotesque-latin-wght-normal.woff2", "200 800", "normal"),
+  ("Source Serif 4", "source-serif-4-latin-wght-normal.woff2", "200 900", "normal"),
+  ("Source Serif 4", "source-serif-4-latin-wght-italic.woff2", "200 900", "italic"),
+  ("JetBrains Mono", "jetbrains-mono-latin-wght-normal.woff2", "100 800", "normal"),
   ("Fraunces", "fraunces-latin-wght-normal.woff2", "100 900", "normal"),
   ("Literata", "literata-latin-wght-normal.woff2", "200 900", "normal"),
   ("Literata", "literata-latin-wght-italic.woff2", "200 900", "italic"),
   ("Commit Mono", "commit-mono-latin-400-normal.woff2", "400", "normal"),
   ("Commit Mono", "commit-mono-latin-700-normal.woff2", "700", "normal"),
-  ("Space Grotesk", "space-grotesk-latin-wght-normal.woff2", "300 700", "normal"),
-  ("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-wght-normal.woff2", "200 800", "normal"),
-  ("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next-latin-wght-italic.woff2", "200 800", "italic"),
-  ("Atkinson Hyperlegible Mono", "atkinson-hyperlegible-mono-latin-wght-normal.woff2", "200 800", "normal"),
   ("IBM Plex Sans", "ibm-plex-sans-latin-wght-normal.woff2", "100 700", "normal"),
   ("IBM Plex Serif", "ibm-plex-serif-latin-400-normal.woff2", "400", "normal"),
   ("IBM Plex Serif", "ibm-plex-serif-latin-400-italic.woff2", "400", "italic"),
   ("IBM Plex Serif", "ibm-plex-serif-latin-600-normal.woff2", "600", "normal"),
   ("IBM Plex Mono", "ibm-plex-mono-latin-400-normal.woff2", "400", "normal"),
   ("IBM Plex Mono", "ibm-plex-mono-latin-600-normal.woff2", "600", "normal")]
-
-func tryFontsCss*(): string =
-  ## The `@font-face` rules of `tryFaces`, for a style sheet that sits in `docs/assets/`.
-  for (family, file, weight, style) in tryFaces: result.add face(family, file, weight, style)
 
 # ------------------------------------------------------------------------------------ the palette
 
@@ -95,18 +94,18 @@ type Look* = object
   paper*, ink*, primary*, secondary*, warning*, success*, lift*: string
 
 const
-  light* = Look(paper: "#F5F1E6",      # boxwood, pale
-                 ink: "#2A211C",        # walnut
-                 primary: "#B8346F",    # peony pink
-                 secondary: "#2F4FA8",  # indigo
-                 warning: "#D9A21B",    # brass
-                 success: "#2E8B6A",    # jade
+  light* = Look(paper: "#F3F2EE",      # marble
+                 ink: "#1F2024",        # basalt
+                 primary: "#8E3A93",    # porphyry purple
+                 secondary: "#0E6E9E",  # blue glass
+                 warning: "#D9A91E",    # gold leaf
+                 success: "#2F8A57",    # malachite
                  lift: "#FFFFFF")
-  dark* = Look(paper: "#1C1613",       # walnut under a lamp
-                ink: "#EFE7DA",
-                primary: "#F283B1",     # peony in the lamplight
-                secondary: "#8FA8F2",   # indigo, lifted
-                warning: "#EDBE4A", success: "#6CC9A4", lift: "#3A2E27")
+  dark* = Look(paper: "#15161A",       # the same floor by candlelight
+                ink: "#ECEAE4",
+                primary: "#D68BE0",     # porphyry in the candlelight
+                secondary: "#6FC3EC",   # blue glass, lit
+                warning: "#EBC44E", success: "#7FCF9B", lift: "#30323A")
 
   neutralSteps* = [0, 4, 8, 14, 25, 40, 55, 65, 80, 100]  ## ink in paper, % per step `--neutral-0`..`--neutral-9`
   softShare* = 20   ## % of a colour in paper, for `--x-soft`
@@ -127,11 +126,11 @@ func derivedCss*(): string =
 
 func tokensCss(): string =
   result = derivedCss()
-  result.add "--font: 'Source Serif 4', Georgia, 'Times New Roman', serif;\n"
-  result.add "--display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;\n"
-  result.add "--mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;\n"
-  result.add "--sheet: 6px;\n"   # the radius of a sheet: square shoulders, like the frame
-  result.add "--dot: 50%;\n"     # the radius of a dot (a step, the kind of a note): round, a bead
+  result.add "--font: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;\n"
+  result.add "--display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;\n"
+  result.add "--mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;\n"
+  result.add "--sheet: 2px;\n"   # the radius of a sheet: square corners, like a tile
+  result.add "--dot: 18%;\n"     # the radius of a dot (a step, the kind of a note): a small tile
   result.add "--paper-image: none;\n"   # what is drawn on the paper, under everything: nothing
 
 func lookCss*(l: Look): string =
@@ -150,10 +149,10 @@ func svgUrl*(svg: string): string =
     svg.multiReplace(("<", "%3C"), (">", "%3E"), ("#", "%23"), ("\"", "'")) & "\")"
 
 const
-  beadsMark = svgUrl("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 12"><path d="M0 6h24" stroke="#000" stroke-width="1.4"/><circle cx="5" cy="6" r="3.6"/><circle cx="12.5" cy="6" r="3.6"/><circle cx="20" cy="6" r="3.6"/></svg>""")
-    ## three beads on a rod: a place
-  rodLine = svgUrl("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 8"><path d="M0 4h32" stroke="#000" stroke-width="1.2"/><ellipse cx="8" cy="4" rx="4.2" ry="3"/></svg>""")
-    ## a rod with a bead, repeated: under the masthead, above the footer, as a rule
+  beadsMark = svgUrl("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 12"><rect x=".5" y="3" width="6.6" height="6.6" rx=".8"/><rect x="8.7" y="1.8" width="6.6" height="6.6" rx=".8"/><rect x="16.9" y="3" width="6.6" height="6.6" rx=".8"/></svg>""")
+    ## three tiles in a row, the middle one laid a little higher: a place
+  rodLine = svgUrl("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 8"><rect x="1" y="1.5" width="5" height="5" rx=".6"/><rect x="9" y="1.5" width="5" height="5" rx=".6"/><rect x="17" y="1.5" width="5" height="5" rx=".6"/><rect x="25" y="1.5" width="5" height="5" rx=".6"/></svg>""")
+    ## a row of tiles, repeated: under the masthead, above the footer, as a rule
 
 const marks = &"""html {{ --beads-mark: {beadsMark}; --rod-line: {rodLine}; }}
 """
@@ -210,7 +209,7 @@ h1 { font: 760 2.35rem/1.08 var(--display); letter-spacing: -.03em; margin: .25r
 .lede { font-size: 1.16rem; line-height: 1.5; color: var(--neutral-8); font-style: italic; }
 .lede p { margin: 0 0 .6rem; }
 
-/* headings: the wave is a place */
+/* headings: three tiles are a place */
 h2 { font: 720 1.5rem/1.2 var(--display); letter-spacing: -.02em; margin: 2.7rem 0 .7rem; padding-top: .4rem; text-wrap: balance; }
 h2::before { content: ""; display: inline-block; width: 1.05em; height: .55em; margin-right: .45rem; vertical-align: .08em;
   background: var(--secondary); -webkit-mask: var(--beads-mark) center / contain no-repeat; mask: var(--beads-mark) center / contain no-repeat; }
@@ -268,7 +267,7 @@ figure.diagram svg { display: block; margin: 0 auto; }
   --pele-series-7: color-mix(in oklab, var(--success) 50%, var(--ink)); --pele-series-8: var(--neutral-5);
 }
 /* a colour swatch (swatch, fmtSwatch and inline code holding a colour, in blocks.nim): a dot of
-   the colour, round like a bead, ringed so a colour near the paper's still shows */
+   the colour, round, ringed so a colour near the paper's still shows */
 .swatch { display: inline-block; width: .8em; height: .8em; margin: 0 .35em 0 0; vertical-align: -.08em;
   background: var(--swatch); border: 1px solid var(--neutral-4); border-radius: 50%; }
 
@@ -281,7 +280,7 @@ figure.diagram svg { display: block; margin: 0 auto; }
 .toc a { color: var(--ink); text-decoration: none; }
 .toc a:hover { text-decoration: underline; }
 
-/* notes and cards: a sheet set apart, with the square shoulders of the frame, tinted with the colour of its kind */
+/* notes and cards: a sheet set apart, with square corners, tinted with the colour of its kind */
 .note { margin: 1.2rem 0; padding: .75rem 1.05rem .15rem; background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--sheet); }
 .note .head { display: flex; align-items: center; gap: .5rem; font: 650 .98rem/1.3 var(--display); margin-bottom: .35rem; }
@@ -314,7 +313,7 @@ details.fold > summary::before { content: "▸"; color: var(--secondary); transi
 details.fold[open] > summary::before { transform: rotate(90deg); }
 details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bottom: .8rem; }
 
-/* the chain: one bead per step; it glows as peony while it is built and turns to jade when done */
+/* the chain: one tile per step; it glows purple while it is built and turns to malachite when done */
 .pipeline { display: flex; flex-wrap: wrap; gap: .5rem .35rem; margin: 1.4rem 0; padding: 0; list-style: none; font: 600 .82rem var(--display); }
 .pipeline li { display: flex; align-items: center; gap: .45rem; margin: 0; padding: .38rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 .pipeline li::before { content: ""; width: .62rem; height: .62rem; border-radius: var(--dot); background: var(--neutral-2); border: 1px solid var(--neutral-4); }
@@ -397,30 +396,12 @@ func shapesCss*(c: LookCandidate): string =
 func fontsCss*(c: LookCandidate): string =
   &"--font: {c.font}; --display: {c.display}; --mono: {c.mono};"
 
-# -------------------------------------------------------------------------- trying another look
+# --------------------------------------------------------------------------- a look beside another
 #
-# The post *The look, iterated* shows other looks beside Abaco and lets a reader wear one on
-# every page (blocks.nim: `nbLookSpecimen`, `nbLookPicker`, `nbFontSample`). The looks themselves
-# are data of that post; these are the rules of its blocks, from the tokens like every other.
+# The rules of the blocks that show a look as data (blocks.nim: `nbLookSpecimen`,
+# `nbFontSample`), used by the post *The look, iterated*.
 
-const tryLooks* = readLooks(staticRead(
-  currentSourcePath().parentDir / "devlog" / "data" / "the_look_iterated" / "looks.json"))
-  ## The looks a reader can wear while the choice is open. The first is the look of the site.
-  ## TEMPORARY, with `tryCss`, `tryFaces` and the try-out scripts of blocks.nim: the pull request
-  ## that applies Pietro's choice removes them (the post keeps its own copy of what it shows).
-
-func tryCssOf(looks: openArray[LookCandidate]): string =
-  ## A look worn by the whole page: `<html data-try-colours="telaio" data-try-shapes=...
-  ## data-try-fonts=...>`, set by the script in the head of every page (blocks.nim).
-  for c in looks:
-    result.add &"html:root[data-try-colours=\"{c.id}\"] {{ {c.coloursCss} }}\n"
-    result.add &"html:root[data-try-colours=\"{c.id}\"][data-look=\"dark\"] {{ {c.coloursCss(dark = true)} }}\n"
-    result.add &"html:root[data-try-shapes=\"{c.id}\"] {{ {c.shapesCss} }}\n"
-    result.add &"html:root[data-try-fonts=\"{c.id}\"] {{ {c.fontsCss} }}\n"
-
-const tryCss = tryCssOf(tryLooks)
-
-const tryRules = """
+const lookRules = """
 /* a specimen: a small page in a frame, in the look whose classes it carries */
 .looks-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .8rem; margin: 1.4rem 0 .6rem; }
 .specimen { """ & derivedCss().replace("\n", " ") & """
@@ -443,16 +424,6 @@ const tryRules = """
 .specimen hr { margin: .9rem 0 0; }
 .looks-caption { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1.6rem;
   color: var(--muted); font: 500 .86rem/1.4 var(--display); }
-/* the buttons that put a look on: one of a group is pressed */
-.wear { font: 600 .86rem var(--display); color: var(--ink); background: var(--surface); border: 1px solid var(--neutral-5);
-  border-radius: 999px; min-height: 44px; padding: 0 1rem; cursor: pointer; }
-.wear:hover { border-color: var(--ink); }
-.wear[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.picker { margin: 1.4rem 0; padding: .9rem 1.05rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
-.picker[data-off] { display: none; }
-.picker .row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 .7rem; }
-.picker .row > span { flex: 0 0 100%; font: 650 .74rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.picker .now { margin: .2rem 0 0; font: 500 .9rem/1.4 var(--display); }
 /* the typefaces of a look, in the page's own colours */
 .font-sample { margin: 1rem 0; padding: .8rem 1rem .3rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
 .font-sample .who { font: 600 .72rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 .3rem; }
@@ -460,13 +431,6 @@ const tryRules = """
 .font-sample .text { font: 400 1rem/1.6 var(--font); margin: 0 0 .5rem; }
 .font-sample pre { margin: 0 0 .6rem; }
 .font-sample pre > code { font-family: var(--mono); }
-/* on every page, while a look is being tried: what is worn, and the way back */
-.trying { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: 0 -1.1rem; padding: .45rem 1.1rem;
-  background: var(--warning-soft); border-bottom: 1px solid var(--warning); font: 500 .82rem/1.35 var(--display); }
-.trying a { color: var(--ink); }
-.trying button { font: inherit; font-weight: 650; color: var(--ink); background: transparent; border: 1px solid var(--neutral-6);
-  border-radius: 999px; min-height: 32px; padding: 0 .7rem; cursor: pointer; }
-@media print { .trying, .picker { display: none; } }
 """
 
 func scoped*(rules, scope: string): string =
@@ -491,15 +455,12 @@ func scoped*(rules, scope: string): string =
       let close = rules.find('}', e)
       result.add sels.join(", ") & " " & rules[e .. close]; i = close + 1
 
-const css* = fonts & tokens & marks & rules & tryRules & tryFontsCss() & tryCss
+const css* = fonts & tokens & marks & rules & lookRules
   ## All the CSS of a page.
 
-const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true">""" &
-  """<rect class="frame" x="3" y="3" width="26" height="26" rx="3"/>""" &
-  """<circle class="bead" cx="10.5" cy="10.5" r="3.4"/><circle class="bead one" cx="21.5" cy="10.5" r="3.4"/>""" &
-  """<circle class="bead" cx="10.5" cy="21.5" r="3.4"/><circle class="bead" cx="21.5" cy="21.5" r="3.4"/></svg>"""
-  ## nimarray's mark: a frame with two rods of two beads, a 2 by 2 array, one bead in the
-  ## reference's peony. The header puts it before the name; its colours come from the tokens.
+const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="bead" x="3" y="3" width="12" height="12" rx="1.6"/><rect class="bead one" x="17" y="3" width="12" height="12" rx="1.6"/><rect class="bead" x="3" y="17" width="12" height="12" rx="1.6"/><rect class="bead" x="17" y="17" width="12" height="12" rx="1.6"/></svg>"""
+  ## nimarray's mark: four tiles, a 2 by 2 array, one of them in the reference's purple. The
+  ## header puts it before the name; its colours come from the tokens.
 
 proc assetHref*(name, pageFile: string): string =
   ## The link from a page (its HTML file) to a file the pages share, `docs/assets/<name>`.
