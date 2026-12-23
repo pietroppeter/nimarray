@@ -225,6 +225,22 @@ block:
   nbSvg svg, "`nbSvg`: a soroban showing 2026. Red beads count five, indigo beads count one."
 
 nbText: """
+### A diagram
+
+A diagram is Mermaid text, drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the
+page is built, in the colours of the look. A table and a diagram often say what a paragraph
+cannot.
+"""
+
+nbMermaid """flowchart LR
+  S[one source] --> N2[Nim 2]
+  S --> NY[Nimony]
+  N2 --> C1[C]
+  N2 --> JS[JavaScript, in the browser]
+  NY --> C2[C]
+""", "`nbMermaid`: where one source goes."
+
+nbText: """
 ### Notes
 
 A note is a sheet set apart. Its colour says what it is about. These are all seven kinds:

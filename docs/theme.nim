@@ -225,6 +225,16 @@ figure { margin: 1.4rem 0; }
 figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-top: .6rem; }
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
+/* a diagram drawn by nimaki (nbMermaid): its --pele-* variables read the tokens of the look */
+.pele {
+  --pele-bg: var(--surface); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--neutral-7);
+  --pele-surface: var(--paper); --pele-surface-alt: var(--shade); --pele-border: var(--neutral-6);
+  --pele-accent: var(--secondary); --pele-critical: var(--primary); --pele-radius: var(--sheet); --pele-font-mono: var(--mono);
+  --pele-series-1: var(--secondary); --pele-series-2: var(--primary); --pele-series-3: var(--success);
+  --pele-series-4: var(--warning); --pele-series-5: color-mix(in oklab, var(--secondary) 50%, var(--ink));
+  --pele-series-6: color-mix(in oklab, var(--primary) 50%, var(--paper));
+  --pele-series-7: color-mix(in oklab, var(--success) 50%, var(--ink)); --pele-series-8: var(--neutral-5);
+}
 /* a colour swatch (swatch, fmtSwatch and inline code holding a colour, in blocks.nim): a dot of
    the colour, round like a bead, ringed so a colour near the paper's still shows */
 .swatch { display: inline-block; width: .8em; height: .8em; margin: 0 .35em 0 0; vertical-align: -.08em;

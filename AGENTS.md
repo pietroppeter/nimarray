@@ -99,8 +99,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 ## Setup
 
 - In a fresh checkout or sandbox, run `sh tools/setup.sh` first. It installs what is missing
-  (Nim from GitHub nightlies, PCRE for the pages), clones the pages' dependencies at the commits
-  of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and builds the
+  (Nim from GitHub nightlies, PCRE for the pages), clones the pages' dependencies (nimib, tabelline, nimaki
+  and what they need) at the commits of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and builds the
   Nimony of `reference/PIN` into `~/.local/nimony` (about six minutes the first time). Safe to
   rerun. `--no-nimony` skips Nimony, when only the pages are needed.
 - `nim r tests/all.nim` runs the tests on Nim, `sh tools/nimonytest.sh` on Nimony,
@@ -196,7 +196,7 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbPipeline`, `status`. No HTML tags in `nbText`, no CSS
+  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbMermaid`, `nbPipeline`, `status`. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,
   and its CSS goes in `docs/theme.nim`, from the tokens. `nbRawHtml` is a last resort, with a
   comment saying why.
@@ -204,8 +204,12 @@ nbSave
   `nkNim` for how nimarray does it in Nim and Nimony (secondary), `nkDone` for what was
   verified, `nkWarning`, `nkQuestion` for what is open (for Pietro or a later step), `nkInfo`,
   `nkPlain`.
-- Tables: a Markdown table for a few rows of text; tabelline (`tabella(rows): ...` with
-  `optCssTheme()`, then `nbTable t`) for data.
+- Tables and diagrams matter when writing for people: use them where a paragraph would
+  struggle. Tables: a Markdown table for a few rows of text; tabelline (`tabella(rows): ...`
+  with `optCssTheme()`, then `nbTable t`) for data. Diagrams: `nbMermaid(text, caption)`, Mermaid
+  text drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the page is built, in
+  the colours of the look, with its text folded under it; `nbSvg(svgText, caption)` for a
+  drawing the page makes itself.
 - The look is Abaco (`docs/theme.nim`), in two modes, light and dark, from six colour tokens
   per mode: paper (boxwood), ink (walnut), primary (red lacquer: the reference, and what is
   being built now), secondary (indigo: nimarray, Nim, links), warning (brass, never text),
@@ -248,7 +252,7 @@ nbSave
 
 ## Handing work to Pietro
 
-- He reviews on his phone. A reply that delivers a page links it rendered (the GitHub Pages
+- He reviews mostly on his phone. A reply that delivers a page links it rendered (the GitHub Pages
   URL after merge; before, a published preview), and links the pull request.
 - A visual change comes with a phone-width screenshot.
 - A change to CI comes with what it costs on every run (measured) and what it catches.

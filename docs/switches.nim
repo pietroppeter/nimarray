@@ -21,6 +21,14 @@ switches, so that nobody has to search the code for them.
 
 nbToc
 
+nbMermaid """flowchart LR
+  S[one source] --> N2[Nim 2]
+  S --> NY[Nimony]
+  N2 --> C1[C]
+  N2 --> JS[JavaScript, in the browser]
+  NY --> C2[C]
+""", "One source, two compilers, three targets. Each arrow is a place where a switch may be needed."
+
 nbText: &"""
 ## The switches
 

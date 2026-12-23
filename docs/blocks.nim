@@ -24,6 +24,7 @@ import std/[json, os, strutils, strformat, times, algorithm, sequtils]
 import nimib
 import theme, review
 import tabelline
+import nimaki
 export theme, os   # os: every page builds paths with `/`
 
 const
@@ -452,6 +453,15 @@ template nbSvg*(tsvg: string, tcaption = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
   nb.addSvg(tsvg, tcaption)
+
+template nbMermaid*(text: string, caption = "") =
+  ## A diagram drawn by nimaki from Mermaid text when the page is built, in the colours of the
+  ## look (`.pele` in theme.nim), with its caption, and its text folded under it.
+  let drawing = try: nimaki.render(text).svg
+                except CatchableError as e: raiseAssert "nbMermaid: nimaki cannot draw it: " & e.msg & "\n" & text
+  nbSvg drawing, caption
+  nbFold "The Mermaid text of this diagram":
+    nbText "```mermaid\n" & text.strip & "\n```\n"
 
 # -------------------------------------------------------------------------------------- pipeline
 
