@@ -64,7 +64,7 @@
           "owner": "Research arrays and tensors in Nim",
           "status": "done",
           "post": "tensors-and-arrays-in-nim",
-          "pr": "PRNUM"
+          "pr": "9"
         },
         {
           "id": "array-api-standard",
