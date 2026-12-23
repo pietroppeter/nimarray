@@ -1,0 +1,18 @@
+{
+  "about": "The comparison table of the post How other languages do arrays: one row per ecosystem, the same questions for each. Read in December 2026 from the sources the post lists.",
+  "rows": [
+    {"ecosystem": "Julia", "lives": "the language and its Base library", "plugin": "subtype AbstractArray, write size and getindex", "rank": "in the type", "order": "column-major, from 1", "eval": "eager; dotted broadcasts fuse"},
+    {"ecosystem": "Rust: ndarray", "lives": "a package", "plugin": "a storage type for ArrayBase", "rank": "in the type, or dynamic", "order": "row-major by default, strided", "eval": "eager"},
+    {"ecosystem": "Rust: nalgebra", "lives": "a package", "plugin": "a storage type for Matrix", "rank": "two at most; sizes in the type, or dynamic", "order": "column-major", "eval": "eager"},
+    {"ecosystem": "Rust: faer", "lives": "a package", "plugin": "none: Mat, MatRef, MatMut", "rank": "two at most", "order": "not checked", "eval": "eager"},
+    {"ecosystem": "Rust: Burn", "lives": "a package", "plugin": "implement the Backend trait", "rank": "in the type", "order": "the backend's", "eval": "eager, or fused by a wrapper"},
+    {"ecosystem": "C++: Eigen", "lives": "a library of headers", "plugin": "wrap memory with Map", "rank": "two at most; sizes in the type, or dynamic", "order": "column-major by default", "eval": "lazy expressions"},
+    {"ecosystem": "C++: xtensor", "lives": "a library of headers", "plugin": "an adaptor, or an expression type", "rank": "dynamic, in the type, or the whole shape", "order": "row-major by default", "eval": "lazy expressions"},
+    {"ecosystem": "C++: mdspan", "lives": "the standard library, as a view", "plugin": "a layout and an accessor policy", "rank": "in the type", "order": "row-major by default, a policy", "eval": "no arithmetic at all"},
+    {"ecosystem": "Fortran", "lives": "the language", "plugin": "none: the compiler owns the array", "rank": "declared, 15 at most", "order": "column-major, bounds chosen", "eval": "eager; the compiler fuses"},
+    {"ecosystem": "APL, J, BQN", "lives": "the language: every value is an array", "plugin": "none", "rank": "dynamic", "order": "row-major", "eval": "eager"},
+    {"ecosystem": "R", "lives": "the language: every value is a vector", "plugin": "ALTREP classes, in C", "rank": "dynamic: an attribute", "order": "column-major, from 1", "eval": "eager"},
+    {"ecosystem": "Mojo", "lives": "packages (NuMojo), and MAX", "plugin": "not checked", "rank": "dynamic in NuMojo", "order": "not checked", "eval": "eager in NuMojo"},
+    {"ecosystem": "Zig", "lives": "packages; SIMD vectors in the language", "plugin": "none shared", "rank": "varies", "order": "varies", "eval": "varies; ZML compiles a graph"}
+  ]
+}

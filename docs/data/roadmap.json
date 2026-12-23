@@ -37,7 +37,8 @@
           "title": "The referee: NumPy's values, and a coverage map of the standard",
           "what": "tools/reference.py (run with uv) writes NumPy's answers to reference/values/, committed, so CI never runs Python; tools/difftest.nim compares them on both compilers and on the JavaScript build; docs/data/coverage.json lists every function of the Array API standard with its status on Nim, on Nimony and against NumPy, shown on a page.",
           "done_when": "difftest runs in CI on both compilers, its self test catches a value that differs in the last bit, and the coverage map lists every function of the standard as planned.",
-          "status": "planned"
+          "owner": "Build the NumPy referee",
+          "status": "started"
         },
         {
           "id": "explainer",
@@ -53,7 +54,8 @@
           "title": "The look, iterated",
           "what": "Abaco was made in one sitting. An article that tries the look in variations (palettes, marks, fonts, how a table and a code block read on a phone), shows them side by side in light and dark, and lets Pietro choose.",
           "done_when": "Pietro has chosen, and docs/theme.nim is the chosen look.",
-          "status": "planned"
+          "owner": "Iterate on the Abaco look",
+          "status": "started"
         },
         {
           "id": "nim-arrays",
@@ -72,7 +74,8 @@
           "title": "The Python array API standard: what it is, its history, the people behind it",
           "what": "An in-depth article on the standard nimarray follows: why the Consortium for Python Data API Standards was formed, who is in it, how the standard is written and versioned, what is in 2025.12 and what is left out on purpose, array-api-compat and array-api-strict, and how SciPy and scikit-learn adopted it.",
           "done_when": "The article explains the standard to someone who has never read it, with every claim linked to its source.",
-          "status": "planned"
+          "owner": "Research the Array API standard",
+          "status": "started"
         },
         {
           "id": "other-languages",
@@ -81,7 +84,9 @@
           "what": "The array ecosystems of other languages, each in a few pages: Julia (AbstractArray and its interfaces), Rust (ndarray, nalgebra, faer, burn), C++ (Eigen, xtensor, mdspan), Fortran, APL and its family, R, Mojo, Zig. What is one library and what is an interface, how backends plug in, and what each got right or regrets.",
           "done_when": "A table compares the ecosystems on the same questions, and the article ends with what nimarray takes from each.",
           "owner": "Research arrays in other languages",
-          "status": "started"
+          "status": "done",
+          "post": "how-other-languages-do-arrays",
+          "pr": "7"
         }
       ]
     },
