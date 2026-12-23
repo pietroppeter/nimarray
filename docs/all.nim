@@ -10,3 +10,4 @@ import devlog/how_other_languages_do_arrays
 import devlog/tensors_and_arrays_in_nim
 import devlog/the_array_api_standard
 import devlog/the_referee
+import devlog/the_look_iterated

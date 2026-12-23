@@ -243,6 +243,10 @@ nbSave
   per mode: paper (boxwood), ink (walnut), primary (peony pink: the reference, and what is
   being built now), secondary (indigo: nimarray, Nim, links), warning (brass, never text),
   success (jade: done). Check a new block in both modes and at 390px wide.
+- While the look is being chosen (the post *The look, iterated*), a reader can wear another look
+  on every page: the looks are data (`docs/devlog/data/the_look_iterated/looks.json`), and the
+  try-out (`tryLooks`, `tryCss`, `tryFaces` in `docs/theme.nim`, the scripts in
+  `docs/blocks.nim`) is temporary. The pull request that applies Pietro's choice removes it.
 - Every page has a table of contents when it has sections (`nbToc`; `usePost` adds it).
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
