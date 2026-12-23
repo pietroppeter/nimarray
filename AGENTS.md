@@ -57,6 +57,27 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 
+## The referee
+
+- NumPy's values are in `reference/values/`, one Nim module per function, written by
+  `uv run tools/reference.py` (NumPy at the pin; CI never runs Python). A case is a call: the
+  arguments and what NumPy returned, floats as the hexadecimal of their bits.
+- `tools/difftest.nim` compares what there is with them, and tests itself first:
+  `nim r tools/difftest.nim`, `sh tools/nimonytest.sh tools/difftest.nim`,
+  `nim js -d:nodejs -r tools/difftest.nim`. The tests run it too (`tests/test_referee.nim`).
+  `tools/referee.nim` reads the files and compares; `tools/candidates.nim` is what is compared
+  until the library has functions.
+- **Cases before code.** A step that builds a function first adds its cases to
+  `tools/reference.py` and commits the files it writes, then writes the function against them.
+  A function is done when difftest finds NumPy's values on the three targets; its row in
+  `docs/data/coverage.json` (the page *Coverage map*) then says `done`.
+- The same value is the same bits, the sign of a zero included. A case may carry a tolerance
+  in units in the last place (`tol`) only for a function whose NumPy value moves between
+  machines, with the measurement kept in the repository (decision 0009, proposed).
+- The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
+- `uv run tools/coverage.py` rewrites the coverage map from the standard's stubs, keeping
+  `status` and `note`; run it when the pin moves.
+
 ## Writing for two compilers
 
 - Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
@@ -110,7 +131,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- Network: GitHub is enough. If a step needs another host, list it for Pietro and carry on
+- `uv run tools/reference.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+  Only a step that adds cases or moves the pin runs them.
+- Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, list it for Pietro and carry on
   without it.
 
 ## Layout
@@ -121,7 +144,12 @@ src/nimarray/           the library; version.nim has the version
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against
+reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
+  reference.py          asks NumPy and writes reference/values/ (uv)
+  referee.nim           reads the values and compares, on the three targets
+  difftest.nim          the comparison, with its self test; candidates.nim is what it runs today
+  coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
 docs/                   the site: every page is a nimib notebook, built by Nim 2
   all.nim               builds every page in one program; a new page adds its import here
   theme.nim             the look: fonts, colours, every CSS rule
@@ -129,6 +157,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   site.nim              the data the living pages share
   review.nim            the review mode (tabelline's, copied unchanged), assets/review.js
   data/roadmap.json     the roadmap
+  data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
@@ -218,7 +247,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, side quests, Nim 2 and Nimony, switches, decisions, this one)
+- A living page (home, roadmap, coverage map, side quests, Nim 2 and Nimony, switches, decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,

@@ -107,6 +107,51 @@
       "nimony": "",
       "do": "The library asks for Nim 2.4 or later.",
       "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+    },
+    {
+      "id": "js-float32",
+      "area": "Targets",
+      "title": "`float32` on JavaScript",
+      "nim2": "On C a `float32` is a 32-bit float. With `nim js` it is a JavaScript number, 64 bits: `float32(16777217.0)` stays 16777217, and float32 arithmetic is not rounded.",
+      "nimony": "A 32-bit float, on C.",
+      "do": "Round with `Math.fround` behind `when defined(js)` (`toSingle` in `tools/candidates.nim`). Adding, subtracting, multiplying, dividing and `sqrt` in 64 bits and then rounding once gives the float32 result exactly; the referee checks it.",
+      "checked": "here, at the pin, by the referee"
+    },
+    {
+      "id": "js-int64-div",
+      "area": "Targets",
+      "title": "`high(int64) div -1` on JavaScript",
+      "nim2": "On C it is `-high(int64)`. With `nim js` it raises an overflow, which only `low(int64) div -1` should.",
+      "nimony": "Not tried apart: the referee's kernels do not divide by -1.",
+      "do": "Dividing by -1 is written as a negation.",
+      "checked": "here, at the pin (Nim 2.4.4)"
+    },
+    {
+      "id": "maths-library",
+      "area": "Standard library",
+      "title": "Where `exp`, `ln`, `sin`, `cos` come from",
+      "nim2": "C's maths library on C, the JavaScript engine's `Math` with `nim js`.",
+      "nimony": "Its own, written in Nim (`lib/std/math/`).",
+      "do": "Three libraries, so the last bit of these functions differs between the targets: of six inputs tried, `sin(2.5)` differs between Nim and Nimony, `cos(0.1)` on JavaScript. The referee compares them within a tolerance (decision 0009).",
+      "checked": "here, at the pin, by the referee"
+    },
+    {
+      "id": "reading-files",
+      "area": "Standard library",
+      "title": "Reading a file, and parsing a number",
+      "nim2": "`staticRead` at compile time, `readFile` and `parseFloat` at run time, no ceremony.",
+      "nimony": "No `staticRead` found. `readFile` and `parseFloat` are marked `.raises` and must be called inside `try`.",
+      "do": "The referee opens no file: NumPy's values are text inside Nim modules (`reference/values/`), read by its own small parser.",
+      "checked": "here, at the pin"
+    },
+    {
+      "id": "style-insensitive",
+      "area": "Tooling",
+      "title": "A module and a name that differ by an underscore",
+      "nim2": "`abs_values` (a module) and `absValues` (a constant in it) are the same identifier: an error where both are in scope.",
+      "nimony": "Compiled it.",
+      "do": "Do not rely on an underscore or a capital to tell two names apart.",
+      "checked": "here, at the pin"
     }
   ]
 }

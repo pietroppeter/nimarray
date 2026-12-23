@@ -3,9 +3,10 @@
 ## initialised, in import order. A new page or post adds its name here (posts: one per line,
 ## sorted, so two branches adding a post rarely conflict).
 {.warning[UnusedImport]: off.}
-import index, roadmap, side_quests, two_compilers, switches, agents, decisions
+import index, roadmap, coverage, side_quests, two_compilers, switches, agents, decisions
 import devlog/index as devlogIndex
 import devlog/a_stage_for_an_array
 import devlog/how_other_languages_do_arrays
 import devlog/tensors_and_arrays_in_nim
 import devlog/the_array_api_standard
+import devlog/the_referee

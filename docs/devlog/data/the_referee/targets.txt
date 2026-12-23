@@ -1,0 +1,21 @@
+nim|difftest: the self test passes
+nim|difftest cos: 2 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+nim|difftest exp: 17 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+nim|difftest log: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+nim|difftest sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+nim|difftest sum: 24 cases, nothing to compare yet
+nim|difftest: 22 of 23 functions compared, 114 of 138 cases, 15792 values, 0 errors
+nimony|difftest: the self test passes
+nimony|difftest cos: 4 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+nimony|difftest exp: 20 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+nimony|difftest log: 8 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+nimony|difftest sin: 8 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+nimony|difftest sum: 24 cases, nothing to compare yet
+nimony|difftest: 22 of 23 functions compared, 114 of 138 cases, 15792 values, 0 errors
+js|difftest: the self test passes
+js|difftest cos: 5 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+js|difftest exp: 19 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+js|difftest log: 8 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+js|difftest sin: 8 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+js|difftest sum: 24 cases, nothing to compare yet
+js|difftest: 22 of 23 functions compared, 114 of 138 cases, 15792 values, 0 errors

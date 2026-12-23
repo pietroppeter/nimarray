@@ -38,7 +38,9 @@
           "what": "tools/reference.py (run with uv) writes NumPy's answers to reference/values/, committed, so CI never runs Python; tools/difftest.nim compares them on both compilers and on the JavaScript build; docs/data/coverage.json lists every function of the Array API standard with its status on Nim, on Nimony and against NumPy, shown on a page.",
           "done_when": "difftest runs in CI on both compilers, its self test catches a value that differs in the last bit, and the coverage map lists every function of the standard as planned.",
           "owner": "Build the NumPy referee",
-          "status": "started"
+          "status": "done",
+          "post": "the-referee",
+          "pr": "10"
         },
         {
           "id": "explainer",

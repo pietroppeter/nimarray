@@ -16,3 +16,5 @@ tools/*
 !tools/*.sh
 !tools/*.py
 __pycache__/
+# the standard's stubs, fetched by tools/coverage.py
+reference/array-api/
