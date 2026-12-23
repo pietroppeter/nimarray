@@ -1,0 +1,1290 @@
+{
+ "about": "The referee's cases asked to one NumPy three times, with fewer instruction sets each time (NPY_DISABLE_CPU_FEATURES); each row compares with the first. Written by machines.py.",
+ "numpy": "2.5.5",
+ "baseline": "with AVX-512",
+ "machines": [
+  "with AVX-512",
+  "with AVX2, no AVX-512",
+  "with neither"
+ ],
+ "rows": [
+  {
+   "function": "abs",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "abs",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "add",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "ceil",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "ceil",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "ceil",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "ceil",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "cos",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "cos",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 3,
+   "max_ulp": 1,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "cos",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "cos",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "equal",
+   "dtype": "bool",
+   "machine": "with AVX2, no AVX-512",
+   "values": 2082,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "equal",
+   "dtype": "bool",
+   "machine": "with neither",
+   "values": 2082,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "exp",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "exp",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 15,
+   "max_ulp": 2,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "exp",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 2,
+   "max_ulp": 1,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "exp",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 2,
+   "max_ulp": 1,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "less",
+   "dtype": "bool",
+   "machine": "with AVX2, no AVX-512",
+   "values": 2082,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "less",
+   "dtype": "bool",
+   "machine": "with neither",
+   "values": 2082,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "log",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "log",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 7,
+   "max_ulp": 1,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "log",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 25
+  },
+  {
+   "function": "log",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 25
+  },
+  {
+   "function": "logical_and",
+   "dtype": "bool",
+   "machine": "with AVX2, no AVX-512",
+   "values": 4,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_and",
+   "dtype": "bool",
+   "machine": "with neither",
+   "values": 4,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_not",
+   "dtype": "bool",
+   "machine": "with AVX2, no AVX-512",
+   "values": 2,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_not",
+   "dtype": "bool",
+   "machine": "with neither",
+   "values": 2,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_or",
+   "dtype": "bool",
+   "machine": "with AVX2, no AVX-512",
+   "values": 4,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_or",
+   "dtype": "bool",
+   "machine": "with neither",
+   "values": 4,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_xor",
+   "dtype": "bool",
+   "machine": "with AVX2, no AVX-512",
+   "values": 4,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "logical_xor",
+   "dtype": "bool",
+   "machine": "with neither",
+   "values": 4,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "multiply",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 32,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "negative",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 25,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sin",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sin",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 6,
+   "max_ulp": 1,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sin",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sin",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sqrt",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sqrt",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sqrt",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sqrt",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 624,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "int32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "int32",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "int64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "int64",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "int8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "int8",
+   "machine": "with neither",
+   "values": 272,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "uint64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "uint64",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "uint8",
+   "machine": "with AVX2, no AVX-512",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "subtract",
+   "dtype": "uint8",
+   "machine": "with neither",
+   "values": 97,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sum",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 17,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sum",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 17,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sum",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 17,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "sum",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 17,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "trunc",
+   "dtype": "float32",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "trunc",
+   "dtype": "float32",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "trunc",
+   "dtype": "float64",
+   "machine": "with AVX2, no AVX-512",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  },
+  {
+   "function": "trunc",
+   "dtype": "float64",
+   "machine": "with neither",
+   "values": 64,
+   "changed": 0,
+   "max_ulp": 0,
+   "nan_bits_changed": 0
+  }
+ ]
+}
