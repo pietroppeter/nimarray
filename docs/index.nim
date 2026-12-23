@@ -56,6 +56,8 @@ runs on both compilers.
 nbCards "the pages of the site":
   nbCard("Roadmap", "roadmap/", "kept up to date", nkInfo):
     nbText "The phases, their steps, who is working on each and when each is done."
+  nbCard("Coverage map", "coverage/", "kept up to date", nkReference):
+    nbText "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."
   nbCard("Side quests", "side-quests/", "kept up to date", nkInfo):
     nbText "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."
   nbCard("Nim 2 and Nimony", "two-compilers/", "kept up to date", nkNim):
