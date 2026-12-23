@@ -29,6 +29,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 sh tools/setup.sh         # Nim, the pages' dependencies, and the pinned Nimony (built from source)
 nim r tests/all.nim       # the tests on Nim
 sh tools/nimonytest.sh    # the tests on Nimony
+nim js -d:nodejs -r tests/all.nim   # the tests on JavaScript (needs Node)
 nim r docs/all.nim        # the pages
 ```
 

@@ -10,6 +10,7 @@ docs/all
 tests/all
 tests/test_*
 !tests/test_*.nim
+tests/*.js
 tools/*
 !tools/*.nim
 !tools/*.sh

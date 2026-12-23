@@ -13,6 +13,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   it works.
 - One source compiles on Nim 2.4 or later and on Nimony (decision 0002). Code that only one of
   the two compiles is not merged.
+- The interface and the reference implementation also run on Nim's JavaScript backend, `nim js`
+  (decision 0008), so an array can live in a web page.
 - The reference is pinned in `reference/PIN`: the version of the
   [Array API standard](https://data-apis.org/array-api/latest/), of NumPy, of Nim, and the commit
   of Nimony. Every page shows the pin in its footer, read from that file.
@@ -56,7 +58,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## Writing for two compilers
 
-- Run the tests on both before pushing: `nim r tests/all.nim` and `sh tools/nimonytest.sh`.
+- Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
+  and `nim js -d:nodejs -r tests/all.nim` (needs Node).
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
 - What is known to differ, so far (add to this list in the pull request that finds more):
@@ -71,6 +74,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
     `config.nims`.
   - Neither compiler names the missing requirement when a type does not satisfy a concept: test
     each concept with a small type of your own.
+- For JavaScript (decision 0008): no raw pointers, `cast`, `copyMem` or C imports in the
+  interface or the reference implementation, unless a `when defined(js)` branch does the same
+  another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned
+  wrap-around and 32-bit floats there on purpose.
 - `src/` imports only the standard library, and only modules both compilers have (decision 0006).
 - A backend ships as a static library with a C ABI (decision 0003).
 
@@ -81,7 +88,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and builds the
   Nimony of `reference/PIN` into `~/.local/nimony` (about six minutes the first time). Safe to
   rerun. `--no-nimony` skips Nimony, when only the pages are needed.
-- `nim r tests/all.nim` runs the tests on Nim, `sh tools/nimonytest.sh` on Nimony.
+- `nim r tests/all.nim` runs the tests on Nim, `sh tools/nimonytest.sh` on Nimony,
+  `nim js -d:nodejs -r tests/all.nim` on JavaScript.
   `nim r docs/all.nim` builds every page. The HTML is not committed: CI builds it and deploys
   `docs/` to GitHub Pages from `main`.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
@@ -96,7 +104,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 src/nimarray.nim        the entry point
 src/nimarray/           the library; version.nim has the version
 nimarray.nimble         the package, for Nim 2
-tests/                  tests; tests/all.nim runs them all, on both compilers
+tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
 docs/                   the site: every page is a nimib notebook, built by Nim 2

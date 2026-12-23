@@ -1,4 +1,5 @@
-## Every test in one program: `nim r tests/all.nim` on Nim, `sh tools/nimonytest.sh` on Nimony.
+## Every test in one program: `nim r tests/all.nim` on Nim, `sh tools/nimonytest.sh` on Nimony,
+## `nim js -d:nodejs -r tests/all.nim` on JavaScript.
 ## A test is a module of asserts that runs when it is imported; a new one adds its name here.
 when defined(nimony):
   import std/syncio   # Nimony's `echo` lives here; Nim's is in `system`

@@ -24,7 +24,7 @@
           "id": "stage",
           "kind": "tooling",
           "title": "The stage: rules, setup, CI on two compilers, the site",
-          "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim and on Nimony in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
+          "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim, on Nimony and on JavaScript in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
           "done_when": "CI is green on both compilers, the site builds and deploys from main, links and drift checks pass.",
           "owner": "Propose nimarray project setup",
           "status": "started",
@@ -34,7 +34,7 @@
           "id": "reference",
           "kind": "tooling",
           "title": "The referee: NumPy's values, and a coverage map of the standard",
-          "what": "tools/reference.py (run with uv) writes NumPy's answers to reference/values/, committed, so CI never runs Python; tools/difftest.nim compares them on both compilers; docs/data/coverage.json lists every function of the Array API standard with its status on Nim, on Nimony and against NumPy, shown on a page.",
+          "what": "tools/reference.py (run with uv) writes NumPy's answers to reference/values/, committed, so CI never runs Python; tools/difftest.nim compares them on both compilers and on the JavaScript build; docs/data/coverage.json lists every function of the Array API standard with its status on Nim, on Nimony and against NumPy, shown on a page.",
           "done_when": "difftest runs in CI on both compilers, its self test catches a value that differs in the last bit, and the coverage map lists every function of the standard as planned.",
           "status": "planned"
         },
@@ -97,8 +97,8 @@
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Aligned buffers, strided views, broadcasting and type promotion, in plain Nim.",
-          "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases.",
+          "what": "Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds.",
+          "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "status": "planned"
         },
         {

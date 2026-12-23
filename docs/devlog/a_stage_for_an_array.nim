@@ -55,7 +55,7 @@ shows that it is time. It has no repository of its own yet, so the parts were ta
 | Pages built by CI | `docs/all.nim`, links and drift checks | a job per compiler for the tests |
 | Devlog with letters | unchanged | the kind `port` is `build` |
 | Roadmap with owners | unchanged | |
-| Decision records | the format | seven new records |
+| Decision records | the format | eight new records |
 | Blocks and theme | the blocks | a new look; the diagram blocks left out |
 | Review mode | tabelline's, unchanged | |
 
@@ -101,11 +101,16 @@ be added to itself. A *generic* proc works for every type that satisfies the con
 nbText: "```nim\n" & readFile(repoDir / "tests" / "test_two_compilers.nim").strip & "\n```"
 
 nbText: """
-The page is built by Nim 2, so it cannot run Nimony here. CI does, with these two commands:
+The page is built by Nim 2, so it cannot run Nimony here. CI does. While this stage was in
+review, Pietro added a third way: the reference implementation must also run on Nim's JavaScript
+backend, so that an array can live in a web page
+([decision 0008](../../decisions/#0008-the-reference-implementation-also-runs-on-nim-s-javascript-backend)).
+So CI runs the tests three ways:
 
 ```sh
-nim r tests/all.nim       # on Nim
-sh tools/nimonytest.sh    # on Nimony
+nim r tests/all.nim                 # on Nim, through C
+sh tools/nimonytest.sh              # on Nimony
+nim js -d:nodejs -r tests/all.nim   # on Nim, through JavaScript
 ```
 """
 
