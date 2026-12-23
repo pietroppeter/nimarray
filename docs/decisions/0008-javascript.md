@@ -1,5 +1,6 @@
 ---
 title: The reference implementation also runs on Nim's JavaScript backend
+domain: The design of the library
 status: accepted
 date: 2026-12-23
 ---

@@ -1,5 +1,6 @@
 ---
 title: A backend sits behind a C ABI; a static library by default, compiled from source as an option
+domain: The design of the library
 status: accepted
 date: 2026-12-23
 ---

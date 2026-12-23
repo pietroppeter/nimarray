@@ -1,5 +1,6 @@
 ---
 title: A thread merges its own pull request when CI is green; releases wait for Pietro
+domain: How we work
 status: proposed
 date: 2026-12-23
 ---

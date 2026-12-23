@@ -1,5 +1,6 @@
 ---
 title: One library for Nim 2.4 and Nimony, generic over concepts
+domain: The design of the library
 status: accepted
 date: 2026-12-23
 ---

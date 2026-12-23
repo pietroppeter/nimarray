@@ -1,5 +1,6 @@
 ---
 title: The setup is nimaki's, taken part by part
+domain: How we work
 status: accepted
 date: 2026-12-23
 ---

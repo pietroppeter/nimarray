@@ -1,6 +1,7 @@
 ---
 title: The library needs only the standard library; the pages' dependencies are pinned in deps.lock
-status: accepted
+domain: The design of the library
+status: proposed
 date: 2026-12-23
 ---
 

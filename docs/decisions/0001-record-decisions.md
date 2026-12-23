@@ -1,6 +1,7 @@
 ---
 title: Decisions are recorded, short and dated
-status: accepted
+domain: How we work
+status: proposed
 date: 2026-12-23
 ---
 
@@ -12,9 +13,10 @@ lost to the next, which then makes it again, sometimes the other way.
 ## Decision
 
 Every choice a later session could reasonably make another way gets a record here:
-`docs/decisions/NNNN-slug.md`, with a front matter (title, status, date) and three sections:
-Context, Decision, Consequences. A record is not rewritten: a new one supersedes it and says so.
-A record that only proposes says `proposed` and what it waits for.
+`docs/decisions/NNNN-slug.md`, with a front matter (title, domain, status, date) and three sections:
+Context, Decision, Consequences. Records are grouped by domain on the page. A record is `accepted` when Pietro decided it in
+his own words, and `proposed` until then. Once on `main`, a record is not rewritten: a new one
+supersedes it and says so.
 
 ## Consequences
 

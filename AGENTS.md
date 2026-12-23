@@ -124,8 +124,10 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
 
 - Read the decision records (`docs/decisions/`, the page *Decisions*) before choosing anything
   a later session could choose differently. A new choice of that kind is a new record
-  (`docs/decisions/NNNN-slug.md`: front matter with title, status, date; then Context, Decision,
-  Consequences); a record is not rewritten, a new one supersedes it.
+  (`docs/decisions/NNNN-slug.md`: front matter with title, domain, status, date; then Context,
+  Decision, Consequences). The page groups records by domain (the list is in
+  `docs/decisions.nim`). A record is `accepted` only when Pietro decided it in his own words,
+  `proposed` until then; once on `main` it is not rewritten, a new one supersedes it.
 - When Pietro decides something in a chat, the thread that hears it writes the record in its
   next pull request.
 

@@ -1,5 +1,6 @@
 ---
 title: The Array API standard says what exists, NumPy says the values; no OpenSpec for now
+domain: The reference
 status: accepted
 date: 2026-12-23
 ---
