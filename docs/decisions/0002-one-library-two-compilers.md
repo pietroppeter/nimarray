@@ -6,8 +6,8 @@ date: 2026-12-23
 
 ## Context
 
-Nim has two compilers today: Nim 2 and Nimony, the new implementation. Scientific Nim needs an
-array that lives through the move from one to the other. An experiment in the project Nim Go
+Nim has two compilers today: Nim 2, which is here to stay, and Nimony, the new implementation.
+Scientific Nim needs an array that the users of both can share. An experiment in the project Nim Go
 Wild (23 December 2026) found that one source compiles on Nim 2.4.2 and on Nimony at `26f2211`,
 and that Nim 2.2.4 does not compile it. Pietro decided to build one library for both.
 
@@ -22,6 +22,7 @@ and that Nim 2.2.4 does not compile it. Pietro decided to build one library for 
 
 - Concepts are spelled out (no `concept of`), a generic that needs a default value asks for it,
   and a name bound late is a `mixin` in Nim 2. The porting notes in `AGENTS.md` grow as more is found.
-- Only Nimony checks the body of a generic before it is used, so Nimony finds errors first.
+- Only Nimony checks the body of a generic before it is used, so Nimony finds errors first:
+  an advantage of writing for both, beside reaching the users of each.
 - The pin of Nimony moves on purpose, in a pull request of its own, with the tests green.
 - It starts as an experiment under Pietro's account, and moves to SciNim if it works.

@@ -90,8 +90,8 @@ the day of this post.
 ## Two compilers
 
 Nim has two compilers today. Nim 2 is the one everybody uses. Nimony is a new implementation,
-still changing every day, with its own standard library. A library written for Nim 2 alone would
-be rewritten soon, so nimarray is written for both from the first line
+still changing every day, with its own standard library. Nim 2 is here to stay, and writing for
+both has advantages (Nimony checks generic code more strictly), so nimarray is written for both from the first line
 ([decision 0002](../../decisions/#0002-one-library-for-nim-2-4-and-nimony-generic-over-concepts)).
 
 This is the test that keeps that true. A *concept* says what a type must be able to do: here,
@@ -143,7 +143,8 @@ that started the idea, an article that iterates on the look, and three pieces of
 Pietro asked for: the state of arrays and tensors in Nim and the people behind them, the Array
 API standard and its history, and how other languages do arrays. Phase 1 is the first step of the plan Pietro brought from the
 project where the experiment began: concepts, a CPU backend, about thirty functions, NumPy's
-random numbers bit for bit, and the backend as a static library. A thread claims a step by
+random numbers bit for bit, and the backend as a static library (the default) or compiled
+from source. A thread claims a step by
 writing its name as the step's owner before it starts. The [roadmap](../../roadmap/) has the
 detail.
 

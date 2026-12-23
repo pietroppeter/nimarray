@@ -120,9 +120,9 @@
         {
           "id": "c-abi",
           "kind": "build",
-          "title": "The backend as a static library with a C ABI",
-          "what": "The CPU backend built once as a static library and linked from Nim and from Nimony, with the two runtimes kept apart.",
-          "done_when": "One library file links into a Nim client and a Nimony client, and both pass the referee.",
+          "title": "The backend behind a C ABI: a static library, or from source",
+          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each.",
+          "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "planned"
         }
       ]
@@ -134,6 +134,14 @@
     "goal": "Side quests: steps beside the phases, never in their way. Now and then a thread uses what is built so far for something playful, or looks into the history of what it is building, and writes a post of kind side.",
     "steps": [
       {
+        "id": "side-three-arrays",
+        "kind": "side",
+        "title": "Three arrays from first principles: classic, GPU, tracer",
+        "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason nimarray's concepts are split as they are.",
+        "done_when": "The post ships, each of the three runs on the page as far as a page can run it, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
         "id": "side-first-arrays",
         "kind": "side",
         "title": "The first arrays: Fortran, APL, and where the ideas come from",
@@ -144,8 +152,8 @@
       {
         "id": "side-numeric-to-numpy",
         "kind": "side",
-        "title": "From Numeric to NumPy: how Python got its array",
-        "what": "A historical side quest: Numeric, Numarray, the split, and how Travis Oliphant merged them into NumPy in 2005; what the people who were there say they would do differently.",
+        "title": "How NumPy started, and the other Python arrays",
+        "what": "A historical side quest: Numeric, Numarray, the split, and how Travis Oliphant merged them into NumPy, a story he has told many times, from his own tellings. Then a short history of the other Python backends the standard was written for: CuPy, PyTorch, JAX, Dask and the rest.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "status": "planned"
       },

@@ -16,8 +16,8 @@ reference implementation run with the JavaScript backend too.
 - The generic interface and the reference CPU implementation compile and pass their tests with
   `nim js`, as well as with Nim's C backend and with Nimony. CI runs the tests the three ways.
 - The reference implementation is therefore plain Nim that can be imported as a module. The
-  static library with a C ABI (decision 0003) is how it ships to native programs, and how other
-  backends ship; it is not the only way to reach the reference implementation.
+  static library with a C ABI (decision 0003) is the default way it ships to native programs;
+  compiling it from source is the other, and the only one for JavaScript.
 
 ## Consequences
 

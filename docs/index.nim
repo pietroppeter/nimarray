@@ -42,10 +42,13 @@ runs on both compilers.
 - **One array for many libraries.** In Python, SciPy and scikit-learn are written against the
   [Array API standard](https://data-apis.org/array-api/latest/), so they run on NumPy, on a GPU
   or on a tracer. Nim's scientific libraries can share an interface in the same way.
-- **Through the move to Nimony.** A library written today for Nim 2 only would be rewritten
-  soon. Writing for both from the first line finds what differs while it is small.
-- **Backends behind a C ABI.** A backend is a static library, so a program builds fast, and a
-  backend can be written in Nim 2, in Nimony or in C++.
+- **For Nim 2 and for Nimony.** Nim 2 is here to stay, and Nimony is the new implementation
+  of Nim, in heavy development. One source for both reaches the users of each, and Nimony checks generic
+  code more strictly, so it finds mistakes that Nim 2 would only show later.
+- **Backends behind a C ABI.** By default a backend is a static library, built once, so a
+  program builds fast while you work on it, and a backend can be written in Nim 2, in Nimony
+  or in C++. It can also be compiled from source with the program, which lets the compiler
+  optimise across the two and makes a finished app smaller.
 
 ## Where to go
 """

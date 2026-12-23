@@ -79,7 +79,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned
   wrap-around and 32-bit floats there on purpose.
 - `src/` imports only the standard library, and only modules both compilers have (decision 0006).
-- A backend ships as a static library with a C ABI (decision 0003).
+- A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
+  also be compiled from source with the program (decision 0003).
 
 ## Setup
 
