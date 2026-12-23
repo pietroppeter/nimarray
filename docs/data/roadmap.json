@@ -82,7 +82,9 @@
           "what": "The array ecosystems of other languages, each in a few pages: Julia (AbstractArray and its interfaces), Rust (ndarray, nalgebra, faer, burn), C++ (Eigen, xtensor, mdspan), Fortran, APL and its family, R, Mojo, Zig. What is one library and what is an interface, how backends plug in, and what each got right or regrets.",
           "done_when": "A table compares the ecosystems on the same questions, and the article ends with what nimarray takes from each.",
           "owner": "Research arrays in other languages",
-          "status": "started"
+          "status": "done",
+          "post": "how-other-languages-do-arrays",
+          "pr": "7"
         }
       ]
     },
