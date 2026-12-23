@@ -8,3 +8,4 @@ import devlog/index as devlogIndex
 import devlog/a_stage_for_an_array
 import devlog/how_other_languages_do_arrays
 import devlog/tensors_and_arrays_in_nim
+import devlog/the_array_api_standard

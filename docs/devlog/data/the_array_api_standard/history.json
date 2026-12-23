@@ -1,0 +1,202 @@
+{
+ "about": "Dated facts for the post The Array API standard, each with the source it was read from on 23 December 2026. Counts of functions are in counts.json, written by collect.py.",
+ "events": [
+  {
+   "date": "2019-12-29",
+   "what": "NEP 37 proposes `__array_module__`: ask an array which module to use",
+   "source": "https://numpy.org/neps/nep-0037-array-module.html",
+   "short": "NEP 37: ask the array for its module"
+  },
+  {
+   "date": "2020-05-11",
+   "what": "First commit of the specification's repository",
+   "source": "https://github.com/data-apis/array-api/commit/87ffb0e",
+   "short": "First commit of the specification"
+  },
+  {
+   "date": "2020-08-17",
+   "what": "The Consortium is announced",
+   "source": "https://data-apis.org/blog/announcing_the_consortium/",
+   "short": "The Consortium is announced"
+  },
+  {
+   "date": "2020-11-10",
+   "what": "First draft published for community review",
+   "source": "https://data-apis.org/blog/array_api_standard_release/",
+   "short": "First draft, for review"
+  },
+  {
+   "date": "2021-01-21",
+   "what": "NEP 47: NumPy to adopt the standard in a submodule",
+   "source": "https://numpy.org/neps/nep-0047-array-api-standard.html",
+   "short": "NEP 47: NumPy will adopt it"
+  },
+  {
+   "date": "2021-12-31",
+   "what": "NumPy 1.22.0 ships the experimental `numpy.array_api`",
+   "source": "https://numpy.org/doc/stable/reference/array_api.html",
+   "short": "NumPy 1.22: numpy.array_api"
+  },
+  {
+   "date": "2022-05-02",
+   "what": "2021.12 tagged, the first version",
+   "source": "https://github.com/data-apis/array-api/releases/tag/2021.12",
+   "short": "2021.12, the first version"
+  },
+  {
+   "date": "2022-12-05",
+   "what": "array-api-compat 1.0",
+   "source": "https://pypi.org/project/array-api-compat/1.0/",
+   "short": "array-api-compat 1.0"
+  },
+  {
+   "date": "2022-12-08",
+   "what": "scikit-learn 1.2.0: the first estimator that accepts any conforming array",
+   "source": "https://scikit-learn.org/stable/whats_new/v1.2.html",
+   "short": "scikit-learn 1.2: first estimator"
+  },
+  {
+   "date": "2022-12-21",
+   "what": "2022.12 tagged: complex numbers, the fft extension",
+   "source": "https://data-apis.org/blog/array_api_v2022_release/",
+   "short": "2022.12: complex numbers, fft"
+  },
+  {
+   "date": "2023-12-19",
+   "what": "NEP 56: the standard in NumPy's main namespace",
+   "source": "https://numpy.org/neps/nep-0056-array-api-main-namespace.html",
+   "short": "NEP 56: into NumPy's main namespace"
+  },
+  {
+   "date": "2024-01-20",
+   "what": "SciPy 1.12.0: experimental support in `scipy.fft`, `scipy.cluster`, part of `scipy.special`",
+   "source": "https://docs.scipy.org/doc/scipy/release/1.12.0-notes.html",
+   "short": "SciPy 1.12: first modules"
+  },
+  {
+   "date": "2024-01-24",
+   "what": "array-api-strict 1.0, once `numpy.array_api`",
+   "source": "https://pypi.org/project/array-api-strict/1.0/",
+   "short": "array-api-strict 1.0"
+  },
+  {
+   "date": "2024-02-26",
+   "what": "2023.12 tagged: inspection, twelve functions consumers kept needing",
+   "source": "https://data-apis.org/blog/array_api_v2023_release/",
+   "short": "2023.12: inspection"
+  },
+  {
+   "date": "2024-06-16",
+   "what": "NumPy 2.0.0: the standard is NumPy's own namespace",
+   "source": "https://numpy.org/doc/stable/release/2.0.0-notes.html",
+   "short": "NumPy 2.0"
+  },
+  {
+   "date": "2024-09-24",
+   "what": "array-api-extra 0.1.0",
+   "source": "https://pypi.org/project/array-api-extra/0.1.0/",
+   "short": "array-api-extra 0.1"
+  },
+  {
+   "date": "2024-11-11",
+   "what": "A grant from the Chan Zuckerberg Initiative (EOSS cycle 6)",
+   "source": "https://data-apis.org/blog/eoss6_award/",
+   "short": "A grant from CZI"
+  },
+  {
+   "date": "2025-02-26",
+   "what": "2024.12 tagged: scalars as arguments, indexing with integer arrays",
+   "source": "https://data-apis.org/blog/array_api_v2024_release/",
+   "short": "2024.12: scalars, integer indexing"
+  },
+  {
+   "date": "2026-02-19",
+   "what": "2025.12 tagged: refinement, four functions",
+   "source": "https://data-apis.org/blog/array_api_v2025_release/",
+   "short": "2025.12: refinement"
+  }
+ ],
+ "themes": {
+  "2021.12": "The core: creation, elementwise, indexing, broadcasting, promotion, DLPack, and the linalg extension",
+  "2022.12": "Complex numbers, the fft extension, `take`, `isdtype`",
+  "2023.12": "Adoption: inspection of a library's abilities, and functions consumers kept writing by hand",
+  "2024.12": "Scalars beside arrays, indexing with integer arrays",
+  "2025.12": "Refinement: clearer words, tuples instead of lists"
+ },
+ "sponsors": [
+  "Intel",
+  "Microsoft",
+  "Google Research",
+  "The D. E. Shaw group",
+  "Quansight",
+  "LG Electronics",
+  "Bodo.ai"
+ ],
+ "founding_sponsors": [
+  "Intel",
+  "Microsoft",
+  "the D. E. Shaw group",
+  "Google Research",
+  "Quansight"
+ ],
+ "members": 40,
+ "members_source": "https://github.com/data-apis/governance/blob/main/members_and_sponsors.md",
+ "members_read_at": "40674d7 (13 March 2025)",
+ "sponsor_ask_usd": 50000,
+ "sklearn": {
+  "listed": 97,
+  "source": "https://github.com/scikit-learn/scikit-learn/blob/main/doc/modules/array_api.rst",
+  "what": "entries (estimators, meta-estimators, metrics, tools) listed as accepting array API inputs on main"
+ },
+ "versions_now": {
+  "numpy": {
+   "version": "2.5.5",
+   "date": "2026-11-15",
+   "declares": "2025.12"
+  },
+  "scipy": {
+   "version": "1.18.1",
+   "date": "2026-08-21"
+  },
+  "scikit-learn": {
+   "version": "1.10.0",
+   "date": "2026-12-09"
+  },
+  "array-api-compat": {
+   "version": "1.16.0",
+   "date": "2026-10-25"
+  },
+  "array-api-strict": {
+   "version": "2.6.1",
+   "date": "2026-07-27"
+  },
+  "array-api-extra": {
+   "version": "0.12.0",
+   "date": "2026-12-07"
+  }
+ },
+ "approximate_functions": [
+  "acos",
+  "acosh",
+  "asin",
+  "asinh",
+  "atan",
+  "atan2",
+  "atanh",
+  "cos",
+  "cosh",
+  "exp",
+  "expm1",
+  "hypot",
+  "log",
+  "log1p",
+  "log2",
+  "log10",
+  "logaddexp",
+  "pow",
+  "sin",
+  "sinh",
+  "tan",
+  "tanh"
+ ]
+}

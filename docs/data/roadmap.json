@@ -75,7 +75,9 @@
           "what": "An in-depth article on the standard nimarray follows: why the Consortium for Python Data API Standards was formed, who is in it, how the standard is written and versioned, what is in 2025.12 and what is left out on purpose, array-api-compat and array-api-strict, and how SciPy and scikit-learn adopted it.",
           "done_when": "The article explains the standard to someone who has never read it, with every claim linked to its source.",
           "owner": "Research the Array API standard",
-          "status": "started"
+          "status": "done",
+          "post": "the-array-api-standard",
+          "pr": "8"
         },
         {
           "id": "other-languages",
