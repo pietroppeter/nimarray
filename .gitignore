@@ -1,0 +1,17 @@
+deps/
+build/
+nimcache/
+# every page is generated (docs/all.nim) and built by CI (.github/workflows/ci.yml)
+*.html
+docs/assets/site.css
+_site/
+# compiled binaries
+docs/all
+tests/all
+tests/test_*
+!tests/test_*.nim
+tools/*
+!tools/*.nim
+!tools/*.sh
+!tools/*.py
+__pycache__/
