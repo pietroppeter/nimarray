@@ -21,7 +21,11 @@ and Pietro corrected them on 23 December 2026, before the record reached `main`.
   Nimony from one source: what Nimony's standard library lacks is in one module
   (`src/yammy/nimony.nim`), imported under `when defined(nimony)`. That module has its own
   `parseFloat`. At nimarray's pin Nimony's `strutils` has one too, and yammy stops compiling
-  there: `ambiguous call: 'parseFloat'`. A compatibility layer is tied to a pin.
+  there: `ambiguous call: 'parseFloat'`. That is the idea working, not a fault: yammy's page
+  lists what is missing in Nimony, and Andreas Rumpf wrote in
+  [yammy's forum thread](https://forum.nim-lang.org/t/14343) that he gave that list to his
+  agent. What was kept in yammy went upstream within days. It also shows the cost: a
+  compatibility layer is tied to a pin.
 - **Decision 0008 adds a third target.** Something fast, such as matrix multiplication, is
   borrowed one way from C and another way from JavaScript.
 - `std/complex` is in both standard libraries at the pin, so complex numbers are not the first
