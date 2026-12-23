@@ -61,7 +61,8 @@
           "title": "Tensors and arrays in Nim: the state of things, and the people",
           "what": "An in-depth article on what Nim has today: Arraymancer, neo, flambeau, numericalnim, datamancer, nimblas and nimlapack, the SciNim organisation, and what Nimony changes. Who made each, when, what state it is in, how they fit together, and what nimarray should learn or reuse from each.",
           "done_when": "Every library named is described from its own source and history, with links, and the article ends with what it changes for nimarray.",
-          "status": "planned"
+          "owner": "Research arrays and tensors in Nim",
+          "status": "started"
         },
         {
           "id": "array-api-standard",
