@@ -1,5 +1,5 @@
 ## The data the living pages share: the roadmap (`docs/data/roadmap.json`). Pages read it here,
-## so the home page and the roadmap always agree. The coverage map joins it with the reference
+## so the home page, the roadmap and the side quests always agree. The coverage map joins it with the reference
 ## (step `reference` of the roadmap).
 import std/[json, os, strutils]
 import blocks
@@ -20,17 +20,22 @@ type
 
 const dataDir = docsDir / "data"
 
+proc toPhase(p: JsonNode): Phase =
+  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr)
+  for s in p["steps"]:
+    let kind = s{"kind"}.getStr("build")
+    doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
+    result.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
+                          post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
+                          doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr)
+
 proc loadRoadmap*(): seq[Phase] =
   let j = parseFile(dataDir / "roadmap.json")
-  for p in j["phases"]:
-    var phase = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr)
-    for s in p["steps"]:
-      let kind = s{"kind"}.getStr("build")
-      doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
-      phase.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
-                           post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
-                           doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr)
-    result.add phase
+  for p in j["phases"]: result.add toPhase(p)
+
+proc loadAlong*(): Phase =
+  ## The side quests (`along` in roadmap.json): steps beside the phases, never in their way.
+  toPhase(parseFile(dataDir / "roadmap.json")["along"])
 
 proc loadMilestones*(): seq[Milestone] =
   ## The milestones of the roadmap (`milestones` in roadmap.json), or none.

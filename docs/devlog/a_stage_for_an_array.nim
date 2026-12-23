@@ -132,12 +132,18 @@ The roadmap has {steps} steps in {roadmap.len} phases. Each bead is a step:
 nbPipeline roadmap.pipeline("../../roadmap/")
 
 nbText: """
-Phase 0 is this stage, then a referee that compares nimarray's values with NumPy's, then the
-explainer that started the idea. Phase 1 is the first step of the plan Pietro brought from the
+Phase 0 is this stage, a referee that compares nimarray's values with NumPy's, the explainer
+that started the idea, an article that iterates on the look, and three pieces of research
+Pietro asked for: the state of arrays and tensors in Nim and the people behind them, the Array
+API standard and its history, and how other languages do arrays. Phase 1 is the first step of the plan Pietro brought from the
 project where the experiment began: concepts, a CPU backend, about thirty functions, NumPy's
 random numbers bit for bit, and the backend as a static library. A thread claims a step by
 writing its name as the step's owner before it starts. The [roadmap](../../roadmap/) has the
 detail.
+
+Beside the phases there are [side quests](../../side-quests/): now and then a thread uses what
+is built for something playful, or looks into the history of arrays. They have a page of their
+own, with guidelines and a list of the planned ones that will change as the work goes.
 
 ## Abaco, the look
 
@@ -158,7 +164,8 @@ uses; only the colours and the marks are new.
 
 nbNote """
 The look was made in one sitting, without Pietro. Is Abaco the right name and the right
-palette, or should nimarray look like something else?
+palette, or should nimarray look like something else? The step `look` of the roadmap is an
+article that tries variations side by side, to choose from.
 """, nkQuestion, "For Pietro"
 
 nbText: """

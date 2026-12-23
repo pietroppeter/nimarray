@@ -1,32 +1,83 @@
 {
   "about": "The roadmap of nimarray: phases, their steps, who owns each. Shown by docs/roadmap.nim. A thread claims a step by writing its title in `owner` and `started` in `status`, in a small pull request merged first.",
   "milestones": [
-    {"id": "M1", "title": "Ready to start", "after": "0",
-     "proof": "A source that compiles and passes its test on Nim and on Nimony in CI, and a referee that fails when a value differs from NumPy's."},
-    {"id": "M2", "title": "An array for logistic regression", "after": "1",
-     "proof": "The functions a logistic regression needs return NumPy's values on Nim and on Nimony, and the random numbers are NumPy's Mersenne Twister bit for bit."}
+    {
+      "id": "M1",
+      "title": "Ready to start",
+      "after": "0",
+      "proof": "A source that compiles and passes its test on Nim and on Nimony in CI, and a referee that fails when a value differs from NumPy's."
+    },
+    {
+      "id": "M2",
+      "title": "An array for logistic regression",
+      "after": "1",
+      "proof": "The functions a logistic regression needs return NumPy's values on Nim and on Nimony, and the random numbers are NumPy's Mersenne Twister bit for bit."
+    }
   ],
   "phases": [
     {
       "id": "0",
       "title": "Before the first array",
-      "goal": "A place for the library to grow, the tools to check it, and the context to understand it.",
+      "goal": "A place for the library to grow, the tools to check it, and the context to understand it: what Nim already has, what the standard is, and how other languages do it.",
       "steps": [
-        {"id": "stage", "kind": "tooling",
-         "title": "The stage: rules, setup, CI on two compilers, the site",
-         "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim and on Nimony in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
-         "done_when": "CI is green on both compilers, the site builds and deploys from main, links and drift checks pass.",
-         "owner": "Propose nimarray project setup", "status": "started", "post": "a-stage-for-an-array"},
-        {"id": "reference", "kind": "tooling",
-         "title": "The referee: NumPy's values, and a coverage map of the standard",
-         "what": "tools/reference.py (run with uv) writes NumPy's answers to reference/values/, committed, so CI never runs Python; tools/difftest.nim compares them on both compilers; docs/data/coverage.json lists every function of the Array API standard with its status on Nim, on Nimony and against NumPy, shown on a page.",
-         "done_when": "difftest runs in CI on both compilers, its self test catches a value that differs in the last bit, and the coverage map lists every function of the standard as planned.",
-         "status": "planned"},
-        {"id": "explainer", "kind": "article",
-         "title": "The explainer moves in: an array for scientific Nim",
-         "what": "The deep dive written in claude-artifacts becomes a living page of this site, with its code run on both compilers when the page is built.",
-         "done_when": "The page builds from this repository and its examples run.",
-         "status": "planned"}
+        {
+          "id": "stage",
+          "kind": "tooling",
+          "title": "The stage: rules, setup, CI on two compilers, the site",
+          "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim and on Nimony in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
+          "done_when": "CI is green on both compilers, the site builds and deploys from main, links and drift checks pass.",
+          "owner": "Propose nimarray project setup",
+          "status": "started",
+          "post": "a-stage-for-an-array"
+        },
+        {
+          "id": "reference",
+          "kind": "tooling",
+          "title": "The referee: NumPy's values, and a coverage map of the standard",
+          "what": "tools/reference.py (run with uv) writes NumPy's answers to reference/values/, committed, so CI never runs Python; tools/difftest.nim compares them on both compilers; docs/data/coverage.json lists every function of the Array API standard with its status on Nim, on Nimony and against NumPy, shown on a page.",
+          "done_when": "difftest runs in CI on both compilers, its self test catches a value that differs in the last bit, and the coverage map lists every function of the standard as planned.",
+          "status": "planned"
+        },
+        {
+          "id": "explainer",
+          "kind": "article",
+          "title": "The explainer moves in: an array for scientific Nim",
+          "what": "The deep dive written in claude-artifacts becomes a living page of this site, with its code run on both compilers when the page is built.",
+          "done_when": "The page builds from this repository and its examples run.",
+          "status": "planned"
+        },
+        {
+          "id": "look",
+          "kind": "article",
+          "title": "The look, iterated",
+          "what": "Abaco was made in one sitting. An article that tries the look in variations (palettes, marks, fonts, how a table and a code block read on a phone), shows them side by side in light and dark, and lets Pietro choose.",
+          "done_when": "Pietro has chosen, and docs/theme.nim is the chosen look.",
+          "status": "planned"
+        },
+        {
+          "id": "nim-arrays",
+          "kind": "research",
+          "title": "Tensors and arrays in Nim: the state of things, and the people",
+          "what": "An in-depth article on what Nim has today: Arraymancer, neo, flambeau, numericalnim, datamancer, nimblas and nimlapack, the SciNim organisation, and what Nimony changes. Who made each, when, what state it is in, how they fit together, and what nimarray should learn or reuse from each.",
+          "done_when": "Every library named is described from its own source and history, with links, and the article ends with what it changes for nimarray.",
+          "status": "planned"
+        },
+        {
+          "id": "array-api-standard",
+          "kind": "research",
+          "title": "The Python array API standard: what it is, its history, the people behind it",
+          "what": "An in-depth article on the standard nimarray follows: why the Consortium for Python Data API Standards was formed, who is in it, how the standard is written and versioned, what is in 2025.12 and what is left out on purpose, array-api-compat and array-api-strict, and how SciPy and scikit-learn adopted it.",
+          "done_when": "The article explains the standard to someone who has never read it, with every claim linked to its source.",
+          "status": "planned"
+        },
+        {
+          "id": "other-languages",
+          "kind": "research",
+          "title": "How other languages do arrays",
+          "what": "The array ecosystems of other languages, each in a few pages: Julia (AbstractArray and its interfaces), Rust (ndarray, nalgebra, faer, burn), C++ (Eigen, xtensor, mdspan), Fortran, APL and its family, R, Mojo, Zig. What is one library and what is an interface, how backends plug in, and what each got right or regrets.",
+          "done_when": "A table compares the ecosystems on the same questions, and the article ends with what nimarray takes from each.",
+          "status": "planned"
+        }
       ]
     },
     {
@@ -34,32 +85,94 @@
       "title": "An array for logistic regression",
       "goal": "The smallest array that a real estimator can stand on: the first step of the handoff from Nim Go Wild.",
       "steps": [
-        {"id": "concepts", "kind": "build",
-         "title": "The concepts: what an array is, as capabilities",
-         "what": "The concepts a backend satisfies (elementwise, indexed), spelled out so that Nim and Nimony both accept them, with the dtypes and their promotion.",
-         "done_when": "A toy backend satisfies the concepts on both compilers, and a function generic over them runs on it.",
-         "status": "planned"},
-        {"id": "cpu-backend", "kind": "build",
-         "title": "The reference CPU backend",
-         "what": "Aligned buffers, strided views, broadcasting and type promotion, in plain Nim.",
-         "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases.",
-         "status": "planned"},
-        {"id": "functions", "kind": "build",
-         "title": "The first thirty functions",
-         "what": "The functions of the standard that a logistic regression needs: creation, elementwise maths, reductions, a matrix product, indexing.",
-         "done_when": "Each is done in the coverage map: NumPy's values on both compilers.",
-         "status": "planned"},
-        {"id": "random", "kind": "build",
-         "title": "NumPy's Mersenne Twister, bit for bit",
-         "what": "The legacy RandomState stream that scikit-learn's tests are written against.",
-         "done_when": "The same seeds give the same numbers as NumPy for the draws scikit-learn uses.",
-         "status": "planned"},
-        {"id": "c-abi", "kind": "build",
-         "title": "The backend as a static library with a C ABI",
-         "what": "The CPU backend built once as a static library and linked from Nim and from Nimony, with the two runtimes kept apart.",
-         "done_when": "One library file links into a Nim client and a Nimony client, and both pass the referee.",
-         "status": "planned"}
+        {
+          "id": "concepts",
+          "kind": "build",
+          "title": "The concepts: what an array is, as capabilities",
+          "what": "The concepts a backend satisfies (elementwise, indexed), spelled out so that Nim and Nimony both accept them, with the dtypes and their promotion.",
+          "done_when": "A toy backend satisfies the concepts on both compilers, and a function generic over them runs on it.",
+          "status": "planned"
+        },
+        {
+          "id": "cpu-backend",
+          "kind": "build",
+          "title": "The reference CPU backend",
+          "what": "Aligned buffers, strided views, broadcasting and type promotion, in plain Nim.",
+          "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases.",
+          "status": "planned"
+        },
+        {
+          "id": "functions",
+          "kind": "build",
+          "title": "The first thirty functions",
+          "what": "The functions of the standard that a logistic regression needs: creation, elementwise maths, reductions, a matrix product, indexing.",
+          "done_when": "Each is done in the coverage map: NumPy's values on both compilers.",
+          "status": "planned"
+        },
+        {
+          "id": "random",
+          "kind": "build",
+          "title": "NumPy's Mersenne Twister, bit for bit",
+          "what": "The legacy RandomState stream that scikit-learn's tests are written against.",
+          "done_when": "The same seeds give the same numbers as NumPy for the draws scikit-learn uses.",
+          "status": "planned"
+        },
+        {
+          "id": "c-abi",
+          "kind": "build",
+          "title": "The backend as a static library with a C ABI",
+          "what": "The CPU backend built once as a static library and linked from Nim and from Nimony, with the two runtimes kept apart.",
+          "done_when": "One library file links into a Nim client and a Nimony client, and both pass the referee.",
+          "status": "planned"
+        }
       ]
     }
-  ]
+  ],
+  "along": {
+    "id": "A",
+    "title": "Along the way",
+    "goal": "Side quests: steps beside the phases, never in their way. Now and then a thread uses what is built so far for something playful, or looks into the history of what it is building, and writes a post of kind side.",
+    "steps": [
+      {
+        "id": "side-first-arrays",
+        "kind": "side",
+        "title": "The first arrays: Fortran, APL, and where the ideas come from",
+        "what": "A historical side quest: where arrays in programming come from. Fortran's DIMENSION (1957), Iverson's notation and APL, and which of today's words (shape, rank, axis, broadcast) were coined when and by whom.",
+        "done_when": "The post ships, with its sources, and says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-numeric-to-numpy",
+        "kind": "side",
+        "title": "From Numeric to NumPy: how Python got its array",
+        "what": "A historical side quest: Numeric, Numarray, the split, and how Travis Oliphant merged them into NumPy in 2005; what the people who were there say they would do differently.",
+        "done_when": "The post ships, with its sources, and says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-life",
+        "kind": "side",
+        "title": "Game of Life on an array",
+        "what": "A playful side quest, once there are views and elementwise functions: Conway's Game of Life in a few lines of nimarray, drawn on the page, on both compilers.",
+        "done_when": "The post ships and its code runs when the page is built.",
+        "status": "planned"
+      },
+      {
+        "id": "side-mandelbrot",
+        "kind": "side",
+        "title": "A Mandelbrot set, broadcast",
+        "what": "A playful side quest, once there is broadcasting: the Mandelbrot set computed without a loop over pixels, as NumPy tutorials do it, and what it costs.",
+        "done_when": "The post ships and its code runs when the page is built.",
+        "status": "planned"
+      },
+      {
+        "id": "side-abacus",
+        "kind": "side",
+        "title": "An abacus is an array",
+        "what": "A playful and historical side quest for the look: a soroban as a 2-D array of beads, adding numbers by sliding them, drawn on the page.",
+        "done_when": "The post ships and its code runs when the page is built.",
+        "status": "planned"
+      }
+    ]
+  }
 }

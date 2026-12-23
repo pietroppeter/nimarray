@@ -8,6 +8,7 @@ import blocks, site
 
 let phases = loadRoadmap()
 let milestones = loadMilestones()
+let along = loadAlong()
 let posts = devlogPosts()
 
 proc hasPost(slug: string): bool =
@@ -52,8 +53,11 @@ Each is reached at the end of a phase.
       optCssTheme()
     nbTable t
 
-for phase in phases:
-  nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
+for phase in phases & @[along]:
+  if phase.id == along.id:
+    nbText: &"## {phase.title}\n\n{phase.goal} The [side quests](../side-quests/) page has the guidelines.\n\n{phase.done} of {phase.steps.len} done.\n"
+  else:
+    nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
   block:
     type Row = object
       step, kind, status: string
@@ -80,6 +84,8 @@ nbText: """
 - A step ships: `done`, with the slug of its post and the number of its pull request.
 - A thread claims a step by writing its title as the step's `owner` (and `started`), in a small pull request merged
   before it starts, so no step is done twice. *Done when* is the test the step must pass.
+- A side quest is a step added to *Along the way* and claimed there like any other; it never
+  holds up a step of a phase.
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
 """

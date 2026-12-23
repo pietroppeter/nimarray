@@ -40,6 +40,17 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **Who merges** is decision 0007, which is still *proposed*: until Pietro accepts it, nothing
   is merged without him. Tags, releases and a new pin always wait for Pietro.
 - The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap.
+- **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
+  people, the Array API standard and its history, how other languages do arrays): in-depth
+  articles, each from primary sources, each ending with what it changes for nimarray. They are
+  steps like any other, claimed on the roadmap.
+- **Side quests.** Once building has started, from time to time (after a milestone, or about
+  every five build steps) one thread takes a side quest: a post of kind `side` that uses the
+  library for something interesting and playful, or tells a piece of the history of arrays. It
+  is its own step in *Along the way* (`along` in `docs/data/roadmap.json`), added and claimed
+  there first, and it never holds up a step of a phase. The page *Side quests*
+  (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
+  update the page in the pull request that learns something about side quests.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 
@@ -96,6 +107,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   review.nim            the review mode (tabelline's, copied unchanged), assets/review.js
   data/roadmap.json     the roadmap
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
+  side_quests.nim       the page Side quests: guidelines, and the planned ones
   devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
 ```
 
@@ -116,7 +128,8 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   the posts of one day (A, B, C, in the order they were written): take the next free one, also
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
   build.
-- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `article`).
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `article`, `side` for a
+  side quest).
 - After `nbInit`, call `nb.usePost()`: it sets the output file, the look, the title, the
   contents and the review mode. Then Markdown and blocks, then `nbSave`.
 
@@ -143,7 +156,8 @@ nbSave
   answer in that note: **Pietro's answer**, the date, what he chose, and a link to where it is
   carried out.
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
-  data go in `nbFold`. End with `## What this changes for nimarray` and `## Sources`.
+  data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
+  this taught nimarray`) and `## Sources`.
 - Explain each concept from scratch, with a small example that runs on the page.
 - Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
   from code or a data file, not typed by hand. Code in other languages is a fence with its
@@ -173,7 +187,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, decisions, this one) is kept up to date and reads its data from
+- A living page (home, roadmap, side quests, decisions, this one) is kept up to date and reads its data from
   `docs/data/`. A new living page gets a card on the home page.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,

@@ -521,7 +521,8 @@ type Post* = object
   slug*, date*, title*, lede*, kind*, letter*, file*: string
   day*: DateTime
 
-const postKinds* = ["research", "plan", "build", "tooling", "article"]
+const postKinds* = ["research", "plan", "build", "tooling", "article", "side"]
+  ## `side` is a side quest (the page Side quests has the guidelines)
 
 proc readPost*(path: string): Post =
   ## The post in a source file; `slug` is empty when the file is not a post.

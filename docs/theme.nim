@@ -169,7 +169,8 @@ body > header { padding: .7rem 0 0; }
 /* the title of a page */
 .kicker { margin: 2.1rem 0 .3rem; font: 600 .8rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .kicker .kind { color: var(--ink); background: var(--secondary-soft); padding: .12rem .55rem; border-radius: 999px; }
-.kicker .kind.port { background: var(--primary-soft); }
+.kicker .kind.build { background: var(--primary-soft); }
+.kicker .kind.side { background: var(--success-soft); }
 .kicker .kind.plan { background: var(--success-soft); }
 .kicker .kind.tooling { background: var(--shade); }
 .kicker .kind.article { background: var(--warning-soft); }
