@@ -58,7 +58,8 @@
           "done_when": "Pietro has chosen, and docs/theme.nim is the chosen look.",
           "owner": "Iterate on the Abaco look",
           "status": "started",
-          "post": "the-look-iterated"
+          "post": "the-look-iterated",
+          "pr": "11"
         },
         {
           "id": "nim-arrays",
