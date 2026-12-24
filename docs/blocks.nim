@@ -6,7 +6,8 @@
 ## - `nbToc`: the contents, from the `##` and `###` headings
 ## - `nbNote text, kind, title`: a sheet set apart (`nkPlain`, `nkInfo`, `nkReference`, `nkNim`,
 ##   `nkDone`, `nkWarning`, `nkQuestion`)
-## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards
+## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards; `nbPostCard` is the
+##   card of a devlog post, `kindTag(kind)` the tag of its kind, `nbKinds` their legend
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
 ##   fold at the end of a post (its data folder is already there)
@@ -414,6 +415,44 @@ newNbBlock(NbCard of NbContainer):
     &"""<div class="note {blk.level}" role="listitem">""" &
       (if blk.small.len > 0: &"""<span class="num">{esc(blk.small)}</span>""" else: "") &
       &"""<span class="head">{title}</span>""" & nbContainerToHtml(blk, nb) & "</div>"
+
+func kindTag*(kind: string): string =
+  ## The kind of a post or of a step (`research`, `plan`, `build`, `tooling`, `article`, `side`)
+  ## as a small tag: its word, and a tile in the colour of the kind. For a table cell or a
+  ## sentence, as `status`.
+  &"""<span class="kind {kind}">{kind}</span>"""
+
+newNbBlock(NbPostCard):
+  title: string
+  href: string
+  stamp: string
+  postKind: string
+  lede: string
+  toHtml:
+    &"""<div class="note post {blk.postKind}" role="listitem">""" &
+      &"""<span class="num"><span>{esc(blk.stamp)}</span>{kindTag(blk.postKind)}</span>""" &
+      &"""<span class="head"><a href="{blk.href}">{inline(blk.title)}</a></span><p>{inline(blk.lede)}</p></div>"""
+
+template nbPostCard*(ttitle, thref, tstamp, tkind, tlede: string) =
+  ## The card of a devlog post, inside `nbCards`: its date and letter, its kind as a tag
+  ## (`kindTag`), its title as a link and its lede. The card's edge has the colour of the kind.
+  nb.add newNbPostCard(title = ttitle, href = thref, stamp = tstamp, postKind = tkind, lede = tlede)
+
+newNbBlock(NbKinds):
+  items: string
+  toHtml:
+    &"""<ul class="kinds" aria-label="The kinds of post">{blk.items}</ul>"""
+
+const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
+  ("build", "a piece of the library"), ("tooling", "what the work stands on"),
+  ("article", "an essay on the project"), ("side", "a side quest")]
+  ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
+
+template nbKinds*() =
+  ## The legend of the kinds of post: each tag with what it means.
+  var items = ""
+  for (k, meaning) in kindMeanings: items.add "<li>" & kindTag(k) & " " & esc(meaning) & "</li>"
+  nb.add newNbKinds(items = items)
 
 template nbCards*(what: string, body: untyped) =
   ## A grid of cards (`nbCard`), such as the pages on the home page. `what` names it for a
@@ -960,7 +999,7 @@ proc usePost*(nb: var Nb, toc = true) =
   nb.doc.filename = docsDir / "devlog" / p.slug / "index.html"
   nb.usePage(section = "Devlog", cadence = "dated post", title = p.title & " · nimarray",
              description = p.lede, homeHref = "../", backLabel = "Devlog", wordmarkHref = "../../")
-  nb.add newNbTitle(kicker = &"""{p.longDate} {p.letter} · <span class="kind {p.kind}">{p.kind}</span>""",
+  nb.add newNbTitle(kicker = &"""{p.longDate} {p.letter} · {kindTag(p.kind)}""",
                     title = p.title, lede = p.lede)
   if toc: nb.addToc()
   let data = "docs/devlog/data" / nb.doc.thisFile.string.splitFile.name

@@ -19,8 +19,10 @@ is dated and not rewritten afterwards (a typo or a link gets fixed); what must s
 in the [roadmap](../roadmap/) and the [decisions](../decisions/).
 """
 
+nbText: "Every post has a kind, shown as a tag with its word and its colour:"
+nbKinds()
+
 nbCards "the posts, newest first":
   for p in posts:
-    nbCard(p.title, p.slug & "/", &"{p.stamp} · {p.kind}", (if p.kind == "build": nkReference elif p.kind == "research": nkNim else: nkInfo)):
-      nbText p.lede
+    nbPostCard(p.title, p.slug & "/", p.stamp, p.kind, p.lede)
 nbSave

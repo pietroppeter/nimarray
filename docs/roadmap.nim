@@ -67,12 +67,12 @@ for phase in phases & @[along]:
       let pr = if s.pr.len > 0: &" ([#{s.pr}]({repoUrl}/pull/{s.pr}))" else: ""
       let doneWhen = if s.doneWhen.len > 0: &"<br>*Done when:* {s.doneWhen}" else: ""
       let owner = if s.owner.len > 0: &"<br>*Thread:* {s.owner}" else: ""
-      rows.add Row(step: &"{title}{pr}<br>{s.what}{doneWhen}{owner}", kind: s.kind, status: status(s.status))
+      rows.add Row(step: &"{title}{pr}<br>{s.what}{doneWhen}{owner}", kind: kindTag(s.kind), status: status(s.status))
     let t = tabella(rows):
       colsLabel {"step": "step, and what it does"}
       fmtMarkdown "step"
       fmtPassthrough "status", escape = false
-      colsWidth {"kind": "5.5em", "status": "5.5em"}
+      colsWidth {"kind": "7em", "status": "5.5em"}
       optCssTheme()
     nbTable t
 
