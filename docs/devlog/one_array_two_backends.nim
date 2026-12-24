@@ -853,6 +853,11 @@ Should the set of backends be opened this way?
    register.
 2. **Now**, in this step, before it merges.
 3. **Keep the set closed**, and the prototype as a record that the door opens cheaply.
+
+**Pietro's answer** (24 December 2026): later, as a step of its own. This step merges with
+the closed set of decision 0015, and the [roadmap](../../roadmap/) has the step *An open set
+of backends*, after the reference CPU backend; the decision record that amends 0015 is
+written there.
 """, nkQuestion, "For Pietro: open the set of backends?")
 
 nbText: &"""
