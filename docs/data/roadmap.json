@@ -12,6 +12,36 @@
       "title": "An array for logistic regression",
       "after": "1",
       "proof": "The functions a logistic regression needs return NumPy's values on Nim and on Nimony, and the random numbers are NumPy's Mersenne Twister bit for bit."
+    },
+    {
+      "id": "M3",
+      "title": "The core of the standard",
+      "after": "2",
+      "proof": "Every row of the coverage map outside the two extensions says done: NumPy's values on Nim, on Nimony and on JavaScript."
+    },
+    {
+      "id": "M4",
+      "title": "The extensions",
+      "after": "3",
+      "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy and its fast version checked against the plain one."
+    },
+    {
+      "id": "M5",
+      "title": "An estimator stands on it",
+      "after": "4",
+      "proof": "A logistic regression on nimarray gives scikit-learn's coefficients on the same data, on both compilers."
+    },
+    {
+      "id": "M6",
+      "title": "Two real backends",
+      "after": "5",
+      "proof": "The conformance test passes on a second backend that computes somewhere else than the CPU backend does."
+    },
+    {
+      "id": "M7",
+      "title": "Released",
+      "after": "6",
+      "proof": "A tagged version installs in a clean project and runs the examples of the user guide."
     }
   ],
   "phases": [
@@ -234,6 +264,60 @@
           "status": "planned"
         }
       ]
+    },
+    {
+      "id": "2",
+      "title": "The whole standard",
+      "outline": true,
+      "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1.",
+      "open": [
+        "Complex numbers on JavaScript have no native type: how much speed to give up there.",
+        "Which of the standard's optional behaviours (boolean indexing, data-dependent shapes) every backend must have."
+      ],
+      "steps": []
+    },
+    {
+      "id": "3",
+      "title": "Linear algebra and Fourier transforms",
+      "outline": true,
+      "goal": "The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
+      "open": [
+        "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
+        "How far the plain versions go: a decomposition that is correct and slow, or only what scikit-learn's first estimators call."
+      ],
+      "steps": []
+    },
+    {
+      "id": "4",
+      "title": "The first estimator",
+      "outline": true,
+      "goal": "What the project is for: a logistic regression written on nimarray and checked against scikit-learn, with the pieces of SciPy it needs (expit and logsumexp, L-BFGS-B) and the estimator's interface. It says whether the array is enough to write an estimator on.",
+      "open": [
+        "Where the estimator and the pieces of SciPy live: in nimarray's repository for now, or in repositories of their own from the start.",
+        "How scikit-learn's answers are kept as a reference: the referee's way (values in files) should carry over."
+      ],
+      "steps": []
+    },
+    {
+      "id": "5",
+      "title": "A second real backend",
+      "outline": true,
+      "goal": "A backend that is not the CPU one and not a toy, to prove the interface was not shaped by one implementation: a GPU array or a tracer that compiles (the handoff names XLA through PJRT, MLX and ArrayFire as candidates). It passes the same conformance test.",
+      "open": [
+        "For Pietro: which backend, chosen when phase 2 has shown what the interface asks of one.",
+        "Whether the set of backends opens here (step open-backends) or stays closed."
+      ],
+      "steps": []
+    },
+    {
+      "id": "6",
+      "title": "A first release",
+      "outline": true,
+      "goal": "A version someone else can install and use: a tag, a changelog, the user guide and the reference complete for what is exported, and what is not done said plainly.",
+      "open": [
+        "For Pietro: the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer."
+      ],
+      "steps": []
     }
   ],
   "along": {
@@ -292,6 +376,7 @@
       },
       {
         "id": "side-numeric-to-numpy",
+        "next": 3,
         "kind": "side",
         "title": "How NumPy started, and the other Python arrays",
         "what": "A historical side quest: Numeric, Numarray, the split, and how Travis Oliphant merged them into NumPy, a story he has told many times, from his own tellings. Then a short history of the other Python backends the standard was written for: CuPy, PyTorch, JAX, Dask and the rest.",
@@ -300,6 +385,8 @@
       },
       {
         "id": "side-life",
+        "next": 4,
+        "needs": ["operators-brackets"],
         "kind": "side",
         "title": "Game of Life on an array",
         "what": "A playful side quest, once there are views and elementwise functions: Conway's Game of Life in a few lines of nimarray, drawn on the page, on both compilers.",
@@ -308,6 +395,7 @@
       },
       {
         "id": "side-mandelbrot",
+        "needs": ["operators-brackets"],
         "kind": "side",
         "title": "A Mandelbrot set, broadcast",
         "what": "A playful side quest, once there is broadcasting: the Mandelbrot set computed without a loop over pixels, as NumPy tutorials do it, and what it costs.",
@@ -324,6 +412,7 @@
       },
       {
         "id": "side-real-pictures",
+        "needs": ["array-pictures"],
         "kind": "side",
         "title": "The same pictures, of the real array",
         "what": "Proposed by Pictures of an array. Once the library draws its own arrays (step A standard way to draw an array): the explorer of that post run on the real array instead of the toy, and the drawings used to find a bug.",
@@ -332,6 +421,7 @@
       },
       {
         "id": "side-cache-lines",
+        "needs": ["cpu-backend"],
         "kind": "side",
         "title": "Are smaller strides faster?",
         "what": "Proposed by Pictures of an array. Pauli Virtanen's Advanced NumPy chapter draws a cache line and asks the question. Measure it: the same array walked by rows and by columns, on C and on JavaScript, with the picture of what the processor reads. Why arrays? has a first number: four million floats in one block summed by columns took about three times what they took by rows, on C (docs/devlog/data/why_arrays/measured.json).",
@@ -348,6 +438,8 @@
       },
       {
         "id": "side-temporaries",
+        "next": 1,
+        "needs": ["operators-brackets"],
         "kind": "side",
         "title": "What does `a + b * c` cost?",
         "what": "Proposed by Why arrays?. Saying an operation once for the whole array has a price: every operation makes a whole new array before the next one starts. Measure it against the one loop a programmer would write, on C and on JavaScript, and see what recording the operations and running them together would save. On Nimony, also try the type plugin `std/deps/avoidtemps`, which is in the Nimony of the pin ([lib/std/deps/avoidtemps.nim](https://github.com/nim-lang/nimony/blob/26f2211905e14a2dd85bf632e31a509c88907201/lib/std/deps/avoidtemps.nim), used by `std/vectors`): attached to a type, it rewrites `let e = a*b + c - d` into one copy followed by `*=`, `+=` and `-=`. It removes the temporaries but does not join the operations into one loop: measure both.",
@@ -364,6 +456,8 @@
       },
       {
         "id": "side-named-axes",
+        "next": 5,
+        "needs": ["functions"],
         "kind": "side",
         "title": "Axes with names",
         "what": "Proposed by Why so many dimensions?, and given its task by Labels and chunks. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. A thin layer of names over the real Array: an object with an Array and a name for each axis, written only with the standard's functions (reductions along an axis, permute_dims, expand_dims, take, broadcasting), on the weather of Why so many dimensions?. What the standard did not give it is the finding. It can start when The first thirty functions is done, and it adds nothing to src/.",
@@ -380,6 +474,8 @@
       },
       {
         "id": "side-photograph",
+        "next": 2,
+        "needs": ["cpu-backend", "functions"],
         "kind": "side",
         "title": "A real photograph",
         "what": "Proposed by Why so many dimensions?. Once the CPU backend is there: a photograph of our own read into a nimarray array of bytes, shape (rows, columns, 3), then turned grey, blurred and searched for edges with what the library has, and what was missing written down.",
@@ -388,6 +484,7 @@
       },
       {
         "id": "side-weather-store",
+        "needs": ["cpu-backend"],
         "kind": "side",
         "title": "A real weather store",
         "what": "Proposed by Labels and chunks. Once the CPU backend is there: read a published Zarr store of weather data into nimarray arrays, with a small reader in the post's folder (the description, the chunks, and one codec to decompress them), and only the chunks a question needs. It shows what an array made from existing bytes must look like before the C ABI step fixes it, and hands the store's dimension_names to the names layer if Axes with names is done.",
