@@ -76,11 +76,11 @@
     {
       "word": "shape",
       "today": "`shape`: the length of every axis",
-      "year": 1978,
-      "where": "Iverson, Operators and Functions",
-      "source": "opfns",
-      "quote": "a result of shape 3 4 3",
-      "before": "the *dimension vector* in 1967; *the size of the array* in the Fortran manual"
+      "year": 1973,
+      "where": "Falkoff and Iverson, APLSV User's Manual",
+      "source": "aplsv",
+      "quote": "the shape of the result is the same as the shape of the argument",
+      "before": "the *dimension vector* in 1967 and in the APL\\360 manual of 1968, which has no *shape*; *the size of the array* in the Fortran manual"
     },
     {
       "word": "stride",
@@ -123,6 +123,9 @@
     "yorick": "https://yorick.sourceforge.net/manual/yorick_50.php",
     "harris2020": "https://arxiv.org/abs/2006.10256",
     "matrixsig1995oct": "https://mail.python.org/pipermail/matrix-sig/1995-October.txt",
-    "matrixsig1995nov": "https://mail.python.org/pipermail/matrix-sig/1995-November.txt"
+    "matrixsig1995nov": "https://mail.python.org/pipermail/matrix-sig/1995-November.txt",
+    "apl360manual": "https://softwarepreservation.computerhistory.org/apl/book/196808_APL360%20Users%20Manual.pdf",
+    "aplsv": "https://softwarepreservation.computerhistory.org/apl/manual/APLSVUsersManual.pdf",
+    "numericmanual": "https://sethna.lassp.cornell.edu/DM/Documentation/numpy.pdf"
   }
 }

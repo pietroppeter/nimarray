@@ -503,7 +503,8 @@
         "title": "Game of Life on an array",
         "what": "A playful side quest, once there are views and elementwise functions: Conway's Game of Life in a few lines of nimarray, drawn on the page, on both compilers.",
         "done_when": "The post ships and its code runs when the page is built.",
-        "status": "planned"
+        "owner": "Play Game of Life on an array",
+        "status": "started"
       },
       {
         "id": "side-mandelbrot",
