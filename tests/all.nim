@@ -9,5 +9,6 @@ import test_dtypes
 import test_backends
 import test_views
 import test_referee
+import test_draw
 
-echo "ok: 6 test files"
+echo "ok: 7 test files"

@@ -67,7 +67,8 @@ nbNote(&"""
   moments by slices by heights by places. The weather of the Earth is the same array, larger.
 - **A page has two directions, so a drawing has to spend the other axes on something else**:
   grids side by side, lines of grids, colour, time, a loudspeaker. One rule of
-  {part("draw.nim", "proc drawNd").splitLines.len} lines draws every figure of this post.
+  {part("../../../../src/nimarray/draw.nim", "proc drawGrid").splitLines.len} lines draws every figure of this post
+  (since the step [A standard way to draw an array](../a-standard-way-to-draw-an-array/), it is the library's).
 - **Choosing one step along an axis removes that axis**, and copies nothing. One frame of
   the clip is a picture. One row of the clip, kept through time, is a picture too, and a
   surprising one.
@@ -433,11 +434,12 @@ The heart of it is where a tile goes:
 """
 
 block:
-  let lines = readFile(here / "draw.nim").splitLines
+  # the rule moved to the library with the step A standard way to draw an array
+  let lines = readFile(docsDir.parentDir / "src" / "nimarray" / "draw.nim").splitLines
   var first = 0
-  while not lines[first].contains("let col = if g >= 1"): inc first
+  while not lines[first].contains("let ordinal = "): inc first
   var last = first
-  while not lines[last].contains("let y = line * lineH"): inc last
+  while not lines[last].contains("let y = top + onLine * lineH"): inc last
   nbText: "```nim\n" & lines[first .. last].join("\n").dedent & "\n```\n"
 
 nbText: """

@@ -28,6 +28,8 @@ import nimib
 import theme, review
 import tabelline
 import nimaki
+import nimarray/backend
+import nimarray/draw
 export theme, os   # os: every page builds paths with `/`
 
 const
@@ -506,6 +508,17 @@ template nbSvg*(tsvg: string, tcaption = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
   nb.addSvg(tsvg, tcaption)
+
+proc siteDrawing*(options = drawOptions()): DrawOptions =
+  ## The options of a drawing of an array on this site: the pages have the colours, so the
+  ## drawing carries none of its own.
+  result = options
+  result.style = false
+
+template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
+  ## A nimarray array, drawn by the library (`draw` of `nimarray/draw`): its memory with the
+  ## strides as jumps, and the array that reads it, in the colours of the look.
+  nb.addSvg(draw(a, siteDrawing(options)), tcaption)
 
 template nbMermaid*(text: string, caption = "") =
   ## A diagram drawn by nimaki from Mermaid text when the page is built, in the colours of the

@@ -40,6 +40,7 @@ type
     proc strides(a: Self): seq[int]
     proc offset(a: Self): int
     proc sharesMemory(a, b: Self): bool
+    proc memory(a: Self): Values
     proc reshape(a: Self; shape: seq[int]; mode: CopyMode): Self
     proc permute(a: Self; axes: seq[int]): Self
     proc slice(a: Self; axis, start, stop, step: int): Self

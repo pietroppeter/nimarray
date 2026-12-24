@@ -6,8 +6,7 @@ import ../blocks
 import nimarray
 import ../../tools/difftest
 import ../../reference/chains
-from ./data/pictures_of_an_array/toy import nil
-from ./data/pictures_of_an_array/draw import drawArray
+import nimarray/draw
 
 nbInit
 nb.usePost()
@@ -36,10 +35,12 @@ let nChains = viewChains.strip.splitLines.len - 1
 doAssert nChains > 1000
 
 proc picture(view: Array; memory: seq[int]): string =
-  ## A drawing of a real array: its shape, strides and offset are the ones the CPU backend
-  ## holds, handed to the drawing code of *Pictures of an array*.
-  drawArray(toy.Toy(buffer: toy.Buffer(items: memory), shape: shape(view),
-                    strides: strides(view), offset: offset(view)))
+  ## A drawing of a real array. When this post was written the drawing code was the toy's, of
+  ## *Pictures of an array*, handed the real shape, strides and offset; since the step *A
+  ## standard way to draw an array* it is the library's own `draw`, which reads the memory
+  ## from the array itself.
+  doAssert toInts(asarray(memory(view))) == memory
+  draw(view, drawOptions(style = false))
 
 nbText: &"""
 The step [One array, two backends](../one-array-two-backends/) left nimarray with one array

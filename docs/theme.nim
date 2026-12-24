@@ -24,6 +24,7 @@
 ## `blocks.nim`.
 
 import std/[os, strformat, strutils, json, tables]
+from nimarray/draw import drawCss
 when defined(singleFile): import std/base64
 
 const
@@ -477,35 +478,21 @@ func scoped*(rules, scope: string): string =
 
 # The rules of the drawings of an array (the post *Pictures of an array*,
 # docs/devlog/data/pictures_of_an_array/draw.nim) and of an interactive figure (`nbInteractive`).
-const arrayLevels = 12   ## the shades of a tile, `t0` (lightest) to `t11`
 
 func arrayRules(): string =
   result = """
-/* an array drawn as tiles: the memory, the grid that reads it, the strides as jumps */
-.arr { max-width: 100%; height: auto; font-family: var(--mono); }
-.arr text { font-size: 11px; fill: var(--ink); }
-.arr .lab { font: 500 10.5px var(--display); fill: var(--muted); }
-.arr .pos { font-size: 8px; fill: var(--muted); }
-.arr .sign { font: 600 17px var(--display); }
-.arr .tile rect { stroke: var(--neutral-5); stroke-width: .6; }
-.arr .idle rect { fill: none; stroke: var(--neutral-4); stroke-dasharray: 2 2.5; }
-.arr .idle text { fill: var(--neutral-4); }
-.arr .ghost rect { fill: none; stroke: var(--neutral-5); stroke-dasharray: 3 2.5; }
-.arr .ghost text { fill: var(--neutral-5); }
-.arr .sel rect { stroke: var(--warning); stroke-width: 3.5; stroke-dasharray: none; }
-.arr .axis, .arr .jump { fill: none; stroke-width: 1.6; }
-.arr .ax0 { --ax: var(--primary); --ax-text: var(--primary-text); }
-.arr .ax1 { --ax: var(--secondary); --ax-text: var(--secondary-text); }
-.arr .ax2 { --ax: var(--success); --ax-text: var(--success-text); }
-.arr .axis, .arr .jump { stroke: var(--ax); }
-.arr .head { fill: var(--ax); }
-.arr text.axlab, .arr text.jumplab { font: 600 10.5px var(--display); fill: var(--ax-text); }
+/* an array drawn as tiles: the rules are the library's (drawCss, src/nimarray/draw.nim), put here
+   by arrayRules; this gives its variables the tokens of the look */
+.arr { --arr-paper: var(--paper); --arr-ink: var(--ink); --arr-muted: var(--muted); --arr-line: var(--neutral-5);
+  --arr-faint: var(--neutral-4); --arr-shade: var(--secondary); --arr-mark: var(--warning);
+  --arr-ax0: var(--primary); --arr-ax0-text: var(--primary-text); --arr-ax1: var(--secondary);
+  --arr-ax1-text: var(--secondary-text); --arr-ax2: var(--success); --arr-ax2-text: var(--success-text);
+  --arr-mono: var(--mono); --arr-sans: var(--display); }
 /* a mosaic: an item is a tile of one of six colours */
 .arr .m0 { fill: var(--secondary-soft); } .arr .m1 { fill: var(--primary); } .arr .m2 { fill: var(--warning); }
 .arr .m3 { fill: var(--ink); } .arr .m4 { fill: var(--success); } .arr .m5 { fill: var(--secondary); }
 /* a picture cut into piles: the tiles a pile does not read are dimmed, the chosen pile is framed */
 .arr .dim { opacity: .16; }
-.arr .pick { fill: none; stroke: var(--ink); stroke-width: 2; }
 .arr g[data-i] { cursor: pointer; }
 /* an interactive figure: a drawing with buttons, made by code compiled with nim js */
 figure.interactive { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
@@ -542,13 +529,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons .app-on { color: var(--ink); background: var(--secondary-soft); border-color: var(--secondary); border-width: 2px; }
 /* arrays with many axes (the post Why so many dimensions?): a tile whose colour is its own numbers,
    the name over a grid, a shape read aloud, a sound as dots, and one line of buttons for each axis */
-.arr .px { stroke: none; }
 .arr rect[data-i] { cursor: pointer; }
-.arr text.cap { font: 500 9.5px var(--display); fill: var(--neutral-8); }
-.arr text.cap.line { font-weight: 600; font-size: 10.5px; fill: var(--ink); }
-.arr text.num { font-size: 9.5px; pointer-events: none; }
-.arr text.on-dark { fill: white; }
-.arr text.on-light { fill: black; }
 .arr .shape rect { fill: var(--surface); stroke: var(--ax); stroke-width: 1.6; }
 .arr .shape text.count { font: 600 15px var(--mono); fill: var(--ink); }
 .arr .zero { stroke: var(--neutral-4); stroke-width: 1; }
@@ -562,12 +543,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-axis .app-value { flex: 0 0 5.4rem; text-align: center; font: 500 .8rem/1.2 var(--mono); color: var(--ink); }
 .app-axis button:disabled { opacity: .35; cursor: default; }
 """
-  # the shades: the light half takes ink for its number, the dark half paper
-  for i in 0 ..< arrayLevels:
-    let dark = i >= arrayLevels div 2
-    let share = if dark: 58 + (i - arrayLevels div 2) * 8 else: 5 + i * 7
-    result.add &".arr .t{i} rect {{ fill: color-mix(in oklab, var(--secondary) {share}%, var(--paper)); }}\n"
-    if dark: result.add &".arr .t{i} text {{ fill: var(--paper); }}\n"
+  result = drawCss() & result   # the library's rules first: the page's own may add to them
 
 const css* = fonts & tokens & marks & rules & lookRules & arrayRules()
   ## All the CSS of a page.

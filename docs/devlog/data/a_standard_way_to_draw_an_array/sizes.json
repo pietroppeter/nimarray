@@ -1,0 +1,6 @@
+{
+  "about": "How large a small program is without and with one drawing, in bytes, and the length of the SVG each target wrote. Written by sizes.sh.",
+  "c": {"without": 109288, "with": 158440},
+  "js": {"without": 169217, "with": 258024},
+  "svg_length": {"c": 6545, "js": 6545, "nimony": 6545}
+}
