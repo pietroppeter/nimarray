@@ -49,7 +49,7 @@ nbNote(&"""
   notation (1962), which became APL (1967), said what an array means: a value that is added,
   summed and reshaped whole.
 - **Most of our words are Iverson's.** *Rank*, *reduction*, *axis*, *shape*, and the rule
-  that one number meets any array are all in his papers between 1962 and 1978. *Rank* he took
+  that one number meets any array are all in his papers and manuals between 1962 and 1973. *Rank* he took
   from tensor analysis, and said so.
 - **Fortran's words are about memory.** *Dimension*, storage by columns, and much later
   *stride*, which the Fortran 90 standard defines in 1991.
@@ -351,9 +351,25 @@ nbCode:
 
 nbText: &"""
 A scalar has an empty shape and rank zero, in 1967 and here. What we call the **shape** is
-still the "dimension vector" in this paper. The word *shape* is in Iverson's
-[Operators and Functions]({src("opfns")}) of 1978 ("a result of shape 3 4 3") and in his
-Turing lecture of 1979, where `⍴` "gives the shape of the argument". That same paper of 1978
+still the "dimension vector" in this paper, and in the
+[APL\360 User's Manual]({src("apl360manual")}) of August 1968, which never says *shape* and
+calls the number of indices "the dimensionality or rank of the array". Five years later the
+word is there. The [APLSV User's Manual]({src("aplsv")}) of Falkoff and Iverson, of 1973,
+writes that "the shape of the result is the same as the shape of the argument", and a manual
+that Control Data printed the same year for its own APL defines it:
+"""
+
+nbNote("""
+"The value of a particular dimension is the number of element positions within the array
+along the corresponding coordinate axis, and is termed the LENGTH of the coordinate axis.
+[...] The set of coordinate lengths is called the SHAPE of the array. For example, a 3 by 4
+matrix is a rank 2 array. Its dimensions, or coordinate lengths, are 3 and 4, and its shape
+is 3 4."
+""", nkReference, "Control Data, APL Cyber Reference Manual, 1973")
+
+nbText: &"""
+Rank, axis, length and shape, in three sentences of 1973, mean what they mean in NumPy.
+Iverson's [Operators and Functions]({src("opfns")}) of 1978 then
 gives a rank to functions too: a function that works on matrices, applied to an array of
 rank five, is applied to each matrix in it. NumPy's rule for which axes a function works on
 is a descendant of that idea.
@@ -485,10 +501,13 @@ accumulation."
 
 nbText: &"""
 Rank, outer and inner product, reduction: four words of APL in one sentence, in the paper
-that became Numeric and then NumPy. The paper on NumPy of 2020 says the same from further
-away: the design "was informed by other powerful interactive programming languages for
-scientific computing such as Basis, Yorick, R, and APL, as well as commercial languages and
-environments like IDL and MATLAB".
+that became Numeric and then NumPy. The [manual of Numeric]({src("numericmanual")}), by David
+Ascher, Paul Dubois, Konrad Hinsen, Hugunin and Travis Oliphant, names the family: "The
+languages which were used to guide the development of NumPy include the infamous APL family
+of languages, Basis, MATLAB, FORTRAN, S and S+, and others." The paper on NumPy of 2020 says
+the same from further away: the design "was informed by other powerful interactive
+programming languages for scientific computing such as Basis, Yorick, R, and APL, as well as
+commercial languages and environments like IDL and MATLAB".
 
 **Broadcasting** is the one word of this post that neither Fortran nor Iverson has. APL's
 rule of 1967 stretches a scalar, without a name for it. The name, and the rule we use today,
@@ -543,7 +562,9 @@ dimension it doesn't have. This repitition is called "broadcasting"."
 
 nbText: """
 *Conformable* is Fortran 90's word, the wildcard of length one is NumPy's rule to this day,
-and a scalar is its simplest case, as Munro wrote. The rule of the unit length runs in nimarray as it is:
+and a scalar is its simplest case, as Munro wrote. The manual of Numeric kept both debts in
+view: it teaches the word with a number added to an array ("This is called broadcasting"),
+and says of its `NewAxis` that it was "originally developed in the Yorick language". The rule of the unit length runs in nimarray as it is:
 """
 
 nbCode:
@@ -587,8 +608,9 @@ nbNote(&"""
   read.
 - **Before 1954.** Rutishauser's arrays of 1952 and Laning and Zierler's subscripts are here
   only as Backus reports them. Konrad Zuse's Plankalkül, which is older, was not read.
-- **APL between 1967 and 1978.** The manuals of APL\360 were not read, so *shape* may be
-  older than {shapeYear} by some years.
+- **Who wrote *shape* first.** It is absent from the APL\360 manual of August 1968 and at
+  home in two manuals of {shapeYear}, one from IBM and one from Control Data. What was
+  written in the five years between was not read.
 """, nkQuestion, "Not checked")
 
 nbText: """
@@ -642,6 +664,13 @@ nbText: """
 - Adin Falkoff, [a talk on the history of APL\360](https://www.jsoftware.com/papers/apl360history.htm),
   1969, for the dates of the first implementations and their people.
 - A. D. Falkoff and K. E. Iverson, [The Evolution of APL](https://www.jsoftware.com/papers/APLEvol.htm), 1978.
+- A. D. Falkoff and K. E. Iverson,
+  [APL\360 User's Manual](https://softwarepreservation.computerhistory.org/apl/book/196808_APL360%20Users%20Manual.pdf),
+  IBM, August 1968, and [APLSV User's Manual](https://softwarepreservation.computerhistory.org/apl/manual/APLSVUsersManual.pdf),
+  IBM, 1973. Scans at the Computer History Museum's software preservation group.
+- Control Data Corporation,
+  [APL Cyber Reference Manual](https://softwarepreservation.computerhistory.org/apl/book/197307_APL%20Cyber%20Reference%20Manual_19980400B.pdf),
+  revision B, July 1973.
 - Kenneth E. Iverson, [Operators and Functions](https://www.jsoftware.com/papers/opfns.htm),
   IBM Research Report RC 7091, 26 April 1978.
 - Kenneth E. Iverson, [Notation as a Tool of Thought](https://www.jsoftware.com/papers/tot.htm),
@@ -657,6 +686,9 @@ nbText: """
   Dubois, "a few thoughts", 19 October; David Munro's suggestion, forwarded by Dubois, and
   Chris Chase, "Yorick, Python and Array.py", both 10 November.
 - David H. Munro, [Yorick's manual, 2.6 Broadcasting and conformability](https://yorick.sourceforge.net/manual/yorick_50.php).
+- David Ascher, Paul F. Dubois, Konrad Hinsen, Jim Hugunin and Travis Oliphant,
+  [Numerical Python](https://sethna.lassp.cornell.edu/DM/Documentation/numpy.pdf), the manual
+  of Numeric, Lawrence Livermore National Laboratory, 1999 and later.
 - Charles R. Harris and others, [Array programming with NumPy](https://arxiv.org/abs/2006.10256), Nature, 2020.
 """
 

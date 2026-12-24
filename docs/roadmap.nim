@@ -23,7 +23,7 @@ nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap ·
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
 verify, and it ships with a [devlog](../devlog/) post. The plan is revised after every step.
-Phases 0 and 1 have their steps. The phases after them are outlines: where the road goes, and the steps that already wait there.
+The phase under way and the two after it have their steps. The later ones are outlines: where the road goes, and the steps that already wait there. Each phase ends with a step for its milestone.
 """
 
 nbToc
@@ -68,7 +68,12 @@ for phase in phases & @[along]:
     if phase.steps.len == 0: continue
     nbText: "Already planned for this phase:\n"
   else:
-    nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
+    var text = &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
+    if phase.open.len > 0:
+      # what the phase has not settled yet: each question belongs to one of its steps
+      text.add "\nOpen:\n\n"
+      for q in phase.open: text.add &"- {q}\n"
+    nbText: text
   block:
     type Row = object
       step, kind, status: string
@@ -103,6 +108,10 @@ nbText: """
   thread that does it asks of every planned step and every outline whether it is still worth
   doing, still in the right place and still the right size, changes what is not, and says in
   its pull request what changed and why. A change of goal goes to Pietro first.
+- **A phase ends with a step for its milestone** (decision 0042).
+  Its post shows the milestone reached, looks back at the phase and at what to do better,
+  and looks again at the plan: the two phases after it get their steps, the later ones stay
+  outlines.
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
 """
