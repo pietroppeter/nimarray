@@ -162,12 +162,16 @@ bools are a mask, integers are positions. nimarray reads the dtype when the prog
 """
 
 block:
-  var table = "| library | read | set the negative ones to zero | |\n|---|---|---|---|\n"
+  var table = "| library | read | negatives to zero |\n|---|---|---|\n"
   for r in surface["mask"]:
-    table.add &"| {r[0].getStr} | {code(r[1].getStr)} | {code(r[2].getStr)} | {r[3].getStr} |\n"
+    table.add &"| {r[0].getStr} | {code(r[1].getStr)} | {code(r[2].getStr)} |\n"
   nbText: table
 
 nbText: """
+NumPy, Arraymancer, Julia and R also take a mask of one axis beside other indices, as in
+`X[:, m]`, the columns where `m` is true. The standard wants the mask alone, and lets a library
+leave it out. MLX has only the write, for a reason this post comes back to.
+
 Two libraries stand apart. xarray's `where` keeps the shape and puts holes where the mask is
 false, since a rectangle of named coordinates with some cells missing is still a rectangle.
 Rust's ndarray leaves masks out and walks the items with a closure.
