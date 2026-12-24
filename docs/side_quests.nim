@@ -65,6 +65,9 @@ pull request.
    A timing of something short reads the clock once for many runs, and takes a handful of
    items as well as a million: on ten items the clock, or the array itself, can be all that
    is timed ([What does `a + b * c` cost?](../devlog/what-does-a-plus-b-times-c-cost/)).
+   When the work depends on the numbers, every size is timed on the same picture: a wider
+   window on the Mandelbrot set looked slow only because it showed more of the set
+   ([A Mandelbrot set, broadcast](../devlog/a-mandelbrot-set-broadcast/)).
    A quest whose code runs in a loop, each turn feeding the next, runs that loop on every
    backend: the tape took a game no test had played, and could not finish it
    ([Game of Life on an array](../devlog/game-of-life-on-an-array/)).
