@@ -1,9 +1,9 @@
-## devlog: 24 Dec 2026 D | Why arrays? | What a sequence already does, what it cannot, who explained it best, and an array built from nothing on a tray of biscuits.
+## devlog: 24 Dec 2026 D | Why arrays? | What a sequence already does, what it cannot, who explained it best, and an array built from nothing on three days of temperatures.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import data/why_arrays/[tray, memory, draw]
+import data/why_arrays/[grid, memory, draw]
 
 nbInit
 nb.usePost()
@@ -41,9 +41,9 @@ proc code(file: string, starts: varargs[string]): string =
   for s in starts: parts.add part(file, s)
   "```nim\n" & parts.join("\n\n") & "\n```\n"
 
-let pyHeap = build(loPyList, 3, 4, biscuits)
-let seqHeap = build(loSeqSeq, 3, 4, biscuits)
-let oneHeap = build(loBlock, 3, 4, biscuits)
+let pyHeap = build(loPyList, 3, 4, readings)
+let seqHeap = build(loSeqSeq, 3, 4, readings)
+let oneHeap = build(loBlock, 3, 4, readings)
 
 nbNote(&"""
 - The reason everybody gives is **speed and memory**, and in Python it is true: a million
@@ -55,48 +55,53 @@ nbNote(&"""
   walking by columns shows a difference, {times(onC, "nested_columns", "flat_columns")} times.
 - So in Nim an array is for **four other things**: a shape that is always a rectangle, saying
   an operation once for the whole array, taking a part without copying it, and handing the
-  numbers to code somebody else wrote. Each is built below from nothing, on a tray of biscuits,
-  in {readFile(here / "tray.nim").strip.splitLines.len} lines of Nim that run on this page.
+  numbers to code somebody else wrote. Each is built below from nothing, on three days of
+  temperatures, in {readFile(here / "grid.nim").strip.splitLines.len} lines of Nim that run on this page.
 - The people who explained it best gave these reasons one each: Jake VanderPlas the memory,
   NumPy's guide the loop, Stéfan van der Walt and colleagues the views, Kenneth Iverson the
   notation, and the NumPy team of 2020 the common currency.
 """, nkDone, "What was found")
 
 nbText: """
-## A tray, kept three ways
+## A notebook, kept three ways
 
-Take a tray of biscuits: three rows of four, and on each biscuit some chocolate chips. Twelve
-numbers. A program has to keep them in memory, and memory is one long line of cells, with no
-rows in it. So the program has to choose how to lay the tray down. Three ways, the same
-twelve numbers:
+Someone reads a thermometer four times a day, in the morning, at noon, in the evening and at
+night, and writes the degrees in a notebook: a row for each day. After three days there are
+twelve numbers. They are the whole example of this post: nothing stands for anything else,
+the numbers are the temperatures.
+
+A program has to keep them in memory, and memory is one long line of cells, with no rows in
+it. So the program has to choose how to lay the notebook down. Three ways, the same twelve
+numbers:
 
 - **Python: a list of lists.** The list holds no numbers. It holds three *pointers*: a
-  pointer is the address of something that is elsewhere in memory. Each leads to a row, which
-  is a list again, of four pointers. Each of those leads to a number, which in Python is a
+  pointer is the address of something that is elsewhere in memory. Each leads to a day, which
+  is a list again, of four pointers. Each of those leads to a reading, which in Python is a
   small object of its own.
-- **Nim: a seq of seqs.** The outer seq holds three pointers, one to each row. A row holds
-  its four numbers themselves, side by side.
-- **An array: one block.** The twelve numbers side by side, row after row, and in front a
+- **Nim: a seq of seqs.** The outer seq holds three pointers, one to each day. A day holds
+  its four readings themselves, side by side.
+- **An array: one block.** The twelve readings side by side, day after day, and in front a
   small note that says *three rows of four*.
 
-The figure draws the three, and answers a question in each: one biscuit, a row, a column,
-the whole tray. Press a question and follow, in each drawing, what the program has to read.
+The figure draws the three, and answers a question in each: one reading, a day, every
+evening, everything. Press a question and follow, in each drawing, what the program has to
+read. The twelve temperatures are all different, so a number is easy to find again.
 """
 
 nbInteractive("memories", panels(quItem), """
-The same tray in three layouts of memory. Under each drawing, the walk that answers the
+The same notebook in three layouts of memory. Under each drawing, the walk that answers the
 question, step by step, and what it cost: how many pointers were followed, and how many
 separate blocks of memory were visited.""")
 
 nbText: &"""
 Three things to see:
 
-1. Start with **one biscuit**, the one at row 1, column 2. Python follows two pointers to find
+1. Start with **one reading**, day 1 in the evening. Python follows two pointers to find
    one number, Nim one, the array one. Nobody is slow yet.
-2. Ask for **the whole tray**. Python follows {pyHeap.ask(quAll).hops} pointers into
+2. Ask for **everything**. Python follows {pyHeap.ask(quAll).hops} pointers into
    {pyHeap.ask(quAll).blocksVisited} blocks. The array follows one, then reads straight on.
-3. Ask for **column 2**. In the two nested layouts a column does not exist: it is fetched,
-   one number from each row. In the array it is every fourth cell of the same block.
+3. Ask for **every evening**, a column. In the two nested layouts a column does not exist:
+   it is fetched, one number from each day. In the array it is every fourth cell of the same block.
 
 The Python list needs {pyHeap.cellCount} cells for {pyHeap.numberCount} numbers, the seq of
 seqs {seqHeap.cellCount}, the array {oneHeap.cellCount}.
@@ -106,8 +111,8 @@ nbFold "What the model leaves out":
   nbText: """
 The drawing is a model (`memory.nim`), simple on purpose. A real CPython list keeps its
 pointers in a second block, so every question has one more pointer to follow than drawn.
-CPython also keeps one shared object for each small whole number, so twelve small counts
-would not be twelve objects; with weights in grams, which are floats, they would. A Nim seq
+CPython also keeps one shared object for each small whole number, so twelve whole degrees
+would not be twelve objects; with tenths of a degree, which are floats, they would. A Nim seq
 has a length and a pointer where the drawing has one header and one pointer. And the model
 counts pointers and blocks, not time: what a pointer costs depends on whether the block it
 leads to is already in the processor's cache.
@@ -223,14 +228,15 @@ first row: more than one dimension.
 
 ### A row of numbers: the seq is enough
 
-One row of biscuits is a sequence, and in Nim nothing is missing.
+One day of readings is a sequence, and in Nim nothing is missing.
 """
 
 nbCode:
-  let chips = @[3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8]
-  var total = 0
-  for x in chips: total += x
-  echo total, " chips, in ", chips.len * sizeof(int), " bytes of numbers"
+  let day = @[4, 9, 7, 2]
+  var warmest = day[0]
+  for t in day:
+    if t > warmest: warmest = t
+  echo "warmest: ", warmest, " degrees, found in ", day.len * sizeof(int), " bytes of numbers"
 
 nbText: &"""
 The numbers are side by side, eight bytes each, and the loop is machine code. In Python the
@@ -249,14 +255,14 @@ Multiplying two such lists item by item took {ms(py, "multiply_list_ms")} ms, an
 
 ### A second dimension: where it starts to hurt
 
-A tray has rows. The first idea is a sequence of sequences, and it works, until someone asks
-for a column, or puts a biscuit where there is no room.
+Three days are rows. The first idea is a sequence of sequences, and it works, until someone
+asks for a column, or writes a reading where there is no room.
 """
 
 nbCode:
-  var nested: Nested = @[@[3, 1, 4, 1], @[5, 9, 2, 6], @[5, 3, 5, 8]]
-  echo nested.column(2)
-  nested[1].add 7            # one more biscuit on the middle row
+  var nested: Nested = @[@[4, 9, 7, 2], @[6, 12, 10, 5], @[3, 8, 11, 1]]
+  echo nested.column(2)      # every evening
+  nested[1].add 13           # a fifth reading on day 1
   echo nested
 
 nbText: """
@@ -265,29 +271,30 @@ Two things went wrong, and neither is about speed.
 - **A column is not there.** It is built, by a loop that visits every row:
 """
 
-nbText: code("tray.nim", "proc column*")
+nbText: code("grid.nim", "proc column*")
 
 nbText: """
-- **Nothing says it is a rectangle.** The middle row now has five biscuits and the program is
-  still happy. Every function that takes such a tray has to check all the rows, or trust.
+- **Nothing says it is a rectangle.** Day 1 now has five readings and the program is
+  still happy. Every function that takes such a table has to check all the rows, or trust.
 
 The other idea: keep the twelve numbers in one row, as they were, and remember how to read
 them.
 """
 
-nbText: code("tray.nim", "type Tray*", "proc tray*", "proc `[]`*")
+nbText: code("grid.nim", "type Grid*", "proc grid*", "proc `[]`*")
 
 nbCode:
-  let t = tray(3, 4, chips)
+  let readings = @[4, 9, 7, 2, 6, 12, 10, 5, 3, 8, 11, 1]
+  let t = grid(3, 4, readings)
   echo t
-  echo "the biscuit at row 1, column 2: ", t[1, 2]
+  echo "day 1, evening: ", t[1, 2]
   try:
-    discard tray(3, 5, chips)
+    discard grid(3, 5, readings)
   except AssertionDefect as e:
     echo "refused: ", e.msg.split("` ")[^1]
 
 nbText: &"""
-That is an array: **one block and a shape**. Finding a biscuit is a multiplication and an
+That is an array: **one block and a shape**. Finding a reading is a multiplication and an
 addition, not a pointer to follow, and twelve numbers cannot be read as three rows of five.
 
 What it buys in time, measured on four million numbers ({onC["n"].getInt} rows of {onC["n"].getInt}), in
@@ -320,30 +327,31 @@ page does not time anything when it is built.
 nbText: """
 ### Say it once
 
-Monday's tray, plus Tuesday's. With sequences of sequences, the two loops are written out,
+A second notebook, kept on the hilltop on the same days: how much warmer is the valley? One
+notebook minus the other. With sequences of sequences, the two loops are written out,
 here and in every other function, for two dimensions only:
 """
 
-nbText: code("tray.nim", "proc `+`*(a, b: Nested)")
+nbText: code("grid.nim", "proc `-`*(a, b: Nested)")
 
 nbText: "With one block there is one loop, and it does not know how many dimensions there are:\n"
 
-nbText: code("tray.nim", "proc `+`*(a, b: Tray)", "proc `*`*(a: Tray; k: int)")
+nbText: code("grid.nim", "proc `-`*(a, b: Grid)")
 
 nbCode:
-  let monday = t
-  let tuesday = t * 2        # a double recipe
-  echo monday + tuesday
+  let valley = t
+  let hilltop = grid(3, 4, @[1, 5, 4, 0, 2, 8, 6, 1, 0, 4, 7, 0])
+  echo valley - hilltop
 
 nbText: """
 The loop is written once, inside the library, by someone who can take the time to make it
-right. The program says `monday + tuesday`. This is Iverson's reason, and his example runs
-here too:
+right. The program says `valley - hilltop`. This is Iverson's reason, and his example runs
+here too, with the same loop adding:
 """
 
 nbCode:
-  let upTo5 = tray(1, 5, @[1, 2, 3, 4, 5])
-  let reversed = tray(1, 5, @[5, 4, 3, 2, 1])
+  let upTo5 = grid(1, 5, @[1, 2, 3, 4, 5])
+  let reversed = grid(1, 5, @[5, 4, 3, 2, 1])
   echo upTo5 + reversed
   echo (upTo5 + reversed).sum div 2, " is 1 + 2 + 3 + 4 + 5"
 
@@ -354,40 +362,40 @@ with what comes next. A program that wrote the loop has decided all of that alre
 
 ### A part, without a copy
 
-The column again. In one block, column 2 is the cells 2, 6 and 10: start at 2, jump 4, three
-times. So a column can be three small numbers that describe it, and no biscuit moves.
+The evenings again. In one block, column 2 is the places 2, 6 and 10: start at 2, jump 4,
+three times. So a column can be three small numbers that describe it, and no reading moves.
 """
 
-nbText: code("tray.nim", "type Strip*", "proc row*", "proc col*", "proc sum*(t: Tray; s: Strip)")
+nbText: code("grid.nim", "type Strip*", "proc row*", "proc col*", "proc max*(t: Grid; s: Strip)")
 
 nbCode:
-  let column = t.col(2)
-  echo column
-  echo "its sum: ", t.sum(column)
-  echo "row 1 is ", t.row(1)
+  let evenings = t.col(2)
+  echo evenings
+  echo "the warmest evening: ", t.max(evenings)
+  echo "day 1 is ", t.row(1)
 
 nbText: """
 A row and a column are the same kind of thing: a start, a jump and a count. This is the view
 of van der Walt and colleagues, and the jump has a name, the stride. With a shape and a
-stride for every axis it also gives every other row, a tray read backwards, a tray turned on
+stride for every axis it also gives every other row, a table read backwards, a table turned on
 its side. [Pictures of an array](../pictures-of-an-array/) has those to press.
 
 ### Somebody else's code
 
 The last reason is the least visible. Fifty years of numerical code, in C and in Fortran,
 takes its numbers the same way: the address of the first one, and how many there are. One
-block can be handed over as it is. Here the tray is sorted by `qsort`, a function of C's
+block can be handed over as it is. Here the readings are sorted, coldest first, by `qsort`, a function of C's
 standard library that knows nothing about Nim:
 """
 
 nbCode:
   proc qsort(base: pointer; count, size: csize_t;
              compare: proc (a, b: pointer): cint {.cdecl.}) {.importc, header: "<stdlib.h>".}
-  proc byChips(a, b: pointer): cint {.cdecl.} =
+  proc byDegrees(a, b: pointer): cint {.cdecl.} =
     cint(cmp(cast[ptr int](a)[], cast[ptr int](b)[]))
 
   var sorted = t
-  qsort(addr sorted.items[0], csize_t(sorted.items.len), csize_t(sizeof(int)), byChips)
+  qsort(addr sorted.items[0], csize_t(sorted.items.len), csize_t(sizeof(int)), byDegrees)
   echo sorted
 
 nbText: """

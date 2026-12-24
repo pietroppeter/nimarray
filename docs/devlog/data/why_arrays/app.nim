@@ -1,6 +1,6 @@
 ## The interactive figure of the post *Why arrays?*, compiled with `nim js` when the page is
 ## built. The `<div class="app" data-app="memories">` of the page becomes three memories that
-## hold the same tray of biscuits, and four questions to ask them: memory.nim answers by
+## hold the same three days of temperatures, and four questions to ask them: memory.nim answers by
 ## walking, draw.nim draws the walk, the same two files that made the figures of the page.
 import std/[dom, strutils]
 import memory, draw
@@ -10,11 +10,11 @@ type Asker = ref object
   question: Question
 
 proc render(a: Asker) =
-  var html = "<p class=\"app-note\">A tray of biscuits, three rows of four, with the chocolate chips on each. Rows and columns are counted from 0. Ask for:</p>" &
+  var html = "<p class=\"app-note\">A weather notebook: three days, four readings a day, in degrees Celsius. Days and readings are counted from 0. Ask for:</p>" &
     "<div class=\"app-buttons\">"
   for q in [quItem, quRow, quColumn, quAll]:
     html.add "<button type=\"button\" data-q=\"" & $ord(q) & "\"" &
-      (if q == a.question: " class=\"app-on\" aria-pressed=\"true\"" else: " aria-pressed=\"false\"") & ">" & (if q == quItem: "one biscuit" else: label(q)) & "</button>"
+      (if q == a.question: " class=\"app-on\" aria-pressed=\"true\"" else: " aria-pressed=\"false\"") & ">" & (if q == quItem: "one reading" elif q == quAll: "everything" else: label(q)) & "</button>"
   html.add "</div>" & panels(a.question)
   a.root.innerHTML = html.cstring
 
