@@ -754,7 +754,8 @@
         "title": "Iverson's examples, run again",
         "what": "A playful side quest proposed by The first arrays: the one-line programs of the APL\\360 paper of 1967 and of the Turing lecture of 1979, written with nimarray's operators and functions. Which ones are as short, which are awkward, and which need something the library lacks.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Run Iverson's examples again"
       },
       {
         "id": "side-fortran-90",
