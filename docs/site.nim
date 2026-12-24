@@ -46,6 +46,8 @@ const sitePages* = [
            what: "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."),
   SitePage(group: "How it is made", title: "Decisions", href: "decisions/", cadence: "kept up to date", kind: nkDone,
            what: "Every choice a later session could make another way, short and dated."),
+  SitePage(group: "How it is made", title: "Human decisions", href: "human-decisions/", cadence: "kept up to date", kind: nkDone,
+           what: "What Pietro decided while agents built the library: each decision in two lines, with its kind and how much of it was his."),
   SitePage(group: "How it is made", title: "Nim 2 and Nimony", href: "two-compilers/", cadence: "kept up to date", kind: nkDone,
            what: "What we found that differs between the two compilers, and what nimarray does about each."),
   SitePage(group: "How it is made", title: "Switches", href: "switches/", cadence: "kept up to date", kind: nkDone,
