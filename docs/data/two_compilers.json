@@ -406,10 +406,28 @@
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim` on Nim 2, JavaScript and Nimony, and decision 0029"
     },
     {
+      "id": "one-owner",
+      "area": "Memory",
+      "title": "Asking whether a `ref` has one owner",
+      "nim2": "`isUniqueRef(x)`, with `--mm:orc` or `--mm:arc` on C. An argument of a `sink` parameter that is used again counts one more owner, so inside the procedure the count tells a temporary from an array somebody holds. `x = x + a` hands `x` over. JavaScript has no count.",
+      "nimony": "The count is there, in the first word of the cell, and has no public name at the pin: `cast[ptr int](x)[] == 0`, as `arcIsUnique` does. `sink` counts as on Nim 2, but `x = x + a` does not hand `x` over, so it looks shared.",
+      "do": "Ask in a compatibility module, answer *shared* on JavaScript, and make a new array whenever the answer is not sure (decision 0054, proposed).",
+      "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`"
+    },
+    {
+      "id": "loops-through-refs",
+      "area": "Speed",
+      "title": "A loop that reads a seq through a `ref`",
+      "nim2": "Several times slower than the same loop over an `openArray`: Nim gives gcc `-fno-strict-aliasing`, so a number written might be the address of the row, which is read again at each item, and nothing is done several items at a time.",
+      "nimony": "As fast as over an `openArray` for floats. As slow as on Nim 2 for bytes, which in C may overlap anything.",
+      "do": "Write the loop as a small procedure over `openArray` parameters.",
+      "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `one_loop.nim` in the post's data folder, `walked` and `strided`; with `--passC:-fstrict-aliasing` Nim 2 has Nimony's times"
+    },
+    {
       "id": "js-seq-copy",
       "area": "JavaScript",
       "title": "A seq that has just been made, assigned",
-      "nim2": "On C, `result = newSeq[float](n)` makes the seq in place. On JavaScript the seq is made and then copied (`nimCopy`): a new seq of a million floats takes about five times as long in a browser. The same for `x.field = newSeq[T](n)` and for `result = someProc()` that returns a seq. `newSeq(result, n)` does not copy, nor does a seq made inside an object constructor (`Buffer(f64: newSeq[float64](n))`).",
+      "nim2": "On C, `result = newSeq[float](n)` makes the seq in place. On JavaScript the seq is made and then copied (`nimCopy`): a new seq of a million floats takes about five times as long in a browser. The same for `x.field = newSeq[T](n)` and for `result = someProc()` that returns a seq. `newSeq(result, n)` does not copy, nor does a seq made inside an object constructor (`Buffer(f64: newSeq[float64](n))`). `move` and `swap` of two seqs copy too: a loop that hands a seq on keeps it behind a `ref`.",
       "nimony": "Made in place, on C. Its JavaScript backend was not tried.",
       "do": "Where a loop fills a new seq, write `newSeq(result, n)`. The JavaScript of the library has the copying form in 19 places (counted in the output of `nim js`); they are left to the step Faster loops.",
       "checked": "here, at the pin, in the side quest What does `a + b * c` cost? (24 December 2026): `docs/devlog/data/what_does_a_plus_b_times_c_cost/loops.nim`, `fresh_seq` and `fresh_seq_copied` in `measured.json`"

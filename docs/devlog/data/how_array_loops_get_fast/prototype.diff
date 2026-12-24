@@ -1,0 +1,219 @@
+What measure.sh changes in a copy of the library, for the post How array loops get fast: a
+prototype to time, not code to merge. It is for Nim 2 on C, for float64 (and three operations
+on uint8), and it passes the library's tests there. It applies to src/ at the commit in
+measure.sh, with `patch -p1`.
+
+--- a/nimarray/backends/cpu.nim
++++ b/nimarray/backends/cpu.nim
+@@ -900,7 +900,58 @@
+ # function of thousands of lines, and one procedure with every loop of `binary` was ten times
+ # slower there than these (the post measures it).
+ 
++# PROTOTYPE of the post How array loops get fast: a run of a loop as a small procedure of its
++# own over the rows, taken out of their buffers once, with no check inside.
++
++func reaches(len, first, n, step: int): bool =
++  ## Whether a run of `n` items from `first`, by `step`, stays inside a row of `len`: the check
++  ## that replaces one for each item.
++  let last = first + (n - 1) * step
++  n <= 0 or (first >= 0 and first < len and last >= 0 and last < len)
++
++{.push checks: off.}
++template rowLoops(rowOf, rowOver, rowUnder, T, W: untyped; compute: untyped) {.dirty.} =
++  proc rowOf(theOp: static BinaryOp; z: var openArray[T]; x, y: openArray[T]; k0, i0, j0, n, si, sj: int) {.noinline.} =
++    var i = i0
++    var j = j0
++    for k in k0 ..< k0 + n:
++      let p = W(x[i])
++      let q = W(y[j])
++      z[k] = compute
++      i = i + si
++      j = j + sj
++  proc rowOver(theOp: static BinaryOp; z: var openArray[T]; y: openArray[T]; j0, n, sj: int) {.noinline.} =
++    var j = j0
++    for k in 0 ..< n:
++      let p = W(z[k])
++      let q = W(y[j])
++      z[k] = compute
++      j = j + sj
++  proc rowUnder(theOp: static BinaryOp; z: var openArray[T]; x: openArray[T]; i0, n, si: int) {.noinline.} =
++    var i = i0
++    for k in 0 ..< n:
++      let p = W(x[i])
++      let q = W(z[k])
++      z[k] = compute
++      i = i + si
++rowLoops(rowF64, overF64, underF64, float64, float): binaryFloat(theOp, p, q)
++rowLoops(rowU8, overU8, underU8, uint8, uint8):
++  # in bytes: the processor wraps around by itself
++  (when theOp == bAdd: p + q elif theOp == bSubtract: p - q else: p * q)
++{.pop.}
++
++template runs(w: var Walk; zs, xs, ys, row: untyped) =
++  var k = 0
++  while nextRun(w):
++    if not (reaches(zs.len, k, w.n, 1) and reaches(xs.len, w.i, w.n, w.si) and reaches(ys.len, w.j, w.n, w.sj)):
++      raise newException(IndexDefect, "a run out of its buffer")
++    row(theOp, zs, xs, ys, k, w.i, w.j, w.n, w.si, w.sj)
++    k = k + w.n
++
+ proc floatArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
++  if x.dtype == dtFloat64:
++    perFloatArithmetic(op): runs(w, o.f64, x.f64, y.f64, rowF64)
++    return
+   floatTrio(x, y, o):
+     perFloatArithmetic(op):
+       pairs(w): oput(k, binaryFloat(theOp, xget(i), yget(j)))
+@@ -940,6 +991,18 @@
+   result = found
+ 
+ proc unsignedArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
++  if x.dtype == dtUint8 and op in {bAdd, bSubtract, bMultiply}:
++    case op
++    of bAdd:
++      const theOp = bAdd
++      runs(w, o.u8, x.u8, y.u8, rowU8)
++    of bSubtract:
++      const theOp = bSubtract
++      runs(w, o.u8, x.u8, y.u8, rowU8)
++    else:
++      const theOp = bMultiply
++      runs(w, o.u8, x.u8, y.u8, rowU8)
++    return
+   unsignedTrio(x, y, o):
+     perIntegerArithmetic(op):
+       pairs(w): oput(k, binaryUnsigned(theOp, xget(i), yget(j), nbits))
+@@ -1046,6 +1109,30 @@
+   of dkBool: logic(op, w, x, y, o)
+   of dkComplex: discard
+ 
++proc whole(a: CpuArray): bool =
++  ## The array is its whole buffer, in reading order.
++  a.offset == 0 and a.buf.f64.len == size(a.shape) and a.strides == rowStrides(a.shape)
++
++proc isFree*(a: CpuArray): bool =
++  ## PROTOTYPE: nobody else holds the array, and no view reads its numbers.
++  isUniqueRef(a) and isUniqueRef(a.buf) and a.buf.dtype == dtFloat64 and not a.buf.frozen and
++    not a.readOnly and whole(a)
++
++proc writeOver*(op: BinaryOp; a, b: CpuArray; overFirst: bool): bool =
++  ## PROTOTYPE: `op` on two arrays of floats, over the first one or the second one. False when
++  ## the other one is not read straight through in the same shape, or is not of floats.
++  let other = (if overFirst: b else: a)
++  if other.buf.dtype != dtFloat64 or a.shape != b.shape: return false
++  var w = emptyWalk()
++  walk1(w, other)
++  if w.runs != 1 or not nextRun(w): return false
++  if not reaches(other.buf.f64.len, w.i, w.n, w.si): return false
++  let n = w.n
++  perFloatArithmetic(op):
++    if overFirst: overF64(theOp, a.buf.f64, b.buf.f64, w.i, n, w.si)
++    else: underF64(theOp, b.buf.f64, a.buf.f64, w.i, n, w.si)
++  result = true
++
+ # The conversions, one small procedure per pair of families: inside each, one loop per pair
+ # of dtypes.
+ 
+--- a/nimarray/dispatch.nim
++++ b/nimarray/dispatch.nim
+@@ -54,3 +54,11 @@
+ 
+ declareBackends()
+ 
++
++proc freeAt*(a: Array): bool =
++  ## PROTOTYPE: an array of the CPU backend that nobody else holds.
++  a.bk == bkCpu and isUniqueRef(a) and isFree(a.cpu)
++
++proc writeOverAt*(op: BinaryOp; a, b: Array; overFirst: bool): bool =
++  ## PROTOTYPE: `op`, over one of its operands, when it can be.
++  a.bk == bkCpu and b.bk == bkCpu and writeOver(op, a.cpu, b.cpu, overFirst)
+--- a/nimarray/operators.nim
++++ b/nimarray/operators.nim
+@@ -18,7 +18,7 @@
+ ## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
+ ## its ASCII spelling.
+ import dtypes, values, scalars, ops, backend, functions
+-import compat/failing
++import compat/failing, dispatch
+ include compat/canfail
+ 
+ # ---- A number beside an array
+@@ -54,7 +54,13 @@
+ 
+ # ---- Arithmetic
+ 
+-proc `+`*(x1, x2: Array): Array {.canFail.} =
++proc reusing(op: BinaryOp; x1, x2: sink Array): Array {.canFail.} =
++  ## PROTOTYPE: `op`, over an operand that nobody else holds when there is one.
++  if freeAt(x1) and writeOverAt(op, x1, x2, true): return x1
++  if freeAt(x2) and writeOverAt(op, x1, x2, false): return x2
++  result = apply(op, x1, x2)
++
++proc `+`*(x1, x2: sink Array): Array {.canFail.} =
+   ## `add`, as an operator: `a + b`, `a + 1`, `0.5 + a`. A number takes the array's dtype.
+   ##
+   ## ```nim
+@@ -68,7 +74,7 @@
+   ## [1.5, 2.5, 3.5] dtFloat64
+   ## true
+   ## ```
+-  result = add(x1, x2)
++  result = reusing(bAdd, x1, x2)
+ 
+ proc `+`*(x1: Array; x2: float): Array {.canFail.} =
+   result = add(x1, beside(x1, x2))
+@@ -82,7 +88,7 @@
+ proc `+`*(x1: int; x2: Array): Array {.canFail.} =
+   result = add(beside(x2, x1), x2)
+ 
+-proc `-`*(x1, x2: Array): Array {.canFail.} =
++proc `-`*(x1, x2: sink Array): Array {.canFail.} =
+   ## `subtract`, as an operator; with one array, `negative`.
+   ##
+   ## ```nim
+@@ -92,7 +98,7 @@
+   ## ```text
+   ## [0.0, 0.0] [0.0, -1.0] [-1.0, -2.0]
+   ## ```
+-  result = subtract(x1, x2)
++  result = reusing(bSubtract, x1, x2)
+ 
+ proc `-`*(x1: Array; x2: float): Array {.canFail.} =
+   result = subtract(x1, beside(x1, x2))
+@@ -109,7 +115,7 @@
+ proc `-`*(x: Array): Array {.canFail.} =
+   result = negative(x)
+ 
+-proc `*`*(x1, x2: Array): Array {.canFail.} =
++proc `*`*(x1, x2: sink Array): Array {.canFail.} =
+   ## `multiply`, as an operator: element by element. The matrix product is `∙`.
+   ##
+   ## ```nim
+@@ -119,7 +125,7 @@
+   ## ```text
+   ## [[1.0, 4.0], [9.0, 16.0]] [[2.0, 4.0], [6.0, 8.0]]
+   ## ```
+-  result = multiply(x1, x2)
++  result = reusing(bMultiply, x1, x2)
+ 
+ proc `*`*(x1: Array; x2: float): Array {.canFail.} =
+   result = multiply(x1, beside(x1, x2))
+@@ -133,7 +139,7 @@
+ proc `*`*(x1: int; x2: Array): Array {.canFail.} =
+   result = multiply(beside(x2, x1), x2)
+ 
+-proc `/`*(x1, x2: Array): Array {.canFail.} =
++proc `/`*(x1, x2: sink Array): Array {.canFail.} =
+   ## `divide`, as an operator. Integers divided by integers give floats (`float64`).
+   ##
+   ## ```nim
+@@ -145,7 +151,7 @@
+   ## [0.5, 0.5] [0.25, 0.5] [1.0, 0.5]
+   ## [0.5, 1.0]
+   ## ```
+-  result = divide(x1, x2)
++  result = reusing(bDivide, x1, x2)
+ 
+ proc `/`*(x1: Array; x2: float): Array {.canFail.} =
+   result = divide(x1, beside(x1, x2))
