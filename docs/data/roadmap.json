@@ -46,7 +46,7 @@
           "id": "explainer",
           "kind": "article",
           "title": "The explainer moves in: an array for scientific Nim",
-          "what": "The deep dive written in claude-artifacts becomes a living page of this site, with its code run on both compilers when the page is built. The side quest Why arrays? found that in Nim speed over a seq is not the reason for an array (a seq of seqs summed row by row is as fast as one block): the explainer leads with the four reasons that hold in Nim, a shape that is always a rectangle, whole-array operations, views, and a common currency with other code.",
+          "what": "The deep dive written in claude-artifacts becomes a living page of this site, with its code run on both compilers when the page is built. The side quest Why arrays? found that in Nim speed over a seq is not the reason for an array (a seq of seqs summed row by row is as fast as one block): the explainer leads with the four reasons that hold in Nim, a shape that is always a rectangle, whole-array operations, views, and a common currency with other code. From the side quest Why so many dimensions?: when it explains dtypes, use a pixel as the example: in bytes, 215 + 40 + 35 is 34 in NumPy and not 290, while sum answers 290 (docs/devlog/data/why_many_dimensions/uint8_wrap.txt).",
           "done_when": "The page builds from this repository and its examples run.",
           "status": "planned"
         },
@@ -136,7 +136,7 @@
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why. Also from that post: reading one element should not build a whole Values (item), and Values could pack its numbers at their real width, as Burn's TensorData does. The side quest Pictures of an array left two things for this step: NumPy's rule for a reshape without a copy, ported and checked on 1096 chains (docs/devlog/data/pictures_of_an_array/reshape_rule.nim, numpy_cases.txt), and a choice to make and document, strides counted in items or in bytes. The side quest Why arrays? left two more: an array is made from a seq or a seq of seqs in one call, a row of another length is an error, and going back to a seq is one call too; and on JavaScript a seq[float] is an ordinary JavaScript array, not a typed one (one block was not faster there than a seq of seqs: docs/devlog/data/why_arrays/measured.json), so measure a typed array before choosing the buffer for the browser.",
+          "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why. Also from that post: reading one element should not build a whole Values (item), and Values could pack its numbers at their real width, as Burn's TensorData does. The side quest Pictures of an array left two things for this step: NumPy's rule for a reshape without a copy, ported and checked on 1096 chains (docs/devlog/data/pictures_of_an_array/reshape_rule.nim, numpy_cases.txt), and a choice to make and document, strides counted in items or in bytes. The side quest Why arrays? left two more: an array is made from a seq or a seq of seqs in one call, a row of another length is an error, and going back to a seq is one call too; and on JavaScript a seq[float] is an ordinary JavaScript array, not a typed one (one block was not faster there than a seq of seqs: docs/devlog/data/why_arrays/measured.json), so measure a typed array before choosing the buffer for the browser. From the side quest Why so many dimensions?: a user with more than two axes asks first for one step along an axis (an index that is a whole number, which drops the axis), for moving an axis (moveaxis, permute_dims) and for sum and mean along an axis; its toy (docs/devlog/data/why_many_dimensions/nd.nim) and its 1138 cases against NumPy can be reused.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "owner": "Build the reference CPU backend",
           "status": "started"
@@ -153,7 +153,7 @@
           "id": "array-pictures",
           "kind": "build",
           "title": "A standard way to draw an array",
-          "what": "Asked by Pietro on 24 December 2026, who chose to do it after the CPU backend and not now on the toy array: one function in the library that draws any nimarray array as SVG text, with its memory, its shape and its strides, kept up to date with the library like the Reference. It comes after the CPU backend because it needs the real strides. It can be lifted from the side quest Pictures of an array, which draws a toy array and has no API: docs/devlog/data/pictures_of_an_array/draw.nim (drawArray: the memory as a row of tiles, the array as a grid, a jump per stride, ghosts for a broadcast; drawGrid; drawSum; 220 lines, no dependency, classes only) and its colours in docs/theme.nim (arrayRules). To decide in this step: what the function is called and where it lives (a module of its own that the entry point does not import, so a program that draws nothing pays nothing), how a drawing gets its colours outside this site (the site styles the classes; a drawing saved alone needs a default palette inside it), a text drawing for the terminal beside the SVG, and how large an array is drawn before it is cut. The explorer of the post (explorer.nim, ops.nim) stays a page's code, not the library's.",
+          "what": "Asked by Pietro on 24 December 2026, who chose to do it after the CPU backend and not now on the toy array: one function in the library that draws any nimarray array as SVG text, with its memory, its shape and its strides, kept up to date with the library like the Reference. It comes after the CPU backend because it needs the real strides. It can be lifted from the side quest Pictures of an array, which draws a toy array and has no API: docs/devlog/data/pictures_of_an_array/draw.nim (drawArray: the memory as a row of tiles, the array as a grid, a jump per stride, ghosts for a broadcast; drawGrid; drawSum; 220 lines, no dependency, classes only) and its colours in docs/theme.nim (arrayRules). To decide in this step: what the function is called and where it lives (a module of its own that the entry point does not import, so a program that draws nothing pays nothing), how a drawing gets its colours outside this site (the site styles the classes; a drawing saved alone needs a default palette inside it), a text drawing for the terminal beside the SVG, and how large an array is drawn before it is cut. The explorer of the post (explorer.nim, ops.nim) stays a page's code, not the library's. From the side quest Why so many dimensions?: those drawings stop at three axes, so take also its one rule for any number of axes (docs/devlog/data/why_many_dimensions/draw.nim, drawNd: the last two axes are a grid, the axis before repeats the grid side by side, the one before that repeats the line of grids, and a sentence under the drawing says which axis went where), names for the axes and their steps, and a way to say that an axis is the colour of a tile.",
           "done_when": "A page draws a nimarray array with one call on Nim, on Nimony and in the browser, the Reference shows the function with an example, and the posts draw with it instead of the toy's draw.nim.",
           "status": "planned"
         },
@@ -234,7 +234,9 @@
         "what": "A side quest Pietro asked for (24 December 2026): the drawings so far stop at two axes, so why do arrays have more? Each new axis arrives because a real thing needs it: a grey picture, then colour (and alpha), then a short clip, then a batch of clips; sound as samples by channels; the weather as time by height by a map. From first principles, with small examples that run on the page and something to press, and how arrays with many axes are drawn and sliced. It brings a toy of its own, built on the one of Pictures of an array.",
         "done_when": "The post ships, its examples run when the page is built, the interactive ones run in a browser, and it says what it taught nimarray.",
         "owner": "Show why arrays have many dimensions",
-        "status": "started"
+        "status": "done",
+        "post": "why-many-dimensions",
+        "pr": "42"
       },
       {
         "id": "side-three-arrays",
@@ -322,6 +324,30 @@
         "title": "What an array cannot hold",
         "what": "Proposed by Why arrays?. Rows of different lengths, text, a value that is missing: what does not fit one block and a shape. How Awkward Array, Arrow and masked arrays answered, from their own sources, and what nimarray says to someone who arrives with such data.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-named-axes",
+        "kind": "side",
+        "title": "Axes with names",
+        "what": "Proposed by Why so many dimensions?. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. How xarray and others name their axes, from their own sources, what it cost them, and what a thin layer of names over nimarray would look like.",
+        "done_when": "The post ships, with its sources, and says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-spectrogram",
+        "kind": "side",
+        "title": "A sound as a picture",
+        "what": "Proposed by Why so many dimensions?. The tune of that post as a spectrogram, an array of time by pitch, drawn on the page. It needs a Fourier transform, the first piece of SciPy this project would port: as a toy in the post's folder if the library has none yet.",
+        "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-photograph",
+        "kind": "side",
+        "title": "A real photograph",
+        "what": "Proposed by Why so many dimensions?. Once the CPU backend is there: a photograph of our own read into a nimarray array of bytes, shape (rows, columns, 3), then turned grey, blurred and searched for edges with what the library has, and what was missing written down.",
+        "done_when": "The post ships and its pictures are computed by nimarray when the page is built.",
         "status": "planned"
       }
     ]

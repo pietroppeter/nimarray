@@ -540,6 +540,27 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-title { margin: 1.1rem 0 .35rem; font: 600 .95rem/1.3 var(--display); color: var(--ink); }
 .app-title span { margin-left: .4rem; font-weight: 500; font-size: .82rem; color: var(--neutral-8); }
 .app-buttons .app-on { color: var(--ink); background: var(--secondary-soft); border-color: var(--secondary); border-width: 2px; }
+/* arrays with many axes (the post Why so many dimensions?): a tile whose colour is its own numbers,
+   the name over a grid, a shape read aloud, a sound as dots, and one line of buttons for each axis */
+.arr .px { stroke: none; }
+.arr rect[data-i] { cursor: pointer; }
+.arr text.cap { font: 500 9.5px var(--display); fill: var(--neutral-8); }
+.arr text.cap.line { font-weight: 600; font-size: 10.5px; fill: var(--ink); }
+.arr text.num { font-size: 9.5px; pointer-events: none; }
+.arr text.on-dark { fill: white; }
+.arr text.on-light { fill: black; }
+.arr .shape rect { fill: var(--surface); stroke: var(--ax); stroke-width: 1.6; }
+.arr .shape text.count { font: 600 15px var(--mono); fill: var(--ink); }
+.arr .zero { stroke: var(--neutral-4); stroke-width: 1; }
+.arr .wave { fill: none; stroke: var(--ax); stroke-width: 1; opacity: .55; }
+.arr .dot { fill: var(--ax); }
+.app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
+.app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
+.app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }
+.app-axis-name small { display: block; font-weight: 500; font-size: .76rem; color: var(--neutral-8); }
+.app-axis .app-step { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
+.app-axis .app-value { flex: 0 0 5.4rem; text-align: center; font: 500 .8rem/1.2 var(--mono); color: var(--ink); }
+.app-axis button:disabled { opacity: .35; cursor: default; }
 """
   # the shades: the light half takes ink for its number, the dark half paper
   for i in 0 ..< arrayLevels:
