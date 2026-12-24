@@ -244,7 +244,7 @@ announcement and in its [governance](https://github.com/data-apis/governance):
 
 The members' page lists {history["members"].getInt} people
 (read at commit {history["members_read_at"].getStr}). The Consortium also worked on dataframes
-(a [dataframe interchange protocol](https://data-apis.org/blog/dataframe_protocol_RFC/) came
+(a [dataframe interchange protocol](https://data-apis.org/blog/dataframe_protocol_rfc/) came
 out of it); this post stays with arrays. In {history.eventDate("A grant from").split(' ')[^1]} the work
 got a [grant from the Chan Zuckerberg Initiative](https://data-apis.org/blog/eoss6_award/),
 with Athan Reines as its principal investigator and Quansight receiving it.
