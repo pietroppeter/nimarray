@@ -1,0 +1,6 @@
+What the referee said of the first version of variance and std, before answers kept the order
+of their arguments in memory (nim r tools/difftest.nim, its last lines, on the tape):
+
+conformance tape std: 13 values are not NumPy's bits, the farthest 1 ulp away (0 allowed)
+conformance tape var: 40 values are not NumPy's bits, the farthest 2 ulp away (0 allowed)
+conformance tape: 76 of 84 functions compared, 7140 of 7367 cases, 0 not yet, 227 need a capability it lacks, 91352 values, 9 errors

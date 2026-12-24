@@ -1,0 +1,10 @@
+# Choices the agents made for the step `formula-gaps`, after Pietro left them the evening's decisions.
+- at: 2026-12-24 22:40
+  phase: 2
+  about: functions
+  context: "The standard's `var` is a keyword of Nim's, and NumPy's `a[1:]` had no short spelling. Left to the agents until his review."
+  decision: "`var` is called `variance`, with the standard's meaning; a range may end or start with `_`, as in Arraymancer."
+  kind: design
+  weight: handed
+  toward: nim
+  record: "0045"

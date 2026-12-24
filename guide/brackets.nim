@@ -13,6 +13,10 @@ echo table[0 .. 1]
 echo table[0 ..< 2]
 echo table[1 .. ^1, 1 .. 2]
 
+# ---- open
+echo table[1 .. _]
+echo table[_ ..< 2, _ .. ^3]
+
 # ---- whole
 echo table[_, 0]
 echo table[_, 0 .. ^1 | 2]

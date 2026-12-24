@@ -10,12 +10,12 @@ assert tally.errors == 0
 # the promotion table, then every function that has values, on the CPU backend and on the
 # tape. Nothing waits for a candidate on the CPU backend; the tape lacks one capability, being
 # written to, so the 8 functions that write (the brackets written, the in-place operators)
-# and their 215 cases are compared on the CPU backend only. A backend the program was built
+# and their 227 cases are compared on the CPU backend only. A backend the program was built
 # with (-d:nimarrayBackends=tally, which can do all the CPU backend can) is compared in full
 var added = 0
 for backend in Backend:
   if backend != bkCpu and backend != bkTape:
     assert has(backend, capIndexed)
     added = added + 1
-assert tally.compared == 1 + 80 + 72 + added * 80 and tally.withoutCandidate == 8 and tally.notYet == 0
-assert tally.casesCompared == 161 + 6020 + 5805 + added * 6020 and tally.lacking == 215 and tally.values > 167000
+assert tally.compared == 1 + 84 + 76 + added * 84 and tally.withoutCandidate == 8 and tally.notYet == 0
+assert tally.casesCompared == 161 + 7367 + 7140 + added * 7367 and tally.lacking == 227 and tally.values > 167000
