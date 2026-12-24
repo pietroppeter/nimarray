@@ -553,7 +553,7 @@
         "owner": "Measure what a + b * c costs",
         "status": "done",
         "post": "what-does-a-plus-b-times-c-cost",
-        "pr": "PRNUM"
+        "pr": "85"
       },
       {
         "id": "side-not-an-array",
