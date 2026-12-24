@@ -421,12 +421,11 @@ Three side quests this one proposes, added to the list as planned:
 - Alex Rogozhnikov, [einops](https://github.com/arogozhnikov/einops), the tutorial *Einops basics*.
 - Sasha Rush, with Marcos Treviso, [Tensor Puzzles](https://github.com/srush/Tensor-Puzzles).
 - Charles R. Harris and others, [Array programming with NumPy](https://www.nature.com/articles/s41586-020-2649-2),
-  Nature 585 (16 September 2020), CC BY 4.0. The text was read there; the figure was looked at
-  in the [arXiv version](https://arxiv.org/abs/2006.10256).
+  Nature 585 (16 September 2020), CC BY 4.0. Also on [arXiv](https://arxiv.org/abs/2006.10256).
 - Stéfan van der Walt, S. Chris Colbert and Gaël Varoquaux,
   [The NumPy array: a structure for efficient numerical computation](https://arxiv.org/abs/1102.1523),
   Computing in Science and Engineering 13 (2011).
-- Not read: Lev Maximov's *NumPy Illustrated*, on Medium, which refused the request.
+- Not read: Lev Maximov's *NumPy Illustrated*, on Medium.
 - The code of this post: [`docs/devlog/data/pictures_of_an_array/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/pictures_of_an_array).
 """
 
