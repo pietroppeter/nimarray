@@ -199,12 +199,24 @@ body > header { padding: .7rem 0 0; }
 
 /* the title of a page */
 .kicker { margin: 2.1rem 0 .3rem; font: 600 .8rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.kicker .kind { color: var(--ink); background: var(--secondary-soft); padding: .12rem .55rem; border-radius: 999px; }
-.kicker .kind.build { background: var(--primary-soft); }
-.kicker .kind.side { background: var(--success-soft); }
-.kicker .kind.plan { background: var(--success-soft); }
-.kicker .kind.tooling { background: var(--shade); }
-.kicker .kind.article { background: var(--warning-soft); }
+/* the kind of a post or of a step (kindTag, nbPostCard in blocks.nim): its word on a tag, with
+   a small tile in the colour of the kind; the same colour edges the card of a post. The word is
+   always there, so the colour is never the only sign. */
+.kind, .note.post { --kind: var(--neutral-6); }
+.kind.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
+.kind.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
+.kind.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
+.kind.plan, .note.post.plan { --kind: var(--success); }            /* what comes next */
+.kind.article, .note.post.article { --kind: var(--ink); }          /* an essay about the project itself */
+.kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
+  font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
+  background: color-mix(in oklab, var(--kind) 16%, var(--paper)); border-radius: var(--sheet); }
+.kind::before { content: ""; width: .6em; height: .6em; flex: none; background: var(--kind); border-radius: var(--dot); }
+.note.post { border-left: 4px solid var(--kind); }
+.note.post .head::before { content: none; }   /* the tag's tile says the kind: no second dot */
+.note.post .num { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; }
+.kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+.kinds li { margin: 0; font-size: .9rem; color: var(--neutral-8); }
 h1 { font: 760 2.35rem/1.08 var(--display); letter-spacing: -.03em; margin: .25rem 0 .7rem; text-wrap: balance; }
 .lede { font-size: 1.16rem; line-height: 1.5; color: var(--neutral-8); font-style: italic; }
 .lede p { margin: 0 0 .6rem; }
