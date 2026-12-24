@@ -1,5 +1,5 @@
 {
-  "about": "What the referee counted when the step was merged (24 December 2026): the referee has grown since, so the post reads its numbers from here.",
-  "cases": 6020, "values": 85281, "tape_cases": 5805, "tape_lacking": 215,
-  "number": 356, "comparison": 368, "read": 174, "write": 65, "in_place": 150
+ "about": "The referee's cases as they were when the post was finished, on 24 December 2026 (pull request 61): later steps add cases, and the post keeps its own.",
+ "number": 356, "comparisons": 368, "read": 174, "write": 65, "in_place": 150,
+ "cpu": 6020, "values": 85281, "tape": 5805, "lacking": 215
 }

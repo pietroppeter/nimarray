@@ -141,8 +141,8 @@ proc find(s: string; c: char; first, last: int): int =
     k = k + 1
 
 proc oneIndex(s: string; first, last: int): Index {.canFail.} =
-  ## One index as tools/reference.py writes it: `3`, `^1`, `0..^1`, `_`, `new`, and a step
-  ## after a bar. The same values the brackets make of what a program writes.
+  ## One index as tools/reference.py writes it: `3`, `^1`, `0..^1`, `2.._`, `_`, `new`, and a
+  ## step after a bar. The same values the brackets make of what a program writes.
   var stop = last
   var step = 1
   let bar = find(s, '|', first, last)
@@ -150,9 +150,18 @@ proc oneIndex(s: string; first, last: int): Index {.canFail.} =
     step = wholeNumber(s, bar + 1, last)
     stop = bar - 1
   if s[first] == 'n': return newaxis
-  if s[first] == '_': result = wholeAxis
+  let dots = find(s, '.', first, stop)
+  if s[first] == '_' and dots < 0: result = wholeAxis
+  elif dots >= 0 and (s[first] == '_' or s[dots + 2] == '_'):
+    # an end left open
+    let b = dots + 2
+    if s[first] != '_':
+      if s[first] == '^': result = startingAt(BackwardsIndex(wholeNumber(s, first + 1, dots - 1)))
+      else: result = startingAt(wholeNumber(s, first, dots - 1))
+    elif s[b] == '_': result = wholeAxis
+    elif s[b] == '^': result = upTo(BackwardsIndex(wholeNumber(s, b + 1, stop)))
+    else: result = upTo(wholeNumber(s, b, stop))
   else:
-    let dots = find(s, '.', first, stop)
     if dots < 0:
       if s[first] == '^': result = toIndex(BackwardsIndex(wholeNumber(s, first + 1, stop)))
       else: result = toIndex(wholeNumber(s, first, stop))
@@ -403,6 +412,149 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
   else: result = false
   if not good: ok = false
 
+proc spreadAndPlaces(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
+  ## The functions of the step What the formulas wait for: `var`, `std`, `argmax`, `argmin`.
+  let f = c.function
+  result = f == "var" or f == "std" or f == "argmax" or f == "argmin"
+  if not result: return
+  ok = true
+  let x = viewed(input(c, "x", backend, ok), c)
+  let axis = arg(c, "axis")
+  let keep = arg(c, "keepdims").boolValue
+  if f == "argmax":
+    y = (if axis.kind == "int": argmax(x, axis.intValue, keep) else: argmax(x, keep))
+  elif f == "argmin":
+    y = (if axis.kind == "int": argmin(x, axis.intValue, keep) else: argmin(x, keep))
+  else:
+    let given = arg(c, "correction")
+    var correction = 0.0
+    if given.kind == "int": correction = float(given.intValue)
+    elif given.kind == "float": correction = given.floatValue
+    if axis.kind == "int": y = variance(x, axis.intValue, correction, keep)
+    elif axis.kind == "ints": y = variance(x, axis.ints, correction, keep)
+    else: y = variance(x, correction, keep)
+    if f == "std":
+      if axis.kind == "int": y = std(x, axis.intValue, correction, keep)
+      elif axis.kind == "ints": y = std(x, axis.ints, correction, keep)
+      else: y = std(x, correction, keep)
+
+proc fitsInt(x: int64): bool = x >= int64(low(int)) and x <= int64(high(int))
+
+proc sizeOf(c: RefCase; whole: var bool): seq[int] =
+  ## The `size` of a random draw: `whole` is false when NumPy was given none (one number).
+  let a = arg(c, "size")
+  whole = a.kind == "ints"
+  if whole: result = a.ints
+  else: result = @[]
+
+proc drawBefore(rng: RandomState; script: string) {.canFail.} =
+  ## What a case draws before the call it records: `name:n` steps joined by commas, the same
+  ## as `random_before` in tools/reference.py.
+  var first = 0
+  while first < script.len:
+    var last = find(script, ',', first, script.len - 1)
+    if last < 0: last = script.len
+    let colon = find(script, ':', first, last - 1)
+    var name = ""
+    var k = first
+    while k < colon:
+      name.add script[k]
+      k = k + 1
+    let n = wholeNumber(script, colon + 1, last - 1)
+    if name == "random_sample": discard rng.randomSample(n)
+    elif name == "standard_normal": discard rng.standardNormal(n)
+    elif name == "one_normal":
+      var j = 0
+      while j < n:
+        discard rng.standardNormal()
+        j = j + 1
+    elif name == "randint": discard rng.randint(0, 100, n)
+    elif name == "bytes8": discard rng.randint(0, 200, n, dtype = dtUint8)
+    elif name == "shuffle": rng.shuffle(arange(n))
+    else: fail("no step " & name)
+    first = last + 1
+
+proc randoms(c: RefCase; backend: Backend; y: var Array; ok, notYet, lacking: var bool): bool {.canFail.} =
+  ## The cases of the step Random numbers: a seed, what is drawn before, then one call of the
+  ## generator. True when the case is one of them. `notYet` when a number of the case does not
+  ## fit an `int` of the target (JavaScript's has 32 bits).
+  let f = c.function
+  if not (f == "random_sample" or (f.len > 7 and f[0] == 'r' and f[1] == 'a' and f[2] == 'n' and
+          f[3] == 'd' and f[4] == 'o' and f[5] == 'm' and f[6] == '_')):
+    return false
+  result = true
+  ok = true
+  var good = true
+  if f == "random_shuffle" and not has(backend, capIndexed):
+    lacking = true
+    return true
+  let s = arrayArg(c, "seed")
+  var rng = randomState(0)
+  if s.shape.len == 0: rng = randomState(uint32(s.u[0]))
+  else:
+    var words: seq[int] = @[]
+    for x in s.i: words.add int(x)
+    rng = randomState(words)
+  if hasArg(c, "before"): drawBefore(rng, arg(c, "before").str)
+  var whole = false
+  var dims: seq[int] = @[]
+  if hasArg(c, "size"): dims = sizeOf(c, whole)
+  if f == "random_sample":
+    if whole: y = rng.randomSample(dims, backend)
+    else: y = asarray(rng.randomSample(), backend = backend)
+  elif f == "random_uniform":
+    let lo = arg(c, "low").floatValue
+    let hi = arg(c, "high").floatValue
+    if whole: y = rng.uniform(lo, hi, dims, backend)
+    else: y = asarray(rng.uniform(lo, hi), backend = backend)
+  elif f == "random_standard_normal":
+    if whole: y = rng.standardNormal(dims, backend)
+    else: y = asarray(rng.standardNormal(), backend = backend)
+  elif f == "random_normal":
+    let loc = arg(c, "loc").floatValue
+    let scale = arg(c, "scale").floatValue
+    if whole: y = rng.normal(loc, scale, dims, backend)
+    else: y = asarray(rng.normal(loc, scale), backend = backend)
+  elif f == "random_exponential":
+    let scale = arg(c, "scale").floatValue
+    if whole: y = rng.exponential(scale, dims, backend)
+    else: y = asarray(rng.exponential(scale), backend = backend)
+  elif f == "random_randint":
+    let lo = arrayArg(c, "low").i[0]
+    let hi = arrayArg(c, "high").i[0]
+    if not fitsInt(lo) or not fitsInt(hi):
+      notYet = true
+      return true
+    let d = dtypeNamed(arg(c, "dtype").str, good)
+    if whole or d != dtInt64: y = rng.randint(int(lo), int(hi), dims, d, backend)
+    else: y = asarray(rng.randint(int(lo), int(hi)), backend = backend)
+  elif f == "random_permutation":
+    if hasArg(c, "n"): y = rng.permutation(arg(c, "n").intValue, backend)
+    else: y = rng.permutation(input(c, "x", backend, good))
+  elif f == "random_shuffle":
+    y = input(c, "x", backend, good)
+    rng.shuffle(y)
+  elif f == "random_choice":
+    let replace = arg(c, "replace").boolValue
+    if hasArg(c, "a"):
+      let a = arg(c, "a").intValue
+      if hasArg(c, "p"):
+        let p = input(c, "p", backend, good)
+        if whole: y = rng.choice(a, dims, p, replace)
+        else: y = asarray(rng.choice(a, p, replace), backend = backend)
+      elif whole: y = rng.choice(a, dims, replace, backend)
+      else: y = asarray(rng.choice(a, replace), backend = backend)
+    else:
+      let x = input(c, "x", backend, good)
+      if hasArg(c, "p"):
+        let p = input(c, "p", backend, good)
+        if whole: y = rng.choice(x, dims, p, replace)
+        else: y = rng.choice(x, p, replace)
+      elif whole: y = rng.choice(x, dims, replace)
+      else: y = rng.choice(x, replace)
+  else: result = false
+  if not good: ok = false
+
 proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
   ## arguments it does not read yet); `notYet` when it has the function and not for this dtype;
@@ -414,10 +566,17 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
   let views = c.function == "reshape" or c.function == "permute_dims" or c.function == "flip" or
               c.function == "matrix_transpose" or c.function == "broadcast_to" or c.function == "slice"
   var answer = asarray(valuesOf(@[false]), backend)
-  if operators(c, backend, answer, ok, lacking):
+  if randoms(c, backend, answer, ok, notYet, lacking):
+    if lacking or notYet or not ok: return false
+    got = toRef(values(answer))
+    result = true
+  elif operators(c, backend, answer, ok, lacking):
     if lacking or not ok: return false
     got = toRef(values(answer))
     result = true
+  elif spreadAndPlaces(c, backend, answer, ok):
+    if ok: got = toRef(values(answer))
+    result = ok
   elif thirty(c, backend, answer, ok):
     if not ok: return false
     got = toRef(values(answer))

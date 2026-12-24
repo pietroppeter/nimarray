@@ -198,7 +198,14 @@ figure "What `table[1 .. ^1, 1 .. 2]` reads, marked on the table: rows 1 to the 
   draw(table, mark = itemsReadBy(table, table[1 .. ^1, 1 .. 2]))
 
 say """
-`_` is a whole axis, so `table[_, 0]` is the first column. A step goes after a bar, and a
+An end left open is an `_`: from here to the last, or from the first up to there. It is
+Python's `a[1:]` and `a[:2]`.
+"""
+
+example "brackets/open"
+
+say """
+Alone, `_` is a whole axis, so `table[_, 0]` is the first column. A step goes after a bar, and a
 range can run backwards.
 """
 
@@ -374,6 +381,22 @@ came from. Here each row has its smallest item taken away.
 example "functions/keepdims"
 
 say """
+`variance` is the mean of the squared distances from the mean, and `std` its square root, in
+the units of the data. For the estimate from a sample, `correction = 1` divides by one less.
+"""
+
+example "functions/spread"
+
+say """
+`argmax` and `argmin` say where the largest and the smallest item are, not what they are: the
+index along an axis, or the place in the whole array read as one row. With a row of
+probabilities per point, `argmax(p, axis = 1)` is the class each point is given. Among equals
+it is the first.
+"""
+
+example "functions/where-is"
+
+say """
 Any function can be written after its first argument, with a dot. This is Nim, not something
 the library adds: `table.sum(axis = 0)` is `sum(table, axis = 0)`, and `table.shape` is
 `shape(table)`.
@@ -489,6 +512,50 @@ say """
 example "failing/ask"
 
 say """
+## Random numbers
+
+A program that learns from data shuffles it, splits it, starts from random weights. nimarray
+draws its random numbers the way NumPy's `np.random.RandomState` does: the same seed gives
+the same numbers as in Python, so a result can be compared with scikit-learn's, number by
+number. A generator is made with a seed, and every draw is a call on it. Each call moves it
+on; a new generator with the same seed starts over.
+"""
+
+example "random/seed"
+
+say """
+`rand` and `randn` take the lengths one after the other: floats spread evenly from 0 up to
+1, and numbers from the bell curve. `normal` has a mean and a deviation, `uniform` two ends.
+A draw without a size is one number, a float or an int.
+"""
+
+example "random/floats"
+
+say """
+`permutation` gives the numbers from 0 up to `n` in a random order, or a copy of an array
+with its rows in one; `shuffle` does it to an array in place; `choice` draws some, with or
+without drawing one twice (`replace = false`), and with `p` when some are more likely.
+"""
+
+example "random/order"
+
+say """
+A split of six points into four to learn from and two to test on, the way scikit-learn's
+`train_test_split` starts: one permutation, read in two parts.
+"""
+
+example "random/split"
+
+say """
+There is no generator hidden in the library: the one a program draws from is the one it
+made. The whole numbers, the permutations, the choices and the floats of `rand` and
+`uniform` are NumPy's to the last bit, everywhere. `randn`, `normal` and `exponential` go
+through a logarithm: they are NumPy's bits in a program compiled to C on Linux, and within a
+few units in the last place in a browser and on Nimony, where the logarithm is another one
+([The same random numbers](../devlog/the-same-random-numbers/) has the measurement).
+"""
+
+say """
 ## A formula, end to end
 
 A logistic regression learns to tell two groups of points apart. Six points with two
@@ -567,6 +634,10 @@ long for the slice people write most. `_` is what
 already writes, so `a[_, 0]` is a column
 ([decision 0027](../decisions/#0027-a-whole-axis-is-written-with-an-underscore)).
 
+`_` is also the end of a range that Python leaves out: `a[1 .. _]` is `a[1:]`, again as
+Arraymancer writes it. `a[1 .. ^1]` says the same and stays. After `..<` an `_` does not
+compile: there is no item to leave out.
+
 ### The matrix product is a dot
 
 Python writes `x @ w`. In Nim `@` already means something, it makes a `seq` (`@[1, 2, 3]`),
@@ -624,11 +695,17 @@ number of its own. It is what the standard asks for, and it is what lets `a[1, 2
 Nim cannot turn that line into a read, an addition and a write, as Python does, so on a copy
 the addition would be lost in silence.
 
-### Names are the standard's, in camelCase
+### Names are the standard's, in camelCase, and one is not
 
 `cumulative_sum` is `cumulativeSum`, because Nim writes names so. Arguments keep their names
 and their meaning: `axis = -1` is the last axis in a function, as in Python, although a
 negative number is not an index between brackets.
+
+The exception is the variance. The standard and NumPy call it `var`, and `var` is a word of
+Nim's: `var(x)` does not compile. It is `variance`, as in Nim's own `std/stats` and in
+Arraymancer. What it computes is the standard's: the squares are divided by how many items
+there are, where Arraymancer divides by one less. Write `correction = 1` for that
+([decision 0045](../decisions/#0045-the-standard-s-var-is-called-variance-and-a-range-may-leave-an-end-open)).
 
 ## Coming from NumPy
 
@@ -637,10 +714,11 @@ negative number is not an index between brackets.
 | `a[0:2]` | `a[0 .. 1]` or `a[0 ..< 2]` |
 | `a[-1]` | `a[^1]` |
 | `a[:, 0]` | `a[_, 0]` |
+| `a[1:]`, `a[:-1]` | `a[1 .. _]`, `a[_ .. ^2]` |
 | `a[::2]` | `a[_ \| 2]` |
-| `a[::-1]` | `a[^1 .. 0 \| -1]` |
+| `a[::-1]` | `a[_ \| -1]` |
 | `a[:, None]` | `a[_, newaxis]` |
-| `a[2:99]` stops at the end | fails: write `a[2 .. ^1]` |
+| `a[2:99]` stops at the end | fails: write `a[2 .. _]` |
 | `x @ w` | `x ∙ w` or `x.matmul(w)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
@@ -650,6 +728,11 @@ negative number is not an index between brackets.
 | `np.zeros((2, 3))` | `zeros(@[2, 3])` |
 | `a.shape` is `(3, 4)` | `a.shape` is `@[3, 4]` |
 | `a.sum(axis=0)` | `a.sum(axis = 0)` or `sum(a, axis = 0)` |
+| `np.var(a)`, `np.std(a, ddof=1)` | `variance(a)`, `std(a, correction = 1)` |
+| `rng = np.random.RandomState(0)` | `let rng = randomState(0)` |
+| `rng.randn(2, 3)`, `rng.randint(0, 10, 5)` | the same |
+| `rng.random_sample((2, 3))` | `rng.randomSample(@[2, 3])` |
+| `np.random.rand(3)`, a hidden generator | make one: `randomState(seed).rand(3)` |
 | `np.uint8` | `dtUint8` |
 | `x = a[1, 2]` is a number | a view: `toFloat(a[1, 2])` is the number |
 | `if (a == b).all():` | `if toBool(all(a == b)):` |
@@ -664,9 +747,12 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 say """
 - An array of bools or of indices between the brackets, to read or to write (`a[mask]`,
   `z[z < 0] = 0`): `where` and `take` do the reading today.
-- `argmax` and `argmin`, `std` and a median.
+- A median.
 - Linear algebra beyond the matrix product (`linalg.solve` and the rest).
 - Complex numbers.
+- NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
+  Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
+  95 in 100 of scikit-learn's.
 
 The [Coverage map](../coverage/) is the full account, and the [Roadmap](../roadmap/) says
 what comes next.

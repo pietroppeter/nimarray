@@ -6,6 +6,8 @@ import add_values
 import all_values
 import any_values
 import arange_values
+import argmax_values
+import argmin_values
 import argsort_values
 import asin_values
 import asinh_values
@@ -85,6 +87,15 @@ import permute_dims_values
 import positive_values
 import pow_values
 import prod_values
+import random_choice_values
+import random_exponential_values
+import random_normal_values
+import random_permutation_values
+import random_randint_values
+import random_sample_values
+import random_shuffle_values
+import random_standard_normal_values
+import random_uniform_values
 import reciprocal_values
 import remainder_values
 import repeat_values
@@ -103,6 +114,7 @@ import sort_values
 import sqrt_values
 import square_values
 import stack_values
+import std_values
 import subtract_values
 import sum_values
 import take_values
@@ -110,6 +122,7 @@ import tan_values
 import tanh_values
 import trunc_values
 import unique_values_values
+import var_values
 import where_values
 import zeros_values
 import zeros_like_values
@@ -124,6 +137,8 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("all", allCases))
   result.add (("any", anyCases))
   result.add (("arange", arangeCases))
+  result.add (("argmax", argmaxCases))
+  result.add (("argmin", argminCases))
   result.add (("argsort", argsortCases))
   result.add (("asin", asinCases))
   result.add (("asinh", asinhCases))
@@ -203,6 +218,15 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("positive", positiveCases))
   result.add (("pow", powCases))
   result.add (("prod", prodCases))
+  result.add (("random_choice", randomChoiceCases))
+  result.add (("random_exponential", randomExponentialCases))
+  result.add (("random_normal", randomNormalCases))
+  result.add (("random_permutation", randomPermutationCases))
+  result.add (("random_randint", randomRandintCases))
+  result.add (("random_sample", randomSampleCases))
+  result.add (("random_shuffle", randomShuffleCases))
+  result.add (("random_standard_normal", randomStandardNormalCases))
+  result.add (("random_uniform", randomUniformCases))
   result.add (("reciprocal", reciprocalCases))
   result.add (("remainder", remainderCases))
   result.add (("repeat", repeatCases))
@@ -221,6 +245,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("sqrt", sqrtCases))
   result.add (("square", squareCases))
   result.add (("stack", stackCases))
+  result.add (("std", stdCases))
   result.add (("subtract", subtractCases))
   result.add (("sum", sumCases))
   result.add (("take", takeCases))
@@ -228,6 +253,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("tanh", tanhCases))
   result.add (("trunc", truncCases))
   result.add (("unique_values", uniqueValuesCases))
+  result.add (("var", varCases))
   result.add (("where", whereCases))
   result.add (("zeros", zerosCases))
   result.add (("zeros_like", zerosLikeCases))

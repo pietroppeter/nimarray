@@ -19,7 +19,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   [Array API standard](https://data-apis.org/array-api/latest/), of NumPy, of Nim, and the commit
   of Nimony. Every page shows the pin in its footer, read from that file.
 - The standard says which functions exist, their names (in camelCase here), arguments and rules.
-  NumPy says the values. When nimarray and NumPy disagree on a value, nimarray is wrong, unless
+  One name is not: `var` is a word of Nim's, so it is `variance` (decision 0045). NumPy says the values. When nimarray and NumPy disagree on a value, nimarray is wrong, unless
   a decision record says the difference is wanted (decision 0004).
 - nimarray is MIT (`LICENSE`). NumPy is BSD-3-Clause: a file ported from NumPy, or from any
   other project, starts with a header naming the file it comes from (`## port-of:`), and the
@@ -192,6 +192,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
   NumPy's shape, strides, offset and sharing for 1720 chains of views, and
   `tests/test_views.nim` compares all of them. A new kind of view adds its operation to both.
+- **A new array lies in memory in the order of its arguments**, as NumPy's `order='K'`
+  (`memoryOrder` in `cpu.nim`): the sum of two transposed arrays is a transposed array, and so
+  is a reduction's answer. A later sum adds in that order, so it is seen in the last bits of a
+  variance. A loop that fills a new array walks its arguments with `reordered` shapes and
+  strides and ends with `fresh(buffer, shape, order)`. `reference/orders.nim` (written by
+  `uv run tools/orders.py`) has NumPy's strides for 500 operations on views, and
+  `tests/test_orders.nim` compares them.
 - One element is a `Scalar` (`src/nimarray/scalars.nim`; decision 0022), read and written
   with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is
   for a whole array entering or leaving a backend.
@@ -231,7 +238,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `Array`, not a `var`: what the brackets give is not a variable. Nothing else in the library
   changes an argument (decision 0014).
 - **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
-  includes its end, `^1` is the last, `_` a whole axis, a step goes after a bar, a negative
+  includes its end, `^1` is the last, `_` a whole axis or the open end of a range (`1 .. _`), a step goes after a bar, a negative
   number and an index out of the axis fail. Each index becomes an `Index` value (`ix`,
   `toIndex`) and `index` turns the list into `slice`, `squeeze` and `expandDims`: no backend
   knows the brackets. What they give is always a view, one element included (decision 0029).
@@ -244,6 +251,26 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The referee has cases for all of it under names of its own: `getitem`, `setitem`, `iadd`
   and the like, with the index as nimarray writes it (`0..^1|2,_`); `tools/reference.py`
   turns it into NumPy's.
+
+## Random numbers
+
+- `src/nimarray/random.nim` is NumPy's legacy generator, `RandomState` (decision 0041): the
+  Mersenne Twister and NumPy's old ways of making floats, integers, normal numbers, shuffles
+  and choices from it, ported from NumPy's C. A generator is made with a seed
+  (`randomState(42)`) and every draw is a call on it; nothing is hidden in the module.
+- The numbers are made in plain Nim, on `seq`s, and handed to the backend whole
+  (`asarray(values, backend)`): no backend has a request for random numbers.
+- The referee has a file per draw, `reference/values/random_*`: a case is a seed, what is
+  drawn before (`before`: the answer of a call depends on everything drawn since the seed),
+  one call and NumPy's answer. Whole numbers, permutations, choices and the floats of
+  `randomSample` and `uniform` are compared to the bit; the draws through a logarithm within
+  the tolerance of `TOLERANCE` in `tools/reference.py`.
+- **A new draw is a port of NumPy's legacy code for it** (`numpy/random/src/legacy/`,
+  `mtrand.pyx`), never a formula from a textbook: the same distribution drawn another way is
+  other numbers. Add its cases first, with a case after other draws, and keep the order in
+  which NumPy takes words from the stream.
+- An `int` has 32 bits on JavaScript: the generator counts in `uint32`, `uint64` and `int64`
+  inside, and a case whose range does not fit an `int` is `not yet` there.
 
 ## The formulas
 
@@ -398,7 +425,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/formulas.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -427,6 +454,7 @@ src/nimarray/           the library; version.nim has the version
   functions.nim         the functions of the standard, written once
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
+  random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim)
@@ -437,12 +465,14 @@ tests/outside/          a backend that lives outside src/ (tally.nim) and the mo
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
+reference/orders.nim    the order NumPy's answers lie in memory (written by tools/orders.py)
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
   chains.py             asks NumPy and writes reference/chains.nim (uv)
+  orders.py             asks NumPy and writes reference/orders.nim (uv)
   formulas.py           the formulas in NumPy: asks for their values, writes reference/formulas.nim and formulas/formulas.json (uv)
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test

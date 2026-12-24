@@ -9,6 +9,16 @@ echo sum(table, axis = 0)
 echo sum(table, axis = 1)
 echo max(table, axis = 1), " ", mean(table)
 
+# ---- spread
+let heights = asarray(@[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])
+echo variance(heights), " ", std(heights)
+echo variance(heights, correction = 1)
+
+# ---- where-is
+let guesses = asarray(@[@[0.1, 0.7, 0.2], @[0.5, 0.0, 0.5]])
+echo argmax(guesses, axis = 1), " ", argmin(guesses, axis = 1)
+echo argmax(guesses)
+
 # ---- keepdims
 let rowTotals = sum(table, axis = 1, keepdims = true)
 echo shape(rowTotals)

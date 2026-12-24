@@ -25,16 +25,16 @@ let cpuTally = conformance(bkCpu, true)
 let tapeTally = conformance(bkTape, true)
 doAssert cpuTally.errors == 0 and tapeTally.errors == 0
 
-# the counts of the day the step was merged (counts.json): the referee has grown since
+# the cases this step added, and all there were, that day (the referee has grown since)
 let counts = parseFile(here / "counts.json")
-let cases = counts["cases"].getInt
 let numberCases = counts["number"].getInt
-let comparisonCases = counts["comparison"].getInt
+let comparisonCases = counts["comparisons"].getInt
 let readCases = counts["read"].getInt
 let writeCases = counts["write"].getInt
 let inPlaceCases = counts["in_place"].getInt
+let cpuCases = counts["cpu"].getInt
 let before = 4897                       # the post The first thirty functions
-let added = cases - before
+let added = cpuCases - before
 doAssert added - numberCases - comparisonCases - readCases - writeCases - inPlaceCases == 10
 
 var chainCount = 0
@@ -75,7 +75,7 @@ the brackets Pietro chose this morning
 - **For a Python user, three things to watch**: a range includes its end (`a[0 .. 2]` is
   three items), the last item is `^1` and not `-1`, and the matrix product is `∙`, not `@`. The first is
   the only one that can go wrong silently.
-- **{added} new cases of the referee, all NumPy's values**: {cases} cases
+- **{added} new cases of the referee, all NumPy's values**: {cpuCases} cases
   on the CPU backend, {counts["values"].getInt} values, no error, on the three targets. And NumPy's
   strides on {chainCount} chains of views, {bracketChains} of them through the brackets.
 - **Nimony's `macro` is not safe in a library yet**: two modules compiled at once read each
@@ -695,9 +695,9 @@ see that the cases can fail, an end was moved by one in `index`: 142 errors. It 
 back.
 
 On each of the three targets the conformance test prints the same line:
-{cases} of {cases} cases on the CPU backend, {counts["values"].getInt}
-values, {cpuTally.errors} errors. The tape compares {counts["tape_cases"].getInt}: the
-{counts["tape_lacking"].getInt} it does not are the cases that write.
+{cpuCases} of {cpuCases} cases on the CPU backend, {counts["values"].getInt}
+values, {cpuTally.errors} errors. The tape compares {counts["tape"].getInt}: the
+{counts["lacking"].getInt} it does not are the cases that write.
 
 ## For Pietro: decision 0029
 """
@@ -753,7 +753,7 @@ nbText: &"""
 - `compat/syntax.nim` and one plugin, for the brackets: the rule, in *For coding agents*, is that nothing a
   user calls is a `macro` on Nimony until the pin moves past this.
 - The coverage map has a row for every operator the library has, under its Nim spelling.
-- The referee has {cases} cases for the library and the chains of views
+- The referee has {cpuCases} cases for the library and the chains of views
   are {chainCount}.
 - [Decision 0029](../../decisions/) is accepted: the dot, Python's `//` and `%`, one
   element as a view. *An open set of

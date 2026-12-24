@@ -24,7 +24,7 @@ conformance cpu sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 a
 conformance cpu sinh: 24 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance cpu tan: 31 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance cpu tanh: 62 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
-conformance cpu: 113 of 113 functions compared, 6698 of 6698 cases, 0 not yet, 0 need a capability it lacks, 118966 values, 0 errors
+conformance cpu: 126 of 126 functions compared, 8442 of 8442 cases, 0 not yet, 0 need a capability it lacks, 141750 values, 0 errors
 conformance tape acos: 25 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance tape acosh: 12 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance tape asin: 15 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
@@ -50,10 +50,11 @@ conformance tape log2: 8 values are not NumPy's bits, the farthest 1 ulp away (2
 conformance tape logaddexp: 40 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
 conformance tape matmul: 82 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
 conformance tape pow: 43 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
-conformance tape setitem: 63 cases, nothing to compare yet
+conformance tape random_shuffle: 15 cases, nothing to compare yet
+conformance tape setitem: 75 cases, nothing to compare yet
 conformance tape setitem_overlap: 2 cases, nothing to compare yet
 conformance tape sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance tape sinh: 24 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance tape tan: 31 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
 conformance tape tanh: 62 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
-conformance tape: 104 of 113 functions compared, 6471 of 6698 cases, 0 not yet, 227 need a capability it lacks, 116378 values, 0 errors
+conformance tape: 116 of 126 functions compared, 8188 of 8442 cases, 0 not yet, 254 need a capability it lacks, 138847 values, 0 errors

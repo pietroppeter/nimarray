@@ -1,0 +1,157 @@
+{
+ "about": "100,000 draws of each kind from seed 0: nimarray's targets against NumPy, by measure.py",
+ "numpy": "2.5.5",
+ "machine": "x86_64, glibc 2.39",
+ "rows": [
+  {
+   "target": "c",
+   "draw": "random_sample",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "c",
+   "draw": "uniform",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "c",
+   "draw": "standard_normal",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "c",
+   "draw": "normal",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "c",
+   "draw": "exponential",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "js",
+   "draw": "random_sample",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "js",
+   "draw": "uniform",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "js",
+   "draw": "standard_normal",
+   "n": 100000,
+   "same_bits": 96825,
+   "one_ulp": 2627,
+   "two_ulp": 547,
+   "more": 1,
+   "farthest": 3
+  },
+  {
+   "target": "js",
+   "draw": "normal",
+   "n": 100000,
+   "same_bits": 99855,
+   "one_ulp": 145,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 1
+  },
+  {
+   "target": "js",
+   "draw": "exponential",
+   "n": 100000,
+   "same_bits": 92561,
+   "one_ulp": 7439,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 1
+  },
+  {
+   "target": "nimony",
+   "draw": "random_sample",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "nimony",
+   "draw": "uniform",
+   "n": 100000,
+   "same_bits": 100000,
+   "one_ulp": 0,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 0
+  },
+  {
+   "target": "nimony",
+   "draw": "standard_normal",
+   "n": 100000,
+   "same_bits": 96864,
+   "one_ulp": 2594,
+   "two_ulp": 541,
+   "more": 1,
+   "farthest": 3
+  },
+  {
+   "target": "nimony",
+   "draw": "normal",
+   "n": 100000,
+   "same_bits": 99859,
+   "one_ulp": 141,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 1
+  },
+  {
+   "target": "nimony",
+   "draw": "exponential",
+   "n": 100000,
+   "same_bits": 92715,
+   "one_ulp": 7285,
+   "two_ulp": 0,
+   "more": 0,
+   "farthest": 1
+  }
+ ]
+}

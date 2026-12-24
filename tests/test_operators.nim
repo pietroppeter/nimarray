@@ -83,6 +83,17 @@ proc main() {.canFail.} =
     assert sameInts(shape(a[newaxis]), @[1, 2, 3, 4]) and sameInts(shape(a[_, newaxis, 0]), @[2, 1, 4])
     assert sameInts(shape(a[1, 2 .. 1]), @[0, 4]) and sameInts(shape(a[0 ..< 0]), @[0, 3, 4])
     assert sameInts(shape(a[0, 0, 0, newaxis, newaxis, newaxis]), @[1, 1, 1])
+    # an end left open with `_`: where the walk along the axis starts or stops
+    assert sameInts(toInts(a[0, 0, 1 .. _]), @[1, 2, 3]) and sameInts(toInts(a[0, 0, _ .. 1]), @[0, 1])
+    assert sameInts(toInts(a[0, 0, _ ..< 1]), @[0]) and sameInts(toInts(a[0, 0, _ ..< ^1]), @[0, 1, 2])
+    assert sameInts(toInts(a[0, 0, ^2 .. _]), @[2, 3]) and sameInts(toInts(a[0, 0, _ .. ^3]), @[0, 1])
+    assert sameInts(toInts(a[0, 0, _ .. _]), @[0, 1, 2, 3]) and sameInts(toInts(a[0, 0, _.._|2]), @[0, 2])
+    assert sameInts(toInts(a[0, 0, 1 .. _ | 2]), @[1, 3]) and sameInts(toInts(a[0, 0, (_ .. 2) | 2]), @[0, 2])
+    assert sameInts(toInts(a[0, 0, 2 .. _ | -1]), @[2, 1, 0]) and sameInts(toInts(a[0, 0, _ .. 2 | -1]), @[3, 2])
+    assert sameInts(shape(a[2 .. _]), @[0, 3, 4]) and sameInts(shape(a[_ ..< 0]), @[0, 3, 4])
+    let two = 2
+    assert sameInts(shape(a[_, two .. _, _ ..< two]), @[2, 1, 2])
+    assert fails(a[3 .. _]) and fails(a[_ .. 2]) and fails(a[-1 .. _]) and fails(a[_ .. -2]) and fails(a[^3 .. _])
     # what fails: a negative number, an index or a range out of the axis, too many indices
     assert fails(a[-1]) and fails(a[2]) and fails(a[^3]) and fails(a[0, 3]) and fails(a[0, 0, 0, 0])
     assert fails(a[0 .. 2]) and fails(a[0, 1 .. 3]) and fails(a[-1 .. 1]) and fails(a[0 .. -2])
@@ -114,6 +125,12 @@ proc main() {.canFail.} =
   assert refuses((narrow[0] = 300))
   narrow[_] = asarray(@[1, 2, 3])                 # int64 into int8: converted
   assert dtype(narrow) == dtInt8 and sameInts(toInts(narrow), @[1, 2, 3])
+
+  let open0 = zeros(5, dtInt64)
+  open0[3 .. _] = 1
+  open0[_ ..< 2] = asarray(@[7, 8])
+  open0[_ .. 3 | -1] -= 1
+  assert sameInts(toInts(open0), @[7, 8, 0, 0, 0])
 
   # in place: the numbers change for every name, the dtype and the shape stay
   let c = asarray(@[1, 2, 3], dtInt8)
@@ -160,5 +177,7 @@ when not defined(nimony):
     let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
     # the characters that look like the matrix product are not operators
     assert not compiles(x · x) and not compiles(x ⋅ x) and not compiles(x • x)
+    # nothing to leave out of an end left open
+    assert not compiles(x[0 ..< _]) and compiles(x[0 .. _])
     # a comparison of arrays is an array, not a bool, and a lone `_` is nothing outside brackets
     assert not compiles((if x == x: 1 else: 2))

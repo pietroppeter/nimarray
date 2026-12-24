@@ -26,6 +26,7 @@ Nim 2.4 or later and on Nimony, and runs on Nim's JavaScript backend.
 const toKnow = """
 - A program starts with `import nimarray`: it exports everything a user needs.
 - Names are the standard's, in camelCase: `unique_values` is `uniqueValues`.
+  One is not: `var` is a word of Nim's, so it is `variance`.
 - NumPy says the values: where nimarray and NumPy disagree, nimarray is wrong.
 - An operator is a function under another name: `a + b` is `add(a, b)`. `*` multiplies element
   by element; the matrix product is `a ∙ b` (U+2219) or `matmul(a, b)`. `//` and `%` round
@@ -34,11 +35,15 @@ const toKnow = """
   write `-(x ^ 2)`. `not`, `and`, `or`, `xor`, `shl`, `shr` work on bools and on the bits of
   integers; a comparison goes before `and`: write `(flags and 4) == 4`.
 - `/` on integers gives `float64`. `sqrt`, `exp` and the like take floats only: `astype` first.
-- The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis.
+- The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis
+  or an end left open (`a[1.._]`).
   What they give is a view, one element included.
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
   goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide
   has the program).
+- Random numbers are NumPy's legacy ones: `let rng = randomState(42)`, then `rng.randn(2, 3)`,
+  `rng.randint(0, 10, 5)`, `rng.permutation(8)`, `rng.choice(10, 3, replace = false)`: the
+  same seed gives NumPy's `RandomState` numbers. There is no hidden global generator.
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
   A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over
