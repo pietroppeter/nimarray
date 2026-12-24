@@ -102,12 +102,12 @@
     },
     {
       "word": "broadcasting",
-      "today": "an axis of length one repeats",
+      "today": "shapes that differ are made to match; an axis of length one repeats",
       "year": 1995,
-      "where": "Yorick's manual, 2.6",
-      "source": "yorick",
-      "quote": "the shorter operand simply repeats its values for every index of a dimension it doesn't have. This repitition is called \"broadcasting\".",
-      "before": "the year is the one in which Hugunin's paper names Yorick; the page of the manual that was read is from 2005"
+      "where": "Paul Dubois, on Python's matrix list, 19 October 1995",
+      "source": "matrixsig1995oct",
+      "quote": "Scalars broadcast",
+      "before": "*as if the scalar argument were a matching array* (1967); the rule for an axis of length one is David Munro's, from Yorick, on the same list on 10 November 1995"
     }
   ],
   "sources": {
@@ -121,6 +121,8 @@
     "fortran90": "https://wg5-fortran.org/N001-N1100/N692.pdf",
     "hugunin1995": "https://github.com/python/historic-python-materials/blob/master/conferences/1995-12/papers/hugunin.html",
     "yorick": "https://yorick.sourceforge.net/manual/yorick_50.php",
-    "harris2020": "https://arxiv.org/abs/2006.10256"
+    "harris2020": "https://arxiv.org/abs/2006.10256",
+    "matrixsig1995oct": "https://mail.python.org/pipermail/matrix-sig/1995-October.txt",
+    "matrixsig1995nov": "https://mail.python.org/pipermail/matrix-sig/1995-November.txt"
   }
 }
