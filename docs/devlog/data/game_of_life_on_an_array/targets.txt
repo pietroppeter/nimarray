@@ -1,0 +1,3 @@
+Nim 2.4.4, C | life: ok (40 generations of 30 by 41 cells against the loops, with edges and without, on both backends; blinker, glider, glider gun)
+Nim 2.4.4, JavaScript on Node | life: ok (40 generations of 30 by 41 cells against the loops, with edges and without, on both backends; blinker, glider, glider gun)
+Nimony 26f2211 | life: ok (40 generations of 30 by 41 cells against the loops, with edges and without, on both backends; blinker, glider, glider gun)
