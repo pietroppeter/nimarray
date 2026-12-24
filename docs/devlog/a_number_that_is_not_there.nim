@@ -340,7 +340,6 @@ nbText: &"""
   SQLite {answers["versions"]["SQLite"].getStr}. R and Julia were not run: what is said of them is from their documentation, R's source and NEP 26.
 - The timings were taken once, on {measured["machine"].getStr}. The machine is shared: read the ratios. Why the loop with a mask is
   slower on a million numbers and not on a thousand was not looked into. JavaScript was not timed.
-- Who first wrote a NaN, and why it exists, is a story we have not read at its source, so it is not told here.
 
 ## What this taught nimarray
 
