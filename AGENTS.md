@@ -267,17 +267,42 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   80,000 characters (an agent's fetch tool drops the end of a longer one: split it, a module by
   section), when a page is not in `llms.txt`, or when a page does not name `llms.txt` and its
   Markdown twin in its head (`usePage` does it; `markdown = "index.md"` names a twin).
-- **The user guide** (roadmap step `user-guide`, planned) will be a living page too: where a
-  user starts, with examples that CI runs on the three targets. From the day it exists, a
-  pull request that changes the public interface updates the guide in the same pull request.
 - Something not meant for users is not exported, or lives in a module whose doc comment says
   it is internal.
+
+## The user guide
+
+- The page *User guide* (`docs/guide.nim`, served at `guide/`) is where a user starts: a
+  living page, kept up to date like the Reference. **A pull request that changes the public
+  interface changes the guide in the same pull request**: its text, its examples, and the
+  section *The syntax, and why* when a spelling changes (Pietro, 24 December 2026: the guide
+  gives the reason for each choice of syntax, in his words where a decision record has them).
+- Its examples are programs in `guide/`, one file per section, as a user would type them:
+  `import nimarray`, then code. A line `# ---- name` starts an example; what comes before
+  the first is shared by the file's examples. `guide/<file>.txt` holds what each prints. A
+  file whose first line is `## whole program` is one example, compiled exactly as it is.
+- `nim r tools/guide.nim` (in CI) runs every example on Nim, on JavaScript and on Nimony and
+  fails when one does not print what its `.txt` says; `--target:nim` runs one target,
+  `--update` rewrites the `.txt` files from Nim (read the diff before committing it). The
+  page shows the code and the `.txt`, never runs an example itself, and fails to build when
+  an example of `guide/` is not shown.
+- The page carries the same examples compiled for a browser (`browserProgram` in
+  `tools/guide.nim`), with a button that runs them where the reader is, and writes its twin
+  in Markdown for agents, `guide/index.md`, the first link of `llms.txt`.
+- An example prints only what is the same text on the three targets: Nim writes a float
+  below 0.000001 or above 1e16 one way on C and on Nimony and may write it another way on
+  JavaScript (the page *Nim 2 and Nimony*), and `exp` and `log` may differ in their last bit,
+  so round what comes out of them (`round(x * 1000) / 1000`).
+- `echo a` prints an array on Nimony too: `src/nimarray/compat/printing.nim` gives Nimony's
+  `echo` a `write` for what the library hands back. A new type a user would print gets its
+  `write` there.
 
 ## Writing for two compilers
 
 - Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
   and `nim js -d:nodejs -r tests/all.nim` (needs Node, which only runs the tests: the target
-  of the JavaScript is the browser).
+  of the JavaScript is the browser). `nim r tools/guide.nim` runs the user guide's examples
+  the same three ways.
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
 - What differs between the two compilers is on the page *Nim 2 and Nimony*
@@ -358,7 +383,7 @@ src/nimarray/           the library; version.nim has the version
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
-  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim
+  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim
   compat/plugins/       Nimony's plugin for syntax.nim: index.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
@@ -367,6 +392,7 @@ reference/values/       NumPy's values, a Nim module per function (written by to
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
+guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
   chains.py             asks NumPy and writes reference/chains.nim (uv)
@@ -376,6 +402,7 @@ tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_revi
   conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
+  guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
 docs/                   the site: every page is a nimib notebook, built by Nim 2
   all.nim               builds every page in one program; a new page adds its import here, a post nothing
@@ -387,6 +414,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/roadmap.json     the roadmap
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
+  guide.nim             the page User guide: where a user starts; shows the examples of guide/
   api.nim               the page Reference: every exported name, its doc comment and examples
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
@@ -504,7 +532,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
+- A living page (home, user guide, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,

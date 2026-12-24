@@ -29,6 +29,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 
 <https://pietroppeter.github.io/nimarray/>
 
+- [User guide](https://pietroppeter.github.io/nimarray/guide/): where to start, with examples that run on Nim 2, on JavaScript and on Nimony, and the reasons for the syntax.
 - [Roadmap](https://pietroppeter.github.io/nimarray/roadmap/): the steps, and where each stands.
 - [Coverage map](https://pietroppeter.github.io/nimarray/coverage/): every function of the standard, and where nimarray stands on it.
 - [Side quests](https://pietroppeter.github.io/nimarray/side-quests/): playful and historical detours, and their guidelines.
@@ -52,6 +53,7 @@ nim r tests/all.nim       # the tests on Nim
 sh tools/nimonytest.sh    # the tests on Nimony
 nim js -d:nodejs -r tests/all.nim   # the tests on JavaScript (needs Node)
 nim r tools/difftest.nim  # nimarray against NumPy's values (reference/values/)
+nim r tools/guide.nim     # the user guide's examples (guide/), on the three targets
 nim r docs/all.nim        # the pages, and the files for agents (llms.txt, the Reference in Markdown)
 nim r tools/agentfiles.nim   # checks those files: links, length, every page named
 ```

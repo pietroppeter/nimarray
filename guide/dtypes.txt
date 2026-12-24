@@ -1,0 +1,27 @@
+# ---- pixel
+34
+290 dtUint64
+96.66666666666667
+
+# ---- wider
+290
+
+# ---- meet
+dtInt8 dtFloat64 dtInt8 dtFloat64
+
+# ---- refuse
+true
+true
+dtUint64 false
+
+# ---- division
+true
+[0.5, 1.0, 1.5]
+
+# ---- names
+bool 8
+int8 8
+uint8 8
+int64 64
+float32 32
+float64 64
