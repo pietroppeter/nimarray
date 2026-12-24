@@ -1,0 +1,6 @@
+# Seconds to run the guide's examples (nim r tools/guide.nim), measured once on the 4-core sandbox that built the step, 24 December 2026.
+# what | seconds
+Nim and JavaScript, nothing compiled before | 10
+Nimony, nothing compiled before (its standard library already built) | 10
+Nim and JavaScript, again | 2
+Nimony, again | 1

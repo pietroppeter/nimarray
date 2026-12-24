@@ -6,5 +6,5 @@
 ## it imports compile on Nim 2.4, on Nimony and with `nim js` (decisions 0002 and 0008).
 
 import nimarray/[version, dtypes, values, scalars, shapes, reshaping, ops, backend, functions, operators, brackets]
-import nimarray/compat/[failing, single]
-export version, dtypes, values, scalars, shapes, reshaping, ops, backend, functions, operators, brackets, failing, single
+import nimarray/compat/[failing, single, printing]
+export version, dtypes, values, scalars, shapes, reshaping, ops, backend, functions, operators, brackets, failing, single, printing

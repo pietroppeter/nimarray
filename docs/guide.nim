@@ -1,0 +1,694 @@
+## User guide, docs/guide/index.html: where someone who wants to use nimarray starts. Kept up
+## to date: a pull request that changes the public interface changes this page and the
+## examples in `guide/` (AGENTS.md, The user guide). The examples are not run here:
+## `nim r tools/guide.nim` runs each on Nim, on JavaScript and on Nimony and compares what it
+## prints with `guide/*.txt`, which is the text this page shows; the page also carries them
+## compiled for a browser, with a button that runs them where the reader is.
+import std/[json, os, strformat, strutils, tables]
+import nimib
+import blocks
+import nimarray
+import nimarray/draw
+import ../tools/guide
+
+let files = guideFiles()
+let examples = guideExamples()
+var sharedOf: Table[string, string]
+for f in files:
+  # the first example shown of a file starts with what its examples share: the imports a
+  # reader has not seen yet (every program starts with `import nimarray`; the first says so)
+  var lines: seq[string]
+  for line in f.imports:
+    if line != "import nimarray" or f.name == "start": lines.add line
+  if f.shared.len > 0:
+    if lines.len > 0: lines.add ""
+    lines.add f.shared
+  sharedOf[f.name] = lines.join("\n")
+var shown: seq[string]
+var opened: seq[string]
+var twin = ""   # the same guide in Markdown, for agents: guide/index.md (decision 0031)
+
+template say(text: string) =
+  ## Markdown, on the page and in its twin.
+  let said = text
+  nbText said
+  twin.add said.strip & "\n\n"
+
+template figure(caption: string, body: untyped) =
+  ## A drawing with its code under it; the twin has the code and the caption.
+  nbFigure(caption, body)
+  twin.add "```nim\nimport nimarray/draw\n" & getCode(body).strip & "\n```\n\nThe call above returns SVG text. " & caption & "\n\n"
+
+template example(id: string) =
+  ## An example of `guide/`, by its name: its code and what it prints. The first example
+  ## shown of a file starts with the lines the file's examples share.
+  doAssert id in examples, "the guide has no example " & id
+  let e = examples[id]
+  var code = e.code
+  if e.file notin opened:
+    opened.add e.file
+    if sharedOf[e.file].len > 0: code = sharedOf[e.file] & "\n\n" & code
+  shown.add id
+  nbShown(code, e.printed)
+  twin.add "```nim\n" & code.strip & "\n```\n\n```text\n" & e.printed.strip(leading = false) & "\n```\n\n"
+
+let words = parseFile(docsDir / "devlog" / "data" / "the_first_arrays" / "words.json")["words"]
+let nExamples = examples.len
+# the formulas of the collection: those written with nimarray and those that wait for something
+let nFormulas = parseFile(docsDir.parentDir / "formulas" / "formulas.json")["formulas"].len
+
+nbInit
+nb.doc.filename = docsDir / "guide" / "index.html"
+nb.usePage(section = "User guide", cadence = "kept up to date", title = "User guide · nimarray", homeHref = "../", markdown = "index.md",
+           description = "How to use nimarray: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is.")
+
+nbTitle "User guide · kept up to date", "From import nimarray to a formula", &"""
+How to make an array, read it, change it and compute with it, in about fifteen minutes.
+Every example on this page ({nExamples} of them) is run on Nim 2, on JavaScript and on Nimony
+each time the library changes, and what you see under each is what it printed.
+"""
+
+nbToc
+
+twin.add &"""# nimarray: user guide
+
+How to make an array, read it, change it and compute with it. Every example here ({nExamples}
+of them) is run on Nim 2, on JavaScript and on Nimony each time the library changes, and the
+text under each is what it printed. Part of the site of nimarray: [llms.txt](../llms.txt),
+[the Reference](../api/index.md). `import nimarray` starts every example, unless it shows its own imports.
+
+nimarray {nimarrayVersion} is not released: it changes every day.
+
+"""
+
+nbNote(&"""
+nimarray {nimarrayVersion} is not released: it changes every day, and this page changes with
+it. What it cannot do yet is listed [near the end](#not-here-yet). The
+[Reference](../api/) has every name with a small example; this page is the way in.
+""", nkWarning, "Early work")
+
+say """
+## Why an array
+
+Nim already has `seq`, and a loop over a `seq` is fast. An array is for four other things.
+
+- **Its shape is always a rectangle.** A `seq` of `seq`s can have rows of different lengths;
+  an array of shape 3 by 4 cannot, so a function that takes it need not check.
+- **An operation is said once for the whole array.** `prices * bought` multiplies every
+  pair, and reads like the formula it comes from.
+- **A part is taken without copying it.** A row, a column or every second item is a *view*:
+  the same numbers, read another way.
+- **It is what other code takes.** One array type means a function written by somebody else
+  accepts your numbers as they are.
+
+The post [Why arrays?](../devlog/why-arrays/) builds each of the four from nothing.
+
+## A first program
+"""
+
+example "start/hello"
+
+say """
+`asarray` makes an array from a `seq`. `*` multiplied item by item, and the whole numbers
+became floats on the way, because the other array holds floats. `sum` added everything up:
+its answer is an array too, one with no axes, which prints as a single number.
+
+To run it, get the library and tell the compiler where it is:
+
+```sh
+git clone https://github.com/pietroppeter/nimarray
+nim r --path:nimarray/src hello.nim
+```
+
+An array knows three things about itself besides its numbers.
+"""
+
+example "start/facts"
+
+say """
+- Its **shape**: the length of each axis. One axis of length 3 here.
+- Its **dtype**: what every item is. `dtFloat64` is Nim's `float`.
+  [More below](#what-an-array-holds-dtypes).
+- Its **backend**: where the numbers live and who computes. There is one for real work so
+  far, `bkCpu`: plain memory, plain loops.
+
+`ndim` is how many axes there are, `size` how many items.
+
+## Making an array
+
+From numbers you already have: a `seq` for one axis, a `seq` of `seq`s for two. A dtype can
+be asked for.
+"""
+
+example "making/from-seq"
+
+say """
+Filled with one value. A shape is a `seq` of lengths, `@[2, 3]`; for one axis a plain number
+will do. `zeros` and `ones` make floats unless told otherwise.
+"""
+
+example "making/filled"
+
+say """
+Counting. `arange` leaves its end out, as in Python (it is a function of the standard, and
+keeps the standard's meaning); `linspace` includes both ends and takes how many points.
+"""
+
+example "making/ranges"
+
+say """
+And `reshape` reads the same numbers in another shape. Most examples below start from this
+table of three rows and four columns.
+"""
+
+example "making/reshape"
+
+figure "The table as its shape says: axis 0 runs down the rows, axis 1 along the columns. The line above the tiles is what `shape`, `dtype` and `backend` answer.":
+  let table = reshape(arange(12), @[3, 4])
+  draw(table)
+
+say """
+To get Nim's own values back: `toInts`, `toFloats` and `toBools` give a flat `seq`, `toRows`
+a `seq` of rows, and `toInt`, `toFloat`, `toBool` one number from an array that holds one.
+"""
+
+example "making/back"
+
+say """
+## Reading with brackets
+
+The brackets are Nim's: they mean on an array what they mean on a `seq`.
+
+A whole number takes one item along an axis, and that axis goes. `^1` is the last, `^2` the
+one before.
+"""
+
+example "brackets/one"
+
+say """
+A range takes a part. **`..` includes its end**, as everywhere in Nim: `0 .. 1` is two rows.
+`..<` leaves the end out.
+"""
+
+example "brackets/ranges"
+
+figure "What `table[1 .. ^1, 1 .. 2]` reads, marked on the table: rows 1 to the last, columns 1 and 2, both ends included.":
+  let table = reshape(arange(12), @[3, 4])
+  draw(table, mark = itemsReadBy(table, table[1 .. ^1, 1 .. 2]))
+
+say """
+`_` is a whole axis, so `table[_, 0]` is the first column. A step goes after a bar, and a
+range can run backwards.
+"""
+
+example "brackets/whole"
+
+say """
+`newaxis` adds an axis of length 1: it turns a list of three items into a column of three
+rows, which is what [broadcasting](#shapes-that-differ-broadcasting) often needs.
+"""
+
+example "brackets/newaxis"
+
+say """
+An index outside the axis fails, as on a `seq`, and so does a negative one. `fails` answers
+whether an expression would fail, without stopping the program.
+"""
+
+example "brackets/outside"
+
+say """
+## Writing through brackets
+
+An assignment writes where the brackets read: an array of a shape that fits, or one number
+that fills the part. `+=` and its siblings work on a part too.
+"""
+
+example "brackets/write"
+
+say """
+## Views: who shares the numbers
+
+What the brackets give is a **view**: not new numbers, the same ones read another way. Writing
+into a view writes into the array it came from.
+"""
+
+example "views/row"
+
+figure "A view is a way to read the same memory. The row on top is the memory of `table`, twelve items; the view reads the six that are marked, jumping as the strides say.":
+  let table = reshape(arange(12), @[3, 4])
+  draw(table[_, 1 .. 2], memory = true)
+
+say """
+`let same = table` shares too: an array is a reference, as in Python.
+"""
+
+example "views/assign"
+
+say """
+`copy` gives numbers of your own.
+"""
+
+example "views/copy"
+
+say """
+Reshaping and transposing are views, so they cost nothing however large the array. Arithmetic
+makes new numbers. `sharesMemory` tells.
+"""
+
+example "views/cheap"
+
+say """
+An array can be locked: after `writeable = false`, nothing writes into its numbers, through
+this array or through any view of it, for good. Reading and computing go on as before.
+"""
+
+example "views/locked"
+
+say """
+One element is a view as well. Here nimarray differs from NumPy on purpose: `first` below
+follows the table. `toInt`, `toFloat` and `toBool` take the number out.
+"""
+
+example "views/element"
+
+say """
+The post [The reference CPU backend](../devlog/the-reference-cpu-backend/) shows how a view
+is made of a shape, strides and a start.
+
+## Computing with operators
+
+An operator works item by item. A number on either side goes with every item.
+"""
+
+example "computing/arithmetic"
+
+say """
+### Shapes that differ: broadcasting
+
+Two arrays need not have the same shape. Their shapes are lined up at the last axis, and an
+axis of length 1, or a missing one, is repeated to match the other.
+"""
+
+example "computing/broadcast"
+
+figure "A column of three and a row of three make a table of three by three. The pale tiles are the repeats: no memory is spent on them.":
+  let column = reshape(asarray(@[0, 10, 20]), @[3, 1])
+  let line = asarray(@[1, 2, 3])
+  let both = @[3, 3]
+  drawBeside(@[strided(broadcastTo(column, both)),
+               strided(broadcastTo(line, both)),
+               strided(column + line)], @["+", "="], drawOptions())
+
+say """
+### Comparisons
+
+A comparison answers with an array of bools, which `and`, `or`, `not` combine and `where`
+uses to choose between two arrays, item by item.
+"""
+
+example "computing/compare"
+
+say """
+So `a == c` is an array, not a `bool`, and `if a == c:` does not compile. Ask what you mean:
+`all` or `any`, then `toBool`.
+"""
+
+example "computing/equal"
+
+say """
+### In place
+
+`+=`, `-=`, `*=`, `/=` write the answer over the array on their left, and every array that
+shares its numbers sees it. Nothing else in the library changes what it is given.
+"""
+
+example "computing/in-place"
+
+say """
+### Division that rounds
+
+`//` divides and rounds down, `%` is what is left: Python's meaning, also for negative
+numbers. Nim's own `div` and `mod` round towards zero, and are not defined on arrays.
+"""
+
+example "computing/floor"
+
+say """
+## Functions
+
+The functions are those of the [Array API standard](https://data-apis.org/array-api/latest/),
+which NumPy and its relatives share, with their names in camelCase: `unique_values` is
+`uniqueValues`.
+
+A function such as `sum` takes the whole array, or works along an axis, which then goes.
+`axis = 0` adds down the rows and leaves one number for each column.
+"""
+
+example "functions/reduce"
+
+say """
+`keepdims = true` keeps the axis with length 1, so the answer broadcasts against the array it
+came from. Here each row has its smallest item taken away.
+"""
+
+example "functions/keepdims"
+
+say """
+Any function can be written after its first argument, with a dot. This is Nim, not something
+the library adds: `table.sum(axis = 0)` is `sum(table, axis = 0)`, and `table.shape` is
+`shape(table)`.
+"""
+
+example "functions/methods"
+
+say """
+Item by item:
+"""
+
+example "functions/elementwise"
+
+say """
+Joining: `concat` along an axis there is, `stack` along a new one.
+"""
+
+example "functions/join"
+
+say """
+Arranging and choosing:
+"""
+
+example "functions/arrange"
+
+say """
+The [Reference](../api/) lists every function with an example, and the
+[Coverage map](../coverage/) says which functions of the standard are there.
+
+## The matrix product
+
+`*` multiplies item by item. The matrix product is `∙`: rows times columns, summed. It is
+as strong as `*`, so it goes before `+`, and the transpose is `.T`.
+"""
+
+example "matrix/product"
+
+say """
+`∙` is the character U+2219, the bullet operator. If you cannot type it, `matmul` is the
+same thing in ASCII, as a function or after a dot.
+"""
+
+example "matrix/ascii"
+
+say """
+`*` on the same two arrays broadcasts and multiplies item by item: another answer, of
+another shape.
+"""
+
+example "matrix/star"
+
+say """
+## What an array holds: dtypes
+
+Every item of an array has the same type, its dtype, and arithmetic happens in that type. A
+pixel is three bytes: red, green, blue. Add them to get its brightness:
+"""
+
+example "dtypes/pixel"
+
+say """
+The first line is not 290. A byte holds 0 to 255, so the addition wrapped around: 290 - 256
+is 34. NumPy answers the same, and so does C. `sum` answered 290 because it adds into a wider
+type, and `mean` computes in floats. When the numbers may outgrow their type, widen them
+first with `astype`:
+"""
+
+example "dtypes/wider"
+
+say """
+When two dtypes meet, the answer has the smallest one that holds both. A plain number beside
+an array takes the array's dtype when it can: `small + 1` stays `int8`.
+"""
+
+example "dtypes/meet"
+
+say """
+What cannot be held fails and does not wrap silently: 300 is not an `int8`. And `uint64` with
+a signed integer fails, because no integer type holds both (NumPy answers with a float
+there). `promote` asks the same question without failing.
+"""
+
+example "dtypes/refuse"
+
+say """
+Dividing whole numbers by whole numbers with `/` is not built yet. Convert first:
+"""
+
+example "dtypes/division"
+
+say """
+The dtypes are the standard's: `bool`, signed and unsigned integers of 8, 16, 32 and 64 bits,
+and floats of 32 and 64. In Nim each is a value named `dt` and its name.
+"""
+
+example "dtypes/names"
+
+say """
+## When something fails
+
+Two shapes that do not fit, a dtype a function is not defined for, an index outside an axis:
+each raises `ArrayError`, with a message that says what did not fit.
+"""
+
+example "failing/catch"
+
+say """
+`fails(expression)` answers instead of raising, for a test or a check.
+"""
+
+example "failing/ask"
+
+say """
+## A formula, end to end
+
+A logistic regression learns to tell two groups of points apart. Six points with two
+numbers each, and for each point the group it belongs to:
+"""
+
+example "formula/data"
+
+say """
+Training repeats three lines. `p` is the model's guess for each point, a number between 0
+and 1; the next two lines move the weights `w` and the offset `b` against the error. Each
+line is its formula from a textbook, typed almost as it is printed there.
+"""
+
+example "formula/train"
+
+say """
+The number after each step is the loss, how wrong the guesses are: it falls. After 200 steps
+the guesses are on the right side for every point.
+"""
+
+example "formula/predict"
+
+say &"""
+The repository keeps [{nFormulas} real formulas](https://github.com/pietroppeter/nimarray/blob/main/formulas/formulas.nim)
+from scikit-learn, SciPy and textbooks, each checked against NumPy's value; the post
+[How array formulas are written](../devlog/how-array-formulas-are-written/) shows them
+beside NumPy's.
+
+## Looking at an array
+
+`echo` prints the numbers. The module `nimarray/draw`, imported apart, shows more: `drawText`
+writes an array with its shape, dtype and backend, for a terminal.
+"""
+
+example "drawing/text"
+
+say """
+With `memory = true` it also shows which items of the memory a view reads.
+"""
+
+example "drawing/memory"
+
+say """
+`draw` makes the same as a picture: it returns SVG text, to put in a web page or save in a
+file. The figures of this page are made with it, and the code under each is all it takes.
+The post [A standard way to draw an array](../devlog/a-standard-way-to-draw-an-array/) has
+the options.
+
+## The syntax, and why
+
+nimarray follows two rules. Do what a Python user knows, because the formulas, the books and
+the answers online are written for NumPy. But where Nim already has a way to write something
+and a meaning for it, use Nim's, because an array should behave like the rest of the
+language it lives in. Each choice below is one of the two, with its reason.
+
+### Brackets are Nim's
+
+`a[0 .. 1]` includes the 1, the last item is `a[^1]`, and a negative index fails.
+
+Python's `a[0:2]` cannot be written in Nim: a colon between brackets is not an expression. So
+the brackets needed a spelling, and Nim has one, used on every `seq` and string. Giving `..`
+Python's meaning on arrays alone would make one line of a program mean two things. The
+decision, in Pietro's words: "Brackets should be done as in nim both syntax and semantics
+1 .. 2 preferred over 1 ..< 3 (same meaning) but both supported. ^1 instead of -1"
+([decision 0026](../decisions/#0026-indexing-with-brackets-is-nim-s-in-syntax-and-in-meaning)).
+
+This is the one place where a habit from Python gives a wrong answer without an error:
+`a[0 .. 2]` is three items, not two.
+
+### A whole axis is an underscore
+
+Python writes a lone `:`. Plain Nim can say it, `a[0 .. ^1, 0]`, which always works and is
+long for the slice people write most. `_` is what
+[Arraymancer](https://github.com/mratsim/Arraymancer), the array library Nim users know,
+already writes, so `a[_, 0]` is a column
+([decision 0027](../decisions/#0027-a-whole-axis-is-written-with-an-underscore)).
+
+### The matrix product is a dot
+
+Python writes `x @ w`. In Nim `@` already means something, it makes a `seq` (`@[1, 2, 3]`),
+and Nim gives an operator its strength by its first character: `@` is the weakest there is,
+so `x @ w + b` would be read as `x @ (w + b)` and compute something else without a word.
+
+`*` could have been the matrix product, as in MATLAB, Julia and Arraymancer. But then a line
+copied from NumPy would change its meaning silently, and the standard says `*` is item by
+item.
+
+Nim has operators outside ASCII, and `∙` is one of those as strong as `*`: `x ∙ w + b` is
+read as the formula is. It is the dot of the mathematics, on no keyboard. The reason it was
+chosen all the same, in Pietro's words: "picked dot symbol since now with AI the cost of
+Unicode operator is zero and it helps readability". An assistant writes it, an editor
+completes it, or you paste it; and `matmul(x, w)` or `x.matmul(w)` is always there in ASCII
+([decision 0029](../decisions/#0029-the-matrix-product-is-and-are-python-s-and-one-element-is-a-view)).
+
+Three characters look like it and are not operators: `·`, `⋅` and `•` do not compile. That
+is the safe way to be wrong: an error, not another answer.
+
+### Whole division is Python's
+
+Nim's words for whole division are `div` and `mod`, and they round towards zero: `-7 div 2`
+is -3. NumPy's `//` rounds down: -4. Nim lets a library define `//` and `%`, both as strong
+as `*`, so arrays have Python's spelling with Python's meaning, and `div` and `mod` keep
+Nim's meaning for Nim's numbers and are not defined on arrays. Each spelling means one thing.
+
+### One element is a view
+
+`a[1, 2]` gives an array with no axes that shares the numbers, where NumPy hands back a
+number of its own. It is what the standard asks for, and it is what lets `a[1, 2] += 1` work:
+Nim cannot turn that line into a read, an addition and a write, as Python does, so on a copy
+the addition would be lost in silence.
+
+### Names are the standard's, in camelCase
+
+`cumulative_sum` is `cumulativeSum`, because Nim writes names so. Arguments keep their names
+and their meaning: `axis = -1` is the last axis in a function, as in Python, although a
+negative number is not an index between brackets.
+
+## Coming from NumPy
+
+| NumPy | nimarray |
+|---|---|
+| `a[0:2]` | `a[0 .. 1]` or `a[0 ..< 2]` |
+| `a[-1]` | `a[^1]` |
+| `a[:, 0]` | `a[_, 0]` |
+| `a[::2]` | `a[_ \| 2]` |
+| `a[::-1]` | `a[^1 .. 0 \| -1]` |
+| `a[:, None]` | `a[_, newaxis]` |
+| `a[2:99]` stops at the end | fails: write `a[2 .. ^1]` |
+| `x @ w` | `x ∙ w` or `x.matmul(w)` |
+| `np.zeros((2, 3))` | `zeros(@[2, 3])` |
+| `a.shape` is `(3, 4)` | `a.shape` is `@[3, 4]` |
+| `a.sum(axis=0)` | `a.sum(axis = 0)` or `sum(a, axis = 0)` |
+| `np.uint8` | `dtUint8` |
+| `x = a[1, 2]` is a number | a view: `toFloat(a[1, 2])` is the number |
+| `if (a == b).all():` | `if toBool(all(a == b)):` |
+| `uint64` with `int64` gives a float | fails: convert one of them |
+
+The values are NumPy's: the same call gives the same bits, checked on thousands of cases
+([The referee](../devlog/the-referee/)).
+
+### Not here yet
+"""
+
+say """
+- A power (Python's `**`), and `/` between two arrays of whole numbers.
+- An array of bools or of indices between the brackets, to read or to write (`a[mask]`,
+  `z[z < 0] = 0`): `where` and `take` do the reading today.
+- `argmax` and `argmin`, `std` and a median.
+- Linear algebra beyond the matrix product (`linalg.solve` and the rest).
+- Complex numbers.
+
+The [Coverage map](../coverage/) is the full account, and the [Roadmap](../roadmap/) says
+what comes next.
+"""
+
+say """
+## On Nim 2, on Nimony, in a browser
+
+One source compiles three ways.
+
+**Nim 2.4 or later.** The examples of this page, as they are: `nim r --path:nimarray/src hello.nim`.
+
+**In a browser.** `nim js --path:nimarray/src hello.nim` writes `hello.js` for a web page;
+`echo` goes to the browser's console. [The examples of this page run that way](#run-the-examples-here).
+
+**Nimony**, the new implementation of Nim, asks for two more things, and the program below
+has both. `echo` lives in `std/syncio`. And a procedure that can fail must say so, up to the
+one that catches: code that computes with arrays goes in a procedure marked
+`{.raises: ArrayError.}`, called inside a `try`. The same file compiles on Nim 2 and for a
+browser as it is.
+"""
+
+example "nimony/program"
+
+say """
+It is run with `nimony c -r --path:nimarray/src hello.nim`. A program that would rather stop
+at the first failure than mark its procedures is built with `-d:nimarrayStop`. The page
+[Nim 2 and Nimony](../two-compilers/) keeps every difference found between the two.
+
+## The words, and their older names
+
+If you come from Fortran or APL you know these things under other names. Each word
+is given with the oldest place where the post [The first arrays](../devlog/the-first-arrays/)
+found it with today's meaning.
+"""
+
+block:
+  # a list and not a table: four columns of sentences do not fit a phone
+  var text = ""
+  for w in words:
+    text.add "- **" & w["word"].getStr & "**: " & w["today"].getStr & "."
+    if w["before"].getStr.len > 0: text.add " Before, or elsewhere: " & w["before"].getStr & "."
+    text.add " First found in " & $w["year"].getInt & " (" & w["where"].getStr & ").\n"
+  say text
+
+say &"""
+## Run the examples here
+
+The examples of this page were run when the page was built. The button runs them again, in
+your browser: the library and the {nExamples - 1} examples that are not whole programs,
+compiled to JavaScript from the same source. It then says, for each, whether it printed here
+what the page shows.
+"""
+
+nbInteractive("guide", "", "Nothing is sent anywhere: the numbers are computed on this device.")
+nbAppScriptJs browserJs()
+
+say """
+## Where to go next
+
+- [Reference](../api/): every name, with its signature and a small example.
+- [Coverage map](../coverage/): every function of the standard, and where nimarray stands on it.
+- [Devlog](../devlog/): how each piece was built, and why.
+- [Decisions](../decisions/): every choice a later session could make another way.
+"""
+
+for id in examples.keys:
+  doAssert id in shown, "the guide does not show its example " & id
+
+createDir(docsDir / "guide")
+writeFile(docsDir / "guide" / "index.md", twin.strip & "\n")
+
+nbSave

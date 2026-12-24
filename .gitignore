@@ -8,6 +8,7 @@ docs/assets/site.css
 docs/llms.txt
 docs/api/
 docs/coverage/index.md
+docs/guide/index.md
 _site/
 # compiled binaries
 docs/all
