@@ -138,7 +138,7 @@ proc main() =
     case $root.getAttribute("data-app")
     of "picture": mountPicture(root)
     of "clip": mountSlicer(root, clipScene())
-    of "valley": mountSlicer(root, weatherScene())
+    of "room": mountSlicer(root, roomScene())
     of "sound": mountSound(root)
     else: discard
 

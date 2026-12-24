@@ -101,6 +101,17 @@
           "what": "A research article Pietro asked for (24 December 2026): the main areas where arrays are used in Python, wider than SciPy and scikit-learn. Which libraries depend on NumPy (images, audio, video, dataframes, plotting, weather and climate, geospatial, astronomy, biology, deep learning) and how each uses the array, counted from PyPI metadata and from their sources; xarray and Zarr explained from the ground up; which libraries have adopted the Array API standard, separating those that implement it from those that accept such arrays; and what this means for what nimarray supports, and in what order.",
           "done_when": "The article answers each question with data kept beside it, says what is measured and what is inferred, and ends with what it changes for nimarray.",
           "owner": "Research where arrays are used",
+          "status": "done",
+          "post": "where-arrays-are-used",
+          "pr": "46"
+        },
+        {
+          "id": "labels-and-storage",
+          "kind": "research",
+          "title": "Labels and chunks: should nimarray take pieces of xarray and Zarr?",
+          "what": "A research article Pietro asked for (24 December 2026): whether it makes sense to put some of what xarray and Zarr do in nimarray. What xarray adds on top of an array (names for the axes, coordinates, picking by label, datasets) and what Zarr is (an array stored in chunks, compressed, its two formats, reading only what is asked for), each from the ground up; what Julia, Rust and the Array API standard did with the same pieces; which pieces are small and sit naturally beside Array and which are a library of their own; what each would cost and where it would go on the roadmap. It adds nothing to src/.",
+          "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, and says what it changes for nimarray.",
+          "owner": "Assess xarray and Zarr for nimarray",
           "status": "started"
         },
         {

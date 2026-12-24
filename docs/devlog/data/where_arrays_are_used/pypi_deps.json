@@ -1,0 +1,408 @@
+{
+ "about": "Which of the most downloaded PyPI packages declare a dependency on each watched library, in the latest release. Written by pypi_deps.py.",
+ "source": "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi-packages.min.json",
+ "list_updated": "2026-12-01 06:58:41",
+ "read_on": "2026-12-24",
+ "packages": 15000,
+ "errors": 4,
+ "watch": {
+  "numpy": {
+   "required": 1666,
+   "extra": 354,
+   "by_rank": {
+    "100": {"required": 2, "extra": 3},
+    "500": {"required": 14, "extra": 24},
+    "1000": {"required": 48, "extra": 44},
+    "2000": {"required": 130, "extra": 73},
+    "4000": {"required": 309, "extra": 117},
+    "8000": {"required": 755, "extra": 209},
+    "15000": {"required": 1666, "extra": 354}
+   },
+   "rank": 18,
+   "downloads": 1152163457,
+   "top_required": ["pandas", "scipy", "scikit-learn", "matplotlib", "pymupdf", "contourpy", "onnxruntime", "transformers", "awswrangler", "shapely", "numba", "opencv-python-headless", "datasets", "imageio", "statsmodels", "patsy", "ml-dtypes", "h5py", "soundfile", "scikit-image", "opencv-python", "tifffile", "xgboost", "seaborn", "langchain-community", "db-dtypes", "ctranslate2", "jsonconversion", "accelerate", "spacy", "thinc", "blis", "lightgbm", "mlflow", "streamlit", "pandas-stubs", "sentence-transformers", "pydeck", "great-expectations", "torchvision", "tensorboard", "onnx", "skops", "formulaic", "qdrant-client", "yfinance", "pandas-gbq", "trimesh", "optuna", "soxr", "numexpr", "geopandas", "pyogrio", "jaxlib", "jax", "pydeequ", "torchmetrics", "ezdxf", "pywavelets", "faiss-cpu"],
+   "top_extra": ["pytest", "fsspec", "openai", "huggingface-hub", "networkx", "joblib", "mpmath", "google-cloud-storage", "rapidfuzz", "ipython", "snowflake-connector-python", "litellm", "beartype", "duckdb", "safetensors", "google-cloud-aiplatform", "hypothesis", "polars", "plotly", "deepdiff", "smart-open", "redshift-connector", "nltk", "pyspark", "fakeredis", "altair", "strands-agents", "elasticsearch", "pillow-heif", "dask", "clickhouse-connect", "partd", "sentencepiece", "cramjam", "snowflake-sqlalchemy", "py-spy", "oracledb", "fastcore", "openai-agents", "wandb"]
+  },
+  "scipy": {
+   "required": 519,
+   "extra": 205,
+   "by_rank": {
+    "100": {"required": 0, "extra": 1},
+    "500": {"required": 1, "extra": 5},
+    "1000": {"required": 10, "extra": 15},
+    "2000": {"required": 24, "extra": 33},
+    "4000": {"required": 70, "extra": 63},
+    "8000": {"required": 220, "extra": 125},
+    "15000": {"required": 519, "extra": 205}
+   },
+   "rank": 86,
+   "downloads": 427814466,
+   "top_required": ["scikit-learn", "statsmodels", "scikit-image", "xgboost", "lightgbm", "mlflow", "sentence-transformers", "great-expectations", "skops", "formulaic", "librosa", "shap", "catboost", "pynndescent", "umap-learn", "imagehash", "osqp", "imbalanced-learn", "clarabel", "rembg", "pymatting", "scs", "cvxpy", "formulas", "datasketch", "sagemaker-core", "qdldl", "pyloudnorm", "pyod", "cadquery", "sparsediffpy", "gensim", "ase", "hdbscan", "svgpathtools", "anndata", "lifelines", "albumentations", "xgboost-cpu", "easyocr", "filterpy", "pvlib", "alphashape", "skl2onnx", "statsforecast", "biotraj", "xarray-einstats", "build123d", "ocp-gordon", "torchsde", "hyperopt", "pytensor", "pmdarima", "lmfit", "category-encoders", "pyannote-metrics", "plotnine", "mizani", "qpsolvers", "alchemlyb"],
+   "top_extra": ["pandas", "networkx", "fonttools", "plotly", "nltk", "altair", "patsy", "jupyterlab", "seaborn", "accelerate", "torchvision", "jsonpickle", "ray", "yfinance", "trimesh", "optuna", "geopandas", "torchmetrics", "xarray", "snowflake-snowpark-python", "pandera", "peft", "pint", "openai-whisper", "pulp", "diffusers", "mujoco", "voyageai", "scipy-stubs", "docling-slim", "gymnasium", "autoevals", "astropy", "outlines-core", "igraph", "uncertainties", "autograd", "modelscope", "optax", "bitsandbytes"]
+  },
+  "pandas": {
+   "required": 539,
+   "extra": 423,
+   "by_rank": {
+    "100": {"required": 0, "extra": 3},
+    "500": {"required": 2, "extra": 19},
+    "1000": {"required": 12, "extra": 38},
+    "2000": {"required": 25, "extra": 67},
+    "4000": {"required": 74, "extra": 132},
+    "8000": {"required": 207, "extra": 265},
+    "15000": {"required": 539, "extra": 423}
+   },
+   "rank": 40,
+   "downloads": 714859920,
+   "top_required": ["awswrangler", "datasets", "statsmodels", "databricks-sql-connector", "seaborn", "db-dtypes", "mlflow", "streamlit", "great-expectations", "formulaic", "yfinance", "pandas-gbq", "geopandas", "pydeequ", "xarray", "fastparquet", "shap", "ortools", "catboost", "exchange-calendars", "docling-core", "gradio", "apache-airflow-providers-snowflake", "databricks-connect", "databricks-agents", "chdb", "cmdstanpy", "chdb-core", "prophet", "apache-airflow-providers-google", "apache-airflow-providers-databricks", "sagemaker-core", "pymilvus", "evaluate", "camelot-py", "gspread-dataframe", "pandas-market-calendars", "anndata", "lifelines", "utilsforecast", "trl", "pvlib", "triad", "fugue", "statsforecast", "databricks-ai-bridge", "tabula-py", "skypilot", "sagemaker-studio", "pmdarima", "category-encoders", "pyannote-core", "pyannote-database", "datacompy", "pyannote-metrics", "plotnine", "mizani", "databento", "pgeocode", "alchemlyb"],
+   "top_extra": ["pandas", "fsspec", "openai", "networkx", "joblib", "narwhals", "google-cloud-bigquery", "ipython", "snowflake-connector-python", "sqlglot", "duckdb", "google-cloud-aiplatform", "hypothesis", "polars", "mmh3", "plotly", "deepdiff", "redshift-connector", "pyspark", "altair", "elasticsearch", "scikit-image", "dask", "clickhouse-connect", "jupyterlab", "partd", "xgboost", "lightgbm", "pyiceberg", "markitdown", "google-cloud-monitoring", "google-cloud-bigquery-storage", "oracledb", "fastcore", "trafilatura", "jsonpickle", "ray", "pyathena", "neo4j", "optuna"]
+  },
+  "scikit-learn": {
+   "required": 196,
+   "extra": 133,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 4},
+    "1000": {"required": 3, "extra": 10},
+    "2000": {"required": 8, "extra": 18},
+    "4000": {"required": 20, "extra": 36},
+    "8000": {"required": 72, "extra": 74},
+    "15000": {"required": 196, "extra": 133}
+   },
+   "rank": 158,
+   "downloads": 225320105,
+   "top_required": ["mlflow", "sentence-transformers", "skops", "librosa", "shap", "pynndescent", "umap-learn", "imbalanced-learn", "apache-airflow-providers-google", "pyod", "hdbscan", "scrubadub", "skl2onnx", "pmdarima", "category-encoders", "pyannote-metrics", "sklearn-compat", "alchemlyb", "scanpy", "bayesian-optimization", "lm-eval", "semantic-link-sempy", "recordlinkage", "mleap", "gpytorch", "psmpy", "causallib", "evidently", "pydeseq2", "interpret-core", "mlxtend", "hmmlearn", "nemo-toolkit", "sktime", "mteb", "scikit-optimize", "basic-pitch", "mapclassify", "pingouin", "glum", "mlforecast", "econml", "sklearn-crfsuite", "autogluon-tabular", "nncf", "autogluon-features", "openwakeword", "autogluon-core", "scikit-survival", "vectorbt", "ngboost", "autogluon-common", "tbats", "qudida", "alt-profanity-check", "empirical-calibration", "libpysal", "helion", "causal-learn", "skrub"],
+   "top_extra": ["networkx", "transformers", "google-cloud-aiplatform", "nltk", "scikit-image", "xgboost", "accelerate", "lightgbm", "jsonpickle", "yfinance", "optuna", "snowflake-snowpark-python", "pytorch-lightning", "peft", "databricks-labs-dqx", "ultralytics", "docling-slim", "lightning", "modelscope", "datasketch", "optax", "apache-beam", "evaluate", "flax", "gensim", "xgboost-cpu", "openmed", "pytorch-metric-learning", "crawl4ai", "hyperopt", "plotnine", "model2vec", "kedro-datasets", "pyomo", "scikit-base", "torch-geometric", "optimum", "paddlex", "sparse", "crawlee"]
+  },
+  "matplotlib": {
+   "required": 222,
+   "extra": 432,
+   "by_rank": {
+    "100": {"required": 0, "extra": 2},
+    "500": {"required": 0, "extra": 15},
+    "1000": {"required": 2, "extra": 26},
+    "2000": {"required": 4, "extra": 46},
+    "4000": {"required": 23, "extra": 95},
+    "8000": {"required": 87, "extra": 219},
+    "15000": {"required": 222, "extra": 432}
+   },
+   "rank": 170,
+   "downloads": 205245838,
+   "top_required": ["seaborn", "mlflow", "catboost", "vtk", "prophet", "mediapipe", "pyod", "ase", "lifelines", "filterpy", "pyvista", "plotnine", "wordcloud", "cartopy", "alchemlyb", "supervision", "scanpy", "vasprun-xml", "pyannote-audio", "music21", "ipympl", "adjusttext", "lovelyplots", "pymoo", "mediapy", "psmpy", "causallib", "obspy", "corner", "pydeseq2", "salib", "pymatgen-core", "mplcursors", "mlxtend", "dtlpymetrics", "phik", "mne", "unstructured-inference", "contextily", "ydata-profiling", "descript-audiotools", "pymatching", "mpld3", "pingouin", "captum", "mosaicml-streaming", "mplfinance", "wfdb", "gseapy", "autogluon-core", "vectorbt", "roboflow", "ngboost", "noisereduce", "cirq-core", "phonopy", "matplotlib-stubs", "descartes", "metpy", "bert-score"],
+   "top_extra": ["pandas", "scipy", "networkx", "fonttools", "joblib", "contourpy", "cycler", "mpmath", "google-cloud-bigquery", "ipython", "matplotlib-inline", "polars", "mmh3", "plotly", "nltk", "statsmodels", "scikit-image", "tifffile", "jupyterlab", "xgboost", "accelerate", "lightgbm", "streamlit", "fastcore", "ghapi", "trimesh", "optuna", "geopandas", "torchmetrics", "ezdxf", "xarray", "snowflake-snowpark-python", "librosa", "pytorch-lightning", "pint", "rasterio", "umap-learn", "rustworkx", "docling-core", "mujoco"]
+  },
+  "torch": {
+   "required": 253,
+   "extra": 205,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 7},
+    "1000": {"required": 3, "extra": 10},
+    "2000": {"required": 14, "extra": 21},
+    "4000": {"required": 41, "extra": 55},
+    "8000": {"required": 136, "extra": 104},
+    "15000": {"required": 253, "extra": 205}
+   },
+   "rank": 432,
+   "downloads": 58132162,
+   "top_required": ["accelerate", "sentence-transformers", "torchvision", "torchmetrics", "pytorch-lightning", "timm", "peft", "openai-whisper", "xgrammar", "torchaudio", "ultralytics", "docling-ibm-models", "ultralytics-thop", "lightning", "compressed-tensors", "torch-c-dlpack-ext", "flashinfer-python", "bitsandbytes", "tilelang", "quack-kernels", "julius", "vllm", "kornia", "humming-kernels", "trl", "easyocr", "tokenspeed-mla", "open-clip-torch", "spandrel", "tensordict", "pytorch-metric-learning", "torchsde", "silero-vad", "torchdata", "asteroid-filterbanks", "instanttensor", "torch-pitch-shift", "torch-audiomentations", "speechbrain", "demucs", "pyannote-audio", "optimum", "spacy-curated-transformers", "curated-transformers", "deepspeed", "lpips", "chronos-forecasting", "torchdiffeq", "linear-operator", "stable-baselines3", "rotary-embedding-torch", "stanza", "xformers", "liger-kernel", "unsloth-zoo", "unsloth", "megatron-core", "nixl-cu13", "flash-attn-4", "torch-einops-utils"],
+   "top_extra": ["huggingface-hub", "google-genai", "transformers", "beartype", "safetensors", "google-cloud-aiplatform", "datasets", "thinc", "fastcore", "tyro", "swebench", "optuna", "pandera", "etils", "osqp", "optree", "diffusers", "lancedb", "voyageai", "docling-slim", "gymnasium", "outlines-core", "pylance", "sagemaker-core", "apache-beam", "evaluate", "piper-tts", "pyod", "orbax-checkpoint", "camelot-py", "kornia-rs", "flax", "unstructured", "rerun-sdk", "albumentations", "treescope", "warp-lang", "openmed", "tinker", "fastsafetensors"]
+  },
+  "tensorflow": {
+   "required": 12,
+   "extra": 63,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 3},
+    "1000": {"required": 0, "extra": 4},
+    "2000": {"required": 0, "extra": 8},
+    "4000": {"required": 3, "extra": 17},
+    "8000": {"required": 5, "extra": 33},
+    "15000": {"required": 12, "extra": 63}
+   },
+   "rank": 1250,
+   "downloads": 10798170,
+   "top_required": ["tensorflow-serving-api", "tensorflow-text", "tf-keras", "basic-pitch", "zfit", "tfx-bsl", "tensorflowjs", "rasa", "tensorflow-decision-forests", "tensorflow-data-validation", "tensorflow-recommenders", "tensorflow-transform"],
+   "top_extra": ["safetensors", "google-cloud-aiplatform", "datasets", "thinc", "etils", "umap-learn", "imbalanced-learn", "ultralytics", "apache-beam", "evaluate", "tensorflow-io-gcs-filesystem", "orbax-checkpoint", "array-record", "flax", "keras-preprocessing", "kedro-datasets", "outlines", "nevergrad", "tensorflow-addons", "tensorflow-probability", "optuna-integration", "sktime", "vertexai", "tensorflow-datasets", "gin-config", "pot", "rfdetr", "einshape", "openwakeword", "keybert", "bertopic", "scalene", "snowflake-ml-python", "distrax", "mapie", "clu", "jina", "google-vizier", "tensorflow-io", "open-spiel"]
+  },
+  "jax": {
+   "required": 41,
+   "extra": 57,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 3},
+    "1000": {"required": 0, "extra": 3},
+    "2000": {"required": 0, "extra": 6},
+    "4000": {"required": 5, "extra": 12},
+    "8000": {"required": 15, "extra": 30},
+    "15000": {"required": 41, "extra": 57}
+   },
+   "rank": 1086,
+   "downloads": 13481349,
+   "top_required": ["optax", "orbax-checkpoint", "flax", "chex", "equinox", "numpyro", "jaxopt", "orbax-export", "lineax", "aqtp", "optimistix", "diffrax", "pathwaysutils", "qwix", "rax", "distrax", "klujax", "clu", "sax", "tokamax", "jax-dataclasses", "jaxlie", "drjax", "tpu-sync-jax", "tensorflowjs", "mujoco-mjx", "seqio", "rlax", "vmecpp", "augmax", "interpax", "simsopt", "blackjax", "diffsol-jax", "google-tunix", "jaxellip", "marin-core", "marin-levanter", "marin-haliax", "jraph", "pormake"],
+   "top_extra": ["beartype", "safetensors", "datasets", "etils", "optree", "gymnasium", "quack-kernels", "array-record", "treescope", "bm25s", "pytensor", "outlines", "mujoco-warp", "tensorflow-probability", "timesfm", "botorch", "tensorflow-datasets", "tfp-nightly", "pot", "jmp", "xprof", "rfdetr", "einshape", "openmdao", "helion", "coola", "budoux", "pyhf", "scalene", "zfit", "ale-py", "nutpie", "google-vizier", "dm-haiku", "openfermion", "pybamm", "pymc-marketing", "squidpy", "torchrl", "pysindy"]
+  },
+  "cupy": {
+   "required": 4,
+   "extra": 21,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 0},
+    "1000": {"required": 0, "extra": 3},
+    "2000": {"required": 0, "extra": 5},
+    "4000": {"required": 0, "extra": 6},
+    "8000": {"required": 0, "extra": 11},
+    "15000": {"required": 4, "extra": 21}
+   },
+   "rank": null,
+   "downloads": null,
+   "top_required": ["cudf-cu12", "cuml-cu12", "cuda-quantum-cu13", "lmcache"],
+   "top_extra": ["spacy", "thinc", "ray", "zarr", "pymatting", "anndata", "megatron-core", "dask-image", "monai", "nvidia-modelopt", "xarray-spatial", "pylibcudf-cu12", "pylibraft-cu12", "spacy-transformers", "ucxx-cu13", "pylops", "scvi-tools", "aot-biomaps", "chainladder", "ginza", "modelly-abm"]
+  },
+  "dask": {
+   "required": 33,
+   "extra": 70,
+   "by_rank": {
+    "100": {"required": 0, "extra": 1},
+    "500": {"required": 0, "extra": 2},
+    "1000": {"required": 1, "extra": 7},
+    "2000": {"required": 2, "extra": 14},
+    "4000": {"required": 2, "extra": 23},
+    "8000": {"required": 7, "extra": 40},
+    "15000": {"required": 33, "extra": 70}
+   },
+   "rank": 617,
+   "downloads": 34227885,
+   "top_required": ["dask-expr", "distributed", "coiled", "dask-image", "feast", "linopy", "ome-zarr", "copernicusmarine", "multiscale-spatial-image", "spatialdata", "dask-jobqueue", "reproject", "arcgis", "squidpy", "napari", "odc-stac", "rasa", "qcodes", "odc-loader", "resource-backed-dask-array", "nd2", "bluesky-tiled-plugins", "rapids-dask-dependency", "histomicstk", "dask-kubernetes", "rosettasciio", "xradar", "satpy", "zeit-cdts", "large-image-source-nd2", "aef-loader", "xclim", "xrft"],
+   "top_extra": ["fsspec", "narwhals", "scikit-image", "dask", "tifffile", "xgboost", "lightgbm", "xarray", "acryl-datahub", "pandera", "adlfs", "pint", "umap-learn", "astropy", "prophet", "apache-beam", "anndata", "xgboost-cpu", "openmed", "fugue", "kedro-datasets", "scanpy", "modin", "sparse", "pymoo", "cfgrib", "truthound", "fast-array-utils", "numpydantic", "hist", "mlforecast", "hvplot", "metpy", "fmpy", "pyfftw", "frisky", "stumpy", "shiny", "xarray-spatial", "mdanalysis"]
+  },
+  "xarray": {
+   "required": 43,
+   "extra": 40,
+   "by_rank": {
+    "100": {"required": 0, "extra": 2},
+    "500": {"required": 0, "extra": 4},
+    "1000": {"required": 0, "extra": 5},
+    "2000": {"required": 0, "extra": 8},
+    "4000": {"required": 1, "extra": 13},
+    "8000": {"required": 10, "extra": 23},
+    "15000": {"required": 43, "extra": 40}
+   },
+   "rank": 1128,
+   "downloads": 12720921,
+   "top_required": ["xarray-einstats", "rioxarray", "pandas-flavor", "arviz-base", "datashader", "rdata", "cf-xarray", "metpy", "xarray-spatial", "linopy", "copernicusmarine", "odc-geo", "sax", "nutpie", "darts", "multiscale-spatial-image", "spatial-image", "spatialdata", "xarray-dataclass", "xee", "pyshtools", "pymc-marketing", "squidpy", "herbie-data", "pypsa", "pint-xarray", "odc-stac", "qcodes", "virtualizarr", "xarray-schema", "odc-loader", "xproj", "bluesky-tiled-plugins", "regionmask", "xvec", "scvi-tools", "xradar", "satpy", "zeit-cdts", "arm-pyart", "aef-loader", "xclim", "xrft"],
+   "top_extra": ["pandas", "fsspec", "beartype", "plotly", "tifffile", "xarray", "pandera", "pint", "cmdstanpy", "anndata", "pydata-sphinx-theme", "kedro-datasets", "janaf", "arviz-stats", "cfgrib", "pymap3d", "traittypes", "rio-tiler", "linearmodels", "hvplot", "libpysal", "coola", "shiny", "flox", "tiledbsoma", "tiled", "pyresample", "earthaccess", "napari", "gribberish", "prince", "arraylake", "pyorbital", "spyder-kernels", "czifile", "kerchunk", "trollimage", "cdflib", "omfiles", "modelly-abm"]
+  },
+  "zarr": {
+   "required": 18,
+   "extra": 35,
+   "by_rank": {
+    "100": {"required": 0, "extra": 1},
+    "500": {"required": 0, "extra": 1},
+    "1000": {"required": 0, "extra": 2},
+    "2000": {"required": 0, "extra": 3},
+    "4000": {"required": 2, "extra": 7},
+    "8000": {"required": 4, "extra": 14},
+    "15000": {"required": 18, "extra": 35}
+   },
+   "rank": 1595,
+   "downloads": 6698694,
+   "top_required": ["anndata", "scanpy", "icechunk", "ome-zarr", "copernicusmarine", "nutpie", "multiscale-spatial-image", "spatialdata", "reproject", "squidpy", "nvidia-ncore", "virtualizarr", "ome-zarr-models", "arraylake", "kerchunk", "satpy", "zeit-cdts", "aef-loader"],
+   "top_extra": ["fsspec", "tifffile", "xarray", "imagecodecs", "blosc2", "tensordict", "pymc", "arviz-base", "fast-array-utils", "rio-tiler", "tensorflow-datasets", "numpydantic", "monai", "tensordict-nightly", "hdmf", "pydap", "pycytominer", "cellpose", "pynwb", "braindecode", "mudata", "tiled", "pyresample", "pymc-marketing", "earthaccess", "napari", "gribberish", "pydantic-zarr", "odc-loader", "scvi-tools", "skan", "rosettasciio", "xradar", "omfiles", "tfds-nightly"]
+  },
+  "numba": {
+   "required": 66,
+   "extra": 75,
+   "by_rank": {
+    "100": {"required": 0, "extra": 1},
+    "500": {"required": 0, "extra": 3},
+    "1000": {"required": 0, "extra": 3},
+    "2000": {"required": 5, "extra": 8},
+    "4000": {"required": 12, "extra": 17},
+    "8000": {"required": 28, "extra": 39},
+    "15000": {"required": 66, "extra": 75}
+   },
+   "rank": 380,
+   "downloads": 73484162,
+   "top_required": ["librosa", "pynndescent", "umap-learn", "openai-whisper", "pymatting", "resampy", "vllm", "pyod", "cadquery", "unstructured", "pytensor", "scanpy", "sparse", "nemo-toolkit", "mlx-whisper", "ydata-profiling", "facexlib", "robosuite", "datashader", "sglang", "econml", "vectorbt", "numbagg", "pandas-ta", "numba-cuda", "stumpy", "xarray-spatial", "tslearn", "dowhy", "cudf-cu12", "preliz", "darts", "ranx", "spatialdata", "pycaret", "galois", "window-ops", "wotan", "amazon-braket-default-simulator", "squidpy", "coqui-tts", "scrublet", "taxcalc", "quimb", "coffea", "fast-hdbscan", "face-alignment", "antropy", "pkscreener", "pygridsynth", "google-tunix", "hyppo", "skforecast", "genesis-world", "lmcache", "pyts", "scvi-tools", "aot-biomaps", "skan", "kditransform"],
+   "top_extra": ["pandas", "beartype", "datasets", "xarray", "pint", "timezonefinder", "diffusers", "docling-slim", "outlines-core", "modelscope", "pvlib", "xarray-einstats", "bm25s", "pipecat-ai", "torch-geometric", "outlines", "pymatgen", "nvshmem4py-cu13", "pymoo", "moocore", "arviz-stats", "fluids", "pandapower", "visions", "optuna-integration", "pymatgen-core", "sktime", "mne", "fast-array-utils", "linearmodels", "chemicals", "mapclassify", "thermo", "openmdao", "hvplot", "libpysal", "numpy-groupies", "vicinity", "auto-round", "flox"]
+  },
+  "pyarrow": {
+   "required": 153,
+   "extra": 233,
+   "by_rank": {
+    "100": {"required": 0, "extra": 3},
+    "500": {"required": 2, "extra": 11},
+    "1000": {"required": 6, "extra": 26},
+    "2000": {"required": 10, "extra": 42},
+    "4000": {"required": 27, "extra": 66},
+    "8000": {"required": 65, "extra": 134},
+    "15000": {"required": 153, "extra": 233}
+   },
+   "rank": 89,
+   "downloads": 415344057,
+   "top_required": ["awswrangler", "datasets", "db-dtypes", "mlflow", "streamlit", "pandas-gbq", "lancedb", "apache-airflow-providers-snowflake", "databricks-connect", "pyarrow-stubs", "chdb", "chdb-core", "apache-airflow-providers-google", "pylance", "apache-airflow-providers-databricks", "apache-beam", "databricks-sqlalchemy", "rerun-sdk", "trl", "triad", "sagemaker-studio", "databento", "alchemlyb", "splink", "edgartools", "open-webui", "pyspark-client", "semantic-link-sempy", "delta-sharing", "pyspark-huggingface", "vortex-data", "milvus-lite", "sagemaker-mlops", "nautilus-trader", "marin-dupekit-native", "tecton", "datafusion", "arize-phoenix", "arize", "tensorflow-datasets", "pyodps", "apache-superset", "inspect-scout", "daft", "koalas", "influxdb3-python", "glum", "data-designer", "data-designer-engine", "data-designer-config", "fakesnow", "pypaimon", "autogluon-common", "airbyte", "keplergl", "pytrilogy", "chalkpy", "mp-api", "feast", "scrapbook"],
+   "top_extra": ["pandas", "pillow", "fsspec", "narwhals", "google-cloud-bigquery", "snowflake-connector-python", "duckdb", "google-cloud-aiplatform", "polars", "plotly", "pyspark", "altair", "databricks-sql-connector", "elasticsearch", "dask", "clickhouse-connect", "mlflow-skinny", "lightgbm", "pyiceberg", "papermill", "google-cloud-bigquery-storage", "oracledb", "great-expectations", "formulaic", "ray", "pyathena", "neo4j", "geopandas", "langchain-google-community", "xarray", "clickhouse-driver", "snowflake-snowpark-python", "acryl-datahub", "google-adk", "pandera", "gepa", "deltalake", "office365-rest-python-client", "dash", "sqlalchemy-bigquery"]
+  },
+  "pillow": {
+   "required": 338,
+   "extra": 281,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 5, "extra": 11},
+    "1000": {"required": 15, "extra": 21},
+    "2000": {"required": 38, "extra": 41},
+    "4000": {"required": 61, "extra": 80},
+    "8000": {"required": 140, "extra": 164},
+    "15000": {"required": 338, "extra": 281}
+   },
+   "rank": 41,
+   "downloads": 714619152,
+   "top_required": ["matplotlib", "python-pptx", "reportlab", "pdfplumber", "imageio", "weasyprint", "pillow-heif", "scikit-image", "fpdf2", "pytesseract", "streamlit", "pdf2image", "torchvision", "cairosvg", "tensorboard", "pikepdf", "browser-harness", "fastembed", "browser-use", "rapidocr", "imagehash", "rdkit", "docling-core", "diffusers", "gradio", "svglib", "bokeh", "mistral-common", "voyageai", "llama-index-core", "rapidocr-onnxruntime", "rembg", "pymatting", "docling-parse", "ultralytics", "moviepy", "docling-ibm-models", "pi-heif", "xhtml2pdf", "openhands-sdk", "apache-beam", "img2pdf", "psd-tools", "vllm", "camelot-py", "pyscreeze", "strands-agents-tools", "rerun-sdk", "easyocr", "pyvista", "crawl4ai", "qwen-vl-utils", "pipecat-ai", "wordcloud", "open-webui", "supervision", "threejs-materials", "pystray", "outlines", "ipympl"],
+   "top_extra": ["huggingface-hub", "networkx", "pypdf", "contourpy", "google-genai", "transformers", "google-cloud-aiplatform", "pdfminer-six", "faker", "datasets", "plotly", "pydyf", "qrcode", "altair", "factory-boy", "fastcore", "wandb", "onnx", "mkdocs-material", "pypdf2", "trimesh", "optuna", "ezdxf", "blessed", "google-adk", "harbor-rewardkit", "extract-msg", "deepagents", "typesafe-sdk", "google-generativeai", "rustworkx", "dspy", "subprocess-tee", "mujoco", "pydicom", "lancedb", "pyhanko", "pydantic-ai-harness", "livekit-agents", "docling-slim"]
+  },
+  "opencv-python": {
+   "required": 72,
+   "extra": 63,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 0},
+    "1000": {"required": 0, "extra": 1},
+    "2000": {"required": 3, "extra": 4},
+    "4000": {"required": 11, "extra": 15},
+    "8000": {"required": 27, "extra": 31},
+    "15000": {"required": 72, "extra": 63}
+   },
+   "rank": 621,
+   "downloads": 33887264,
+   "top_required": ["rapidocr", "rapidocr-onnxruntime", "ultralytics", "mediapipe", "vllm", "camelot-py", "albumentations", "easyocr", "pdf2docx", "scenedetect", "open-webui", "insightface", "browser-act-cli", "unstructured-inference", "facexlib", "autoware-carla-scenario", "robosuite", "ddddocr", "lerobot", "roboflow", "qudida", "python-doctr", "mmengine", "simple-lama-inpainting", "mlx-vlm", "realesrgan", "imgaug", "label-studio-sdk", "scenedetect-headless", "cellpose", "tf-models-nightly", "voxel51-eta", "trackers", "controlnet-aux", "boxdetect", "gfpgan", "fiftyone", "invisible-watermark", "nudenet", "sahi", "img2table", "pyiqa", "nuscenes-devkit", "transparent-background", "face-alignment", "mflux", "sapien", "rtmlib", "mavproxy", "image-similarity-measures", "layoutparser", "genesis-world", "presidio-image-redactor", "babeldoc", "histomicstk", "retinaface-py", "indra-ocr", "pixeloe", "kornia-moons", "onnx2tf"],
+   "top_extra": ["pillow-heif", "mistral-common", "docling-ibm-models", "gymnasium", "modelscope", "orbax-checkpoint", "flax", "strands-agents-tools", "agno", "rerun-sdk", "albucore", "dashscope", "pipecat-ai", "kedro-datasets", "viser", "paddlex", "nevergrad", "stable-baselines3", "mteb", "tensorflow-datasets", "numpydantic", "sglang", "segment-anything", "pycolmap", "rfdetr", "faster-coco-eval", "deskew", "autogen-ext", "ncnn", "imgui-bundle", "cache-dit", "dxcam", "onnxtr", "labelbox", "ale-py", "npmai-agents", "fastai", "mapie", "encord", "matrice-inference"]
+  },
+  "h5py": {
+   "required": 56,
+   "extra": 60,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 2},
+    "1000": {"required": 0, "extra": 2},
+    "2000": {"required": 2, "extra": 4},
+    "4000": {"required": 7, "extra": 13},
+    "8000": {"required": 13, "extra": 31},
+    "15000": {"required": 56, "extra": 60}
+   },
+   "rank": 596,
+   "downloads": 35817968,
+   "top_required": ["keras", "tensorflow", "keras-applications", "anndata", "pvlib", "tensorflow-cpu", "scanpy", "hdf5plugin", "pyscf", "keras-nightly", "phonopy", "python-doctr", "tf-nightly", "hdmf", "seisbench", "policyengine-core", "pynwb", "braindecode", "dipy", "mudata", "simple-dwd-weatherforecast", "openfermion", "mace-torch", "pymc-marketing", "tensorflow-intel", "optiprofiler", "attoworld", "h5grove", "qiskit-nature", "laion-clap", "fabio", "silx", "scikit-bio", "qcodes", "accelerator-toolbox", "biom-format", "mani-skill", "dclab", "openpmd-beamphysics", "aot-biomaps", "xtgeo", "irrep", "accelerator-commissioning", "hdf5storage", "pypulseqpp", "pymatreader", "accelerator-middle-layer-apg", "xradar", "onnx2tf", "pyfai", "lume-base", "sarpy", "vismatch", "tensorflow-cpu-aws", "tf-nightly-cpu", "rapid-pe"],
+   "top_extra": ["safetensors", "datasets", "ultralytics", "astropy", "h5netcdf", "blosc2", "nibabel", "arviz", "tensordict", "meshio", "emcee", "torch-geometric", "pymatgen", "pymatgen-core", "inspect-evals", "mne", "fast-array-utils", "asammdf", "tensorflow-datasets", "numpydantic", "daft", "pyteomics", "lhotse", "uhi", "dm-control", "pypaimon", "monai", "tensordict-nightly", "nptdms", "mdanalysis", "tslearn", "probe-research", "dynesty", "psims", "tiled", "torchrl", "neo", "earthaccess", "ophyd", "ansys-fluent-core"]
+  },
+  "array-api-compat": {
+   "required": 6,
+   "extra": 1,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 0},
+    "1000": {"required": 0, "extra": 0},
+    "2000": {"required": 0, "extra": 1},
+    "4000": {"required": 2, "extra": 1},
+    "8000": {"required": 3, "extra": 1},
+    "15000": {"required": 6, "extra": 1}
+   },
+   "rank": 2377,
+   "downloads": 3287279,
+   "top_required": ["anndata", "scanpy", "fast-array-utils", "array-api-extra", "pyriemann", "scikit-bio"],
+   "top_extra": ["gymnasium"]
+  },
+  "array-api-extra": {
+   "required": 1,
+   "extra": 1,
+   "by_rank": {
+    "100": {"required": 0, "extra": 0},
+    "500": {"required": 0, "extra": 0},
+    "1000": {"required": 0, "extra": 0},
+    "2000": {"required": 0, "extra": 1},
+    "4000": {"required": 0, "extra": 1},
+    "8000": {"required": 0, "extra": 1},
+    "15000": {"required": 1, "extra": 1}
+   },
+   "rank": 9445,
+   "downloads": 172400,
+   "top_required": ["pyriemann"],
+   "top_extra": ["gymnasium"]
+  },
+  "array-api-strict": {
+   "required": 0,
+   "extra": 2,
+   "by_rank": {
+    "100": {"required": 0, "extra": 1},
+    "500": {"required": 0, "extra": 1},
+    "1000": {"required": 0, "extra": 1},
+    "2000": {"required": 0, "extra": 2},
+    "4000": {"required": 0, "extra": 2},
+    "8000": {"required": 0, "extra": 2},
+    "15000": {"required": 0, "extra": 2}
+   },
+   "rank": 12003,
+   "downloads": 106343,
+   "top_required": [],
+   "top_extra": ["scipy", "astropy"]
+  }
+ },
+ "libraries": {
+  "NumPy": {"version": "2.5.5", "numpy": "no", "declares": "", "rank": 18},
+  "CuPy": {"version": "14.3.0", "numpy": "required", "declares": "numpy<2.7,>=2.0", "rank": null},
+  "PyTorch": {"version": "2.16.0", "numpy": "no", "declares": "", "rank": 432},
+  "JAX": {"version": "0.12.2", "numpy": "required", "declares": "numpy>=2.2", "rank": 1086},
+  "Dask": {"version": "2026.11.0", "numpy": "extra", "declares": "numpy>=1.24; extra == \"array\"", "rank": 617},
+  "sparse": {"version": "0.19.3", "numpy": "required", "declares": "numpy>=1.17", "rank": 4171},
+  "dpnp": {"version": "0.21.0", "numpy": "required", "declares": "numpy", "rank": null},
+  "array-api-strict": {"version": "2.6.1", "numpy": "required", "declares": "numpy", "rank": 12003},
+  "Cubed": {"version": "0.28.0", "numpy": "required", "declares": "numpy>=2", "rank": null},
+  "MArray": {"version": "0.0.12", "numpy": "extra", "declares": "numpy; extra == \"test\"", "rank": null},
+  "Keras": {"version": "3.16.0", "numpy": "required", "declares": "numpy", "rank": 1211},
+  "array-api-compat": {"version": "1.16.0", "numpy": "no", "declares": "", "rank": 2377},
+  "array-api-extra": {"version": "0.12.0", "numpy": "no", "declares": "", "rank": 9445},
+  "SciPy": {"version": "1.18.1", "numpy": "required", "declares": "numpy<2.8,>=2.0.0", "rank": 86},
+  "scikit-learn": {"version": "1.10.0", "numpy": "required", "declares": "numpy>=1.26.3", "rank": 158},
+  "statsmodels": {"version": "0.15.0", "numpy": "required", "declares": "numpy<3,>=1.23.5", "rank": 528},
+  "XGBoost": {"version": "3.5.0", "numpy": "required", "declares": "numpy", "rank": 649},
+  "PyMC": {"version": "6.5.1", "numpy": "required", "declares": "numpy>=1.25.0", "rank": 3782},
+  "SymPy": {"version": "1.14.0", "numpy": "no", "declares": "", "rank": 193},
+  "NetworkX": {"version": "3.7", "numpy": "extra", "declares": "numpy>=2.2; extra == \"default\"", "rank": 122},
+  "Pint": {"version": "0.26.2", "numpy": "extra", "declares": "numpy>=2.0.0; extra == \"all\"", "rank": 1368},
+  "OpenCV": {"version": "5.1.0.95", "numpy": "required", "declares": "numpy<2.0; python_version < \"3.9\"", "rank": 621},
+  "Pillow": {"version": "13.0.0", "numpy": "no", "declares": "", "rank": 41},
+  "scikit-image": {"version": "0.26.0", "numpy": "required", "declares": "numpy>=1.24", "rank": 616},
+  "imageio": {"version": "2.39.0", "numpy": "required", "declares": "numpy", "rank": 477},
+  "napari": {"version": "0.10.1", "numpy": "required", "declares": "numpy>=1.25.0", "rank": 10938},
+  "Datashader": {"version": "0.19.1", "numpy": "required", "declares": "numpy", "rank": 5775},
+  "SoundFile": {"version": "0.14.0", "numpy": "required", "declares": "numpy", "rank": 603},
+  "librosa": {"version": "1.1.0", "numpy": "required", "declares": "numpy>=2.3.0", "rank": 1181},
+  "PyAV": {"version": "19.1.0", "numpy": "no", "declares": "", "rank": 437},
+  "MoviePy": {"version": "2.2.1", "numpy": "required", "declares": "numpy>=1.25.0", "rank": 1850},
+  "pandas": {"version": "3.1.2", "numpy": "required", "declares": "numpy>=2.0.2; python_version < \"3.14\"", "rank": 40},
+  "Polars": {"version": "2.2.0", "numpy": "extra", "declares": "numpy>=1.16.0; extra == \"numpy\"", "rank": 383},
+  "Matplotlib": {"version": "3.11.2", "numpy": "required", "declares": "numpy>=1.25", "rank": 170},
+  "seaborn": {"version": "0.13.2", "numpy": "required", "declares": "numpy>=1.20,!=1.24.0", "rank": 654},
+  "xarray": {"version": "2026.12.0", "numpy": "required", "declares": "numpy>=2.2", "rank": 1128},
+  "Zarr": {"version": "3.5.0", "numpy": "required", "declares": "numpy>=2", "rank": 1595},
+  "netCDF4": {"version": "1.7.6", "numpy": "required", "declares": "numpy>=1.23.2", "rank": 1851},
+  "h5py": {"version": "3.16.0", "numpy": "required", "declares": "numpy>=1.21.2", "rank": 596},
+  "MetPy": {"version": "1.7.1", "numpy": "required", "declares": "numpy>=1.23.0", "rank": 6908},
+  "Iris": {"version": "3.16.2", "numpy": "required", "declares": "numpy!=1.24.3,>=1.24", "rank": null},
+  "Rasterio": {"version": "1.5.2", "numpy": "required", "declares": "numpy>=2", "rank": 1492},
+  "Shapely": {"version": "2.2.0", "numpy": "required", "declares": "numpy>=1.26", "rank": 366},
+  "GeoPandas": {"version": "1.2.1", "numpy": "required", "declares": "numpy>=2", "rank": 1065},
+  "Astropy": {"version": "8.0.3", "numpy": "required", "declares": "numpy>=2.0", "rank": 1957},
+  "SunPy": {"version": "8.0.2", "numpy": "required", "declares": "numpy>=1.26.0", "rank": 12221},
+  "Biopython": {"version": "1.89", "numpy": "required", "declares": "numpy", "rank": 1779},
+  "AnnData": {"version": "0.14.0", "numpy": "required", "declares": "numpy>=2.2", "rank": 2917},
+  "Scanpy": {"version": "1.13.1", "numpy": "required", "declares": "numpy>=2.2.5", "rank": 3774},
+  "NiBabel": {"version": "5.5.0", "numpy": "required", "declares": "numpy>=2.0", "rank": 2735},
+  "MNE": {"version": "1.13.2", "numpy": "required", "declares": "numpy<3,>=2.1", "rank": 5312},
+  "MDAnalysis": {"version": "2.11.0", "numpy": "required", "declares": "numpy>=1.26.0", "rank": 7609},
+  "spaCy": {"version": "3.8.21", "numpy": "required", "declares": "numpy>=1.15.0; python_version < \"3.9\"", "rank": 756},
+  "Transformers": {"version": "5.27.1", "numpy": "required", "declares": "numpy>=1.17", "rank": 276},
+  "einops": {"version": "0.8.2", "numpy": "no", "declares": "", "rank": 716},
+  "Numba": {"version": "0.68.1", "numpy": "required", "declares": "numpy<2.6,>=1.22", "rank": 380}
+ }
+}
