@@ -17,8 +17,6 @@ include nimarray/compat/canfail
 
 const notYet* = [
   ("relu-mask", "writing through a mask: `z[z < 0] = 0`"),
-  ("predict-class", "`argmax`"),
-  ("nearest-centre", "`argmin`"),
   ("normal-equations", "`linalg.solve`"),
   ("median-centre", "`sort` as a function, and a median"),
 ]
@@ -68,10 +66,8 @@ proc logsumexp*(a: Array): Array {.canFail.} =
   result = m + log(sum(exp(a - m)))
 
 # formula: standardize
-# detour: no std yet, so it is the root of the mean of the squares
 proc standardize*(X: Array): Array {.canFail.} =
-  let d = X - mean(X, axis = 0)
-  result = d / sqrt(mean(d * d, axis = 0))
+  result = (X - mean(X, axis = 0)) / std(X, axis = 0)
 
 # formula: min-max
 proc minMax*(X: Array): Array {.canFail.} =
@@ -114,17 +110,17 @@ proc covariance*(X: Array): Array {.canFail.} =
 proc movingAverage*(a: Array): Array {.canFail.} =
   let n = 3
   let c = cumulativeSum(a)
-  c[n .. ^1] = c[n .. ^1] - c[0 .. ^(n + 1)]
-  result = c[n - 1 .. ^1] / n
+  c[n .. _] = c[n .. _] - c[_ ..< ^n]
+  result = c[n - 1 .. _] / n
 
 # formula: trapezoid
 proc trapezoid*(x, y: Array): Array {.canFail.} =
-  let d = x[1 .. ^1] - x[0 .. ^2]
-  result = sum(d * (y[1 .. ^1] + y[0 .. ^2]) / 2.0)
+  let d = x[1 .. _] - x[_ .. ^2]
+  result = sum(d * (y[1 .. _] + y[_ .. ^2]) / 2.0)
 
 # formula: central-difference
 proc centralDifference*(f, h: Array): Array {.canFail.} =
-  result = (f[2 .. ^1] - f[0 .. ^3]) / (2 * h)
+  result = (f[2 .. _] - f[_ .. ^3]) / (2 * h)
 
 # formula: relu
 proc relu*(z: Array): Array {.canFail.} =
@@ -146,6 +142,16 @@ proc accuracy*(y, pred: Array): Array {.canFail.} =
 proc oneHot*(y: Array): Array {.canFail.} =
   result = astype(y[_, newaxis] == arange(3, backend = backend(y)), dtFloat64)
 
+# formula: predict-class
+proc predictClass*(P: Array): Array {.canFail.} =
+  result = argmax(P, axis = 1)
+
+# formula: nearest-centre
+# detour: no power yet, so the square is a product
+proc nearestCentre*(X, C: Array): Array {.canFail.} =
+  let d = X[_, newaxis, _] - C[newaxis, _, _]
+  result = argmin(sum(d * d, axis = -1), axis = 1)
+
 # formula: power-iteration
 proc powerIteration*(A, v: Array): Array {.canFail.} =
   let u = A ∙ v
@@ -162,7 +168,7 @@ proc reverseAndLast*(a: Array): Array {.canFail.} =
 
 # formula: every-other-row
 proc everyOtherRow*(X: Array): Array {.canFail.} =
-  result = X[_ | 2, 1 .. ^1]
+  result = X[_ | 2, 1 .. _]
 
 # ---- By name
 
@@ -202,6 +208,8 @@ proc compute*(name: string; x: seq[Array]; known: var bool): Array {.canFail.} =
   elif name == "clip-probabilities": result = clipProbabilities(x[0], x[1])
   elif name == "accuracy": result = accuracy(x[0], x[1])
   elif name == "one-hot": result = oneHot(x[0])
+  elif name == "predict-class": result = predictClass(x[0])
+  elif name == "nearest-centre": result = nearestCentre(x[0], x[1])
   elif name == "power-iteration": result = powerIteration(x[0], x[1])
   elif name == "conjugate-gradient-step": result = conjugateGradientStep(x[0], x[1], x[2], x[3])
   elif name == "reverse-and-last": result = reverseAndLast(x[0])

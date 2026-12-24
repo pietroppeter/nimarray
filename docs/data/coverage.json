@@ -1957,7 +1957,7 @@
    "signature": "(x: array, /, *, axis: Optional[int]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -1969,7 +1969,7 @@
    "signature": "(x: array, /, *, axis: Optional[int]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2185,7 +2185,7 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, correction: Union[int, float]=0.0, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2202,15 +2202,15 @@
   },
   {
    "name": "var",
-   "nim": "var",
+   "nim": "variance",
    "section": "Statistics",
    "extension": "",
    "kind": "function",
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, correction: Union[int, float]=0.0, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Under the name `variance`: `var` is a word of Nim's (decision 0045)."
   },
   {
    "name": "all",

@@ -4,6 +4,8 @@ import add_values
 import all_values
 import any_values
 import arange_values
+import argmax_values
+import argmin_values
 import argsort_values
 import broadcast_to_values
 import ceil_values
@@ -81,11 +83,13 @@ import slice_values
 import sort_values
 import sqrt_values
 import stack_values
+import std_values
 import subtract_values
 import sum_values
 import take_values
 import trunc_values
 import unique_values_values
+import var_values
 import where_values
 import zeros_values
 import zeros_like_values
@@ -98,6 +102,8 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("all", allCases))
   result.add (("any", anyCases))
   result.add (("arange", arangeCases))
+  result.add (("argmax", argmaxCases))
+  result.add (("argmin", argminCases))
   result.add (("argsort", argsortCases))
   result.add (("broadcast_to", broadcastToCases))
   result.add (("ceil", ceilCases))
@@ -175,11 +181,13 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("sort", sortCases))
   result.add (("sqrt", sqrtCases))
   result.add (("stack", stackCases))
+  result.add (("std", stdCases))
   result.add (("subtract", subtractCases))
   result.add (("sum", sumCases))
   result.add (("take", takeCases))
   result.add (("trunc", truncCases))
   result.add (("unique_values", uniqueValuesCases))
+  result.add (("var", varCases))
   result.add (("where", whereCases))
   result.add (("zeros", zerosCases))
   result.add (("zeros_like", zerosLikeCases))

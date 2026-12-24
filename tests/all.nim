@@ -8,6 +8,7 @@ import test_two_compilers
 import test_dtypes
 import test_backends
 import test_views
+import test_orders
 import test_functions
 import test_operators
 import test_referee
@@ -16,4 +17,4 @@ import test_draw
 import test_open
 import test_random
 
-echo "ok: 12 test files"
+echo "ok: 13 test files"
