@@ -110,8 +110,8 @@ proc drawOptions*(memory = true; numbers = true; style = true; sel = -1; jumps =
   ## ```
   result = DrawOptions(memory: memory, jumps: jumps, ghosts: ghosts, arrows: arrows, numbers: numbers, notes: notes,
     style: style, sel: sel, tap: tap, axes: @[], look: look, tint: -1, tintByGrid: false,
-    lo: 0.0, hi: 0.0, legend: legend, minTile: (if numbers: 20 else: 5), maxTiles: 2048,
-    maxMemory: 96)
+    lo: 0.0, hi: 0.0, legend: legend, minTile: (if numbers: 20 else: 5), maxTiles: 4096,
+    maxMemory: 48)
 
 # ---- The array as a drawing sees it
 
@@ -441,11 +441,10 @@ proc drawGrid(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; x0, ava
   # the last two axes, as arrows in the colours of their jumps, on the first grid
   if arrows and g >= 1 and p.dc > 0:
     let class = "ax" & $(axCols mod 3)
-    let y = top + heading + caption - 7
+    let y = top - 7                    # over the names of the grids, when there are any
     let reach = min(gridW - 2, 40)
     d.arrow(left, y, left + reach, y, class)
-    if g < 3 or p.dg == 1 or gridW > reach + 6 * axisName(o, axCols).len:
-      d.text(left + reach + 4, y + 4, axisName(o, axCols), "axlab " & class)
+    d.text(left + reach + 4, y + 4, axisName(o, axCols), "axlab " & class)
   if arrows and g >= 2 and p.dr > 0:
     let class = "ax" & $(axRows mod 3)
     let y = top + heading + caption

@@ -89,7 +89,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   directly, with a `case`. No other
   module of the library names a backend, and a function of the standard never does.
 - **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
-  `Stored`, `Elementwise`, `Indexed`, `Viewed`, one per capability, every requirement spelled out. A
+  `Stored`, `Elementwise`, `Indexed`, `Viewed`, one per capability, every requirement spelled out
+  (`Viewed` includes `memory`, the whole buffer as one row, which the drawings need). A
   backend satisfies the ones it can; `backend.nim` calls it through procedures generic over
   them. A user's program never names a concept.
 - **To add a backend**: a module in `src/nimarray/backends/`, a name in `Backend`, a field in
@@ -133,6 +134,14 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   for a whole array entering or leaving a backend.
 - A test asserts that a statement fails with `refuses(statement)` (`fails` is for an
   expression).
+- **Drawing an array** is `src/nimarray/draw.nim` (decision 0028), a module the entry point
+  does not import: `draw(a)` gives SVG text, `drawText(a)` plain text. It works on a
+  `Strided` (the memory as one row, a shape, strides, an offset), so a post with a toy of its
+  own fills one and gets the same drawing. It writes its own digits for a float, so the three
+  targets draw the same text: keep it free of `$` on a float. A drawing has classes and no
+  colour for its tiles; `drawCss()` has the rules, on CSS variables, and `docs/theme.nim`
+  maps them to the tokens. A page draws an array with `nbArray(a, caption, options)`; a post
+  keeps a drawing of its own only for what the library does not draw.
 
 ## The API reference
 
@@ -146,7 +155,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **Every exported proc, func, template, macro and iterator has a small example**: a ```nim
   fence in its doc comment, followed by a ```text fence with what it prints. The example is a
   few lines, starts from `import nimarray` (already there: do not write it) and ends with an
-  `echo`. For overloads, the first one carries the doc comment.
+  `echo`. An example of a module the entry point leaves out starts with its `import` line
+  (`import nimarray/draw`). For overloads, the first one carries the doc comment.
 - `nim r tools/apidoc.nim --check` (in CI, on Nim 2) runs every example and fails when a name
   has no doc comment, a function has no example, an example does not print its ```text fence,
   or the coverage map says a function is `done` and no module exports it. Run it before
@@ -239,6 +249,7 @@ src/nimarray/           the library; version.nim has the version
   backends/             cpu.nim (the reference implementation), tape.nim (records)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
+  draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
@@ -349,7 +360,7 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbMermaid`, `nbPipeline`, `status`, and
+  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbArray`, `nbMermaid`, `nbPipeline`, `status`, and
   `nbInteractive` with `nbAppScript` for a figure that answers when pressed: its code is Nim,
   compiled with `nim js` when the page is built and inlined, never JavaScript written by hand. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,
@@ -363,8 +374,9 @@ nbSave
   struggle. Tables: a Markdown table for a few rows of text; tabelline (`tabella(rows): ...`
   with `optCssTheme()`, then `nbTable t`) for data. Diagrams: `nbMermaid(text, caption)`, Mermaid
   text drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the page is built, in
-  the colours of the look, with its text folded under it; `nbSvg(svgText, caption)` for a
-  drawing the page makes itself.
+  the colours of the look, with its text folded under it; `nbArray(a, caption)` for a
+  nimarray array, drawn by the library; `nbSvg(svgText, caption)` for a drawing the page
+  makes itself.
 - The look is Tessere, the tiles of a mosaic (`docs/theme.nim`; decision 0010), in two modes,
   light and dark, from six colour tokens per mode: paper (marble), ink (basalt), primary
   (porphyry purple: the reference, and what is being built now), secondary (blue glass:

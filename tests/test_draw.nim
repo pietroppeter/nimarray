@@ -106,9 +106,9 @@ proc run() {.canFail.} =
   assert has(draw(a, named), "rows go down, columns go across")
   # a large array is cut, and the drawing says so
   let large = draw(reshape(asarray(newSeq[int](300 * 200)), @[300, 200]))
-  assert has(large, "memory: the first 96 of 60000 items are drawn")
+  assert has(large, "memory: the first 48 of 60000 items are drawn")
   assert has(large, "axis 0: the first ") and has(large, "axis 1: the first ")
-  assert occurrences(large, "<g class=\"tile t") <= 2048 + 96
+  assert occurrences(large, "<g class=\"tile t") <= 4096 + 48
   # a pixel: the last axis is the colour of a tile
   var colour = drawOptions(memory = false, look = lkColour)
   let pixels = draw(asarray(@[255, 0, 0, 0, 0, 255], dtUint8).reshape(@[1, 2, 3]), colour)

@@ -1,0 +1,431 @@
+## devlog: 24 Dec 2026 J | A standard way to draw an array | One call draws any nimarray array: its memory, its strides as jumps, and the array that reads it, as SVG or as text, on Nim, on Nimony and in the browser. The older posts now draw with it.
+## kind: build
+import std/[strutils, strformat, json, os]
+import nimib
+import ../blocks
+import nimarray
+import nimarray/draw
+
+nbInit
+nb.usePost()
+nb.builtWith("src/nimarray/draw.nim", "The drawing module itself, whole, as it is today.")
+nb.builtWith("tests/test_draw.nim", "Its tests, run on Nim, on Nimony and on JavaScript.")
+
+let here = docsDir / "devlog" / "data" / "a_standard_way_to_draw_an_array"
+let source = docsDir.parentDir / "src" / "nimarray"
+let sizes = parseFile(here / "sizes.json")
+
+proc part(file, start: string): string =
+  ## The declaration of `file` (under src/nimarray) that starts with `start`, up to the next
+  ## blank line that is followed by a line without indentation: the code as it is today.
+  let lines = readFile(source / file).splitLines
+  var i = 0
+  while i < lines.len and not lines[i].startsWith(start): inc i
+  doAssert i < lines.len, file & " has no line starting with " & start
+  var j = i + 1
+  while j < lines.len:
+    if lines[j].len == 0 and (j + 1 >= lines.len or not lines[j + 1].startsWith(" ")): break
+    inc j
+  lines[i ..< j].join("\n")
+
+proc code(file: string, starts: varargs[string]): string =
+  ## A Nim fence with those declarations of `file`.
+  var parts: seq[string]
+  for s in starts: parts.add part(file, s)
+  "```nim\n" & parts.join("\n\n") & "\n```\n"
+
+proc between(file, first, last: string): string =
+  ## A Nim fence with the lines of `file` from the one that holds `first` to the one that
+  ## holds `last`.
+  let lines = readFile(source / file).splitLines
+  var i = 0
+  while not lines[i].contains(first): inc i
+  var j = i
+  while not lines[j].contains(last): inc j
+  "```nim\n" & lines[i .. j].join("\n").dedent & "\n```\n"
+
+proc kb(n: int): string = $((n + 512) div 1024) & " KB"
+let cGrowth = sizes["c"]["with"].getInt - sizes["c"]["without"].getInt
+let jsGrowth = sizes["js"]["with"].getInt - sizes["js"]["without"].getInt
+doAssert sizes["svg_length"]["c"].getInt == sizes["svg_length"]["js"].getInt and
+         sizes["svg_length"]["c"].getInt == sizes["svg_length"]["nimony"].getInt
+let drawLines = readFile(source / "draw.nim").splitLines.len
+
+nbText: &"""
+The side quest [Pictures of an array](../pictures-of-an-array/) drew a toy array as its
+memory, its strides and its shape. Pietro asked whether that could be a standard way to
+draw an array, in the library and kept up to date with it, and chose to wait for the real
+array. The [reference CPU backend](../the-reference-cpu-backend/) brought it. This step
+lifts the drawing out of the posts and into nimarray.
+
+## What was found
+
+- **One call draws any array**: `draw(a)` gives SVG text, `drawText(a)` plain text for a
+  terminal. Both show the same three things: the memory, how the array steps through it,
+  and the array itself.
+- **It runs where the library runs.** The same module draws on Nim 2, on Nimony and in the
+  browser, and the three write the same drawing, character for character (the tests compare
+  the text drawing letter by letter, and one SVG is {sizes["svg_length"]["c"].getInt}
+  characters on all three). The figure you can press below is nimarray itself running in
+  this page.
+- **A program that draws nothing pays nothing.** The module is not part of `import
+  nimarray`: you add `import nimarray/draw`. A small program grows by about {kb(cGrowth)}
+  on C and {kb(jsGrowth)} of JavaScript when it draws.
+- **The library needed one new function**: `memory(a)`, all the numbers an array reads
+  from, also the ones a view steps over. Everything else a drawing needs was already public.
+- **A drawing explains itself**: words under it say which axis went where, what a tile in
+  dashes is, and what was left out when the array is too large to draw.
+- **A drawing saved to a file stands alone**, with its own colours for light and dark. On a
+  site that has its own colours, such as this one, it takes them.
+- **The older posts draw with it.** *Pictures of an array*, *Why so many dimensions?* and
+  *The reference CPU backend* now call the library, so their figures and the library's
+  cannot drift apart.
+- **One decision waits for Pietro**: where the drawing lives (decision 0028, at the end).
+
+## One call
+
+```nim
+import nimarray
+import nimarray/draw
+```
+"""
+
+nbCode:
+  let a = reshape(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), @[3, 4])
+  let svg = draw(a)
+  echo svg.len, " characters of SVG, starting with ", svg[0 ..< 21]
+
+nbText: """
+That text is a picture. Written to a file it opens in any browser; here it is in the page.
+"""
+
+nbArray a, "`draw(a)`: twelve numbers, read as three rows of four."
+
+nbText: """
+How to read it, from the top:
+
+1. **The memory.** Every number the array reads from, in one row, in the order the
+   computer keeps them. The small number under a tile is its place in the row.
+2. **The jumps.** One arc for each axis, from the first tile: how far a step along that
+   axis goes in memory. This is the **stride** of the axis. Here a step along axis 0, down a
+   column, jumps 4 tiles, and a step along axis 1, along a row, jumps 1.
+3. **The array.** The same numbers laid out as the shape says. Each axis has an arrow in
+   the colour of its jump, so you can follow one from the memory to the array.
+4. **The words.** Under the drawing, which axis goes down and which across.
+
+A tile is shaded by its number, from the lightest for 0 (or for the lowest, when there are
+numbers under 0) to the strongest for the highest: in the dark mode of this site the
+strongest is the lightest blue. The shades let you see *order*: in the array above they run
+the way the memory does.
+
+## Views, drawn
+
+An array of nimarray is a way to read some memory: a shape, strides, and where to start.
+A view is another way to read the same memory, and a drawing shows what changed.
+"""
+
+nbCode:
+  let t = matrixTranspose(a)
+  echo "shape ", shape(t), "  strides ", strides(t), "  shares a's memory: ", sharesMemory(t, a)
+
+nbArray t, "`matrixTranspose(a)`: the same memory, and the two jumps have swapped. The shades of the array now run down the columns."
+
+nbCode:
+  let odd = slice(a, 1, 1, step = 2)   # along axis 1: from column 1, every second column
+  echo odd
+
+nbArray odd, "`slice(a, 1, 1, step = 2)`: the array starts at item 1 and its step along a row jumps 2. The tiles in dashes are still in memory; this array steps over them."
+
+nbCode:
+  let wide = broadcastTo(asarray(@[1, 2, 3]), @[3, 3])
+  echo wide, "  strides ", strides(wide)
+
+nbArray wide, "`broadcastTo(asarray(@[1, 2, 3]), @[3, 3])`: three numbers in memory, nine in the array. The jump of axis 0 is a loop: a step down goes nowhere, so the rows in dashes are the first row, read again."
+
+nbText: """
+A drawing can mark one item, in the array and in memory, to show where an index lands:
+"""
+
+nbCode:
+  let marked = draw(a, drawOptions(sel = 2 * 4 + 1))   # the item at [2, 1], counted in reading order
+
+nbArray a, "`a[2, 1]` is at 0 + 2·4 + 1·1 = 9 in memory: the start, plus each index times its stride.", drawOptions(sel = 2 * 4 + 1)
+
+nbText: """
+## Try it
+
+This figure is not a recording. The script of this page is nimarray compiled to JavaScript
+with `nim js`: each button calls a function of the library on a real array, and the picture
+is drawn again by `draw`.
+"""
+
+nbInteractive("library", draw(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), siteDrawing()), """
+nimarray in this page. Press a button to call that function on `b`; tap a tile of the array
+to find it in memory; watch for the reshape that has to copy (try `matrixTranspose`, then a
+reshape).
+""")
+
+nbText: """
+## In a terminal
+
+A terminal has no pictures, so there is a text drawing with the same parts: the memory,
+with a `^` under each item the array reads, then the shape, the strides and the start, then
+the array.
+"""
+
+nbCode:
+  echo drawText(odd)
+
+nbCode:
+  echo drawText(asarray(@[0.5, 1.25, -3.0, 1000.75]))
+
+nbText: """
+`echo a` is unchanged: it still prints the nested brackets, as NumPy does. `drawText` is
+for when you want to see *how* the array reads its memory.
+
+## Any number of axes
+
+A page has two directions and an array can have more. The rule is the one of
+[Why so many dimensions?](../why-many-dimensions/), which is the rule NumPy follows when it
+prints: the **last two** axes are a grid; the axis **before** them repeats the grid side by
+side; the one before that repeats the **line of grids**; and words under the drawing say
+which axis went where.
+"""
+
+nbCode:
+  let three = reshape(a, @[2, 2, 3])
+
+nbArray three, "`reshape(a, @[2, 2, 3])`: three axes, three jumps. A step along axis 0 jumps 6 tiles, to the next grid."
+
+nbText: """
+Axes can have names, so that a drawing speaks of days and hours and not of axis 0 and
+axis 2. The numbers here are floats, written short enough for a tile.
+"""
+
+nbCode:
+  let warm = reshape(asarray(@[11.5, 12.0, 14.25, 13.0, 9.0, 9.5, 12.75, 11.0,
+                               10.5, 11.0, 15.5, 14.0, 8.5, 9.0, 13.25, 12.0]), @[2, 2, 4])
+  var names = drawOptions(memory = false)
+  names.axes = @[Axis(name: "days", one: "day", labels: @["Monday", "Tuesday"]),
+                 Axis(name: "places", one: "place", labels: @[]),
+                 Axis(name: "hours", one: "hour", labels: @[])]
+  names.legend = "a number is a temperature, in degrees: the stronger the blue, the warmer"
+
+nbArray warm, "Temperatures of two days, in two places, at four hours: `memory = false` draws the array alone, and `axes` gives the axes their names.", names
+
+nbText: """
+An axis can also be spent on **colour**. When the last axis holds the red, green and blue
+of a pixel, `look = lkColour` paints one tile from three numbers, which is how a picture is
+an array.
+"""
+
+nbCode:
+  var pixels: seq[int] = @[]
+  for row in 0 ..< 5:
+    for column in 0 ..< 8:
+      pixels.add 30 + 30 * column    # red grows to the right
+      pixels.add 200 - 35 * row      # green fades going down
+      pixels.add 60 + 45 * row       # blue grows going down
+  let picture = reshape(asarray(pixels, dtUint8), @[5, 8, 3])
+  var colour = drawOptions(memory = false, look = lkColour)
+  colour.axes = @[Axis(name: "rows", one: "row", labels: @[]), Axis(name: "columns", one: "column", labels: @[]),
+                  Axis(name: "colours", one: "colour", labels: @[])]
+
+nbArray picture, "An array of shape (5, 8, 3) and dtype uint8: 120 numbers, 40 tiles.", colour
+
+nbText: """
+With more than four axes to lay out, only the first step of the earliest ones is drawn, and
+the drawing says so. And a large array is **cut**: tiles get smaller until they are too
+small to see, then only the first rows, columns and items of memory are drawn, and the words
+say how many of how many.
+"""
+
+nbCode:
+  var rings: seq[int] = @[]
+  for row in 0 ..< 300:
+    for column in 0 ..< 200:
+      rings.add (row * row + column * column) mod 97
+  let large = reshape(asarray(rings), @[300, 200])
+
+nbArray large, "An array of 60,000 numbers, drawn with the defaults. No number fits a tile this small, so only the shades are left; the last three lines say what is missing."
+
+nbText: &"""
+## How it is built
+
+The module is `src/nimarray/draw.nim`, {drawLines} lines with its documentation, and it
+imports nothing but the library. Three pieces carry it.
+
+### What a drawing knows of an array
+
+A drawing does not reach into a backend. It works on one small record, which holds the
+memory as a row and the three things that say how to read it:
+
+{code("draw.nim", "  Strided* = object")}
+
+`strided(a)` fills it from an array:
+
+{code("draw.nim", "proc strided*")}
+
+Why a record and not the array itself: the posts that came before have a toy array of their
+own, with integers and the same four fields. They fill a `Strided` by hand and get the
+library's drawing, so there is one drawing code for the toy and for the real thing. It also
+means a backend with no views can still be drawn: the tape gives its numbers in reading
+order, `viewed` is false, and the drawing shows the array alone and says why.
+
+### The one function the library lacked
+
+`shape`, `strides` and `offset` were public. The numbers an array *does not* read were not:
+`values(a)` gives only what the array reads, in reading order. A drawing of a view needs the
+whole row, with the tiles in dashes. So the backend gained one function, and the concept
+that checks a backend with views gained one requirement:
+
+{code("backend.nim", "proc memory*")}
+
+On the CPU backend it reads the buffer as a plain row, through the code that already reads
+any view:
+
+{code("backends/cpu.nim", "proc memory*")}
+
+It returns a copy, in the exchange format `Values`, so a drawing can never change an array.
+
+### Where a tile goes
+
+The heart of the layout is small. `plan` decides how many columns, rows, grids and lines of
+grids are drawn and how wide a tile is; then four loops walk them, and each tile finds its
+number in memory with the sum that is all of strided indexing, the start plus each index
+times its stride:
+
+{code("draw.nim", "proc position(")}
+
+{between("draw.nim", "let where = position(s, index)", "let y = top + onLine * lineH")}
+
+`ordinal` is the item's number in reading order: it is what `sel` marks and what a tile
+carries as `data-i` when a page wants to answer a tap. A tile is a ghost when one of its
+indices moved along an axis whose stride is 0: it reads an item that an earlier tile
+already read.
+
+### The same text on three targets
+
+Nim on C, Nim on JavaScript and Nimony do not print a float the same way, and a drawing
+must not depend on who compiled it. So the module writes its own digits, with whole-number
+arithmetic only:
+
+{code("draw.nim", "proc floatLabel")}
+
+### Colours
+
+A drawing names no colour for its tiles. A tile has a class (`t0` to `t11` for its shade,
+`idle`, `ghost`, `sel`), and `drawCss()` has the rules, written on a dozen CSS variables
+such as `--arr-shade` and `--arr-ax0`. Two ways to give them values:
+
+- **Alone** (`style = true`, the default): the SVG carries the rules, a palette for light
+  and for dark that follows the reader's system, and its own paper under the tiles. This is
+  what `writeFile("a.svg", draw(a))` gives.
+- **On a site** (`style = false`): the site puts `drawCss()` in its stylesheet once and
+  sets the variables. This site maps them to the tokens of its look, so every drawing above
+  is in the colours of Tessere and follows the switch in the header.
+"""
+
+nbSvg draw(odd), "The same view as above, drawn with the defaults: a drawing that stands alone, in its own colours. If your system is in dark mode it is dark, whatever this page wears."
+
+nbText: &"""
+The limit is said in the module: the colours are CSS, read by a browser. A program that
+reads SVG without CSS variables draws the tiles black. That was not tried beyond browsers.
+
+## What it costs
+
+`sizes.sh`, beside this post, compiles a small program twice, without and with one drawing:
+
+| target | draws nothing | draws one array | the drawing adds |
+|---|---|---|---|
+| C, release, stripped | {kb(sizes["c"]["without"].getInt)} | {kb(sizes["c"]["with"].getInt)} | {kb(cGrowth)} |
+| JavaScript, release, not minified | {kb(sizes["js"]["without"].getInt)} | {kb(sizes["js"]["with"].getInt)} | {kb(jsGrowth)} |
+
+Most of what is added is not the drawing code: it is the part of the backend that hands out
+the memory of any dtype, which the small program did not use before. A program that does not
+write `import nimarray/draw` has none of it. How long a drawing takes was not measured: the
+arrays one draws are small, and the largest in this post is cut to about four thousand tiles.
+
+## The older posts
+
+Three posts drew arrays with code of their own. They are dated and their words stay, but
+their figures are now made by the library:
+
+| post | before | now |
+|---|---|---|
+| [Pictures of an array](../pictures-of-an-array/) | its `draw.nim` drew the toy: memory, jumps, grid, sum | `drawArray`, `drawGrid` and `drawSum` hand the toy to `draw` and `drawBeside`; the mosaic and the dog cut in piles stay its own |
+| [Why so many dimensions?](../why-many-dimensions/) | its `draw.nim` had the rule for many axes, `drawNd` | `drawNd` hands the picture to `draw`; the shape read aloud, the pixel and the sound stay its own |
+| [The reference CPU backend](../the-reference-cpu-backend/) | borrowed the toy's drawing and gave it the real strides by hand | calls `draw` on the real array |
+
+Their figures gained the words under the drawing and lost nothing; the explorers of the
+first two still redraw in the browser, now through the library. [Why arrays?](../why-arrays/)
+is not moved: it draws something else, the memory of a list as cells and pointers, and keeps
+its own code.
+
+A page of this site now draws an array with one block, `nbArray(a, caption)`.
+
+## What was checked, and what was not
+
+- The tests (`tests/test_draw.nim`) run on Nim 2, on Nimony (both ways a failure can be
+  handled) and on JavaScript: what a drawing knows of a view, the text drawing letter by
+  letter for integers, floats, bools, three axes and the tape, and the SVG by what it holds
+  (tiles, tiles in dashes, jumps, ghosts, marks, words, cuts, a pixel, an empty array).
+- The Reference has every function of the module with an example that runs.
+- The three older posts were rebuilt and their figures looked at, at the width of a phone.
+- **Not checked**: complex dtypes (the library has no complex values yet, and a drawing of
+  one fails with the library's message); SVG readers that are not browsers; a screen reader
+  (a drawing has a label that says its shape, and nothing more).
+"""
+
+nbNote("""
+**Where should the drawing live?** The step built option A, and
+[decision 0028](../../decisions/) is proposed until Pietro says.
+
+- **A. A module of nimarray that `import nimarray` leaves out** (recommended):
+  `import nimarray/draw`. It is released, tested and documented with the library, so it
+  cannot fall behind, and a program that draws nothing carries none of it.
+- **B. Part of `import nimarray`**: `draw` is always there, like `$`. One import less; the
+  entry point then promises a drawing API to everybody.
+- **C. A package of its own**: the library stays smaller on paper; the drawing needs its
+  own releases and can fall behind the array it draws.
+
+The record also lists the smaller choices (the names, the default colours, when an array is
+cut), each easy to change.
+""", nkQuestion, "For Pietro")
+
+nbText: """
+## What this changes for nimarray
+
+1. **A new module, `nimarray/draw`**, with `draw`, `drawText`, `drawBeside`, `drawOptions`,
+   `drawCss`, `strided` and the types `Strided`, `Axis`, `Look`, `DrawOptions`; and one new
+   function in the core, `memory`.
+2. **A backend with views must give its memory**: `memory` is a requirement of the concept
+   `Viewed`. A new backend that has views writes it, or does not compile.
+3. **A new block for the pages**, `nbArray`, and the site's CSS for drawings is the
+   library's `drawCss()`: `docs/theme.nim` only maps its variables to the tokens.
+4. **The Reference check learned one thing**: an example may start with an `import` line
+   for a module the entry point leaves out.
+5. **Posts to come draw with the library.** A side quest keeps a drawing of its own only
+   for what the library does not draw.
+6. **Left for later**, on the roadmap as they come up: named axes are only words in a
+   drawing (decision 0024 keeps names out of `Array`); a drawing of two arrays that share
+   memory, side by side over one row; colours written in each tile, for readers without CSS.
+
+## Sources
+
+- [Pictures of an array](../pictures-of-an-array/), for the picture and where it comes
+  from: Harris and others, *Array programming with NumPy* (Nature, 2020), figure 1a, draws
+  a stride as a jump; Nicolas Rougier's *From Python to NumPy* draws the items a view skips.
+- [Why so many dimensions?](../why-many-dimensions/), for the rule that lays out any number
+  of axes, and NumPy's [guide for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html),
+  where a three-dimensional array is "like a set of tables".
+- [The reference CPU backend](../the-reference-cpu-backend/), for what an array is in
+  nimarray: a buffer, a shape, strides counted in items, an offset.
+- MDN, [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix)
+  and [`prefers-color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme),
+  which the colours of a drawing rest on.
+"""
+
+nbAppScript "data/a_standard_way_to_draw_an_array/app.nim"
+
+nbSave

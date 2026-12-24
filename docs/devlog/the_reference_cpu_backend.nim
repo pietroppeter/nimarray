@@ -14,7 +14,7 @@ nb.builtWith("src/nimarray/backends/cpu.nim", "The backend itself, whole, as it 
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added the cases of broadcasting and of the views.")
 nb.builtWith("tools/chains.py", "Asks NumPy for the shape, strides, offset and sharing of 1096 chains of views.")
 nb.builtWith("tools/conformance.nim")
-nb.builtWith("docs/devlog/data/pictures_of_an_array/draw.nim", "The drawings of *Pictures of an array*, used here to draw real arrays.")
+nb.builtWith("src/nimarray/draw.nim", "The drawing module of the library, which draws the arrays of this post since the step *A standard way to draw an array*.")
 
 let here = docsDir / "devlog" / "data" / "the_reference_cpu_backend"
 let measured = parseFile(here / "measured.json")
