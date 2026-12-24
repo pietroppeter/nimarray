@@ -1,0 +1,7 @@
+# What regression.nim prints: the same lines on Nim 2 (nim r), on JavaScript (nim js -d:nodejs -r)
+# and on Nimony (sh tools/nimonytest.sh), compared with diff on 24 December 2026.
+chances, in percent: [5.0, 5.0, 10.0, 10.0, 7.0, 7.0, 99.0, 99.0, 99.0, 97.0, 99.0, 86.0]
+right: 12 of 12
+a batch, in percent: [7.0, 7.0, 99.0, 99.0]
+the widths: [0.2, 0.2, 0.4, 0.3, 0.3, 0.2, 1.4, 1.5, 1.5, 1.3, 1.5, 1.0]
+the widest petal: 1.5 cm, the last flower's length: 3.3

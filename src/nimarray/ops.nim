@@ -12,7 +12,7 @@ type
 
   BinaryOp* = enum
     ## The elementwise functions of two arrays.
-    bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess,
+    bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess, bLessEqual,
     bLogicalAnd, bLogicalOr, bLogicalXor, bMaximum, bMinimum
 
   ReduceOp* = enum
@@ -57,6 +57,7 @@ proc name*(op: BinaryOp): string =
   of bRemainder: result = "remainder"
   of bEqual: result = "equal"
   of bLess: result = "less"
+  of bLessEqual: result = "less_equal"
   of bLogicalAnd: result = "logical_and"
   of bLogicalOr: result = "logical_or"
   of bLogicalXor: result = "logical_xor"
@@ -82,7 +83,7 @@ proc isComparison*(op: BinaryOp): bool =
   ## ```text
   ## true false
   ## ```
-  result = op == bEqual or op == bLess
+  result = op == bEqual or op == bLess or op == bLessEqual
 
 proc isLogical*(op: BinaryOp): bool =
   ## Whether the operation is one of logic: it takes bools.
@@ -118,7 +119,8 @@ proc supports*(op: UnaryOp; d: DType): bool =
 proc supports*(op: BinaryOp; d: DType): bool =
   ## Whether nimarray has `op` for two arrays of the dtype today (after promotion).
   case op
-  of bAdd, bSubtract, bMultiply, bEqual, bLess: result = isInteger(d) or isRealFloat(d)
+  of bAdd, bSubtract, bMultiply: result = isInteger(d) or isRealFloat(d)
+  of bEqual, bLess, bLessEqual: result = d == dtBool or isInteger(d) or isRealFloat(d)
   of bDivide: result = isRealFloat(d)
   of bFloorDivide, bRemainder: result = isInteger(d)
   of bLogicalAnd, bLogicalOr, bLogicalXor: result = d == dtBool
