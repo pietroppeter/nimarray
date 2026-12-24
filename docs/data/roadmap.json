@@ -152,7 +152,7 @@
           "owner": "Build the reference CPU backend",
           "status": "done",
           "post": "the-reference-cpu-backend",
-          "pr": "PRNUM"
+          "pr": "47"
         },
         {
           "id": "open-backends",
