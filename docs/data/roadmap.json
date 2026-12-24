@@ -114,7 +114,7 @@
           "owner": "Assess xarray and Zarr for nimarray",
           "status": "done",
           "post": "labels-and-chunks",
-          "pr": "47"
+          "pr": "48"
         },
         {
           "id": "api-docs",
