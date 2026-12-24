@@ -266,9 +266,9 @@
       "area": "Standard library",
       "title": "`echo` of a value with a `$` of its own",
       "nim2": "`echo x` calls `$x`.",
-      "nimony": "`echo x` is refused for an object: write `echo $x`.",
-      "do": "Write `echo $x` in code that both compile.",
-      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+      "nimony": "`echo x` writes each argument with `write(stdout, x)`, and the standard library has a `write` for strings, numbers, bools and enums only: an object, a `ref` or a `seq` is refused, and `echo $x` works.",
+      "do": "`src/nimarray/compat/printing.nim` gives Nimony a `write` for an `Array`, a `Scalar` and the lists the library hands back, so a user writes `echo a` on both. For a type of one's own, write `echo $x` in code that both compile.",
+      "checked": "here, at the pin, in the step The concepts and again in the step A guide for users (24 December 2026): the guide's examples print arrays with `echo a` on the three targets"
     },
     {
       "id": "macro-own-program",
@@ -404,6 +404,42 @@
       "nimony": "The same: `∙`, `⊗` and `×` as plain procedures group as `*` at the pin.",
       "do": "The matrix product is `∙`, a plain procedure in `src/nimarray/operators.nim`: no macro and no plugin. `@` is not defined on arrays (decision 0029).",
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim` on Nim 2, JavaScript and Nimony, and decision 0029"
+    },
+    {
+      "id": "js-seq-copy",
+      "area": "JavaScript",
+      "title": "A seq that has just been made, assigned",
+      "nim2": "On C, `result = newSeq[float](n)` makes the seq in place. On JavaScript the seq is made and then copied (`nimCopy`): a new seq of a million floats takes about five times as long in a browser. The same for `x.field = newSeq[T](n)` and for `result = someProc()` that returns a seq. `newSeq(result, n)` does not copy, nor does a seq made inside an object constructor (`Buffer(f64: newSeq[float64](n))`).",
+      "nimony": "Made in place, on C. Its JavaScript backend was not tried.",
+      "do": "Where a loop fills a new seq, write `newSeq(result, n)`. The JavaScript of the library has the copying form in 19 places (counted in the output of `nim js`); they are left to the step Faster loops.",
+      "checked": "here, at the pin, in the side quest What does `a + b * c` cost? (24 December 2026): `docs/devlog/data/what_does_a_plus_b_times_c_cost/loops.nim`, `fresh_seq` and `fresh_seq_copied` in `measured.json`"
+    },
+    {
+      "id": "type-plugin-avoidtemps",
+      "area": "Metaprogramming",
+      "title": "A plugin on a type: `std/deps/avoidtemps`",
+      "nim2": "Nothing like it: a pragma on a type cannot rewrite the modules that use the type. A macro sees only the expression it is called on.",
+      "nimony": "A type can carry `{.plugin: \"std/deps/avoidtemps\".}`: every module that uses the type is handed to the plugin, which turns `let e = a*b + c - d` into one copy and three operations in place. It follows a chain from its leftmost operand only (`a + b * c` is left alone), and it needs `x = a` to copy: on an object that holds a reference to its numbers it overwrites an operand, without a warning; on a `ref object` it rewrites nothing.",
+      "do": "Not used: an `Array` shares on assignment (decision 0014). It shows the shape a plugin for arrays would have on Nimony; on Nim 2 the same would be a macro in `compat/syntax.nim`.",
+      "checked": "here, at the pin, in the side quest What does `a + b * c` cost? (24 December 2026): `docs/devlog/data/what_does_a_plus_b_times_c_cost/vecs.nim` and `avoidtemps.nim`, run on Nimony"
+    },
+    {
+      "id": "top-level-raises",
+      "area": "Errors",
+      "title": "Code that can fail, at the top of a program",
+      "nim2": "A program's own lines, outside any procedure, may call what raises: an error nobody catches stops the program with its message.",
+      "nimony": "Refused: *cannot call a routine marked as `.raises` outside of a `try`..`except` block*. The lines go in a procedure marked `{.raises: ArrayError.}`, called inside a `try`.",
+      "do": "The user guide shows the program as Nimony wants it (`guide/nimony.nim`, which compiles on the three targets as it is), and `tools/guide.nim` runs every other example inside a procedure marked `canFail`. A program built with `-d:nimarrayStop` needs neither.",
+      "checked": "here, at the pin, in the step A guide for users (24 December 2026)"
+    },
+    {
+      "id": "float-text",
+      "area": "JavaScript",
+      "title": "A float as text",
+      "nim2": "`$x` writes the shortest text that reads back as the same float, and on C a small or a large one without an exponent where it can: `$1e-7` is `0.0000001` and `$1e20` is `1e+20`. On JavaScript the same two are `1e-7` and `100000000000000000000.0`. At 0.00001 and at 1e16 the two agree.",
+      "nimony": "As Nim 2 on C: `0.0000001`, `1e+20`.",
+      "do": "`nimarray/draw` writes its own digits, so a drawing is the same text everywhere. `$a` of an array uses Nim's `$`, so an array with very small or very large floats prints differently in a browser: the user guide's examples avoid such numbers, and giving `$` the digits of `draw` is left to the step Faster loops, and what is left.",
+      "checked": "here, at the pin, in the step A guide for users (24 December 2026): `echo 1e-7, 1e20, 1e16, 0.00001` on the three targets"
     }
   ]
 }

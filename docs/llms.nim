@@ -32,6 +32,9 @@ const toKnow = """
   down, as Python's.
 - The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis.
   What they give is a view, one element included.
+- `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
+  goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide
+  has the program).
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
   A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over
@@ -106,6 +109,7 @@ standard's {total} names are done.
 To write a program with nimarray. These files are Markdown or JSON, made from the source, and
 each is short enough to be read whole.
 
+- [User guide](guide/index.md): where to start; how to make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is, with examples that are run on Nim 2, on JavaScript and on Nimony
 - [Reference, the index](api/index.md): every module and one line for each of the {nNames} exported names; start here to find a name
 """
   for m in api:

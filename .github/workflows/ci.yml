@@ -64,6 +64,11 @@ jobs:
           nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim
           nim js -d:nodejs --path:tests/outside -d:nimarrayBackends=tally -r tests/all.nim
 
+      # every example of the user guide prints what the page shows (guide/*.txt), built for C
+      # and for JavaScript; the job nimony runs the same on Nimony
+      - name: The user guide's examples, on Nim and on JavaScript
+        run: nim r --hints:off tools/guide.nim --target:nim --target:js
+
   nimony:
     runs-on: ubuntu-24.04
     steps:
@@ -105,6 +110,9 @@ jobs:
       # decision 0037, on Nimony: the macro that writes the branches is another program there
       - name: Tests on Nimony, with a backend from outside
         run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
+
+      - name: The user guide's examples, on Nimony
+        run: nim r --hints:off tools/guide.nim --target:nimony
 
   pages:
     runs-on: ubuntu-24.04
@@ -170,7 +178,7 @@ jobs:
           cp -r docs/assets _site/assets
           # the files for agents: llms.txt, the Reference in Markdown and JSON, the coverage map
           cp docs/llms.txt _site/
-          (cd docs && find api coverage -type f \( -name '*.md' -o -name '*.json' \) | tar -c -T - | tar -x -C ../_site)
+          (cd docs && find api coverage guide -type f \( -name '*.md' -o -name '*.json' \) | tar -c -T - | tar -x -C ../_site)
           # images that posts link to
           if [ -d docs/devlog/data ]; then (cd docs && find devlog/data -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.svg' -o -name '*.gif' -o -name '*.webp' \) | tar -c -T - | tar -x -C ../_site); fi
           touch _site/.nojekyll

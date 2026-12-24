@@ -1,0 +1,6 @@
+# ---- catch
+it failed: the shapes (3, 4) and (3) do not broadcast: lined up at the last axis, two lengths must be equal or one of them 1
+
+# ---- ask
+true
+false

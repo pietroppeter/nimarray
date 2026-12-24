@@ -1,0 +1,15 @@
+# ---- text
+shape (3, 2) of int64 on cpu
+   1   2
+   5   6
+   9  10
+
+# ---- memory
+memory: 12 items (^ marks the ones the array reads)
+   0   1   2   3   4   5   6   7   8   9  10  11
+       ^   ^           ^   ^           ^   ^
+strides (4, 1), starts at item 1
+shape (3, 2) of int64 on cpu
+   1   2
+   5   6
+   9  10

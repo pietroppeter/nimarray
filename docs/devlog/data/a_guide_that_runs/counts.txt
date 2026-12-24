@@ -1,0 +1,9 @@
+# The guide as built for this post on 24 December 2026: what tools/guide.nim and the page's build reported.
+# what | number
+examples | 48
+files of guide/ | 12
+examples run in the browser | 47
+JavaScript of the examples and the library, bytes | 1531283
+the same, gzipped, bytes | 166135
+milliseconds to run the 47 in headless Chromium | 163
+characters of the guide in Markdown (guide/index.md) | 28848
