@@ -299,7 +299,7 @@
           "kind": "build",
           "title": "Faster loops, and what is left",
           "what": "Left by the steps The reference CPU backend and The first thirty functions, which were correct first. Speed, each with a measurement before and after: integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations); joining the loops of `x * y + z`, by the tape or at compile time; how fast sort (a merge sort), matmul (three loops) and the gathering of a sum are, never measured; and three things the side quest Are smaller strides faster? measured: an elementwise operation walks its answer row by row, so adding two transposed arrays reads both against the grain (4 times `a + a` at a side of 4000, 8 times at 1024, where NumPy walks operands that lie the same way as they lie and takes the same time); a sum down the columns takes 3 times a sum along the rows, where NumPy takes the same; and `a + a` in a browser is several times a plain loop there. Time each on sizes that are not powers of two and on some that are: by columns a side of 1024 costs ten times a side of 1000.. And what is missing: a float converted to an integer, complex numbers, a tuple of axes in `flip`, the `dtype` argument of sum and prod, `prepend` and `append` in diff, finfo, tile, argmax and the names after rank 68 of the ranking. Every measurement is taken at two sizes, a handful of numbers and a million: numarray was fast on large arrays and lost SciPy over small ones (How NumPy started). Left by the step Operators and brackets: a power and its operator `^`, integers divided into floats, the bitwise functions and their operators, an array or a mask between the brackets, the ellipsis, taking one item without a reshape, an in-place operator without a temporary array, writing to the tape. And a doc comment: `uniqueValues` should say that its sorted order is not NumPy's (only the coverage map says so; found by the agent that tested An llms.txt, and the Reference in Markdown).",
-          "done_when": "Each item is done or has a measurement that says why not, in a post.",
+          "done_when": "Each item is done or has a measurement that says why not, in a post. Measured by the side quest What does `a + b * c` cost?, on a million float64 on C: the expression takes 3.5 ns an item in nimarray, 2.6 as two loops by hand with a temporary, 1.6 as one loop, 1.5 in NumPy, which writes the sum over a temporary that nobody else holds. In this order of gain for the work: a request that writes its answer over one of its operands, used when an operand is a temporary of the same expression (1.8 ns by hand; seeing that it is one is the hard part: a plugin on the type on Nimony, the module that reads the text of the brackets on Nim 2); `+=` truly in place (today 4.7 ns, slower than the expression); for a backend that records, running the recorded operations 1024 items at a time (1.5 ns in a toy, the time of the one loop); one loop written at compile time last, since it gains nothing over the blocks there. Nimony's `avoidtemps` cannot be put on `Array`: it starts from `var e = a`, which must copy, and an array shares. On ten items the cost is the operation, about 140 ns each on C, not the temporary. In a browser about three fifths of `a + b * c` is the loop of an operation and one fifth the new arrays; and on JavaScript `result = newSeq[T](n)` copies the seq it has just made (19 places in the library's JavaScript, `toFloats` among them: 28 ns an item in a browser); `newSeq(result, n)` does not. Not diagnosed: why the expression costs more than twice one operation.",
           "status": "planned"
         },
         {
@@ -433,7 +433,7 @@
       },
       {
         "id": "side-three-arrays",
-        "next": 5,
+        "next": 4,
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
         "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason nimarray's concepts are split as they are.",
@@ -489,7 +489,7 @@
       },
       {
         "id": "side-life",
-        "next": 3,
+        "next": 2,
         "needs": ["operators-brackets"],
         "kind": "side",
         "title": "Game of Life on an array",
@@ -545,14 +545,15 @@
       },
       {
         "id": "side-temporaries",
-        "next": 1,
         "needs": ["operators-brackets"],
         "kind": "side",
         "title": "What does `a + b * c` cost?",
         "what": "Proposed by Why arrays?. Saying an operation once for the whole array has a price: every operation makes a whole new array before the next one starts. Measure it against the one loop a programmer would write, on C and on JavaScript, and see what recording the operations and running them together would save. On Nimony, also try the type plugin `std/deps/avoidtemps`, which is in the Nimony of the pin ([lib/std/deps/avoidtemps.nim](https://github.com/nim-lang/nimony/blob/26f2211905e14a2dd85bf632e31a509c88907201/lib/std/deps/avoidtemps.nim), used by `std/vectors`): attached to a type, it rewrites `let e = a*b + c - d` into one copy followed by `*=`, `+=` and `-=`. It removes the temporaries but does not join the operations into one loop: measure both.",
         "done_when": "The post ships with its measurements and how they were made.",
         "owner": "Measure what a + b * c costs",
-        "status": "started"
+        "status": "done",
+        "post": "what-does-a-plus-b-times-c-cost",
+        "pr": "PRNUM"
       },
       {
         "id": "side-not-an-array",
@@ -564,7 +565,7 @@
       },
       {
         "id": "side-named-axes",
-        "next": 4,
+        "next": 3,
         "needs": ["functions"],
         "kind": "side",
         "title": "Axes with names",
@@ -582,7 +583,7 @@
       },
       {
         "id": "side-photograph",
-        "next": 2,
+        "next": 1,
         "needs": ["cpu-backend", "functions"],
         "kind": "side",
         "title": "A real photograph",
@@ -610,6 +611,7 @@
       },
       {
         "id": "side-matmul-tiles",
+        "next": 5,
         "needs": ["cpu-backend", "functions"],
         "kind": "side",
         "title": "A matrix product that fits the cache",
@@ -648,6 +650,33 @@
         "title": "Sharing memory between libraries: the buffer protocol and DLPack",
         "what": "Proposed by How NumPy started. How two array libraries see the same numbers without a copy: the buffer protocol of PEP 3118, which Travis Oliphant wrote in the summer of NumPy 1.0, then DLPack. What a nimarray array would have to say about itself to be read by NumPy. The step `c-abi` needs the answer.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray and the step c-abi.",
+        "status": "planned"
+      },
+      {
+        "id": "side-array-plugin",
+        "kind": "side",
+        "title": "A plugin that knows arrays",
+        "what": "Proposed by What does `a + b * c` cost?. Nimony's `std/deps/avoidtemps` removes temporaries for a type that copies on assignment, and overwrites an operand of a type that shares. Rewrite it as a toy for a type that shares, as nimarray's Array does: the first operation of an expression makes the new array and the others write over it. On Nimony, with the toy vectors of that post, and a count of the temporaries it would save on the 34 formulas of How array formulas are written.",
+        "done_when": "The post ships, the plugin runs on Nimony at the pin, and it says what it taught nimarray and the step faster-loops.",
+        "status": "planned"
+      },
+      {
+        "id": "side-new-memory",
+        "kind": "side",
+        "title": "Where does a new array's time go?",
+        "what": "Proposed by What does `a + b * c` cost?. Asking for 8 MB cost a quarter of the time of the one loop there. Follow one request for memory down to the system: the pages, the zeros, what Nim's allocator keeps and what it gives back, and what a pool of buffers would save, on C and in a browser.",
+        "done_when": "The post ships with its measurements and how they were made.",
+        "status": "planned"
+      },
+      {
+        "id": "side-small-arrays",
+        "needs": [
+          "cpu-backend"
+        ],
+        "kind": "side",
+        "title": "The price of a small array",
+        "what": "Proposed by What does `a + b * c` cost?. One operation on ten items costs about 140 ns in nimarray on C and ten times that in a browser, whatever it computes. Take an Array of ten items apart and time each piece: the four pieces of memory, the dtype, the shape, the choice of the backend. And how small an array of NumPy, of Julia and of C++ is. It gives the step Faster loops a list.",
+        "done_when": "The post ships with its measurements and how they were made.",
         "status": "planned"
       }
     ]
