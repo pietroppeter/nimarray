@@ -965,7 +965,6 @@
       },
       {
         "id": "side-small-arrays",
-        "next": 3,
         "needs": [
           "cpu-backend"
         ],
@@ -973,7 +972,8 @@
         "title": "The price of a small array",
         "what": "Proposed by What does `a + b * c` cost?. One operation on ten items costs about 140 ns in nimarray on C and ten times that in a browser, whatever it computes. Take an Array of ten items apart and time each piece: the four pieces of memory, the dtype, the shape, the choice of the backend. And how small an array of NumPy, of Julia and of C++ is. It gives the step Faster loops a list.",
         "done_when": "The post ships with its measurements and how they were made.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Measure what a small array costs"
       },
       {
         "id": "side-apl-life",
