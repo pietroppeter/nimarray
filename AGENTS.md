@@ -194,6 +194,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The rule on examples is a trial (Pietro: "adopt it now and see if we need to allow for
   exceptions later"). When it gets in the way, say so in the pull request: an exception is a
   new decision record, not a quiet skip.
+- **The user guide** (roadmap step `user-guide`, planned) will be a living page too: where a
+  user starts, with examples that CI runs on the three targets. From the day it exists, a
+  pull request that changes the public interface updates the guide in the same pull request.
 - Something not meant for users is not exported, or lives in a module whose doc comment says
   it is internal.
 
@@ -332,7 +335,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   the posts of one day (A, B, C, in the order they were written): take the next free one, also
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
   build.
-- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `article`, `side` for a
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
   itself show it as a tag with its word and its colour (`kindTag`, `nbPostCard`), and the
   roadmap does the same for a step.

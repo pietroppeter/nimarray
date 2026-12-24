@@ -421,7 +421,7 @@ newNbBlock(NbCard of NbContainer):
       &"""<span class="head">{title}</span>""" & nbContainerToHtml(blk, nb) & "</div>"
 
 func kindTag*(kind: string): string =
-  ## The kind of a post or of a step (`research`, `plan`, `build`, `tooling`, `article`, `side`)
+  ## The kind of a post or of a step (`research`, `plan`, `build`, `tooling`, `side`)
   ## as a small tag: its word, and a tile in the colour of the kind. For a table cell or a
   ## sentence, as `status`.
   &"""<span class="kind {kind}">{kind}</span>"""
@@ -449,7 +449,7 @@ newNbBlock(NbKinds):
 
 const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
   ("build", "a piece of the library"), ("tooling", "what the work stands on"),
-  ("article", "an essay on the project"), ("side", "a side quest")]
+  ("side", "a side quest")]
   ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
 
 template nbKinds*() =
@@ -724,7 +724,7 @@ type Post* = object
   slug*, date*, title*, lede*, kind*, letter*, file*: string
   day*: DateTime
 
-const postKinds* = ["research", "plan", "build", "tooling", "article", "side"]
+const postKinds* = ["research", "plan", "build", "tooling", "side"]
   ## `side` is a side quest (the page Side quests has the guidelines)
 
 proc readPost*(path: string): Post =
