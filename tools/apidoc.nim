@@ -267,10 +267,17 @@ proc runExamples*(api: seq[ApiModule]): seq[string] =
       for ex in s.examples: all.add (m.name, s.name, ex)
   if all.len == 0: return
   const mark = "<<<apidoc example "
-  var prog = "import nimarray\n"
+  # an example of a module the entry point leaves out (nimarray/draw) starts with its own
+  # `import` line: an import cannot be in a block, so those lines go to the top, once each
+  var imports = @["import nimarray"]
+  var body = ""
   for i, w in all:
-    prog.add "echo \"" & mark & $i & ">>>\"\nblock:\n"
-    for l in w.ex.code.splitLines: prog.add "  " & l & "\n"
+    body.add "echo \"" & mark & $i & ">>>\"\nblock:\n"
+    for l in w.ex.code.splitLines:
+      if l.startsWith("import "):
+        if l.strip notin imports: imports.add l.strip
+      else: body.add "  " & l & "\n"
+  let prog = imports.join("\n") & "\n" & body
   let dir = root / "nimcache" / "apidoc"
   createDir(dir)
   let file = dir / "examples.nim"

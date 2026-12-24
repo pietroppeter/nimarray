@@ -49,6 +49,7 @@ type
     proc strides(a: Self): seq[int]
     proc offset(a: Self): int
     proc sharesMemory(a, b: Self): bool
+    proc memory(a: Self): Values
 
   Shaped* = concept
     ## A backend that can read an array in another shape, order of axes, part or size. Whether

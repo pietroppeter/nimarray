@@ -11,5 +11,6 @@ import test_views
 import test_functions
 import test_operators
 import test_referee
+import test_draw
 
 echo "ok: 8 test files"

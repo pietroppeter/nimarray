@@ -12,6 +12,8 @@
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
 ##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
+## - `nbArray a, caption`: a nimarray array, drawn by the library
+## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
 ## - `status(s)`: a status as Markdown-safe text for a table cell
@@ -28,6 +30,8 @@ import nimib
 import theme, review
 import tabelline
 import nimaki
+import nimarray/backend
+import nimarray/draw
 export theme, os   # os: every page builds paths with `/`
 
 const
@@ -493,19 +497,44 @@ template nbFold*(tlabel: string, body: untyped) =
 newNbBlock(NbSvg):
   svg: string
   caption: string
+  code: string
   toHtml:
     &"""<figure class="diagram">{blk.svg}""" &
+      (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
+       else: "") &
       (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
 
-proc addSvg*(nb: var Nb, svg: string, caption = "") =
+proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
   doAssert svg.strip.startsWith("<svg"), "nbSvg: the text must be one <svg> element"
   doAssert "<script" notin svg.toLowerAscii, "nbSvg: no scripts in a drawing"
-  nb.add newNbSvg(svg = svg.strip, caption = caption)
+  nb.add newNbSvg(svg = svg.strip, caption = caption, code = code.strip)
 
-template nbSvg*(tsvg: string, tcaption = "") =
+template nbSvg*(tsvg: string, tcaption = "", tcode = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
-  nb.addSvg(tsvg, tcaption)
+  ## `tcode` is the Nim that drew it, shown under the drawing.
+  nb.addSvg(tsvg, tcaption, tcode)
+
+proc siteDrawing*(options = drawOptions()): DrawOptions =
+  ## The options of a drawing of an array on this site: the pages have the colours, so the
+  ## drawing carries none of its own.
+  result = options
+  result.style = false
+
+template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
+  ## A nimarray array, drawn by the library (`draw` of `nimarray/draw`) in the colours of the
+  ## look, with a caption. For a page that is not about drawing; one that is uses `nbFigure`.
+  nb.addSvg(draw(a, siteDrawing(options)), tcaption)
+
+template nbFigure*(tcaption: string, body: untyped) =
+  ## A drawing with, under it, the code that drew it, as it is written in the page, and then
+  ## the caption. The code is Nim whose last line gives the SVG text of a drawing, such as
+  ## `draw(a, memory = true)`; the page takes the drawing's own colours away and gives it the
+  ## colours of the look (`withoutStyle`).
+  let figureCode = getCode(body)
+  let figureSvg: string = block:
+    body
+  nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
 
 template nbMermaid*(text: string, caption = "") =
   ## A diagram drawn by nimaki from Mermaid text when the page is built, in the colours of the
