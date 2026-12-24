@@ -369,8 +369,8 @@ of the cards, not on every card. The times of decisions made in a thread are tho
 - A living page, [Human decisions](../../human-decisions/), built from the YAML files.
 - `tools/humandecisions.nim` reads and checks them, and CI runs the check.
 - yammy joins the dependencies of the pages. The library itself still depends on nothing.
-- Decision 0044 and a rule in AGENTS.md: the classes are chosen, who records an entry is proposed
-  until Pietro answers.
+- Decision 0044 and a rule in AGENTS.md: the classes are chosen, who records an entry is in
+  use, and waits for his review.
 
 ## Sources
 

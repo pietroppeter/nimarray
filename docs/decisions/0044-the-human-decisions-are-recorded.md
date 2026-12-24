@@ -24,12 +24,15 @@ with clarifications kept in the context and a lighter weight for an ok.
 Chosen by Pietro on 24 December 2026, on a card that recommended it: an entry has a kind
 (start, steer, design, rule, review, grant) and a weight (own, chose, ok, handed).
 
-Proposed by the thread, until he answers:
+Proposed by the thread. On the same evening Pietro left the open decisions to the agents until
+his review, so these points are in use, and stay proposed until he has looked at them:
 
 - The record is a folder, `docs/data/human_decisions/`: a file per step that records something,
   and `classes.yaml`, which says what each class means. It is read with yammy.
 - The thread that hears a decision records it in its next pull request. A decision taken in the
   project's chat is recorded by the thread it affects, or else by the one that keeps the roadmap.
+- A choice that the agents make because he handed it to them is an entry of weight handed, never
+  own or chose.
 - An entry is a summary, not his words, and holds nothing personal.
 
 ## Consequences

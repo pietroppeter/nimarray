@@ -479,14 +479,15 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   go in the record in his words. Anything else gets a recommendation and a plain question.
 
 - **The human decisions are recorded too** (decision 0044; Pietro chose the classes, who records is
-  proposed until he answers): when
+  in use, and proposed until he reviews it): when
   Pietro decides, reverses or sends back something, the thread that hears it adds an entry in its
   next pull request, in a file of its own, `docs/data/human_decisions/<yyyy-mm-dd>-<step id>.yaml`.
   A decision taken in the project's chat is recorded by the thread it affects, or else by the one
   that keeps the roadmap. An entry is short: `at` (UTC), `phase`, `about`, `context`, `decision`
   (a summary, not his words), `kind` and `weight`, and when they apply `toward`, `asked`,
   `reverses`, `corrects`, `record`, `source`. `classes.yaml` in that folder says what each class
-  means. Accepting the recommended option is an entry of weight `ok`. Nothing personal goes in it.
+  means. Accepting the recommended option is an entry of weight `ok`; a choice the agents make
+  because he handed it to them is `handed`, never `own` or `chose`. Nothing personal goes in it.
   `nim r tools/humandecisions.nim --check` (in CI) checks the entries, and the page *Human
   decisions* shows them. The post that ends a phase reads them for its look back.
 

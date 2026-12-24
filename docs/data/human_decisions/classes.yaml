@@ -30,7 +30,7 @@ weights:
     what: "Accepted what was recommended or already built: a tap on a card, an ok. A light decision."
     example: "Accept all three."
   - name: handed
-    what: "Left the choice to the agents."
+    what: "Left the choice to the agents: the entry that hands it over, and each choice they then make for him, until he reviews it."
     example: "The coordinator picks how much to start."
 towards:
   - name: familiar

@@ -47,7 +47,7 @@ back at the first two phases.
 
 nbNote("""
 Pietro chose the classes below on 24 December 2026. The rule for who records an entry, the
-thread that hears it, is still a proposal ([decision 0044](../decisions/)).
+thread that hears it, is in use and waits for his review ([decision 0044](../decisions/)).
 """, nkQuestion, "One point is open")
 
 nbText: """
