@@ -84,11 +84,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 - An array is one type, `Array`. What it holds is its dtype and where its numbers live is its
   backend: both are values, read when the program runs (decisions 0011 and 0015).
-- **One module knows the backends**: `src/nimarray/backend.nim`. It has `Array` (a variant
-  over the closed set of backends) and reaches each backend directly, with a `case`. No other
+- **One module knows the backends**: `src/nimarray/backend.nim`. It has `Array` (a reference
+  to a variant over the closed set of backends; decision 0023) and reaches each backend
+  directly, with a `case`. No other
   module of the library names a backend, and a function of the standard never does.
 - **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
-  `Stored`, `Elementwise`, `Indexed`, one per capability, every requirement spelled out. A
+  `Stored`, `Elementwise`, `Indexed`, `Viewed`, one per capability, every requirement spelled out. A
   backend satisfies the ones it can; `backend.nim` calls it through procedures generic over
   them. A user's program never names a concept.
 - **To add a backend**: a module in `src/nimarray/backends/`, a name in `Backend`, a field in
@@ -106,9 +107,32 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   marked `canFail`, called inside a `try` (`tests/test_backends.nim` shows how).
 - Run the tests on Nimony both ways before pushing a change to what can fail:
   `sh tools/nimonytest.sh` and `NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh`.
-- There are two backends today, both toys: `bkToy` computes (the step *The reference CPU
-  backend* replaces it) and `bkTape` records and runs when the numbers are read, and is not
-  indexed. A test of a function runs on every backend (`for backend in Backend`).
+- There are two backends: `bkCpu`, the reference implementation, which computes, and
+  `bkTape`, a toy that records and runs when the numbers are read, and is neither indexed nor
+  viewed. A test of a function runs on every backend (`for backend in Backend`).
+- **The CPU backend** (`src/nimarray/backends/cpu.nim`): an array is a way to read a buffer.
+  The buffer is a `seq` of the dtype's own type behind a `ref`; the array is a shape, strides
+  and an offset, **counted in items** (decision 0021), and is never changed once made: a view
+  is a new one on the same buffer. `b = a` and every view share the numbers (decision 0014);
+  `copy` does not. `a.writeable = false` marks the buffer read-only, for good (decision 0020).
+- **A loop is chosen once per call.** In `cpu.nim` a loop is written once and compiled once
+  per dtype and per operation, by templates: `floatTrio`/`signedTrio`/`unsignedTrio` choose
+  how the buffers are read and written, `perFloatArithmetic` and its like make the operation a
+  constant, `pairs` walks the items through the strides. A new elementwise operation is a
+  name in `ops.nim`, a branch in a kernel of `kernels.nim` and a branch in the `per...`
+  template of its family. Keep each procedure that holds loops small (one family): a
+  JavaScript engine does not optimise a function of thousands of lines. A template may not
+  use a name another template injects (Nimony checks it when declared): write the loop in a
+  procedure.
+- **Views are checked two ways.** The referee's cases say which values a view has
+  (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
+  NumPy's shape, strides, offset and sharing for 1096 chains of views, and
+  `tests/test_views.nim` compares all of them. A new kind of view adds its operation to both.
+- One element is a `Scalar` (`src/nimarray/scalars.nim`; decision 0022), read and written
+  with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is
+  for a whole array entering or leaving a backend.
+- A test asserts that a statement fails with `refuses(statement)` (`fails` is for an
+  expression).
 
 ## The API reference
 
@@ -189,7 +213,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -206,10 +230,13 @@ src/nimarray.nim        the entry point
 src/nimarray/           the library; version.nim has the version
   dtypes.nim            the dtypes and their promotion
   values.nim            Values: an array's numbers outside any backend
+  scalars.nim           Scalar: one number and its dtype
+  shapes.nim            broadcasting, strides, Python's slices: the arithmetic of views
+  reshaping.nim         NumPy's rule for a reshape without a copy (ported)
   ops.nim               the elementwise operations, as two enums
-  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed
+  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed
   backend.nim           Array, and the one place that reaches the backends
-  backends/             toy.nim (computes), tape.nim (records)
+  backends/             cpu.nim (the reference implementation), tape.nim (records)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
   compat/               what differs by compiler or target: failing.nim, single.nim
@@ -217,8 +244,10 @@ nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
+reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
+  chains.py             asks NumPy and writes reference/chains.nim (uv)
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
   conformance.nim       the referee's cases on every backend, and the promotion table

@@ -36,6 +36,10 @@ when defined(nimarrayStop):
     ## With `-d:nimarrayStop` a failure cannot be caught, so the expression is not run: the
     ## answer is always true, and the same test without the switch is the one that checks.
     true
+
+  template refuses*(statement: untyped): bool =
+    ## `fails`, for a statement. With `-d:nimarrayStop` it is not run: the answer is true.
+    true
 else:
   when defined(nimony):
     proc fail*(msg: string) {.noreturn, canFail.} =
@@ -72,6 +76,26 @@ else:
     var failed = false
     try:
       discard expression
+    except ArrayError:
+      failed = true
+    failed
+
+  template refuses*(statement: untyped): bool =
+    ## Whether running the statement fails with an `ArrayError`: `fails`, for something that
+    ## has no value, such as a write. For tests. With `-d:nimarrayStop` it does not run the
+    ## statement and answers true.
+    ##
+    ## ```nim
+    ## var a = asarray(@[1, 2, 3])
+    ## a.writeable = false
+    ## echo refuses(setItem(a, @[0], scalar(9)))
+    ## ```
+    ## ```text
+    ## true
+    ## ```
+    var failed = false
+    try:
+      statement
     except ArrayError:
       failed = true
     failed

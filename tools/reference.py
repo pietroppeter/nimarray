@@ -169,6 +169,14 @@ class Cases:
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
 
+    def add_call(self, function: str, label: str, args: dict, out):
+        """Records a call that is not one NumPy function: `out` is what NumPy returned for it.
+        For a slice, which Python writes with brackets."""
+        lines = [f"case {label}", "tol 0"]
+        lines += [argument_text(k, v) for k, v in args.items()]
+        lines.append(f"out {array_text(out)}")
+        self.by_function.setdefault(function, []).extend(lines)
+
     def add_result_type(self, a: str, b: str):
         """What NumPy says two dtypes become. The standard's `result_type` returns a dtype, not
         an array, so the case is written with empty arrays: only their dtypes are read."""
@@ -203,6 +211,29 @@ def mixed_values(label: str, dtype: str, n: int = 12) -> np.ndarray:
     values = r.randint(max(info.min, -100), min(info.max, 100) + 1, size=n).astype(dtype)
     values[0], values[1] = info.max, info.min
     return values
+
+
+BROADCASTS = [((3, 1), (1, 4)), ((4,), (3, 4)), ((3, 4), (4,)), ((), (3, 4)), ((3, 4), ()),
+              ((2, 1, 3), (4, 1)), ((1,), (5,)), ((2, 3), (2, 3)), ((0,), (1,)), ((2, 0), (1, 1)),
+              ((), ()), ((1, 1), (1,))]
+SLICES = [(None, None, None), (1, None, None), (None, 3, None), (2, 5, None), (None, None, 2),
+          (1, None, 2), (None, None, -1), (None, None, -2), (5, 1, -1), (5, None, -2), (-3, None, None),
+          (None, -2, None), (-5, -1, 2), (10, 20, None), (-20, 3, None), (3, 3, None), (4, 2, None),
+          (2, 4, -1), (None, None, 3), (6, None, -3), (20, None, -1), (None, -20, -1), (0, 7, 7), (6, 0, -7)]
+
+
+def shape_label(shape) -> str:
+    return "x".join(str(n) for n in shape) if shape else "scalar"
+
+
+def slice_label(start, stop, step) -> str:
+    return ":".join("" if v is None else str(v) for v in (start, stop, step))
+
+
+def shaped(label: str, dtype: str, shape: tuple[int, ...]) -> np.ndarray:
+    """Small numbers of a dtype in a shape."""
+    n = int(np.prod(shape, dtype=int))
+    return mixed_values(label, dtype, max(n, 2))[:n].reshape(shape)
 
 
 def build() -> Cases:
@@ -255,6 +286,48 @@ def build() -> Cases:
             if not refused(a, b):
                 c.add("add", f"mixed/{a}+{b}",
                       {"x1": mixed_values(f"mixed/{a}+{b}/1", a), "x2": mixed_values(f"mixed/{a}+{b}/2", b)})
+
+    # broadcasting: two shapes that become one. The shapes are the rule's cases: an axis of
+    # length 1 stretched, an axis that is missing, an array with no axis, an empty array.
+    for dt in ["float64", "float32", "int8", "uint64"]:
+        for s1, s2 in BROADCASTS:
+            x1 = shaped(f"broadcast/{dt}/1/{s1}{s2}", dt, s1)
+            x2 = shaped(f"broadcast/{dt}/2/{s1}{s2}", dt, s2)
+            label = f"broadcast/{dt}/{shape_label(s1)}+{shape_label(s2)}"
+            for f in ["add", "subtract", "multiply", "equal", "less"]:
+                c.add(f, label, {"x1": x1, "x2": x2})
+            c.add("divide" if dt.startswith("float") else "floor_divide", label, {"x1": x1, "x2": x2})
+    c.add("logical_and", "broadcast/bool/2x1+3", {"x1": np.array([[True], [False]]), "x2": np.array([True, False, True])})
+    c.add("add", "broadcast/mixed/int8-3x1+float32-4",
+          {"x1": shaped("broadcast/mixed/1", "int8", (3, 1)), "x2": shaped("broadcast/mixed/2", "float32", (4,))})
+
+    # views: the same numbers read another way. What is compared is the values in reading
+    # order; that nothing was copied is checked by the tests, against NumPy's strides
+    # (reference/chains.nim, written by tools/chains.py).
+    for dt in ["float64", "int16", "bool"]:
+        x = shaped(f"views/{dt}", dt, (2, 3, 4))
+        for shape in [(24,), (6, 4), (4, 6), (2, 12), (3, 2, 4), (2, 3, 2, 2), (1, 24, 1), (-1, 8), (3, -1)]:
+            c.add("reshape", f"{dt}/2x3x4-to-{shape_label(shape)}", {"x": x, "shape": shape})
+        for axes in [(0, 1, 2), (2, 1, 0), (1, 0, 2), (0, 2, 1), (2, 0, 1), (-1, 0, 1)]:
+            c.add("permute_dims", f"{dt}/2x3x4-axes-{shape_label(axes)}", {"x": x, "axes": axes})
+        c.add("matrix_transpose", f"{dt}/2x3x4", {"x": x})
+        c.add("matrix_transpose", f"{dt}/3x4", {"x": x[0]})
+        for axis in [None, 0, 1, 2, -1, (0, 2)]:
+            c.add("flip", f"{dt}/2x3x4-axis-{shape_label(axis) if isinstance(axis, tuple) else axis}", {"x": x, "=axis": axis})
+        c.add("reshape", f"{dt}/scalar-to-1x1", {"x": x[0, 0, :1].reshape(()), "shape": (1, 1)})
+        c.add("reshape", f"{dt}/empty-0x3-to-3x0", {"x": x[:0, :, 0], "shape": (3, 0)})
+        for s1, shape in [((4,), (3, 4)), ((3, 1), (3, 4)), ((1,), (2, 3)), ((), (2, 2)), ((1, 4), (2, 3, 4)), ((2, 1, 4), (2, 3, 4))]:
+            c.add("broadcast_to", f"{dt}/{shape_label(s1)}-to-{shape_label(shape)}",
+                  {"x": shaped(f"broadcast_to/{dt}/{s1}", dt, s1), "shape": shape})
+        # a slice along one axis, with Python's rules: every start, stop and step worth trying
+        row = shaped(f"slice/{dt}", dt, (7,))
+        for start, stop, step in SLICES:
+            c.add_call("slice", f"{dt}/7/{slice_label(start, stop, step)}",
+                       {"x": row, "axis": 0, "start": start, "stop": stop, "step": step}, row[start:stop:step])
+        for axis in [0, 1, 2, -1]:
+            index = [slice(None)] * (axis % 3) + [slice(1, None, 2)]
+            c.add_call("slice", f"{dt}/2x3x4/axis{axis}/1::2",
+                       {"x": x, "axis": axis, "start": 1, "stop": None, "step": 2}, x[tuple(index)])
 
     # a reduction, to carry shapes and keyword arguments: NumPy does not add left to right
     for dt in FLOATS:

@@ -14,12 +14,12 @@ import ../reference/values/index
 type
   Tally* = object
     functions*, compared*, withoutCandidate*: int
-    cases*, casesCompared*, notYet*, values*: int
+    cases*, casesCompared*, notYet*, lacking*, values*: int
     errors*: int
 
 proc emptyTally*(): Tally =
   result = Tally(functions: 0, compared: 0, withoutCandidate: 0, cases: 0, casesCompared: 0,
-                 notYet: 0, values: 0, errors: 0)
+                 notYet: 0, lacking: 0, values: 0, errors: 0)
 
 proc toValues(a: RefArray; ok: var bool): Values =
   result = emptyValues(dtypeNamed(a.dtype, ok), a.shape)
@@ -48,13 +48,45 @@ proc binaryNamed(function: string; ok: var bool): BinaryOp =
 
 include nimarray/compat/canfail
 
-proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool): bool {.canFail.} =
+proc intOr(a: RefArg; otherwise: int): int =
+  ## An argument that is an integer, or `none`.
+  if a.kind == "int": result = a.intValue
+  else: result = otherwise
+
+proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
-  ## arguments it does not read yet); `notYet` when it has the function and not for this dtype.
+  ## arguments it does not read yet); `notYet` when it has the function and not for this dtype;
+  ## `lacking` when the backend does not have the capability the function needs.
   result = false
   notYet = false
+  lacking = false
   var ok = false
-  if c.args.len == 1 and hasArg(c, "x"):
+  let views = c.function == "reshape" or c.function == "permute_dims" or c.function == "flip" or
+              c.function == "matrix_transpose" or c.function == "broadcast_to" or c.function == "slice"
+  if views:
+    if not has(backend, capViews):
+      lacking = true
+      return false
+    let v = toValues(arrayArg(c, "x"), ok)
+    if not ok: return false
+    let x = asarray(v, backend)
+    var y = x
+    if c.function == "reshape": y = reshape(x, arg(c, "shape").ints)
+    elif c.function == "permute_dims": y = permuteDims(x, arg(c, "axes").ints)
+    elif c.function == "matrix_transpose": y = matrixTranspose(x)
+    elif c.function == "broadcast_to": y = broadcastTo(x, arg(c, "shape").ints)
+    elif c.function == "flip":
+      let axis = arg(c, "axis")
+      if axis.kind == "none": y = flip(x)
+      elif axis.kind == "int": y = flip(x, axis.intValue)
+      else:
+        for a in axis.ints: y = flip(y, a)
+    else:
+      y = slice(x, arg(c, "axis").intValue, intOr(arg(c, "start"), unset),
+                intOr(arg(c, "stop"), unset), intOr(arg(c, "step"), 1))
+    got = toRef(values(y))
+    result = true
+  elif c.args.len == 1 and hasArg(c, "x"):
     let op = unaryNamed(c.function, ok)
     if not ok: return false
     let x = toValues(arrayArg(c, "x"), ok)
@@ -72,13 +104,13 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool):
     let x2 = toValues(arrayArg(c, "x2"), ok)
     if not ok: return false
     let t = promote(x1.dtype, x2.dtype, ok)
-    if not ok or not supports(op, t) or not sameShape(x1.shape, x2.shape):
+    if not ok or not supports(op, t):
       notYet = true
       return false
     got = toRef(values(apply(op, asarray(x1, backend), asarray(x2, backend))))
     result = true
 
-proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool;
+proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool;
             failure: var string): bool =
   ## `compute`, with a failure of the library caught: it is an error of the case, with its
   ## message, not the end of the test.
@@ -86,11 +118,11 @@ proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool;
   failure = ""
   when failuresCanBeCaught:
     try:
-      result = compute(c, backend, got, notYet)
+      result = compute(c, backend, got, notYet, lacking)
     except ArrayError as e:
       failure = e.msg
   else:
-    result = compute(c, backend, got, notYet)
+    result = compute(c, backend, got, notYet, lacking)
 
 proc conformance*(backend: Backend; quiet: bool): Tally =
   ## Runs every case the library can answer on one backend. `quiet` prints only errors.
@@ -110,8 +142,9 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
       result.cases = result.cases + 1
       var got = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
       var notYet = false
+      var lacking = false
       var failure = ""
-      if answer(c, backend, got, notYet, failure):
+      if answer(c, backend, got, notYet, lacking, failure):
         compared = compared + 1
         let v = compare(c, got)
         result.values = result.values + v.elements
@@ -125,6 +158,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
         result.errors = result.errors + 1
         echo "ERROR ", name(backend), " ", c.function, " ", c.label, ": the library failed: ", failure
       elif notYet: result.notYet = result.notYet + 1
+      elif lacking: result.lacking = result.lacking + 1
     result.casesCompared = result.casesCompared + compared
     if compared == 0:
       result.withoutCandidate = result.withoutCandidate + 1
@@ -137,7 +171,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
           (if maxUlp >= farUlp: "far" else: $int(maxUlp) & " ulp"), " away (", tolerance, " allowed)"
   if not quiet:
     echo "conformance ", name(backend), ": ", result.compared, " of ", result.functions, " functions compared, ",
-      result.casesCompared, " of ", result.cases, " cases, ", result.notYet, " not yet, ", result.values, " values, ",
+      result.casesCompared, " of ", result.cases, " cases, ", result.notYet, " not yet, ", result.lacking, " need a capability it lacks, ", result.values, " values, ",
       result.errors, " errors"
 
 proc promotion*(quiet: bool): Tally =

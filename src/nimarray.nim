@@ -5,6 +5,6 @@
 ## numbers live is its backend, both values (decisions 0011 and 0015). This file and everything
 ## it imports compile on Nim 2.4, on Nimony and with `nim js` (decisions 0002 and 0008).
 
-import nimarray/[version, dtypes, values, ops, backend, functions]
+import nimarray/[version, dtypes, values, scalars, shapes, reshaping, ops, backend, functions]
 import nimarray/compat/[failing, single]
-export version, dtypes, values, ops, backend, functions, failing, single
+export version, dtypes, values, scalars, shapes, reshaping, ops, backend, functions, failing, single

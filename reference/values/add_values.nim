@@ -329,4 +329,249 @@ tol 0
 in x1 float32 12 : bfc3087e bf8c1fb6 3fd86efc bf1314f7 bf30f71b bfc1d7f5 3f21a2fd beed4b25 3f005174 beff9ad2 bea95444 bfeb1613
 in x2 float64 12 : bffc629712eded06 bfa71e69cf2c9f00 bfdc01f49a727838 3ffb366ca0e1d35e 3fef8a5b55e5e2d0 bffce34d288f0f90 3f86953d1df42900 bffad355937d98b0 bff497fdb2470a5a 3ffc4107f0c92cb8 3ff44abee5894042 bfbbe2d56fe365a0
 out float64 12 : c00a61d36976f683 bff23cea0e7964f8 3ff40d62596361f2 3ff2051d30e1d35e 3fd2d6efebcbc5a0 c00a8f25e44787c8 3fe48eb49477d0a4 c0011ed75dbecc58 bfe925cce48e14b4 3ff4443160c92cb8 3fee00398b128084 bfff20efb6fe365a
+case broadcast/float64/3x1+1x4
+tol 0
+in x1 float64 3,1 : bfe8d75f37364758 bfa3315b6ad69ac0 3ff95a548ec8c480
+in x2 float64 1,4 : bffa9a7a1ef29536 bfdc19da7764bf98 bfe8243e705950c8 bff4a57760fef154
+out float64 3,4 : c0038314dd46dc71 bff3722639745392 bff87dced3c7cc10 c00088937e4d0a80 bffb3404fa494a0c bfde8005e4bf92f0 bfe957542706ba74 bff53f023c55a62a bfb40259029d0b60 3ff253ddf0ef949a 3fea906aad383838 3fd2d374b7274cb0
+case broadcast/float64/4+3x4
+tol 0
+in x1 float64 4 : 3ff065d2e680dfc2 3fee7d54fe2e10bc bffd0ae8825e9260 bfe22e9c0eff1e54
+in x2 float64 3,4 : bfecc695ef077088 3ff60cbe2b78ec9c bfeb8fdfab4f50ac 3fd0ccdce1c38c10 3ff8f8356b10efc0 3fec35cac8571c9c bff3f6e0f04b8422 3fef9303b4c0d7cc 3ff53f24c3348896 bff402bf2321b188 3fad234393a00840 bfd2f085dc9d4da8
+out float64 3,4 : 3fc0143f77e93bf0 4002a5b45547fa7d c005696c2c031d5b bfd3905b3c3ab098 4004af0428c8e7c1 3ffd598fe34296ac c00880e4b9550b41 3fdac8cf4b8372f0 4002d27bd4dab42c bfd31052902aa4a8 bffc21ce65c1921e bfeba6defd4dc528
+case broadcast/float64/3x4+4
+tol 0
+in x1 float64 3,4 : bff337140af14ca2 3fe23ec26c8cdc24 bfe29cb867745014 3ff74de7325f0d0c bff2c820050fecc6 3ff34c54bdb674ac bffd51b70312cc5a bfe5223b48d18904 3ff28814eefe0568 bff8e8cc241a5d06 3ff66e5dc08bb0c2 3ff40dfe98816a9c
+in x2 float64 4 : bfd44ec52ba58798 bfeec5261b5b1d8c 3fe96a5fcb95ace8 3fdaaa3b3e01b098
+out float64 3,4 : bff84ac555daae88 bfd90cc75d9c82d0 3fcb369d90857350 3ffdf87601df7932 bff7dbd14ff94eac 3fcf4e0d80472f30 bff09c871d47f5e6 bfcf3476a742c2e0 3feae8c748294704 c00425af98e3f5e6 400191c6d32b439b 3ffab88d6801d6c2
+case broadcast/float64/scalar+3x4
+tol 0
+in x1 float64 - : bfe7ac777958a344
+in x2 float64 3,4 : bfb12595dfb55b60 bfeae42619a1ac64 3ff093df4b5d4fd2 3ffa74ab5da800a4 bffba1792ba7c57e 3ffc2a2ec0bdd118 3fe8d383e7fef2ec bff25ed6a8d33990 bfa62c43fba49840 3fd4fb8163458820 bfe8c1f3ffd79c58 bfe233abf4ada568
+out float64 3,4 : bfe9d12a354f4eb0 bff9484ec97d27d4 3fd2f68e3ac3f8c0 3fed3cdf41f75e04 c003bbda742a0b90 3ff053f304117f76 3fa270c6ea64fa80 bffe3512657f8b32 bfe90f3bb912ecc8 bfda5d6d8f6bbe68 bff83735bc981fce bff4f011b7032456
+case broadcast/float64/3x4+scalar
+tol 0
+in x1 float64 3,4 : 3ff47315e28f6fee bff7e205b8ffbc0c 3ff86a1bbc21e1be bff9c15bbe665666 bfb47d0906e7cec0 bfdb066a820dc3e8 bffeb0a858d3ad8c bff1e325478fa842 3ffd15e694aa1248 3fd39d5fcb979f60 3ff639a7b66efec0 bff1c6c8235f295c
+in x2 float64 - : bfe39e4b8617aca4
+out float64 3,4 : 3fe547e03f073338 c000d895be05c92f 3fed35ebf22c16d8 c001c840c0b9165c bfe62deca6f4a67c bff090c0638f474c c0043fe70defc1ef bffbb24b0a9b7e94 3ff346c0d19e3bf6 bfd39f374097b9e8 3fe8d503e6c650dc bffb95ede66affae
+case broadcast/float64/2x1x3+4x1
+tol 0
+in x1 float64 2,1,3 : bff6b8821c825fd4 bfe465d4e00b50a0 bfffc1d2743f3b4e bfe7f3cf02bd5f64 3fe35ef9973f1840 bfdfa6eb93f67040
+in x2 float64 4,1 : bffa6bd7b13ad5ae bfc4b04e11ccdba0 3ff7ced658cfc358 bfd6c5e48e7a36d8
+out float64 2,4,3 : c008922ce6de9ac1 c0024f6110a03eff c00d16d512bd087e bff94e8bdebbfb48 bfe991e8647e8788 c0012bee1b3c6b61 3fb16543c4d63840 3feb37d7d1943610 bfdfcbf06dbddfd8 bffc69fb4020ed8a bfefc8c727486c0c c002b9a5cbeee482 c00332df994cc2b0 bff0bc5ae59b498e c0012ac94b1c38df bfed1fe28730964c 3fdc65cc2597c2b0 bfe4ff894e6e6f08 3fe7a9ddaee2274c 4000bf299237a7bc 3fefca36e7a44e90 bff1ab60a4fd3d68 3fcff01d4007f350 bfeb36681138538c
+case broadcast/float64/1+5
+tol 0
+in x1 float64 1 : 3ff634a37caf56d6
+in x2 float64 5 : 3fff2142d05a9efc bfc23d984271a860 bff84b231fc78c54 bffa8d31614e4bc8 bfc3920ed231e3b0
+out float64 5 : 400aaaf32684fae9 3ff3ecf0746121ca bfc0b3fd18c1abf0 bfd16237927bd3c8 3ff3c261a2691a60
+case broadcast/float64/2x3+2x3
+tol 0
+in x1 float64 2,3 : bfb08526b3b574e0 bfc2f8d2b6d2c140 3ff23e59d2d20d32 3fd5ef906246c808 bfe0c4db58a0c62c bfd74c9323923df8
+in x2 float64 2,3 : 3fc1119cf535a350 3ff0cdb66255f8e0 3fd1c343e02bd9d8 bff344ebd718d66c 3ff0cd27152e3410 3fe50e4b57e4c58c
+out float64 2,3 : 3fb19e1336b5d1c0 3fecdd3816f74170 3ff6af2acadd03a8 bfeb920f7d0e48d4 3fe0d572d1bba1f4 3fd2d0038c374d20
+case broadcast/float64/0+1
+tol 0
+in x1 float64 0 :
+in x2 float64 1 : 3fea9cc8f40c9c80
+out float64 0 :
+case broadcast/float64/2x0+1x1
+tol 0
+in x1 float64 2,0 :
+in x2 float64 1,1 : 3fd7ddf47bedef28
+out float64 2,0 :
+case broadcast/float64/scalar+scalar
+tol 0
+in x1 float64 - : 3ffc0232aca3eed0
+in x2 float64 - : bfd563abfa820ab0
+out float64 - : 3ff6a947ae036c24
+case broadcast/float64/1x1+1
+tol 0
+in x1 float64 1,1 : bfc99e9a5df3fd90
+in x2 float64 1 : 3ff2786ecf3d48c4
+out float64 1,1 : 3fee893706fd9224
+case broadcast/float32/3x1+1x4
+tol 0
+in x1 float32 3,1 : bf779e25 3f3efcba 3fa6fbff
+in x2 float32 1,4 : 3ff526f6 3fad0549 bf1f050a bff9f545
+out float32 3,4 : 3f72afc7 3ec4d8da bfcb5198 c03ae22c 402a52aa 400641d3 3dffbd80 bf9a76e8 404e117a 402a00a4 3f2ef2f4 bf25f28c
+case broadcast/float32/4+3x4
+tol 0
+in x1 float32 4 : bfc8b4b4 3f986bcd 3fd64cc1 3fd3d39c
+in x2 float32 3,4 : bf656a0f 3c600ce6 3f0dc0f1 be4a6d61 3fb8701a 3fde0552 bf6cdfe0 bf26ec3b bff1f29c 3dfec005 bfe62aca bff62d33
+out float32 3,4 : c01db4de 3f9a2be7 400e969d 3fba85f0 be0224d0 403b3890 3f3fb9a2 3f805d7e c05d53a8 3fa857cd bdfde090 be89665c
+case broadcast/float32/3x4+4
+tol 0
+in x1 float32 3,4 : 3f12ee69 bebc7bff bff9eef1 bd6780cc bf1d131b bff798a3 bfef1d0a 3f1dc113 3e9410a3 3eae6bd4 3f454a9c bfd72eff
+in x2 float32 4 : bf9aa297 3fd15ffe bf045a12 3e676070
+out float32 3,4 : bf2256c5 3fa240fe c01e0dfd 3e2d803d bfe92c24 be98e294 c018a50a 3f57992f bf6b3cdc 3ffcfaf3 3e81e114 bfba42f1
+case broadcast/float32/scalar+3x4
+tol 0
+in x1 float32 - : bef39b95
+in x2 float32 3,4 : bf642543 bf9ec530 bfc12252 bf1e141d bd9fa9d4 3f88eaac 3feca77e 3e2e554d bec6d8be 3e078257 3e8a932c 3fb9cedc
+out float32 3,4 : bfaef987 bfdbac15 bffe0937 bf8bf0f4 bf0dc305 3f18078e 3fafc099 be9c70ee bf5d3a2a beafda6a be5210d2 3f79cfee
+case broadcast/float32/3x4+scalar
+tol 0
+in x1 float32 3,4 : bfd6250e bf8dc526 3d1435f6 3f0d1bd2 3e2b0876 bf00b4a7 3fce766c 3fd72f55 bf6d9e05 3ea79aaa 3ef53105 bfa16366
+in x2 float32 - : 3edd9a4c
+out float32 3,4 : bf9ebe7b bf2cbd26 3ef0210b 3f7be8f8 3f198f44 bd8f3c08 4002ee80 40074af4 befda1be 3f429a7b 3f6965a8 bf53f9a6
+case broadcast/float32/2x1x3+4x1
+tol 0
+in x1 float32 2,1,3 : bf474ee5 bfc3b8d2 bfd518b1 bfa53f34 bfd13375 bf85a907
+in x2 float32 4,1 : bff258df be92c9a7 bf53d306 3d81b206
+out float32 2,4,3 : c02b0029 c05b08d8 c063b8c8 bf8859dc bfe86b3c bff9cb1b bfcd90f6 c016d12a c01f811a bf3718a4 bfbb9db2 bfccfd91 c04bcc0a c061c62a c03c00f3 bfc9f19e bff5e5df bfaa5b71 c007945c c01d8e7c bfef928a bf9d2414 bfc91855 bf7b1bcd
+case broadcast/float32/1+5
+tol 0
+in x1 float32 1 : bf7148b4
+in x2 float32 5 : 3f86c774 3f1a33d1 3e706f83 3f8458f8 3fd04968
+out float32 5 : 3de231a0 beae29c6 bf352cd3 3dbb49e0 3f2f4a1c
+case broadcast/float32/2x3+2x3
+tol 0
+in x1 float32 2,3 : bf9b68d7 3fbf8954 bea44c5f 3d338f36 3f9421e8 bfa2c226
+in x2 float32 2,3 : bf5c5cde 3e51d709 3f889071 bf5bdbfb bff8de6c bf89207d
+out float32 2,3 : c004cba3 3fd9c435 3f3efab2 bf50a308 bf497908 c015f152
+case broadcast/float32/0+1
+tol 0
+in x1 float32 0 :
+in x2 float32 1 : 3f82e8f8
+out float32 0 :
+case broadcast/float32/2x0+1x1
+tol 0
+in x1 float32 2,0 :
+in x2 float32 1,1 : bfd9d737
+out float32 2,0 :
+case broadcast/float32/scalar+scalar
+tol 0
+in x1 float32 - : 3f86945b
+in x2 float32 - : bff39091
+out float32 - : bf59f86c
+case broadcast/float32/1x1+1
+tol 0
+in x1 float32 1,1 : 3e813381
+in x2 float32 1 : bec37e2c
+out float32 1,1 : be049556
+case broadcast/int8/3x1+1x4
+tol 0
+in x1 int8 3,1 : 127 -128 -52
+in x2 int8 1,4 : 127 -128 55 -96
+out int8 3,4 : -2 -1 -74 31 -1 0 -73 32 75 76 3 108
+case broadcast/int8/4+3x4
+tol 0
+in x1 int8 4 : 127 -128 71 -84
+in x2 int8 3,4 : 127 -128 93 -64 -33 -34 -68 100 56 -73 -25 87
+out int8 3,4 : -2 0 -92 108 94 94 3 16 -73 55 46 3
+case broadcast/int8/3x4+4
+tol 0
+in x1 int8 3,4 : 127 -128 40 32 93 -14 -14 81 -57 38 -24 -38
+in x2 int8 4 : 127 -128 31 42
+out int8 3,4 : -2 0 71 74 -36 114 17 123 70 -90 7 4
+case broadcast/int8/scalar+3x4
+tol 0
+in x1 int8 - : 127
+in x2 int8 3,4 : 127 -128 79 5 -99 76 -15 50 40 -49 7 82
+out int8 3,4 : -2 -1 -50 -124 28 -53 112 -79 -89 78 -122 -47
+case broadcast/int8/3x4+scalar
+tol 0
+in x1 int8 3,4 : 127 -128 19 -8 -10 -74 -35 -60 -67 -85 -88 8
+in x2 int8 - : 127
+out int8 3,4 : -2 -1 -110 119 117 53 92 67 60 42 39 -121
+case broadcast/int8/2x1x3+4x1
+tol 0
+in x1 int8 2,1,3 : 127 -128 22 -79 55 -41
+in x2 int8 4,1 : 127 -128 80 -15
+out int8 2,4,3 : -2 -1 -107 -1 0 -106 -49 -48 102 112 113 7 48 -74 86 49 -73 87 1 -121 39 -94 40 -56
+case broadcast/int8/1+5
+tol 0
+in x1 int8 1 : 127
+in x2 int8 5 : 127 -128 28 79 27
+out int8 5 : -2 -1 -101 -50 -102
+case broadcast/int8/2x3+2x3
+tol 0
+in x1 int8 2,3 : 127 -128 8 -23 87 52
+in x2 int8 2,3 : 127 -128 18 37 -45 93
+out int8 2,3 : -2 0 26 14 42 -111
+case broadcast/int8/0+1
+tol 0
+in x1 int8 0 :
+in x2 int8 1 : 127
+out int8 0 :
+case broadcast/int8/2x0+1x1
+tol 0
+in x1 int8 2,0 :
+in x2 int8 1,1 : 127
+out int8 2,0 :
+case broadcast/int8/scalar+scalar
+tol 0
+in x1 int8 - : 127
+in x2 int8 - : 127
+out int8 - : -2
+case broadcast/int8/1x1+1
+tol 0
+in x1 int8 1,1 : 127
+in x2 int8 1 : 127
+out int8 1,1 : -2
+case broadcast/uint64/3x1+1x4
+tol 0
+in x1 uint64 3,1 : 18446744073709551615 0 99
+in x2 uint64 1,4 : 18446744073709551615 0 19 41
+out uint64 3,4 : 18446744073709551614 18446744073709551615 18 40 18446744073709551615 0 19 41 98 99 118 140
+case broadcast/uint64/4+3x4
+tol 0
+in x1 uint64 4 : 18446744073709551615 0 13 88
+in x2 uint64 3,4 : 18446744073709551615 0 57 25 0 55 71 50 91 76 98 90
+out uint64 3,4 : 18446744073709551614 0 70 113 18446744073709551615 55 84 138 90 76 111 178
+case broadcast/uint64/3x4+4
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 63 65 24 51 92 28 38 9 42 23
+in x2 uint64 4 : 18446744073709551615 0 98 15
+out uint64 3,4 : 18446744073709551614 0 161 80 23 51 190 43 37 9 140 38
+case broadcast/uint64/scalar+3x4
+tol 0
+in x1 uint64 - : 18446744073709551615
+in x2 uint64 3,4 : 18446744073709551615 0 7 51 99 24 33 68 100 1 83 39
+out uint64 3,4 : 18446744073709551614 18446744073709551615 6 50 98 23 32 67 99 0 82 38
+case broadcast/uint64/3x4+scalar
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 92 79 28 14 85 89 41 81 76 76
+in x2 uint64 - : 18446744073709551615
+out uint64 3,4 : 18446744073709551614 18446744073709551615 91 78 27 13 84 88 40 80 75 75
+case broadcast/uint64/2x1x3+4x1
+tol 0
+in x1 uint64 2,1,3 : 18446744073709551615 0 15 59 8 17
+in x2 uint64 4,1 : 18446744073709551615 0 61 12
+out uint64 2,4,3 : 18446744073709551614 18446744073709551615 14 18446744073709551615 0 15 60 61 76 11 12 27 58 7 16 59 8 17 120 69 78 71 20 29
+case broadcast/uint64/1+5
+tol 0
+in x1 uint64 1 : 18446744073709551615
+in x2 uint64 5 : 18446744073709551615 0 73 19 44
+out uint64 5 : 18446744073709551614 18446744073709551615 72 18 43
+case broadcast/uint64/2x3+2x3
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 76 72 41 24
+in x2 uint64 2,3 : 18446744073709551615 0 56 44 39 83
+out uint64 2,3 : 18446744073709551614 0 132 116 80 107
+case broadcast/uint64/0+1
+tol 0
+in x1 uint64 0 :
+in x2 uint64 1 : 18446744073709551615
+out uint64 0 :
+case broadcast/uint64/2x0+1x1
+tol 0
+in x1 uint64 2,0 :
+in x2 uint64 1,1 : 18446744073709551615
+out uint64 2,0 :
+case broadcast/uint64/scalar+scalar
+tol 0
+in x1 uint64 - : 18446744073709551615
+in x2 uint64 - : 18446744073709551615
+out uint64 - : 18446744073709551614
+case broadcast/uint64/1x1+1
+tol 0
+in x1 uint64 1,1 : 18446744073709551615
+in x2 uint64 1 : 18446744073709551615
+out uint64 1,1 : 18446744073709551614
+case broadcast/mixed/int8-3x1+float32-4
+tol 0
+in x1 int8 3,1 : 127 -128 8
+in x2 float32 4 : 3feb03dc 3f074c72 be0815ef 3f8334ed
+out float32 3,4 : 4300d608 42ff0e99 42fdbbf5 4300066a c2fc53f1 c2fef167 c3002205 c2fdf32c 411d607c 410874c7 40fbbf51 4110669e
 """

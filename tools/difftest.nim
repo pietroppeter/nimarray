@@ -27,6 +27,7 @@ proc difftest*(quiet: bool): Tally =
     result.cases = result.cases + t.cases
     result.casesCompared = result.casesCompared + t.casesCompared
     result.notYet = result.notYet + t.notYet
+    result.lacking = result.lacking + t.lacking
     result.values = result.values + t.values
     result.errors = result.errors + t.errors
 

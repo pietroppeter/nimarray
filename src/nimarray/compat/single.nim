@@ -16,3 +16,16 @@ proc toSingle*(x: float): float =
   ## ```
   when defined(js): result = fround(x)
   else: result = float(float32(x))
+
+proc single*(x: float): float32 =
+  ## `x` rounded to the nearest float32, as a `float32`: what is stored in a float32 buffer.
+  ## (On JavaScript a `float32` is still a 64-bit number, so it is rounded by hand.)
+  ##
+  ## ```nim
+  ## echo float(single(0.1))
+  ## ```
+  ## ```text
+  ## 0.10000000149011612
+  ## ```
+  when defined(js): result = float32(fround(x))
+  else: result = float32(x)
