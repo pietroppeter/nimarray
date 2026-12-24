@@ -210,6 +210,9 @@ proc assign*(a: Array; indices: openArray[Index]; value: Array) {.canFail.} =
   ## ```text
   ## [[1, 2, 3], [0, 9, 9]]
   ## ```
+  if kind(dtype(value)) == dkFloat and (kind(dtype(a)) == dkSigned or kind(dtype(a)) == dkUnsigned):
+    fail("writing " & name(dtype(value)) & " into an array of " & name(dtype(a)) &
+         " would lose the fractions: convert the value first, with astype")
   let part = index(a, indices)
   write(part, astype(value, dtype(part), copy = false))
 

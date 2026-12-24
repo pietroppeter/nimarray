@@ -17,4 +17,4 @@ import test_draw
 import test_open
 import test_random
 
-echo "ok: 12 test files"
+echo "ok: 13 test files"

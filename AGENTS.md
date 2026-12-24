@@ -228,7 +228,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **`astype` never fails on a number** (decision 0047): integers wrap around, a float loses its
   fraction, and a float the integer cannot hold becomes the nearest end of its range, a NaN 0.
   `tools/reference.py` has no case there, because NumPy's own answer moves. `floatToSigned` and
-  `floatToUnsigned` (`kernels.nim`) are the one place that says it.
+  `floatToUnsigned` (`kernels.nim`) are the one place that says it. A write through brackets still
+  refuses a float for integers: `assign` checks it, not `astype`.
 - **Several dtypes are promoted together**, with `resultType` on the whole list, never two at a
   time: `int8`, `uint16` and `float32` make `float32`, and pair by pair they make `float64`.
 - `src/nimarray/limits.nim` has what a program asks of a dtype (`finfo`, `iinfo`, `resultType`
