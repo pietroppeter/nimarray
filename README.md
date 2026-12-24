@@ -20,6 +20,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 - [Coverage map](https://pietroppeter.github.io/nimarray/coverage/): every function of the standard, and where nimarray stands on it.
 - [Side quests](https://pietroppeter.github.io/nimarray/side-quests/): playful and historical detours, and their guidelines.
 - [Nim 2 and Nimony](https://pietroppeter.github.io/nimarray/two-compilers/): what differs between the two compilers, as we find it.
+- [Reference](https://pietroppeter.github.io/nimarray/api/): every exported name, with a small example; made from the source.
 - [Switches](https://pietroppeter.github.io/nimarray/switches/): the compile switches, and what is tested.
 - [Decisions](https://pietroppeter.github.io/nimarray/decisions/): every choice, short and dated.
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.

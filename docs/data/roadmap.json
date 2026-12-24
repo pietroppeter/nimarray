@@ -93,6 +93,17 @@
           "status": "done",
           "post": "how-other-languages-do-arrays",
           "pr": "7"
+        },
+        {
+          "id": "api-docs",
+          "kind": "tooling",
+          "title": "An API reference made from the source, with examples that run",
+          "what": "tools/apidoc.nim reads every exported name of src/ with its doc comment and its examples; the page Reference shows them; a check in CI fails when a name has no doc comment, a function has no example, or an example does not print what it says.",
+          "done_when": "The page lists what src/ exports today, and the check fails on an undocumented name, a function without an example and a wrong output.",
+          "owner": "Set up the nimarray stage",
+          "status": "done",
+          "post": "docs-that-cannot-lie",
+          "pr": "20"
         }
       ]
     },
