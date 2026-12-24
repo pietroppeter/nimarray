@@ -1,0 +1,7 @@
+Nim 2.4.4, C | masked: ok (11 answers of numpy.ma on a table of 6 by 7, on every backend; true beside a hole)
+Nim 2.4.4, JavaScript on Node | masked: ok (11 answers of numpy.ma on a table of 6 by 7, on every backend; true beside a hole)
+Nimony 26f2211 | masked: ok (11 answers of numpy.ma on a table of 6 by 7, on every backend; true beside a hole)
+Nim 2.4.4, C | NA 1954, NA + 1 1954, NaN + 1 0, NA + NaN 1954, NaN + NA 0
+Nim 2.4.4, C, -d:release | NA 1954, NA + 1 1954, NaN + 1 0, NA + NaN 0, NaN + NA 1954
+Nim 2.4.4, JavaScript on Node | NA 0, NA + 1 0, NaN + 1 0, NA + NaN 0, NaN + NA 1954
+Nimony 26f2211 | NA 1954, NA + 1 1954, NaN + 1 0, NA + NaN 1954, NaN + NA 0
