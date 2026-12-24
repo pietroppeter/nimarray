@@ -298,6 +298,15 @@
       ],
       "steps": [
         {
+          "id": "human-decisions",
+          "kind": "tooling",
+          "title": "Track the human decisions",
+          "what": "A short record of every decision Pietro takes, beside the decision records (which the threads mostly write): a file in YAML, read with yammy, with for each decision its date, a little context, a summary and a class; a living page built from it; and a rule for who records a new one and when. Its post looks back at every decision of phases 0 and 1, to try the classes and to see where his judgment pushes. Pietro was not sure of the kind: tooling for now.",
+          "done_when": "The file holds the decisions of phases 0 and 1, the page shows them, and Pietro has chosen the classes.",
+          "owner": "Track the human decisions",
+          "status": "started"
+        },
+        {
           "id": "formula-gaps",
           "kind": "build",
           "title": "What the formulas wait for",
