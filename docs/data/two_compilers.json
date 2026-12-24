@@ -390,11 +390,11 @@
     {
       "id": "operator-strength",
       "area": "Syntax",
-      "title": "The strength of `@`, `//` and `%`",
-      "nim2": "An operator's strength comes from its first character. `//` and `%` are as strong as `*`, as in Python. `@` is the weakest of all, weaker than `+`, `==` and `and`: `x @ w + b` is `x @ (w + b)`, where Python reads `(x @ w) + b`.",
-      "nimony": "The same.",
-      "do": "`@` goes through `matrixProductOf` (`src/nimarray/compat/syntax.nim`), which sees the syntax and refuses a product whose side is an operator without parentheses.",
-      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`, and decision 0029"
+      "title": "The strength of an operator, and the Unicode ones",
+      "nim2": "An operator's strength comes from its first character. `//` and `%` are as strong as `*`, as in Python. `@` is the weakest of all, weaker than `+`, `==` and `and`: `x @ w + b` is `x @ (w + b)`, where Python reads `(x @ w) + b`. Nim also has Unicode operators: `∙ ∘ × ⊗` and others are as strong as `*`, `± ⊕` and others as `+`. The characters that look like them (`·`, `⋅`, `•`) are not operators.",
+      "nimony": "The same: `∙`, `⊗` and `×` as plain procedures group as `*` at the pin.",
+      "do": "The matrix product is `∙`, a plain procedure in `src/nimarray/operators.nim`: no macro and no plugin. `@` is not defined on arrays (decision 0029).",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim` on Nim 2, JavaScript and Nimony, and decision 0029"
     }
   ]
 }

@@ -1,8 +1,7 @@
 ## What needs to look at a program's text before its types: the indices between the brackets
-## (`_` is not a name a program can use, so it is replaced first) and the matrix product
-## written `@` (refused without parentheses beside another operator).
+## (`_` is not a name a program can use, so it is replaced first).
 ##
-## On Nim 2 both are macros. On Nimony each is a plugin, a small program in `plugins/` that
+## On Nim 2 it is a macro. On Nimony it is a plugin, a small program in `plugins/` that
 ## the compiler runs: Nimony at the pin runs a `macro` through one file per macro, so two
 ## modules compiled at once read each other's answers (the page Nim 2 and Nimony), and a
 ## plugin has a file per call. The two say the same; `tests/test_operators.nim` runs both.
@@ -11,8 +10,6 @@ when defined(nimony):
     ## One index between the brackets, as a value: `_` becomes `wholeAxis`, a bar becomes
     ## `stepped`, `a ..< b` becomes `a .. before(b)`, the rest goes to `toIndex`.
 
-  template matrixProductOf*(x1, x2: untyped): untyped {.plugin: "plugins/product".}
-    ## `matmul(x1, x2)`, or an error when either side is an operator without parentheses.
 else:
   import std/macros
 
@@ -54,24 +51,3 @@ else:
       else:
         result = newCall(ident"toIndex", n)
     result = convert(i)
-
-  macro matrixProductOf*(x1, x2: untyped): untyped =
-    ## `matmul(x1, x2)`, or an error when either side is an operator without parentheses:
-    ## what `x1 @ x2` is. `x @ w + b` reaches here as `x` and `w + b`, and is refused; a chain,
-    ## `a @ b @ c`, is allowed.
-    ##
-    ## ```nim
-    ## let x = asarray(@[@[1, 2], @[3, 4]])
-    ## echo matrixProductOf(x, x), " ", compiles(matrixProductOf(x, x + x))
-    ## echo x @ x @ x                      # a chain is read from the left, as in Python
-    ## ```
-    ## ```text
-    ## [[7, 10], [15, 22]] false
-    ## [[37, 54], [81, 118]]
-    ## ```
-    # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
-    let chain = x1.kind == nnkInfix and x1[0].eqIdent("@")
-    if (x1.kind == nnkInfix and not chain) or x1.kind == nnkPrefix or x2.kind == nnkInfix:
-      error("`@` binds more loosely than every other operator in Nim: `x @ w + b` would be " &
-            "`x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
-    result = newCall(ident"matmul", x1, x2)

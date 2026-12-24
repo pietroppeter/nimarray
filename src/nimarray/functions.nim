@@ -981,7 +981,7 @@ proc T*(x: Array): Array {.canFail.} =
   ##
   ## ```nim
   ## let x = asarray(@[@[1, 2, 3], @[4, 5, 6]])
-  ## echo x.T, " ", x.T @ x.T.T, " ", fails(asarray(@[1, 2]).T)
+  ## echo x.T, " ", x.T.matmul(x.T.T), " ", fails(asarray(@[1, 2]).T)
   ## ```
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]] [[17, 22, 27], [22, 29, 36], [27, 36, 45]] true
