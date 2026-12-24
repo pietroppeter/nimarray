@@ -272,6 +272,15 @@
           "done_when": "The same seeds give the same numbers as NumPy for the draws scikit-learn uses.",
           "owner": "Build random numbers",
           "status": "started"
+        },
+        {
+          "id": "milestone-2",
+          "kind": "plan",
+          "title": "Milestone M2, and a look back at phase 1",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan of the next two phases, their steps and their milestones. For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
+          "done_when": "The steps random and open-backends are merged, the post is on the site with the proof run in it, and Pietro has read the retrospective and answered what it asks.",
+          "status": "started",
+          "owner": "Set up the nimarray stage"
         }
       ]
     },
