@@ -27,7 +27,7 @@ const notYet* = [
 
 # formula: linear-predictor
 proc linearPredictor*(X, w, b: Array): Array {.canFail.} =
-  result = (X @ w) + b
+  result = X ∙ w + b
 
 # formula: sigmoid
 proc sigmoid*(z: Array): Array {.canFail.} =
@@ -39,8 +39,8 @@ proc logLoss*(y, p: Array): Array {.canFail.} =
 
 # formula: logistic-gradient
 proc logisticGradient*(X, y, w: Array): Array {.canFail.} =
-  let p = 1 / (1 + exp(-(X @ w)))
-  result = (X.T @ (p - y)) / shape(y)[0]
+  let p = 1 / (1 + exp(-(X ∙ w)))
+  result = X.T ∙ (p - y) / shape(y)[0]
 
 # formula: gradient-step
 proc gradientStep*(w, grad, rate: Array): Array {.canFail.} =
@@ -49,7 +49,7 @@ proc gradientStep*(w, grad, rate: Array): Array {.canFail.} =
 
 # formula: least-squares-step
 proc leastSquaresStep*(X, y, w, rate: Array): Array {.canFail.} =
-  result = w - ((rate * 2 / shape(y)[0] * X.T) @ ((X @ w) - y))
+  result = w - rate * 2 / shape(y)[0] * X.T ∙ (X ∙ w - y)
 
 # formula: mean-squared-error
 # detour: no power yet, so the square is a product
@@ -87,7 +87,7 @@ proc normalizeRows*(X: Array): Array {.canFail.} =
 proc distancesExpanded*(X, Y: Array): Array {.canFail.} =
   let XX = sum(X * X, axis = 1)[_, newaxis]
   let YY = sum(Y * Y, axis = 1)[newaxis, _]
-  result = XX - ((2 * X) @ Y.T) + YY
+  result = XX - 2 * X ∙ Y.T + YY
 
 # formula: distances-broadcast
 # detour: no power yet, so the square is a product
@@ -103,12 +103,12 @@ proc rbfKernel*(D, gamma: Array): Array {.canFail.} =
 proc cosineSimilarity*(X, Y: Array): Array {.canFail.} =
   let nx = sqrt(sum(X * X, axis = 1))
   let ny = sqrt(sum(Y * Y, axis = 1))
-  result = (X @ Y.T) / (nx[_, newaxis] * ny[newaxis, _])
+  result = X ∙ Y.T / (nx[_, newaxis] * ny[newaxis, _])
 
 # formula: covariance
 proc covariance*(X: Array): Array {.canFail.} =
   let Xc = X - mean(X, axis = 0)
-  result = (Xc.T @ Xc) / (shape(X)[0] - 1)
+  result = Xc.T ∙ Xc / (shape(X)[0] - 1)
 
 # formula: moving-average
 proc movingAverage*(a: Array): Array {.canFail.} =
@@ -148,12 +148,12 @@ proc oneHot*(y: Array): Array {.canFail.} =
 
 # formula: power-iteration
 proc powerIteration*(A, v: Array): Array {.canFail.} =
-  let u = A @ v
-  result = u / sqrt(u @ u)
+  let u = A ∙ v
+  result = u / sqrt(u ∙ u)
 
 # formula: conjugate-gradient-step
 proc conjugateGradientStep*(A, x, r, p: Array): Array {.canFail.} =
-  let alpha = (r @ r) / (p @ A @ p)
+  let alpha = r ∙ r / (p ∙ A ∙ p)
   result = x + alpha * p
 
 # formula: reverse-and-last

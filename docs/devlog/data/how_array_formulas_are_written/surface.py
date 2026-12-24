@@ -22,7 +22,7 @@ order = [l[0] for l in libraries]
 # For each thing: its question, then one cell per library, in the order above: (code, note).
 things = [
     ("product", "Multiplying", "Two arrays, item by item; and a matrix product.", [
-        ("a * b\na @ b", "`@` in parentheses beside another operator; `matmul(a, b)` too"),
+        ("a * b\na ∙ b", "`∙` is as strong as `*`; `a.matmul(b)` on a plain keyboard"),
         ("a *. b\na * b", "`*` is the matrix product; a dot marks item by item"),
         ("a |*| b\na * b", "`*` is the matrix product"),
         ("a *. b\na * b", "`*` is the matrix product"),

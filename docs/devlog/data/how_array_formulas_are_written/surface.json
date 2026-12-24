@@ -73,8 +73,8 @@
    "cells": [
     {
      "library": "nimarray",
-     "code": "a * b\na @ b",
-     "note": "`@` in parentheses beside another operator; `matmul(a, b)` too"
+     "code": "a * b\na ∙ b",
+     "note": "`∙` is as strong as `*`; `a.matmul(b)` on a plain keyboard"
     },
     {
      "library": "Arraymancer",

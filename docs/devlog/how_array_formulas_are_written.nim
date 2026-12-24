@@ -135,14 +135,16 @@ earlier research posts compare designs; this one compares what a user types, and
   who knows Arraymancer will have to learn that; a Python user will not.
 - **A quarter of the real uses of `@` stand beside another operator.** scikit-learn and SciPy
   write `@` {atAll} times; {atBeside} of them have another operator next to them without
-  parentheses, and {atChain} more are chains, `a @ b @ c`. As decision 0029 was first
-  proposed, all {atBeside + atChain} ({pct(atBeside + atChain, atAll)}) needed parentheses
-  added when typed in nimarray. The chains need not, since Nim reads them as Python does:
-  the step took that in, and a chain now compiles. The {atBeside} remain.
-- **Nim can give the matrix product Python's strength, with another spelling.** An operator
-  whose first character is `*` or `%` is as strong as `*`: `x *@ w + b` means `(x *@ w) + b`
-  on Nim and on Nimony, as a plain procedure. Nobody knows that spelling; R's `%*%` has the
-  same property and half a century of users.
+  parentheses, and {atChain} more are chains, `a @ b @ c`. In Nim, `@` between two values is
+  the weakest operator there is, so `x @ w + b` would mean `x @ (w + b)`. Decision 0029 first
+  proposed to keep `@` and refuse it beside another operator: {atBeside} of those lines
+  ({pct(atBeside, atAll)}) would have needed parentheses added when typed in nimarray.
+- **Nim can give the matrix product Python's strength, under another character.** An operator
+  is as strong as its first character: one that starts with `*` or `%` is as strong as `*`,
+  and so are twenty Unicode operators that Nim's manual lists. With the survey and the counts
+  in front of him, **Pietro chose `∙`**, the dot of a dot product: `x ∙ w + b` means
+  `(x ∙ w) + b` on Nim, Nimony and JavaScript, as a plain procedure. On a plain keyboard it
+  is `x.matmul(w)`. `@` is gone from nimarray.
 - **The transpose is written more often than the product.** `.T` appears
   {both("names", ".T")} times in the two libraries, `@` {atAll}. nimarray had only the
   standard's long name, `matrixTranspose(x)`, when the formulas below were first typed, and
@@ -244,22 +246,60 @@ nbCode:
   proc `+`(a, b: string): string = show(a, "+", b)
   proc `*@`(a, b: string): string = show(a, "*@", b)
   proc `%*%`(a, b: string): string = show(a, "%*%", b)
+  proc `∙`(a, b: string): string = show(a, "∙", b)
   # Nim adds first: not what the formula means
   echo "x" @ "w" + "b"
   # an operator that starts with `*` is as strong as `*`
   echo "x" *@ "w" + "b"
   # one that starts with `%` too, and this is R's spelling
   echo "x" %*% "w" + "b"
+  # a Unicode operator from the manual's list of those as strong as `*`
+  echo "x" ∙ "w" + "b"
+  echo "b" + "x" ∙ "w"
   # a chain groups from the left, as in Python
-  echo "a" @ "b" @ "c"
+  echo "a" ∙ "b" ∙ "c"
+
+nbText: """
+### What Nim offers instead of `@`
+
+Three ways to get Python's strength, all tried on Nim 2.4, on Nimony at the pin and on
+JavaScript, with operators that print their own grouping as above:
+
+| spelling | what it is | what speaks against it |
+|---|---|---|
+| `*@`, `%*%` | ASCII, as strong as `*` because of the first character | `*@` is nobody's; `%*%` is R's alone |
+| `**`, `*.` | the same | taken: Python's power, Arraymancer's item by item product |
+| `∙` | the dot of a dot product, `A·B` | not on a keyboard; `·`, `⋅` (Julia's) and `•` look like it and do not compile |
+| `∘` | composition | right for matrices, odd between two vectors |
+| `×` | "times", or the cross product | reads as the letter x, and as a cross product to a physicist |
+| `⊗` | the tensor product | another operation: see below |
+| `⊙` | often the item by item product | the opposite of what is wanted |
+| `x.matmul(w)` | a call | longer; needs no rule at all |
+
+The Unicode ones come from Nim's manual, section *Unicode Operators*: twenty characters are
+"parsed as operators" with "the same priority as `*`" (`∙ ∘ × ★ ☆ ⊗ ⊘ ⊙ ⊛ ⊠ ⊡ ∩ ∧ ⊓ ⟑ ⟇ ⩓ ⩔ ■ □`)
+and eight with that of `+` (`± ⊕ ⊖ ⊞ ⊟ ∪ ∨ ⊔`). They combine with ASCII symbols, and "no Unicode
+normalization step is performed": only these exact characters count.
+
+### How special the matrix product is
+
+Pietro asked whether it is only for matrices, or a product of any two arrays whose axes fit,
+which a tensor product sign would suit. The standard's `matmul` is for matrices, read
+generously. Two vectors give their inner product. A matrix with a vector, or with a matrix,
+gives the usual product. With more axes, the last two are the matrix and all the others are a
+stack: they broadcast, they are not multiplied together. The general operation is another
+function of the standard, `tensordot(a, b, axes)`, where the caller says which axes to sum
+over. And `⊗` in mathematics is neither: it sums over nothing, so two vectors of 3 and 4
+items give a matrix of 3 by 4. A matrix product is that, followed by a sum over one pair of
+axes. So `⊗` stays free, for a Kronecker product one day.
+"""
 
 nbNote("""
-The step *Operators and brackets* (pull request 61) keeps `@` and makes the trap impossible:
-`x @ w + b` does not compile, with a message that shows the parentheses, and `(x @ w) + b`
-does. Tried on that branch: `x @ -w`, `x.T @ x` and the chain `x @ x @ w` compile (the
-chain since this research); `b + x @ w` and `x @ w / 2.0` do not. The other two spellings above were tried
-there too, as plain procedures over `matmul`, on Nim 2.4 and on Nimony at the pin:
-`x *@ w + b`, `b + x *@ w` and `x *@ x *@ w` give the right values with no plugin.
+The step *Operators and brackets* (pull request 61) first kept `@` and made the trap
+impossible: `x @ w + b` did not compile, with a message that showed the parentheses. After
+Pietro's choice the product is `∙`, a plain procedure over `matmul` with no macro and no
+plugin, `x.matmul(w)` is the ASCII way, and `@` is not defined on arrays. The name is
+`matmul`, the standard's, and not `dot`: NumPy's `dot` does something else from three axes up.
 """, nkNim, "What nimarray does today")
 
 nbText: """
@@ -416,7 +456,7 @@ nbText: """
 ### Typed almost as in NumPy
 
 The first line of a logistic regression, its loss, a softmax, and three with brackets. The
-differences are the ones the tables above announce: parentheses around a product, `^1` and
+differences are the ones the tables above announce: `∙` for `@`, `^1` and
 `_`, a range that includes its end.
 """
 for name in ["linear-predictor", "log-loss", "softmax", "normalize-rows", "trapezoid", "moving-average", "reverse-and-last"]:
@@ -446,7 +486,7 @@ name, and `maximum(z, 0)` did not compile, because a function of two arrays did 
 number. The step *Operators and brackets* added both when it heard, so `x.T` and
 `maximum(z, 0)` are in the formulas now, and the test says they still compute NumPy's values.
 
-### Where `@` asks for parentheses
+### Where the strength of the product shows
 """
 for name in ["logistic-gradient", "least-squares-step"]:
   nbText: pair(byName(name))
@@ -454,9 +494,10 @@ for name in ["logistic-gradient", "least-squares-step"]:
 nbText: """
 The second one is worth a second look. NumPy's line is `w - rate * 2 / len(y) * X.T @ (X @ w - y)`:
 a row of `*` and `/` and then `@`. Python groups it from the left, so everything before the
-`@` is one side of the product. Typed into nimarray as it is, it is
-refused, rightly; the parentheses that fix it had to be found by thinking about how Python
-groups, which is the thinking the formula's author did not have to do.
+`@` is one side of the product. When `@` asked for parentheses in nimarray, this line was
+refused, rightly, and the parentheses that fixed it had to be found by thinking about how
+Python groups, which is the thinking the formula's author did not have to do. With `∙` it is
+NumPy's line, one character changed, and the test says it has NumPy's values.
 
 ### Not yet
 """
@@ -500,36 +541,28 @@ text and PyTorch's practice, the libraries that differ can only because they kno
 type when compiling, and the alternative would break `a[i] += x`, which the two libraries
 write {both("in_place", "... onto a subscript")} times.
 
-**`@` asks for parentheses.** The facts cut both ways. For it: `@` is what a Python user
-types, the standard's own spelling, and the refusal makes a wrong formula impossible rather
-than unlikely. Against it: {pct(atBeside + atChain, atAll)} of real uses need to be changed
-when typed, sometimes with thought (the least squares step above); and no Nim library spells
-the product this way, so neither audience gets exactly what it knows.
+**The matrix product.** The record first proposed `@`, refused beside another operator. The
+facts cut both ways. For it: `@` is what a Python user types, the standard's own spelling,
+and the refusal made a wrong formula impossible rather than unlikely. Against it:
+{pct(atBeside, atAll)} of real uses would have changed when typed, sometimes with thought (the
+least squares step above); no Nim library spells the product this way; and in Nim `@` is the
+mark that turns an array into a `seq`.
 """
 
 nbNote(&"""
-Three things you could change, each with what it costs. My recommendation is after them.
+The research put three things in front of you: the matrix product (keep `@` with its
+parentheses, let chains through, add a strong spelling, or follow Nim's libraries and give it
+`*`), a short transpose `x.T`, and a number where a function takes two arrays. The step
+*Operators and brackets* built the transpose and the number at once.
 
-1. **The matrix product.** (a) As built: `@`, refused beside another operator. (b) The same,
-   but a chain of only `@` is let through: `a @ b @ c` groups in Nim as it does in Python, so
-   nothing can go wrong, and it removes {atChain} of the {atBeside + atChain} real cases.
-   (c) Add a second spelling that is as strong as `*`, such as `*@` or R's `%*%`, for formulas
-   copied whole; `@` stays, refusing. Two ways to say one thing, and one of them unknown.
-   (d) Follow Nim's libraries: `*` is the matrix product. This leaves the standard, which
-   nimarray's functions and referee are built on, and I would not.
-2. **A short transpose.** `x.T`, as NumPy, the standard and neo have it. It is written more
-   often than `@` itself, and the formulas above took the long way for lack of it.
-   `X.T @ X` is accepted by `@` (a name after a dot is not an operator).
-3. **A number where a function takes two arrays.** `maximum(z, 0)` did not compile: the
-   operators took a number on either side, the functions did not.
-
-**I recommend 1(b), 2 and 3**, and keeping 1(c) in reserve: if the usage phase shows the
-parentheses getting in the way of porting scikit-learn's lines, the strong spelling is a
-small addition then. The other two points of 0029 I would accept as they are.
-
-**Since then**: the step *Operators and brackets* has built 1(b), 2 and 3 into its pull
-request, so the record you are asked about already has them. What stays open is yours:
-whether the matrix product is `@` with its parentheses, has a strong spelling too, or is `*`.
+**Pietro's answer** (24 December 2026). On the product: "The product operator is the crux",
+"I am tempted to keep * for the elementwise operation but neither @ nor *@ convince me (the @
+has special meaning in Nim for sequences)", and he asked what Nim's Unicode operators offer,
+with an ASCII fallback "or just fall back to method calling". Given the table above, he chose
+**`∙` with `matmul` as ASCII**: `x ∙ w + b` groups as in Python, `a.matmul(b)` is the ASCII
+way, `@` is removed. It is carried out in
+[pull request 61](https://github.com/pietroppeter/nimarray/pull/61) and recorded in decision
+0029; the formulas of this post are typed with it.
 """, nkQuestion, "For Pietro: what the research would change in 0029")
 
 nbText: &"""
@@ -547,8 +580,8 @@ nbText: &"""
   short transpose, a number as an argument of `maximum` and `minimum`, and `asarray` of one
   number.
   A linear solve and a median wait for later phases.
-- **Three findings for decision 0029**, sent to the thread that holds it: the chain of `@`
-  can be let through (it now is); the strong spellings exist; the standard's own text supports one
+- **The matrix product is `∙`**, decided by Pietro on these findings, with `matmul` as a call
+  for a plain keyboard. Also sent to the thread that holds decision 0029: the standard's own text supports one
   element as an array.
 - **A habit.** Before a record about the public interface is proposed, read how the libraries
   a user comes from spell the same thing, and type real formulas with the proposal. This post
