@@ -1,0 +1,179 @@
+{
+ "about": "How libraries index with arrays: typed by hand, each line read from the library's own source or documents at the commit named.",
+ "libraries": [
+  {
+   "name": "NumPy",
+   "at": "2.5.5's rules, docs at `65f89ed`",
+   "link": "https://github.com/numpy/numpy/blob/65f89ed/doc/source/user/basics.indexing.rst"
+  },
+  {
+   "name": "Array API standard",
+   "at": "2025.12, at `ff497ed`",
+   "link": "https://github.com/data-apis/array-api/blob/ff497ed/spec/2025.12/API_specification/indexing.rst"
+  },
+  {
+   "name": "Arraymancer",
+   "at": "Nim, `544515d`",
+   "link": "https://github.com/mratsim/Arraymancer/blob/544515d/src/arraymancer/tensor/private/p_accessors_macros_read.nim"
+  },
+  {
+   "name": "Julia",
+   "at": "`fde6b21`",
+   "link": "https://github.com/JuliaLang/julia/blob/fde6b21/doc/src/manual/arrays.md"
+  },
+  {
+   "name": "R",
+   "at": "`3510557`",
+   "link": "https://github.com/wch/r-source/blob/3510557/doc/manual/R-lang.texi"
+  },
+  {
+   "name": "ndarray",
+   "at": "Rust, `53df84a`",
+   "link": "https://github.com/rust-ndarray/ndarray/blob/53df84a/src/doc/ndarray_for_numpy_users/mod.rs"
+  },
+  {
+   "name": "xarray",
+   "at": "named axes over NumPy, `b4210c3`",
+   "link": "https://github.com/pydata/xarray/blob/b4210c3/doc/user-guide/indexing.md"
+  },
+  {
+   "name": "PyTorch",
+   "at": "computes at once, `2804563`",
+   "link": "https://github.com/pytorch/pytorch/blob/2804563/docs/source/tensor_view.md"
+  },
+  {
+   "name": "JAX",
+   "at": "compiles what it recorded, `8721cc6`",
+   "link": "https://github.com/jax-ml/jax/blob/8721cc6/jax/_src/errors.py"
+  },
+  {
+   "name": "TensorFlow",
+   "at": "records a graph, `a58d9cf`",
+   "link": "https://github.com/tensorflow/tensorflow/blob/a58d9cf/tensorflow/python/ops/array_ops.py"
+  },
+  {
+   "name": "Dask",
+   "at": "records, then runs in blocks, `b1e4004`",
+   "link": "https://github.com/dask/dask/blob/b1e4004/docs/source/array-chunks.rst"
+  },
+  {
+   "name": "MLX",
+   "at": "records, then runs on a GPU, `62eeb3b`",
+   "link": "https://github.com/ml-explore/mlx/blob/62eeb3b/docs/src/usage/indexing.rst"
+  },
+  {
+   "name": "array-api-extra",
+   "at": "helpers over the standard, `ec1d959`",
+   "link": "https://github.com/data-apis/array-api-extra/blob/ec1d959/src/array_api_extra/_at.py"
+  }
+ ],
+ "mask": [
+  [
+   "NumPy",
+   "a[a > 0]",
+   "a[a < 0] = 0",
+   "a mask of one axis can also stand beside other indices: `X[:, m]`"
+  ],
+  [
+   "Array API standard",
+   "a[a > 0]",
+   "",
+   "a mask must be the only index, and a library may leave it out"
+  ],
+  [
+   "Arraymancer",
+   "a[a >. 0]",
+   "a[a <. 0] = 0",
+   "a mask of one axis beside `_`: `a[_, m]`"
+  ],
+  [
+   "Julia",
+   "a[a .> 0]",
+   "a[a .< 0] .= 0",
+   "also along one axis: `X[:, m]`"
+  ],
+  [
+   "R",
+   "a[a > 0]",
+   "a[a < 0] <- 0",
+   "also along one axis: `X[, m]`"
+  ],
+  [
+   "ndarray",
+   "",
+   "a.mapv_inplace(...)",
+   "listed among what is not there"
+  ],
+  [
+   "xarray",
+   "a.where(a > 0)",
+   "xr.where(m, 100, a)",
+   "`where` keeps the shape and leaves holes"
+  ],
+  [
+   "MLX",
+   "",
+   "a[a < 0] = 0",
+   "**only the write**"
+  ]
+ ],
+ "two": [
+  [
+   "NumPy",
+   "in pairs: 2 items",
+   "c[np.ix_(rows, cols)]"
+  ],
+  [
+   "Array API standard",
+   "in pairs",
+   "not there; arrays beside a slice are left open"
+  ],
+  [
+   "Julia",
+   "a block, 2 by 2",
+   "c[rows, cols]"
+  ],
+  [
+   "R",
+   "a block; pairs are a matrix of two columns",
+   "c[rows, cols]"
+  ],
+  [
+   "xarray",
+   "a block, unless the arrays name a shared axis",
+   "c[rows, cols]"
+  ],
+  [
+   "Arraymancer",
+   "refused: one array, and `_` elsewhere",
+   ""
+  ]
+ ],
+ "recording": [
+  [
+   "JAX",
+   "refuses inside `jit`: \"Array boolean indices must be concrete\"",
+   "refuses `a.at[m].set(0)` too; its message says to use `where`"
+  ],
+  [
+   "Dask",
+   "goes on with a shape of `nan`; `compute_chunk_sizes()` runs the work and fills it in",
+   "yes, for one value"
+  ],
+  [
+   "TensorFlow",
+   "not between brackets: `tf.boolean_mask(a, m)`",
+   "not read"
+  ],
+  [
+   "MLX",
+   "not supported",
+   "yes: one value, or a value per true"
+  ],
+  [
+   "array-api-extra",
+   "left to the library underneath",
+   "`at(a)[m].set(0)`, which becomes `where` on JAX and Dask"
+  ]
+ ]
+}
