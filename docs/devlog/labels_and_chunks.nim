@@ -528,6 +528,11 @@ test the library, and it leaves B, C and D open with better information. The dec
 A second, smaller question inside A: should the names layer use run-time names only (as
 xarray and this post's toy), or try names in the type as NamedDims.jl does? My view is
 run-time only, as the dtype and the backend are. The side quest can try the other in a fold.
+
+**Pietro's answer** (24 December 2026): option A, "Keep out, try as side quests". Decision
+[0024](../../decisions/) is accepted, and the two quests are on the
+[roadmap](../../roadmap/): *Axes with names* and *A real weather store*. The smaller question
+is left to the quest.
 """, nkQuestion, "For Pietro: which option?")
 
 nbText: &"""
