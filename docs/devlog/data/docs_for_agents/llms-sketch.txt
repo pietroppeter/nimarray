@@ -1,0 +1,49 @@
+# nimarray
+
+> An array for Nim: one array type whose element type and backend are values, the functions of
+> the Python Array API standard, and a reference implementation on a CPU. One source for Nim 2.4
+> and for Nimony; it also runs on Nim's JavaScript backend. Early work: not released yet.
+
+Base URL: https://pietroppeter.github.io/nimarray/
+
+Names are the standard's in camelCase (`unique_values` is `uniqueValues`). NumPy says the values:
+where nimarray and NumPy disagree, nimarray is wrong. Brackets follow Nim (`a[1..2]` includes
+both ends, `^1` is the last, `_` is a whole axis).
+
+## Use it
+
+Start here to write a program with nimarray.
+
+- [Reference, Markdown](api.md): every exported name with its signatures, its doc comment and an example with what it prints; an index of one line per name at the top
+- [Reference, JSON](api.json): the same as data
+- [Coverage map, JSON](data/coverage.json): every function of the standard and whether nimarray has it
+
+## How it is designed
+
+- [Decisions](decisions/index.md): every choice a later session could make another way
+- [Nim 2 and Nimony](two-compilers/index.md): what differs between the two compilers
+- [Roadmap, JSON](data/roadmap.json): the phases and their steps, with who works on each
+
+## Posts
+
+Each step, explained, with the code and the reasons.
+
+- [A stage for an array](devlog/a-stage-for-an-array/index.md): tooling. Where nimarray starts: two compilers checked on every change, the shape borrowed from nimaki, and a look called Abaco.
+- [Docs that cannot lie](devlog/docs-that-cannot-lie/index.md): tooling. The API reference is made from the source, and every example in it is run on every push.
+- [How other languages do arrays](devlog/how-other-languages-do-arrays/index.md): research. Julia, Rust, C++, Fortran, APL, R, Mojo and Zig asked the same questions: where the array lives, how a new one plugs in, and what each would do differently.
+- [Labels and chunks](devlog/labels-and-chunks/index.md): research. Should nimarray take pieces of xarray and Zarr? What each of the two is made of, what Julia, Rust and PyTorch did with the same pieces, and four options with a recommendation.
+- [One array, two backends](devlog/one-array-two-backends/index.md): build. The step The concepts: an array is one type that carries its dtype and its backend as values, the concepts check the backends inside the library, and two measurements say what that costs.
+- [Pictures of an array](devlog/pictures-of-an-array/index.md): side. How people have drawn the memory, the strides and the stretch of an array, and the same pictures made in Nim, with three you can press.
+- [Tensors and arrays in Nim: the state of things, and the people](devlog/tensors-and-arrays-in-nim/index.md): research. Eleven years of arrays in Nim, read from their own source and history: what exists, who made it, which arguments were already had, and what nimarray takes from each.
+- [The Array API standard](devlog/the-array-api-standard/index.md): research. What the standard nimarray follows is, who wrote it, how it got NumPy, SciPy and scikit-learn to change, and what it leaves out on purpose.
+- [The first thirty functions](devlog/the-first-thirty-functions/index.md): build. The functions most libraries call, picked from the ranking and built on both backends from a dozen requests; and what it took to add floats in exactly NumPy's order.
+- [The look, iterated](devlog/the-look-iterated/index.md): tooling. Abaco was made in one sitting. Here it stands beside three other looks, in light and in dark, and any of them can be worn on the whole site before choosing.
+- [The referee](devlog/the-referee/index.md): tooling. NumPy's answers, kept in files, and a program that tells on three targets whether nimarray gives the same ones, to the last bit.
+- [The reference CPU backend](devlog/the-reference-cpu-backend/index.md): build. The step that replaces the toy: an array is a small way to read a buffer of numbers held at their real width, a loop is chosen once per call, and views, broadcasting and promotion agree with NumPy on three targets.
+- [Where arrays are used](devlog/where-arrays-are-used/index.md): research. Who in Python depends on NumPy and what an array is to each of them, from images to climate; who speaks the Array API standard; and the order of work this suggests for nimarray.
+- [Why arrays?](devlog/why-arrays/index.md): side. What a sequence already does, what it cannot, who explained it best, and an array built from nothing on three days of temperatures.
+- [Why so many dimensions?](devlog/why-many-dimensions/index.md): side. A grey picture has two axes. Colour adds a third, a clip a fourth, a batch of clips a fifth. Each axis arrives because a real thing needs it, and each can be pressed.
+
+## Build it
+
+- [For agents building nimarray](https://raw.githubusercontent.com/pietroppeter/nimarray/main/AGENTS.md): the working rules of the repository

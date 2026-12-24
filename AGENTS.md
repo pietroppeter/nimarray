@@ -2,7 +2,7 @@
 
 Notes for coding agents (and people) changing this repository: an array library for Nim, one
 source for Nim 2.4 and Nimony, built one explained step at a time. This file holds the working
-rules. It is rendered on the site as *For coding agents*, so a change here is reviewed like any
+rules. It is rendered on the site as *For agents building nimarray*, so a change here is reviewed like any
 page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## The goal, and the reference
@@ -43,6 +43,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   both compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record
   that changes the public interface wait for Pietro.
 - The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap.
+- **The roadmap is reevaluated from time to time, and changed when it should be** (Pietro,
+  24 December 2026): when a milestone is reached, when a phase nears its end, and about every
+  ten merged steps. Ask of every planned step, every outline of a later phase and the short
+  list of side quests whether it is still worth doing, in the right place and the right size;
+  change what is not, in a pull request that says what changed and why. The phases after the
+  current one are outlines (a goal, a milestone, open questions): their steps are written when
+  the phase before nears its end. A change of the project's goal goes to Pietro first.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
   articles, each from primary sources, each ending with what it changes for nimarray. They are
@@ -421,7 +428,7 @@ nbSave
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
 - A living page (home, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
-  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page.
+  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
   `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files

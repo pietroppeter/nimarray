@@ -1,0 +1,34 @@
+{
+ "about": "What Great Docs serves to agents and to human readers, read from its repository (github.com/posit-dev/great-docs) at the commit below, and whether the nimarray site has the same on 24 December 2026. Written by hand from the README and the user guide chapters named in `where`.",
+ "repository": "https://github.com/posit-dev/great-docs",
+ "commit": "82b7a7e9ab50c077c59329c56cda97029bdb4a10",
+ "commit_date": "23 December 2026",
+ "release": "v0.18.0",
+ "license": "MIT",
+ "for_agents": [
+  {"what": "llms.txt", "is": "an index of the site in Markdown: the guide's pages and every name of the API, one line each", "ours": "no", "where": "docs/user_guide/39-llms-txt.qmd"},
+  {"what": "llms-full.txt", "is": "the signatures, the docstrings and the guide's text in one file", "ours": "no", "where": "docs/user_guide/39-llms-txt.qmd"},
+  {"what": "A Markdown twin of every page", "is": "page.md beside page.html, named in the page's head, with Copy and View buttons on the page", "ours": "no", "where": "docs/user_guide/05-configuration.qmd"},
+  {"what": "A skill", "is": "SKILL.md: a short sheet for a coding agent (what to call for what, the traps), written by hand or generated", "ours": "no", "where": "docs/user_guide/38-agent-skills.qmd"},
+  {"what": "Skills at a known address", "is": ".well-known/agent-skills/index.json, so the command npx skills add, with the site's address, installs them", "ours": "no", "where": "docs/user_guide/38-agent-skills.qmd"},
+  {"what": "An inventory", "is": "objects.inv: every name and its address, so other sites can link into the reference", "ours": "no", "where": "README.md"},
+  {"what": "WebMCP (experimental)", "is": "tools such as search_docs that an agent inside the reader's browser can call", "ours": "no", "where": "docs/user_guide/47-webmcp.qmd"},
+  {"what": "Checks that answer in JSON", "is": "lint, check-links, check-examples, proofread, seo, each with --json", "ours": "some", "where": "README.md"},
+  {"what": "Skills for writing the docs", "is": "five skills that teach an agent to set the site up and write its pages", "ours": "some", "where": "docs/skills/"}
+ ],
+ "for_readers": [
+  {"what": "Search", "ours": "no", "note": "No page of ours can be searched; the Reference has 258 names on one page."},
+  {"what": "Copy page as Markdown", "ours": "no", "note": "A reader who works with an assistant pastes the page into it."},
+  {"what": "Versions: a selector, and badges for when a name arrived", "ours": "no", "note": "Nothing to select before a first release."},
+  {"what": "A changelog page, and the API compared between versions", "ours": "no", "note": "For the first release (phase 6)."},
+  {"what": "A link to the source of every name", "ours": "some", "note": "The Reference links each module to its file, not each name to its line."},
+  {"what": "Examples that are run", "ours": "yes", "note": "apidoc --check, on every push."},
+  {"what": "A link checker", "ours": "yes", "note": "tools/links.nim, on every push; other sites once a week."},
+  {"what": "Light and dark", "ours": "yes", "note": "Tessere, in both."},
+  {"what": "Status badges and tags on pages", "ours": "some", "note": "Posts have a kind; living pages say 'kept up to date'."},
+  {"what": "A card when the page is shared, and a sitemap", "ours": "no", "note": "Pages have a description, and nothing else for search engines."},
+  {"what": "The interface in 23 languages", "ours": "no", "note": "Not needed."},
+  {"what": "Previews of a pull request", "ours": "some", "note": "A thread publishes a preview by hand."},
+  {"what": "Proofreading", "ours": "no", "note": "Pietro's review mode does this, by a person."}
+ ]
+}
