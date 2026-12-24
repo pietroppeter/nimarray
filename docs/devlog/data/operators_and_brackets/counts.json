@@ -1,0 +1,5 @@
+{
+  "about": "What the referee counted when the step was merged (24 December 2026): the referee has grown since, so the post reads its numbers from here.",
+  "cases": 6020, "values": 85281, "tape_cases": 5805, "tape_lacking": 215,
+  "number": 356, "comparison": 368, "read": 174, "write": 65, "in_place": 150
+}

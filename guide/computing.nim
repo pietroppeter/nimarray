@@ -10,6 +10,11 @@ echo a * b
 echo b / a - 1
 echo -a * 2 + 0.5
 
+# ---- power
+echo a ^ 2
+echo 2 ^ a
+echo -a ^ 2, " ", -(a ^ 2)
+
 # ---- broadcast
 let column = reshape(asarray(@[0, 10, 20]), @[3, 1])
 let line = asarray(@[1, 2, 3])
@@ -37,3 +42,10 @@ echo counts
 let debts = asarray(@[-7, 7])
 echo debts // 2
 echo debts % 3
+
+# ---- bits
+let flags = asarray(@[1, 6, 7, 12])
+echo flags and 4
+echo (flags and 4) != 0
+echo flags or 8, " ", 1 shl asarray(@[0, 1, 2, 3])
+echo fails(flags and flags == 4)

@@ -440,6 +440,24 @@
       "nimony": "As Nim 2 on C: `0.0000001`, `1e+20`.",
       "do": "`nimarray/draw` writes its own digits, so a drawing is the same text everywhere. `$a` of an array uses Nim's `$`, so an array with very small or very large floats prints differently in a browser: the user guide's examples avoid such numbers, and giving `$` the digits of `draw` is left to the step Faster loops, and what is left.",
       "checked": "here, at the pin, in the step A guide for users (24 December 2026): `echo 1e-7, 1e20, 1e16, 0.00001` on the three targets"
+    },
+    {
+      "id": "expm1-log1p",
+      "area": "Standard library",
+      "title": "`expm1` and `log1p`",
+      "nim2": "Not in `std/math`. C has both in `math.h` and JavaScript both in `Math`.",
+      "nimony": "Both are in `std/math`.",
+      "do": "`compat/maths.nim` borrows them on Nim 2, from C or from JavaScript, and exports Nimony's.",
+      "checked": "here, at the pin, in the step The rest of the elementwise functions (24 December 2026): the referee's cases of `expm1` and `log1p` on the three targets"
+    },
+    {
+      "id": "js-pow-one",
+      "area": "JavaScript",
+      "title": "A power of 1 or of -1 on JavaScript",
+      "nim2": "On C `pow(1.0, NaN)` is 1, as in NumPy, and so is `pow(-1.0, Inf)`. On JavaScript both are NaN: Nim's `pow` is `Math.pow` there.",
+      "nimony": "As C.",
+      "do": "`power` in `compat/maths.nim` answers 1 to both on JavaScript.",
+      "checked": "here, at the pin, in the step The rest of the elementwise functions (24 December 2026): the referee's cases of `pow` on the three targets"
     }
   ]
 }

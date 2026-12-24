@@ -1,0 +1,59 @@
+# What `nim r tools/difftest.nim` printed at the end of the step: the self test, the promotion
+# table and every case of the referee on both backends.
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu acos: 25 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu acosh: 12 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu asin: 15 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu asinh: 27 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu atan: 28 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu atan2: 174 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance cpu atanh: 18 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu cos: 2 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu cosh: 55 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu exp: 17 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance cpu expm1: 16 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu log: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu log10: 54 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu log1p: 18 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu log2: 8 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu logaddexp: 40 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance cpu matmul: 82 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance cpu pow: 43 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu sinh: 24 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu tan: 31 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu tanh: 62 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance cpu: 113 of 113 functions compared, 6698 of 6698 cases, 0 not yet, 0 need a capability it lacks, 118966 values, 0 errors
+conformance tape acos: 25 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape acosh: 12 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape asin: 15 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape asinh: 27 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape atan: 28 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape atan2: 174 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance tape atanh: 18 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape cos: 2 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape cosh: 55 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape exp: 17 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance tape expm1: 16 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape iadd: 38 cases, nothing to compare yet
+conformance tape ifloordiv: 22 cases, nothing to compare yet
+conformance tape imod: 22 cases, nothing to compare yet
+conformance tape imul: 32 cases, nothing to compare yet
+conformance tape ipow: 8 cases, nothing to compare yet
+conformance tape isub: 30 cases, nothing to compare yet
+conformance tape itruediv: 10 cases, nothing to compare yet
+conformance tape log: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape log10: 54 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape log1p: 18 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape log2: 8 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape logaddexp: 40 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance tape matmul: 82 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance tape pow: 43 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape setitem: 63 cases, nothing to compare yet
+conformance tape setitem_overlap: 2 cases, nothing to compare yet
+conformance tape sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape sinh: 24 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape tan: 31 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape tanh: 62 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance tape: 104 of 113 functions compared, 6471 of 6698 cases, 0 not yet, 227 need a capability it lacks, 116378 values, 0 errors

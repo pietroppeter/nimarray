@@ -98,7 +98,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "`abs(a)`: Nim has no operator for it, and Python's is the function too. Not every dtype yet (no complex), as for `abs`."
+   "note": "`abs(a)`: Nim has no operator for it, and Python's is the function too. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__add__",
@@ -110,7 +110,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "`a + b`, with a number on either side: it takes the array's dtype, as a Python number does in NumPy. On both backends, with the referee's cases on the three targets. Not every dtype yet (no complex), as for `add`."
+   "note": "`a + b`, with a number on either side: it takes the array's dtype, as a Python number does in NumPy. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__and__",
@@ -121,8 +121,8 @@
    "signature": "(self: array, other: Union[int, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a and b` for arrays of bools (`logicalAnd`). The bitwise functions, for integers, are not here yet."
+   "status": "done",
+   "note": "`a and b`: bit by bit for integers, item by item for bools (`bitwiseAnd`), with a number on either side for integers. An array of bools beside one of integers is an error: in Nim `and` is weaker than `==`, so `flags and mask == mask` would mean something else (decision 0046)."
   },
   {
    "name": "__array_namespace__",
@@ -194,7 +194,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "`a == b` is an array of bools, with a number on either side. A whole number the dtype cannot hold still compares, as in NumPy. Not every dtype yet (no complex), as for `equal`."
+   "note": "`a == b` is an array of bools, with a number on either side. A whole number the dtype cannot hold still compares, as in NumPy. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__float__",
@@ -217,8 +217,8 @@
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a // b`, spelled as in Python (Nim's `div` rounds towards zero), for integers, with a number on either side. Floats are not here yet, as for `floorDivide`."
+   "status": "done",
+   "note": "`a // b`, spelled as in Python (Nim's `div` rounds towards zero), for integers and floats, with a number on either side."
   },
   {
    "name": "__ge__",
@@ -229,8 +229,8 @@
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a >= b`: Nim reads it as `b <= a`, so it comes with `<=`. Not every dtype yet (no complex), as for `greaterEqual`."
+   "status": "done",
+   "note": "`a >= b`: Nim reads it as `b <= a`, so it comes with `<=`."
   },
   {
    "name": "__getitem__",
@@ -253,8 +253,8 @@
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a > b`: Nim reads it as `b < a`, so it comes with `<`. Not every dtype yet (no complex), as for `greater`."
+   "status": "done",
+   "note": "`a > b`: Nim reads it as `b < a`, so it comes with `<`."
   },
   {
    "name": "__index__",
@@ -289,8 +289,8 @@
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`not a` for an array of bools (`logicalNot`). The bitwise functions, for integers, are not here yet."
+   "status": "done",
+   "note": "`not a`, for integers and bools (`bitwiseInvert`). Python writes `~a`."
   },
   {
    "name": "__le__",
@@ -301,20 +301,20 @@
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a <= b`, with a number on either side. Not every dtype yet (no complex), as for `lessEqual`."
+   "status": "done",
+   "note": "`a <= b`, with a number on either side."
   },
   {
    "name": "__lshift__",
-   "nim": "__lshift__",
+   "nim": "shl",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`a shl b`, Nim's word for Python's `<<`, for integers, with a number on either side. It is as strong as `*`, where Python's is weaker than `+` (decision 0046)."
   },
   {
    "name": "__lt__",
@@ -325,8 +325,8 @@
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a < b`, with a number on either side. Not every dtype yet (no complex), as for `less`."
+   "status": "done",
+   "note": "`a < b`, with a number on either side."
   },
   {
    "name": "__matmul__",
@@ -349,8 +349,8 @@
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "`a % b`, spelled as in Python (Nim's `mod` has the sign of the dividend), for integers, with a number on either side. Floats are not here yet, as for `remainder`."
+   "status": "done",
+   "note": "`a % b`, spelled as in Python (Nim's `mod` has the sign of the dividend), for integers and floats, with a number on either side."
   },
   {
    "name": "__mul__",
@@ -362,7 +362,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "`a * b`, element by element, with a number on either side. On both backends, with the referee's cases on the three targets. Not every dtype yet (no complex), as for `multiply`."
+   "note": "`a * b`, element by element, with a number on either side. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__ne__",
@@ -374,7 +374,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "`a != b`: Nim reads it as `not (a == b)`, so it comes with `==` and `not`. Not every dtype yet (no complex), as for `notEqual`."
+   "note": "`a != b`: Nim reads it as `not (a == b)`, so it comes with `==` and `not`. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__neg__",
@@ -386,7 +386,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "`-a`. Not every dtype yet (no complex), as for `negative`."
+   "note": "`-a`. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__or__",
@@ -397,44 +397,44 @@
    "signature": "(self: array, other: Union[int, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a or b` for arrays of bools (`logicalOr`). The bitwise functions, for integers, are not here yet."
+   "status": "done",
+   "note": "`a or b`, for integers and bools (`bitwiseOr`), as `and`."
   },
   {
    "name": "__pos__",
-   "nim": "__pos__",
+   "nim": "+",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`+a`, a copy. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__pow__",
-   "nim": "__pow__",
+   "nim": "^",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": "A power is not here yet: neither `pow` nor an operator (Nim's own spelling is `^`)."
+   "status": "started",
+   "note": "`a ^ b`, Nim's operator for a power, with a number on either side. A minus in front goes first: `-a ^ 2` is `(-a) ^ 2`, where Python's `-a ** 2` is `-(a ** 2)` (decision 0046). Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__rshift__",
-   "nim": "__rshift__",
+   "nim": "shr",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`a shr b`, Nim's word for Python's `>>`, as `shl`. A negative number stays negative."
   },
   {
    "name": "__setitem__",
@@ -458,7 +458,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "`a - b`, with a number on either side. On both backends, with the referee's cases on the three targets. Not every dtype yet (no complex), as for `subtract`."
+   "note": "`a - b`, with a number on either side. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__truediv__",
@@ -470,7 +470,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "`a / b` for floats, with a number on either side. An array of integers divided by another, which NumPy answers with `float64`, is not here yet, as for `divide`."
+   "note": "`a / b`, with a number on either side; integers give `float64`. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "__xor__",
@@ -481,8 +481,8 @@
    "signature": "(self: array, other: Union[int, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a xor b` for arrays of bools (`logicalXor`). The bitwise functions, for integers, are not here yet."
+   "status": "done",
+   "note": "`a xor b`, for integers and bools (`bitwiseXor`), as `and`."
   },
   {
    "name": "to_device",
@@ -830,7 +830,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "acos",
@@ -841,8 +841,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "acosh",
@@ -853,8 +853,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "add",
@@ -866,7 +866,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "asin",
@@ -877,8 +877,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "asinh",
@@ -889,8 +889,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "atan",
@@ -901,8 +901,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "atan2",
@@ -913,8 +913,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines."
   },
   {
    "name": "atanh",
@@ -925,8 +925,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "bitwise_and",
@@ -937,8 +937,8 @@
    "signature": "(x1: Union[array, int, bool], x2: Union[array, int, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers and bools. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "bitwise_left_shift",
@@ -949,8 +949,8 @@
    "signature": "(x1: Union[array, int], x2: Union[array, int], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers. Shifting by the width of the dtype or more gives 0, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "bitwise_invert",
@@ -961,8 +961,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers and bools. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "bitwise_or",
@@ -973,8 +973,8 @@
    "signature": "(x1: Union[array, int, bool], x2: Union[array, int, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers and bools. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "bitwise_right_shift",
@@ -985,8 +985,8 @@
    "signature": "(x1: Union[array, int], x2: Union[array, int], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers. Shifting by the width of the dtype or more gives 0, or -1 for a negative number, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "bitwise_xor",
@@ -997,8 +997,8 @@
    "signature": "(x1: Union[array, int, bool], x2: Union[array, int, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers and bools. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "ceil",
@@ -1009,8 +1009,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "An array of integers comes back as it is. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "clip",
@@ -1045,8 +1045,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "cos",
@@ -1058,7 +1058,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "cosh",
@@ -1069,8 +1069,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "divide",
@@ -1082,7 +1082,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "Two arrays of integers, or of bools, give `float64`. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "equal",
@@ -1094,7 +1094,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "exp",
@@ -1106,7 +1106,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "expm1",
@@ -1117,8 +1117,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "floor",
@@ -1129,8 +1129,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "An array of integers comes back as it is. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "floor_divide",
@@ -1141,8 +1141,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "Integers and floats; the quotient is NumPy's, whole and rounded down. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "greater",
@@ -1153,8 +1153,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`less`, the other way round. On both backends, with the referee's cases on the three targets; no complex yet."
+   "status": "done",
+   "note": "`less`, the other way round. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "greater_equal",
@@ -1165,8 +1165,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`lessEqual`, the other way round. On both backends, with the referee's cases on the three targets; no complex yet."
+   "status": "done",
+   "note": "`lessEqual`, the other way round. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "hypot",
@@ -1177,8 +1177,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines."
   },
   {
    "name": "imag",
@@ -1201,8 +1201,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "done",
-   "note": "On both backends, with the referee's cases on the three targets. No complex yet."
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "isinf",
@@ -1213,8 +1213,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "isnan",
@@ -1225,8 +1225,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "done",
-   "note": "On both backends, with the referee's cases on the three targets. No complex yet."
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "less",
@@ -1237,8 +1237,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "less_equal",
@@ -1249,8 +1249,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; no complex yet."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "log",
@@ -1262,7 +1262,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "log1p",
@@ -1273,8 +1273,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "log2",
@@ -1285,8 +1285,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "log10",
@@ -1297,8 +1297,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "logaddexp",
@@ -1309,8 +1309,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines."
   },
   {
    "name": "logical_and",
@@ -1321,8 +1321,8 @@
    "signature": "(x1: Union[array, bool], x2: Union[array, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "logical_not",
@@ -1333,8 +1333,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "logical_or",
@@ -1345,8 +1345,8 @@
    "signature": "(x1: Union[array, bool], x2: Union[array, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "logical_xor",
@@ -1357,8 +1357,8 @@
    "signature": "(x1: Union[array, bool], x2: Union[array, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "maximum",
@@ -1394,7 +1394,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "negative",
@@ -1406,7 +1406,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "nextafter",
@@ -1417,8 +1417,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Computed without looking at the bits, so it runs on the three targets. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "not_equal",
@@ -1430,7 +1430,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "`logicalNot` of `equal`. On both backends, with the referee's cases on the three targets; no complex yet."
+   "note": "`logicalNot` of `equal`. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "positive",
@@ -1441,8 +1441,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "pow",
@@ -1453,8 +1453,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "Between integers it wraps, and a negative exponent is an error, as in NumPy. On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "real",
@@ -1477,8 +1477,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`1 / x`. Floats only, as the standard says: NumPy also answers for integers, with 0. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "remainder",
@@ -1489,8 +1489,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "Integers and floats, with the sign of the divisor. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "round",
@@ -1501,8 +1501,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "done",
-   "note": "Half to even, as NumPy and Python. On both backends, with the referee's cases on the three targets. No complex yet."
+   "status": "started",
+   "note": "Half to even, as NumPy and Python. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "sign",
@@ -1513,8 +1513,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "signbit",
@@ -1525,8 +1525,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "True for -0.0. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "sin",
@@ -1538,7 +1538,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "sinh",
@@ -1549,8 +1549,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "square",
@@ -1561,8 +1561,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`x * x`. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "sqrt",
@@ -1574,7 +1574,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "subtract",
@@ -1586,7 +1586,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "tan",
@@ -1597,8 +1597,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "tanh",
@@ -1609,8 +1609,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
   },
   {
    "name": "trunc",
@@ -1621,8 +1621,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
+   "status": "done",
+   "note": "An array of integers comes back as it is. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "take",

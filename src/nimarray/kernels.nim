@@ -1,5 +1,9 @@
+## port-part-of: numpy/_core/src/npymath/npy_math_internal.h.src
 ## The kernels: each elementwise operation on one number at a time, with NumPy's answers, and
 ## the plain loops over `Values` that the toy backends are made of.
+##
+## `floorDivideFloat`, `remainderFloat` and `logAddExp` follow NumPy's `divmod` and `logaddexp`
+## step by step (NumPy is BSD-3-Clause: see NOTICE at the root).
 ##
 ## They were the referee's candidates (the post *The referee*). What they do to return NumPy's
 ## values on Nim, on Nimony and on JavaScript:
