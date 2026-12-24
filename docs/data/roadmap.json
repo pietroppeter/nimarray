@@ -303,7 +303,8 @@
           "done_when": "The file holds the decisions of phases 0 and 1, the page shows them, and Pietro has chosen the classes.",
           "owner": "Track the human decisions",
           "status": "started",
-          "post": "the-human-decisions"
+          "post": "the-human-decisions",
+          "pr": "95"
         },
         {
           "id": "formula-gaps",
