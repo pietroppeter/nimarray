@@ -1,7 +1,7 @@
 ---
 title: Names for axes, labels and chunked storage are layers on top of Array, not parts of it
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -33,7 +33,8 @@ of their own (D).
 
 ## Decision
 
-Proposed, option A. It waits for Pietro.
+Option A. Pietro chose it on 24 December 2026, on a card that listed the four options: "A. Keep
+out, try as side quests".
 
 - **`Array` holds no names for its axes, no labels and no storage.** Its interface stays the
   standard's: an axis is a number.
@@ -55,4 +56,5 @@ Proposed, option A. It waits for Pietro.
   functions alone. What it misses is a finding for the roadmap.
 - Whether the wrapper becomes a module of nimarray, a package, or stays a quest is decided
   after the quest, with its code to judge from. The same for a Zarr package.
-- If Pietro picks another option, this record is replaced before it is accepted.
+- Options B, C and D stay open: a later record can take one of them up, with the quests' code
+  to judge from.
