@@ -207,6 +207,26 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   and the like, with the index as nimarray writes it (`0..^1|2,_`); `tools/reference.py`
   turns it into NumPy's.
 
+## The formulas
+
+- `formulas/formulas.nim` holds real formulas written with nimarray (from scikit-learn, SciPy
+  and textbooks); `tools/formulas.py` holds the same in NumPy and writes their values
+  (`reference/formulas.nim`) and their text (`formulas/formulas.json`) with
+  `uv run tools/formulas.py`; `tests/test_formulas.nim` compares the two on every backend, on
+  the three targets. The post *How array formulas are written* explains the collection.
+- A formula is typed as a user would type it. Where nimarray lacks something, a line
+  `# detour:` above the formula says what; a formula that cannot be written is an entry of
+  `notYet` with what it waits for.
+- **A pull request that changes how something is spelled** (an operator, the brackets, a
+  function's name or arguments) changes the formulas that use it, and one that adds what a
+  formula waits for removes its detour or its `notYet` entry, in the same pull request.
+- **Before proposing a record about the public interface**, read how the libraries a user
+  comes from spell the same thing (the post's tables are a start), and type real formulas with
+  the proposal.
+- The user guide and the usage phase take their examples from there. To add a formula: write
+  it in `tools/formulas.py`, run the script, write it in `formulas/formulas.nim` with its
+  branch in `compute`, and update the counts in the test.
+
 ## The API reference
 
 - The page *Reference* (`docs/api.nim`) is made from the source by `tools/apidoc.nim` when the
@@ -293,7 +313,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py`, `uv run tools/chains.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/formulas.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -329,9 +349,12 @@ tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScr
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
+reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
+formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
   chains.py             asks NumPy and writes reference/chains.nim (uv)
+  formulas.py           the formulas in NumPy: asks for their values, writes reference/formulas.nim and formulas/formulas.json (uv)
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
   conformance.nim       the referee's cases on every backend, and the promotion table
