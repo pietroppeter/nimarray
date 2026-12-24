@@ -551,7 +551,8 @@ Three things, as far as we could check.
 2. **Do not repeat Platonic.** An interface needs an implementation and a user from the first
    day. The roadmap already has both (the reference backend, then logistic regression). Add a
    third proof: a second backend that nimarray did not write.
-3. **Hand data to Arraymancer.** A new step is on the roadmap, *A bridge to Arraymancer*:
+3. **Hand data to Arraymancer.** A new step is on the roadmap, *A bridge to Arraymancer*
+   (Pietro, 24 December 2026: it stays):
    an Arraymancer `Tensor[T]` satisfies nimarray's concepts through a small adapter, and data
    crosses without a copy. It makes nimarray useful to the people in this post, and it is the
    second backend of point 2.
@@ -576,13 +577,20 @@ names the first as his main regret; the standard's `astype`, `result_type` and r
 are natural with the second; fast loops and a user's own element types are natural with the
 first. A concept can ask for either, or let a backend choose. This should be decided, with a
 record, in the step *The concepts*, before any function is written: it shapes every signature.
-""", nkQuestion, "Open, for Pietro and the concepts step")
 
-nbNote("""
+**Pietro's answer**, 24 December 2026: dtype. An array has one type, and what it holds is a
+`dtype` value, as in the standard. It is {decision("0011")}.
+""", nkQuestion, "Answered: the element type is a dtype")
+
+nbNote(&"""
 **Does `b = a` copy?** Arraymancer started with copies and moved to sharing within a year. The
 standard leaves views to each library and tells portable code not to rely on either. nimarray's
 reference backend must pick one and its tests must pin it. A second record, same step.
-""", nkQuestion, "Open, for the concepts step")
+
+**Pietro's answer**, 24 December 2026: it shares, as a slice does; a copy is asked for by name,
+and an array can be marked read-only. For the reference implementation only: the concepts
+promise nothing about it. It is {decision("0014")}.
+""", nkQuestion, "Answered: assignment shares")
 
 nbText: &"""
 Two more things the roadmap may want later, noted here and not added: Tensorcery as a GPU
