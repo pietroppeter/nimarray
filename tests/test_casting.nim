@@ -75,7 +75,7 @@ proc indices() {.canFail.} =
   assert toInt(a[order[0]]) == 10
   a[order[2]] = 7
   assert $a == "[7, 10, 20]"
-  assert fails(a[order]) and fails(a[asarray(1.0)]) and fails(a[asarray(true)]) and fails(a[asarray(-1)])
+  assert $a[order] == "[10, 20, 7]" and fails(a[asarray(1.0)]) and fails(a[asarray(-1)])
 
 proc inspection() {.canFail.} =
   let info = arrayNamespaceInfo()

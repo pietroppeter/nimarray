@@ -166,7 +166,8 @@ type
     ## What of the standard's optional behaviour the library has. (What a backend can do is
     ## another matter: `has(backend, capability)`.)
     booleanIndexing*: bool
-      ## Whether an array of bools can be an index. Not yet.
+      ## Whether an array of bools can be an index. It can on every backend, though one that records has to
+      ## run for it, and `a[mask] = 0` is asked of the backend: `has(backend, capMasked)`.
     dataDependentShapes*: bool
       ## Whether there are functions whose answer's shape depends on the numbers, such as
       ## `nonzero` and `uniqueValues`.
@@ -200,9 +201,9 @@ proc capabilities*(info: NamespaceInfo): NamespaceCapabilities =
   ## echo can.booleanIndexing, " ", can.dataDependentShapes, " ", can.maxDimensions
   ## ```
   ## ```text
-  ## false true -1
+  ## true true -1
   ## ```
-  result = NamespaceCapabilities(booleanIndexing: false, dataDependentShapes: true, maxDimensions: -1)
+  result = NamespaceCapabilities(booleanIndexing: true, dataDependentShapes: true, maxDimensions: -1)
 
 proc defaultDevice*(info: NamespaceInfo): Backend =
   ## Where an array lives when no backend is named: the standard's `default_device`. The

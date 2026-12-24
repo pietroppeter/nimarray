@@ -20,7 +20,7 @@ type TallyArray* = object
   asked*: int
 
 const tallyCapabilities* = {capElementwise, capIndexed, capViews, capShaped,
-                            capReduced, capArranged, capMultiplied}
+                            capReduced, capArranged, capMultiplied, capMasked}
   ## What this backend can do: all that the CPU backend can.
 
 proc emptyTallyArray*(): TallyArray =
@@ -60,6 +60,9 @@ proc setItem*(a: var TallyArray; index: openArray[int]; s: Scalar) {.canFail.} =
 proc write*(a: var TallyArray; b: TallyArray) {.canFail.} =
   write(a.inner, b.inner)
   a.asked = a.asked + b.asked + 1
+proc scatter*(a: var TallyArray; places: TallyArray; axis, axes: int; b: TallyArray) {.canFail.} =
+  scatter(a.inner, places.inner, axis, axes, b.inner)
+  a.asked = a.asked + places.asked + b.asked + 1
 proc writeable*(a: TallyArray): bool = writeable(a.inner)
 proc lock*(a: var TallyArray) = lock(a.inner)
 
@@ -103,3 +106,8 @@ proc search*(a, probes: TallyArray; right: bool): TallyArray {.canFail.} =
 # Multiplied
 proc matrixProduct*(a, b: TallyArray): TallyArray {.canFail.} =
   after(matrixProduct(a.inner, b.inner), a.asked + b.asked)
+
+# Masked (`lock` is above)
+proc writeWhere*(a: var TallyArray; mask, b: TallyArray) {.canFail.} =
+  writeWhere(a.inner, mask.inner, b.inner)
+  a.asked = a.asked + mask.asked + b.asked + 1

@@ -241,8 +241,8 @@
    "signature": "(self: array, key: Union[int, slice, ellipsis, None, Tuple[Union[int, slice, ellipsis, array, None], ...], array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`. A view, on both backends, with the referee's cases on the three targets. An ellipsis and an array as index (of integers, or a mask) are not here yet: `take` and `where`."
+   "status": "done",
+   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`, and the ellipsis `…`: a view. An array of bools is a mask and an array of integers is positions, in pairs when there are two: a copy (decision 0048, proposed). On both backends, with the referee's cases on the three targets. An array and another index with an axis kept between them are refused."
   },
   {
    "name": "__gt__",
@@ -445,8 +445,8 @@
    "signature": "(self: array, key: Union[int, slice, ellipsis, Tuple[Union[int, slice, ellipsis, array], ...], array], value: Union[int, float, complex, bool, array], /) -> None",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a[1, _] = x`, an array that broadcasts or one number, with the referee's cases on the three targets. On the CPU backend: the tape is not written to. An array as index is not here yet."
+   "status": "done",
+   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too, with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
   },
   {
    "name": "__sub__",
@@ -1670,7 +1670,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`arrayNamespaceInfo().capabilities`. No boolean indexing yet, and it says so."
+   "note": "`arrayNamespaceInfo().capabilities`. `boolean indexing` is true: every backend reads through a mask, and a backend that records runs what it recorded to do it."
   },
   {
    "name": "default_device",

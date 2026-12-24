@@ -30,6 +30,35 @@ echo shape(table[_, 0][_, newaxis])
 echo fails(table[-1])
 echo fails(table[0 .. 3])
 
+# ---- ellipsis
+let cube = reshape(arange(24), @[2, 3, 4])
+echo cube[…, 0]
+echo cube[ellipsis, 0]
+
+# ---- mask
+let z = asarray(@[1.5, -2.0, 3.0, -0.5])
+echo z > 0
+echo z[z > 0]
+echo table[_, asarray(@[true, false, false, true])]
+
+# ---- positions
+echo z[argsort(z)]
+echo table[@[2, 0]]
+echo table[@[0, 1, 2], @[3, 0, 1]]
+echo table[@[2, 0]][_, @[3, 0]]
+
+# ---- write-mask
+let relu = copy(z)
+relu[relu < 0] = 0
+echo relu
+echo where(z < 0, 0, z)
+
+# ---- update-mask
+let gains = copy(z)
+gains[gains < 0] *= 10
+gains[@[0, 2]] += 100
+echo gains
+
 # ---- write
 let board = zeros(@[3, 4], dtInt64)
 board[0] = arange(4)

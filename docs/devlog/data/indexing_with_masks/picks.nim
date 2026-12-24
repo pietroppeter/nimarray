@@ -4,7 +4,7 @@
 ## the write through an array of integers goes one item at a time.
 ##
 ## `formulas_try.nim` imports it; both run on Nim 2, on Nimony and on JavaScript.
-import nimarray except `[]`, `[]=`, toIndex
+import nimarray except `[]`, `[]=`, toIndex, `…`, ellipsis
 from nimarray/brackets import nil
 include nimarray/compat/canfail
 

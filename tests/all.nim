@@ -12,6 +12,7 @@ import test_views
 import test_orders
 import test_functions
 import test_operators
+import test_indexing
 import test_elementwise
 import test_shapes
 import test_referee
@@ -20,4 +21,4 @@ import test_draw
 import test_open
 import test_random
 
-echo "ok: 15 test files"
+echo "ok: 17 test files"

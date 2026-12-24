@@ -234,6 +234,31 @@ whether an expression would fail, without stopping the program.
 example "brackets/outside"
 
 say """
+The ellipsis, `…`, stands for every axis that is not named, however many there are. It is one
+character, not three dots. `ellipsis` is the same in letters.
+"""
+
+example "brackets/ellipsis"
+
+say """
+### A mask, or a list of positions
+
+An array can stand between the brackets too, and its dtype says what it means. An array of
+bools is a **mask**: it keeps the items where it is true.
+"""
+
+example "brackets/mask"
+
+say """
+An array of integers is a list of **positions**, in any order and as often as you like. A plain
+`@[2, 0]` works as well. Two lists side by side go in pairs, as in NumPy: the third line below
+reads the items at (0, 3), (1, 0) and (2, 1). For the rows 2 and 0 of the columns 3 and 0,
+a block, take the rows and then the columns.
+"""
+
+example "brackets/positions"
+
+say """
 ## Writing through brackets
 
 An assignment writes where the brackets read: an array of a shape that fits, or one number
@@ -243,9 +268,27 @@ that fills the part. `+=` and its siblings work on a part too.
 example "brackets/write"
 
 say """
+Through a mask you write one value for every true, or as many values as there are trues.
+`where` is the same choice without a write: it makes a new array, and leaves the old one as it is.
+"""
+
+example "brackets/write-mask"
+
+say """
+Which one? The mask reads well when an array is yours to change. `where` never has to count the
+trues, so it is the one for a backend that records (`bkTape`), where reading `a[mask]` runs what was
+recorded so far. But `where` computes both of its sides for every item: `where(x > 0, log(x), 0)`
+takes the logarithm of the negative numbers too, and `x[x > 0]` does not.
+
+`+=` through a mask or positions changes the array. A position named twice is changed once.
+"""
+
+example "brackets/update-mask"
+
+say """
 ## Views: who shares the numbers
 
-What the brackets give is a **view**: not new numbers, the same ones read another way. Writing
+What the brackets give, with numbers and ranges between them, is a **view**: not new numbers, the same ones read another way. Writing
 into a view writes into the array it came from.
 """
 
@@ -746,9 +789,24 @@ it is almost always that pair of parentheses forgotten; `bitwiseAnd` allows it, 
 ### One element is a view
 
 `a[1, 2]` gives an array with no axes that shares the numbers, where NumPy hands back a
-number of its own. It is what the standard asks for, and it is what lets `a[1, 2] += 1` work:
-Nim cannot turn that line into a read, an addition and a write, as Python does, so on a copy
-the addition would be lost in silence.
+number of its own. It is what the standard asks for, and it keeps one rule for every number and
+range between the brackets: what they give can be written to.
+
+### An array between the brackets
+
+What a mask or a list of positions picks can lie anywhere in memory, so it cannot be a view: it
+is a copy, as in NumPy. Python still makes `a[mask] += 1` change `a`, because the language
+turns that line into a read, an addition and a write. Nim does not, so nimarray's `+=` looks at
+its left side when the program is compiled, and writes the part back. What cannot be written
+back fails: `a[mask][0] = 1`, which NumPy accepts and forgets, is an error here.
+
+Two lists of positions go in pairs because a line copied from NumPy should give NumPy's answer or
+fail. Julia and R read a block there. When NumPy itself gives a surprising shape, with a whole
+axis between two arrays, nimarray refuses, and says how to write it in two steps.
+
+`…` is one character because three dots alone are not an expression in Nim. All of this is
+[decision 0048](../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions), taken
+while Pietro was away and open to his review.
 
 ### Names are the standard's, in camelCase, and one is not
 
@@ -773,6 +831,11 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `a[::2]` | `a[_ \| 2]` |
 | `a[::-1]` | `a[_ \| -1]` |
 | `a[:, None]` | `a[_, newaxis]` |
+| `a[..., 0]` | `a[…, 0]` or `a[ellipsis, 0]` |
+| `z[z < 0] = 0`, `a[mask] += 1` | the same |
+| `a[[2, 0]]`, `P[rows, cols]` | `a[@[2, 0]]`, `P[rows, cols]` |
+| `C[np.ix_(rows, cols)]` | `C[rows][_, cols]` |
+| `x[rows, :, cols]` | fails: one after the other |
 | `a[2:99]` stops at the end | fails: write `a[2 .. _]` |
 | `x @ w` | `x ∙ w` or `x.matmul(w)` |
 | `x ** 2` | `x ^ 2` |
@@ -800,8 +863,6 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 """
 
 say """
-- An array of bools or of indices between the brackets, to read or to write (`a[mask]`,
-  `z[z < 0] = 0`): `where` and `take` do the reading today.
 - A median.
 - Linear algebra beyond the matrix product (`linalg.solve` and the rest).
 - Complex numbers.

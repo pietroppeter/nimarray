@@ -14,12 +14,13 @@ proc isShaped[B: Shaped](a: B): bool = true
 proc isReduced[B: Reduced](a: B): bool = true
 proc isArranged[B: Arranged](a: B): bool = true
 proc isMultiplied[B: Multiplied](a: B): bool = true
+proc isMasked[B: Masked](a: B): bool = true
 assert isStored(emptyCpuArray()) and isElementwise(emptyCpuArray()) and isIndexed(emptyCpuArray())
 assert isViewed(emptyCpuArray()) and isShaped(emptyCpuArray()) and isReduced(emptyCpuArray())
-assert isArranged(emptyCpuArray()) and isMultiplied(emptyCpuArray())
-assert isStored(default(TapeArray)) and isElementwise(default(TapeArray))
-assert isShaped(default(TapeArray)) and isReduced(default(TapeArray))
-assert isArranged(default(TapeArray)) and isMultiplied(default(TapeArray))
+assert isArranged(emptyCpuArray()) and isMultiplied(emptyCpuArray()) and isMasked(emptyCpuArray())
+assert isStored(emptyTapeArray()) and isElementwise(emptyTapeArray())
+assert isShaped(emptyTapeArray()) and isReduced(emptyTapeArray())
+assert isArranged(emptyTapeArray()) and isMultiplied(emptyTapeArray()) and isMasked(emptyTapeArray())
 # a type of our own that has only what `Stored` asks, one requirement at a time
 type Bare = object
   n: int

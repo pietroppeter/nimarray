@@ -660,7 +660,7 @@ template choosing(x, y, o: Buffer; body: untyped) =
 
 # ---- Stored
 
-const cpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied}
+const cpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied, capMasked}
   ## What the CPU backend can do: everything. `has(bkCpu, capability)` reads it.
 
 proc emptyCpuArray*(): CpuArray =
@@ -1337,6 +1337,14 @@ proc sharesMemory*(a, b: CpuArray): bool =
   ## ```
   result = a.buf == b.buf
 
+proc refuseWrite(a, b: CpuArray) {.canFail.} =
+  ## Fails when `a` is read-only, or `b` holds another dtype.
+  if not writeable(a):
+    if a.readOnly: fail("this array is a broadcast view, which is read-only: write to a copy of it")
+    else: fail("this array is read-only: write to a copy of it")
+  if dtype(a) != dtype(b):
+    fail("writing " & name(dtype(b)) & " into an array of " & name(dtype(a)) & " without a conversion")
+
 proc write*(a: var CpuArray; b: CpuArray) {.canFail.} =
   ## Writes the items of `b` over those of `a`, in place: every array that shares `a`'s numbers
   ## sees them. `b` has `a`'s dtype and a shape that broadcasts to `a`'s; when the two share
@@ -1352,11 +1360,7 @@ proc write*(a: var CpuArray; b: CpuArray) {.canFail.} =
   ## ```text
   ## [[0, 0, 0], [7, 8, 9]]
   ## ```
-  if not writeable(a):
-    if a.readOnly: fail("this array is a broadcast view, which is read-only: write to a copy of it")
-    else: fail("this array is read-only: write to a copy of it")
-  if dtype(a) != dtype(b):
-    fail("writing " & name(dtype(b)) & " into an array of " & name(dtype(a)) & " without a conversion")
+  refuseWrite(a, b)
   var source = b
   if sharesMemory(a, b): source = copy(b)
   var ok = false
@@ -1555,6 +1559,42 @@ proc select*(c, a, b: CpuArray): CpuArray {.canFail.} =
   choosing(x, y, o):
     pairs(w): choose(k, cond.b[k], i, j)
   result = fresh(o, shape, order)
+
+proc writeWhere*(a: var CpuArray; mask, b: CpuArray) {.canFail.} =
+  ## Writes the items of `b` over those of `a` where the mask is true, in place. The mask and
+  ## `b` have shapes that broadcast to `a`'s, and are read whole first when they share its
+  ## numbers.
+  ##
+  ## ```nim
+  ## var a = asarray(@[1, -2, 3])
+  ## writeWhere(a, a < 0, asarray(0))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [1, 0, 3]
+  ## ```
+  refuseWrite(a, b)
+  if dtype(mask) != dtBool: fail("a mask holds bools, and this array holds " & name(dtype(mask)))
+  var ok = false
+  let ms = broadcastStrides(mask.shape, mask.strides, a.shape, ok)
+  if not ok:
+    fail("a mask of shape " & shapeText(mask.shape) & " on an array of shape " & shapeText(a.shape))
+  let ys = broadcastStrides(b.shape, b.strides, a.shape, ok)
+  if not ok:
+    fail("a shape " & shapeText(b.shape) & " cannot be written into a shape " & shapeText(a.shape))
+  # the mask in one block, in reading order, as in `select`
+  let cond = copy(CpuArray(buf: mask.buf, shape: a.shape, strides: ms, offset: mask.offset, readOnly: true)).buf
+  var source = b
+  source.shape = a.shape
+  source.strides = ys
+  if sharesMemory(a, b): source = copy(source)
+  let x = source.buf
+  let o = a.buf
+  var w = emptyWalk()
+  walk2(w, a.shape, a.strides, a.offset, source.strides, source.offset)
+  moving(x, o):
+    pairs(w):
+      if cond.b[k]: move(i, j)
 
 # ---- Reduced
 #
@@ -2212,6 +2252,64 @@ proc sorted(a: CpuArray; axis: int; descending, positions: bool): CpuArray {.can
   result = emptyCpuArray()
   load(result, o)
   result = permute(result, axisBack(nd, ax))
+
+proc positionsAlong(a: CpuArray; places: CpuArray; first, axes: int): seq[int] {.canFail.} =
+  ## How far from the array's first item each position is, counted along `axes` axes from
+  ## `first` on as if they were one (along no axis at all there is one place). Fails on a
+  ## position out of them.
+  result = wholeNumbers(places, "an index")
+  var length = 1
+  var k = first
+  while k < first + axes:
+    length = length * a.shape[k]
+    k = k + 1
+  k = 0
+  while k < result.len:
+    var left = result[k]
+    if left < 0: left = left + length
+    if left < 0 or left >= length:
+      fail("index " & $result[k] & " is out of range on an axis of length " & $length)
+    var at = 0
+    var axis = first + axes - 1
+    while axis >= first:                     # the last axis moves fastest
+      at = at + (left mod a.shape[axis]) * a.strides[axis]
+      left = left div a.shape[axis]
+      axis = axis - 1
+    result[k] = at
+    k = k + 1
+
+proc scatter*(a: var CpuArray; places: CpuArray; axis, axes: int; b: CpuArray) {.canFail.} =
+  ## Writes the items of `b` at the positions, in place: the other way of `take`. A position
+  ## that comes twice keeps the last item. What is read is read before anything is written.
+  ##
+  ## ```nim
+  ## var a = asarray(@[10, 20, 30])
+  ## scatter(a, asarray(@[2, 0]), 0, 1, asarray(@[1, 2]))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [2, 20, 1]
+  ## ```
+  refuseWrite(a, b)
+  if axes < 0 or axis < 0 or axis + axes > a.shape.len:
+    fail("scatter along " & $axes & " axes from axis " & $axis & ", in an array with " & $a.shape.len)
+  let at = positionsAlong(a, places, axis, axes)
+  let before = offsets(a.shape, a.strides, 0, axis)
+  let after = offsets(a.shape, a.strides, axis + axes, a.shape.len)
+  if size(b.shape) != before.len * at.len * after.len:
+    fail("scatter of " & $size(b.shape) & " items at " & $(before.len * at.len * after.len) & " places")
+  # in one block, so that the items follow each other; apart, when it shares `a`'s numbers
+  var source = b
+  if sharesMemory(a, b) or not isContiguous(b.shape, b.strides): source = copy(b)
+  let x = source.buf
+  let o = a.buf
+  var k = source.offset
+  moving(x, o):
+    for p in before:
+      for q in at:
+        for r in after:
+          move(a.offset + p + q + r, k)
+          k = k + 1
 
 proc sort*(a: CpuArray; axis: int; descending: bool): CpuArray {.canFail.} =
   ## The items in order along an axis, in a new array: the standard's `sort`. The smallest
