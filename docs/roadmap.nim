@@ -108,7 +108,7 @@ nbText: """
   thread that does it asks of every planned step and every outline whether it is still worth
   doing, still in the right place and still the right size, changes what is not, and says in
   its pull request what changed and why. A change of goal goes to Pietro first.
-- **A phase ends with a step for its milestone** (proposed: decision 0042 waits for Pietro).
+- **A phase ends with a step for its milestone** (decision 0042).
   Its post shows the milestone reached, looks back at the phase and at what to do better,
   and looks again at the plan: the two phases after it get their steps, the later ones stay
   outlines.

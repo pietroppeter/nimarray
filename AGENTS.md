@@ -48,10 +48,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   ten merged steps. Ask of every planned step, every outline of a later phase and the short
   list of side quests whether it is still worth doing, in the right place and the right size;
   change what is not, in a pull request that says what changed and why. The phases after the
-  current one are outlines (a goal, a milestone, open questions): their steps are written when
-  the phase before nears its end. A change of the project's goal goes to Pietro first.
-- **A phase ends with its milestone step** (proposed in decision 0042, 24 December 2026:
-  it waits for Pietro's answer). The last step of a phase is of kind `plan` and is named
+  phase under way and the one after it are outlines (a goal, a milestone, open questions):
+  their steps are written by the milestone step of the phase two before. A change of the project's goal goes to Pietro first.
+- **A phase ends with its milestone step** (decision 0042; Pietro, 24 December 2026). The last step of a phase is of kind `plan` and is named
   after the milestone (`milestone-2`). Its post does three things: it shows the milestone
   reached, with the proof run on the page; it looks back at the phase (what went well, what
   was messy, and the changes to this file that follow, made in the same pull request); and it

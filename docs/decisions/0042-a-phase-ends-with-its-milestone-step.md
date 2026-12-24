@@ -1,7 +1,7 @@
 ---
 title: A phase ends with a step for its milestone, whose post looks back and plans ahead
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -22,7 +22,9 @@ could be in the planning article".
 
 ## Decision
 
-Proposed, for Pietro to accept, change or refuse.
+Accepted by Pietro on 24 December 2026: of three options (one milestone post per phase; two
+posts, the milestone and then the plan; no step, only updates of the roadmap) he chose "One
+milestone post per phase".
 
 - The last step of every phase is its milestone step, of kind `plan`, named after the
   milestone (`milestone-2`). It is claimed like any step.
