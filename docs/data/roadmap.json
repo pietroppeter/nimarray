@@ -648,7 +648,8 @@
         "title": "A Mandelbrot set, broadcast",
         "what": "A playful side quest, once there is broadcasting: the Mandelbrot set computed without a loop over pixels, as NumPy tutorials do it, and what it costs.",
         "done_when": "The post ships and its code runs when the page is built.",
-        "status": "planned"
+        "owner": "Draw the Mandelbrot set with arrays",
+        "status": "started"
       },
       {
         "id": "side-abacus",
