@@ -95,6 +95,15 @@
           "pr": "7"
         },
         {
+          "id": "array-uses",
+          "kind": "research",
+          "title": "Where arrays are used: the Python ecosystem beyond SciPy and scikit-learn",
+          "what": "A research article Pietro asked for (24 December 2026): the main areas where arrays are used in Python, wider than SciPy and scikit-learn. Which libraries depend on NumPy (images, audio, video, dataframes, plotting, weather and climate, geospatial, astronomy, biology, deep learning) and how each uses the array, counted from PyPI metadata and from their sources; xarray and Zarr explained from the ground up; which libraries have adopted the Array API standard, separating those that implement it from those that accept such arrays; and what this means for what nimarray supports, and in what order.",
+          "done_when": "The article answers each question with data kept beside it, says what is measured and what is inferred, and ends with what it changes for nimarray.",
+          "owner": "Research where arrays are used",
+          "status": "started"
+        },
+        {
           "id": "api-docs",
           "kind": "tooling",
           "title": "An API reference made from the source, with examples that run",
