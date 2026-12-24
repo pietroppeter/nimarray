@@ -1,4 +1,4 @@
-## A model of memory for the post *Why arrays?*: the same twelve numbers, three rows of four,
+## A model of memory for the post *Why arrays?*: the same twelve temperatures, three days of four,
 ## kept in three ways, and what a question has to read in each. Memory is blocks of cells; a
 ## cell is a number, a pointer to another block, or a header (a length, a type, a shape).
 ## Reading is done by walking, as a program would, and the walk is recorded: the counts on the
@@ -25,13 +25,16 @@ type
   Trace* = object
     steps*: seq[Step]    ## every cell read, in the order it was read
     hops*: int           ## pointers followed
-    answer*: int
+    values*: seq[int]    ## the numbers read, in the order they were read
   Question* = enum quAll, quRow, quColumn, quItem
 
 const
   askRow* = 1            ## the row and the column the questions ask for
   askCol* = 2
-  biscuits* = @[3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8]  ## chocolate chips, three rows of four
+  readings* = @[4, 9, 7, 2, 6, 12, 10, 5, 3, 8, 11, 1]
+    ## degrees Celsius, three days of four readings (morning, noon, evening, night): twelve
+    ## different numbers, so that each can be told from the others in a drawing
+  times* = ["morning", "noon", "evening", "night"]
 
 proc header(): Cell = Cell(kind: ckHeader, value: 0)
 proc pointer(to: int): Cell = Cell(kind: ckPointer, value: to)
@@ -95,6 +98,7 @@ proc read(h: Heap; t: var Trace; blk, cell: int): int =
   t.steps.add Step(blk: blk, cell: cell)
   let c = h.blocks[blk].cells[cell]
   if c.kind == ckPointer: inc t.hops
+  if c.kind == ckNumber: t.values.add c.value
   c.value
 
 proc rowOf(h: Heap; t: var Trace; r: int): int =
@@ -114,36 +118,36 @@ proc inRow(h: Heap; t: var Trace; rowBlock, c: int): int =
   of loBlock: 0
 
 proc ask*(h: Heap; q: Question): Trace =
-  ## Answers a question by walking the memory: the sum of everything, of row `askRow`, of
-  ## column `askCol`, or the one number at (`askRow`, `askCol`).
-  result = Trace(steps: @[], hops: 0, answer: 0)
+  ## Answers a question by walking the memory: reads everything, row `askRow`, column
+  ## `askCol`, or the one number at (`askRow`, `askCol`).
+  result = Trace(steps: @[], hops: 0, values: @[])
   if h.layout == loBlock:
     let data = h.read(result, 0, 1)        # the one pointer, followed once
     case q
     of quAll:
-      for i in 0 ..< h.rows * h.cols: result.answer += h.read(result, data, i)
+      for i in 0 ..< h.rows * h.cols: discard h.read(result, data, i)
     of quRow:
-      for c in 0 ..< h.cols: result.answer += h.read(result, data, askRow * h.cols + c)
+      for c in 0 ..< h.cols: discard h.read(result, data, askRow * h.cols + c)
     of quColumn:
-      for r in 0 ..< h.rows: result.answer += h.read(result, data, r * h.cols + askCol)
+      for r in 0 ..< h.rows: discard h.read(result, data, r * h.cols + askCol)
     of quItem:
-      result.answer = h.read(result, data, askRow * h.cols + askCol)
+      discard h.read(result, data, askRow * h.cols + askCol)
   else:
     case q
     of quAll:
       for r in 0 ..< h.rows:
         let row = h.rowOf(result, r)
-        for c in 0 ..< h.cols: result.answer += h.inRow(result, row, c)
+        for c in 0 ..< h.cols: discard h.inRow(result, row, c)
     of quRow:
       let row = h.rowOf(result, askRow)
-      for c in 0 ..< h.cols: result.answer += h.inRow(result, row, c)
+      for c in 0 ..< h.cols: discard h.inRow(result, row, c)
     of quColumn:
       for r in 0 ..< h.rows:
         let row = h.rowOf(result, r)
-        result.answer += h.inRow(result, row, askCol)
+        discard h.inRow(result, row, askCol)
     of quItem:
       let row = h.rowOf(result, askRow)
-      result.answer = h.inRow(result, row, askCol)
+      discard h.inRow(result, row, askCol)
 
 proc blocksVisited*(t: Trace): int =
   ## How many different blocks of memory the walk touched.
@@ -174,26 +178,26 @@ proc code*(l: Layout; q: Question): string =
   case l
   of loPyList:
     case q
-    of quAll: "sum(sum(row) for row in tray)"
-    of quRow: "sum(tray[1])"
-    of quColumn: "sum(row[2] for row in tray)"
-    of quItem: "tray[1][2]"
+    of quAll: "[t for day in temps for t in day]"
+    of quRow: "temps[1]"
+    of quColumn: "[day[2] for day in temps]"
+    of quItem: "temps[1][2]"
   of loSeqSeq:
     case q
-    of quAll: "for row in tray:\n  for x in row: total += x"
-    of quRow: "sum(tray[1])"
-    of quColumn: "for row in tray: total += row[2]"
-    of quItem: "tray[1][2]"
+    of quAll: "for day in temps:\n  for t in day: echo t"
+    of quRow: "temps[1]"
+    of quColumn: "for day in temps: echo day[2]"
+    of quItem: "temps[1][2]"
   of loBlock:
     case q
-    of quAll: "tray.sum()"
-    of quRow: "tray[1].sum()"
-    of quColumn: "tray[:, 2].sum()"
-    of quItem: "tray[1, 2]"
+    of quAll: "temps"
+    of quRow: "temps[1]"
+    of quColumn: "temps[:, 2]"
+    of quItem: "temps[1, 2]"
 
 proc label*(q: Question): string =
   case q
-  of quAll: "the whole tray"
-  of quRow: "row 1"
-  of quColumn: "column 2"
-  of quItem: "the biscuit at row 1, column 2"
+  of quAll: "all twelve readings"
+  of quRow: "day 1"
+  of quColumn: "every evening"
+  of quItem: "day 1, evening"

@@ -518,6 +518,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .ptr rect { fill: var(--primary-soft); }
 .arr .ptr text { fill: var(--primary-text); font-size: 13px; }
 .arr .dim { opacity: .5; }
+.arr text.mark { font-size: 14px; }
 .app-legend { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; line-height: 1.4; }
 .app-legend li { display: flex; gap: .6rem; align-items: flex-start; }
 .app-legend svg { flex: none; }
