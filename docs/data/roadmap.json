@@ -219,6 +219,15 @@
         "pr": "32"
       },
       {
+        "id": "side-many-dimensions",
+        "kind": "side",
+        "title": "Why more than two dimensions? A picture, a film, a sound, a forecast",
+        "what": "A side quest Pietro asked for (24 December 2026): the drawings so far stop at two axes, so why do arrays have more? Each new axis arrives because a real thing needs it: a grey picture, then colour (and alpha), then a short clip, then a batch of clips; sound as samples by channels; the weather as time by height by a map. From first principles, with small examples that run on the page and something to press, and how arrays with many axes are drawn and sliced. It brings a toy of its own, built on the one of Pictures of an array.",
+        "done_when": "The post ships, its examples run when the page is built, the interactive ones run in a browser, and it says what it taught nimarray.",
+        "owner": "Show why arrays have many dimensions",
+        "status": "started"
+      },
+      {
         "id": "side-three-arrays",
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
