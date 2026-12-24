@@ -360,6 +360,49 @@ template `@`*(x1, x2: untyped): untyped =
   ## ```
   matrixProductOf(x1, x2)
 
+# ---- A number in a function of two arrays
+
+proc maximum*(x1: Array; x2: float): Array {.canFail.} =
+  ## The larger of each element and a number, which takes the dtype it would take beside an
+  ## operator: `maximum(z, 0)` is what a neural network calls ReLU. The number may come first.
+  ##
+  ## ```nim
+  ## echo maximum(asarray(@[-1.5, 0.5]), 0), " ", maximum(0.5, asarray(@[0, 1])), " ", minimum(asarray(@[1, 5]), 3)
+  ## ```
+  ## ```text
+  ## [0.0, 0.5] [0.5, 1.0] [1, 3]
+  ## ```
+  result = maximum(x1, beside(x1, x2))
+
+proc maximum*(x1: Array; x2: int): Array {.canFail.} =
+  result = maximum(x1, beside(x1, x2))
+
+proc maximum*(x1: float; x2: Array): Array {.canFail.} =
+  result = maximum(beside(x2, x1), x2)
+
+proc maximum*(x1: int; x2: Array): Array {.canFail.} =
+  result = maximum(beside(x2, x1), x2)
+
+proc minimum*(x1: Array; x2: float): Array {.canFail.} =
+  ## The smaller of each element and a number, as `maximum` does the larger.
+  ##
+  ## ```nim
+  ## echo minimum(asarray(@[1.5, 0.5]), 1), " ", minimum(2, asarray(@[1, 5]))
+  ## ```
+  ## ```text
+  ## [1.0, 0.5] [1, 2]
+  ## ```
+  result = minimum(x1, beside(x1, x2))
+
+proc minimum*(x1: Array; x2: int): Array {.canFail.} =
+  result = minimum(x1, beside(x1, x2))
+
+proc minimum*(x1: float; x2: Array): Array {.canFail.} =
+  result = minimum(beside(x2, x1), x2)
+
+proc minimum*(x1: int; x2: Array): Array {.canFail.} =
+  result = minimum(beside(x2, x1), x2)
+
 # ---- In place
 
 proc sameKind(got, wanted: DType): bool =

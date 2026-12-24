@@ -199,6 +199,18 @@ here: there is no `pow` yet.
 """, nkNim, "The spellings")
 
 nbText: """
+The step *How array formulas are written* then wrote real formulas against this branch and
+found three things missing, added here: a function of two arrays that has no operator takes
+a number as well (`maximum(z, 0)`, a neural network's ReLU), one number becomes an array
+with `asarray(0.5)`, and a transpose is short, `x.T`, as the standard's attribute (for two
+axes only; `x.mT` swaps the last two of any array).
+"""
+
+nbCode:
+  let z = asarray(@[@[-1.5, 2.0], @[0.5, -3.0]])
+  echo maximum(z, 0), " ", z.T, " ", z.T @ z
+
+nbText: """
 ## `@`, and why it asks for parentheses
 
 Python's `x @ w + b` multiplies the matrices first, then adds. Nim decides which operator
@@ -233,19 +245,24 @@ template `@`*(x1, x2: untyped): untyped =
 
 ```nim
 macro matrixProductOf*(x1, x2: untyped): untyped =
-  if x1.kind == nnkInfix or x1.kind == nnkPrefix or x2.kind == nnkInfix:
+  # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
+  let chain = x1.kind == nnkInfix and x1[0].eqIdent("@")
+  if (x1.kind == nnkInfix and not chain) or x1.kind == nnkPrefix or x2.kind == nnkInfix:
     error("`@` binds more loosely than every other operator in Nim: `x @ w + b` would be " &
           "`x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
+  result = newCall(ident"matmul", x1, x2)
 ```
 
 A parenthesised side arrives as a node of kind `nnkPar`, so `(x @ w) + b` and `x @ (w + b)`
-pass, each meaning what it says. It runs here:
+pass, each meaning what it says. A chain, `a @ b @ c`, passes too: Nim reads it from the
+left, as Python does. It runs here:
 """
 
 nbCode:
   let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
   let v = asarray(@[1.0, 1.0])
   echo x @ v, " ", (x @ v) + 0.5, " ", x @ (v + 0.5)
+  echo x @ x @ v
   echo compiles(x @ v + 0.5), " ", compiles(0.5 + x @ v), " ", compiles(-x @ v), " ", compiles(x @ v == v)
 
 nbText: """
@@ -622,7 +639,14 @@ proc transform(input: NifCursor): NifBuilder =
   for c in input.children:
     if at == 2: x2 = c       # the wrapper is (stmts name x1 x2)
     at = at + 1
-  if x1.exprKind == InfixX or x1.exprKind == PrefixX or x2.exprKind == InfixX:
+  # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
+  var chain = false
+  if x1.exprKind == InfixX:
+    var first = 0
+    for c in x1.children:
+      if first == 0: chain = eqIdent(c, "@")
+      first = first + 1
+  if (x1.exprKind == InfixX and not chain) or x1.exprKind == PrefixX or x2.exprKind == InfixX:
     return errorTree("`@` binds more loosely than every other operator in Nim: `x @ w + b` " &
       "would be `x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
   result = createTree()
@@ -674,9 +698,10 @@ is [decision 0029](../../decisions/), **proposed**. Each is built as recommended
 try it on this page; each can be changed in an hour.
 
 1. **`@` asks for parentheses beside another operator** (recommended, built).
-   `(x @ w) + b` compiles, `x @ w + b` does not. The other ways: `@` with Nim's strength and
+   `(x @ w) + b` compiles, `x @ w + b` does not; a chain, `a @ b @ c`, compiles. The other ways: `@` with Nim's strength and
    a warning in the docs (wrong answers without a word); another spelling as strong as `*`,
-   such as `*@` (safe, and unknown to everyone); no operator, `matmul` only.
+   such as `*@` (it needs no parentheses, because an operator that starts with `*` is as
+   strong as `*`; unknown to everyone), which could also stand beside `@`; no operator, `matmul` only.
 2. **`//` and `%` as Python spells them** (recommended, built). `div` and `mod` are not
    defined on arrays. The other way: `div` and `mod` with NumPy's meaning, which is not
    their meaning on Nim's own numbers (`-7 div 2` is -3, NumPy's is -4).
@@ -686,6 +711,12 @@ try it on this page; each can be changed in an hour.
    Nim cannot turn `a[i] += x` into a read and a write as Python does. The price: a swap
    written `let old = a[0]; a[0] = a[1]; a[1] = old` does not swap (`old` follows `a[0]`);
    it needs `copy(a[0])`.
+
+What other libraries do was read after these were built, when Pietro asked; the table is in
+the record. In short: Arraymancer and neo give `*` to the matrix product and mark the
+elementwise one (`*.`, `|*|`), the standard and NumPy do the opposite and nimarray follows
+the standard; every library keeps its own language's remainder; and on one element the
+standard itself asks for an array with no axes, NumPy's number being the exception.
 """, nkQuestion, "For Pietro: the operators' spellings, and one element (decision 0029)")
 
 nbText: &"""
