@@ -62,6 +62,9 @@ pull request.
    A timing of a walk over an array takes sizes that are not powers of two, and some that
    are: a side of 1024 can cost ten times a side of 1000
    ([Are smaller strides faster?](../devlog/are-smaller-strides-faster/)).
+   A timing of something short reads the clock once for many runs, and takes a handful of
+   items as well as a million: on ten items the clock, or the array itself, can be all that
+   is timed ([What does `a + b * c` cost?](../devlog/what-does-a-plus-b-times-c-cost/)).
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder

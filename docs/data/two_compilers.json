@@ -397,6 +397,24 @@
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim` on Nim 2, JavaScript and Nimony, and decision 0029"
     },
     {
+      "id": "js-seq-copy",
+      "area": "JavaScript",
+      "title": "A seq that has just been made, assigned",
+      "nim2": "On C, `result = newSeq[float](n)` makes the seq in place. On JavaScript the seq is made and then copied (`nimCopy`): a new seq of a million floats takes about five times as long in a browser. The same for `x.field = newSeq[T](n)` and for `result = someProc()` that returns a seq. `newSeq(result, n)` does not copy, nor does a seq made inside an object constructor (`Buffer(f64: newSeq[float64](n))`).",
+      "nimony": "Made in place, on C. Its JavaScript backend was not tried.",
+      "do": "Where a loop fills a new seq, write `newSeq(result, n)`. The JavaScript of the library has the copying form in 19 places (counted in the output of `nim js`); they are left to the step Faster loops.",
+      "checked": "here, at the pin, in the side quest What does `a + b * c` cost? (24 December 2026): `docs/devlog/data/what_does_a_plus_b_times_c_cost/loops.nim`, `fresh_seq` and `fresh_seq_copied` in `measured.json`"
+    },
+    {
+      "id": "type-plugin-avoidtemps",
+      "area": "Metaprogramming",
+      "title": "A plugin on a type: `std/deps/avoidtemps`",
+      "nim2": "Nothing like it: a pragma on a type cannot rewrite the modules that use the type. A macro sees only the expression it is called on.",
+      "nimony": "A type can carry `{.plugin: \"std/deps/avoidtemps\".}`: every module that uses the type is handed to the plugin, which turns `let e = a*b + c - d` into one copy and three operations in place. It follows a chain from its leftmost operand only (`a + b * c` is left alone), and it needs `x = a` to copy: on an object that holds a reference to its numbers it overwrites an operand, without a warning; on a `ref object` it rewrites nothing.",
+      "do": "Not used: an `Array` shares on assignment (decision 0014). It shows the shape a plugin for arrays would have on Nimony; on Nim 2 the same would be a macro in `compat/syntax.nim`.",
+      "checked": "here, at the pin, in the side quest What does `a + b * c` cost? (24 December 2026): `docs/devlog/data/what_does_a_plus_b_times_c_cost/vecs.nim` and `avoidtemps.nim`, run on Nimony"
+    },
+    {
       "id": "top-level-raises",
       "area": "Errors",
       "title": "Code that can fail, at the top of a program",
