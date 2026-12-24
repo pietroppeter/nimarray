@@ -550,7 +550,8 @@
         "title": "What does `a + b * c` cost?",
         "what": "Proposed by Why arrays?. Saying an operation once for the whole array has a price: every operation makes a whole new array before the next one starts. Measure it against the one loop a programmer would write, on C and on JavaScript, and see what recording the operations and running them together would save. On Nimony, also try the type plugin `std/deps/avoidtemps`, which is in the Nimony of the pin ([lib/std/deps/avoidtemps.nim](https://github.com/nim-lang/nimony/blob/26f2211905e14a2dd85bf632e31a509c88907201/lib/std/deps/avoidtemps.nim), used by `std/vectors`): attached to a type, it rewrites `let e = a*b + c - d` into one copy followed by `*=`, `+=` and `-=`. It removes the temporaries but does not join the operations into one loop: measure both.",
         "done_when": "The post ships with its measurements and how they were made.",
-        "status": "planned"
+        "owner": "Measure what a + b * c costs",
+        "status": "started"
       },
       {
         "id": "side-not-an-array",
