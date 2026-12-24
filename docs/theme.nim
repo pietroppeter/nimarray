@@ -347,6 +347,14 @@ body > footer a { color: var(--muted); }
 /* the notebook that made the page, folded at its foot */
 body > footer details.source { margin-top: .8rem; color: var(--ink); }
 body > footer details.source > summary { color: var(--muted); font-size: .86rem; }
+/* everything else a page was built with: one fold, a fold per file inside */
+body > footer details.built { margin-top: .8rem; color: var(--ink); }
+body > footer details.built > summary { color: var(--muted); font-size: .86rem; }
+body > footer details.source { margin-top: 0; border-top: 0; }
+details.built-file { margin: 0; border-top: 0; }
+details.built-file > summary { font: 500 .86rem var(--mono); min-height: 40px; }
+details.built-file > summary .lines { margin-left: auto; color: var(--muted); font-size: .8rem; }
+details.built-file > p, p.built-file { font-size: .86rem; overflow-wrap: anywhere; }
 
 @media (max-width: 480px) {
   body { font-size: 17px; padding: 0 .95rem 3rem; }
