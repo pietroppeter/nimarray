@@ -444,7 +444,7 @@
           "done_when": "The formula relu-mask is written and has NumPy's values, the referee has cases for `getitem` and `setitem` with a mask and with integers, and `capabilities` tells the truth about each backend.",
           "status": "done",
           "post": "a-write-that-is-not-lost",
-          "pr": "114",
+          "pr": "115",
           "owner": "Build indexing with masks and arrays",
           "needs": [
             "indexing-research"
