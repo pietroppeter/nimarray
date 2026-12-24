@@ -1,7 +1,7 @@
 ---
 title: The site serves agents an index and the Reference in Markdown, each file read whole in one fetch
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -31,7 +31,8 @@ B and every page in Markdown with a button to copy it (C); everything Great Docs
 
 ## Decision
 
-Proposed: option B.
+Option B. Pietro chose it on 24 December 2026, on a card that listed the four options: "B: index +
+Reference in Markdown".
 
 - The site serves an `llms.txt` at its root, in the format of the proposal's version 2.1,
   written when the site is built from data the site already has.
@@ -54,3 +55,5 @@ Proposed: option B.
 - When a module of the Reference grows past the limit, its Markdown is split by section.
 - Skills at `.well-known/agent-skills/` come with the skill, and need
   `include-hidden-files: true` in the workflow that uploads the site.
+- Options C and D stay open: a later record can take one of them up. Markdown twins of the
+  living pages (C) are already a planned step, after the user guide.
