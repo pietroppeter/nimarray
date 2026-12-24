@@ -46,7 +46,7 @@
           "id": "explainer",
           "kind": "article",
           "title": "The explainer moves in: an array for scientific Nim",
-          "what": "The deep dive written in claude-artifacts becomes a living page of this site, with its code run on both compilers when the page is built.",
+          "what": "The deep dive written in claude-artifacts becomes a living page of this site, with its code run on both compilers when the page is built. The side quest Why arrays? found that in Nim speed over a seq is not the reason for an array (a seq of seqs summed row by row is as fast as one block): the explainer leads with the four reasons that hold in Nim, a shape that is always a rectangle, whole-array operations, views, and a common currency with other code.",
           "done_when": "The page builds from this repository and its examples run.",
           "status": "planned"
         },
@@ -125,7 +125,7 @@
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The side quest Pictures of an array left two things for this step: NumPy's rule for a reshape without a copy, ported and checked on 1096 chains (docs/devlog/data/pictures_of_an_array/reshape_rule.nim, numpy_cases.txt), and a choice to make and document, strides counted in items or in bytes.",
+          "what": "Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The side quest Pictures of an array left two things for this step: NumPy's rule for a reshape without a copy, ported and checked on 1096 chains (docs/devlog/data/pictures_of_an_array/reshape_rule.nim, numpy_cases.txt), and a choice to make and document, strides counted in items or in bytes. The side quest Why arrays? left two more: an array is made from a seq or a seq of seqs in one call, a row of another length is an error, and going back to a seq is one call too; and on JavaScript a seq[float] is an ordinary JavaScript array, not a typed one (one block was not faster there than a seq of seqs: docs/devlog/data/why_arrays/measured.json), so measure a typed array before choosing the buffer for the browser.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "status": "planned"
         },
@@ -203,7 +203,9 @@
         "what": "A side quest Pietro asked for (24 December 2026): why an array library exists at all, when Nim has seq and Python has lists. Who explained it best, from their own words, then the explanation rebuilt from first principles with small, playful examples that run on the page, and something to press, compiled by nim js. It brings toys of its own and does not repeat Pictures of an array.",
         "done_when": "The post ships, its examples run when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
         "owner": "Explain why arrays exist",
-        "status": "started"
+        "status": "done",
+        "post": "why-arrays",
+        "pr": "32"
       },
       {
         "id": "side-three-arrays",
@@ -265,7 +267,7 @@
         "id": "side-cache-lines",
         "kind": "side",
         "title": "Are smaller strides faster?",
-        "what": "Proposed by Pictures of an array. Pauli Virtanen's Advanced NumPy chapter draws a cache line and asks the question. Measure it: the same array walked by rows and by columns, on C and on JavaScript, with the picture of what the processor reads.",
+        "what": "Proposed by Pictures of an array. Pauli Virtanen's Advanced NumPy chapter draws a cache line and asks the question. Measure it: the same array walked by rows and by columns, on C and on JavaScript, with the picture of what the processor reads. Why arrays? has a first number: four million floats in one block summed by columns took about three times what they took by rows, on C (docs/devlog/data/why_arrays/measured.json).",
         "done_when": "The post ships with its measurements and how they were made.",
         "status": "planned"
       },
@@ -275,6 +277,22 @@
         "title": "Broadcasting, as a game",
         "what": "Proposed by Pictures of an array. Two shapes are dealt; the reader says what shape comes out, or that it fails; the ghosts show why. Compiled with nim js, like the explorer of that post.",
         "done_when": "The post ships and the game runs in a browser.",
+        "status": "planned"
+      },
+      {
+        "id": "side-temporaries",
+        "kind": "side",
+        "title": "What does a + b * c cost?",
+        "what": "Proposed by Why arrays?. Saying an operation once for the whole array has a price: every operation makes a whole new array before the next one starts. Measure it against the one loop a programmer would write, on C and on JavaScript, and see what recording the operations and running them together would save.",
+        "done_when": "The post ships with its measurements and how they were made.",
+        "status": "planned"
+      },
+      {
+        "id": "side-not-an-array",
+        "kind": "side",
+        "title": "What an array cannot hold",
+        "what": "Proposed by Why arrays?. Rows of different lengths, text, a value that is missing: what does not fit one block and a shape. How Awkward Array, Arrow and masked arrays answered, from their own sources, and what nimarray says to someone who arrives with such data.",
+        "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "status": "planned"
       }
     ]
