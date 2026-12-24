@@ -474,7 +474,8 @@
           "title": "How array libraries make a loop fast",
           "what": "Research before the two steps about speed. How others avoid temporaries and join loops: NumPy's reuse of a temporary, numexpr's blocks, Eigen's expression templates, Julia's broadcast, the compilers behind JAX and PyTorch, Arraymancer's and Laser's loops. How each uses vector instructions and picks them at run time, and what of that reaches JavaScript or WebAssembly. Then which of these fits an array whose dtype and backend are values, on two compilers. The side quest What does `a + b * c` cost? has our own numbers; this step has everybody else's reasons.",
           "done_when": "The post ships with its sources, and the steps No temporaries and Faster loops are rewritten with what it found: what to try, in which order, and what not to try.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Research how array loops get fast"
         },
         {
           "id": "no-temporaries",
