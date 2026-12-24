@@ -513,7 +513,12 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .hdr rect { fill: var(--neutral-2); }
 .arr .ptr rect { fill: var(--primary-soft); }
 .arr .ptr text { fill: var(--primary-text); font-size: 13px; }
-.arr .dim { opacity: .38; }
+.arr .dim { opacity: .5; }
+.app-legend { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; line-height: 1.4; }
+.app-legend li { display: flex; gap: .6rem; align-items: flex-start; }
+.app-legend svg { flex: none; }
+.app-steps { margin: .4rem 0 .5rem; padding-left: 1.3rem; font-size: .92rem; line-height: 1.45; }
+.app-steps li { margin: .2rem 0; }
 .arr .hit rect { stroke: var(--ink); stroke-width: 2; }
 .app-title { margin: 1.1rem 0 .35rem; font: 600 .95rem/1.3 var(--display); color: var(--ink); }
 .app-title span { margin-left: .4rem; font-weight: 500; font-size: .82rem; color: var(--neutral-8); }

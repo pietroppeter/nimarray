@@ -63,23 +63,36 @@ nbNote(&"""
 """, nkDone, "What was found")
 
 nbText: """
-## Try it first
+## A tray, kept three ways
 
-A tray of biscuits: three rows of four, and on each one a number of chocolate chips. The
-same twelve numbers are kept three ways. Ask a question, and see what each has to read
-to answer it.
+Take a tray of biscuits: three rows of four, and on each biscuit some chocolate chips. Twelve
+numbers. A program has to keep them in memory, and memory is one long line of cells, with no
+rows in it. So the program has to choose how to lay the tray down. Three ways, the same
+twelve numbers:
+
+- **Python: a list of lists.** The list holds no numbers. It holds three *pointers*: a
+  pointer is the address of something that is elsewhere in memory. Each leads to a row, which
+  is a list again, of four pointers. Each of those leads to a number, which in Python is a
+  small object of its own.
+- **Nim: a seq of seqs.** The outer seq holds three pointers, one to each row. A row holds
+  its four numbers themselves, side by side.
+- **An array: one block.** The twelve numbers side by side, row after row, and in front a
+  small note that says *three rows of four*.
+
+The figure draws the three, and answers a question in each: one biscuit, a row, a column,
+the whole tray. Press a question and follow, in each drawing, what the program has to read.
 """
 
-nbInteractive("memories", panels(quColumn), """
-Memory is one long street of cells, drawn twelve to a line. A shaded cell is a number, a cell
-with an arrow is a pointer (the address of another block), a grey cell is a header (a length,
-a type, a shape). The framed cells are the ones the question read; an arc is a pointer followed.""")
+nbInteractive("memories", panels(quItem), """
+The same tray in three layouts of memory. Under each drawing, the walk that answers the
+question, step by step, and what it cost: how many pointers were followed, and how many
+separate blocks of memory were visited.""")
 
 nbText: &"""
 Three things to see:
 
-1. Ask for **one biscuit**. Python follows two pointers to find one number, Nim one, the
-   array one. Nobody is slow yet.
+1. Start with **one biscuit**, the one at row 1, column 2. Python follows two pointers to find
+   one number, Nim one, the array one. Nobody is slow yet.
 2. Ask for **the whole tray**. Python follows {pyHeap.ask(quAll).hops} pointers into
    {pyHeap.ask(quAll).blocksVisited} blocks. The array follows one, then reads straight on.
 3. Ask for **column 2**. In the two nested layouts a column does not exist: it is fetched,
