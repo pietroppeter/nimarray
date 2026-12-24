@@ -946,7 +946,8 @@
         "title": "Missing values: masks, NaN and sentinels",
         "what": "Proposed by How NumPy started. How arrays have said that a number is not there: Paul Dubois's masked arrays in Numeric and numarray, NaN, sentinels, and the missing-value types Travis Oliphant wished NumPy had. What each way costs, from the sources, with a toy of each.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Show how arrays handle missing values"
       },
       {
         "id": "side-sharing-memory",
