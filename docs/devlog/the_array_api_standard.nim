@@ -622,8 +622,9 @@ needs a decision record.
 
 **Pietro's answer** (24 December 2026): yes to the suggestion. An integer with a float follows
 NumPy, a slice is a view, and `uint64` with a signed integer is refused. He also chose that the
-element type is read when the program runs, so the refusal is an error raised then. It is
-[decision 0011](../../decisions/#0011-where-the-standard-is-silent-numpy-decides-except-uint64-with-a-signed-integer).
+element type is read when the program runs (decision 0011), so the refusal is an error raised
+then. It is
+[decision 0012](../../decisions/#0012-where-the-standard-is-silent-numpy-decides-except-uint64-with-a-signed-integer).
 """, nkQuestion, "For Pietro: follow NumPy into the gaps?"
 
 nbText: """

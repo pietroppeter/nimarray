@@ -22,7 +22,7 @@ nimarray, because every expression needs a result type and every slice is one th
 The post asked Pietro, with a suggestion: follow NumPy for 1 and 3, refuse 2. On 24 December
 2026 he answered "3 yes" to that suggestion, as item 3 of a list in the project chat. In the
 same message he chose that an array's element type is a field read when the program runs
-("dtype").
+("dtype"), which is decision 0011.
 
 ## Decision
 
@@ -33,7 +33,7 @@ same message he chose that an array's element type is a field read when the prog
   float silently: the operation is an error, and the conversion is written out by whoever wants
   it. The suggestion said "at compile time". With the element type known only when the program
   runs, the refusal is an error raised then; where a backend or a typed wrapper knows both
-  types when compiling, it may refuse earlier.
+  types when compiling, it may refuse earlier (decision 0011).
 - For every other gap of the standard, NumPy decides, as decision 0004 says, until a record
   says otherwise for that gap.
 
