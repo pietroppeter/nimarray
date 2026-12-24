@@ -2,7 +2,7 @@
 ## `iinfo`), `canCast` and `resultType` with an array or a plain number standing for a dtype, and
 ## the standard's inspection functions, on `arrayNamespaceInfo()`.
 import dtypes, values, scalars, backend, functions
-import compat/failing
+import compat/[failing, floattext]
 include compat/canfail
 
 # ---- Data types
@@ -73,6 +73,29 @@ proc iinfo*(dtype: DType): IntInfo {.canFail.} =
 
 proc iinfo*(x: Array): IntInfo {.canFail.} =
   result = iinfo(dtype(x))
+
+proc `$`*(info: FloatInfo): string =
+  ## The limits as text, on one line.
+  ##
+  ## ```nim
+  ## echo finfo(dtFloat64)
+  ## ```
+  ## ```text
+  ## float64: 64 bits, eps 2.220446049250313e-16, max 1.7976931348623157e+308, smallest normal 2.2250738585072014e-308
+  ## ```
+  result = name(info.dtype) & ": " & $info.bits & " bits, eps " & floatText(info.eps) & ", max " &
+           floatText(info.max) & ", smallest normal " & floatText(info.smallestNormal)
+
+proc `$`*(info: IntInfo): string =
+  ## The limits as text, on one line.
+  ##
+  ## ```nim
+  ## echo iinfo(dtInt16)
+  ## ```
+  ## ```text
+  ## int16: 16 bits, from -32768 to 32767
+  ## ```
+  result = name(info.dtype) & ": " & $info.bits & " bits, from " & $info.min & " to " & $info.max
 
 proc canCast*(source: Array; to: DType): bool =
   ## `canCast`, with an array standing for its dtype. Its numbers are not looked at.

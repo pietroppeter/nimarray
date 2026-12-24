@@ -30,6 +30,8 @@ const toKnow = """
 - An operator is a function under another name: `a + b` is `add(a, b)`. `*` multiplies element
   by element; the matrix product is `a ∙ b` (U+2219) or `matmul(a, b)`. `//` and `%` round
   down, as Python's.
+- `astype` never fails on a number: a float loses its fraction, and one the integer cannot hold
+  becomes the nearest it can (300.0 as `uint8` is 255; a NaN is 0). Integers wrap around.
 - The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis.
   What they give is a view, one element included.
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes

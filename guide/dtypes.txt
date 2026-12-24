@@ -18,6 +18,20 @@ dtUint64 false
 true
 [0.5, 1.0, 1.5]
 
+# ---- cast
+[1, -1, 254, 300, 0]
+[2, -2, 255, 300, 0]
+[1, 0, 254, 255, 0]
+
+# ---- limits
+uint8: 8 bits, from 0 to 255
+32768 2.220446049250313e-16
+true false
+dtFloat64 dtFloat32
+
+# ---- into
+34 290.0
+
 # ---- names
 bool 8
 int8 8
