@@ -84,11 +84,13 @@ proc reduction(c: RefCase; x: Array; ok: var bool): Array {.canFail.} =
   let axis = arg(c, "axis")
   let keep = arg(c, "keepdims").boolValue
   ok = true
+  let inDtype = hasArg(c, "dtype")
+  let d = (if inDtype: dtypeNamed(arg(c, "dtype").str, ok) else: dtBool)
   result = x
   if axis.kind == "int":
     let a = axis.intValue
-    if f == "sum": result = sum(x, a, keep)
-    elif f == "prod": result = prod(x, a, keep)
+    if f == "sum": result = (if inDtype: sum(x, a, d, keep) else: sum(x, a, keep))
+    elif f == "prod": result = (if inDtype: prod(x, a, d, keep) else: prod(x, a, keep))
     elif f == "mean": result = mean(x, a, keep)
     elif f == "max": result = max(x, a, keep)
     elif f == "min": result = min(x, a, keep)
@@ -98,8 +100,8 @@ proc reduction(c: RefCase; x: Array; ok: var bool): Array {.canFail.} =
     else: ok = false
   elif axis.kind == "ints":
     let a = axis.ints
-    if f == "sum": result = sum(x, a, keep)
-    elif f == "prod": result = prod(x, a, keep)
+    if f == "sum": result = (if inDtype: sum(x, a, d, keep) else: sum(x, a, keep))
+    elif f == "prod": result = (if inDtype: prod(x, a, d, keep) else: prod(x, a, keep))
     elif f == "mean": result = mean(x, a, keep)
     elif f == "max": result = max(x, a, keep)
     elif f == "min": result = min(x, a, keep)
@@ -108,8 +110,8 @@ proc reduction(c: RefCase; x: Array; ok: var bool): Array {.canFail.} =
     elif f == "count_nonzero": result = countNonzero(x, a, keep)
     else: ok = false
   else:
-    if f == "sum": result = sum(x, keep)
-    elif f == "prod": result = prod(x, keep)
+    if f == "sum": result = (if inDtype: sum(x, d, keep) else: sum(x, keep))
+    elif f == "prod": result = (if inDtype: prod(x, d, keep) else: prod(x, keep))
     elif f == "mean": result = mean(x, keep)
     elif f == "max": result = max(x, keep)
     elif f == "min": result = min(x, keep)
@@ -280,6 +282,11 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
   else: result = false
   if not good or not known: ok = false
 
+proc spaced(s: string): string =
+  ## A kind of dtype as the standard writes it: the files have no space in an argument.
+  result = ""
+  for ch in s: result.add (if ch == '-': ' ' else: ch)
+
 proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
   ## The functions of the step The first thirty functions. True when the function is one of
   ## them; `ok` then says whether the arguments were understood.
@@ -405,10 +412,83 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
     else: y = take(x, input(c, "indices", backend, good))
   elif f == "matmul": y = matmul(input(c, "x1", backend, good), input(c, "x2", backend, good))
   elif f == "isdtype":
-    var kind = ""
-    for ch in arg(c, "kind").str: kind.add (if ch == '-': ' ' else: ch)
     let d = dtypeNamed(arrayArg(c, "x").dtype, good)
-    y = full(@[], isdtype(d, kind), backend = backend)
+    y = full(@[], isdtype(d, spaced(arg(c, "kind").str)), backend = backend)
+  else: result = false
+  if not good: ok = false
+
+proc aboutDtypes(c: RefCase; backend: Backend; got: var RefArray; ok: var bool): bool {.canFail.} =
+  ## The cases of the step Casting, the limits of a dtype, and inspection. Most ask about a dtype,
+  ## the complex ones too, which no array holds yet: so the answer is written into `got` here.
+  ## True when the case is one of them; `ok` then says whether its arguments were understood.
+  let f = c.function
+  result = true
+  ok = true
+  var good = true
+  got = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
+  if f == "astype":
+    let to = dtypeNamed(arg(c, "dtype").str, good)
+    got = toRef(values(astype(viewed(input(c, "x", backend, ok), c), to)))
+  elif f == "index_array":
+    got = toRef(values(input(c, "x", backend, ok)[input(c, "at", backend, good)]))
+  elif f == "can_cast":
+    got.dtype = "bool"
+    let source = dtypeNamed(arrayArg(c, "x").dtype, ok)
+    got.i.add (if canCast(source, dtypeNamed(arg(c, "dtype").str, good)): 1'i64 else: 0'i64)
+  elif f == "finfo":
+    let info = finfo(dtypeNamed(arrayArg(c, "x").dtype, ok))
+    let field = arg(c, "field").str
+    got.dtype = name(info.dtype)
+    if field == "bits":
+      got.dtype = "int64"
+      got.i.add int64(info.bits)
+    elif field == "eps": got.f.add info.eps
+    elif field == "max": got.f.add info.max
+    elif field == "min": got.f.add info.min
+    elif field == "smallest_normal": got.f.add info.smallestNormal
+    else: good = false
+  elif f == "iinfo":
+    let info = iinfo(dtypeNamed(arrayArg(c, "x").dtype, ok))
+    let field = arg(c, "field").str
+    if field == "bits":
+      got.dtype = "int64"
+      got.i.add int64(info.bits)
+    else:
+      let limit = (if field == "max": info.max else: info.min)
+      got.dtype = name(info.dtype)
+      if kind(info.dtype) == dkSigned: got.i.add limit.i
+      else: got.u.add limit.u
+  elif f == "result_type_many":
+    var list: seq[DType] = @[]
+    while good and hasArg(c, "x" & $list.len):
+      list.add dtypeNamed(arrayArg(c, "x" & $list.len).dtype, good)
+    got.dtype = name(resultType(list))
+    got.shape = @[0]
+  elif f == "result_type_number":
+    let d = dtypeNamed(arrayArg(c, "x").dtype, ok)
+    let number = arg(c, "number")
+    got.shape = @[0]
+    if number.kind == "int": got.dtype = name(resultType(d, number.intValue))
+    elif number.kind == "float": got.dtype = name(resultType(d, number.floatValue))
+    else: got.dtype = name(resultType(d, number.boolValue))
+  elif f == "default_dtypes":
+    let all = arrayNamespaceInfo().defaultDtypes(backend)
+    let kind = spaced(arg(c, "kind").str)
+    got.shape = @[0]
+    if kind == "real floating": got.dtype = name(all.realFloating)
+    elif kind == "complex floating": got.dtype = name(all.complexFloating)
+    elif kind == "integral": got.dtype = name(all.integral)
+    elif kind == "indexing": got.dtype = name(all.indexing)
+    else: good = false
+  elif f == "dtypes":
+    let some = arrayNamespaceInfo().dtypes(spaced(arg(c, "kind").str), backend)
+    got.dtype = "bool"
+    for d in arrayNamespaceInfo().dtypes(backend):
+      var found = 0'i64
+      for s in some:
+        if s == d: found = 1'i64
+      got.i.add found
+    got.shape = @[got.i.len]
   else: result = false
   if not good: ok = false
 
@@ -570,6 +650,8 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     if lacking or notYet or not ok: return false
     got = toRef(values(answer))
     result = true
+  elif aboutDtypes(c, backend, got, ok):
+    result = ok
   elif operators(c, backend, answer, ok, lacking):
     if lacking or not ok: return false
     got = toRef(values(answer))

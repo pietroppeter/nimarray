@@ -189,6 +189,17 @@ class Cases:
         self.by_function.setdefault("result_type", []).extend(lines)
 
 
+    def add_result_types(self, dtypes: tuple[str, ...]):
+        """What NumPy says three dtypes or more become, together. Not always what they become two at
+        a time: int8 and uint16 make int32, which with a float32 makes float64, where the three
+        together make float32."""
+        out = np.result_type(*[np.dtype(d) for d in dtypes])
+        lines = [f"case {'+'.join(dtypes)}", "tol 0"]
+        lines += [f"in x{k} {array_text(np.empty(0, dtype=d))}" for k, d in enumerate(dtypes)]
+        lines.append(f"out {array_text(np.empty(0, dtype=out))}")
+        self.by_function.setdefault("result_type_many", []).extend(lines)
+
+
 # Every dtype of the standard, and the pairs nimarray refuses where NumPy answers float64
 # (decision 0012): uint64 with a signed integer. Those pairs have no case; the tests expect
 # the refusal.
@@ -345,7 +356,104 @@ def build() -> Cases:
     build_elementwise(c)
     build_formula_gaps(c)
     build_random(c)
+    build_casting(c)
     return c
+
+
+def build_casting(c: Cases):
+    """Casting, the limits of a dtype and inspection (the step casting-inspection)."""
+    real = [d for d in DTYPES if not d.startswith("complex")]
+
+    # every real dtype to every other: the edges and random numbers. A float is cast to an integer
+    # only where the integer can hold it, its fraction cut off: outside, C leaves the answer
+    # undefined, and NumPy's own moves (decision 0047)
+    for a in real:
+        for b in real:
+            if a.startswith("float"):
+                x = np.concatenate([float_edges(a), float_randoms(f"astype/{a}", a, 40)])
+                if "int" in b:
+                    info = np.iinfo(b)
+                    inside = [float(v) for v in (info.min, info.min / 2, info.max // 2, info.max // 3)]
+                    more = np.array(inside + [-0.9, 0.9, 1.9, -1.9, 126.5, 99.99, -99.99], dtype=a)
+                    x = np.concatenate([x, more, float_randoms(f"astype/{a}/{b}", a, 40)])
+                    # two to the bits, exact as a float, which int(info.max) is not
+                    top = 2.0 ** (info.bits - (1 if info.min < 0 else 0))
+                    x = x[np.isfinite(x)]
+                    x = x[(np.trunc(x) < top) & (np.trunc(x) >= float(info.min))]
+            elif a == "bool":
+                x = np.array([True, False, True])
+            else:
+                x = np.concatenate([int_edges(a), int_randoms(f"astype/{a}", a)])
+            c.add_call("astype", f"{a}-to-{b}", {"x": x, "dtype": b}, x.astype(b))
+    for view in ["transposed", "every-second", "reversed"]:
+        x = shaped(f"astype/{view}", "float64", (3, 4))
+        c.add_call("astype", f"float64-to-int32/3x4-{view}", {"x": x, "view": view, "dtype": "int32"},
+                   VIEWS[view](x).astype("int32"))
+
+    for a in DTYPES:
+        for b in DTYPES:
+            c.add_call("can_cast", f"{a}-to-{b}", {"x": np.empty(0, dtype=a), "dtype": b},
+                       np.can_cast(np.dtype(a), np.dtype(b)))
+    for dt in ["float32", "float64", "complex64", "complex128"]:
+        info = np.finfo(dt)
+        for field in ["bits", "eps", "max", "min", "smallest_normal"]:
+            value = getattr(info, field)
+            c.add_call("finfo", f"{dt}/{field}", {"x": np.empty(0, dtype=dt), "field": field},
+                       np.int64(value) if field == "bits" else np.dtype(info.dtype).type(value))
+    for dt in DTYPES:
+        if "int" in dt:
+            info = np.iinfo(dt)
+            for field in ["bits", "max", "min"]:
+                c.add_call("iinfo", f"{dt}/{field}", {"x": np.empty(0, dtype=dt), "field": field},
+                           np.int64(info.bits) if field == "bits" else np.dtype(dt).type(getattr(info, field)))
+
+    # three dtypes together: their order does not matter to NumPy, checked here, so each three has
+    # one case. The ones nimarray refuses (a uint64 with a signed integer and no float beside
+    # them; decision 0012) have none
+    for three in itertools.combinations_with_replacement(DTYPES, 3):
+        assert len({np.result_type(*order) for order in itertools.permutations(three)}) == 1
+        integers = not any(d[0] in "fc" for d in three)
+        if not (integers and "uint64" in three and any(d in SIGNED for d in three)):
+            c.add_result_types(three)
+    # a dtype with a plain number, which has a kind and no dtype of its own
+    for dt in DTYPES:
+        for value in [True, 1, -1, 300, 1.5]:
+            out = np.result_type(np.dtype(dt), value)
+            c.add_call("result_type_number", f"{dt}+{value}", {"x": np.empty(0, dtype=dt), "number": value},
+                       np.empty(0, dtype=out))
+    # concat promotes all its arrays together: int8 and uint16 beside a float32 are float32
+    c.add_call("concat", "mixed/int8+uint16+float32",
+               {"x0": np.array([1, -2], "int8"), "x1": np.array([3], "uint16"), "x2": np.array([0.1], "float32"), "axis": 0},
+               np.concatenate([np.array([1, -2], "int8"), np.array([3], "uint16"), np.array([0.1], "float32")]))
+
+    # sum and prod with the dtype they add in: the numbers are cast first
+    for f in ["sum", "prod"]:
+        for a, b in [("float64", "float32"), ("float32", "float64"), ("int8", "int8"), ("int8", "float32"),
+                     ("int64", "int16"), ("uint8", "uint8"), ("uint8", "int32"), ("bool", "bool"), ("bool", "uint8"),
+                     ("int8", "uint64"), ("float64", "int64"), ("float32", "bool"), ("int32", "bool")]:
+            x = shaped(f"{f}/dtype/{a}+{b}", a, (3, 4))
+            for axis in [None, 0, 1, (0, 1)]:
+                c.add(f, f"{a}-as-{b}/3x4-{axis_label(axis)}", {"x": x, "=axis": axis, "=dtype": b})
+            c.add(f, f"{a}-as-{b}/3x4-axis1-keepdims", {"x": x, "=axis": 1, "=dtype": b, "=keepdims": True})
+    # NumPy casts 8192 numbers at a time and adds each part on its own
+    x = (rng("sum/dtype/long").randint(-2000, 2000, size=8400) / 1000.0)
+    c.add("sum", "float64-as-float32/8400", {"x": x, "=dtype": "float32"})
+    c.add("sum", "float64-as-float32/84x100", {"x": x.reshape(84, 100), "=dtype": "float32"})
+
+    # an array of one integer as an index: Python's `__index__`
+    for dt in ["int8", "uint64", "int64"]:
+        table = shaped("index/table", "float32", (3, 4))
+        at = np.array(2, dtype=dt)
+        c.add_call("index_array", f"{dt}/3x4", {"x": table, "at": at}, table[at])
+
+    # what the library says of itself
+    about = np.__array_namespace_info__()
+    for kind, dt in about.default_dtypes().items():
+        c.add_call("default_dtypes", kind.replace(" ", "-"), {"kind": kind.replace(" ", "-")}, np.empty(0, dtype=dt))
+    for kind in ["bool", "signed integer", "unsigned integer", "integral", "real floating"]:
+        # one bool per real dtype, in the order of DTYPES
+        names = about.dtypes(kind=kind)
+        c.add_call("dtypes", kind.replace(" ", "-"), {"kind": kind.replace(" ", "-")}, np.array([d in names for d in real]))
 
 
 # ---------------------------------------------------------------------------------------------

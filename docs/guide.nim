@@ -490,6 +490,29 @@ in NumPy. `//` stays in whole numbers. The functions that need a float, such as 
 example "dtypes/division"
 
 say """
+`astype` converts anyway, also when something is lost. A float loses its fraction, so `round`
+it first for the nearest whole number. An integer too large for a smaller one wraps around, as
+above. A float that the integer cannot hold becomes the nearest one it can, and a NaN becomes
+0: in a byte, 300.0 is 255 and -1.9 is 0. **Coming from Python**: there NumPy warns, and what it
+answers depends on the machine.
+"""
+
+example "dtypes/cast"
+
+say """
+`iinfo` and `finfo` give the limits of a dtype, `canCast` says whether a conversion is safe, and
+`resultType` which dtype holds several, or an array and a plain number:
+"""
+
+example "dtypes/limits"
+
+say """
+`sum` and `prod` take the dtype to add in. The numbers are cast to it first:
+"""
+
+example "dtypes/into"
+
+say """
 The dtypes are the standard's: `bool`, signed and unsigned integers of 8, 16, 32 and 64 bits,
 and floats of 32 and 64. In Nim each is a value named `dt` and its name.
 """

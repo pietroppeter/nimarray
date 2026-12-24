@@ -1390,4 +1390,407 @@ in x float64 300 : 3ffcdfb5851b03e8 3fab800bfea85840 bfee4ac21f2c64a4 bff935dd1b
 arg view str every-second
 arg axis none
 out float64 - : bbe6a120f0aac95e
+case float64-as-float32/3x4-all
+tol 0
+in x float64 3,4 : bffb3311938b6376 3ff21d541d9554a8 3fbbe6a670661d40 3fe02b86b5a78f30 3fe112da5787ed58 bffc86a9408d121e 3ff7e4f470ad6970 3fd7eea4f74f2a28 3ff13d36d8e6af4c bffd67227bd82aa8 bf7b9ab8824d3c00 bff2e1d85baeb6d0
+arg axis none
+arg dtype str float32
+out float32 - : ba6871e0
+case float64-as-float32/3x4-axis0
+tol 0
+in x float64 3,4 : bffb3311938b6376 3ff21d541d9554a8 3fbbe6a670661d40 3fe02b86b5a78f30 3fe112da5787ed58 bffc86a9408d121e 3ff7e4f470ad6970 3fd7eea4f74f2a28 3ff13d36d8e6af4c bffd67227bd82aa8 bf7b9ab8824d3c00 bff2e1d85baeb6d0
+arg axis int 0
+arg dtype str float32
+out float32 4 : bf7a2e00 406d6624 ba8fc659 be6458f3
+case float64-as-float32/3x4-axis1
+tol 0
+in x float64 3,4 : bffb3311938b6376 3ff21d541d9554a8 3fbbe6a670661d40 3fe02b86b5a78f30 3fe112da5787ed58 bffc86a9408d121e 3ff7e4f470ad6970 3fd7eea4f74f2a28 3ff13d36d8e6af4c bffd67227bd82aa8 bf7b9ab8824d3c00 bff2e1d85baeb6d0
+arg axis int 1
+arg dtype str float32
+out float32 3 : bdd91459 bf07fe20 bc810135
+case float64-as-float32/3x4-axes0+1
+tol 0
+in x float64 3,4 : bffb3311938b6376 3ff21d541d9554a8 3fbbe6a670661d40 3fe02b86b5a78f30 3fe112da5787ed58 bffc86a9408d121e 3ff7e4f470ad6970 3fd7eea4f74f2a28 3ff13d36d8e6af4c bffd67227bd82aa8 bf7b9ab8824d3c00 bff2e1d85baeb6d0
+arg axis ints 0,1
+arg dtype str float32
+out float32 - : ba6871e0
+case float64-as-float32/3x4-axis1-keepdims
+tol 0
+in x float64 3,4 : bffb3311938b6376 3ff21d541d9554a8 3fbbe6a670661d40 3fe02b86b5a78f30 3fe112da5787ed58 bffc86a9408d121e 3ff7e4f470ad6970 3fd7eea4f74f2a28 3ff13d36d8e6af4c bffd67227bd82aa8 bf7b9ab8824d3c00 bff2e1d85baeb6d0
+arg axis int 1
+arg dtype str float32
+arg keepdims bool 1
+out float32 3,1 : bdd91459 bf07fe20 bc810135
+case float32-as-float64/3x4-all
+tol 0
+in x float32 3,4 : 3feb6eb5 3f92301e bff01818 3fed39b5 bffba1eb beb3e1b3 bf269cf2 3fe94fac 3e7b8d20 bf1adfd2 3ea7dbb9 3f4be5fa
+arg axis none
+arg dtype str float64
+out float64 - : bfcdb8b84ef16f5a
+case float32-as-float64/3x4-axis0
+tol 0
+in x float32 3,4 : 3feb6eb5 3f92301e bff01818 3fed39b5 bffba1eb beb3e1b3 bf269cf2 3fe94fac 3e7b8d20 bf1adfd2 3ea7dbb9 3f4be5fa
+arg axis int 0
+arg dtype str float64
+out float64 4 : bfec6c9e4ff73aae 3fcf126840fefa5b 3fd99d6d23c5f6d0 4005865e2c3a348d
+case float32-as-float64/3x4-axis1
+tol 0
+in x float32 3,4 : 3feb6eb5 3f92301e bff01818 3fed39b5 bffba1eb beb3e1b3 bf269cf2 3fe94fac 3e7b8d20 bf1adfd2 3ea7dbb9 3f4be5fa
+arg axis int 1
+arg dtype str float64
+out float64 3 : c01d35eb2c5173e4 bfea38192d4c8950 bfa3de8a2e22df16
+case float32-as-float64/3x4-axes0+1
+tol 0
+in x float32 3,4 : 3feb6eb5 3f92301e bff01818 3fed39b5 bffba1eb beb3e1b3 bf269cf2 3fe94fac 3e7b8d20 bf1adfd2 3ea7dbb9 3f4be5fa
+arg axis ints 0,1
+arg dtype str float64
+out float64 - : bfcdb8b84ef16f5a
+case float32-as-float64/3x4-axis1-keepdims
+tol 0
+in x float32 3,4 : 3feb6eb5 3f92301e bff01818 3fed39b5 bffba1eb beb3e1b3 bf269cf2 3fe94fac 3e7b8d20 bf1adfd2 3ea7dbb9 3f4be5fa
+arg axis int 1
+arg dtype str float64
+arg keepdims bool 1
+out float64 3,1 : c01d35eb2c5173e4 bfea38192d4c8950 bfa3de8a2e22df16
+case int8-as-int8/3x4-all
+tol 0
+in x int8 3,4 : 127 -128 22 -75 11 60 20 87 -37 -13 96 -64
+arg axis none
+arg dtype str int8
+out int8 - : 0
+case int8-as-int8/3x4-axis0
+tol 0
+in x int8 3,4 : 127 -128 22 -75 11 60 20 87 -37 -13 96 -64
+arg axis int 0
+arg dtype str int8
+out int8 4 : 23 0 0 64
+case int8-as-int8/3x4-axis1
+tol 0
+in x int8 3,4 : 127 -128 22 -75 11 60 20 87 -37 -13 96 -64
+arg axis int 1
+arg dtype str int8
+out int8 3 : 0 -16 0
+case int8-as-int8/3x4-axes0+1
+tol 0
+in x int8 3,4 : 127 -128 22 -75 11 60 20 87 -37 -13 96 -64
+arg axis ints 0,1
+arg dtype str int8
+out int8 - : 0
+case int8-as-int8/3x4-axis1-keepdims
+tol 0
+in x int8 3,4 : 127 -128 22 -75 11 60 20 87 -37 -13 96 -64
+arg axis int 1
+arg dtype str int8
+arg keepdims bool 1
+out int8 3,1 : 0 -16 0
+case int8-as-float32/3x4-all
+tol 0
+in x int8 3,4 : 127 -128 -48 37 48 96 -91 21 79 60 -15 93
+arg axis none
+arg dtype str float32
+out float32 - : 62b642b2
+case int8-as-float32/3x4-axis0
+tol 0
+in x int8 3,4 : 127 -128 -48 37 48 96 -91 21 79 60 -15 93
+arg axis int 0
+arg dtype str float32
+out float32 4 : 48eb2600 c9340000 c77ff000 478d2280
+case int8-as-float32/3x4-axis1
+tol 0
+in x int8 3,4 : 127 -128 -48 37 48 96 -91 21 79 60 -15 93
+arg axis int 1
+arg dtype str float32
+out float32 3 : 4bdc4400 cb065e00 cac9ca98
+case int8-as-float32/3x4-axes0+1
+tol 0
+in x int8 3,4 : 127 -128 -48 37 48 96 -91 21 79 60 -15 93
+arg axis ints 0,1
+arg dtype str float32
+out float32 - : 62b642b2
+case int8-as-float32/3x4-axis1-keepdims
+tol 0
+in x int8 3,4 : 127 -128 -48 37 48 96 -91 21 79 60 -15 93
+arg axis int 1
+arg dtype str float32
+arg keepdims bool 1
+out float32 3,1 : 4bdc4400 cb065e00 cac9ca98
+case int64-as-int16/3x4-all
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 5 -98 2 -83 -31 62 -77 -4 -3 -75
+arg axis none
+arg dtype str int16
+out int16 - : 0
+case int64-as-int16/3x4-axis0
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 5 -98 2 -83 -31 62 -77 -4 -3 -75
+arg axis int 0
+arg dtype str int16
+out int16 4 : 154 0 465 -3052
+case int64-as-int16/3x4-axis1
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 5 -98 2 -83 -31 62 -77 -4 -3 -75
+arg axis int 1
+arg dtype str int16
+out int16 3 : 0 -8628 3764
+case int64-as-int16/3x4-axes0+1
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 5 -98 2 -83 -31 62 -77 -4 -3 -75
+arg axis ints 0,1
+arg dtype str int16
+out int16 - : 0
+case int64-as-int16/3x4-axis1-keepdims
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 5 -98 2 -83 -31 62 -77 -4 -3 -75
+arg axis int 1
+arg dtype str int16
+arg keepdims bool 1
+out int16 3,1 : 0 -8628 3764
+case uint8-as-uint8/3x4-all
+tol 0
+in x uint8 3,4 : 255 0 63 37 44 29 68 67 37 93 62 36
+arg axis none
+arg dtype str uint8
+out uint8 - : 0
+case uint8-as-uint8/3x4-axis0
+tol 0
+in x uint8 3,4 : 255 0 63 37 44 29 68 67 37 93 62 36
+arg axis int 0
+arg dtype str uint8
+out uint8 4 : 164 0 136 156
+case uint8-as-uint8/3x4-axis1
+tol 0
+in x uint8 3,4 : 255 0 63 37 44 29 68 67 37 93 62 36
+arg axis int 1
+arg dtype str uint8
+out uint8 3 : 0 208 56
+case uint8-as-uint8/3x4-axes0+1
+tol 0
+in x uint8 3,4 : 255 0 63 37 44 29 68 67 37 93 62 36
+arg axis ints 0,1
+arg dtype str uint8
+out uint8 - : 0
+case uint8-as-uint8/3x4-axis1-keepdims
+tol 0
+in x uint8 3,4 : 255 0 63 37 44 29 68 67 37 93 62 36
+arg axis int 1
+arg dtype str uint8
+arg keepdims bool 1
+out uint8 3,1 : 0 208 56
+case uint8-as-int32/3x4-all
+tol 0
+in x uint8 3,4 : 255 0 91 9 18 83 62 27 49 51 26 16
+arg axis none
+arg dtype str int32
+out int32 - : 0
+case uint8-as-int32/3x4-axis0
+tol 0
+in x uint8 3,4 : 255 0 91 9 18 83 62 27 49 51 26 16
+arg axis int 0
+arg dtype str int32
+out int32 4 : 224910 0 146692 3888
+case uint8-as-int32/3x4-axis1
+tol 0
+in x uint8 3,4 : 255 0 91 9 18 83 62 27 49 51 26 16
+arg axis int 1
+arg dtype str int32
+out int32 3 : 0 2500956 1039584
+case uint8-as-int32/3x4-axes0+1
+tol 0
+in x uint8 3,4 : 255 0 91 9 18 83 62 27 49 51 26 16
+arg axis ints 0,1
+arg dtype str int32
+out int32 - : 0
+case uint8-as-int32/3x4-axis1-keepdims
+tol 0
+in x uint8 3,4 : 255 0 91 9 18 83 62 27 49 51 26 16
+arg axis int 1
+arg dtype str int32
+arg keepdims bool 1
+out int32 3,1 : 0 2500956 1039584
+case bool-as-bool/3x4-all
+tol 0
+in x bool 3,4 : 1 1 1 0 0 0 0 0 0 1 1 0
+arg axis none
+arg dtype str bool
+out bool - : 0
+case bool-as-bool/3x4-axis0
+tol 0
+in x bool 3,4 : 1 1 1 0 0 0 0 0 0 1 1 0
+arg axis int 0
+arg dtype str bool
+out bool 4 : 0 0 0 0
+case bool-as-bool/3x4-axis1
+tol 0
+in x bool 3,4 : 1 1 1 0 0 0 0 0 0 1 1 0
+arg axis int 1
+arg dtype str bool
+out bool 3 : 0 0 0
+case bool-as-bool/3x4-axes0+1
+tol 0
+in x bool 3,4 : 1 1 1 0 0 0 0 0 0 1 1 0
+arg axis ints 0,1
+arg dtype str bool
+out bool - : 0
+case bool-as-bool/3x4-axis1-keepdims
+tol 0
+in x bool 3,4 : 1 1 1 0 0 0 0 0 0 1 1 0
+arg axis int 1
+arg dtype str bool
+arg keepdims bool 1
+out bool 3,1 : 0 0 0
+case bool-as-uint8/3x4-all
+tol 0
+in x bool 3,4 : 0 1 1 0 1 1 1 0 1 1 1 1
+arg axis none
+arg dtype str uint8
+out uint8 - : 0
+case bool-as-uint8/3x4-axis0
+tol 0
+in x bool 3,4 : 0 1 1 0 1 1 1 0 1 1 1 1
+arg axis int 0
+arg dtype str uint8
+out uint8 4 : 0 1 1 0
+case bool-as-uint8/3x4-axis1
+tol 0
+in x bool 3,4 : 0 1 1 0 1 1 1 0 1 1 1 1
+arg axis int 1
+arg dtype str uint8
+out uint8 3 : 0 0 1
+case bool-as-uint8/3x4-axes0+1
+tol 0
+in x bool 3,4 : 0 1 1 0 1 1 1 0 1 1 1 1
+arg axis ints 0,1
+arg dtype str uint8
+out uint8 - : 0
+case bool-as-uint8/3x4-axis1-keepdims
+tol 0
+in x bool 3,4 : 0 1 1 0 1 1 1 0 1 1 1 1
+arg axis int 1
+arg dtype str uint8
+arg keepdims bool 1
+out uint8 3,1 : 0 0 1
+case int8-as-uint64/3x4-all
+tol 0
+in x int8 3,4 : 127 -128 98 -47 13 -33 58 -33 7 24 -67 12
+arg axis none
+arg dtype str uint64
+out uint64 - : 10142460321467121664
+case int8-as-uint64/3x4-axis0
+tol 0
+in x int8 3,4 : 127 -128 98 -47 13 -33 58 -33 7 24 -67 12
+arg axis int 0
+arg dtype str uint64
+out uint64 4 : 11557 101376 18446744073709170788 18612
+case int8-as-uint64/3x4-axis1
+tol 0
+in x int8 3,4 : 127 -128 98 -47 13 -33 58 -33 7 24 -67 12
+arg axis int 1
+arg dtype str uint64
+out uint64 3 : 74875136 821106 18446744073709416544
+case int8-as-uint64/3x4-axes0+1
+tol 0
+in x int8 3,4 : 127 -128 98 -47 13 -33 58 -33 7 24 -67 12
+arg axis ints 0,1
+arg dtype str uint64
+out uint64 - : 10142460321467121664
+case int8-as-uint64/3x4-axis1-keepdims
+tol 0
+in x int8 3,4 : 127 -128 98 -47 13 -33 58 -33 7 24 -67 12
+arg axis int 1
+arg dtype str uint64
+arg keepdims bool 1
+out uint64 3,1 : 74875136 821106 18446744073709416544
+case float64-as-int64/3x4-all
+tol 0
+in x float64 3,4 : 3ff9e7f5d7061160 3fe431fc5993314c 3fe75c4652faa884 bfea9bfd9e233138 bffe5b46b418d81a bfe3f4a0fbc4fed4 bfed1ad5797b9974 bfc67538163bdbe0 bff5c0f24a279694 3ff7f36caba039cc bfcfb467a23ae760 3ff8f6b7cc0af31a
+arg axis none
+arg dtype str int64
+out int64 - : 0
+case float64-as-int64/3x4-axis0
+tol 0
+in x float64 3,4 : 3ff9e7f5d7061160 3fe431fc5993314c 3fe75c4652faa884 bfea9bfd9e233138 bffe5b46b418d81a bfe3f4a0fbc4fed4 bfed1ad5797b9974 bfc67538163bdbe0 bff5c0f24a279694 3ff7f36caba039cc bfcfb467a23ae760 3ff8f6b7cc0af31a
+arg axis int 0
+arg dtype str int64
+out int64 4 : 1 0 0 0
+case float64-as-int64/3x4-axis1
+tol 0
+in x float64 3,4 : 3ff9e7f5d7061160 3fe431fc5993314c 3fe75c4652faa884 bfea9bfd9e233138 bffe5b46b418d81a bfe3f4a0fbc4fed4 bfed1ad5797b9974 bfc67538163bdbe0 bff5c0f24a279694 3ff7f36caba039cc bfcfb467a23ae760 3ff8f6b7cc0af31a
+arg axis int 1
+arg dtype str int64
+out int64 3 : 0 0 0
+case float64-as-int64/3x4-axes0+1
+tol 0
+in x float64 3,4 : 3ff9e7f5d7061160 3fe431fc5993314c 3fe75c4652faa884 bfea9bfd9e233138 bffe5b46b418d81a bfe3f4a0fbc4fed4 bfed1ad5797b9974 bfc67538163bdbe0 bff5c0f24a279694 3ff7f36caba039cc bfcfb467a23ae760 3ff8f6b7cc0af31a
+arg axis ints 0,1
+arg dtype str int64
+out int64 - : 0
+case float64-as-int64/3x4-axis1-keepdims
+tol 0
+in x float64 3,4 : 3ff9e7f5d7061160 3fe431fc5993314c 3fe75c4652faa884 bfea9bfd9e233138 bffe5b46b418d81a bfe3f4a0fbc4fed4 bfed1ad5797b9974 bfc67538163bdbe0 bff5c0f24a279694 3ff7f36caba039cc bfcfb467a23ae760 3ff8f6b7cc0af31a
+arg axis int 1
+arg dtype str int64
+arg keepdims bool 1
+out int64 3,1 : 0 0 0
+case float32-as-bool/3x4-all
+tol 0
+in x float32 3,4 : be24ee30 3f2c8efd be219d89 3ff61e9e 3f435d6a be158088 bf16d202 bf0cb52d 3e26f8c0 3f855da8 bfdfad0c 3d711d4b
+arg axis none
+arg dtype str bool
+out bool - : 1
+case float32-as-bool/3x4-axis0
+tol 0
+in x float32 3,4 : be24ee30 3f2c8efd be219d89 3ff61e9e 3f435d6a be158088 bf16d202 bf0cb52d 3e26f8c0 3f855da8 bfdfad0c 3d711d4b
+arg axis int 0
+arg dtype str bool
+out bool 4 : 1 1 1 1
+case float32-as-bool/3x4-axis1
+tol 0
+in x float32 3,4 : be24ee30 3f2c8efd be219d89 3ff61e9e 3f435d6a be158088 bf16d202 bf0cb52d 3e26f8c0 3f855da8 bfdfad0c 3d711d4b
+arg axis int 1
+arg dtype str bool
+out bool 3 : 1 1 1
+case float32-as-bool/3x4-axes0+1
+tol 0
+in x float32 3,4 : be24ee30 3f2c8efd be219d89 3ff61e9e 3f435d6a be158088 bf16d202 bf0cb52d 3e26f8c0 3f855da8 bfdfad0c 3d711d4b
+arg axis ints 0,1
+arg dtype str bool
+out bool - : 1
+case float32-as-bool/3x4-axis1-keepdims
+tol 0
+in x float32 3,4 : be24ee30 3f2c8efd be219d89 3ff61e9e 3f435d6a be158088 bf16d202 bf0cb52d 3e26f8c0 3f855da8 bfdfad0c 3d711d4b
+arg axis int 1
+arg dtype str bool
+arg keepdims bool 1
+out bool 3,1 : 1 1 1
+case int32-as-bool/3x4-all
+tol 0
+in x int32 3,4 : 2147483647 -2147483648 -6 3 34 63 78 -19 1 21 100 28
+arg axis none
+arg dtype str bool
+out bool - : 1
+case int32-as-bool/3x4-axis0
+tol 0
+in x int32 3,4 : 2147483647 -2147483648 -6 3 34 63 78 -19 1 21 100 28
+arg axis int 0
+arg dtype str bool
+out bool 4 : 1 1 1 1
+case int32-as-bool/3x4-axis1
+tol 0
+in x int32 3,4 : 2147483647 -2147483648 -6 3 34 63 78 -19 1 21 100 28
+arg axis int 1
+arg dtype str bool
+out bool 3 : 1 1 1
+case int32-as-bool/3x4-axes0+1
+tol 0
+in x int32 3,4 : 2147483647 -2147483648 -6 3 34 63 78 -19 1 21 100 28
+arg axis ints 0,1
+arg dtype str bool
+out bool - : 1
+case int32-as-bool/3x4-axis1-keepdims
+tol 0
+in x int32 3,4 : 2147483647 -2147483648 -6 3 34 63 78 -19 1 21 100 28
+arg axis int 1
+arg dtype str bool
+arg keepdims bool 1
+out bool 3,1 : 1 1 1
 """

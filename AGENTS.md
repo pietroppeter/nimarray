@@ -241,6 +241,17 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   it over `a`; `a[1, _] = x` writes over the view the brackets read. Both take a plain
   `Array`, not a `var`: what the brackets give is not a variable. Nothing else in the library
   changes an argument (decision 0014).
+- **`astype` never fails on a number** (decision 0047): integers wrap around, a float loses its
+  fraction, and a float the integer cannot hold becomes the nearest end of its range, a NaN 0.
+  `tools/reference.py` has no case there, because NumPy's own answer moves. `floatToSigned` and
+  `floatToUnsigned` (`kernels.nim`) are the one place that says it. A write through brackets still
+  refuses a float for integers: `assign` checks it, not `astype`.
+- **Several dtypes are promoted together**, with `resultType` on the whole list, never two at a
+  time: `int8`, `uint16` and `float32` make `float32`, and pair by pair they make `float64`.
+- `src/nimarray/limits.nim` has what a program asks of a dtype (`finfo`, `iinfo`, `resultType`
+  with arrays and numbers) and of the library (`arrayNamespaceInfo()`). **A step that adds what
+  `capabilities` or `dtypes` deny today** (an array of bools as an index, complex numbers) changes
+  their answers in the same pull request.
 - **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
   includes its end, `^1` is the last, `_` a whole axis or the open end of a range (`1 .. _`), a step goes after a bar, a negative
   number and an index out of the axis fail. Each index becomes an `Index` value (`ix`,
@@ -361,10 +372,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The page carries the same examples compiled for a browser (`browserProgram` in
   `tools/guide.nim`), with a button that runs them where the reader is, and writes its twin
   in Markdown for agents, `guide/index.md`, the first link of `llms.txt`.
-- An example prints only what is the same text on the three targets: Nim writes a float
-  below 0.000001 or above 1e16 one way on C and on Nimony and may write it another way on
-  JavaScript (the page *Nim 2 and Nimony*), and `exp` and `log` may differ in their last bit,
-  so round what comes out of them (`round(x * 1000) / 1000`).
+- An example prints only what is the same text on the three targets. An array and a `Scalar`
+  are (`compat/floattext.nim` lays out the digits); a plain Nim float below 0.000001 or from
+  1e17 on may be written another way on JavaScript (the page *Nim 2 and Nimony*); `exp` and
+  `log` may differ in their last bit, so round what comes out of them
+  (`round(x * 1000) / 1000`).
 - `echo a` prints an array on Nimony too: `src/nimarray/compat/printing.nim` gives Nimony's
   `echo` a `write` for what the library hands back. A new type a user would print gets its
   `write` there.
@@ -456,11 +468,12 @@ src/nimarray/           the library; version.nim has the version
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
+  limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
-  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim,
+  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim)
   compat/plugins/       Nimony's plugin for syntax.nim: index.nim
 nimarray.nimble         the package, for Nim 2

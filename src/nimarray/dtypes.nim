@@ -149,59 +149,106 @@ proc floatBitsFor(d: DType): int =
   of dkFloat: result = bits(d)
   of dkComplex: result = bits(d) div 2
 
-proc promote*(a, b: DType; ok: var bool): DType =
-  ## What an array of `a` and an array of `b` become. `ok` is false for the one refusal:
-  ## `uint64` with a signed integer, which no integer type holds (decision 0012). It is
-  ## `resultType` for code that wants to ask before it fails.
+proc promote*(dtypes: openArray[DType]; ok: var bool): DType =
+  ## What arrays of these dtypes become when they meet: a list of one or more, or two. `ok` is
+  ## false for the one refusal: `uint64` with a signed integer, which no integer type holds
+  ## (decision 0012), unless a float is there too. It is `resultType` for code that wants to ask
+  ## before it fails.
+  ##
+  ## The order of the list does not matter, and the answer may differ from taking them two at a
+  ## time: `int8` and `uint16` make `int32`, which with a `float32` makes `float64`, where the
+  ## three together make `float32`, as in NumPy.
   ##
   ## ```nim
   ## var ok = false
   ## echo promote(dtUint8, dtInt8, ok), " ", ok
+  ## echo promote([dtInt8, dtUint16, dtFloat32], ok), " ", promote(promote(dtInt8, dtUint16, ok), dtFloat32, ok)
   ## discard promote(dtUint64, dtInt8, ok)
   ## echo ok
   ## ```
   ## ```text
   ## dtInt16 true
+  ## dtFloat32 dtFloat64
   ## false
   ## ```
+  # a float or a complex dtype decides alone, with the bits every other one asks for
+  var complex = false
+  var inexact = false
+  var width = 32                  # the bits of a float that holds them all
+  var signed = 0                  # the widest signed integer, unsigned integer
+  var unsigned = 0
+  for d in dtypes:
+    width = max(width, floatBitsFor(d))
+    case kind(d)
+    of dkBool: discard
+    of dkSigned: signed = max(signed, bits(d))
+    of dkUnsigned: unsigned = max(unsigned, bits(d))
+    of dkFloat: inexact = true
+    of dkComplex: complex = true
   ok = true
-  result = a
-  let ka = kind(a)
-  let kb = kind(b)
-  if a == b: result = a
-  elif ka == dkBool: result = b
-  elif kb == dkBool: result = a
-  elif ka == dkComplex or kb == dkComplex:
-    let w = max(floatBitsFor(a), floatBitsFor(b))
-    result = (if w == 32: dtComplex64 else: dtComplex128)
-  elif ka == dkFloat or kb == dkFloat:
-    let w = max(floatBitsFor(a), floatBitsFor(b))
-    result = (if w == 32: dtFloat32 else: dtFloat64)
-  elif ka == kb:
-    if ka == dkSigned: result = signedOf(max(bits(a), bits(b)))
-    else: result = unsignedOf(max(bits(a), bits(b)))
-  else:
+  if complex: result = (if width == 32: dtComplex64 else: dtComplex128)
+  elif inexact: result = (if width == 32: dtFloat32 else: dtFloat64)
+  elif signed > 0 and unsigned > 0:
     # a signed integer with an unsigned one: the signed type that holds both
-    let s = (if ka == dkSigned: bits(a) else: bits(b))
-    let u = (if ka == dkUnsigned: bits(a) else: bits(b))
-    if u == 64: ok = false
-    else: result = signedOf(max(s, 2 * u))
+    if unsigned == 64:
+      ok = false
+      result = dtUint64
+    else: result = signedOf(max(signed, 2 * unsigned))
+  elif signed > 0: result = signedOf(signed)
+  elif unsigned > 0: result = unsignedOf(unsigned)
+  else: result = dtBool
+
+proc promote*(a, b: DType; ok: var bool): DType =
+  result = promote([a, b], ok)
 
 proc resultType*(a, b: DType): DType {.canFail.} =
-  ## The standard's `result_type` for two dtypes. Fails for `uint64` with a signed integer:
+  ## The dtype that holds two others, which is the one an operation on them answers with: the
+  ## standard's `result_type`. Several dtypes go in a list; an array or a plain number can stand
+  ## for a dtype (`limits.nim`). Fails for `uint64` with a signed integer:
   ## write the conversion out (`astype`) to say which one is meant. NumPy answers `float64`
   ## there; everywhere else the answer is NumPy's.
   ##
   ## ```nim
   ## echo resultType(dtInt8, dtInt32)
   ## echo resultType(dtInt32, dtFloat32)
+  ## echo resultType([dtInt8, dtUint16, dtFloat32])
   ## ```
   ## ```text
   ## dtInt32
   ## dtFloat64
+  ## dtFloat32
   ## ```
   var ok = false
   result = promote(a, b, ok)
   if not ok:
     fail("no dtype holds both " & name(a) & " and " & name(b) &
          ": convert one of them with astype (NumPy would answer float64)")
+
+proc resultType*(dtypes: openArray[DType]): DType {.canFail.} =
+  if dtypes.len == 0: fail("resultType of no dtype")
+  var ok = false
+  result = promote(dtypes, ok)
+  if not ok:
+    var list = ""
+    for d in dtypes:
+      if list.len > 0: list.add ", "
+      list.add name(d)
+    fail("no dtype holds all of " & list &
+         ": convert one of them with astype (NumPy would answer float64)")
+
+proc canCast*(source, to: DType): bool =
+  ## Whether a dtype turns into another without losing anything, by the rules of promotion: the
+  ## standard's `can_cast`. `to` has to be what the two make together. NumPy calls it a safe
+  ## cast, and it has one exception that promotion has too: a 64-bit integer into a `float64`,
+  ## which holds whole numbers exactly up to 2 to the 53. An array can stand for its dtype.
+  ## `astype` does not ask: it converts anyway.
+  ##
+  ## ```nim
+  ## echo canCast(dtInt8, dtInt16), " ", canCast(dtInt16, dtInt8), " ", canCast(dtInt32, dtFloat32)
+  ## ```
+  ## ```text
+  ## true false false
+  ## ```
+  var ok = false
+  let both = promote(source, to, ok)
+  result = ok and both == to

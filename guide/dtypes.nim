@@ -25,6 +25,21 @@ echo promote(dtUint64, dtInt64, fits), " ", fits
 echo small / 2
 echo dtype(small / 2), " ", small // 2
 
+# ---- cast
+let measured = asarray(@[1.9, -1.9, 254.6, 300.0, nan])
+echo astype(measured, dtInt64)
+echo astype(round(measured), dtInt64)
+echo astype(measured, dtUint8)
+
+# ---- limits
+echo iinfo(dtUint8)
+echo toInt(iinfo(dtInt16).max) + 1, " ", finfo(dtFloat64).eps
+echo canCast(dtInt8, dtInt16), " ", canCast(dtInt16, dtInt8)
+echo resultType(small, 0.5), " ", resultType([dtInt8, dtUint16, dtFloat32])
+
+# ---- into
+echo sum(pixel, dtype = dtUint8), " ", sum(pixel, dtype = dtFloat32)
+
 # ---- names
 for d in [dtBool, dtInt8, dtUint8, dtInt64, dtFloat32, dtFloat64]:
   echo name(d), " ", bits(d)
