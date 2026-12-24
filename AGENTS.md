@@ -319,15 +319,11 @@ src/nimarray/           the library; version.nim has the version
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
-<<<<<<< HEAD
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
+  draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim
   compat/plugins/       Nimony's plugin for syntax.nim: index.nim
-=======
-  draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
-  compat/               what differs by compiler or target: failing.nim, single.nim
->>>>>>> origin/main
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against
