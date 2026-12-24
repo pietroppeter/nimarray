@@ -2,9 +2,9 @@
 ## written on a tape, with the dtype and the shape of its answer, and the tape is run only when
 ## the numbers are read. It is how a backend that compiles or sends work elsewhere looks from
 ## the library (a tracer, a GPU), and it is here so that the library always has two backends
-## that differ: it is `Stored` and `Elementwise`, and not `Indexed`. Internal: a program reaches
+## that differ: it is `Stored` and `Elementwise`, and neither `Indexed` nor `Viewed`. Internal: a program reaches
 ## it through `Array`, with `bkTape`, and the examples here do the same.
-import ../dtypes, ../values, ../ops, ../kernels
+import ../dtypes, ../values, ../ops, ../kernels, ../shapes
 import ../compat/failing
 include ../compat/canfail
 
@@ -80,7 +80,7 @@ proc values*(a: TapeArray): Values {.canFail.} =
   for s in a.steps:
     case s.kind
     of skLeaf:
-      if s.leaf.dtype == dtFloat32: done.add castValues(castValues(s.leaf, dtFloat64), dtFloat32)
+      if s.leaf.dtype == dtFloat32: done.add roundSingles(s.leaf)
       else: done.add s.leaf
     of skUnary: done.add unaryValues(s.unaryOp, done[s.left])
     of skBinary: done.add binaryValues(s.binaryOp, done[s.left], done[s.right])
@@ -118,10 +118,8 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   # what the kernels would refuse when the tape runs is refused when it is recorded
   if a.dtype != b.dtype:
     fail(name(op) & " of " & name(a.dtype) & " and " & name(b.dtype) & " without promotion")
-  if not sameShape(a.shape, b.shape):
-    fail(name(op) & " of shapes " & shapeText(a.shape) & " and " & shapeText(b.shape) &
-         ": broadcasting is not here yet")
   if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  let shape = broadcastShapes(a.shape, b.shape)
   result = a
   # the second tape is copied after the first, and its positions move by the first's length
   let offset = a.steps.len
@@ -137,8 +135,20 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   s.right = result.steps.len - 1
   result.steps.add s
   result.dtype = resultDType(op, a.dtype)
+  result.shape = shape
 
-proc astype*(a: TapeArray; to: DType): TapeArray {.canFail.} =
+proc copy*(a: TapeArray): TapeArray =
+  ## The array itself: a tape is never written to, so a copy has nothing to protect.
+  ##
+  ## ```nim
+  ## echo copy(asarray(@[1.0, 2.0], dtFloat64, bkTape))
+  ## ```
+  ## ```text
+  ## [1.0, 2.0]
+  ## ```
+  result = a
+
+proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   ## Records a conversion to another dtype.
   ##
   ## ```nim

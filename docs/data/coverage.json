@@ -49,8 +49,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "Read from the shape."
   },
   {
    "name": "shape",
@@ -73,8 +73,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "Read from the shape."
   },
   {
    "name": "T",
@@ -241,8 +241,8 @@
    "signature": "(self: array, key: Union[int, slice, ellipsis, None, Tuple[Union[int, slice, ellipsis, array, None], ...], array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "As `item(a, [i, j])` for one element (a `Scalar`, decision 0022) and `slice(a, axis, start, stop, step)` for a view along one axis. The brackets, an integer that drops an axis, an ellipsis and an array as index are not here yet."
   },
   {
    "name": "__gt__",
@@ -445,8 +445,8 @@
    "signature": "(self: array, key: Union[int, slice, ellipsis, Tuple[Union[int, slice, ellipsis, array], ...], array], value: Union[int, float, complex, bool, array], /) -> None",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "As `setItem(a, [i, j], value)` for one element; writing a whole slice is not here yet."
   },
   {
    "name": "__sub__",
@@ -578,7 +578,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "From a seq of floats, integers or bools, one dimension; the backend is the standard's device."
+   "note": "From a seq, or a seq of seqs (a row of another length fails), of floats, integers or bools; the backend is the standard's device. Deeper nesting, `copy` and an array as input are not here yet."
   },
   {
    "name": "empty",
@@ -758,7 +758,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "The conversions promotion needs, and between integers; a float to an integer is not here yet."
+   "note": "The conversions promotion needs, and between integers; `copy = false` returns the same array when the dtype is the same. A float to an integer is not here yet."
   },
   {
    "name": "can_cast",
@@ -830,7 +830,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "acos",
@@ -866,7 +866,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "asin",
@@ -1010,7 +1010,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "clip",
@@ -1058,7 +1058,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "cosh",
@@ -1082,7 +1082,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "equal",
@@ -1094,7 +1094,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "exp",
@@ -1106,7 +1106,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "expm1",
@@ -1130,7 +1130,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "floor_divide",
@@ -1142,7 +1142,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "greater",
@@ -1238,7 +1238,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "less_equal",
@@ -1262,7 +1262,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "log1p",
@@ -1322,7 +1322,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "logical_not",
@@ -1334,7 +1334,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "logical_or",
@@ -1346,7 +1346,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "logical_xor",
@@ -1358,7 +1358,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "maximum",
@@ -1394,7 +1394,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "negative",
@@ -1406,7 +1406,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "nextafter",
@@ -1490,7 +1490,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "round",
@@ -1538,7 +1538,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "sinh",
@@ -1574,7 +1574,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "subtract",
@@ -1586,7 +1586,7 @@
    "accuracy": "exact",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "tan",
@@ -1622,7 +1622,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; not every dtype the standard asks for (no complex yet)."
   },
   {
    "name": "take",
@@ -1741,8 +1741,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "tensordot",
@@ -1801,8 +1801,8 @@
    "signature": "(x: array, /, shape: Tuple[int, ...]) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views. The result of `broadcastTo` is read-only."
   },
   {
    "name": "concat",
@@ -1837,8 +1837,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "Every axis, or one axis; a tuple of axes is not here yet. A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "moveaxis",
@@ -1861,8 +1861,8 @@
    "signature": "(x: array, /, axes: Tuple[int, ...]) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "repeat",
@@ -1885,8 +1885,8 @@
    "signature": "(x: array, /, shape: Tuple[int, ...], *, copy: Optional[bool]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view when NumPy's rule allows it, else a copy; `copy = true` always copies, `copy = false` fails when a copy is needed; one `-1` is worked out. A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "roll",
@@ -2413,8 +2413,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "outer",

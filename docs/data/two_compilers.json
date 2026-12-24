@@ -296,6 +296,42 @@
       "nimony": "The module is not compiled (*cannot open ...s.nif*): the modules of a program are found before macros run. An `import` under `when defined(...)` is found.",
       "do": "Write every `import` in the source, under a `when` if it depends on a switch.",
       "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+    },
+    {
+      "id": "non-nil-refs",
+      "area": "Types",
+      "title": "A `ref` that may be nil",
+      "nim2": "Any `ref` can hold `nil`; `result = nil` compiles.",
+      "nimony": "A `ref` type is not nil unless it says so: `result = nil` is refused (*expected non-nil value*).",
+      "do": "Do not use `nil` as the empty value of a `ref`: make an empty object (`emptyCpuArray()`), which both compilers accept.",
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`"
+    },
+    {
+      "id": "injected-names",
+      "area": "Metaprogramming",
+      "title": "A template that uses a name another template injects",
+      "nim2": "Works: the name is looked up when the outer template is expanded.",
+      "nimony": "Refused when the template is declared (*undeclared identifier*). A body passed from a procedure may use the injected names, and a template may inject a local template.",
+      "do": "Write the loop in a procedure and pass it as the body: `floatTrio(x, y, o): pairs(w): oput(k, xget(i) + yget(j))`.",
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`"
+    },
+    {
+      "id": "generic-newseq",
+      "area": "Generics",
+      "title": "`newSeq[T]` in a generic",
+      "nim2": "Works for any `T`.",
+      "nimony": "`T` must be constrained by `HasDefault`, a name Nim 2 does not have.",
+      "do": "The CPU backend has no generic over the element type: its loops are templates expanded once per dtype, and its buffers are made in a `case`.",
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`"
+    },
+    {
+      "id": "js-big-functions",
+      "area": "JavaScript",
+      "title": "One procedure with every loop",
+      "nim2": "On C the size of a procedure does not matter. On JavaScript, V8 did not optimise a procedure of several thousand lines: adding two arrays took 108 ns per element, and 11 once each family of loops was a procedure of its own.",
+      "nimony": "Not measured: Nimony's JavaScript backend is not built at the pin.",
+      "do": "Keep a procedure that holds loops small: one family of dtypes per procedure.",
+      "checked": "here, on Node 22 (V8), in the step The reference CPU backend (24 December 2026): `docs/devlog/data/the_reference_cpu_backend/measured.json`"
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "about": "Measured once while the backend was tuned, by hand, with measure.nim at other switches or at an earlier commit of this step; not rerun by measure.sh. Same machine as measured.json.",
+  "checks_on_c": {
+    "about": "How many times slower than the loop written by hand the CPU backend adds two float64 arrays of 10000 elements, on C, as Nim's run-time checks are turned off one by one.",
+    "release": 3.2,
+    "without_field_checks": 2.9,
+    "without_field_and_bound_checks": 2.3,
+    "danger": 1.3
+  },
+  "first_version_on_node": {
+    "about": "The first version that passed the tests: Array and CpuArray plain objects, and every loop of an operation inside one procedure.",
+    "add_10000_ns_per_element": 108,
+    "add_4_microseconds_per_call": 4.7
+  }
+}

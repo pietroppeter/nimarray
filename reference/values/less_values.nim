@@ -39,4 +39,244 @@ tol 0
 in x1 uint64 81 : 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 7 7 7 7 7 7 7 7 7 10 10 10 10 10 10 10 10 10 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551614 18446744073709551614 18446744073709551614 18446744073709551614 18446744073709551614 18446744073709551614 18446744073709551614 18446744073709551614 18446744073709551614 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807
 in x2 uint64 81 : 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807 0 1 2 3 7 10 18446744073709551615 18446744073709551614 9223372036854775807
 out bool 81 : 0 1 1 1 1 1 1 1 1 0 0 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 1 0 0 0 0 1 1 1 1 1 0 0 0 0 0 1 1 1 1 0 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 1 0
+case broadcast/float64/3x1+1x4
+tol 0
+in x1 float64 3,1 : bfe8d75f37364758 bfa3315b6ad69ac0 3ff95a548ec8c480
+in x2 float64 1,4 : bffa9a7a1ef29536 bfdc19da7764bf98 bfe8243e705950c8 bff4a57760fef154
+out bool 3,4 : 0 1 1 0 0 0 0 0 0 0 0 0
+case broadcast/float64/4+3x4
+tol 0
+in x1 float64 4 : 3ff065d2e680dfc2 3fee7d54fe2e10bc bffd0ae8825e9260 bfe22e9c0eff1e54
+in x2 float64 3,4 : bfecc695ef077088 3ff60cbe2b78ec9c bfeb8fdfab4f50ac 3fd0ccdce1c38c10 3ff8f8356b10efc0 3fec35cac8571c9c bff3f6e0f04b8422 3fef9303b4c0d7cc 3ff53f24c3348896 bff402bf2321b188 3fad234393a00840 bfd2f085dc9d4da8
+out bool 3,4 : 0 1 1 1 1 0 1 1 1 0 1 1
+case broadcast/float64/3x4+4
+tol 0
+in x1 float64 3,4 : bff337140af14ca2 3fe23ec26c8cdc24 bfe29cb867745014 3ff74de7325f0d0c bff2c820050fecc6 3ff34c54bdb674ac bffd51b70312cc5a bfe5223b48d18904 3ff28814eefe0568 bff8e8cc241a5d06 3ff66e5dc08bb0c2 3ff40dfe98816a9c
+in x2 float64 4 : bfd44ec52ba58798 bfeec5261b5b1d8c 3fe96a5fcb95ace8 3fdaaa3b3e01b098
+out bool 3,4 : 1 0 1 0 1 0 1 1 0 1 0 0
+case broadcast/float64/scalar+3x4
+tol 0
+in x1 float64 - : bfe7ac777958a344
+in x2 float64 3,4 : bfb12595dfb55b60 bfeae42619a1ac64 3ff093df4b5d4fd2 3ffa74ab5da800a4 bffba1792ba7c57e 3ffc2a2ec0bdd118 3fe8d383e7fef2ec bff25ed6a8d33990 bfa62c43fba49840 3fd4fb8163458820 bfe8c1f3ffd79c58 bfe233abf4ada568
+out bool 3,4 : 1 0 1 1 0 1 1 0 1 1 0 1
+case broadcast/float64/3x4+scalar
+tol 0
+in x1 float64 3,4 : 3ff47315e28f6fee bff7e205b8ffbc0c 3ff86a1bbc21e1be bff9c15bbe665666 bfb47d0906e7cec0 bfdb066a820dc3e8 bffeb0a858d3ad8c bff1e325478fa842 3ffd15e694aa1248 3fd39d5fcb979f60 3ff639a7b66efec0 bff1c6c8235f295c
+in x2 float64 - : bfe39e4b8617aca4
+out bool 3,4 : 0 1 0 1 0 0 1 1 0 0 0 1
+case broadcast/float64/2x1x3+4x1
+tol 0
+in x1 float64 2,1,3 : bff6b8821c825fd4 bfe465d4e00b50a0 bfffc1d2743f3b4e bfe7f3cf02bd5f64 3fe35ef9973f1840 bfdfa6eb93f67040
+in x2 float64 4,1 : bffa6bd7b13ad5ae bfc4b04e11ccdba0 3ff7ced658cfc358 bfd6c5e48e7a36d8
+out bool 2,4,3 : 0 0 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0 1 1 1 1 1 0 1
+case broadcast/float64/1+5
+tol 0
+in x1 float64 1 : 3ff634a37caf56d6
+in x2 float64 5 : 3fff2142d05a9efc bfc23d984271a860 bff84b231fc78c54 bffa8d31614e4bc8 bfc3920ed231e3b0
+out bool 5 : 1 0 0 0 0
+case broadcast/float64/2x3+2x3
+tol 0
+in x1 float64 2,3 : bfb08526b3b574e0 bfc2f8d2b6d2c140 3ff23e59d2d20d32 3fd5ef906246c808 bfe0c4db58a0c62c bfd74c9323923df8
+in x2 float64 2,3 : 3fc1119cf535a350 3ff0cdb66255f8e0 3fd1c343e02bd9d8 bff344ebd718d66c 3ff0cd27152e3410 3fe50e4b57e4c58c
+out bool 2,3 : 1 1 0 0 1 1
+case broadcast/float64/0+1
+tol 0
+in x1 float64 0 :
+in x2 float64 1 : 3fea9cc8f40c9c80
+out bool 0 :
+case broadcast/float64/2x0+1x1
+tol 0
+in x1 float64 2,0 :
+in x2 float64 1,1 : 3fd7ddf47bedef28
+out bool 2,0 :
+case broadcast/float64/scalar+scalar
+tol 0
+in x1 float64 - : 3ffc0232aca3eed0
+in x2 float64 - : bfd563abfa820ab0
+out bool - : 0
+case broadcast/float64/1x1+1
+tol 0
+in x1 float64 1,1 : bfc99e9a5df3fd90
+in x2 float64 1 : 3ff2786ecf3d48c4
+out bool 1,1 : 1
+case broadcast/float32/3x1+1x4
+tol 0
+in x1 float32 3,1 : bf779e25 3f3efcba 3fa6fbff
+in x2 float32 1,4 : 3ff526f6 3fad0549 bf1f050a bff9f545
+out bool 3,4 : 1 1 1 0 1 1 0 0 1 1 0 0
+case broadcast/float32/4+3x4
+tol 0
+in x1 float32 4 : bfc8b4b4 3f986bcd 3fd64cc1 3fd3d39c
+in x2 float32 3,4 : bf656a0f 3c600ce6 3f0dc0f1 be4a6d61 3fb8701a 3fde0552 bf6cdfe0 bf26ec3b bff1f29c 3dfec005 bfe62aca bff62d33
+out bool 3,4 : 1 0 0 0 1 1 0 0 0 0 0 0
+case broadcast/float32/3x4+4
+tol 0
+in x1 float32 3,4 : 3f12ee69 bebc7bff bff9eef1 bd6780cc bf1d131b bff798a3 bfef1d0a 3f1dc113 3e9410a3 3eae6bd4 3f454a9c bfd72eff
+in x2 float32 4 : bf9aa297 3fd15ffe bf045a12 3e676070
+out bool 3,4 : 0 1 1 1 0 1 1 0 0 1 0 1
+case broadcast/float32/scalar+3x4
+tol 0
+in x1 float32 - : bef39b95
+in x2 float32 3,4 : bf642543 bf9ec530 bfc12252 bf1e141d bd9fa9d4 3f88eaac 3feca77e 3e2e554d bec6d8be 3e078257 3e8a932c 3fb9cedc
+out bool 3,4 : 0 0 0 0 1 1 1 1 1 1 1 1
+case broadcast/float32/3x4+scalar
+tol 0
+in x1 float32 3,4 : bfd6250e bf8dc526 3d1435f6 3f0d1bd2 3e2b0876 bf00b4a7 3fce766c 3fd72f55 bf6d9e05 3ea79aaa 3ef53105 bfa16366
+in x2 float32 - : 3edd9a4c
+out bool 3,4 : 1 1 1 0 1 1 0 0 1 1 0 1
+case broadcast/float32/2x1x3+4x1
+tol 0
+in x1 float32 2,1,3 : bf474ee5 bfc3b8d2 bfd518b1 bfa53f34 bfd13375 bf85a907
+in x2 float32 4,1 : bff258df be92c9a7 bf53d306 3d81b206
+out bool 2,4,3 : 0 0 0 1 1 1 0 1 1 1 1 1 0 0 0 1 1 1 1 1 1 1 1 1
+case broadcast/float32/1+5
+tol 0
+in x1 float32 1 : bf7148b4
+in x2 float32 5 : 3f86c774 3f1a33d1 3e706f83 3f8458f8 3fd04968
+out bool 5 : 1 1 1 1 1
+case broadcast/float32/2x3+2x3
+tol 0
+in x1 float32 2,3 : bf9b68d7 3fbf8954 bea44c5f 3d338f36 3f9421e8 bfa2c226
+in x2 float32 2,3 : bf5c5cde 3e51d709 3f889071 bf5bdbfb bff8de6c bf89207d
+out bool 2,3 : 1 0 1 0 0 1
+case broadcast/float32/0+1
+tol 0
+in x1 float32 0 :
+in x2 float32 1 : 3f82e8f8
+out bool 0 :
+case broadcast/float32/2x0+1x1
+tol 0
+in x1 float32 2,0 :
+in x2 float32 1,1 : bfd9d737
+out bool 2,0 :
+case broadcast/float32/scalar+scalar
+tol 0
+in x1 float32 - : 3f86945b
+in x2 float32 - : bff39091
+out bool - : 0
+case broadcast/float32/1x1+1
+tol 0
+in x1 float32 1,1 : 3e813381
+in x2 float32 1 : bec37e2c
+out bool 1,1 : 0
+case broadcast/int8/3x1+1x4
+tol 0
+in x1 int8 3,1 : 127 -128 -52
+in x2 int8 1,4 : 127 -128 55 -96
+out bool 3,4 : 0 0 0 0 1 0 1 1 1 0 1 0
+case broadcast/int8/4+3x4
+tol 0
+in x1 int8 4 : 127 -128 71 -84
+in x2 int8 3,4 : 127 -128 93 -64 -33 -34 -68 100 56 -73 -25 87
+out bool 3,4 : 0 0 1 1 0 1 0 1 0 1 0 1
+case broadcast/int8/3x4+4
+tol 0
+in x1 int8 3,4 : 127 -128 40 32 93 -14 -14 81 -57 38 -24 -38
+in x2 int8 4 : 127 -128 31 42
+out bool 3,4 : 0 0 0 1 1 0 1 0 1 0 1 1
+case broadcast/int8/scalar+3x4
+tol 0
+in x1 int8 - : 127
+in x2 int8 3,4 : 127 -128 79 5 -99 76 -15 50 40 -49 7 82
+out bool 3,4 : 0 0 0 0 0 0 0 0 0 0 0 0
+case broadcast/int8/3x4+scalar
+tol 0
+in x1 int8 3,4 : 127 -128 19 -8 -10 -74 -35 -60 -67 -85 -88 8
+in x2 int8 - : 127
+out bool 3,4 : 0 1 1 1 1 1 1 1 1 1 1 1
+case broadcast/int8/2x1x3+4x1
+tol 0
+in x1 int8 2,1,3 : 127 -128 22 -79 55 -41
+in x2 int8 4,1 : 127 -128 80 -15
+out bool 2,4,3 : 0 1 1 0 0 0 0 1 1 0 1 0 1 1 1 0 0 0 1 1 1 1 0 1
+case broadcast/int8/1+5
+tol 0
+in x1 int8 1 : 127
+in x2 int8 5 : 127 -128 28 79 27
+out bool 5 : 0 0 0 0 0
+case broadcast/int8/2x3+2x3
+tol 0
+in x1 int8 2,3 : 127 -128 8 -23 87 52
+in x2 int8 2,3 : 127 -128 18 37 -45 93
+out bool 2,3 : 0 0 1 1 0 1
+case broadcast/int8/0+1
+tol 0
+in x1 int8 0 :
+in x2 int8 1 : 127
+out bool 0 :
+case broadcast/int8/2x0+1x1
+tol 0
+in x1 int8 2,0 :
+in x2 int8 1,1 : 127
+out bool 2,0 :
+case broadcast/int8/scalar+scalar
+tol 0
+in x1 int8 - : 127
+in x2 int8 - : 127
+out bool - : 0
+case broadcast/int8/1x1+1
+tol 0
+in x1 int8 1,1 : 127
+in x2 int8 1 : 127
+out bool 1,1 : 0
+case broadcast/uint64/3x1+1x4
+tol 0
+in x1 uint64 3,1 : 18446744073709551615 0 99
+in x2 uint64 1,4 : 18446744073709551615 0 19 41
+out bool 3,4 : 0 0 0 0 1 0 1 1 1 0 0 0
+case broadcast/uint64/4+3x4
+tol 0
+in x1 uint64 4 : 18446744073709551615 0 13 88
+in x2 uint64 3,4 : 18446744073709551615 0 57 25 0 55 71 50 91 76 98 90
+out bool 3,4 : 0 0 1 0 0 1 1 0 0 1 1 1
+case broadcast/uint64/3x4+4
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 63 65 24 51 92 28 38 9 42 23
+in x2 uint64 4 : 18446744073709551615 0 98 15
+out bool 3,4 : 0 0 1 0 1 0 1 0 1 0 1 0
+case broadcast/uint64/scalar+3x4
+tol 0
+in x1 uint64 - : 18446744073709551615
+in x2 uint64 3,4 : 18446744073709551615 0 7 51 99 24 33 68 100 1 83 39
+out bool 3,4 : 0 0 0 0 0 0 0 0 0 0 0 0
+case broadcast/uint64/3x4+scalar
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 92 79 28 14 85 89 41 81 76 76
+in x2 uint64 - : 18446744073709551615
+out bool 3,4 : 0 1 1 1 1 1 1 1 1 1 1 1
+case broadcast/uint64/2x1x3+4x1
+tol 0
+in x1 uint64 2,1,3 : 18446744073709551615 0 15 59 8 17
+in x2 uint64 4,1 : 18446744073709551615 0 61 12
+out bool 2,4,3 : 0 1 1 0 0 0 0 1 1 0 1 0 1 1 1 0 0 0 1 1 1 0 1 0
+case broadcast/uint64/1+5
+tol 0
+in x1 uint64 1 : 18446744073709551615
+in x2 uint64 5 : 18446744073709551615 0 73 19 44
+out bool 5 : 0 0 0 0 0
+case broadcast/uint64/2x3+2x3
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 76 72 41 24
+in x2 uint64 2,3 : 18446744073709551615 0 56 44 39 83
+out bool 2,3 : 0 0 0 0 0 1
+case broadcast/uint64/0+1
+tol 0
+in x1 uint64 0 :
+in x2 uint64 1 : 18446744073709551615
+out bool 0 :
+case broadcast/uint64/2x0+1x1
+tol 0
+in x1 uint64 2,0 :
+in x2 uint64 1,1 : 18446744073709551615
+out bool 2,0 :
+case broadcast/uint64/scalar+scalar
+tol 0
+in x1 uint64 - : 18446744073709551615
+in x2 uint64 - : 18446744073709551615
+out bool - : 0
+case broadcast/uint64/1x1+1
+tol 0
+in x1 uint64 1,1 : 18446744073709551615
+in x2 uint64 1 : 18446744073709551615
+out bool 1,1 : 0
 """

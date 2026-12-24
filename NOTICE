@@ -6,8 +6,9 @@ comes from in its first line (`## port-of:` or `## port-part-of:`).
 
 NumPy (https://github.com/numpy/numpy), BSD-3-Clause
 
+  src/nimarray/reshaping.nim
   docs/devlog/data/pictures_of_an_array/reshape_rule.nim
-    is a port of a part of numpy/_core/src/multiarray/shape.c.
+    are ports of a part of numpy/_core/src/multiarray/shape.c.
 
   Copyright (c) 2005-2026, NumPy Developers.
   All rights reserved.

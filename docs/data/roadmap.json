@@ -152,7 +152,9 @@
           "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why. Also from that post: reading one element should not build a whole Values (item), and Values could pack its numbers at their real width, as Burn's TensorData does. The side quest Pictures of an array left two things for this step: NumPy's rule for a reshape without a copy, ported and checked on 1096 chains (docs/devlog/data/pictures_of_an_array/reshape_rule.nim, numpy_cases.txt), and a choice to make and document, strides counted in items or in bytes. The side quest Why arrays? left two more: an array is made from a seq or a seq of seqs in one call, a row of another length is an error, and going back to a seq is one call too; and on JavaScript a seq[float] is an ordinary JavaScript array, not a typed one (one block was not faster there than a seq of seqs: docs/devlog/data/why_arrays/measured.json), so measure a typed array before choosing the buffer for the browser. From the side quest Why so many dimensions?: a user with more than two axes asks first for one step along an axis (an index that is a whole number, which drops the axis), for moving an axis (moveaxis, permute_dims) and for sum and mean along an axis; its toy (docs/devlog/data/why_many_dimensions/nd.nim) and its 1138 cases against NumPy can be reused.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "owner": "Build the reference CPU backend",
-          "status": "started"
+          "status": "done",
+          "post": "the-reference-cpu-backend",
+          "pr": "47"
         },
         {
           "id": "open-backends",
@@ -174,7 +176,7 @@
           "id": "functions",
           "kind": "build",
           "title": "The first thirty functions",
-          "what": "The first functions are picked by use (Pietro, 24 December 2026): the names most libraries call, in the standard's spelling, taken in order from the ranking of the post Where arrays are used (docs/devlog/data/where_arrays_are_used/survey.json). It starts with creation (asarray, zeros, empty, arange, ones, full, linspace), the reductions (any, all, sum, mean, max, min), where, concat, isnan and the types. What a logistic regression needs and the ranking puts lower (a matrix product, indexing) is added, because milestone M2 depends on it.",
+          "what": "The first functions are picked by use (Pietro, 24 December 2026): the names most libraries call, in the standard's spelling, taken in order from the ranking of the post Where arrays are used (docs/devlog/data/where_arrays_are_used/survey.json). It starts with creation (asarray, zeros, empty, arange, ones, full, linspace), the reductions (any, all, sum, mean, max, min), where, concat, isnan and the types. What a logistic regression needs and the ranking puts lower (a matrix product, indexing) is added, because milestone M2 depends on it. Left by the step The reference CPU backend (its post has the measurements): indexing with brackets, as a choice with options for Pietro (slices are `slice(a, axis, start, stop, step)` today), and an index that is a whole number and drops the axis; a float converted to an integer, and complex numbers; a tuple of axes in `flip`; in-place operators; integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop, which removes Nim's field checks (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations; adding two arrays of four numbers costs about 160 ns on C); joining the loops of `x * y + z` (4 times on C), by the tape or at compile time.",
           "done_when": "Each is done in the coverage map: NumPy's values on both compilers.",
           "status": "planned"
         },
@@ -190,7 +192,7 @@
           "id": "c-abi",
           "kind": "build",
           "title": "The backend behind a C ABI: a static library, or from source",
-          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores.",
+          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch.",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "planned"
         },
@@ -206,7 +208,7 @@
           "id": "browser-test",
           "kind": "tooling",
           "title": "The tests in a real browser",
-          "what": "JavaScript is for the browser (decision 0008), and today Node runs the tests. Run them in a headless browser too, in CI, with the cost of the job measured.",
+          "what": "JavaScript is for the browser (decision 0008), and today Node runs the tests. Run them in a headless browser too, in CI, with the cost of the job measured. The step The reference CPU backend measured a typed array against a seq on Node and kept the seq (faster only into an existing row): measure again in a real browser here, and when a page needs to hand a buffer to WebGL or a worker.",
           "done_when": "CI loads the compiled tests in a headless browser and fails when one fails.",
           "status": "planned"
         }

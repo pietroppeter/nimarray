@@ -8,28 +8,29 @@
 ## (`src/nimarray/concepts.nim`), a name in `Backend`, a field in `Array`, a branch in each
 ## `case` below (the compiler lists the ones that are missing), and the conformance test
 ## (`tools/conformance.nim`) passing.
-import dtypes, values, ops, concepts
+import dtypes, values, scalars, ops, shapes, concepts
 import compat/failing
-import backends/[toy, tape]
+import backends/[cpu, tape]
 include compat/canfail
 
 type
   Backend* = enum
-    ## The backends there are: a closed set.
-    bkToy, bkTape
+    ## The backends there are: a closed set. `bkCpu` is the reference implementation, which
+    ## computes; `bkTape` records and computes when the numbers are read.
+    bkCpu, bkTape
 
   Capability* = enum
     ## What a backend can do, beyond holding numbers: the concepts it satisfies.
-    capElementwise, capIndexed
+    capElementwise, capIndexed, capViews
 
-  Array* = object
+  Array* = ref object
     ## An array. What it holds is its `dtype`, a value (decision 0011); where its numbers live
     ## is its `backend`, a value too (decision 0015).
     case bk: Backend
-    of bkToy: toy: ToyArray
+    of bkCpu: cpu: CpuArray
     of bkTape: tape: TapeArray
 
-const defaultBackend* = bkToy
+const defaultBackend* = bkCpu
   ## The backend of an array that does not ask for one.
 
 proc name*(b: Backend): string =
@@ -42,20 +43,20 @@ proc name*(b: Backend): string =
   ## tape
   ## ```
   case b
-  of bkToy: result = "toy"
+  of bkCpu: result = "cpu"
   of bkTape: result = "tape"
 
 proc has*(b: Backend; c: Capability): bool =
   ## Whether the backend has the capability: ask before a call that would fail.
   ##
   ## ```nim
-  ## echo has(bkToy, capIndexed), " ", has(bkTape, capIndexed)
+  ## echo has(bkCpu, capIndexed), " ", has(bkTape, capIndexed)
   ## ```
   ## ```text
   ## true false
   ## ```
   case b
-  of bkToy: result = true
+  of bkCpu: result = true
   of bkTape: result = c == capElementwise
 
 # The backends are reached through these, each generic over a concept: a backend that lacks a
@@ -65,11 +66,26 @@ proc dtypeOn[B: Stored](a: B): DType = dtype(a)
 proc shapeOn[B: Stored](a: B): seq[int] = shape(a)
 proc loadOn[B: Stored](a: var B; v: Values) {.canFail.} = load(a, v)
 proc valuesOn[B: Stored](a: B): Values {.canFail.} = values(a)
+proc copyOn[B: Stored](a: B): B {.canFail.} = copy(a)
 proc unaryOn[B: Elementwise](op: UnaryOp; a: B): B {.canFail.} = unary(op, a)
 proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B {.canFail.} = binary(op, a, b)
-proc astypeOn[B: Elementwise](a: B; to: DType): B {.canFail.} = astype(a, to)
-proc itemOn[B: Indexed](a: B; index: seq[int]): Values {.canFail.} = item(a, index)
-proc setItemOn[B: Indexed](a: var B; index: seq[int]; v: Values) {.canFail.} = setItem(a, index, v)
+proc astypeOn[B: Elementwise](a: B; to: DType; copy: bool): B {.canFail.} = astype(a, to, copy)
+proc itemOn[B: Indexed](a: B; index: openArray[int]): Scalar {.canFail.} = item(a, index)
+proc setItemOn[B: Indexed](a: var B; index: openArray[int]; s: Scalar) {.canFail.} = setItem(a, index, s)
+proc writeableOn[B: Indexed](a: B): bool = writeable(a)
+proc lockOn[B: Indexed](a: var B) = lock(a)
+proc stridesOn[B: Viewed](a: B): seq[int] = strides(a)
+proc offsetOn[B: Viewed](a: B): int = offset(a)
+proc sharesMemoryOn[B: Viewed](a, b: B): bool = sharesMemory(a, b)
+proc reshapeOn[B: Viewed](a: B; shape: seq[int]; mode: CopyMode): B {.canFail.} = reshape(a, shape, mode)
+proc permuteOn[B: Viewed](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes)
+proc sliceOn[B: Viewed](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
+proc broadcastToOn[B: Viewed](a: B; shape: seq[int]): B {.canFail.} = broadcastTo(a, shape)
+
+proc lacks(b: Backend; what: string) {.canFail.} =
+  fail("the backend " & name(b) & " has no " & what)
+
+# ---- The array
 
 proc backend*(a: Array): Backend =
   ## The backend that holds the array's numbers.
@@ -78,7 +94,7 @@ proc backend*(a: Array): Backend =
   ## echo backend(asarray(@[1.0, 2.0]))
   ## ```
   ## ```text
-  ## bkToy
+  ## bkCpu
   ## ```
   result = a.bk
 
@@ -94,7 +110,7 @@ proc dtype*(a: Array): DType =
   ## dtInt8
   ## ```
   case a.bk
-  of bkToy: result = dtypeOn(a.toy)
+  of bkCpu: result = dtypeOn(a.cpu)
   of bkTape: result = dtypeOn(a.tape)
 
 proc shape*(a: Array): seq[int] =
@@ -107,7 +123,7 @@ proc shape*(a: Array): seq[int] =
   ## @[3]
   ## ```
   case a.bk
-  of bkToy: result = shapeOn(a.toy)
+  of bkCpu: result = shapeOn(a.cpu)
   of bkTape: result = shapeOn(a.tape)
 
 proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -123,15 +139,15 @@ proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## bkTape
   ## ```
   case backend
-  of bkToy:
-    result = Array(bk: bkToy, toy: default(ToyArray))
-    loadOn(result.toy, v)
+  of bkCpu:
+    result = Array(bk: bkCpu, cpu: emptyCpuArray())
+    loadOn(result.cpu, v)
   of bkTape:
     result = Array(bk: bkTape, tape: default(TapeArray))
     loadOn(result.tape, v)
 
 proc values*(a: Array): Values {.canFail.} =
-  ## The numbers of the array, out of its backend.
+  ## The numbers of the array, out of its backend, in reading order.
   ##
   ## ```nim
   ## let v = values(asarray(@[1.0, 2.5]))
@@ -141,13 +157,35 @@ proc values*(a: Array): Values {.canFail.} =
   ## dtFloat64 @[2] @[1.0, 2.5]
   ## ```
   case a.bk
-  of bkToy: result = valuesOn(a.toy)
+  of bkCpu: result = valuesOn(a.cpu)
   of bkTape: result = valuesOn(a.tape)
+
+proc copy*(a: Array): Array {.canFail.} =
+  ## An array with the same numbers that shares nothing with `a`. In the reference
+  ## implementation `b = a` and every view share the numbers (decision 0014): `copy` is how
+  ## to have them apart.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3])
+  ## var shared = a
+  ## var apart = copy(a)
+  ## setItem(shared, @[0], scalar(7))
+  ## setItem(apart, @[1], scalar(8))
+  ## echo a, " ", apart
+  ## ```
+  ## ```text
+  ## [7, 2, 3] [1, 8, 3]
+  ## ```
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: copyOn(a.cpu))
+  of bkTape: result = Array(bk: bkTape, tape: copyOn(a.tape))
 
 proc sameBackend(what: string; a, b: Array) {.canFail.} =
   if a.bk != b.bk:
     fail(what & " of an array on the backend " & name(a.bk) & " and one on " & name(b.bk) &
          ": move one of them first")
+
+# ---- Elementwise
 
 proc unary*(op: UnaryOp; a: Array): Array {.canFail.} =
   ## `op` on every element, on the array's backend.
@@ -159,12 +197,12 @@ proc unary*(op: UnaryOp; a: Array): Array {.canFail.} =
   ## [1.5, 2.0]
   ## ```
   case a.bk
-  of bkToy: result = Array(bk: bkToy, toy: unaryOn(op, a.toy))
+  of bkCpu: result = Array(bk: bkCpu, cpu: unaryOn(op, a.cpu))
   of bkTape: result = Array(bk: bkTape, tape: unaryOn(op, a.tape))
 
 proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
-  ## `op` on two arrays of one dtype, one shape and one backend. It does not promote:
-  ## `apply` does, and the functions of the standard are written with `apply`.
+  ## `op` on two arrays of one dtype and one backend, whose shapes broadcast. It does not
+  ## promote: `apply` does, and the functions of the standard are written with `apply`.
   ##
   ## ```nim
   ## let a = asarray(@[1.0, 2.0])
@@ -175,49 +213,236 @@ proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
   ## ```
   sameBackend(name(op), a, b)
   case a.bk
-  of bkToy: result = Array(bk: bkToy, toy: binaryOn(op, a.toy, b.toy))
+  of bkCpu: result = Array(bk: bkCpu, cpu: binaryOn(op, a.cpu, b.cpu))
   of bkTape: result = Array(bk: bkTape, tape: binaryOn(op, a.tape, b.tape))
 
-proc astype*(a: Array; to: DType): Array {.canFail.} =
-  ## The array with its elements converted to another dtype: the standard's `astype`.
+proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
+  ## The array with its elements converted to another dtype: the standard's `astype`. When
+  ## the array already has the dtype, the answer is a copy, or the array itself with
+  ## `copy = false`.
   ##
   ## ```nim
-  ## echo astype(asarray(@[1, 2], dtInt8), dtFloat32)
+  ## let a = asarray(@[1, 2], dtInt8)
+  ## echo astype(a, dtFloat32)
+  ## echo sharesMemory(a, astype(a, dtInt8)), " ", sharesMemory(a, astype(a, dtInt8, copy = false))
   ## ```
   ## ```text
   ## [1.0, 2.0]
+  ## false true
   ## ```
   case a.bk
-  of bkToy: result = Array(bk: bkToy, toy: astypeOn(a.toy, to))
-  of bkTape: result = Array(bk: bkTape, tape: astypeOn(a.tape, to))
+  of bkCpu: result = Array(bk: bkCpu, cpu: astypeOn(a.cpu, to, copy))
+  of bkTape: result = Array(bk: bkTape, tape: astypeOn(a.tape, to, copy))
 
-proc item*(a: Array; index: seq[int]): Values {.canFail.} =
-  ## One element. Fails on a backend that is not indexed.
+# ---- Indexed
+
+proc item*(a: Array; index: openArray[int]): Scalar {.canFail.} =
+  ## One element, as a scalar. A negative index counts from the end. Fails on a backend that
+  ## is not indexed.
   ##
   ## ```nim
-  ## echo item(asarray(@[5, 6, 7]), @[1])
+  ## let a = asarray(@[5, 6, 7])
+  ## echo item(a, @[1]), " ", item(a, @[-1]), " ", toFloat(item(a, @[0])) / 2.0
   ## ```
   ## ```text
-  ## 6
+  ## 6 7 2.5
   ## ```
+  result = scalar(false)
   case a.bk
-  of bkToy: result = itemOn(a.toy, index)
-  of bkTape: fail("the backend tape has no indexing: read its values first")
+  of bkCpu: result = itemOn(a.cpu, index)
+  of bkTape: lacks(a.bk, "indexing: read its values first")
 
-proc setItem*(a: var Array; index: seq[int]; v: Values) {.canFail.} =
-  ## Writes one element, in place. Fails on a backend that is not indexed.
+proc setItem*(a: var Array; index: openArray[int]; s: Scalar) {.canFail.} =
+  ## Writes one element, in place: every array that shares the numbers sees it. The scalar
+  ## takes the array's dtype. Fails on an array that is read-only, and on a backend that is
+  ## not indexed.
   ##
   ## ```nim
   ## var a = asarray(@[5, 6, 7])
   ## setItem(a, @[1], item(a, @[0]))
+  ## setItem(a, @[2], scalar(0))
   ## echo a
   ## ```
   ## ```text
-  ## [5, 5, 7]
+  ## [5, 5, 0]
   ## ```
   case a.bk
-  of bkToy: setItemOn(a.toy, index, v)
-  of bkTape: fail("the backend tape has no indexing: its arrays are not written to")
+  of bkCpu: setItemOn(a.cpu, index, s)
+  of bkTape: lacks(a.bk, "indexing: its arrays are not written to")
+
+proc writeable*(a: Array): bool =
+  ## Whether the array can be written to. False once its numbers are marked read-only
+  ## (`a.writeable = false`), for a broadcast view, and on a backend that is not indexed.
+  ##
+  ## ```nim
+  ## var a = asarray(@[1, 2, 3])
+  ## echo a.writeable
+  ## a.writeable = false
+  ## echo a.writeable
+  ## ```
+  ## ```text
+  ## true
+  ## false
+  ## ```
+  case a.bk
+  of bkCpu: result = writeableOn(a.cpu)
+  of bkTape: result = false
+
+proc `writeable=`*(a: var Array; value: bool) {.canFail.} =
+  ## `a.writeable = false` marks the array's numbers read-only, for good (decision 0020). The
+  ## mark is on the numbers: a write through any name or view of them fails, also one made
+  ## before the mark. It cannot be taken back, so `a.writeable = true` on a read-only array
+  ## fails: to write, take a `copy`.
+  ##
+  ## ```nim
+  ## var a = asarray(@[1, 2, 3])
+  ## var b = a                      # shares the numbers
+  ## a.writeable = false
+  ## echo refuses(setItem(b, @[0], scalar(9)))
+  ## var c = copy(a)
+  ## setItem(c, @[0], scalar(9))
+  ## echo a, " ", c
+  ## ```
+  ## ```text
+  ## true
+  ## [1, 2, 3] [9, 2, 3]
+  ## ```
+  if value:
+    if not writeable(a): fail("a read-only array stays read-only: write to a copy of it")
+  else:
+    case a.bk
+    of bkCpu: lockOn(a.cpu)
+    of bkTape: discard
+
+# ---- Views
+
+proc strides*(a: Array): seq[int] {.canFail.} =
+  ## How far each axis steps through the array's numbers, counted in items (NumPy counts
+  ## bytes). Fails on a backend without views.
+  ##
+  ## ```nim
+  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
+  ## echo strides(a), " ", strides(permuteDims(a, @[1, 0]))
+  ## ```
+  ## ```text
+  ## @[3, 1] @[1, 3]
+  ## ```
+  result = @[]
+  case a.bk
+  of bkCpu: result = stridesOn(a.cpu)
+  of bkTape: lacks(a.bk, "strides")
+
+proc offset*(a: Array): int {.canFail.} =
+  ## Where the array's first item is among its numbers. Fails on a backend without views.
+  ##
+  ## ```nim
+  ## echo offset(slice(asarray(@[1, 2, 3, 4]), 0, 2))
+  ## ```
+  ## ```text
+  ## 2
+  ## ```
+  result = 0
+  case a.bk
+  of bkCpu: result = offsetOn(a.cpu)
+  of bkTape: lacks(a.bk, "strides")
+
+proc sharesMemory*(a, b: Array): bool =
+  ## Whether two arrays read the same numbers, so that a write through one may be seen through
+  ## the other. (NumPy's `shares_memory` also checks that they overlap; this does not.)
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3, 4])
+  ## echo sharesMemory(a, reshape(a, @[2, 2])), " ", sharesMemory(a, copy(a))
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = false
+  if a.bk == b.bk:
+    case a.bk
+    of bkCpu: result = sharesMemoryOn(a.cpu, b.cpu)
+    of bkTape: result = false
+
+proc reshaped(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.} =
+  result = a
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: reshapeOn(a.cpu, shape, mode))
+  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+
+proc reshape*(a: Array; shape: seq[int]): Array {.canFail.} =
+  ## The same items in the same reading order, in another shape: the standard's `reshape`.
+  ## One length may be `-1`: it is worked out. The answer is a view when it can be, and a copy
+  ## when it cannot (after a transposition, for one). With `copy = true` it is always a copy;
+  ## with `copy = false` it fails instead of copying.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3, 4, 5, 6])
+  ## let m = reshape(a, @[2, -1])
+  ## echo m, " ", sharesMemory(a, m)
+  ## echo sharesMemory(a, reshape(a, @[3, 2], copy = true))
+  ## ```
+  ## ```text
+  ## [[1, 2, 3], [4, 5, 6]] true
+  ## false
+  ## ```
+  result = reshaped(a, shape, copyIfNeeded)
+
+proc reshape*(a: Array; shape: seq[int]; copy: bool): Array {.canFail.} =
+  result = reshaped(a, shape, (if copy: copyAlways else: copyNever))
+
+proc permuteDims*(a: Array; axes: seq[int]): Array {.canFail.} =
+  ## The axes in another order: the standard's `permute_dims`. A view: nothing moves.
+  ##
+  ## ```nim
+  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
+  ## echo permuteDims(a, @[1, 0])
+  ## ```
+  ## ```text
+  ## [[1, 4], [2, 5], [3, 6]]
+  ## ```
+  result = a
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: permuteOn(a.cpu, axes))
+  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+
+proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: int = 1): Array {.canFail.} =
+  ## Python's `start:stop:step` along one axis: `a[1:5:2]` is `slice(a, 0, 1, 5, 2)`, and
+  ## `a[:, ::-1]` is `slice(a, 1, step = -1)`. A part left out takes Python's default, a
+  ## negative one counts from the end. A view: a write through it changes `a`.
+  ##
+  ## ```nim
+  ## var a = asarray(@[0, 1, 2, 3, 4, 5, 6])
+  ## echo slice(a, 0, 1, 5, 2), " ", slice(a, 0, start = -2), " ", slice(a, 0, step = -3)
+  ## var tail = slice(a, 0, 5)
+  ## setItem(tail, @[0], scalar(50))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [1, 3] [5, 6] [6, 3, 0]
+  ## [0, 1, 2, 3, 4, 50, 6]
+  ## ```
+  result = a
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: sliceOn(a.cpu, axis, start, stop, step))
+  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+
+proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
+  ## The array read as a larger shape: the standard's `broadcast_to`. A view, and a read-only
+  ## one, as in NumPy: one item stands for many.
+  ##
+  ## ```nim
+  ## let b = broadcastTo(asarray(@[1, 2, 3]), @[2, 3])
+  ## echo b, " ", b.writeable
+  ## ```
+  ## ```text
+  ## [[1, 2, 3], [1, 2, 3]] false
+  ## ```
+  result = a
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: broadcastToOn(a.cpu, shape))
+  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+
+# ---- Between backends
 
 proc to*(a: Array; backend: Backend): Array {.canFail.} =
   ## The same numbers on another backend (a copy), or the array itself when it is there.
@@ -236,10 +461,10 @@ proc `$`*(a: Array): string =
   ## The array's numbers as text: nested brackets, one level per axis.
   ##
   ## ```nim
-  ## echo asarray(@[1.0, 2.5])
+  ## echo reshape(asarray(@[1.0, 2.5, 3.0, 4.0]), @[2, 2])
   ## ```
   ## ```text
-  ## [1.0, 2.5]
+  ## [[1.0, 2.5], [3.0, 4.0]]
   ## ```
   when failuresCanBeCaught:
     try:

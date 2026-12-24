@@ -7,6 +7,7 @@ import test_version
 import test_two_compilers
 import test_dtypes
 import test_backends
+import test_views
 import test_referee
 
-echo "ok: 5 test files"
+echo "ok: 6 test files"

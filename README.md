@@ -4,12 +4,22 @@ An array for [Nim](https://nim-lang.org): one array type whose element type and 
 source compiles on Nim 2.4 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim
 compiler.
 
-**There is a first array, on toy backends.** One array type, `Array`, carries its element type
-(its dtype) and its backend as values; the elementwise functions the referee has cases for run
-on two small backends and return NumPy's values on Nim, on Nimony and on JavaScript. They do not
-broadcast yet, and the reference CPU backend is the next step. The
-[roadmap](https://pietroppeter.github.io/nimarray/roadmap/) says what comes next, and the
-[reference](https://pietroppeter.github.io/nimarray/api/) what there is.
+**There is an array, and a reference implementation that computes.** One array type, `Array`,
+carries its element type (its dtype) and its backend as values. The CPU backend holds numbers
+at their real width and reads them through strides, so a reshape, a slice, a transposition and
+a broadcast copy nothing; `b = a` shares, `copy` does not, and an array can be marked
+read-only. The elementwise functions broadcast and return NumPy's values on Nim, on Nimony and
+on JavaScript. The [roadmap](https://pietroppeter.github.io/nimarray/roadmap/) says what comes
+next, and the [reference](https://pietroppeter.github.io/nimarray/api/) what there is.
+
+```nim
+import nimarray
+
+let table = asarray(@[@[1.0, 2.0, 3.0], @[4.0, 5.0, 6.0]])
+echo table + asarray(@[10, 20, 30])         # [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
+echo sqrt(matrixTranspose(table))           # a view, then a function
+echo slice(table, 1, step = -1)             # Python's table[:, ::-1]
+```
 
 nimarray is the first step of an experiment: how much of SciPy and scikit-learn can be written
 in Nim. It follows the [Array API standard](https://data-apis.org/array-api/latest/) for which
@@ -29,6 +39,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.
   - [A stage for an array](https://pietroppeter.github.io/nimarray/devlog/a-stage-for-an-array/) (23 Dec 2026)
   - [The referee](https://pietroppeter.github.io/nimarray/devlog/the-referee/) (23 Dec 2026)
+  - [The reference CPU backend](https://pietroppeter.github.io/nimarray/devlog/the-reference-cpu-backend/) (24 Dec 2026)
 - [For coding agents](https://pietroppeter.github.io/nimarray/agents/): the working rules (`AGENTS.md`).
 
 ## Working on it

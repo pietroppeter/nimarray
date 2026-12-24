@@ -24,4 +24,124 @@ tol 0
 in x1 float32 48 : bfbe1fe3 3e314a61 be86356d 3fb74261 3f8134a7 bf265492 3e8ec31a bfbb9648 bf613254 3fc79b46 bf9a465b bf04e67b bd898662 3faf14d2 3fdea5ba 3fce1d0f 3fa6b1fe bf9de903 3fa8fb3c 3f71e527 bf1cd44d 3ef1ead7 bf8311e5 3fca0ea8 c219acf2 47aca760 b8029c07 375df7de af8b0c0b ba72b6a6 2f550f8e b5a91a25 c31efe80 c44db79c c9dc1699 4caaafc8 b92d80c2 b6c2db13 42ed6a04 4c95ba04 448448ba bc5cfc72 4998638f 44d4de76 505fd0d5 356a786a 32991efe c1004690
 in x2 float32 48 : bffd60ef bf816fc5 3f3df66d 3fc243b9 3fd523df bff677d0 be1a5882 be809ff2 3fb91b90 3fe96068 bbcca446 3fda9114 bf266317 bff52f7d bed42daa 3f8e53c5 3f8c087a 3fc2da20 3e58de74 beadcfbc bf484db0 3ff8cc77 be24d88d bf8f4aca cc73027d 4bbdb869 b28e6c48 3f629ad0 4ee74992 c771087b 502be4a9 43a1147f 428ceeda 2be06d52 cf8bdf2a 4b4da275 3a9f83ff 2c017eec 3104445e 3f31d67f bfb8fec4 519b7bc0 c99e7228 c61a3c5d be46bacb 3927db9f 3f9b19a3 2ef0a17a
 out float32 48 : 3f40176d be2f52a4 beb4dd39 3f717f55 3f1b2ff7 3eacc358 bfecc989 40baad04 bf1bb898 3f5af4d0 4340fe22 be9ba96a 3dd397e0 bf36cdc0 c08650ca 3fb95d85 3f985eff bf4f7715 40c778c6 c032238c 3f486ff8 3e78eb63 40cb8c0b bfb47e63 3521e3f2 3b68f89f 44eac404 377ac315 a019e76a 3280e471 1e9ea7c5 b1865fe7 c010675a d7eaa876 39c96879 40d47e0b be0b394f ca409ae2 5165c143 4cd78892 c4370eae aa35eca5 bf7636b6 be30a8da d1902861 3bb2cb9a 327cbbc2 d18877fb
+case broadcast/float64/3x1+1x4
+tol 0
+in x1 float64 3,1 : bfe8d75f37364758 bfa3315b6ad69ac0 3ff95a548ec8c480
+in x2 float64 1,4 : bffa9a7a1ef29536 bfdc19da7764bf98 bfe8243e705950c8 bff4a57760fef154
+out float64 3,4 : 3fdde163165c6836 3ffc49bbfbfd26e7 3ff076b7e688061f 3fe3403a93c86366 3f97160b5adb8d3e 3fb5db15c44f55ad 3fa970b948e56c3e 3f9dbf4394b5f096 bfee7ee921d74d51 c00cdedcf710dcc5 c000cd830e602212 bff3a5b737c9270f
+case broadcast/float64/4+3x4
+tol 0
+in x1 float64 4 : 3ff065d2e680dfc2 3fee7d54fe2e10bc bffd0ae8825e9260 bfe22e9c0eff1e54
+in x2 float64 3,4 : bfecc695ef077088 3ff60cbe2b78ec9c bfeb8fdfab4f50ac 3fd0ccdce1c38c10 3ff8f8356b10efc0 3fec35cac8571c9c bff3f6e0f04b8422 3fef9303b4c0d7cc 3ff53f24c3348896 bff402bf2321b188 3fad234393a00840 bfd2f085dc9d4da8
+out float64 3,4 : bff23c2ef1d29a04 3fe61fca520c99e6 4000dc08763bb398 c00150e5933fca68 3fe503c388c1ec46 3ff14af7b614c14b 3ff7468ab3209946 bfe26d5e766b6128 3fe8b26c9459a9a6 bfe860eaeb77255b c03fe54073924d0c 3ffeb85dde16b998
+case broadcast/float64/3x4+4
+tol 0
+in x1 float64 3,4 : bff337140af14ca2 3fe23ec26c8cdc24 bfe29cb867745014 3ff74de7325f0d0c bff2c820050fecc6 3ff34c54bdb674ac bffd51b70312cc5a bfe5223b48d18904 3ff28814eefe0568 bff8e8cc241a5d06 3ff66e5dc08bb0c2 3ff40dfe98816a9c
+in x2 float64 4 : bfd44ec52ba58798 bfeec5261b5b1d8c 3fe96a5fcb95ace8 3fdaaa3b3e01b098
+out float64 3,4 : 400e47460061a3df bfe2f9735ba9ad52 bfe76f2172c063a9 400bf78a4b30a9b2 400d987027ca79d8 bff411cc07d944cc c002751f164f375d bff95cb11d5b31ba c00d33857a9b7188 3ff9e7ade2846a03 3ffc3e0ee57ccf53 4008112fad697738
+case broadcast/float64/scalar+3x4
+tol 0
+in x1 float64 - : bfe7ac777958a344
+in x2 float64 3,4 : bfb12595dfb55b60 bfeae42619a1ac64 3ff093df4b5d4fd2 3ffa74ab5da800a4 bffba1792ba7c57e 3ffc2a2ec0bdd118 3fe8d383e7fef2ec bff25ed6a8d33990 bfa62c43fba49840 3fd4fb8163458820 bfe8c1f3ffd79c58 bfe233abf4ada568
+out float64 3,4 : 4026172100bb2949 3fec2bd5acac5770 bfe6d94c2d433c93 bfdca28af79f983f 3fdb6ace8f33f215 bfdae5b9e5d8f277 bfee83b1c663efd2 3fe49e71c3c0fd60 4031153d708f300b c0020d5cb2b9e444 3fee99571948d821 3ff4cf57ed363304
+case broadcast/float64/3x4+scalar
+tol 0
+in x1 float64 3,4 : 3ff47315e28f6fee bff7e205b8ffbc0c 3ff86a1bbc21e1be bff9c15bbe665666 bfb47d0906e7cec0 bfdb066a820dc3e8 bffeb0a858d3ad8c bff1e325478fa842 3ffd15e694aa1248 3fd39d5fcb979f60 3ff639a7b66efec0 bff1c6c8235f295c
+in x2 float64 - : bfe39e4b8617aca4
+out float64 3,4 : c000ad8b4b95dfa9 40037a5f73d33ab9 c003e95c0f6712da 4005014d41276f33 3fc0b5a8a6a98e8a 3fe60a682badc84c 4009079a3660efe3 3ffd2d2aca60ae58 c007b89aa634ce7f bfdffe7f7f34c8be c002204644800c63 3ffcfee6f2c0b96b
+case broadcast/float64/2x1x3+4x1
+tol 0
+in x1 float64 2,1,3 : bff6b8821c825fd4 bfe465d4e00b50a0 bfffc1d2743f3b4e bfe7f3cf02bd5f64 3fe35ef9973f1840 bfdfa6eb93f67040
+in x2 float64 4,1 : bffa6bd7b13ad5ae bfc4b04e11ccdba0 3ff7ced658cfc358 bfd6c5e48e7a36d8
+out float64 2,4,3 : 3feb84a3d50fed2c 3fd8b46654e82275 3ff33b33430547ed 4021924f2d66d3b5 400f8ccf202182d3 40288f5af78b361e bfee89e6b2ac571f bfdb6a9a65b8bf50 bff55799869a5a0a 400fed3141a42306 3ffca991cf6b01fc 40164fe5cf9d8e43 3fdd0283c59d8bfa bfd7760ac52b8e62 3fd32ae8c189700e 40128627278c97cb c00df63d1701a537 40087a8cde331bb6 bfe018d8ac1d09a0 3fda094cf6b9b79b bfd545853d9ee319 4000d41f2d4bd4b0 bffb3836019067ff 3ff63cff3083f304
+case broadcast/float64/1+5
+tol 0
+in x1 float64 1 : 3ff634a37caf56d6
+in x2 float64 5 : 3fff2142d05a9efc bfc23d984271a860 bff84b231fc78c54 bffa8d31614e4bc8 bfc3920ed231e3b0
+out float64 5 : 3fe6d385e0c1f45f c0237a5c1e6125fa bfed3ff2034e0fd9 bfeac32553b6879d c0222781d3560812
+case broadcast/float64/2x3+2x3
+tol 0
+in x1 float64 2,3 : bfb08526b3b574e0 bfc2f8d2b6d2c140 3ff23e59d2d20d32 3fd5ef906246c808 bfe0c4db58a0c62c bfd74c9323923df8
+in x2 float64 2,3 : 3fc1119cf535a350 3ff0cdb66255f8e0 3fd1c343e02bd9d8 bff344ebd718d66c 3ff0cd27152e3410 3fe50e4b57e4c58c
+out float64 2,3 : bfdef8aab3a98b7a bfc210908f350677 40106edef03bb1be bfd236d348994773 bfdff0331e865aec bfe1b462fe9364cb
+case broadcast/float64/0+1
+tol 0
+in x1 float64 0 :
+in x2 float64 1 : 3fea9cc8f40c9c80
+out float64 0 :
+case broadcast/float64/2x0+1x1
+tol 0
+in x1 float64 2,0 :
+in x2 float64 1,1 : 3fd7ddf47bedef28
+out float64 2,0 :
+case broadcast/float64/scalar+scalar
+tol 0
+in x1 float64 - : 3ffc0232aca3eed0
+in x2 float64 - : bfd563abfa820ab0
+out float64 - : c014f391122e74d5
+case broadcast/float64/1x1+1
+tol 0
+in x1 float64 1,1 : bfc99e9a5df3fd90
+in x2 float64 1 : 3ff2786ecf3d48c4
+out float64 1,1 : bfc631620a63af07
+case broadcast/float32/3x1+1x4
+tol 0
+in x1 float32 3,1 : bf779e25 3f3efcba 3fa6fbff
+in x2 float32 1,4 : 3ff526f6 3fad0549 bf1f050a bff9f545
+out float32 3,4 : bf01498e bf372fc8 3fc750be 3efd9a65 3ec77032 3f0d4aa6 bf99bb4f bec39a8c 3f2e5f90 3f77119a c0066939 bf2b054a
+case broadcast/float32/4+3x4
+tol 0
+in x1 float32 4 : bfc8b4b4 3f986bcd 3fd64cc1 3fd3d39c
+in x2 float32 3,4 : bf656a0f 3c600ce6 3f0dc0f1 be4a6d61 3fb8701a 3fde0552 bf6cdfe0 bf26ec3b bff1f29c 3dfec005 bfe62aca bff62d33
+out float32 3,4 : 3fdff6f7 42ae2808 404181e1 c105f186 bf8b4a3c 3f2fbf98 bfe79a44 c0226ee8 3f545ce4 41192b40 bf6e5a10 bf5c4783
+case broadcast/float32/3x4+4
+tol 0
+in x1 float32 3,4 : 3f12ee69 bebc7bff bff9eef1 bd6780cc bf1d131b bff798a3 bfef1d0a 3f1dc113 3e9410a3 3eae6bd4 3f454a9c bfd72eff
+in x2 float32 4 : bf9aa297 3fd15ffe bf045a12 3e676070
+out float32 3,4 : bef33f09 be667513 4071b721 be8011e7 3f0204f2 bf975dc7 4067404e 402e8ae3 be751f82 3e554333 bfbecde9 c0ee1566
+case broadcast/float32/scalar+3x4
+tol 0
+in x1 float32 - : bef39b95
+in x2 float32 3,4 : bf642543 bf9ec530 bfc12252 bf1e141d bd9fa9d4 3f88eaac 3feca77e 3e2e554d bec6d8be 3e078257 3e8a932c 3fb9cedc
+out float32 3,4 : 3f08accc 3ec4654a 3ea17398 3f454149 40c34c0c bee3be29 be83c2ce c032dcf9 3f9cd032 c0661bc0 bfe10482 bea7d136
+case broadcast/float32/3x4+scalar
+tol 0
+in x1 float32 3,4 : bfd6250e bf8dc526 3d1435f6 3f0d1bd2 3e2b0876 bf00b4a7 3fce766c 3fd72f55 bf6d9e05 3ea79aaa 3ef53105 bfa16366
+in x2 float32 - : 3edd9a4c
+out float32 3,4 : c0776268 c023c696 3dab3754 3fa302fa 3ec594b5 bf94aef5 406e8283 40789603 c009400b 3f419ea8 3f8da007 c03a7065
+case broadcast/float32/2x1x3+4x1
+tol 0
+in x1 float32 2,1,3 : bf474ee5 bfc3b8d2 bfd518b1 bfa53f34 bfd13375 bf85a907
+in x2 float32 4,1 : bff258df be92c9a7 bf53d306 3d81b206
+out float32 2,4,3 : 3ed28951 3f4ebf85 3f6119f8 402dcc5b 40aaabc9 40b9d25d 3f70dfa7 3fec8a1e 4000c4cb c144b3ea c1c129d7 c1d24f91 3f2e8e64 3f5cfc8d 3f0d30ad 409018b7 40b66cc5 40691b05 3fc7b57b 3ffcd461 3fa188f2 c1a31635 c1ce775f c183e9bc
+case broadcast/float32/1+5
+tol 0
+in x1 float32 1 : bf7148b4
+in x2 float32 5 : 3f86c774 3f1a33d1 3e706f83 3f8458f8 3fd04968
+out float32 5 : bf6525dd bfc848d5 c08073a0 bf695ba4 bf14472e
+case broadcast/float32/2x3+2x3
+tol 0
+in x1 float32 2,3 : bf9b68d7 3fbf8954 bea44c5f 3d338f36 3f9421e8 bfa2c226
+in x2 float32 2,3 : bf5c5cde 3e51d709 3f889071 bf5bdbfb bff8de6c bf89207d
+out float32 2,3 : 3fb48ae0 40e9ab8b be99feae bd511359 bf186088 3f97ecee
+case broadcast/float32/0+1
+tol 0
+in x1 float32 0 :
+in x2 float32 1 : 3f82e8f8
+out float32 0 :
+case broadcast/float32/2x0+1x1
+tol 0
+in x1 float32 2,0 :
+in x2 float32 1,1 : bfd9d737
+out float32 2,0 :
+case broadcast/float32/scalar+scalar
+tol 0
+in x1 float32 - : 3f86945b
+in x2 float32 - : bff39091
+out float32 - : bf0d7355
+case broadcast/float32/1x1+1
+tol 0
+in x1 float32 1,1 : 3e813381
+in x2 float32 1 : bec37e2c
+out float32 1,1 : bf2930ba
 """
