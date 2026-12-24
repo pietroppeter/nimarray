@@ -178,6 +178,15 @@
     "goal": "Side quests: steps beside the phases, never in their way. Now and then a thread uses what is built so far for something playful, or looks into the history of what it is building, and writes a post of kind side.",
     "steps": [
       {
+        "id": "side-array-pictures",
+        "kind": "side",
+        "title": "Pictures of an array: strides, reshaping and views, drawn",
+        "what": "A side quest Pietro asked for early (24 December 2026): how people have drawn the core ideas of an array (the buffer and the view, strides, reshaping, broadcasting), from their own pictures, and the most interesting of them reproduced in Nim on the page, with an interactive one compiled by nim js. The library has no array yet, so the post brings a toy one of its own.",
+        "done_when": "The post ships, its drawings are made by Nim when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
+        "owner": "Visualize how arrays work",
+        "status": "started"
+      },
+      {
         "id": "side-three-arrays",
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
