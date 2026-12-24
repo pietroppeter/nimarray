@@ -98,6 +98,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   against NumPy on the three targets by difftest, not here).
 - A line `# ---- name` in a module starts a section: the names under it are grouped under that
   heading on the page. Use the standard's section names where they fit.
+- The rule on examples is a trial (Pietro: "adopt it now and see if we need to allow for
+  exceptions later"). When it gets in the way, say so in the pull request: an exception is a
+  new decision record, not a quiet skip.
 - Something not meant for users is not exported, or lives in a module whose doc comment says
   it is internal.
 
