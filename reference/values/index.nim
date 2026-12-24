@@ -17,6 +17,7 @@ import logical_xor_values
 import multiply_values
 import negative_values
 import remainder_values
+import result_type_values
 import sin_values
 import sqrt_values
 import subtract_values
@@ -44,6 +45,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("multiply", multiplyCases))
   result.add (("negative", negativeCases))
   result.add (("remainder", remainderCases))
+  result.add (("result_type", resultTypeCases))
   result.add (("sin", sinCases))
   result.add (("sqrt", sqrtCases))
   result.add (("subtract", subtractCases))

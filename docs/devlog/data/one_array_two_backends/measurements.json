@@ -1,0 +1,280 @@
+{
+ "about": "Written by measure.py, once, on 24 December 2026, in a cloud sandbox with 4 cores. Read the ratios, not the values.",
+ "versions": {
+  "nim": "Nim Compiler Version 2.4.4 [Linux: amd64]",
+  "nimony": "0.6.5 [linux; amd64]",
+  "node": "v22.24.0"
+ },
+ "compile": [
+  {
+   "compiler": "nim",
+   "style": "runtime",
+   "functions": 300,
+   "clean_s": 1.57,
+   "rebuild_s": 1.42
+  },
+  {
+   "compiler": "nim",
+   "style": "generic",
+   "functions": 300,
+   "clean_s": 1.84,
+   "rebuild_s": 1.78
+  },
+  {
+   "compiler": "nimony",
+   "style": "runtime",
+   "functions": 300,
+   "clean_s": 2.08,
+   "rebuild_s": 1.91
+  },
+  {
+   "compiler": "nimony",
+   "style": "generic",
+   "functions": 300,
+   "clean_s": 2.71,
+   "rebuild_s": 2.57
+  }
+ ],
+ "ladder": [
+  {
+   "target": "c",
+   "n": 4,
+   "variant": 1,
+   "what": "a typed loop, nothing chosen at run time",
+   "iters": 3000000,
+   "ns_per_call": 30.6
+  },
+  {
+   "target": "c",
+   "n": 4,
+   "variant": 2,
+   "what": "the dtype chosen once per call",
+   "iters": 3000000,
+   "ns_per_call": 34.6
+  },
+  {
+   "target": "c",
+   "n": 4,
+   "variant": 3,
+   "what": "and the backend, reached directly",
+   "iters": 3000000,
+   "ns_per_call": 37.0
+  },
+  {
+   "target": "c",
+   "n": 4,
+   "variant": 4,
+   "what": "and the backend, through a table of functions",
+   "iters": 3000000,
+   "ns_per_call": 41.3
+  },
+  {
+   "target": "c",
+   "n": 4,
+   "variant": 5,
+   "what": "the library today (toy backend)",
+   "iters": 3000000,
+   "ns_per_call": 240.4
+  },
+  {
+   "target": "c",
+   "n": 10000,
+   "variant": 1,
+   "what": "a typed loop, nothing chosen at run time",
+   "iters": 3000,
+   "ns_per_call": 8170.4
+  },
+  {
+   "target": "c",
+   "n": 10000,
+   "variant": 2,
+   "what": "the dtype chosen once per call",
+   "iters": 3000,
+   "ns_per_call": 10715.6
+  },
+  {
+   "target": "c",
+   "n": 10000,
+   "variant": 3,
+   "what": "and the backend, reached directly",
+   "iters": 3000,
+   "ns_per_call": 10399.8
+  },
+  {
+   "target": "c",
+   "n": 10000,
+   "variant": 4,
+   "what": "and the backend, through a table of functions",
+   "iters": 3000,
+   "ns_per_call": 10320.6
+  },
+  {
+   "target": "c",
+   "n": 10000,
+   "variant": 5,
+   "what": "the library today (toy backend)",
+   "iters": 3000,
+   "ns_per_call": 15626.8
+  },
+  {
+   "target": "js",
+   "n": 4,
+   "variant": 1,
+   "what": "a typed loop, nothing chosen at run time",
+   "iters": 2000000,
+   "ns_per_call": 37.1
+  },
+  {
+   "target": "js",
+   "n": 4,
+   "variant": 2,
+   "what": "the dtype chosen once per call",
+   "iters": 2000000,
+   "ns_per_call": 130.3
+  },
+  {
+   "target": "js",
+   "n": 4,
+   "variant": 3,
+   "what": "and the backend, reached directly",
+   "iters": 2000000,
+   "ns_per_call": 467.7
+  },
+  {
+   "target": "js",
+   "n": 4,
+   "variant": 4,
+   "what": "and the backend, through a table of functions",
+   "iters": 2000000,
+   "ns_per_call": 835.3
+  },
+  {
+   "target": "js",
+   "n": 4,
+   "variant": 5,
+   "what": "the library today (toy backend)",
+   "iters": 2000000,
+   "ns_per_call": 5255.0
+  },
+  {
+   "target": "js",
+   "n": 10000,
+   "variant": 1,
+   "what": "a typed loop, nothing chosen at run time",
+   "iters": 3000,
+   "ns_per_call": 48886.8
+  },
+  {
+   "target": "js",
+   "n": 10000,
+   "variant": 2,
+   "what": "the dtype chosen once per call",
+   "iters": 3000,
+   "ns_per_call": 81572.4
+  },
+  {
+   "target": "js",
+   "n": 10000,
+   "variant": 3,
+   "what": "and the backend, reached directly",
+   "iters": 3000,
+   "ns_per_call": 149031.8
+  },
+  {
+   "target": "js",
+   "n": 10000,
+   "variant": 4,
+   "what": "and the backend, through a table of functions",
+   "iters": 3000,
+   "ns_per_call": 233628.0
+  },
+  {
+   "target": "js",
+   "n": 10000,
+   "variant": 5,
+   "what": "the library today (toy backend)",
+   "iters": 3000,
+   "ns_per_call": 1213730.6
+  },
+  {
+   "target": "nimony",
+   "n": 4,
+   "variant": 1,
+   "what": "a typed loop, nothing chosen at run time",
+   "iters": 3000000,
+   "ns_per_call": 20.5
+  },
+  {
+   "target": "nimony",
+   "n": 4,
+   "variant": 2,
+   "what": "the dtype chosen once per call",
+   "iters": 3000000,
+   "ns_per_call": 16.5
+  },
+  {
+   "target": "nimony",
+   "n": 4,
+   "variant": 3,
+   "what": "and the backend, reached directly",
+   "iters": 3000000,
+   "ns_per_call": 28.9
+  },
+  {
+   "target": "nimony",
+   "n": 4,
+   "variant": 4,
+   "what": "and the backend, through a table of functions",
+   "iters": 3000000,
+   "ns_per_call": 33.0
+  },
+  {
+   "target": "nimony",
+   "n": 4,
+   "variant": 5,
+   "what": "the library today (toy backend)",
+   "iters": 3000000,
+   "ns_per_call": 151.0
+  },
+  {
+   "target": "nimony",
+   "n": 10000,
+   "variant": 1,
+   "what": "a typed loop, nothing chosen at run time",
+   "iters": 3000,
+   "ns_per_call": 12656.2
+  },
+  {
+   "target": "nimony",
+   "n": 10000,
+   "variant": 2,
+   "what": "the dtype chosen once per call",
+   "iters": 3000,
+   "ns_per_call": 12524.5
+  },
+  {
+   "target": "nimony",
+   "n": 10000,
+   "variant": 3,
+   "what": "and the backend, reached directly",
+   "iters": 3000,
+   "ns_per_call": 12373.6
+  },
+  {
+   "target": "nimony",
+   "n": 10000,
+   "variant": 4,
+   "what": "and the backend, through a table of functions",
+   "iters": 3000,
+   "ns_per_call": 12342.6
+  },
+  {
+   "target": "nimony",
+   "n": 10000,
+   "variant": 5,
+   "what": "the library today (toy backend)",
+   "iters": 3000,
+   "ns_per_call": 18636.6
+  }
+ ]
+}

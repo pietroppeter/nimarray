@@ -5,6 +5,8 @@ when defined(nimony):
   import std/syncio   # Nimony's `echo` lives here; Nim's is in `system`
 import test_version
 import test_two_compilers
+import test_dtypes
+import test_backends
 import test_referee
 
-echo "ok: 3 test files"
+echo "ok: 5 test files"

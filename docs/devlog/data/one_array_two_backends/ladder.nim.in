@@ -1,0 +1,128 @@
+## The ladder of decision 0016: the same addition of two float64 arrays, reached in five ways,
+## each adding one thing to the one before. measure.py fills in the three constants, compiles
+## this on Nim (C and JavaScript) and on Nimony, and times it from outside.
+##
+##   1  a loop over two seq[float]: nothing is chosen when the program runs
+##   2  the dtype is a value: a `case` on it, once per call, picks the typed loop
+##   3  the backend is a value too: a `case` on it, once per call, reaches the backend directly
+##   4  the same, reached through a table of functions (what an open set of backends needs)
+##   5  the library as it is today: `add` on the toy backend, whose loop chooses per element
+import std/assertions
+when defined(nimony):
+  import std/syncio
+import nimarray
+
+const
+  variant = @VARIANT@
+  n = @N@
+  iters = @ITERS@
+
+type
+  MiniDType = enum mdFloat64, mdFloat32, mdInt64
+
+  Typed = object
+    ## The dtype in the value, the elements in a seq of their own type.
+    case dt: MiniDType
+    of mdFloat64: f64: seq[float]
+    of mdFloat32: f32: seq[float32]
+    of mdInt64: i64: seq[int64]
+
+  MiniBackend = enum mbOne, mbTwo
+
+  Arr = object
+    ## One array type, two backends (here the same one twice: only the reaching is measured).
+    case bk: MiniBackend
+    of mbOne: one: Typed
+    of mbTwo: two: Typed
+
+  Table = object
+    ## What a backend would register if the set were open: its functions, as values.
+    add: proc (a, b: Arr): Arr {.nimcall.}
+
+template addLoop(r, x, y: untyped) =
+  var k = 0
+  while k < x.len:
+    r.add x[k] + y[k]
+    k = k + 1
+
+proc addStatic(a, b: seq[float]): seq[float] =
+  result = @[]
+  addLoop(result, a, b)
+
+proc addTyped(a, b: Typed): Typed =
+  assert a.dt == b.dt
+  case a.dt
+  of mdFloat64:
+    result = Typed(dt: mdFloat64, f64: @[])
+    addLoop(result.f64, a.f64, b.f64)
+  of mdFloat32:
+    result = Typed(dt: mdFloat32, f32: @[])
+    addLoop(result.f32, a.f32, b.f32)
+  of mdInt64:
+    result = Typed(dt: mdInt64, i64: @[])
+    addLoop(result.i64, a.i64, b.i64)
+
+proc addDirect(a, b: Arr): Arr =
+  assert a.bk == b.bk
+  case a.bk
+  of mbOne: result = Arr(bk: mbOne, one: addTyped(a.one, b.one))
+  of mbTwo: result = Arr(bk: mbTwo, two: addTyped(a.two, b.two))
+
+proc addOnOne(a, b: Arr): Arr = Arr(bk: mbOne, one: addTyped(a.one, b.one))
+proc addOnTwo(a, b: Arr): Arr = Arr(bk: mbTwo, two: addTyped(a.two, b.two))
+
+var tables: seq[Table] = @[]
+tables.add Table(add: addOnOne)
+tables.add Table(add: addOnTwo)
+
+proc addThroughTable(tables: seq[Table]; a, b: Arr): Arr =
+  # the table is passed in: Nimony refuses a procedure that reads a global variable without
+  # synchronisation, which a registry of backends would have to answer
+  assert a.bk == b.bk
+  result = tables[ord(a.bk)].add(a, b)
+
+proc first(a: Arr): float =
+  case a.bk
+  of mbOne: result = a.one.f64[0]
+  of mbTwo: result = a.two.f64[0]
+
+var xs: seq[float] = @[]
+var ys: seq[float] = @[]
+var k = 0
+while k < n:
+  xs.add float(k) + 0.5
+  ys.add 2.0
+  k = k + 1
+
+var total = 0.0
+var it = 0
+if variant == 1:
+  while it < iters:
+    total = total + addStatic(xs, ys)[0]
+    it = it + 1
+elif variant == 2:
+  let a = Typed(dt: mdFloat64, f64: xs)
+  let b = Typed(dt: mdFloat64, f64: ys)
+  while it < iters:
+    total = total + addTyped(a, b).f64[0]
+    it = it + 1
+elif variant == 3:
+  let a = Arr(bk: mbTwo, two: Typed(dt: mdFloat64, f64: xs))
+  let b = Arr(bk: mbTwo, two: Typed(dt: mdFloat64, f64: ys))
+  while it < iters:
+    total = total + first(addDirect(a, b))
+    it = it + 1
+elif variant == 4:
+  let a = Arr(bk: mbTwo, two: Typed(dt: mdFloat64, f64: xs))
+  let b = Arr(bk: mbTwo, two: Typed(dt: mdFloat64, f64: ys))
+  while it < iters:
+    total = total + first(addThroughTable(tables, a, b))
+    it = it + 1
+else:
+  let a = asarray(xs)
+  let b = asarray(ys)
+  while it < iters:
+    total = total + values(add(a, b)).f[0]
+    it = it + 1
+assert total == 2.5 * float(iters)
+echo total
