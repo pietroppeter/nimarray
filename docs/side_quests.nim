@@ -59,6 +59,9 @@ pull request.
    A historical quest counts what can be counted (a repository's commits, the dates of
    releases) the same way, with the script kept in its folder, and keeps its dated facts in a
    file with the source of each, as [How NumPy started](../devlog/how-numpy-started/) does.
+   A timing of a walk over an array takes sizes that are not powers of two, and some that
+   are: a side of 1024 can cost ten times a side of 1000
+   ([Are smaller strides faster?](../devlog/are-smaller-strides-faster/)).
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder
