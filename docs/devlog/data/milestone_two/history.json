@@ -1,0 +1,260 @@
+{
+ "about": "How phase 1 grew, read from the history of docs/data/roadmap.json on main by history.py.",
+ "read_at": "2026-12-24T22:37:27+00:00",
+ "roadmap_versions": 131,
+ "opening": [
+  "concepts",
+  "cpu-backend",
+  "functions",
+  "random",
+  "c-abi"
+ ],
+ "steps": [
+  {
+   "id": "concepts",
+   "added": "2026-12-23T19:03:37+00:00",
+   "opening": true,
+   "phase_now": "1",
+   "status": "done",
+   "title": "The concepts: what an array is, as capabilities"
+  },
+  {
+   "id": "cpu-backend",
+   "added": "2026-12-23T19:03:37+00:00",
+   "opening": true,
+   "phase_now": "1",
+   "status": "done",
+   "title": "The reference CPU backend"
+  },
+  {
+   "id": "functions",
+   "added": "2026-12-23T19:03:37+00:00",
+   "opening": true,
+   "phase_now": "1",
+   "status": "done",
+   "title": "The first thirty functions"
+  },
+  {
+   "id": "random",
+   "added": "2026-12-23T19:03:37+00:00",
+   "opening": true,
+   "phase_now": "1",
+   "status": "done",
+   "title": "NumPy's random numbers, from the same seed"
+  },
+  {
+   "id": "c-abi",
+   "added": "2026-12-23T19:03:37+00:00",
+   "opening": true,
+   "phase_now": "5",
+   "status": "planned",
+   "title": "The backend behind a C ABI: a static library, or from source"
+  },
+  {
+   "id": "browser-test",
+   "added": "2026-12-23T20:42:51+00:00",
+   "opening": false,
+   "phase_now": "6",
+   "status": "planned",
+   "title": "The tests in a real browser"
+  },
+  {
+   "id": "arraymancer-bridge",
+   "added": "2026-12-23T22:06:45+00:00",
+   "opening": false,
+   "phase_now": "5",
+   "status": "planned",
+   "title": "A bridge to Arraymancer"
+  },
+  {
+   "id": "open-backends",
+   "added": "2026-12-24T07:07:49+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "An open set of backends"
+  },
+  {
+   "id": "array-pictures",
+   "added": "2026-12-24T08:08:07+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "A standard way to draw an array"
+  },
+  {
+   "id": "operators-brackets",
+   "added": "2026-12-24T11:18:22+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "Operators and brackets"
+  },
+  {
+   "id": "faster-loops",
+   "added": "2026-12-24T11:18:22+00:00",
+   "opening": false,
+   "phase_now": "2",
+   "status": "planned",
+   "title": "Faster loops, and what is left"
+  },
+  {
+   "id": "user-guide",
+   "added": "2026-12-24T12:02:52+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "A guide for users, from import nimarray"
+  },
+  {
+   "id": "agents-guide",
+   "added": "2026-12-24T12:18:53+00:00",
+   "opening": false,
+   "phase_now": "6",
+   "status": "planned",
+   "title": "A guide for agents that use nimarray"
+  },
+  {
+   "id": "docs-for-agents",
+   "added": "2026-12-24T12:24:47+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "Docs that agents can read: llms.txt, and what Great Docs does"
+  },
+  {
+   "id": "llms-txt",
+   "added": "2026-12-24T12:37:16+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "An llms.txt, and the Reference in Markdown"
+  },
+  {
+   "id": "site-search",
+   "added": "2026-12-24T12:37:16+00:00",
+   "opening": false,
+   "phase_now": "6",
+   "status": "planned",
+   "title": "Search on the site"
+  },
+  {
+   "id": "markdown-pages",
+   "added": "2026-12-24T12:37:16+00:00",
+   "opening": false,
+   "phase_now": "6",
+   "status": "planned",
+   "title": "Pages in Markdown, with a button to copy them"
+  },
+  {
+   "id": "formulas",
+   "added": "2026-12-24T12:44:49+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "How array formulas are written"
+  },
+  {
+   "id": "formula-gaps",
+   "added": "2026-12-24T15:39:13+00:00",
+   "opening": false,
+   "phase_now": "2",
+   "status": "started",
+   "title": "What the formulas wait for"
+  },
+  {
+   "id": "milestone-2",
+   "added": "2026-12-24T16:42:47+00:00",
+   "opening": false,
+   "phase_now": "1",
+   "status": "done",
+   "title": "Milestone M2, and a look back at phase 1"
+  }
+ ],
+ "sizes": [
+  {
+   "when": "2026-12-23T19:03:37+00:00",
+   "steps": 5
+  },
+  {
+   "when": "2026-12-23T20:42:51+00:00",
+   "steps": 6
+  },
+  {
+   "when": "2026-12-23T22:06:45+00:00",
+   "steps": 7
+  },
+  {
+   "when": "2026-12-24T07:07:49+00:00",
+   "steps": 8
+  },
+  {
+   "when": "2026-12-24T07:13:09+00:00",
+   "steps": 7
+  },
+  {
+   "when": "2026-12-24T07:21:18+00:00",
+   "steps": 8
+  },
+  {
+   "when": "2026-12-24T07:27:41+00:00",
+   "steps": 7
+  },
+  {
+   "when": "2026-12-24T08:08:07+00:00",
+   "steps": 8
+  },
+  {
+   "when": "2026-12-24T08:20:16+00:00",
+   "steps": 9
+  },
+  {
+   "when": "2026-12-24T11:18:22+00:00",
+   "steps": 11
+  },
+  {
+   "when": "2026-12-24T12:02:52+00:00",
+   "steps": 12
+  },
+  {
+   "when": "2026-12-24T12:18:53+00:00",
+   "steps": 13
+  },
+  {
+   "when": "2026-12-24T12:21:22+00:00",
+   "steps": 12
+  },
+  {
+   "when": "2026-12-24T12:24:47+00:00",
+   "steps": 14
+  },
+  {
+   "when": "2026-12-24T12:37:16+00:00",
+   "steps": 17
+  },
+  {
+   "when": "2026-12-24T12:44:49+00:00",
+   "steps": 18
+  },
+  {
+   "when": "2026-12-24T15:39:13+00:00",
+   "steps": 19
+  },
+  {
+   "when": "2026-12-24T15:46:34+00:00",
+   "steps": 11
+  },
+  {
+   "when": "2026-12-24T16:42:47+00:00",
+   "steps": 12
+  }
+ ],
+ "that_day": {
+  "core": 187,
+  "core_done": 54,
+  "core_started": 56,
+  "records": 36,
+  "last_record": "0050",
+  "posts": 31
+ }
+}
