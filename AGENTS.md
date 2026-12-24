@@ -175,7 +175,7 @@ tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_revi
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
 docs/                   the site: every page is a nimib notebook, built by Nim 2
-  all.nim               builds every page in one program; a new page adds its import here
+  all.nim               builds every page in one program; a new page adds its import here, a post nothing
   theme.nim             the look: fonts, colours, every CSS rule
   blocks.nim            the blocks of the pages, the pin, and usePage / usePost
   site.nim              the data the living pages share
@@ -210,7 +210,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
 ## A devlog post
 
 - One notebook, `docs/devlog/<slug>.nim` (snake_case; `a_stage_for_an_array.nim` is served at
-  `devlog/a-stage-for-an-array/`), and one line for it in `docs/all.nim`.
+  `devlog/a-stage-for-an-array/`). `docs/all.nim` finds it: a post adds no line there.
 - Its first line is `## devlog: 23 Dec 2026 A | Title | One-sentence lede.` The letter orders
   the posts of one day (A, B, C, in the order they were written): take the next free one, also
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
