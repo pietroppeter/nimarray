@@ -50,6 +50,14 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   change what is not, in a pull request that says what changed and why. The phases after the
   current one are outlines (a goal, a milestone, open questions): their steps are written when
   the phase before nears its end. A change of the project's goal goes to Pietro first.
+- **A phase ends with its milestone step** (proposed in decision 0042, 24 December 2026:
+  it waits for Pietro's answer). The last step of a phase is of kind `plan` and is named
+  after the milestone (`milestone-2`). Its post does three things: it shows the milestone
+  reached, with the proof run on the page; it looks back at the phase (what went well, what
+  was messy, and the changes to this file that follow, made in the same pull request); and it
+  looks again at the plan, so that the two phases after it have their steps and their
+  milestones and the later ones stay outlines. While a phase runs, a new step goes to the
+  phase it belongs to, not to the one under way, unless the milestone needs it.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
   articles, each from primary sources, each ending with what it changes for nimarray. They are

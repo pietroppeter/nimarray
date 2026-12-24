@@ -17,7 +17,7 @@
       "id": "M3",
       "title": "The core of the standard",
       "after": "2",
-      "proof": "Every row of the coverage map outside the two extensions says done: NumPy's values on Nim, on Nimony and on JavaScript."
+      "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except the three DLPack rows, which wait for the C ABI."
     },
     {
       "id": "M4",
@@ -271,27 +271,27 @@
           "what": "The legacy RandomState stream that scikit-learn's tests are written against.",
           "done_when": "The same seeds give the same numbers as NumPy for the draws scikit-learn uses.",
           "status": "planned"
+        },
+        {
+          "id": "milestone-2",
+          "kind": "plan",
+          "title": "Milestone M2, and a look back at phase 1",
+          "what": "The step that closes the phase (proposed in decision 0042, which waits for Pietro). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan of the next two phases, their steps and their milestones. For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
+          "done_when": "The steps random and open-backends are merged, the post is on the site with the proof run in it, and Pietro has read the retrospective and answered what it asks.",
+          "status": "started",
+          "owner": "Set up the nimarray stage"
         }
       ]
     },
     {
       "id": "2",
       "title": "The whole standard",
-      "outline": true,
-      "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1.",
+      "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1. Then speed, measured. DLPack (three rows) needs memory that JavaScript does not have and waits for the C ABI in the backends phase.",
       "open": [
         "Complex numbers on JavaScript have no native type: how much speed to give up there.",
         "Which of the standard's optional behaviours (boolean indexing, data-dependent shapes) every backend must have."
       ],
       "steps": [
-        {
-          "id": "faster-loops",
-          "kind": "build",
-          "title": "Faster loops, and what is left",
-          "what": "Left by the steps The reference CPU backend and The first thirty functions, which were correct first. Speed, each with a measurement before and after: integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations); joining the loops of `x * y + z`, by the tape or at compile time; how fast sort (a merge sort), matmul (three loops) and the gathering of a sum are, never measured; and three things the side quest Are smaller strides faster? measured: an elementwise operation walks its answer row by row, so adding two transposed arrays reads both against the grain (4 times `a + a` at a side of 4000, 8 times at 1024, where NumPy walks operands that lie the same way as they lie and takes the same time); a sum down the columns takes 3 times a sum along the rows, where NumPy takes the same; and `a + a` in a browser is several times a plain loop there. Time each on sizes that are not powers of two and on some that are: by columns a side of 1024 costs ten times a side of 1000.. And what is missing: a float converted to an integer, complex numbers, a tuple of axes in `flip`, the `dtype` argument of sum and prod, `prepend` and `append` in diff, finfo, tile, argmax and the names after rank 68 of the ranking. Every measurement is taken at two sizes, a handful of numbers and a million: numarray was fast on large arrays and lost SciPy over small ones (How NumPy started). Left by the step Operators and brackets: a power and its operator `^`, integers divided into floats, the bitwise functions and their operators, an array or a mask between the brackets, the ellipsis, taking one item without a reshape, an in-place operator without a temporary array, writing to the tape. And a doc comment: `uniqueValues` should say that its sorted order is not NumPy's (only the coverage map says so; found by the agent that tested An llms.txt, and the Reference in Markdown). Left by the step A guide for users: `$` of an array writes a float with Nim's `$`, which writes a very small or a very large one differently on JavaScript (`1e-7` where C and Nimony write `0.0000001`); it should write the same text on the three targets, with the digits `nimarray/draw` already writes.",
-          "done_when": "Each item is done or has a measurement that says why not, in a post. Measured by the side quest What does `a + b * c` cost?, on a million float64 on C: the expression takes 3.5 ns an item in nimarray, 2.6 as two loops by hand with a temporary, 1.6 as one loop, 1.5 in NumPy, which writes the sum over a temporary that nobody else holds. In this order of gain for the work: a request that writes its answer over one of its operands, used when an operand is a temporary of the same expression (1.8 ns by hand; seeing that it is one is the hard part: a plugin on the type on Nimony, the module that reads the text of the brackets on Nim 2); `+=` truly in place (today 4.7 ns, slower than the expression); for a backend that records, running the recorded operations 1024 items at a time (1.5 ns in a toy, the time of the one loop); one loop written at compile time last, since it gains nothing over the blocks there. Nimony's `avoidtemps` cannot be put on `Array`: it starts from `var e = a`, which must copy, and an array shares. On ten items the cost is the operation, about 140 ns each on C, not the temporary. In a browser about three fifths of `a + b * c` is the loop of an operation and one fifth the new arrays; and on JavaScript `result = newSeq[T](n)` copies the seq it has just made (19 places in the library's JavaScript, `toFloats` among them: 28 ns an item in a browser); `newSeq(result, n)` does not. Not diagnosed: why the expression costs more than twice one operation.",
-          "status": "planned"
-        },
         {
           "id": "formula-gaps",
           "kind": "build",
@@ -299,20 +299,140 @@
           "what": "Found by the post How array formulas are written, which typed 34 real formulas (formulas/formulas.nim) and counted what scikit-learn and SciPy write. Small things that keep a formula from being typed as it is in NumPy: a standard deviation and a variance; `argmax` and `argmin`; a range that starts or ends with `_`, as Arraymancer's. A power and a mask between the brackets are in Faster loops, and what is left; a linear solve and a median come with later phases. The step Operators and brackets built three at once: `x.T`, a number in `maximum` and `minimum`, `asarray` of one number. Each one that lands removes a `# detour:` line or an entry of `notYet` in formulas/formulas.nim, and the test says the formula still has NumPy's values.",
           "done_when": "No formula takes a detour for something on this list, and predict-class and nearest-centre are written.",
           "status": "planned"
+        },
+        {
+          "id": "elementwise-rest",
+          "kind": "build",
+          "title": "The rest of the elementwise functions",
+          "what": "The 35 elementwise names of the standard that are not started, on real numbers and bools: the inverse and hyperbolic trigonometry, `expm1`, `log1p`, `log2`, `log10`, `logaddexp`, `hypot`, `copysign`, `nextafter`, `sign`, `signbit`, `isinf`, `square`, `reciprocal`, `positive`, a power and its operator `^`, the bitwise functions and shifts with their operators, and integers divided into floats. Cases before code, as in The first thirty functions: a name in ops.nim, a branch in a kernel, NumPy's values on the three targets. `conj`, `real` and `imag` come with the step Complex numbers.",
+          "done_when": "Every elementwise row of the coverage map says done for the real dtypes, and the operators the standard lists (`__pow__`, `__pos__`, `__lshift__`, `__rshift__`) are in the Reference.",
+          "status": "planned"
+        },
+        {
+          "id": "casting-inspection",
+          "kind": "build",
+          "title": "Casting, the limits of a dtype, and inspection",
+          "what": "What a program asks about dtypes and about the library: `astype` from a float to an integer and the other casts not done, `canCast`, `finfo`, `iinfo`, `resultType` on everything the standard lists, the `dtype` argument of `sum` and `prod`, `__index__`, the constants `e` and `newaxis`, and the inspection names (`__array_namespace_info__` with `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets, with the digits `nimarray/draw` already writes (today a very small float reads `1e-7` on JavaScript and `0.0000001` elsewhere).",
+          "done_when": "The rows of Data types, Inspection and Constants say done, and `$` of an array is the same text on Nim, Nimony and JavaScript in a test.",
+          "status": "planned"
+        },
+        {
+          "id": "shapes-sets",
+          "kind": "build",
+          "title": "The rest of creation, manipulation, sets and searching",
+          "what": "What is left where an array is made or rearranged: `eye`, `meshgrid`, `tril`, `triu`, `asarray` of everything the standard allows; `broadcastArrays`, `broadcastShapes`, `moveaxis`, `roll`, `tile`, `unstack`, a tuple of axes in `flip`, `prepend` and `append` in `diff`; `isin` and the three other `unique` functions; `takeAlongAxis`; `tensordot` and `vecdot`. Written from the requests a backend already answers wherever it can be (the rule of The first thirty functions). The doc comment of `uniqueValues` says that its sorted order is not NumPy's.",
+          "done_when": "The rows of Creation, Manipulation, Sets, Searching, Indexing and Linear algebra outside the extensions say done, except the DLPack ones.",
+          "status": "planned"
+        },
+        {
+          "id": "masks",
+          "kind": "build",
+          "title": "An array between the brackets",
+          "what": "Indexing with an array: a mask of bools (`z[z < 0] = 0`, the formula relu-mask), an array of integers, the ellipsis, and taking one item without a reshape. The answer's shape depends on the numbers, which a backend that records cannot know: the step says what the tape does (the standard makes this behaviour optional) and carries the decision record, with the formulas of formulas/formulas.nim typed both ways first.",
+          "done_when": "The formula relu-mask is written and has NumPy's values, the referee has cases for `getitem` and `setitem` with a mask and with integers, and `capabilities` tells the truth about each backend.",
+          "status": "planned"
+        },
+        {
+          "id": "complex",
+          "kind": "build",
+          "title": "Complex numbers",
+          "what": "The dtypes `complex64` and `complex128` on the three targets, after The rest of the elementwise functions and Casting (it widens every kernel they add): promotion, the kernels with NumPy's values (branch cuts and signed zeros included), `conj`, `real`, `imag`, `__complex__`. Nim 2 and Nimony do not have the same complex type, so the type is a compatibility piece (decision 0006), and JavaScript has none: the step measures what a complex array costs there and says how it is stored.",
+          "done_when": "The 56 rows of the coverage map that say started because complex is missing say done, and the conformance test runs complex cases on every backend and target.",
+          "status": "planned"
+        },
+        {
+          "id": "no-temporaries",
+          "kind": "build",
+          "title": "No temporaries",
+          "what": "What the side quest What does `a + b * c` cost? measured, in its order of gain for the work (a million float64 on C: 3.5 ns an item in nimarray, 2.6 as two loops by hand with a temporary, 1.6 as one loop, 1.5 in NumPy): a request that writes its answer over one of its operands, used when an operand is a temporary of the same expression (1.8 ns by hand; seeing that it is one is the hard part: a plugin on the type on Nimony, the module that reads the text of the brackets on Nim 2); `+=` truly in place (today 4.7 ns, slower than the expression); writing to the tape, and for a backend that records, running the recorded operations 1024 items at a time (1.5 ns in a toy); one loop written at compile time last, since it gains nothing over the blocks. Nimony's `avoidtemps` cannot be put on `Array`: it starts from `var e = a`, which must copy, and an array shares.",
+          "done_when": "`a + b * c` and `a += b` are measured again on the three targets, each item is done or has a number that says why not, and no formula changes its values.",
+          "status": "planned"
+        },
+        {
+          "id": "faster-loops",
+          "kind": "build",
+          "title": "Faster loops, and what is left",
+          "what": "Speed only, each item with a measurement before and after, at two sizes (a handful of numbers and a million: numarray was fast on large arrays and lost SciPy over small ones, as How NumPy started tells), on sizes that are powers of two and on some that are not. From the steps The reference CPU backend and The first thirty functions: integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations); how fast sort (a merge sort), matmul (three loops) and the gathering of a sum are, never measured. From the side quest Are smaller strides faster?: an elementwise operation walks its answer row by row, so adding two transposed arrays reads both against the grain (4 times `a + a` at a side of 4000, 8 times at 1024, where NumPy takes the same time); a sum down the columns takes 3 times a sum along the rows; by columns a side of 1024 costs ten times a side of 1000. From the side quest What does `a + b * c` cost?: on JavaScript `result = newSeq[T](n)` copies the seq it has just made (19 places in the library's JavaScript; `newSeq(result, n)` does not), and in a browser about three fifths of `a + b * c` is the loop of an operation and one fifth the new arrays. Not diagnosed: why the expression costs more than twice one operation. What used to be listed here as missing is now in the other steps of this phase, and the temporaries are the step No temporaries.",
+          "done_when": "Each item is done or has a measurement that says why not, in a post, and the page of measurements the post leaves can be run again.",
+          "status": "planned"
+        },
+        {
+          "id": "milestone-3",
+          "kind": "plan",
+          "title": "Milestone M3, and a look back at phase 2",
+          "what": "The step that closes the phase (proposed in decision 0042, which waits for Pietro). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan of the next two phases, their steps and their milestones. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page.",
+          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the steps of phase 4 are written.",
+          "status": "planned"
         }
       ]
     },
     {
       "id": "3",
       "title": "Linear algebra and Fourier transforms",
-      "outline": true,
       "goal": "The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
       "open": [
         "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
         "How far the plain versions go: a decomposition that is correct and slow, or only what scikit-learn's first estimators call.",
         "Fortran libraries store by columns, as the manual of 1956 said. The side quest The first arrays shows that Fortran's order of an array is nimarray's order of its transpose: can a matrix be handed to a borrowed routine as a transposed view, with no copy, and which routines need the copy anyway?"
       ],
-      "steps": []
+      "steps": [
+        {
+          "id": "borrowing",
+          "kind": "research",
+          "title": "What to borrow for linear algebra, and how",
+          "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and with how a decomposition is compared with NumPy's, since two correct answers differ in signs and last bits (decision 0009 allows a tolerance only with a measurement).",
+          "done_when": "The post ships with its sources, Pietro has answered the quiz, and the record says what is borrowed on C and on JavaScript and how the referee compares a decomposition.",
+          "status": "planned"
+        },
+        {
+          "id": "linalg-products",
+          "kind": "build",
+          "title": "Products, norms and what needs no decomposition",
+          "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has.",
+          "done_when": "Their rows say done, with NumPy's values on the three targets.",
+          "status": "planned"
+        },
+        {
+          "id": "linalg-solve",
+          "kind": "build",
+          "title": "Solving a linear system",
+          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step What to borrow decided. The formula normal-equations is written.",
+          "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
+          "status": "planned"
+        },
+        {
+          "id": "linalg-factor",
+          "kind": "build",
+          "title": "QR, eigenvalues and singular values",
+          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions, as far as the step What to borrow said they go.",
+          "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
+          "status": "planned"
+        },
+        {
+          "id": "fft",
+          "kind": "build",
+          "title": "Fourier transforms",
+          "what": "The 14 names of the fft extension, plain Nim: a transform for any length, the real and the Hermitian ones, in n dimensions, `fftfreq`, `rfftfreq`, `fftshift`, `ifftshift`. Needs Complex numbers.",
+          "done_when": "The rows of the fft extension say done, with NumPy's values within the tolerance the measurement allows.",
+          "status": "planned"
+        },
+        {
+          "id": "fast-linalg",
+          "kind": "build",
+          "title": "The fast versions, borrowed",
+          "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches.",
+          "done_when": "With the switch on, the linalg and fft cases pass on C and in a browser, and a post shows the times beside the plain versions'.",
+          "status": "planned"
+        },
+        {
+          "id": "milestone-4",
+          "kind": "plan",
+          "title": "Milestone M4, and a look back at phase 3",
+          "what": "The step that closes the phase (proposed in decision 0042, which waits for Pietro). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan of the next two phases, their steps and their milestones. For phase 3 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
+          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the steps of phase 5 are written.",
+          "status": "planned"
+        }
+      ]
     },
     {
       "id": "4",
