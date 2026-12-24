@@ -32,7 +32,8 @@ const
   RecipEpsilon = 4503599627370496.0        # 1 / Epsilon
   Largest = 1.7976931348623157e+308
   SmallestNormal = 2.2250738585072014e-308
-  ScaledExpLower = 710.47586007394386      # exp overflows above about 709.78
+  ScaledExpLower = 709.78271289338397      # exp overflows above this. NumPy's source has 710.4758...,
+                                           # which leaves a gap; its wheels use the C library's cexp
   ScaledExpUpper = 1454.9159319953251      # and exp(x) times the smallest number above this
 
 proc number*(re, im: float): Number {.inline.} = Number(re: re, im: im)

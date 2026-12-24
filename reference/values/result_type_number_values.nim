@@ -329,4 +329,44 @@ tol 0
 in x complex128 0 :
 arg number float 3ff8000000000000
 out complex128 0 :
+case bool+complex
+tol 0
+in x bool 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex128 0 :
+case int8+complex
+tol 0
+in x int8 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex128 0 :
+case int64+complex
+tol 0
+in x int64 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex128 0 :
+case uint8+complex
+tol 0
+in x uint8 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex128 0 :
+case float32+complex
+tol 0
+in x float32 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex64 0 :
+case float64+complex
+tol 0
+in x float64 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex128 0 :
+case complex64+complex
+tol 0
+in x complex64 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex64 0 :
+case complex128+complex
+tol 0
+in x complex128 0 :
+arg number complex 0000000000000000 3ff0000000000000
+out complex128 0 :
 """

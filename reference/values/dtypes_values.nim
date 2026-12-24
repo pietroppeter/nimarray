@@ -7,21 +7,29 @@ function dtypes
 case bool
 tol 0
 arg kind str bool
-out bool 11 : 1 0 0 0 0 0 0 0 0 0 0
+out bool 13 : 1 0 0 0 0 0 0 0 0 0 0 0 0
 case signed-integer
 tol 0
 arg kind str signed-integer
-out bool 11 : 0 1 1 1 1 0 0 0 0 0 0
+out bool 13 : 0 1 1 1 1 0 0 0 0 0 0 0 0
 case unsigned-integer
 tol 0
 arg kind str unsigned-integer
-out bool 11 : 0 0 0 0 0 1 1 1 1 0 0
+out bool 13 : 0 0 0 0 0 1 1 1 1 0 0 0 0
 case integral
 tol 0
 arg kind str integral
-out bool 11 : 0 1 1 1 1 1 1 1 1 0 0
+out bool 13 : 0 1 1 1 1 1 1 1 1 0 0 0 0
 case real-floating
 tol 0
 arg kind str real-floating
-out bool 11 : 0 0 0 0 0 0 0 0 0 1 1
+out bool 13 : 0 0 0 0 0 0 0 0 0 1 1 0 0
+case complex-floating
+tol 0
+arg kind str complex-floating
+out bool 13 : 0 0 0 0 0 0 0 0 0 0 0 1 1
+case numeric
+tol 0
+arg kind str numeric
+out bool 13 : 0 1 1 1 1 1 1 1 1 1 1 1 1
 """

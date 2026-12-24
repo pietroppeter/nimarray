@@ -23,12 +23,13 @@ type
 
   RefArg* = object
     ## One argument of a call: an array, or a plain value. `kind` is "array", "int", "float",
-    ## "bool", "none", "ints" (a tuple of integers) or "str".
+    ## "complex" (its parts in `floatValue` and `imagValue`), "bool", "none", "ints" (a tuple of integers) or "str".
     name*: string
     kind*: string
     arr*: RefArray
     intValue*: int
     floatValue*: float
+    imagValue*: float
     boolValue*: bool
     ints*: seq[int]
     str*: string
@@ -38,7 +39,11 @@ type
     ## place an answer may be away from `expected` (0: the same bits).
     function*: string
     label*: string
+    ## For a complex number the distance that matters is the one between the two numbers, not
+    ## between their parts, of which one can be small and wrong in every digit: `whole` is how
+    ## many epsilons of the modulus of `expected` the two may be apart.
     tol*: int
+    whole*: int
     args*: seq[RefArg]
     expected*: RefArray
 
@@ -391,12 +396,12 @@ proc parseArray(words: seq[string]; first: int; ok: var bool): RefArray =
   ok = count == wanted
 
 proc emptyCase(function: string): RefCase =
-  RefCase(function: function, label: "", tol: 0, args: @[],
+  RefCase(function: function, label: "", tol: 0, whole: 0, args: @[],
           expected: RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]))
 
 proc emptyArg(name, kind: string): RefArg =
   RefArg(name: name, kind: kind, arr: RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]),
-         intValue: 0, floatValue: 0.0, boolValue: false, ints: @[], str: "")
+         intValue: 0, floatValue: 0.0, imagValue: 0.0, boolValue: false, ints: @[], str: "")
 
 proc parseReference*(text: string): RefFile =
   ## Reads the text of one file of reference/values/. A line it does not understand is a
@@ -424,6 +429,8 @@ proc parseReference*(text: string): RefFile =
       open = true
     elif head == "tol" and good and open:
       current.tol = parseDecimal(words[1], good)
+    elif head == "whole" and good and open:
+      current.whole = parseDecimal(words[1], good)
     elif head == "in" and open:
       var arg = emptyArg(if good: words[1] else: "", "array")
       arg.arr = parseArray(words, 2, good)
@@ -436,6 +443,10 @@ proc parseReference*(text: string): RefFile =
       elif arg.kind == "int": arg.intValue = parseDecimal(words[3], good)
       elif arg.kind == "bool": arg.boolValue = words[3] == "1"
       elif arg.kind == "float": arg.floatValue = float64FromHex(words[3], good)
+      elif arg.kind == "complex":
+        arg.floatValue = float64FromHex(words[3], good)
+        if good and words.len == 5: arg.imagValue = float64FromHex(words[4], good)
+        else: good = false
       elif arg.kind == "ints": arg.ints = parseShape(words[3], good)
       elif arg.kind == "str": arg.str = words[3]
       else: good = false
@@ -486,10 +497,31 @@ proc ulpText(d: float): string =
   if d >= farUlp: result = "far apart"
   else: result = $int(d) & " ulp apart"
 
+proc nearAsNumbers*(gotRe, gotIm, wantRe, wantIm: float; single: bool; epsilons: int): bool =
+  ## Whether a complex number is within `epsilons` epsilons of the modulus of the one wanted. An
+  ## infinity or a NaN in a part is wanted as it is, and so is a zero that has only zeros
+  ## beside it, with its sign: on a cut the sign says which side.
+  if isNaN(wantRe) or isNaN(wantIm) or wantRe - wantRe != 0.0 or wantIm - wantIm != 0.0:
+    let re = sameBits(gotRe, wantRe) or ulpDistance(gotRe, wantRe, single) <= float(epsilons)
+    let im = sameBits(gotIm, wantIm) or ulpDistance(gotIm, wantIm, single) <= float(epsilons)
+    return re and im
+  let re = if wantRe < 0.0: -wantRe else: wantRe
+  let im = if wantIm < 0.0: -wantIm else: wantIm
+  let size = if re > im: re else: im
+  if size == 0.0: return sameBits(gotRe, wantRe) and sameBits(gotIm, wantIm)
+  if (wantRe == 0.0 and gotRe == 0.0 and not sameBits(gotRe, wantRe)) or
+     (wantIm == 0.0 and gotIm == 0.0 and not sameBits(gotIm, wantIm)): return false
+  # divided by the larger part first, so that no square overflows
+  let x = gotRe / size - wantRe / size
+  let y = gotIm / size - wantIm / size
+  let allowed = float(epsilons) * scale2(1.0, if single: -23 else: -52)
+  let modulus = (re / size) * (re / size) + (im / size) * (im / size)
+  result = x * x + y * y <= allowed * allowed * modulus
+
 proc compare*(c: RefCase; got: RefArray): Verdict =
   ## Is `got` what NumPy returned for this case? The dtype and the shape must be the same;
   ## the elements the same bits, or, for a float dtype of a case with a tolerance, within
-  ## `tol` units in the last place.
+  ## `tol` units in the last place; a complex number of a case with `whole` as `nearAsNumbers` says.
   result = Verdict(ok: true, elements: 0, differing: 0, notSameBits: 0, maxUlp: 0.0, messages: @[])
   let want = c.expected
   let where = c.function & " " & c.label
@@ -514,7 +546,11 @@ proc compare*(c: RefCase; got: RefArray): Verdict =
       result.notSameBits = result.notSameBits + 1
       let d = ulpDistance(got.f[k], want.f[k], single)
       if d > result.maxUlp: result.maxUlp = d
-      if d > tolerance or c.tol == 0:
+      var far = d > tolerance or c.tol == 0
+      if far and c.whole > 0 and isComplexDtype(want.dtype):
+        let first = k - k mod 2
+        far = not nearAsNumbers(got.f[first], got.f[first + 1], want.f[first], want.f[first + 1], single, c.whole)
+      if far:
         result.differing = result.differing + 1
         if result.messages.len < maxMessages:
           result.messages.add where & " [" & $k & "]: " & hexOfFloat(got.f[k], single) &

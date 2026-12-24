@@ -2061,6 +2061,10 @@ proc meanOf(x: Array; axes: seq[int]; keepdims: bool): Array {.canFail.} =
   if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, dtFloat64, copy = false)
   let count = countAlong(x, axes)
   let total = reduce(rSum, y, axes, keepdims)
+  if dtype(y) == dtComplex64:
+    # NumPy divides by a 64-bit integer, so in complex128
+    let wide = astype(total, dtComplex128)
+    return astype(divide(wide, filled(dtComplex128, @[], scalar(float(count)), backend(x))), dtComplex64)
   result = divide(total, filled(dtype(y), @[], scalar(float(count)), backend(x)))
 
 proc mean*(x: Array; keepdims: bool = false): Array {.canFail.} =

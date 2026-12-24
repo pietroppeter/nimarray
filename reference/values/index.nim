@@ -28,7 +28,9 @@ import broadcast_to_values
 import can_cast_values
 import ceil_values
 import clip_values
+import complex_values
 import concat_values
+import conj_values
 import copysign_values
 import cos_values
 import cosh_values
@@ -58,6 +60,7 @@ import hypot_values
 import iadd_values
 import ifloordiv_values
 import iinfo_values
+import imag_values
 import imod_values
 import imul_values
 import index_array_values
@@ -110,6 +113,7 @@ import random_sample_values
 import random_shuffle_values
 import random_standard_normal_values
 import random_uniform_values
+import real_values
 import reciprocal_values
 import remainder_values
 import repeat_values
@@ -134,6 +138,7 @@ import stack_values
 import std_values
 import subtract_values
 import sum_values
+import sum_tiled_values
 import take_values
 import take_along_axis_values
 import tan_values
@@ -186,7 +191,9 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("can_cast", canCastCases))
   result.add (("ceil", ceilCases))
   result.add (("clip", clipCases))
+  result.add (("complex", complexCases))
   result.add (("concat", concatCases))
+  result.add (("conj", conjCases))
   result.add (("copysign", copysignCases))
   result.add (("cos", cosCases))
   result.add (("cosh", coshCases))
@@ -216,6 +223,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("iadd", iaddCases))
   result.add (("ifloordiv", ifloordivCases))
   result.add (("iinfo", iinfoCases))
+  result.add (("imag", imagCases))
   result.add (("imod", imodCases))
   result.add (("imul", imulCases))
   result.add (("index_array", indexArrayCases))
@@ -268,6 +276,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("random_shuffle", randomShuffleCases))
   result.add (("random_standard_normal", randomStandardNormalCases))
   result.add (("random_uniform", randomUniformCases))
+  result.add (("real", realCases))
   result.add (("reciprocal", reciprocalCases))
   result.add (("remainder", remainderCases))
   result.add (("repeat", repeatCases))
@@ -292,6 +301,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("std", stdCases))
   result.add (("subtract", subtractCases))
   result.add (("sum", sumCases))
+  result.add (("sum_tiled", sumTiledCases))
   result.add (("take", takeCases))
   result.add (("take_along_axis", takeAlongAxisCases))
   result.add (("tan", tanCases))
