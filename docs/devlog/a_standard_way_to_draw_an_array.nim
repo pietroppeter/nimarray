@@ -93,7 +93,7 @@ import nimarray/draw
 nbCode:
   let a = reshape(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), @[3, 4])
   let svg = draw(a)
-  echo svg.len, " characters of SVG, starting with ", svg[0 ..< 21]
+  echo svg.len, " characters, and it is one svg element: ", svg.startsWith("<svg") and svg.endsWith("</svg>")
 
 nbText: """
 That text is a picture. Written to a file it opens in any browser; here it is in the page.
