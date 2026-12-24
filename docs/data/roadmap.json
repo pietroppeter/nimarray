@@ -424,14 +424,16 @@
           "title": "How arrays are indexed with arrays",
           "what": "Research before the step An array between the brackets: how NumPy, the standard, Julia, R, MATLAB, xarray, PyTorch and JAX read and write with a mask, with arrays of integers and with an ellipsis; where NumPy's rules surprise people; what a backend that only records does when the answer's shape depends on the numbers; and the formulas typed each way. It ends with a proposed record.",
           "done_when": "The post ships with its sources, and the step An array between the brackets says what it takes from it.",
-          "status": "started",
-          "owner": "Research indexing with masks"
+          "status": "done",
+          "owner": "Research indexing with masks",
+          "post": "indexing-with-masks",
+          "pr": "103"
         },
         {
           "id": "masks",
           "kind": "build",
           "title": "An array between the brackets",
-          "what": "Indexing with an array: a mask of bools (`z[z < 0] = 0`, the formula relu-mask), an array of integers, the ellipsis, and taking one item without a reshape. The answer's shape depends on the numbers, which a backend that records cannot know: the step says what the tape does (the standard makes this behaviour optional) and carries the decision record, with the formulas of formulas/formulas.nim typed both ways first.",
+          "what": "Indexing with an array: a mask of bools (`z[z < 0] = 0`, the formula relu-mask), an array of integers, the ellipsis, and taking one item without a reshape. The plan is decision 0048 (proposed), from the post An array between the brackets: the dtype tells a mask from positions; each speaks of its own axis; arrays of integers side by side go in pairs, and what NumPy answers in a surprising shape is refused; the ellipsis is `…`, or `ellipsis`. First to get right: `a[m] += x`, which a plain `+=` loses in silence, because what a mask reads is a copy (a macro on Nim 2 and a plugin on Nimony can see the brackets; the post's data folder has both). On the tape, one value written through a mask is recorded as `where`, positions are recorded, and reading through a mask runs the tape and goes on, as `nonzero` does. Reading is `take`; only a write through positions wants a new request. The nineteen formulas of the post's try-out (docs/devlog/data/indexing_with_masks/) move into formulas/, and the user guide shows a mask beside its `where`.",
           "done_when": "The formula relu-mask is written and has NumPy's values, the referee has cases for `getitem` and `setitem` with a mask and with integers, and `capabilities` tells the truth about each backend.",
           "status": "planned",
           "needs": [
