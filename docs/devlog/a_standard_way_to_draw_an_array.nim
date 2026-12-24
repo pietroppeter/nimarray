@@ -119,7 +119,78 @@ A tile is shaded by its number, from the lightest for 0 (or for the lowest, when
 numbers under 0) to the strongest for the highest: in the dark mode of this site the
 strongest is the lightest blue. The shades let you see *order*: in the array above they run
 the way the memory does.
+"""
 
+nbText: """
+## What draw returns, and what the page adds
+
+`draw(a)` returns one piece of text, an `<svg>` element, and **everything inside the
+picture is in it**: the tiles and also every word. Nothing in the picture is added
+afterwards by this site.
+
+| In the picture | Who writes it | Option that turns it off |
+|---|---|---|
+| "memory: 12 items of int64", the row of tiles, the small place numbers | `draw` | `memory = false` |
+| the arcs with +1 and +4 | `draw` | `jumps = false` |
+| "the array: shape (3, 4), strides (4, 1), starts at item 0" | `draw` | `memory = false` |
+| the arrows "axis 0" and "axis 1" | `draw` | `arrows = false` |
+| the grid of tiles, and the number in each | `draw` | `numbers = false` leaves the shades |
+| "axis 0 goes down, axis 1 goes across" and the other lines under the grid | `draw` | `notes = false` |
+| the colours | `draw`, unless the page has them | `style = false` |
+
+A page of this site shows a drawing with the block `nbArray(a, caption, options)`. It calls
+`draw` and adds three things **around** the picture, none inside it:
+
+1. the frame;
+2. the grey line of code under the picture, which is the call as it is written in the page;
+3. the caption under that, which is a sentence written by hand for this post.
+
+It also changes one option: `style = false`, because the site already has the colours in
+its stylesheet. That is the only difference between `nbArray a` and `draw(a)` written to a
+file, and the section [Colours](#colours) shows the other case.
+
+With the three parts of the picture turned off, what is left is the array:
+"""
+
+nbArray a, "The same array with the memory, the arrows and the words turned off. Frame, code line and this caption are the page's.", drawOptions(memory = false, arrows = false, notes = false)
+
+block:
+  # the defaults, read from the library so that this table cannot fall behind
+  let o = drawOptions()
+  nbText: &"""
+### The defaults
+
+`draw(a)` is `draw(a, drawOptions())`. These are the options and what they are when
+nothing is said, read from the library when this page was built:
+
+| Option | Default | What it does |
+|---|---|---|
+| `memory` | {o.memory} | draws the memory row and the line with shape, strides and start |
+| `jumps` | {o.jumps} | draws an arc for each stride, when the memory fits one row of 12 |
+| `arrows` | {o.arrows} | draws an arrow with the name of each of the last two axes |
+| `numbers` | {o.numbers} | writes a number in each tile wide enough for one |
+| `ghosts` | {o.ghosts} | draws in dashes a tile read again through a stride of 0 |
+| `notes` | {o.notes} | writes the words under the drawing |
+| `style` | {o.style} | puts the colours, light and dark, inside the SVG |
+| `sel` | {o.sel} | marks one item, counted in reading order; -1 marks none |
+| `tap` | {o.tap} | gives each tile its number, for a page that answers a press |
+| `look` | shades | shades by number; or grey levels, or a colour from three numbers |
+| `legend` | empty | a line of your own under the drawing |
+| `edge` | {o.edge} | steps drawn at each end of a long axis; 0 lets the drawing choose |
+| `axes` | empty | names for the axes; empty says "axis 0", "axis 1" |
+| `keep` | empty | the steps to draw of each axis; empty draws all that fit |
+| `maxMemory` | {o.maxMemory} | a longer memory is drawn as its head and its tail |
+| `maxTiles` | {o.maxTiles} | an array with more items is drawn as heads and tails |
+| `minTile` | {o.minTile} | grids side by side fold onto more lines until a tile is at least this wide |
+
+The first twelve are arguments of `drawOptions`; the last five are fields to set on what it
+returns, as the examples below do.
+
+`drawText(a)` has no options: it writes the memory with its `^` marks, the line with shape,
+strides and start, the line that says which axis goes where, and the array.
+"""
+
+nbText: """
 ## Views, drawn
 
 An array of nimarray is a way to read some memory: a shape, strides, and where to start.
