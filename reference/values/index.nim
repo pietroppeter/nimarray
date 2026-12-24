@@ -61,6 +61,15 @@ import ones_values
 import ones_like_values
 import permute_dims_values
 import prod_values
+import random_choice_values
+import random_exponential_values
+import random_normal_values
+import random_permutation_values
+import random_randint_values
+import random_sample_values
+import random_shuffle_values
+import random_standard_normal_values
+import random_uniform_values
 import remainder_values
 import repeat_values
 import reshape_values
@@ -150,6 +159,15 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("ones_like", onesLikeCases))
   result.add (("permute_dims", permuteDimsCases))
   result.add (("prod", prodCases))
+  result.add (("random_choice", randomChoiceCases))
+  result.add (("random_exponential", randomExponentialCases))
+  result.add (("random_normal", randomNormalCases))
+  result.add (("random_permutation", randomPermutationCases))
+  result.add (("random_randint", randomRandintCases))
+  result.add (("random_sample", randomSampleCases))
+  result.add (("random_shuffle", randomShuffleCases))
+  result.add (("random_standard_normal", randomStandardNormalCases))
+  result.add (("random_uniform", randomUniformCases))
   result.add (("remainder", remainderCases))
   result.add (("repeat", repeatCases))
   result.add (("reshape", reshapeCases))

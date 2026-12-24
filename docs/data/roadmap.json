@@ -269,11 +269,13 @@
         {
           "id": "random",
           "kind": "build",
-          "title": "NumPy's Mersenne Twister, bit for bit",
-          "what": "The legacy RandomState stream that scikit-learn's tests are written against.",
+          "title": "NumPy's random numbers, from the same seed",
+          "what": "The legacy RandomState stream that scikit-learn's tests are written against: the Mersenne Twister and NumPy's old ways of drawing floats, whole numbers, normal numbers, shuffles and choices from it, ported from NumPy's C (src/nimarray/random.nim, decision 0041, proposed). Eleven draws, 95 in 100 of the calls scikit-learn 1.10 writes. The same bits as NumPy on the three targets for everything but the draws through a logarithm (randn, normal, exponential), which are NumPy's bits compiled to C on Linux and within 4 units in the last place in JavaScript and on Nimony, measured on 100,000 draws.",
           "done_when": "The same seeds give the same numbers as NumPy for the draws scikit-learn uses.",
           "owner": "Build random numbers",
-          "status": "started"
+          "status": "done",
+          "post": "the-same-random-numbers",
+          "pr": "94"
         },
         {
           "id": "milestone-2",

@@ -492,6 +492,50 @@ say """
 example "failing/ask"
 
 say """
+## Random numbers
+
+A program that learns from data shuffles it, splits it, starts from random weights. nimarray
+draws its random numbers the way NumPy's `np.random.RandomState` does: the same seed gives
+the same numbers as in Python, so a result can be compared with scikit-learn's, number by
+number. A generator is made with a seed, and every draw is a call on it. Each call moves it
+on; a new generator with the same seed starts over.
+"""
+
+example "random/seed"
+
+say """
+`rand` and `randn` take the lengths one after the other: floats spread evenly from 0 up to
+1, and numbers from the bell curve. `normal` has a mean and a deviation, `uniform` two ends.
+A draw without a size is one number, a float or an int.
+"""
+
+example "random/floats"
+
+say """
+`permutation` gives the numbers from 0 up to `n` in a random order, or a copy of an array
+with its rows in one; `shuffle` does it to an array in place; `choice` draws some, with or
+without drawing one twice (`replace = false`), and with `p` when some are more likely.
+"""
+
+example "random/order"
+
+say """
+A split of six points into four to learn from and two to test on, the way scikit-learn's
+`train_test_split` starts: one permutation, read in two parts.
+"""
+
+example "random/split"
+
+say """
+There is no generator hidden in the library: the one a program draws from is the one it
+made. The whole numbers, the permutations, the choices and the floats of `rand` and
+`uniform` are NumPy's to the last bit, everywhere. `randn`, `normal` and `exponential` go
+through a logarithm: they are NumPy's bits in a program compiled to C on Linux, and within a
+few units in the last place in a browser and on Nimony, where the logarithm is another one
+([The same random numbers](../devlog/the-same-random-numbers/) has the measurement).
+"""
+
+say """
 ## A formula, end to end
 
 A logistic regression learns to tell two groups of points apart. Six points with two
@@ -637,6 +681,10 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `a.shape` is `(3, 4)` | `a.shape` is `@[3, 4]` |
 | `a.sum(axis=0)` | `a.sum(axis = 0)` or `sum(a, axis = 0)` |
 | `np.var(a)`, `np.std(a, ddof=1)` | `variance(a)`, `std(a, correction = 1)` |
+| `rng = np.random.RandomState(0)` | `let rng = randomState(0)` |
+| `rng.randn(2, 3)`, `rng.randint(0, 10, 5)` | the same |
+| `rng.random_sample((2, 3))` | `rng.randomSample(@[2, 3])` |
+| `np.random.rand(3)`, a hidden generator | make one: `randomState(seed).rand(3)` |
 | `np.uint8` | `dtUint8` |
 | `x = a[1, 2]` is a number | a view: `toFloat(a[1, 2])` is the number |
 | `if (a == b).all():` | `if toBool(all(a == b)):` |
@@ -655,6 +703,9 @@ say """
 - A median.
 - Linear algebra beyond the matrix product (`linalg.solve` and the rest).
 - Complex numbers.
+- NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
+  Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
+  95 in 100 of scikit-learn's.
 
 The [Coverage map](../coverage/) is the full account, and the [Roadmap](../roadmap/) says
 what comes next.
