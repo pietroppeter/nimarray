@@ -182,10 +182,12 @@
           "id": "open-backends",
           "kind": "build",
           "title": "An open set of backends",
-          "what": "A program adds a backend from another package when it is built (-d:nimarrayBackends=...), and reaches it as directly as the library's own: a macro writes the enum, Array and every case of backend.nim from the list. The prototype is in docs/devlog/data/one_array_two_backends/open/, with what Nimony's macros needed; the post One array, two backends found it. Carries a decision record that amends 0015 (closed when the program is compiled), and keeps the doc comments the Reference reads.",
+          "what": "A program adds a backend from another package when it is built (-d:nimarrayBackends=tally, with a module nimarray_backends that imports it), and reaches it as directly as the library's own: a macro writes the enum Backend, the type Array and, for each request, a procedure with a branch per backend, from the list. Everything follows from the backend's name (TallyArray, emptyTallyArray, tallyCapabilities, bkTally). The macro's output lives in src/nimarray/dispatch.nim, because on Nimony a type a macro declares is not seen further down the same module; backend.nim keeps the documented procedures. tests/outside/tally.nim is the backend from outside, and the tests run with it in CI. Decision 0037 amends 0015 (closed when the program is built). The page Backends says how to add one. Left open: two packages that each bring a backend are both named by the program's build; a backend registered while the program runs would be a new decision",
           "done_when": "A backend that lives outside src/ passes the conformance test on Nim, on Nimony and on JavaScript, and the time per call of the library's own backends has not changed.",
-          "status": "started",
-          "owner": "Open the set of backends"
+          "status": "done",
+          "owner": "Open the set of backends",
+          "post": "an-open-set-of-backends",
+          "pr": "PRNUM"
         },
         {
           "id": "array-pictures",

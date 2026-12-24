@@ -337,22 +337,20 @@ three times, taking turns. The table has the fastest run of each, in nanoseconds
 
 block:
   type Row = object
-    target, what: string
+    what: string
     before, after, open: float
   var rows: seq[Row]
   for target in ["c", "js", "nimony"]:
     for backend in ["cpu", "tape"]:
       for what in ["add4", "sum1000"]:
-        rows.add Row(target: (case target
-                              of "c": "Nim 2, C"
-                              of "js": "Nim 2, JavaScript"
-                              else: "Nimony"),
-                     what: backend & ", " & (if what == "add4": "add 4" else: "sum 1000"),
+        rows.add Row(what: (case target
+                            of "c": "C"
+                            of "js": "JavaScript"
+                            else: "Nimony") & ": " & backend & ", " & (if what == "add4": "add 4" else: "sum 1000"),
                      before: ns(target, backend, what, "before"), after: ns(target, backend, what, "after"),
                      open: ns(target, backend, what, "open"))
   let t = tabella(rows):
-    tabStub(rowname = "what", group = "target")
-    colsLabel {"before": "before", "after": "after", "open": "with tally added"}
+    colsLabel {"what": "target: backend, call", "before": "before", "after": "after", "open": "with tally"}
     fmtNumber(["before", "after", "open"], decimals = 0)
     tabSourceNote "Nanoseconds per call, the fastest of three runs. " & measured["machine"].getStr & "."
     optCssTheme()
@@ -437,6 +435,10 @@ nbText: """
 The runs go in the jobs that already have the compilers, so nothing new is installed.
 """
 
+nbText: """
+## For Pietro
+"""
+
 nbNote("""
 Decision 0037 is *proposed*. It replaces one line of decision 0015, which you made, and it
 adds a switch that a program's build may use, so it waits for you. What is built:
@@ -452,7 +454,7 @@ The fact against it: point 3 is less than "open" may suggest. Two libraries that
 a backend cannot register themselves; the program that uses both must name both in its
 build. Going further means a table of functions for the backends from outside, and so an
 indirect call for them, which decision 0015 turned down for the library's own.
-""", nkQuestion, "For Pietro: decision 0037")
+""", nkQuestion, "Decision 0037: accept it as built?")
 
 nbText: """
 ## What this changes for nimarray
