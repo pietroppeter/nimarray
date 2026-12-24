@@ -290,6 +290,9 @@ nbSave
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
   this taught nimarray`) and `## Sources`.
 - Explain each concept from scratch, with a small example that runs on the page.
+- A post about code shows the code: what is small in full, copied from the source, and for
+  each piece why it exists and why it is built that way. A design cannot be judged from a
+  description of it (Pietro's review of *One array, two backends*).
 - Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
   from code or a data file, not typed by hand. Code in other languages is a fence with its
   language (`python`, `c`, `sh`, `json`), highlighted at build time.
