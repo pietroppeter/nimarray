@@ -105,7 +105,7 @@
           "id": "concepts",
           "kind": "build",
           "title": "The concepts: what an array is, as capabilities",
-          "what": "The concepts a backend satisfies (elementwise, indexed), spelled out so that Nim and Nimony both accept them, with the dtypes and their promotion.",
+          "what": "The concepts a backend satisfies (elementwise, indexed), spelled out so that Nim and Nimony both accept them, with the dtypes and their promotion. The element type is a dtype value, not a generic parameter (decision 0011): the step measures how a backend chooses its loop from the dtype on both compilers.",
           "done_when": "A toy backend satisfies the concepts on both compilers, and a function generic over them runs on it.",
           "status": "planned"
         },
@@ -113,7 +113,7 @@
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds.",
+          "what": "Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "status": "planned"
         },
