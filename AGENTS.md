@@ -43,6 +43,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   both compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record
   that changes the public interface wait for Pietro.
 - The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap.
+- **The roadmap is reevaluated from time to time, and changed when it should be** (Pietro,
+  24 December 2026): when a milestone is reached, when a phase nears its end, and about every
+  ten merged steps. Ask of every planned step, every outline of a later phase and the short
+  list of side quests whether it is still worth doing, in the right place and the right size;
+  change what is not, in a pull request that says what changed and why. The phases after the
+  current one are outlines (a goal, a milestone, open questions): their steps are written when
+  the phase before nears its end. A change of the project's goal goes to Pietro first.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
   articles, each from primary sources, each ending with what it changes for nimarray. They are
