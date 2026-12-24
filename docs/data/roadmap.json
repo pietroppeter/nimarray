@@ -189,6 +189,15 @@
         "pr": "25"
       },
       {
+        "id": "side-why-arrays",
+        "kind": "side",
+        "title": "Why arrays? What a sequence cannot do",
+        "what": "A side quest Pietro asked for (24 December 2026): why an array library exists at all, when Nim has seq and Python has lists. Who explained it best, from their own words, then the explanation rebuilt from first principles with small, playful examples that run on the page, and something to press, compiled by nim js. It brings toys of its own and does not repeat Pictures of an array.",
+        "done_when": "The post ships, its examples run when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
+        "owner": "Explain why arrays exist",
+        "status": "started"
+      },
+      {
         "id": "side-three-arrays",
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
