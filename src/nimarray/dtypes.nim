@@ -127,6 +127,43 @@ proc isRealFloat*(d: DType): bool =
   ## ```
   result = kind(d) == dkFloat
 
+proc isComplex*(d: DType): bool =
+  ## Whether the dtype is `complex64` or `complex128`.
+  ##
+  ## ```nim
+  ## echo isComplex(dtComplex64), " ", isComplex(dtFloat64)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = kind(d) == dkComplex
+
+proc realDType*(d: DType): DType =
+  ## The dtype of the two parts of a complex dtype; any other dtype as it is.
+  ##
+  ## ```nim
+  ## echo realDType(dtComplex64), " ", realDType(dtComplex128), " ", realDType(dtInt8)
+  ## ```
+  ## ```text
+  ## dtFloat32 dtFloat64 dtInt8
+  ## ```
+  if d == dtComplex64: result = dtFloat32
+  elif d == dtComplex128: result = dtFloat64
+  else: result = d
+
+proc complexDType*(d: DType): DType =
+  ## The complex dtype whose parts are `d`: `complex64` for `float32`, `complex128` for `float64`
+  ## and for the others.
+  ##
+  ## ```nim
+  ## echo complexDType(dtFloat32), " ", complexDType(dtFloat64)
+  ## ```
+  ## ```text
+  ## dtComplex64 dtComplex128
+  ## ```
+  if d == dtFloat32 or d == dtComplex64: result = dtComplex64
+  else: result = dtComplex128
+
 proc signedOf(bits: int): DType =
   if bits <= 8: result = dtInt8
   elif bits <= 16: result = dtInt16
