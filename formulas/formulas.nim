@@ -50,10 +50,8 @@ proc leastSquaresStep*(X, y, w, rate: Array): Array {.canFail.} =
   result = w - rate * 2 / shape(y)[0] * X.T ∙ (X ∙ w - y)
 
 # formula: mean-squared-error
-# detour: no power yet, so the square is a product
 proc meanSquaredError*(y, pred: Array): Array {.canFail.} =
-  let d = y - pred
-  result = mean(d * d)
+  result = mean((y - pred) ^ 2)
 
 # formula: softmax
 proc softmax*(Z: Array): Array {.canFail.} =
@@ -86,10 +84,8 @@ proc distancesExpanded*(X, Y: Array): Array {.canFail.} =
   result = XX - 2 * X ∙ Y.T + YY
 
 # formula: distances-broadcast
-# detour: no power yet, so the square is a product
 proc distancesBroadcast*(X, Y: Array): Array {.canFail.} =
-  let d = X[_, newaxis, _] - Y[newaxis, _, _]
-  result = sqrt(sum(d * d, axis = -1))
+  result = sqrt(sum((X[_, newaxis, _] - Y[newaxis, _, _]) ^ 2, axis = -1))
 
 # formula: rbf-kernel
 proc rbfKernel*(D, gamma: Array): Array {.canFail.} =

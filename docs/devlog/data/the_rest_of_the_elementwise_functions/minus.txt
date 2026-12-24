@@ -1,0 +1,9 @@
+# Minus two squared in eight languages: language, what was run, what it answered. Written by minus.sh.
+Python|-2 ** 2|-4
+Ruby|-2 ** 2|-4
+Perl|-2 ** 2|-4
+PHP|-2 ** 2|-4
+awk|-2 ^ 2|-4
+JavaScript|-2 ** 2|does not compile
+bc|-2 ^ 2|4
+Nim|-two ^ 2|4

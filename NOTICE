@@ -10,6 +10,10 @@ NumPy (https://github.com/numpy/numpy), BSD-3-Clause
   docs/devlog/data/pictures_of_an_array/reshape_rule.nim
     are ports of a part of numpy/_core/src/multiarray/shape.c.
 
+  src/nimarray/kernels.nim
+    ports a part of numpy/_core/src/npymath/npy_math_internal.h.src (the division of
+    floats that rounds down, its remainder, and logaddexp).
+
   src/nimarray/random.nim
     is a port of parts of numpy/random/src/mt19937/mt19937.c and mt19937.h,
     numpy/random/src/distributions/distributions.c,

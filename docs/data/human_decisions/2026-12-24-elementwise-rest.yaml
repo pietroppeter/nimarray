@@ -1,0 +1,20 @@
+# Choices the agents made in the step `elementwise-rest`, while Pietro was away (weight
+# `handed`, until he reviews them).
+- at: 2026-12-24 23:20
+  phase: 2
+  about: operators
+  context: "A power needed a spelling: Python's `**` would be a weak operator in Nim, and Nim's `^` gives a minus in front to the number first."
+  decision: "`^`, with Nim's meaning, `-x ^ 2` included; the guide warns about it and nothing refuses it."
+  kind: design
+  weight: handed
+  toward: nim
+  record: "0046"
+- at: 2026-12-24 23:20
+  phase: 2
+  about: operators
+  context: "The bits of integers: Python's symbols or Nim's words, and what to do when a bool meets an integer, which in Nim is nearly always a forgotten pair of parentheses."
+  decision: "Nim's words (`not`, `and`, `or`, `xor`, `shl`, `shr`), and the operators refuse a bool beside an integer; the functions do as NumPy."
+  kind: design
+  weight: handed
+  toward: nim
+  record: "0046"

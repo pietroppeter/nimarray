@@ -394,6 +394,25 @@ template perFloatArithmetic(op: BinaryOp; body: untyped) =
     body
   else: discard
 
+template perFloatMaths(op: BinaryOp; body: untyped) =
+  case op
+  of bPow:
+    const theOp {.inject.} = bPow
+    body
+  of bAtan2:
+    const theOp {.inject.} = bAtan2
+    body
+  of bHypot:
+    const theOp {.inject.} = bHypot
+    body
+  of bLogaddexp:
+    const theOp {.inject.} = bLogaddexp
+    body
+  of bCopysign:
+    const theOp {.inject.} = bCopysign
+    body
+  else: discard
+
 template perIntegerArithmetic(op: BinaryOp; body: untyped) =
   case op
   of bAdd:
@@ -416,6 +435,28 @@ template perIntegerArithmetic(op: BinaryOp; body: untyped) =
     body
   of bMinimum:
     const theOp {.inject.} = bMinimum
+    body
+  else: discard
+
+template perIntegerBits(op: BinaryOp; body: untyped) =
+  case op
+  of bPow:
+    const theOp {.inject.} = bPow
+    body
+  of bBitwiseAnd:
+    const theOp {.inject.} = bBitwiseAnd
+    body
+  of bBitwiseOr:
+    const theOp {.inject.} = bBitwiseOr
+    body
+  of bBitwiseXor:
+    const theOp {.inject.} = bBitwiseXor
+    body
+  of bBitwiseLeftShift:
+    const theOp {.inject.} = bBitwiseLeftShift
+    body
+  of bBitwiseRightShift:
+    const theOp {.inject.} = bBitwiseRightShift
     body
   else: discard
 
@@ -456,6 +497,59 @@ template perFloatFunction(op: UnaryOp; body: untyped) =
     body
   else: discard
 
+template perFloatTrigonometry(op: UnaryOp; body: untyped) =
+  case op
+  of uTan:
+    const theOp {.inject.} = uTan
+    body
+  of uAsin:
+    const theOp {.inject.} = uAsin
+    body
+  of uAcos:
+    const theOp {.inject.} = uAcos
+    body
+  of uAtan:
+    const theOp {.inject.} = uAtan
+    body
+  of uSinh:
+    const theOp {.inject.} = uSinh
+    body
+  of uCosh:
+    const theOp {.inject.} = uCosh
+    body
+  of uTanh:
+    const theOp {.inject.} = uTanh
+    body
+  of uAsinh:
+    const theOp {.inject.} = uAsinh
+    body
+  of uAcosh:
+    const theOp {.inject.} = uAcosh
+    body
+  of uAtanh:
+    const theOp {.inject.} = uAtanh
+    body
+  else: discard
+
+template perFloatLogarithm(op: UnaryOp; body: untyped) =
+  case op
+  of uSign:
+    const theOp {.inject.} = uSign
+    body
+  of uExpm1:
+    const theOp {.inject.} = uExpm1
+    body
+  of uLog1p:
+    const theOp {.inject.} = uLog1p
+    body
+  of uLog2:
+    const theOp {.inject.} = uLog2
+    body
+  of uLog10:
+    const theOp {.inject.} = uLog10
+    body
+  else: discard
+
 template perIntegerFunction(op: UnaryOp; body: untyped) =
   case op
   of uNegative:
@@ -466,6 +560,12 @@ template perIntegerFunction(op: UnaryOp; body: untyped) =
     body
   of uRound:
     const theOp {.inject.} = uRound
+    body
+  of uSign:
+    const theOp {.inject.} = uSign
+    body
+  of uBitwiseInvert:
+    const theOp {.inject.} = uBitwiseInvert
     body
   else: discard
 
@@ -719,8 +819,36 @@ proc floatQuestion(op: UnaryOp; w: var Walk; x, o: Buffer) =
   floatTrio(x, x, x):
     if op == uIsnan:
       pairs(w): o.b[k] = xget(i) != xget(i)
+    elif op == uIsinf:
+      pairs(w): o.b[k] = askFloat(uIsinf, xget(i))
+    elif op == uSignbit:
+      pairs(w): o.b[k] = askFloat(uSignbit, xget(i))
     else:
       pairs(w): o.b[k] = xget(i) - xget(i) == 0.0
+
+proc floatFunction(op: UnaryOp; w: var Walk; x, o: Buffer) =
+  floatTrio(x, x, o):
+    perFloatFunction(op):
+      pairs(w): oput(k, unaryFloat(theOp, xget(i)))
+
+proc floatTrigonometry(op: UnaryOp; w: var Walk; x, o: Buffer) =
+  floatTrio(x, x, o):
+    perFloatTrigonometry(op):
+      pairs(w): oput(k, unaryFloat(theOp, xget(i)))
+
+proc floatLogarithm(op: UnaryOp; w: var Walk; x, o: Buffer) =
+  floatTrio(x, x, o):
+    perFloatLogarithm(op):
+      pairs(w): oput(k, unaryFloat(theOp, xget(i)))
+
+proc copyInOrder(a: CpuArray): CpuArray {.canFail.} =
+  ## A copy that lies in memory as `a` does, where `copy` puts the items in reading order: the
+  ## answer of an operation that changes nothing.
+  let order = memoryOrder(a.shape, [a.strides])
+  if order.len == 0: return copy(a)
+  let straight = CpuArray(buf: a.buf, shape: reordered(a.shape, order), strides: reordered(a.strides, order),
+                          offset: a.offset, readOnly: a.readOnly)
+  result = fresh(copy(straight).buf, a.shape, order)
 
 proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## `op` on every element, into a new array. The loop is chosen here, once: by the dtype
@@ -734,11 +862,14 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## ```
   if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
   let x = a.buf
+  # a plus in front changes nothing, and neither does rounding a whole number: a copy
+  if op == uPositive or (isInteger(x.dtype) and (op == uFloor or op == uCeil or op == uTrunc or op == uRound)):
+    return copyInOrder(a)
   let o = newBuffer(resultDType(op, x.dtype), size(a.shape))
   var w = emptyWalk()
   let order = memoryOrder(a.shape, [a.strides])
   walkInOrder(w, a, order)
-  if op == uIsnan or op == uIsfinite:
+  if isQuestion(op):
     if kind(x.dtype) == dkFloat: floatQuestion(op, w, x, o)
     elif op == uIsfinite:                      # a whole number is finite, and never a NaN
       var k = 0
@@ -748,9 +879,10 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
     return fresh(o, a.shape, order)
   case kind(x.dtype)
   of dkFloat:
-    floatTrio(x, x, o):
-      perFloatFunction(op):
-        pairs(w): oput(k, unaryFloat(theOp, xget(i)))
+    case op
+    of uTan, uAsin, uAcos, uAtan, uSinh, uCosh, uTanh, uAsinh, uAcosh, uAtanh: floatTrigonometry(op, w, x, o)
+    of uSign, uExpm1, uLog1p, uLog2, uLog10: floatLogarithm(op, w, x, o)
+    else: floatFunction(op, w, x, o)
   of dkSigned:
     signedTrio(x, x, o):
       perIntegerFunction(op):
@@ -773,23 +905,57 @@ proc floatArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
     perFloatArithmetic(op):
       pairs(w): oput(k, binaryFloat(theOp, xget(i), yget(j)))
 
+proc floatMaths(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+  floatTrio(x, y, o):
+    perFloatMaths(op):
+      pairs(w): oput(k, binaryFloat(theOp, xget(i), yget(j)))
+
+proc floatDivision(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+  ## The three whose steps depend on the width of the numbers (`kernels.nim`).
+  let narrow = x.dtype == dtFloat32
+  floatTrio(x, y, o):
+    if op == bFloorDivide:
+      pairs(w): oput(k, floorDivideFloat(xget(i), yget(j), narrow))
+    elif op == bRemainder:
+      pairs(w): oput(k, remainderFloat(xget(i), yget(j), narrow))
+    else:
+      pairs(w): oput(k, nextAfterFloat(xget(i), yget(j), narrow))
+
 proc signedArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   signedTrio(x, y, o):
     perIntegerArithmetic(op):
       pairs(w): oput(k, binarySigned(theOp, xget(i), yget(j), nbits))
+
+proc signedBits(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+  signedTrio(x, y, o):
+    perIntegerBits(op):
+      pairs(w): oput(k, binarySigned(theOp, xget(i), yget(j), nbits))
+
+proc anyNegative(w: var Walk; x, y: Buffer): bool =
+  ## Whether the second array has a number below zero: an exponent that integers refuse.
+  var found = false
+  signedTrio(x, y, x):
+    pairs(w):
+      if yget(j) < 0'i64: found = true
+  result = found
 
 proc unsignedArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   unsignedTrio(x, y, o):
     perIntegerArithmetic(op):
       pairs(w): oput(k, binaryUnsigned(theOp, xget(i), yget(j), nbits))
 
+proc unsignedBits(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+  unsignedTrio(x, y, o):
+    perIntegerBits(op):
+      pairs(w): oput(k, binaryUnsigned(theOp, xget(i), yget(j), nbits))
+
 proc logic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   case op
-  of bLogicalAnd, bMinimum:
+  of bLogicalAnd, bBitwiseAnd, bMinimum:
     pairs(w): o.b[k] = x.b[i] and y.b[j]
-  of bLogicalXor:
+  of bLogicalXor, bBitwiseXor:
     pairs(w): o.b[k] = x.b[i] != y.b[j]
-  of bLogicalOr, bMaximum:
+  of bLogicalOr, bBitwiseOr, bMaximum:
     pairs(w): o.b[k] = x.b[i] or y.b[j]
   of bEqual:
     pairs(w): o.b[k] = x.b[i] == y.b[j]
@@ -861,12 +1027,21 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   case kind(x.dtype)
   of dkFloat:
     if isComparison(op): floatComparison(op, w, x, y, o)
+    elif op == bFloorDivide or op == bRemainder or op == bNextafter: floatDivision(op, w, x, y, o)
+    elif op == bPow or op == bAtan2 or op == bHypot or op == bLogaddexp or op == bCopysign:
+      floatMaths(op, w, x, y, o)
     else: floatArithmetic(op, w, x, y, o)
   of dkSigned:
     if isComparison(op): signedComparison(op, w, x, y, o)
+    elif isBitwise(op): signedBits(op, w, x, y, o)
+    elif op == bPow:
+      var ahead = w                          # the same walk, taken once before to look
+      if anyNegative(ahead, x, y): fail(negativePower)
+      signedBits(op, w, x, y, o)
     else: signedArithmetic(op, w, x, y, o)
   of dkUnsigned:
     if isComparison(op): unsignedComparison(op, w, x, y, o)
+    elif isBitwise(op) or op == bPow: unsignedBits(op, w, x, y, o)
     else: unsignedArithmetic(op, w, x, y, o)
   of dkBool: logic(op, w, x, y, o)
   of dkComplex: discard
