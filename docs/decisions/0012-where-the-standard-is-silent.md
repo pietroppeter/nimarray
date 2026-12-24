@@ -33,7 +33,8 @@ same message he chose that an array's element type is a field read when the prog
   float silently: the operation is an error, and the conversion is written out by whoever wants
   it. The suggestion said "at compile time". With the element type known only when the program
   runs, the refusal is an error raised then; where a backend or a typed wrapper knows both
-  types when compiling, it may refuse earlier (decision 0011).
+  types when compiling, it may refuse earlier (decision 0011). Asked whether an
+  error at run time is what he wants, Pietro confirmed it the same day.
 - For every other gap of the standard, NumPy decides, as decision 0004 says, until a record
   says otherwise for that gap.
 
