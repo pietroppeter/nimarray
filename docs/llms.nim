@@ -32,6 +32,8 @@ const toKnow = """
   down, as Python's.
 - The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis.
   What they give is a view, one element included.
+- Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
+  A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over
   what you remember of NumPy or of other Nim libraries.
 """

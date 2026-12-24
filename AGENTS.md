@@ -91,18 +91,36 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 - An array is one type, `Array`. What it holds is its dtype and where its numbers live is its
   backend: both are values, read when the program runs (decisions 0011 and 0015).
-- **One module knows the backends**: `src/nimarray/backend.nim`. It has `Array` (a reference
-  to a variant over the closed set of backends; decision 0023) and reaches each backend
-  directly, with a `case`. No other
-  module of the library names a backend, and a function of the standard never does.
+- **Two modules know the backends**: `src/nimarray/backend.nim`, which has every request under
+  its name with its documentation, and `src/nimarray/dispatch.nim`, which has what a macro
+  writes (decision 0037): the enum `Backend`, the type `Array` (a reference to a variant over
+  the backends; decision 0023) and, for each request, a procedure with a branch per backend
+  (`unaryAt`). A backend is reached directly, with a `case`. No other module of the library
+  names a backend, and a function of the standard never does.
+- **The list of backends is closed when a program is built** (decision 0037): the library's
+  own, `cpu` and `tape`, then the ones of `-d:nimarrayBackends=tally,other`, which the
+  program's module `nimarray_backends` imports and exports. `declareBackends`
+  (`src/nimarray/compat/backends.nim`, body in `backendsbody.nim`) writes the branches from
+  the list. A new request adds its `...On` procedure to `dispatch.nim`, one `request(...)`
+  line to `backendsbody.nim`, and its documented procedure to `backend.nim`. The body of the
+  macro is text handling only (strings, no seq, no procedure of another module): on Nimony a
+  macro is a program of its own.
 - **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
   `Stored`, `Elementwise`, `Indexed`, `Viewed`, `Shaped`, `Reduced`, `Arranged`, `Multiplied`, one per capability, every requirement spelled out
   (`Viewed` includes `memory`, the whole buffer as one row, which the drawings need). A
   backend satisfies the ones it can; `backend.nim` calls it through procedures generic over
   them. A user's program never names a concept.
-- **To add a backend**: a module in `src/nimarray/backends/`, a name in `Backend`, a field in
-  `Array`, a branch in each `case` of `backend.nim` (the compiler lists the missing ones), its
-  capabilities in `has`, and the conformance test passing on the targets it supports.
+- **Everything follows from a backend's name.** For `tally`: the type `TallyArray`,
+  `emptyTallyArray()`, the constant `tallyCapabilities` (a set of `Capability`, the concepts
+  it says it satisfies; `has` reads it), and it becomes `bkTally`. `own(a, TallyArray)` and
+  `asarray(own)` take a backend's own array out of an `Array` and put one in.
+- **To add a backend to the library**: a module in `src/nimarray/backends/`, its name in the
+  list of `backendsbody.nim`, and the conformance test passing on the targets it supports.
+  **From outside**: the page *Backends* (`docs/backends.nim`) says how, and
+  `tests/outside/tally.nim` is one, which the tests run with
+  (`--path:tests/outside -d:nimarrayBackends=tally`, on the three targets, in CI).
+- A test does not name a backend where it means a capability: `has(backend, capViews)`, not
+  `backend == bkCpu`, so that it holds for a backend it has never heard of.
 - A function of the standard is written once, in `src/nimarray/functions.nim`: it promotes its
   arguments (`resultType`, decision 0012) and asks the backend for one operation (`apply`). It
   never changes its arguments (decision 0014).
@@ -130,7 +148,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - `join` takes a seq of arrays, and Nimony at the pin does not match a concept's requirement
   with a `seq[Self]` parameter: it is the one request that is not in a concept, and
   `backend.nim` calls each backend's `join` by name.
-- There are two backends: `bkCpu`, the reference implementation, which computes, and
+- The library has two backends: `bkCpu`, the reference implementation, which computes, and
   `bkTape`, a toy that records each request, with the dtype and the shape of its answer, and
   runs them on the CPU backend when the numbers are read. It is neither indexed nor viewed
   (its arrays are not places in memory). A test of a function runs on every backend
@@ -271,13 +289,19 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   user starts, with examples that CI runs on the three targets. From the day it exists, a
   pull request that changes the public interface updates the guide in the same pull request.
 - Something not meant for users is not exported, or lives in a module whose doc comment says
-  it is internal.
+  it is internal. A module whose doc comment starts with `Internal:` is left out of the
+  Reference and of the check. A name of it that a program may use is exported again by name
+  by a module that is in, with its doc comment under that line (`export dispatch.Backend` in
+  `backend.nim`): it is how a name that a macro writes is documented.
 
 ## Writing for two compilers
 
 - Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
   and `nim js -d:nodejs -r tests/all.nim` (needs Node, which only runs the tests: the target
-  of the JavaScript is the browser).
+  of the JavaScript is the browser). After a change to `backend.nim`, `dispatch.nim`, the
+  concepts or the macro, run them also with the backend from outside: add
+  `--path:tests/outside -d:nimarrayBackends=tally` (on Nimony, in `NIMONY_FLAGS`, with the
+  whole path).
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
 - What differs between the two compilers is on the page *Nim 2 and Nimony*
@@ -351,17 +375,20 @@ src/nimarray/           the library; version.nim has the version
   reshaping.nim         NumPy's rule for a reshape without a copy (ported)
   ops.nim               the elementwise operations, as two enums
   concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied
-  backend.nim           Array, and the one place that reaches the backends
+  backend.nim           every request to a backend under its name, documented; exports Backend and Array
+  dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
-  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim
+  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim,
+                        backends.nim (the macro declareBackends; its body is backendsbody.nim)
   compat/plugins/       Nimony's plugin for syntax.nim: index.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
@@ -391,6 +418,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
   switches.nim          the page Switches: the compile switches the library reads
+  backends.nim          the page Backends: the ones there are, what each can do, how a program adds one
   devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
 ```
 
@@ -504,7 +532,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
+- A living page (home, roadmap, coverage map, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,

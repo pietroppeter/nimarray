@@ -1,0 +1,589 @@
+type
+  Backend* = enum
+    bkCpu, bkTape, bkTally
+  Array* = ref object
+    case bk: Backend
+    of bkCpu: cpu: CpuArray
+    of bkTape: tape: TapeArray
+    of bkTally: tally: TallyArray
+proc nameAt*(b: Backend): string =
+  case b
+  of bkCpu:
+    result = "cpu"
+  of bkTape:
+    result = "tape"
+  of bkTally:
+    result = "tally"
+proc hasAt*(b: Backend; c: Capability): bool =
+  case b
+  of bkCpu:
+    result = c in cpuCapabilities
+  of bkTape:
+    result = c in tapeCapabilities
+  of bkTally:
+    result = c in tallyCapabilities
+proc backendAt*(a: Array): Backend =
+  result = a.bk
+proc lacks(b: Backend; what: string) {.canFail.} =
+  fail("the backend " & nameAt(b) & " has no " & what)
+proc own*(a: Array; T: typedesc[CpuArray]): CpuArray {.canFail.} =
+  if a.bk != bkCpu: fail("an array on the backend " & nameAt(a.bk) & " is not on cpu")
+  result = a.cpu
+proc asarray*(own: CpuArray): Array =
+  result = Array(bk: bkCpu, cpu: own)
+proc own*(a: Array; T: typedesc[TapeArray]): TapeArray {.canFail.} =
+  if a.bk != bkTape: fail("an array on the backend " & nameAt(a.bk) & " is not on tape")
+  result = a.tape
+proc asarray*(own: TapeArray): Array =
+  result = Array(bk: bkTape, tape: own)
+proc own*(a: Array; T: typedesc[TallyArray]): TallyArray {.canFail.} =
+  if a.bk != bkTally: fail("an array on the backend " & nameAt(a.bk) & " is not on tally")
+  result = a.tally
+proc asarray*(own: TallyArray): Array =
+  result = Array(bk: bkTally, tally: own)
+proc dtypeAt*(a: Array): DType =
+  case a.bk
+  of bkCpu:
+    result = dtypeOn(a.cpu)
+  of bkTape:
+    result = dtypeOn(a.tape)
+  of bkTally:
+    result = dtypeOn(a.tally)
+proc shapeAt*(a: Array): seq[int] =
+  case a.bk
+  of bkCpu:
+    result = shapeOn(a.cpu)
+  of bkTape:
+    result = shapeOn(a.tape)
+  of bkTally:
+    result = shapeOn(a.tally)
+proc loadAt*(v: Values; b: Backend): Array {.canFail.} =
+  case b
+  of bkCpu:
+    result = Array(bk: bkCpu, cpu: emptyCpuArray())
+    loadOn(result.cpu, v)
+  of bkTape:
+    result = Array(bk: bkTape, tape: emptyTapeArray())
+    loadOn(result.tape, v)
+  of bkTally:
+    result = Array(bk: bkTally, tally: emptyTallyArray())
+    loadOn(result.tally, v)
+proc valuesAt*(a: Array): Values {.canFail.} =
+  case a.bk
+  of bkCpu:
+    result = valuesOn(a.cpu)
+  of bkTape:
+    result = valuesOn(a.tape)
+  of bkTally:
+    result = valuesOn(a.tally)
+proc copyAt*(a: Array): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    result = Array(bk: bkCpu, cpu: copyOn(a.cpu))
+  of bkTape:
+    result = Array(bk: bkTape, tape: copyOn(a.tape))
+  of bkTally:
+    result = Array(bk: bkTally, tally: copyOn(a.tally))
+proc filledAt*(dtype: DType; shape: seq[int]; s: Scalar; b: Backend): Array {.canFail.} =
+  case b
+  of bkCpu:
+    result = Array(bk: bkCpu, cpu: emptyCpuArray())
+    fillOn(result.cpu, dtype, shape, s)
+  of bkTape:
+    result = Array(bk: bkTape, tape: emptyTapeArray())
+    fillOn(result.tape, dtype, shape, s)
+  of bkTally:
+    result = Array(bk: bkTally, tally: emptyTallyArray())
+    fillOn(result.tally, dtype, shape, s)
+proc unaryAt*(op: UnaryOp; a: Array): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capElementwise in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: unaryOn(op, a.cpu))
+    else:
+      result = a
+      lacks(bkCpu, "elementwise operations")
+  of bkTape:
+    when capElementwise in tapeCapabilities:
+      result = Array(bk: bkTape, tape: unaryOn(op, a.tape))
+    else:
+      result = a
+      lacks(bkTape, "elementwise operations")
+  of bkTally:
+    when capElementwise in tallyCapabilities:
+      result = Array(bk: bkTally, tally: unaryOn(op, a.tally))
+    else:
+      result = a
+      lacks(bkTally, "elementwise operations")
+proc binaryAt*(op: BinaryOp; a, b: Array): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capElementwise in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: binaryOn(op, a.cpu, b.cpu))
+    else:
+      result = a
+      lacks(bkCpu, "elementwise operations")
+  of bkTape:
+    when capElementwise in tapeCapabilities:
+      result = Array(bk: bkTape, tape: binaryOn(op, a.tape, b.tape))
+    else:
+      result = a
+      lacks(bkTape, "elementwise operations")
+  of bkTally:
+    when capElementwise in tallyCapabilities:
+      result = Array(bk: bkTally, tally: binaryOn(op, a.tally, b.tally))
+    else:
+      result = a
+      lacks(bkTally, "elementwise operations")
+proc astypeAt*(a: Array; to: DType; copy: bool): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capElementwise in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: astypeOn(a.cpu, to, copy))
+    else:
+      result = a
+      lacks(bkCpu, "elementwise operations")
+  of bkTape:
+    when capElementwise in tapeCapabilities:
+      result = Array(bk: bkTape, tape: astypeOn(a.tape, to, copy))
+    else:
+      result = a
+      lacks(bkTape, "elementwise operations")
+  of bkTally:
+    when capElementwise in tallyCapabilities:
+      result = Array(bk: bkTally, tally: astypeOn(a.tally, to, copy))
+    else:
+      result = a
+      lacks(bkTally, "elementwise operations")
+proc selectAt*(c, a, b: Array): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capElementwise in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: selectOn(c.cpu, a.cpu, b.cpu))
+    else:
+      result = a
+      lacks(bkCpu, "elementwise operations")
+  of bkTape:
+    when capElementwise in tapeCapabilities:
+      result = Array(bk: bkTape, tape: selectOn(c.tape, a.tape, b.tape))
+    else:
+      result = a
+      lacks(bkTape, "elementwise operations")
+  of bkTally:
+    when capElementwise in tallyCapabilities:
+      result = Array(bk: bkTally, tally: selectOn(c.tally, a.tally, b.tally))
+    else:
+      result = a
+      lacks(bkTally, "elementwise operations")
+proc itemAt*(a: Array; index: openArray[int]): Scalar {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capIndexed in cpuCapabilities:
+      result = itemOn(a.cpu, index)
+    else:
+      result = scalar(false)
+      lacks(bkCpu, "indexing: read its values first")
+  of bkTape:
+    when capIndexed in tapeCapabilities:
+      result = itemOn(a.tape, index)
+    else:
+      result = scalar(false)
+      lacks(bkTape, "indexing: read its values first")
+  of bkTally:
+    when capIndexed in tallyCapabilities:
+      result = itemOn(a.tally, index)
+    else:
+      result = scalar(false)
+      lacks(bkTally, "indexing: read its values first")
+proc setItemAt*(a: Array; index: openArray[int]; s: Scalar) {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capIndexed in cpuCapabilities:
+      setItemOn(a.cpu, index, s)
+    else:
+      lacks(bkCpu, "indexing: its arrays are not written to")
+  of bkTape:
+    when capIndexed in tapeCapabilities:
+      setItemOn(a.tape, index, s)
+    else:
+      lacks(bkTape, "indexing: its arrays are not written to")
+  of bkTally:
+    when capIndexed in tallyCapabilities:
+      setItemOn(a.tally, index, s)
+    else:
+      lacks(bkTally, "indexing: its arrays are not written to")
+proc writeAt*(a, b: Array) {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capIndexed in cpuCapabilities:
+      writeOn(a.cpu, b.cpu)
+    else:
+      lacks(bkCpu, "indexing: its arrays are not written to")
+  of bkTape:
+    when capIndexed in tapeCapabilities:
+      writeOn(a.tape, b.tape)
+    else:
+      lacks(bkTape, "indexing: its arrays are not written to")
+  of bkTally:
+    when capIndexed in tallyCapabilities:
+      writeOn(a.tally, b.tally)
+    else:
+      lacks(bkTally, "indexing: its arrays are not written to")
+proc writeableAt*(a: Array): bool =
+  case a.bk
+  of bkCpu:
+    when capIndexed in cpuCapabilities:
+      result = writeableOn(a.cpu)
+    else:
+      result = false
+  of bkTape:
+    when capIndexed in tapeCapabilities:
+      result = writeableOn(a.tape)
+    else:
+      result = false
+  of bkTally:
+    when capIndexed in tallyCapabilities:
+      result = writeableOn(a.tally)
+    else:
+      result = false
+proc lockAt*(a: Array) =
+  case a.bk
+  of bkCpu:
+    when capIndexed in cpuCapabilities:
+      lockOn(a.cpu)
+    else:
+      discard
+  of bkTape:
+    when capIndexed in tapeCapabilities:
+      lockOn(a.tape)
+    else:
+      discard
+  of bkTally:
+    when capIndexed in tallyCapabilities:
+      lockOn(a.tally)
+    else:
+      discard
+proc stridesAt*(a: Array): seq[int] {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capViews in cpuCapabilities:
+      result = stridesOn(a.cpu)
+    else:
+      result = @[]
+      lacks(bkCpu, "strides")
+  of bkTape:
+    when capViews in tapeCapabilities:
+      result = stridesOn(a.tape)
+    else:
+      result = @[]
+      lacks(bkTape, "strides")
+  of bkTally:
+    when capViews in tallyCapabilities:
+      result = stridesOn(a.tally)
+    else:
+      result = @[]
+      lacks(bkTally, "strides")
+proc offsetAt*(a: Array): int {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capViews in cpuCapabilities:
+      result = offsetOn(a.cpu)
+    else:
+      result = 0
+      lacks(bkCpu, "strides")
+  of bkTape:
+    when capViews in tapeCapabilities:
+      result = offsetOn(a.tape)
+    else:
+      result = 0
+      lacks(bkTape, "strides")
+  of bkTally:
+    when capViews in tallyCapabilities:
+      result = offsetOn(a.tally)
+    else:
+      result = 0
+      lacks(bkTally, "strides")
+proc sharesMemoryAt*(a, b: Array): bool =
+  case a.bk
+  of bkCpu:
+    when capViews in cpuCapabilities:
+      result = sharesMemoryOn(a.cpu, b.cpu)
+    else:
+      result = false
+  of bkTape:
+    when capViews in tapeCapabilities:
+      result = sharesMemoryOn(a.tape, b.tape)
+    else:
+      result = false
+  of bkTally:
+    when capViews in tallyCapabilities:
+      result = sharesMemoryOn(a.tally, b.tally)
+    else:
+      result = false
+proc memoryAt*(a: Array): Values {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capViews in cpuCapabilities:
+      result = memoryOn(a.cpu)
+    else:
+      result = emptyValues(dtypeOn(a.cpu), @[0])
+      lacks(bkCpu, "strides")
+  of bkTape:
+    when capViews in tapeCapabilities:
+      result = memoryOn(a.tape)
+    else:
+      result = emptyValues(dtypeOn(a.tape), @[0])
+      lacks(bkTape, "strides")
+  of bkTally:
+    when capViews in tallyCapabilities:
+      result = memoryOn(a.tally)
+    else:
+      result = emptyValues(dtypeOn(a.tally), @[0])
+      lacks(bkTally, "strides")
+proc reshapeAt*(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capShaped in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: reshapeOn(a.cpu, shape, mode))
+    else:
+      result = a
+      lacks(bkCpu, "other shapes: read its values first")
+  of bkTape:
+    when capShaped in tapeCapabilities:
+      result = Array(bk: bkTape, tape: reshapeOn(a.tape, shape, mode))
+    else:
+      result = a
+      lacks(bkTape, "other shapes: read its values first")
+  of bkTally:
+    when capShaped in tallyCapabilities:
+      result = Array(bk: bkTally, tally: reshapeOn(a.tally, shape, mode))
+    else:
+      result = a
+      lacks(bkTally, "other shapes: read its values first")
+proc permuteAt*(a: Array; axes: seq[int]): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capShaped in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: permuteOn(a.cpu, axes))
+    else:
+      result = a
+      lacks(bkCpu, "other shapes: read its values first")
+  of bkTape:
+    when capShaped in tapeCapabilities:
+      result = Array(bk: bkTape, tape: permuteOn(a.tape, axes))
+    else:
+      result = a
+      lacks(bkTape, "other shapes: read its values first")
+  of bkTally:
+    when capShaped in tallyCapabilities:
+      result = Array(bk: bkTally, tally: permuteOn(a.tally, axes))
+    else:
+      result = a
+      lacks(bkTally, "other shapes: read its values first")
+proc sliceAt*(a: Array; axis, start, stop, step: int): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capShaped in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: sliceOn(a.cpu, axis, start, stop, step))
+    else:
+      result = a
+      lacks(bkCpu, "other shapes: read its values first")
+  of bkTape:
+    when capShaped in tapeCapabilities:
+      result = Array(bk: bkTape, tape: sliceOn(a.tape, axis, start, stop, step))
+    else:
+      result = a
+      lacks(bkTape, "other shapes: read its values first")
+  of bkTally:
+    when capShaped in tallyCapabilities:
+      result = Array(bk: bkTally, tally: sliceOn(a.tally, axis, start, stop, step))
+    else:
+      result = a
+      lacks(bkTally, "other shapes: read its values first")
+proc broadcastToAt*(a: Array; shape: seq[int]): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capShaped in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: broadcastToOn(a.cpu, shape))
+    else:
+      result = a
+      lacks(bkCpu, "other shapes: read its values first")
+  of bkTape:
+    when capShaped in tapeCapabilities:
+      result = Array(bk: bkTape, tape: broadcastToOn(a.tape, shape))
+    else:
+      result = a
+      lacks(bkTape, "other shapes: read its values first")
+  of bkTally:
+    when capShaped in tallyCapabilities:
+      result = Array(bk: bkTally, tally: broadcastToOn(a.tally, shape))
+    else:
+      result = a
+      lacks(bkTally, "other shapes: read its values first")
+proc reduceAt*(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capReduced in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: reduceOn(op, a.cpu, axes, keepdims))
+    else:
+      result = a
+      lacks(bkCpu, "reductions")
+  of bkTape:
+    when capReduced in tapeCapabilities:
+      result = Array(bk: bkTape, tape: reduceOn(op, a.tape, axes, keepdims))
+    else:
+      result = a
+      lacks(bkTape, "reductions")
+  of bkTally:
+    when capReduced in tallyCapabilities:
+      result = Array(bk: bkTally, tally: reduceOn(op, a.tally, axes, keepdims))
+    else:
+      result = a
+      lacks(bkTally, "reductions")
+proc scanAt*(op: ReduceOp; a: Array; axis: int): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capReduced in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: scanOn(op, a.cpu, axis))
+    else:
+      result = a
+      lacks(bkCpu, "reductions")
+  of bkTape:
+    when capReduced in tapeCapabilities:
+      result = Array(bk: bkTape, tape: scanOn(op, a.tape, axis))
+    else:
+      result = a
+      lacks(bkTape, "reductions")
+  of bkTally:
+    when capReduced in tallyCapabilities:
+      result = Array(bk: bkTally, tally: scanOn(op, a.tally, axis))
+    else:
+      result = a
+      lacks(bkTally, "reductions")
+proc joinAt*(parts: openArray[Array]; axis: int): Array {.canFail.} =
+  case parts[0].bk
+  of bkCpu:
+    when capArranged in cpuCapabilities:
+      var own: seq[CpuArray] = @[]
+      for p in parts: own.add p.cpu
+      result = Array(bk: bkCpu, cpu: join(own, axis))
+    else:
+      result = parts[0]
+      lacks(bkCpu, "joining, taking or sorting")
+  of bkTape:
+    when capArranged in tapeCapabilities:
+      var own: seq[TapeArray] = @[]
+      for p in parts: own.add p.tape
+      result = Array(bk: bkTape, tape: join(own, axis))
+    else:
+      result = parts[0]
+      lacks(bkTape, "joining, taking or sorting")
+  of bkTally:
+    when capArranged in tallyCapabilities:
+      var own: seq[TallyArray] = @[]
+      for p in parts: own.add p.tally
+      result = Array(bk: bkTally, tally: join(own, axis))
+    else:
+      result = parts[0]
+      lacks(bkTally, "joining, taking or sorting")
+proc takeAt*(a, indices: Array; axis: int): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capArranged in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: takeOn(a.cpu, indices.cpu, axis))
+    else:
+      result = a
+      lacks(bkCpu, "joining, taking or sorting")
+  of bkTape:
+    when capArranged in tapeCapabilities:
+      result = Array(bk: bkTape, tape: takeOn(a.tape, indices.tape, axis))
+    else:
+      result = a
+      lacks(bkTape, "joining, taking or sorting")
+  of bkTally:
+    when capArranged in tallyCapabilities:
+      result = Array(bk: bkTally, tally: takeOn(a.tally, indices.tally, axis))
+    else:
+      result = a
+      lacks(bkTally, "joining, taking or sorting")
+proc sortAt*(a: Array; axis: int; descending: bool): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capArranged in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: sortOn(a.cpu, axis, descending))
+    else:
+      result = a
+      lacks(bkCpu, "joining, taking or sorting")
+  of bkTape:
+    when capArranged in tapeCapabilities:
+      result = Array(bk: bkTape, tape: sortOn(a.tape, axis, descending))
+    else:
+      result = a
+      lacks(bkTape, "joining, taking or sorting")
+  of bkTally:
+    when capArranged in tallyCapabilities:
+      result = Array(bk: bkTally, tally: sortOn(a.tally, axis, descending))
+    else:
+      result = a
+      lacks(bkTally, "joining, taking or sorting")
+proc argsortAt*(a: Array; axis: int; descending: bool): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capArranged in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: argsortOn(a.cpu, axis, descending))
+    else:
+      result = a
+      lacks(bkCpu, "joining, taking or sorting")
+  of bkTape:
+    when capArranged in tapeCapabilities:
+      result = Array(bk: bkTape, tape: argsortOn(a.tape, axis, descending))
+    else:
+      result = a
+      lacks(bkTape, "joining, taking or sorting")
+  of bkTally:
+    when capArranged in tallyCapabilities:
+      result = Array(bk: bkTally, tally: argsortOn(a.tally, axis, descending))
+    else:
+      result = a
+      lacks(bkTally, "joining, taking or sorting")
+proc searchAt*(a, probes: Array; right: bool): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capArranged in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: searchOn(a.cpu, probes.cpu, right))
+    else:
+      result = a
+      lacks(bkCpu, "joining, taking or sorting")
+  of bkTape:
+    when capArranged in tapeCapabilities:
+      result = Array(bk: bkTape, tape: searchOn(a.tape, probes.tape, right))
+    else:
+      result = a
+      lacks(bkTape, "joining, taking or sorting")
+  of bkTally:
+    when capArranged in tallyCapabilities:
+      result = Array(bk: bkTally, tally: searchOn(a.tally, probes.tally, right))
+    else:
+      result = a
+      lacks(bkTally, "joining, taking or sorting")
+proc matrixProductAt*(a, b: Array): Array {.canFail.} =
+  case a.bk
+  of bkCpu:
+    when capMultiplied in cpuCapabilities:
+      result = Array(bk: bkCpu, cpu: matrixProductOn(a.cpu, b.cpu))
+    else:
+      result = a
+      lacks(bkCpu, "matrix product")
+  of bkTape:
+    when capMultiplied in tapeCapabilities:
+      result = Array(bk: bkTape, tape: matrixProductOn(a.tape, b.tape))
+    else:
+      result = a
+      lacks(bkTape, "matrix product")
+  of bkTally:
+    when capMultiplied in tallyCapabilities:
+      result = Array(bk: bkTally, tally: matrixProductOn(a.tally, b.tally))
+    else:
+      result = a
+      lacks(bkTally, "matrix product")
+

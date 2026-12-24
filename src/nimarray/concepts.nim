@@ -17,6 +17,12 @@
 import dtypes, values, scalars, ops, shapes
 
 type
+  Capability* = enum
+    ## What a backend can do, beyond holding numbers: one name per concept below, `Stored`
+    ## apart, which every backend is. A backend says which it has in a constant, a set of
+    ## these (`cpuCapabilities`), and `has(backend, capability)` reads it.
+    capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied
+
   Stored* = concept
     ## Every backend: its array says what it holds, and numbers can enter and leave it.
     proc dtype(a: Self): DType

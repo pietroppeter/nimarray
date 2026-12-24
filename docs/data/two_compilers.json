@@ -348,8 +348,17 @@
       "title": "A `macro` used by two modules compiled at once",
       "nim2": "A macro runs inside the compiler, once per call.",
       "nimony": "A `macro` is compiled into a program, and each call writes its arguments to one file per macro (`nimcache/macro_<name>.in.nif`) and reads the answer from another. Modules are compiled several at once, so two modules that call the same macro can read each other's answer: one call got the expansion of another, silently, or the build failed with `open failed`. Seen with the brackets: `a[0 .. 6]` in one module came back as an index of another module.",
-      "do": "What looks at syntax is a plugin on Nimony (`template ix(i: untyped): untyped {.plugin: \"plugins/index\".}`), a macro on Nim 2, in `src/nimarray/compat/syntax.nim`. A plugin's files are named by a checksum of its input, so calls do not meet.",
+      "do": "What looks at syntax is a plugin on Nimony (`template ix(i: untyped): untyped {.plugin: \"plugins/index\".}`), a macro on Nim 2, in `src/nimarray/compat/syntax.nim`. A plugin's files are named by a checksum of its input, so calls do not meet. A macro that only the library calls, once, from one module, does not meet this: `declareBackends` (`src/nimarray/compat/backends.nim`) is one.",
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimony/macro_plugin.nim`, `runMacroPlugin`, and `tests/all.nim`, which failed one run in two before the plugins"
+    },
+    {
+      "id": "macro-types-later",
+      "area": "Metaprogramming",
+      "title": "A type that a macro declares, used further down the same module",
+      "nim2": "Works: what a macro declares at the top level is there for the lines that follow it.",
+      "nimony": "The enum and the object type that a macro call declared were `undeclared identifier` for the lines after the call, in the same module; the procedures the same call declared were found. A module that imports that module sees all of them.",
+      "do": "A macro that declares types is called in a module of its own, with nothing after it that needs them: `src/nimarray/dispatch.nim` holds what `declareBackends` writes, and `backend.nim` imports it.",
+      "checked": "here, at the pin, in the step An open set of backends (24 December 2026): `backend.nim` called the macro itself at first, and `sh tools/nimonytest.sh` listed `Backend`, `Array` and `bkCpu` as undeclared"
     },
     {
       "id": "macro-helpers",

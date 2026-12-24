@@ -57,6 +57,13 @@ jobs:
       - name: Tests on JavaScript
         run: nim js -d:nodejs -r tests/all.nim
 
+      # decision 0037: a program adds a backend when it is built. The same tests, and so the
+      # conformance test, with the backend of tests/outside beside the library's own
+      - name: Tests with a backend from outside, on Nim and on JavaScript
+        run: |
+          nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim
+          nim js -d:nodejs --path:tests/outside -d:nimarrayBackends=tally -r tests/all.nim
+
   nimony:
     runs-on: ubuntu-24.04
     steps:
@@ -94,6 +101,10 @@ jobs:
       # nothing is marked `raises`; the same tests must compile and pass that way too
       - name: Tests on Nimony, with -d:nimarrayStop
         run: NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh
+
+      # decision 0037, on Nimony: the macro that writes the branches is another program there
+      - name: Tests on Nimony, with a backend from outside
+        run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
 
   pages:
     runs-on: ubuntu-24.04

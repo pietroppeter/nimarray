@@ -58,7 +58,7 @@ proc main() {.canFail.} =
     assert sameInts(toInts(-m ∙ m), @[-7, -10, -15, -22]) and sameInts(toInts(2 * m ∙ m), @[14, 20, 30, 44])
     assert sameInts(toInts(m.matmul(m)), @[7, 10, 15, 22])
     assert sameInts(toInts(m.T ∙ m), @[10, 14, 14, 20]) and sameInts(toInts(m.T.T), @[1, 2, 3, 4])
-    assert sameInts(toInts(m.mT), @[1, 3, 2, 4]) and fails(small.T) and sharesMemory(m.T, m) == (backend == bkCpu)
+    assert sameInts(toInts(m.mT), @[1, 3, 2, 4]) and fails(small.T) and sharesMemory(m.T, m) == has(backend, capViews)
     # a number where a function takes an array
     assert sameInts(toInts(maximum(m, 3)), @[3, 3, 3, 4]) and sameInts(toInts(minimum(2, m)), @[1, 2, 2, 2])
     assert dtype(maximum(small, 2)) == dtInt8 and dtype(maximum(small, 0.5)) == dtFloat64
