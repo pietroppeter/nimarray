@@ -1,0 +1,14 @@
+{
+ "about": "What other documentation tools do for agents, each read from its own repository on 24 December 2026 (the file named in `source`). Written by hand.",
+ "tools": [
+  {"tool": "ExDoc", "for": "Elixir", "since": "0.40.0, 20 Jan 2026", "does": "llms.txt by default, every page as Markdown, a Copy Markdown button", "how": "built in", "source": "https://github.com/elixir-lang/ex_doc/blob/main/CHANGELOG.md"},
+  {"tool": "pkgdown", "for": "R", "since": "2.2.0", "does": "llms.txt and a .md of every page, on by default", "how": "built in", "source": "https://github.com/r-lib/pkgdown/blob/main/NEWS.md"},
+  {"tool": "Quarto", "for": "any", "since": "1.9", "does": "llms.txt and a .llms.md beside every page, with the option llms-txt", "how": "an option", "source": "https://github.com/quarto-dev/quarto-cli/blob/main/news/changelog-1.9.md"},
+  {"tool": "Great Docs", "for": "Python", "since": "0.18.0", "does": "everything in the table above", "how": "built in", "source": "https://github.com/posit-dev/great-docs"},
+  {"tool": "Docusaurus", "for": "JavaScript", "since": "", "does": "llms.txt, llms-full.txt, a .md per page if asked", "how": "a plugin", "source": "https://github.com/rachfop/docusaurus-plugin-llms"},
+  {"tool": "VitePress", "for": "JavaScript", "since": "", "does": "llms.txt, llms-full.txt, Copy and Download as Markdown buttons", "how": "a plugin", "source": "https://github.com/okineadev/vitepress-plugin-llms"},
+  {"tool": "MkDocs", "for": "Python", "since": "", "does": "llms.txt and a .md of each listed page (the plugin is in maintenance mode)", "how": "a plugin", "source": "https://github.com/pawamoy/mkdocs-llmstxt"},
+  {"tool": "Sphinx", "for": "Python", "since": "", "does": "llms.txt and llms-full.txt (the plugin is deprecated, and names NVIDIA's sphinx-llm as its successor)", "how": "a plugin", "source": "https://github.com/jdillard/sphinx-llms-txt"},
+  {"tool": "tabelline", "for": "Nim", "since": "Nov 2026", "does": "llms.txt, the reference as api.md and api.json, two skills with eval cases, a Claude Code plugin", "how": "by hand, in docs/agents.nim", "source": "https://github.com/pietroppeter/tabelline/blob/main/docs/agents.nim"}
+ ]
+}

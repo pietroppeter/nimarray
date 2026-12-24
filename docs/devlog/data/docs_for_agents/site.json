@@ -1,0 +1,220 @@
+{
+ "about": "What the built site of nimarray gives a program that reads it, measured by measure.py on the pages of 24 December 2026, this post left out.",
+ "pages": [
+  {
+   "page": "devlog/one-array-two-backends/",
+   "html_bytes": 284059,
+   "text_chars": 137661,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/the-reference-cpu-backend/",
+   "html_bytes": 307280,
+   "text_chars": 126933,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/where-arrays-are-used/",
+   "html_bytes": 316686,
+   "text_chars": 125300,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/why-many-dimensions/",
+   "html_bytes": 1023379,
+   "text_chars": 122477,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "api/",
+   "html_bytes": 295253,
+   "text_chars": 101364,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/pictures-of-an-array/",
+   "html_bytes": 800859,
+   "text_chars": 98197,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/the-first-thirty-functions/",
+   "html_bytes": 223762,
+   "text_chars": 88894,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/labels-and-chunks/",
+   "html_bytes": 176380,
+   "text_chars": 86575,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/why-arrays/",
+   "html_bytes": 353380,
+   "text_chars": 83055,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/the-array-api-standard/",
+   "html_bytes": 178790,
+   "text_chars": 79824,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/tensors-and-arrays-in-nim/",
+   "html_bytes": 184206,
+   "text_chars": 76208,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/how-other-languages-do-arrays/",
+   "html_bytes": 145544,
+   "text_chars": 75908,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "decisions/",
+   "html_bytes": 110214,
+   "text_chars": 75408,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/the-referee/",
+   "html_bytes": 111326,
+   "text_chars": 48402,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/the-look-iterated/",
+   "html_bytes": 137054,
+   "text_chars": 46183,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "roadmap/",
+   "html_bytes": 84984,
+   "text_chars": 42276,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/a-stage-for-an-array/",
+   "html_bytes": 85473,
+   "text_chars": 33954,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "agents/",
+   "html_bytes": 45032,
+   "text_chars": 31620,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "coverage/",
+   "html_bytes": 99574,
+   "text_chars": 24664,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "two-compilers/",
+   "html_bytes": 60790,
+   "text_chars": 22350,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "side-quests/",
+   "html_bytes": 50262,
+   "text_chars": 19987,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/docs-that-cannot-lie/",
+   "html_bytes": 27771,
+   "text_chars": 13940,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "",
+   "html_bytes": 21362,
+   "text_chars": 9114,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "switches/",
+   "html_bytes": 36156,
+   "text_chars": 7129,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  },
+  {
+   "page": "devlog/",
+   "html_bytes": 13448,
+   "text_chars": 5421,
+   "description": true,
+   "markdown_link": false,
+   "llms_link": false
+  }
+ ],
+ "count": 25,
+ "html_bytes": 5173024,
+ "text_chars": 1582844,
+ "files": {
+  "llms.txt": false,
+  "llms-full.txt": false,
+  "sitemap.xml": false,
+  "robots.txt": false,
+  "api.md": false,
+  "api.json": false,
+  "skill.md": false,
+  ".well-known/agent-skills/index.json": false,
+  "search.json": false
+ },
+ "markdown_pages": 0
+}

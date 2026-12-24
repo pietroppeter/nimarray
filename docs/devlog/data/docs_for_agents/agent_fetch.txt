@@ -1,0 +1,19 @@
+# What one agent's tool got from the live site on 24 December 2026: Claude Code's WebFetch, which
+# turns a page into text and hands at most 100,000 characters of it to a model. Two calls, with
+# what was asked and what came back, shortened. One tool, one day: an example, not a survey.
+
+https://pietroppeter.github.io/nimarray/api/
+  asked: the signatures and examples of isdtype and matmul, the signature of setElementAt
+  page as text: 114393 characters
+  read: 100000 characters
+  not read: 14393 characters
+  isdtype: found, three signatures and the example with its output
+  matmul: found, the signature and the example with its output
+  setElementAt: "Not in the content I received."
+  last line received: "    echo fit(scalar(3), dtFloa"
+
+https://pietroppeter.github.io/nimarray/
+  asked: how to install it, the least code to make an array and add two, which page to read next
+  install: "Not on this page."
+  code: "Not on this page."
+  next page: the Reference, as the relative link api/

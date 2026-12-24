@@ -1,0 +1,15 @@
+{
+ "about": "Numbers on who requests llms.txt, copied by hand from Ahrefs' study (Louise Linehan, We Analyzed 137K Sites: 97% of llms.txt Files Never Get Read, 15 June 2026), read on 24 December 2026. It looked at the file at the root of every domain in Ahrefs Web Analytics with traffic in May 2026, and at every request for it.",
+ "source": "https://ahrefs.com/blog/llmstxt-study/",
+ "month": "May 2026",
+ "domains": 137210,
+ "publish_percent": 28,
+ "never_requested_percent": 97,
+ "domains_with_requests": 1100,
+ "requests": 22000,
+ "bots_percent_of_requests": 96,
+ "ai_bots_percent_of_requests": 19.5,
+ "ai_agents_percent_of_requests": 10.5,
+ "seo_audit_tools_percent_of_requests": 21.7,
+ "caveats": "Ahrefs' customers are more technical than the web at large, so 28% is an upper bound; and 'fetched' does not mean 'read'."
+}
