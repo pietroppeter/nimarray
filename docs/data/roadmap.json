@@ -227,7 +227,7 @@
         "owner": "Show why arrays have many dimensions",
         "status": "done",
         "post": "why-many-dimensions",
-        "pr": "PRNUM"
+        "pr": "42"
       },
       {
         "id": "side-three-arrays",
