@@ -179,7 +179,8 @@
           "title": "The first thirty functions",
           "what": "The first functions are picked by use (Pietro, 24 December 2026): the names most libraries call, in the standard's spelling, taken in order from the ranking of the post Where arrays are used (docs/devlog/data/where_arrays_are_used/survey.json). It starts with creation (asarray, zeros, empty, arange, ones, full, linspace), the reductions (any, all, sum, mean, max, min), where, concat, isnan and the types. What a logistic regression needs and the ranking puts lower (a matrix product, indexing) is added, because milestone M2 depends on it. Left by the step The reference CPU backend (its post has the measurements): indexing with brackets, as a choice with options for Pietro (slices are `slice(a, axis, start, stop, step)` today), and an index that is a whole number and drops the axis; a float converted to an integer, and complex numbers; a tuple of axes in `flip`; in-place operators; integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop, which removes Nim's field checks (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations; adding two arrays of four numbers costs about 160 ns on C); joining the loops of `x * y + z` (4 times on C), by the tape or at compile time.",
           "done_when": "Each is done in the coverage map: NumPy's values on both compilers.",
-          "status": "planned"
+          "owner": "Build the first thirty functions",
+          "status": "started"
         },
         {
           "id": "random",
