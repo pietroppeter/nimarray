@@ -170,9 +170,14 @@ it plainly: "unconventional indexing breaks many people's assumptions that all a
 indexing with 1", and "the most frustrating bugs would be incorrect results or segfaults". Its
 example is a loop `for i = 1:length(src)` marked `@inbounds`.
 
-Yuri Vishnevsky's essay *Why I no longer recommend Julia* (2022) is the best known telling of
-this from a user. It could not be read from here (see the sources), so it is named and not
-quoted. [ArrayInterface.jl](https://github.com/JuliaArrays/ArrayInterface.jl) exists because
+Yuri Vishnevsky's essay [Why I no longer recommend Julia](https://yuri.is/not-julia/) is the best
+known telling of this from a user. He calls arrays with offset indices "a strong source of
+correctness bugs": "using them would often result in out-of-bounds memory accesses, just like
+those one might encounter in C or C++", and the cause was "not the indexing alone but its use
+together with another Julia feature", `@inbounds`. His general point is the one above: "Julia
+has no formal notion of interfaces, generic functions tend to leave their semantics unspecified
+in edge cases". (Read on 24 December 2026, when the host became reachable.)
+[ArrayInterface.jl](https://github.com/JuliaArrays/ArrayInterface.jl) exists because
 "the AbstractArray interface in Base Julia is still relatively young": it is "a staging ground"
 for extensions to it.
 """, nkWarning, "What Julia regrets"
@@ -285,6 +290,21 @@ The `Backend` trait is still there underneath ("Burn is still built around the `
 trait"); what changed is that user code no longer sees it. The cost is that some checks moved
 to run time: the README says that `backward()` "checks graph participation at runtime".
 """
+
+nbNote """
+Burn's own [post on the release](https://tracel.ai/blog/release-0.22.0/) and its
+[migration guide](https://burn.dev/books/burn/migrating-to-0.22.html) say more than the release
+notes. The reason: the generic backend "gave us a flexible architecture, but it also tied
+application code to a large dependency chain during compilation". The gain they report is in
+rebuild times, "up to 15× faster": their example network went from 28.42 seconds to 4.57. The
+cost: removing the autodiff bound "moves precondition checks to runtime". And one sentence that
+matters for a library that wants to be an interface: "Out-of-tree backends are not supported in
+Burn 0.22." Operations can be added to the built-in backends, but a third party cannot register
+a new one.
+
+So the trade is sharper than the paragraph above says: Burn bought fast rebuilds and simple user
+code, and paid with the openness of the set of backends, for now.
+""", nkInfo, "Added on 24 December 2026, from Burn's own pages"
 
 nbNote """
 nimarray's decision 0002 is "generic over concepts": a function like `mean` is compiled again for
@@ -524,17 +544,24 @@ matrix at once.
 """
 
 nbNote """
-Mojo's own sites (`mojolang.org`, `forum.modular.com`) could not be read from here. What follows
-comes from NuMojo's page on GitHub and from search results that quote Modular's release notes
-and forum. Treat this section as less certain than the others.
-""", nkWarning, "Read at second hand"
+The first version of this section was written from search results, because Mojo's own sites
+could not be reached, and it gave a reason for the removal that the sources do not give (freedom
+to change the type without breaking the standard library). Pietro allowed the hosts, the release
+notes and the forum were read on 24 December 2026, and the paragraph below is the corrected one.
+""", nkInfo, "Corrected on 24 December 2026"
 
 nbText: """
-Mojo, Modular's language for AI in Python's syntax, has SIMD vectors in its standard library and
-has had several tensor types that came and went. As far as the release notes quoted to us say,
-the standard library's `Tensor` was deprecated and `NDBuffer` removed in favour of a
-`LayoutTensor` used by the kernels of MAX, Modular's inference engine, and the stated reason was
-to be free to change the tensor type without breaking the standard library.
+Mojo is Modular's language for AI in Python's syntax; it reached 1.0 on 11 August 2026. It has a
+`SIMD` type in its standard library, and it has had several tensor types that came and went. In
+May 2025 Modular's [roadmap](https://forum.modular.com/t/whats-next-for-mojo-near-term-roadmap/1395)
+announced "deprecating `max.Tensor` in favor of a cleaner type hierarchy", "removing `NDBuffer`
+from the kernel library APIs", and "standardizing on `ManagedTensorSlice` for host-side
+operations and `LayoutTensor` for device-side (GPU) operations". When a user
+[asked for a tensor in the standard library](https://forum.modular.com/t/about-the-decision-of-removing-the-max-tensor-apis-in-mojo/1519),
+Brad Larson of Modular answered about the old one: "It is fundamentally incompatible with use on
+GPUs, and we found that its design posed a lot of problems." The
+[notes of v0.26.1](https://mojolang.org/releases/v0.26.1/) (29 January 2026) finish the job:
+"`NDBuffer` has been removed. Use `LayoutTensor` instead."
 
 The NumPy of Mojo is a community package, [NuMojo](https://github.com/Mojo-Numerics-and-Algorithms-group/NuMojo):
 "`NDArray` is a Mojo-native SIMD-backed type, not a binding around NumPy or MAX's tensor types",
@@ -542,9 +569,11 @@ meant as "a familiar and essential building block for other Mojo libraries", "wi
 additional weight of a machine learning back-propagation system". It says of itself that it "is
 still early and may introduce breaking changes between minor versions".
 
-The lesson is about where to put the array. A language whose main customer is one engine found
-that an array type in the standard library was a promise it did not want to keep. nimarray is a
-package, with a version, measured against a standard that has versions: the right place.
+There are two lessons. An array designed for memory the CPU can see did not survive the GPU: the
+type had to be replaced, not extended. That is the reason nimarray's concepts are split by
+capability, so that an array whose data lives elsewhere is a full citizen from the first day.
+And an array type in a standard library is a promise that is hard to take back; nimarray is a
+package, with a version, measured against a standard that has versions.
 
 ## Zig: no operators, on purpose
 
@@ -593,7 +622,8 @@ examples run when the page is built.
 | Fortran, Julia, R, Eigen | Most of the numerical world is column-major and LAPACK expects it: strides must express both orders from the first backend | the step *The reference CPU backend* |
 | R, Eigen, ndarray, faer | A plain default, a fast version behind a switch, the two compared | confirms decision 0006 |
 | R | Broadcasting by shape, never recycling by length; an index drops a dimension and a slice keeps it, as the standard says | confirms decision 0004 |
-| Mojo | The array belongs in a versioned package, not in a standard library | confirms the plan |
+| Mojo | An array designed around memory the CPU can see had to be replaced for the GPU: no concept may assume a pointer. And the array belongs in a versioned package | the step *The concepts*; confirms the plan |
+| Burn | A closed set of backends is what run-time dispatch cost Burn: if nimarray ever dispatches at run time, a third party must still be able to add a backend | the question above |
 | Zig | Every operator is sugar for a named function of the standard | the step *The first thirty functions* |
 | APL | Leading axes and a rank operator: not adopted, the standard chose NumPy's way | the side quest *The first arrays* |
 
@@ -630,18 +660,21 @@ Read for this post, in December 2026:
 - R: [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html), the
   R Language Definition, [R Installation and Administration](https://cran.r-project.org/doc/manuals/r-release/R-admin.html)
   and the news of R 3.5.0, from the [mirror of R's source](https://github.com/wch/r-source).
-- Mojo: [NuMojo's page](https://github.com/Mojo-Numerics-and-Algorithms-group/NuMojo).
+- Mojo: [NuMojo's page](https://github.com/Mojo-Numerics-and-Algorithms-group/NuMojo); and, on
+  24 December 2026, the [release notes of v0.26.1](https://mojolang.org/releases/v0.26.1/), the
+  [list of releases](https://mojolang.org/releases/), Modular's
+  [roadmap of May 2025](https://forum.modular.com/t/whats-next-for-mojo-near-term-roadmap/1395)
+  and the [forum thread on the removed tensor](https://forum.modular.com/t/about-the-decision-of-removing-the-max-tensor-apis-in-mojo/1519).
+- Also on 24 December 2026: Yuri Vishnevsky's [Why I no longer recommend Julia](https://yuri.is/not-julia/);
+  Burn's [post on release 0.22.0](https://tracel.ai/blog/release-0.22.0/) and its
+  [migration guide](https://burn.dev/books/burn/migrating-to-0.22.html).
 - Zig: the [language reference](https://ziglang.org/documentation/master/), from its source;
   ZML's [README](https://github.com/zml/zml) and its page of concepts.
 
-Named and not read, because the sandbox this was written in reaches GitHub and little else:
+Named and not read (on 23 December the sandbox this was written in reached GitHub and little
+else; the first three of the original list were read the day after and moved up):
 
-- Yuri Vishnevsky, [Why I no longer recommend Julia](https://yuri.is/not-julia/) (2022), and the
-  discussion of it on Julia's forum.
-- Modular's forum and Mojo's release notes (`forum.modular.com`, `mojolang.org`): known only
-  through search results.
-- Burn's own blog posts on releases 0.21 and 0.22 (`tracel.ai`, `burn.dev`): the release notes on
-  GitHub were read instead.
+- The discussion of Yuri Vishnevsky's essay on Julia's forum, and Burn's post on release 0.21.
 - The WG21 papers behind `mdspan`, `submdspan` and `<linalg>` (P0009, P2630, P1673): the working
   draft was read instead.
 - Kenneth Iverson's *A Programming Language* (1962) and *Notation as a Tool of Thought* (1979):
