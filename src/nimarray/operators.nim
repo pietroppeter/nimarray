@@ -20,7 +20,7 @@
 ## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
 ## its ASCII spelling.
 import dtypes, values, scalars, ops, shapes, concepts, backend, functions, brackets
-import compat/failing
+import compat/[failing, owners]
 include compat/canfail
 
 # ---- A number beside an array
@@ -55,8 +55,40 @@ proc beside(x: Array; v: int; comparing: bool = false): Array {.canFail.} =
   else: result = filled(d, @[], fit(scalar(v), d), backend(x))
 
 # ---- Arithmetic
+#
+# `b * c` in `a + b * c` is an array nobody will look at again, so the sum is written over it
+# (decisions 0054 and 0058). Two questions are asked. Can the program still name the operand?
+# That is seen in how it is written, and the two compilers are asked in two ways
+# (`compat/owners.nim`). Does anybody else hold it, or its numbers? That is counted, when the
+# program runs.
 
-proc `+`*(x1, x2: Array): Array {.canFail.} =
+when handedOver:
+  type Operand* = sink Array
+    ## An operand of `+ - * /`.
+else:
+  type Operand* = Array
+    ## An operand of `+ - * /`: an array. (On Nimony, one that is not used again is handed over.)
+
+proc beside(op: BinaryOp; x: Array; v: float): Array {.canFail.} = beside(x, v)
+proc beside(op: BinaryOp; x: Array; v: int): Array {.canFail.} =
+  ## The number that goes beside `x` in `op`. An array of integers is divided as floats, so
+  ## there the number need not fit its dtype.
+  if op == bDivide and kind(dtype(x)) != dkFloat: result = beside(x, float(v))
+  else: result = beside(x, v)
+
+proc reusing(op: BinaryOp; x1, x2: Array; first, second: bool): Array {.canFail.} =
+  ## `apply(op, x1, x2)`, over an operand when that cannot be seen. `first` and `second` say
+  ## which of the two the program can no longer name.
+  let d1 = dtype(x1)
+  let d2 = dtype(x2)
+  if d1 == d2 and operandDType(op, d1) == d1: result = binaryOver(op, x1, x2, first, second)
+  else:
+    # what a conversion makes has no name either
+    let t = operandDType(op, resultType(d1, d2))
+    result = binaryOver(op, astype(x1, t, copy = false), astype(x2, t, copy = false),
+                        first or d1 != t, second or d2 != t)
+
+proc `+`*(x1, x2: Operand): Array {.canFail.} =
   ## `add`, as an operator: `a + b`, `a + 1`, `0.5 + a`. A number takes the array's dtype.
   ##
   ## ```nim
@@ -70,21 +102,25 @@ proc `+`*(x1, x2: Array): Array {.canFail.} =
   ## [1.5, 2.5, 3.5] dtFloat64
   ## true
   ## ```
-  result = add(x1, x2)
+  result = reusing(bAdd, x1, x2, handedOver, handedOver)
 
-proc `+`*(x1: Array; x2: float): Array {.canFail.} =
-  result = add(x1, beside(x1, x2))
+proc `+`*(x1: Operand; x2: float): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bAdd, x1, n, handedOver, true)
 
-proc `+`*(x1: Array; x2: int): Array {.canFail.} =
-  result = add(x1, beside(x1, x2))
+proc `+`*(x1: Operand; x2: int): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bAdd, x1, n, handedOver, true)
 
-proc `+`*(x1: float; x2: Array): Array {.canFail.} =
-  result = add(beside(x2, x1), x2)
+proc `+`*(x1: float; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bAdd, n, x2, true, handedOver)
 
-proc `+`*(x1: int; x2: Array): Array {.canFail.} =
-  result = add(beside(x2, x1), x2)
+proc `+`*(x1: int; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bAdd, n, x2, true, handedOver)
 
-proc `-`*(x1, x2: Array): Array {.canFail.} =
+proc `-`*(x1, x2: Operand): Array {.canFail.} =
   ## `subtract`, as an operator; with one array, `negative`.
   ##
   ## ```nim
@@ -94,24 +130,28 @@ proc `-`*(x1, x2: Array): Array {.canFail.} =
   ## ```text
   ## [0.0, 0.0] [0.0, -1.0] [-1.0, -2.0]
   ## ```
-  result = subtract(x1, x2)
+  result = reusing(bSubtract, x1, x2, handedOver, handedOver)
 
-proc `-`*(x1: Array; x2: float): Array {.canFail.} =
-  result = subtract(x1, beside(x1, x2))
+proc `-`*(x1: Operand; x2: float): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bSubtract, x1, n, handedOver, true)
 
-proc `-`*(x1: Array; x2: int): Array {.canFail.} =
-  result = subtract(x1, beside(x1, x2))
+proc `-`*(x1: Operand; x2: int): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bSubtract, x1, n, handedOver, true)
 
-proc `-`*(x1: float; x2: Array): Array {.canFail.} =
-  result = subtract(beside(x2, x1), x2)
+proc `-`*(x1: float; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bSubtract, n, x2, true, handedOver)
 
-proc `-`*(x1: int; x2: Array): Array {.canFail.} =
-  result = subtract(beside(x2, x1), x2)
+proc `-`*(x1: int; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bSubtract, n, x2, true, handedOver)
 
 proc `-`*(x: Array): Array {.canFail.} =
   result = negative(x)
 
-proc `*`*(x1, x2: Array): Array {.canFail.} =
+proc `*`*(x1, x2: Operand): Array {.canFail.} =
   ## `multiply`, as an operator: element by element. The matrix product is `∙`.
   ##
   ## ```nim
@@ -121,21 +161,25 @@ proc `*`*(x1, x2: Array): Array {.canFail.} =
   ## ```text
   ## [[1.0, 4.0], [9.0, 16.0]] [[2.0, 4.0], [6.0, 8.0]]
   ## ```
-  result = multiply(x1, x2)
+  result = reusing(bMultiply, x1, x2, handedOver, handedOver)
 
-proc `*`*(x1: Array; x2: float): Array {.canFail.} =
-  result = multiply(x1, beside(x1, x2))
+proc `*`*(x1: Operand; x2: float): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bMultiply, x1, n, handedOver, true)
 
-proc `*`*(x1: Array; x2: int): Array {.canFail.} =
-  result = multiply(x1, beside(x1, x2))
+proc `*`*(x1: Operand; x2: int): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bMultiply, x1, n, handedOver, true)
 
-proc `*`*(x1: float; x2: Array): Array {.canFail.} =
-  result = multiply(beside(x2, x1), x2)
+proc `*`*(x1: float; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bMultiply, n, x2, true, handedOver)
 
-proc `*`*(x1: int; x2: Array): Array {.canFail.} =
-  result = multiply(beside(x2, x1), x2)
+proc `*`*(x1: int; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bMultiply, n, x2, true, handedOver)
 
-proc `/`*(x1, x2: Array): Array {.canFail.} =
+proc `/`*(x1, x2: Operand): Array {.canFail.} =
   ## `divide`, as an operator. Integers divided by integers give floats (`float64`).
   ##
   ## ```nim
@@ -147,22 +191,43 @@ proc `/`*(x1, x2: Array): Array {.canFail.} =
   ## [0.5, 0.5] [0.25, 0.5] [1.0, 0.5]
   ## [0.5, 1.0]
   ## ```
-  result = divide(x1, x2)
+  result = reusing(bDivide, x1, x2, handedOver, handedOver)
 
-proc `/`*(x1: Array; x2: float): Array {.canFail.} =
-  result = divide(x1, beside(x1, x2))
+proc `/`*(x1: Operand; x2: float): Array {.canFail.} =
+  let n = beside(x1, x2)
+  result = reusing(bDivide, x1, n, handedOver, true)
 
-proc `/`*(x1: Array; x2: int): Array {.canFail.} =
-  # an array of integers is divided as floats, so the number need not fit its dtype
-  if kind(dtype(x1)) == dkFloat: result = divide(x1, beside(x1, x2))
-  else: result = divide(x1, beside(x1, float(x2)))
+proc `/`*(x1: Operand; x2: int): Array {.canFail.} =
+  let n = beside(bDivide, x1, x2)
+  result = reusing(bDivide, x1, n, handedOver, true)
 
-proc `/`*(x1: float; x2: Array): Array {.canFail.} =
-  result = divide(beside(x2, x1), x2)
+proc `/`*(x1: float; x2: Operand): Array {.canFail.} =
+  let n = beside(x2, x1)
+  result = reusing(bDivide, n, x2, true, handedOver)
 
-proc `/`*(x1: int; x2: Array): Array {.canFail.} =
-  if kind(dtype(x2)) == dkFloat: result = divide(beside(x2, x1), x2)
-  else: result = divide(beside(x2, float(x1)), x2)
+proc `/`*(x1: int; x2: Operand): Array {.canFail.} =
+  let n = beside(bDivide, x2, x1)
+  result = reusing(bDivide, n, x2, true, handedOver)
+
+when ownersAreCounted and not handedOver:
+  # Nim 2 on C. The same four operators once more, for an operand that is written as a call:
+  # `Array{call}` matches `b * c` and `sqrt(b)`, and not `b`, `box.b`, `bs[0]`, or a procedure
+  # that answers `lent Array`. So the operand has no name, and only then may it be written over.
+  # The last parameter is never given: it makes these procedures of another type, so that `+` as
+  # a value (`let plus: proc (x, y: Array): Array = `+``) is still the one above.
+  template overACall(symbol, op: untyped) =
+    proc symbol*(x1: Array{call}; x2: Array{call}; unnamed: bool = true): Array = reusing(op, x1, x2, true, true)
+    proc symbol*(x1: Array{call}; x2: Array; unnamed: bool = true): Array = reusing(op, x1, x2, true, false)
+    proc symbol*(x1: Array; x2: Array{call}; unnamed: bool = true): Array = reusing(op, x1, x2, false, true)
+    proc symbol*(x1: Array{call}; x2: float; unnamed: bool = true): Array = reusing(op, x1, beside(op, x1, x2), true, true)
+    proc symbol*(x1: Array{call}; x2: int; unnamed: bool = true): Array = reusing(op, x1, beside(op, x1, x2), true, true)
+    proc symbol*(x1: float; x2: Array{call}; unnamed: bool = true): Array = reusing(op, beside(op, x2, x1), x2, true, true)
+    proc symbol*(x1: int; x2: Array{call}; unnamed: bool = true): Array = reusing(op, beside(op, x2, x1), x2, true, true)
+
+  overACall(`+`, bAdd)
+  overACall(`-`, bSubtract)
+  overACall(`*`, bMultiply)
+  overACall(`/`, bDivide)
 
 proc `//`*(x1, x2: Array): Array {.canFail.} =
   ## `floorDivide`, as an operator, spelled as in Python: the quotient rounded down. It is not
@@ -717,12 +782,21 @@ proc checked(what: string; x1, answer: Array): Array {.canFail.} =
 proc writeBack(what: string; x1, answer: Array) {.canFail.} =
   write(x1, checked(what, x1, answer))
 
-proc beside(op: BinaryOp; x1: Array; x2: float): Array {.canFail.} =
+proc updated(op: BinaryOp; x1, x2: Array): bool {.canFail.} =
+  ## Whether `op(x1, x2)` was computed straight over `x1`: when the answer has its dtype, and the
+  ## backend can (`update`). Otherwise nothing was written.
+  let d = dtype(x1)
+  result = false
+  if not isPlain(op, d): return
+  let t = resultType(d, dtype(x2))
+  if t == d and operandDType(op, d) == d: result = update(op, x1, astype(x2, d, copy = false))
+
+proc applied(op: BinaryOp; x1: Array; x2: float): Array {.canFail.} =
   ## `op` of an array and a number, for the operators in place.
   if op == bPow: result = x1 ^ x2
   else: result = apply(op, x1, beside(x1, x2))
 
-proc beside(op: BinaryOp; x1: Array; x2: int): Array {.canFail.} =
+proc applied(op: BinaryOp; x1: Array; x2: int): Array {.canFail.} =
   if op == bPow: result = x1 ^ x2
   else: result = apply(op, x1, beside(x1, x2))
 
@@ -744,13 +818,13 @@ proc inPlace*(op: BinaryOp; x1, x2: Array) {.canFail.} =
   ## [1, 20, 30]
   ## true
   ## ```
-  writeBack(name(op), x1, apply(op, x1, x2))
+  if not updated(op, x1, x2): writeBack(name(op), x1, apply(op, x1, x2))
 
 proc inPlace*(op: BinaryOp; x1: Array; x2: float) {.canFail.} =
-  writeBack(name(op), x1, beside(op, x1, x2))
+  if op == bPow or not updated(op, x1, beside(x1, x2)): writeBack(name(op), x1, applied(op, x1, x2))
 
 proc inPlace*(op: BinaryOp; x1: Array; x2: int) {.canFail.} =
-  writeBack(name(op), x1, beside(op, x1, x2))
+  if op == bPow or not updated(op, x1, beside(x1, x2)): writeBack(name(op), x1, applied(op, x1, x2))
 
 proc isRecorded(a: Array; indices: openArray[Index]; x2: Array): bool =
   ## Whether `a[mask] op= x2` can be a choice for every item, on a backend that is not written
@@ -787,14 +861,14 @@ proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: Array) {
 
 proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: float) {.canFail.} =
   if not picksItems(indices): inPlace(op, index(a, indices), x2)
-  elif isRecorded(a, indices, asarray(x2)): assignWhere(a, indices, checked(name(op), a, beside(op, a, x2)))
+  elif isRecorded(a, indices, asarray(x2)): assignWhere(a, indices, checked(name(op), a, applied(op, a, x2)))
   else:
     let part = index(a, indices)
-    assign(a, indices, checked(name(op), part, beside(op, part, x2)))
+    assign(a, indices, checked(name(op), part, applied(op, part, x2)))
 
 proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: int) {.canFail.} =
   if not picksItems(indices): inPlace(op, index(a, indices), x2)
-  elif isRecorded(a, indices, asarray(x2)): assignWhere(a, indices, checked(name(op), a, beside(op, a, x2)))
+  elif isRecorded(a, indices, asarray(x2)): assignWhere(a, indices, checked(name(op), a, applied(op, a, x2)))
   else:
     let part = index(a, indices)
-    assign(a, indices, checked(name(op), part, beside(op, part, x2)))
+    assign(a, indices, checked(name(op), part, applied(op, part, x2)))

@@ -232,4 +232,12 @@ request(code, list, "writeWhereAt(a, mask, b: Array) {.canFail.}", "a.bk", "capM
   "writeWhereOn(a.$f, mask.$f, b.$f)",
   "lacks($K, \"writing through a mask\")")
 
+# Reused. The count of owners is asked for the operands the caller will not look at again
+request(code, list, "binaryOverAt(op: BinaryOp; a, b: Array; first, second: bool): Array {.canFail.}", "a.bk", "capReused",
+  "var place = onNew\nlet own = binaryOverOn(op, a.$f, b.$f, first and alone(a), second and alone(b), place)\n" &
+  "case place\nof onNew: result = Array(bk: $K, $f: own)\nof onFirst: result = a\nof onSecond: result = b",
+  "result = binaryAt(op, a, b)")
+request(code, list, "updateAt(op: BinaryOp; a, b: Array): bool {.canFail.}", "a.bk", "capReused",
+  "result = updateOn(op, a.$f, b.$f)", "result = false")
+
 result = parseStmt(code)

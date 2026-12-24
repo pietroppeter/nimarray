@@ -154,6 +154,27 @@ proc isBitwise*(op: BinaryOp): bool =
   result = op == bBitwiseAnd or op == bBitwiseOr or op == bBitwiseXor or
            op == bBitwiseLeftShift or op == bBitwiseRightShift
 
+type Place* = enum
+  ## Where the answer of an operation on two arrays goes: into new numbers, over the first
+  ## array's, or over the second's (decision 0054).
+  onNew, onFirst, onSecond
+
+proc isPlain*(op: BinaryOp; d: DType): bool =
+  ## Whether the operation costs less than the memory it reads: a sum, a difference, a product,
+  ## a division of floats, the larger or the smaller of two. Those have loops of their own,
+  ## which can write over an operand; the others take longer to compute than to store.
+  ##
+  ## ```nim
+  ## echo isPlain(bAdd, dtInt8), " ", isPlain(bDivide, dtFloat64), " ", isPlain(bPow, dtFloat64)
+  ## ```
+  ## ```text
+  ## true true false
+  ## ```
+  case op
+  of bAdd, bSubtract, bMultiply, bMaximum, bMinimum: result = isInteger(d) or isRealFloat(d)
+  of bDivide: result = isRealFloat(d)
+  else: result = false
+
 proc operandDType*(op: BinaryOp; d: DType): DType =
   ## The dtype two arrays are converted to before `op`, when they promote to `d`: `d` itself,
   ## and `float64` for a division of integers or bools, which NumPy answers with floats.

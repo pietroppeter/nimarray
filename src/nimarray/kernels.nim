@@ -18,7 +18,7 @@
 ## constant, one loop per operation and per dtype, chosen once per call.
 import std/math
 import dtypes, values, ops, shapes
-import compat/[failing, single, maths]
+import compat/[failing, single, maths, wrapping]
 include compat/canfail
 
 const
@@ -405,6 +405,59 @@ proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
   of uSign: result = (if a > 0'u64: 1'u64 else: 0'u64)
   of uBitwiseInvert: result = wrapUnsigned(not a, bits)
   else: result = 0'u64
+
+# --- the plain operations, at the width of the numbers ---------------------------------------
+#
+# What the loops over plain rows call (`backends/cpu.nim`): one name for every dtype, so that a
+# loop is written once. An integer stays at its own width and wraps around by itself, so that a
+# processor can compute many bytes at a time; the answers are those of the kernels above.
+
+template plainInteger(op: BinaryOp; a, b, answer: untyped) =
+  case op
+  of bAdd: answer = plus(a, b)
+  of bSubtract: answer = minus(a, b)
+  of bMultiply: answer = times(a, b)
+  of bMaximum: answer = (if a >= b: a else: b)
+  else: answer = (if a <= b: a else: b)
+
+proc plain*(op: BinaryOp; a, b: float64): float64 {.inline.} =
+  ## One of the operations `isPlain` names, on two numbers of one dtype.
+  ##
+  ## ```nim
+  ## import nimarray/kernels
+  ## echo plain(bAdd, 127'i8, 1'i8), " ", plain(bDivide, 1.0, 4.0)
+  ## ```
+  ## ```text
+  ## -128 0.25
+  ## ```
+  case op
+  of bAdd: result = a + b
+  of bSubtract: result = a - b
+  of bMultiply: result = a * b
+  of bDivide: result = a / b
+  of bMaximum: result = (if a > b or a != a: a else: b)
+  else: result = (if a < b or a != a: a else: b)
+
+proc plain*(op: BinaryOp; a, b: float32): float32 {.inline.} =
+  # each operation as a float64, then rounded: on C it is the float32 operation itself
+  case op
+  of bAdd: result = single(float(a) + float(b))
+  of bSubtract: result = single(float(a) - float(b))
+  of bMultiply: result = single(float(a) * float(b))
+  of bDivide: result = single(float(a) / float(b))
+  of bMaximum: result = (if a > b or a != a: a else: b)
+  else: result = (if a < b or a != a: a else: b)
+
+proc plain*(op: BinaryOp; a, b: int8): int8 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: int16): int16 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: int32): int32 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: int64): int64 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: uint8): uint8 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: uint16): uint16 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: uint32): uint32 {.inline.} = plainInteger(op, a, b, result)
+proc plain*(op: BinaryOp; a, b: uint64): uint64 {.inline.} = plainInteger(op, a, b, result)
+
+# --- bools
 
 proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
   ## One operation of logic on two bools.

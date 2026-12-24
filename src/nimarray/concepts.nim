@@ -22,7 +22,7 @@ type
     ## apart, which every backend is. A backend says which it has in a constant, a set of
     ## these (`cpuCapabilities`), and `has(backend, capability)` reads it.
     capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied,
-    capMasked
+    capMasked, capReused
 
   Stored* = concept
     ## Every backend: its array says what it holds, and numbers can enter and leave it.
@@ -96,3 +96,13 @@ type
     ## part of another array that would not see it. `lock` marks the array read-only.
     proc writeWhere(a: var Self; mask, b: Self)
     proc lock(a: var Self)
+
+  Reused* = concept
+    ## A backend that can write an answer over numbers it already has, instead of into new ones
+    ## (decision 0054). `binaryOver` is `binary`, told which operands the caller is about to
+    ## drop: it may write over one that nobody else holds, and `place` says what it did.
+    ## `update` writes `op(a, b)` over `a`, whoever holds it, and answers false, with nothing
+    ## written, when it cannot. A backend without this capability is asked for `binary`, and for
+    ## `binary` and `write`: the numbers are the same.
+    proc binaryOver(op: BinaryOp; a, b: Self; first, second: bool; place: var Place): Self
+    proc update(op: BinaryOp; a: var Self; b: Self): bool

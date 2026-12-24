@@ -9,7 +9,7 @@
 ## seen by the modules that import its module, and not by the lines that follow the macro in
 ## the same module (the page Nim 2 and Nimony).
 import dtypes, values, scalars, ops, shapes, concepts
-import compat/[failing, backends]
+import compat/[failing, backends, owners]
 import backends/[cpu, tape]
 when defined(nimarrayBackends):
   # the program's own module, on its path: it imports and exports the modules of the
@@ -54,6 +54,8 @@ proc searchOn[B: Arranged](a, probes: B; right: bool): B {.canFail.} = search(a,
 proc matrixProductOn[B: Multiplied](a, b: B): B {.canFail.} = matrixProduct(a, b)
 proc writeWhereOn[B: Masked](a: var B; mask, b: B) {.canFail.} = writeWhere(a, mask, b)
 proc lockMaskedOn[B: Masked](a: var B) = lock(a)
+proc binaryOverOn[B: Reused](op: BinaryOp; a, b: B; first, second: bool; place: var Place): B {.canFail.} = binaryOver(op, a, b, first, second, place)
+proc updateOn[B: Reused](op: BinaryOp; a: var B; b: B): bool {.canFail.} = update(op, a, b)
 
 declareBackends()
 

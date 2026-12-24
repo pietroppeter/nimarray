@@ -20,5 +20,6 @@ import test_formulas
 import test_draw
 import test_open
 import test_random
+import test_reuse
 
-echo "ok: 17 test files"
+echo "ok: 18 test files"
