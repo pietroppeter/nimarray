@@ -320,7 +320,8 @@
           "title": "The rest of the elementwise functions",
           "what": "The 35 elementwise names of the standard that are not started, on real numbers and bools: the inverse and hyperbolic trigonometry, `expm1`, `log1p`, `log2`, `log10`, `logaddexp`, `hypot`, `copysign`, `nextafter`, `sign`, `signbit`, `isinf`, `square`, `reciprocal`, `positive`, a power and its operator `^`, the bitwise functions and shifts with their operators, and integers divided into floats. Cases before code, as in The first thirty functions: a name in ops.nim, a branch in a kernel, NumPy's values on the three targets. `conj`, `real` and `imag` come with the step Complex numbers.",
           "done_when": "Every elementwise row of the coverage map says done for the real dtypes, and the operators the standard lists (`__pow__`, `__pos__`, `__lshift__`, `__rshift__`) are in the Reference.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Build the remaining elementwise functions"
         },
         {
           "id": "casting-inspection",
