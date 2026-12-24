@@ -251,7 +251,8 @@
           "title": "An llms.txt, and the Reference in Markdown",
           "what": "Proposed by Docs that agents can read (option B, which Pietro chose on 24 December 2026: decision 0031). The site serves an llms.txt at its root, in the format of the proposal's version 2.1, written at build time from data the site already has; the Reference as Markdown (an index of one line per name and a file per module) and as JSON, from tools/apidoc.nim, as tabelline does; every page names the llms.txt in its head, and its Markdown twin where it has one. A file meant for an agent is read whole in one fetch: the Reference as one file is already too long for the tool the post tried.",
           "done_when": "The files are on the site, CI checks that every link of llms.txt leads somewhere and that no file for agents is longer than the limit, and an agent given only the address of llms.txt answers three questions about the API, the last name of the Reference among them. The change to CI comes with what it costs.",
-          "status": "planned"
+          "owner": "Build llms.txt and Markdown Reference",
+          "status": "started"
         },
         {
           "id": "site-search",
