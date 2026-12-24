@@ -53,6 +53,203 @@ proc intOr(a: RefArg; otherwise: int): int =
   if a.kind == "int": result = a.intValue
   else: result = otherwise
 
+proc viewed(x: Array; c: RefCase): Array {.canFail.} =
+  ## The view a case asks for, made before the call: NumPy made the same one.
+  result = x
+  let view = arg(c, "view")
+  if view.kind == "str":
+    if view.str == "reversed": result = flip(x, 0)
+    elif view.str == "every-second": result = slice(x, 0, step = 2)
+    elif view.str == "transposed":
+      var axes: seq[int] = @[]
+      var k = ndim(x) - 1
+      while k >= 0:
+        axes.add k
+        k = k - 1
+      result = permuteDims(x, axes)
+
+proc input(c: RefCase; name: string; backend: Backend; ok: var bool): Array {.canFail.} =
+  result = asarray(toValues(arrayArg(c, name), ok), backend)
+
+proc several(c: RefCase; backend: Backend; ok: var bool): seq[Array] {.canFail.} =
+  ## The arguments x0, x1, ... of a function of many arrays.
+  result = @[]
+  var k = 0
+  while hasArg(c, "x" & $k):
+    result.add input(c, "x" & $k, backend, ok)
+    k = k + 1
+
+proc reduction(c: RefCase; x: Array; ok: var bool): Array {.canFail.} =
+  let f = c.function
+  let axis = arg(c, "axis")
+  let keep = arg(c, "keepdims").boolValue
+  ok = true
+  result = x
+  if axis.kind == "int":
+    let a = axis.intValue
+    if f == "sum": result = sum(x, a, keep)
+    elif f == "prod": result = prod(x, a, keep)
+    elif f == "mean": result = mean(x, a, keep)
+    elif f == "max": result = max(x, a, keep)
+    elif f == "min": result = min(x, a, keep)
+    elif f == "any": result = any(x, a, keep)
+    elif f == "all": result = all(x, a, keep)
+    elif f == "count_nonzero": result = countNonzero(x, a, keep)
+    else: ok = false
+  elif axis.kind == "ints":
+    let a = axis.ints
+    if f == "sum": result = sum(x, a, keep)
+    elif f == "prod": result = prod(x, a, keep)
+    elif f == "mean": result = mean(x, a, keep)
+    elif f == "max": result = max(x, a, keep)
+    elif f == "min": result = min(x, a, keep)
+    elif f == "any": result = any(x, a, keep)
+    elif f == "all": result = all(x, a, keep)
+    elif f == "count_nonzero": result = countNonzero(x, a, keep)
+    else: ok = false
+  else:
+    if f == "sum": result = sum(x, keep)
+    elif f == "prod": result = prod(x, keep)
+    elif f == "mean": result = mean(x, keep)
+    elif f == "max": result = max(x, keep)
+    elif f == "min": result = min(x, keep)
+    elif f == "any": result = any(x, keep)
+    elif f == "all": result = all(x, keep)
+    elif f == "count_nonzero": result = countNonzero(x, keep)
+    else: ok = false
+
+proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
+  ## The functions of the step The first thirty functions. True when the function is one of
+  ## them; `ok` then says whether the arguments were understood.
+  let f = c.function
+  result = true
+  ok = true
+  var good = true
+  if f == "zeros" or f == "ones" or f == "empty":
+    let d = dtypeNamed(arg(c, "dtype").str, good)
+    let shape = arg(c, "shape").ints
+    if f == "zeros": y = zeros(shape, d, backend)
+    elif f == "ones": y = ones(shape, d, backend)
+    else: y = empty(shape, d, backend)
+  elif f == "zeros_like": y = zerosLike(input(c, "x", backend, good))
+  elif f == "ones_like": y = onesLike(input(c, "x", backend, good))
+  elif f == "empty_like": y = emptyLike(input(c, "x", backend, good))
+  elif f == "full" or f == "full_like":
+    let value = arg(c, "fill_value")
+    if f == "full_like":
+      let x = input(c, "x", backend, good)
+      if value.kind == "float": y = fullLike(x, value.floatValue)
+      elif value.kind == "int": y = fullLike(x, value.intValue)
+      else: y = fullLike(x, value.boolValue)
+    elif hasArg(c, "dtype"):
+      let d = dtypeNamed(arg(c, "dtype").str, good)
+      let shape = arg(c, "shape").ints
+      if value.kind == "float": y = full(shape, value.floatValue, d, backend)
+      elif value.kind == "int": y = full(shape, value.intValue, d, backend)
+      else: y = full(shape, value.boolValue, d, backend)
+    else:
+      let shape = arg(c, "shape").ints
+      if value.kind == "float": y = full(shape, value.floatValue, backend = backend)
+      elif value.kind == "int": y = full(shape, value.intValue, backend = backend)
+      else: y = full(shape, value.boolValue, backend = backend)
+  elif f == "arange":
+    let start = arg(c, "start")
+    if start.kind == "int":
+      if hasArg(c, "dtype"):
+        let d = dtypeNamed(arg(c, "dtype").str, good)
+        y = arange(start.intValue, arg(c, "stop").intValue, arg(c, "step").intValue, d, backend)
+      else: y = arange(start.intValue, arg(c, "stop").intValue, arg(c, "step").intValue, backend = backend)
+    elif hasArg(c, "dtype"):
+      let d = dtypeNamed(arg(c, "dtype").str, good)
+      y = arange(start.floatValue, arg(c, "stop").floatValue, arg(c, "step").floatValue, d, backend)
+    else: y = arange(start.floatValue, arg(c, "stop").floatValue, arg(c, "step").floatValue, backend = backend)
+  elif f == "linspace":
+    let start = arg(c, "start")
+    var a = start.floatValue
+    var b = arg(c, "stop").floatValue
+    if start.kind == "int":
+      a = float(start.intValue)
+      b = float(arg(c, "stop").intValue)
+    var d = dtFloat64
+    if hasArg(c, "dtype"): d = dtypeNamed(arg(c, "dtype").str, good)
+    let endpoint = (if hasArg(c, "endpoint"): arg(c, "endpoint").boolValue else: true)
+    y = linspace(a, b, arg(c, "num").intValue, endpoint, d, backend)
+  elif f == "sum" or f == "prod" or f == "mean" or f == "max" or f == "min" or f == "any" or
+       f == "all" or f == "count_nonzero":
+    y = reduction(c, viewed(input(c, "x", backend, good), c), ok)
+  elif f == "clip":
+    let x = input(c, "x", backend, good)
+    let lo = arg(c, "min")
+    let hi = arg(c, "max")
+    let infinity = 1.0 / 0.0
+    if lo.kind == "array": y = clip(x, input(c, "min", backend, good), input(c, "max", backend, good))
+    elif lo.kind == "float" or hi.kind == "float":
+      y = clip(x, (if lo.kind == "float": lo.floatValue else: -infinity),
+               (if hi.kind == "float": hi.floatValue else: infinity))
+    elif lo.kind == "int" and hi.kind == "int": y = clip(x, lo.intValue, hi.intValue)
+    elif lo.kind == "int": y = clip(x, min = lo.intValue)
+    else: y = clip(x, max = hi.intValue)
+  elif f == "where":
+    y = where(input(c, "condition", backend, good), input(c, "x1", backend, good), input(c, "x2", backend, good))
+  elif f == "cumulative_sum" or f == "cumulative_prod":
+    let x = viewed(input(c, "x", backend, good), c)
+    let initial = arg(c, "include_initial").boolValue
+    let axis = arg(c, "axis")
+    if f == "cumulative_sum":
+      if axis.kind == "int": y = cumulativeSum(x, axis.intValue, initial)
+      else: y = cumulativeSum(x, initial)
+    elif axis.kind == "int": y = cumulativeProd(x, axis.intValue, initial)
+    else: y = cumulativeProd(x, initial)
+  elif f == "diff":
+    y = diff(input(c, "x", backend, good), intOr(arg(c, "axis"), -1), intOr(arg(c, "n"), 1))
+  elif f == "concat":
+    var parts = several(c, backend, good)
+    if arg(c, "axis").kind == "int": y = concat(parts, arg(c, "axis").intValue)
+    else:
+      # NumPy's axis=None: every array read as one row first
+      var k = 0
+      while k < parts.len:
+        parts[k] = reshape(parts[k], @[-1])
+        k = k + 1
+      y = concat(parts)
+  elif f == "stack": y = stack(several(c, backend, good), arg(c, "axis").intValue)
+  elif f == "repeat":
+    let x = input(c, "x", backend, good)
+    let times = arg(c, "repeats")
+    let axis = arg(c, "axis")
+    if times.kind == "int":
+      if axis.kind == "int": y = repeat(x, times.intValue, axis.intValue)
+      else: y = repeat(x, times.intValue)
+    elif axis.kind == "int": y = repeat(x, input(c, "repeats", backend, good), axis.intValue)
+    else: y = repeat(x, input(c, "repeats", backend, good))
+  elif f == "sort" or f == "argsort":
+    let x = viewed(input(c, "x", backend, good), c)
+    let axis = intOr(arg(c, "axis"), -1)
+    if f == "sort": y = sort(x, axis, arg(c, "descending").boolValue)
+    else: y = argsort(x, axis, arg(c, "descending").boolValue)
+  elif f == "searchsorted":
+    let side = (if hasArg(c, "side"): arg(c, "side").str else: "left")
+    if hasArg(c, "sorter"):
+      y = searchsorted(input(c, "x1", backend, good), input(c, "x2", backend, good),
+                       input(c, "sorter", backend, good), side)
+    else: y = searchsorted(input(c, "x1", backend, good), input(c, "x2", backend, good), side)
+  elif f == "nonzero":
+    let found = nonzero(input(c, "x", backend, good))
+    y = stack(found)
+  elif f == "unique_values": y = uniqueValues(input(c, "x", backend, good))
+  elif f == "take":
+    let x = input(c, "x", backend, good)
+    if arg(c, "axis").kind == "int": y = take(x, input(c, "indices", backend, good), arg(c, "axis").intValue)
+    else: y = take(x, input(c, "indices", backend, good))
+  elif f == "matmul": y = matmul(input(c, "x1", backend, good), input(c, "x2", backend, good))
+  elif f == "isdtype":
+    var kind = ""
+    for ch in arg(c, "kind").str: kind.add (if ch == '-': ' ' else: ch)
+    let d = dtypeNamed(arrayArg(c, "x").dtype, good)
+    y = full(@[], isdtype(d, kind), backend = backend)
+  else: result = false
+  if not good: ok = false
+
 proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
   ## arguments it does not read yet); `notYet` when it has the function and not for this dtype;
@@ -63,8 +260,13 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
   var ok = false
   let views = c.function == "reshape" or c.function == "permute_dims" or c.function == "flip" or
               c.function == "matrix_transpose" or c.function == "broadcast_to" or c.function == "slice"
-  if views:
-    if not has(backend, capViews):
+  var answer = asarray(valuesOf(@[false]), backend)
+  if thirty(c, backend, answer, ok):
+    if not ok: return false
+    got = toRef(values(answer))
+    result = true
+  elif views:
+    if not has(backend, capShaped):
       lacking = true
       return false
     let v = toValues(arrayArg(c, "x"), ok)

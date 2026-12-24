@@ -56,8 +56,8 @@ nbText: &"""
 - The standard {data["standard"].getStr} has **{functions.len}** entries: functions, the
   methods and operators of the array, and constants. The list is read from the
   [stubs the standard publishes]({data["source"].getStr}), not typed by hand.
-- nimarray has **{done}** done and {started} started. Started means that it runs on the toy
-  backends and returns NumPy's values there; done waits for the reference backend.
+- nimarray has **{done}** done and {started} started. Started means that it returns NumPy's
+  values for a part of what the standard asks of it; its note says what is missing.
 - NumPy {data["numpy"].getStr} has answered **{totalCases}** cases ({totalValues} values) for
   **{withCases}** of the functions. They are in `reference/values/`, and
   [the referee](../devlog/the-referee/) compares nimarray with them on Nim, on Nimony and on

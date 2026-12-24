@@ -1,0 +1,10 @@
+{
+ "about": "What summation.py found: how many random views (and how many big ones) the model of NumPy's summation order matches bit for bit, without and with gathering.",
+ "numpy": "2.5.5",
+ "views": 2915,
+ "differ_without_gathering": 326,
+ "differ_with_gathering": 0,
+ "big_cases": 59,
+ "big_differ": 0,
+ "examples_that_need_more": []
+}

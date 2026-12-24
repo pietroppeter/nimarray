@@ -1,0 +1,355 @@
+## NumPy's values for `where`: written by tools/reference.py, do not edit.
+## The text is read by tools/referee.nim; the page The referee explains the format.
+const whereCases* = """
+nimarray-reference 1
+numpy 2.5.5
+function where
+case bool/3x4
+tol 0
+in condition bool 3,4 : 1 0 1 1 0 1 1 1 1 1 0 0
+in x1 bool 3,4 : 0 1 1 1 1 1 0 1 0 1 0 1
+in x2 bool 3,4 : 0 1 1 1 0 0 1 1 0 0 1 0
+out bool 3,4 : 0 1 1 1 0 1 0 1 0 1 1 0
+case bool/broadcast-values
+tol 0
+in condition bool 3,4 : 1 0 1 1 0 1 1 1 1 1 0 0
+in x1 bool 3,1 : 0 1 0
+in x2 bool 4 : 0 1 1 1
+out bool 3,4 : 0 1 0 0 0 1 1 1 0 0 1 1
+case bool/broadcast-condition
+tol 0
+in condition bool 4 : 1 0 1 1
+in x1 bool 3,4 : 0 1 1 1 1 1 0 1 0 1 0 1
+in x2 bool - : 0
+out bool 3,4 : 0 0 1 1 1 0 0 1 0 0 0 1
+case bool/all-broadcast
+tol 0
+in condition bool 3,1 : 1 0 1
+in x1 bool 4 : 0 1 1 1
+in x2 bool 1,1 : 0
+out bool 3,4 : 0 1 1 1 0 0 0 0 0 1 1 1
+case bool/transposed
+tol 0
+in condition bool 4,3 : 1 0 1 0 1 1 1 1 0 1 1 0
+in x1 bool 4,3 : 0 1 0 1 1 1 1 0 0 1 1 1
+in x2 bool 4,3 : 1 1 0 1 1 1 1 0 0 0 0 0
+out bool 4,3 : 0 1 0 1 1 1 1 0 0 1 1 0
+case int8/3x4
+tol 0
+in condition bool 3,4 : 1 1 0 1 0 0 1 0 0 0 1 0
+in x1 int8 3,4 : 127 -128 100 -93 -30 -96 70 70 95 -75 -78 18
+in x2 int8 3,4 : 127 -128 40 39 60 7 -91 -53 -27 48 59 -63
+out int8 3,4 : 127 -128 40 -93 60 7 70 -53 -27 48 -78 -63
+case int8/broadcast-values
+tol 0
+in condition bool 3,4 : 1 1 0 1 0 0 1 0 0 0 1 0
+in x1 int8 3,1 : 127 -30 95
+in x2 int8 4 : 127 -128 40 39
+out int8 3,4 : 127 127 40 127 127 -128 -30 39 127 -128 95 39
+case int8/broadcast-condition
+tol 0
+in condition bool 4 : 1 1 0 1
+in x1 int8 3,4 : 127 -128 100 -93 -30 -96 70 70 95 -75 -78 18
+in x2 int8 - : 127
+out int8 3,4 : 127 -128 127 -93 -30 -96 127 70 95 -75 127 18
+case int8/all-broadcast
+tol 0
+in condition bool 3,1 : 1 0 0
+in x1 int8 4 : 127 -128 100 -93
+in x2 int8 1,1 : 127
+out int8 3,4 : 127 -128 100 -93 127 127 127 127 127 127 127 127
+case int8/transposed
+tol 0
+in condition bool 4,3 : 1 0 0 1 0 0 0 1 1 1 0 0
+in x1 int8 4,3 : 127 -30 95 -128 -96 -75 100 70 -78 -93 70 18
+in x2 int8 4,3 : 39 -53 -63 40 -91 59 -128 7 48 127 60 -27
+out int8 4,3 : 127 -53 -63 -128 -91 59 -128 70 -78 -93 60 -27
+case int16/3x4
+tol 0
+in condition bool 3,4 : 1 0 0 1 0 1 0 1 1 0 1 0
+in x1 int16 3,4 : 32767 -32768 -6 40 -100 41 -58 33 17 -10 37 65
+in x2 int16 3,4 : 32767 -32768 -84 39 65 -65 48 -50 52 83 -12 59
+out int16 3,4 : 32767 -32768 -84 40 65 41 48 33 17 83 37 59
+case int16/broadcast-values
+tol 0
+in condition bool 3,4 : 1 0 0 1 0 1 0 1 1 0 1 0
+in x1 int16 3,1 : 32767 -100 17
+in x2 int16 4 : 32767 -32768 -84 39
+out int16 3,4 : 32767 -32768 -84 32767 32767 -100 -84 -100 17 -32768 17 39
+case int16/broadcast-condition
+tol 0
+in condition bool 4 : 1 0 0 1
+in x1 int16 3,4 : 32767 -32768 -6 40 -100 41 -58 33 17 -10 37 65
+in x2 int16 - : 32767
+out int16 3,4 : 32767 32767 32767 40 -100 32767 32767 33 17 32767 32767 65
+case int16/all-broadcast
+tol 0
+in condition bool 3,1 : 1 0 1
+in x1 int16 4 : 32767 -32768 -6 40
+in x2 int16 1,1 : 32767
+out int16 3,4 : 32767 -32768 -6 40 32767 32767 32767 32767 32767 -32768 -6 40
+case int16/transposed
+tol 0
+in condition bool 4,3 : 1 0 1 0 1 0 0 0 1 1 1 0
+in x1 int16 4,3 : 32767 -100 17 -32768 41 -10 -6 -58 37 40 33 65
+in x2 int16 4,3 : 39 -50 59 -84 48 -12 -32768 -65 83 32767 65 52
+out int16 4,3 : 32767 -50 17 -84 41 -12 -32768 -65 37 40 33 52
+case int32/3x4
+tol 0
+in condition bool 3,4 : 1 1 0 1 1 0 0 1 0 1 1 1
+in x1 int32 3,4 : 2147483647 -2147483648 31 77 -66 -57 13 2 95 44 -93 -84
+in x2 int32 3,4 : 2147483647 -2147483648 33 -66 -87 35 -21 79 -47 1 -47 76
+out int32 3,4 : 2147483647 -2147483648 33 77 -66 35 -21 2 -47 44 -93 -84
+case int32/broadcast-values
+tol 0
+in condition bool 3,4 : 1 1 0 1 1 0 0 1 0 1 1 1
+in x1 int32 3,1 : 2147483647 -66 95
+in x2 int32 4 : 2147483647 -2147483648 33 -66
+out int32 3,4 : 2147483647 2147483647 33 2147483647 -66 -2147483648 33 -66 2147483647 95 95 95
+case int32/broadcast-condition
+tol 0
+in condition bool 4 : 1 1 0 1
+in x1 int32 3,4 : 2147483647 -2147483648 31 77 -66 -57 13 2 95 44 -93 -84
+in x2 int32 - : 2147483647
+out int32 3,4 : 2147483647 -2147483648 2147483647 77 -66 -57 2147483647 2 95 44 2147483647 -84
+case int32/all-broadcast
+tol 0
+in condition bool 3,1 : 1 1 0
+in x1 int32 4 : 2147483647 -2147483648 31 77
+in x2 int32 1,1 : 2147483647
+out int32 3,4 : 2147483647 -2147483648 31 77 2147483647 -2147483648 31 77 2147483647 2147483647 2147483647 2147483647
+case int32/transposed
+tol 0
+in condition bool 4,3 : 1 1 0 1 0 1 0 0 1 1 1 1
+in x1 int32 4,3 : 2147483647 -66 95 -2147483648 -57 44 31 13 -93 77 2 -84
+in x2 int32 4,3 : -66 79 76 33 -21 -47 -2147483648 35 1 2147483647 -87 -47
+out int32 4,3 : 2147483647 -66 76 -2147483648 -21 44 -2147483648 35 -93 77 2 -84
+case int64/3x4
+tol 0
+in condition bool 3,4 : 1 0 1 0 1 0 1 1 0 1 0 1
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 -43 73 20 -34 72 97 -39 -99 -91 24
+in x2 int64 3,4 : 9223372036854775807 -9223372036854775808 -53 37 -89 72 68 -74 52 -18 10 27
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -43 37 20 72 72 97 52 -99 10 24
+case int64/broadcast-values
+tol 0
+in condition bool 3,4 : 1 0 1 0 1 0 1 1 0 1 0 1
+in x1 int64 3,1 : 9223372036854775807 20 -39
+in x2 int64 4 : 9223372036854775807 -9223372036854775808 -53 37
+out int64 3,4 : 9223372036854775807 -9223372036854775808 9223372036854775807 37 20 -9223372036854775808 20 20 9223372036854775807 -39 -53 -39
+case int64/broadcast-condition
+tol 0
+in condition bool 4 : 1 0 1 0
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 -43 73 20 -34 72 97 -39 -99 -91 24
+in x2 int64 - : 9223372036854775807
+out int64 3,4 : 9223372036854775807 9223372036854775807 -43 9223372036854775807 20 9223372036854775807 72 9223372036854775807 -39 9223372036854775807 -91 9223372036854775807
+case int64/all-broadcast
+tol 0
+in condition bool 3,1 : 1 1 0
+in x1 int64 4 : 9223372036854775807 -9223372036854775808 -43 73
+in x2 int64 1,1 : 9223372036854775807
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -43 73 9223372036854775807 -9223372036854775808 -43 73 9223372036854775807 9223372036854775807 9223372036854775807 9223372036854775807
+case int64/transposed
+tol 0
+in condition bool 4,3 : 1 1 0 0 0 1 1 1 0 0 1 1
+in x1 int64 4,3 : 9223372036854775807 20 -39 -9223372036854775808 -34 -99 -43 72 -91 73 97 24
+in x2 int64 4,3 : 37 -74 27 -53 68 10 -9223372036854775808 72 -18 9223372036854775807 -89 52
+out int64 4,3 : 9223372036854775807 20 27 -53 68 -99 -43 72 -18 9223372036854775807 97 24
+case uint8/3x4
+tol 0
+in condition bool 3,4 : 1 0 1 1 1 1 0 0 0 0 0 0
+in x1 uint8 3,4 : 255 0 49 39 2 37 1 54 87 82 60 78
+in x2 uint8 3,4 : 255 0 69 62 21 38 30 63 31 40 41 72
+out uint8 3,4 : 255 0 49 39 2 37 30 63 31 40 41 72
+case uint8/broadcast-values
+tol 0
+in condition bool 3,4 : 1 0 1 1 1 1 0 0 0 0 0 0
+in x1 uint8 3,1 : 255 2 87
+in x2 uint8 4 : 255 0 69 62
+out uint8 3,4 : 255 0 255 255 2 2 69 62 255 0 69 62
+case uint8/broadcast-condition
+tol 0
+in condition bool 4 : 1 0 1 1
+in x1 uint8 3,4 : 255 0 49 39 2 37 1 54 87 82 60 78
+in x2 uint8 - : 255
+out uint8 3,4 : 255 255 49 39 2 255 1 54 87 255 60 78
+case uint8/all-broadcast
+tol 0
+in condition bool 3,1 : 1 1 0
+in x1 uint8 4 : 255 0 49 39
+in x2 uint8 1,1 : 255
+out uint8 3,4 : 255 0 49 39 255 0 49 39 255 255 255 255
+case uint8/transposed
+tol 0
+in condition bool 4,3 : 1 1 0 0 1 0 1 0 0 1 0 0
+in x1 uint8 4,3 : 255 2 87 0 37 82 49 1 60 39 54 78
+in x2 uint8 4,3 : 62 63 72 69 30 41 0 38 40 255 21 31
+out uint8 4,3 : 255 2 72 69 37 41 49 38 40 39 21 31
+case uint16/3x4
+tol 0
+in condition bool 3,4 : 1 0 0 0 1 1 1 0 1 1 1 1
+in x1 uint16 3,4 : 65535 0 80 65 2 46 88 55 70 98 63 88
+in x2 uint16 3,4 : 65535 0 77 52 5 54 0 65 11 65 75 93
+out uint16 3,4 : 65535 0 77 52 2 46 88 65 70 98 63 88
+case uint16/broadcast-values
+tol 0
+in condition bool 3,4 : 1 0 0 0 1 1 1 0 1 1 1 1
+in x1 uint16 3,1 : 65535 2 70
+in x2 uint16 4 : 65535 0 77 52
+out uint16 3,4 : 65535 0 77 52 2 2 2 52 70 70 70 70
+case uint16/broadcast-condition
+tol 0
+in condition bool 4 : 1 0 0 0
+in x1 uint16 3,4 : 65535 0 80 65 2 46 88 55 70 98 63 88
+in x2 uint16 - : 65535
+out uint16 3,4 : 65535 65535 65535 65535 2 65535 65535 65535 70 65535 65535 65535
+case uint16/all-broadcast
+tol 0
+in condition bool 3,1 : 1 1 1
+in x1 uint16 4 : 65535 0 80 65
+in x2 uint16 1,1 : 65535
+out uint16 3,4 : 65535 0 80 65 65535 0 80 65 65535 0 80 65
+case uint16/transposed
+tol 0
+in condition bool 4,3 : 1 1 1 0 1 1 0 1 1 0 0 1
+in x1 uint16 4,3 : 65535 2 70 0 46 98 80 88 63 65 55 88
+in x2 uint16 4,3 : 52 65 93 77 0 75 0 54 65 65535 5 11
+out uint16 4,3 : 65535 2 70 77 46 98 0 88 63 65535 5 88
+case uint32/3x4
+tol 0
+in condition bool 3,4 : 0 0 1 1 1 1 1 1 0 1 1 1
+in x1 uint32 3,4 : 4294967295 0 26 60 48 2 74 78 15 2 39 15
+in x2 uint32 3,4 : 4294967295 0 46 55 100 89 32 64 36 39 55 4
+out uint32 3,4 : 4294967295 0 26 60 48 2 74 78 36 2 39 15
+case uint32/broadcast-values
+tol 0
+in condition bool 3,4 : 0 0 1 1 1 1 1 1 0 1 1 1
+in x1 uint32 3,1 : 4294967295 48 15
+in x2 uint32 4 : 4294967295 0 46 55
+out uint32 3,4 : 4294967295 0 4294967295 4294967295 48 48 48 48 4294967295 15 15 15
+case uint32/broadcast-condition
+tol 0
+in condition bool 4 : 0 0 1 1
+in x1 uint32 3,4 : 4294967295 0 26 60 48 2 74 78 15 2 39 15
+in x2 uint32 - : 4294967295
+out uint32 3,4 : 4294967295 4294967295 26 60 4294967295 4294967295 74 78 4294967295 4294967295 39 15
+case uint32/all-broadcast
+tol 0
+in condition bool 3,1 : 0 1 0
+in x1 uint32 4 : 4294967295 0 26 60
+in x2 uint32 1,1 : 4294967295
+out uint32 3,4 : 4294967295 4294967295 4294967295 4294967295 4294967295 0 26 60 4294967295 4294967295 4294967295 4294967295
+case uint32/transposed
+tol 0
+in condition bool 4,3 : 0 1 0 0 1 1 1 1 1 1 1 1
+in x1 uint32 4,3 : 4294967295 48 15 0 2 2 26 74 39 60 78 15
+in x2 uint32 4,3 : 55 64 4 46 32 55 0 89 39 4294967295 100 36
+out uint32 4,3 : 55 48 4 46 2 2 26 74 39 60 78 15
+case uint64/3x4
+tol 0
+in condition bool 3,4 : 1 1 1 1 0 0 1 0 1 1 0 0
+in x1 uint64 3,4 : 18446744073709551615 0 87 99 66 37 53 49 51 55 84 58
+in x2 uint64 3,4 : 18446744073709551615 0 91 63 82 18 48 29 74 87 51 27
+out uint64 3,4 : 18446744073709551615 0 87 99 82 18 53 29 51 55 51 27
+case uint64/broadcast-values
+tol 0
+in condition bool 3,4 : 1 1 1 1 0 0 1 0 1 1 0 0
+in x1 uint64 3,1 : 18446744073709551615 66 51
+in x2 uint64 4 : 18446744073709551615 0 91 63
+out uint64 3,4 : 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 0 66 63 51 51 91 63
+case uint64/broadcast-condition
+tol 0
+in condition bool 4 : 1 1 1 1
+in x1 uint64 3,4 : 18446744073709551615 0 87 99 66 37 53 49 51 55 84 58
+in x2 uint64 - : 18446744073709551615
+out uint64 3,4 : 18446744073709551615 0 87 99 66 37 53 49 51 55 84 58
+case uint64/all-broadcast
+tol 0
+in condition bool 3,1 : 1 0 1
+in x1 uint64 4 : 18446744073709551615 0 87 99
+in x2 uint64 1,1 : 18446744073709551615
+out uint64 3,4 : 18446744073709551615 0 87 99 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 18446744073709551615 0 87 99
+case uint64/transposed
+tol 0
+in condition bool 4,3 : 1 0 1 1 0 1 1 1 0 1 0 0
+in x1 uint64 4,3 : 18446744073709551615 66 51 0 37 55 87 53 84 99 49 58
+in x2 uint64 4,3 : 63 29 27 91 48 51 0 18 87 18446744073709551615 82 74
+out uint64 4,3 : 18446744073709551615 29 51 0 48 55 87 53 87 99 82 74
+case float32/3x4
+tol 0
+in condition bool 3,4 : 0 0 0 1 1 0 1 0 0 1 0 0
+in x1 float32 3,4 : 3f9c4f74 3f896865 bdc6d9dc bfa84dad bf7b2317 bf5745e3 bff9780e be3b6170 3fb7430d 3fed8c82 3f847111 bf556356
+in x2 float32 3,4 : 3f9f8955 bec2f094 3efa13f5 beacf980 bfa29da0 bf989b05 3e4ea391 bf3fc965 3f0cc566 3f84c16d 3da2ab35 bf9897e7
+out float32 3,4 : 3f9f8955 bec2f094 3efa13f5 bfa84dad bf7b2317 bf989b05 bff9780e bf3fc965 3f0cc566 3fed8c82 3da2ab35 bf9897e7
+case float32/broadcast-values
+tol 0
+in condition bool 3,4 : 0 0 0 1 1 0 1 0 0 1 0 0
+in x1 float32 3,1 : 3f9c4f74 bf7b2317 3fb7430d
+in x2 float32 4 : 3f9f8955 bec2f094 3efa13f5 beacf980
+out float32 3,4 : 3f9f8955 bec2f094 3efa13f5 3f9c4f74 bf7b2317 bec2f094 bf7b2317 beacf980 3f9f8955 3fb7430d 3efa13f5 beacf980
+case float32/broadcast-condition
+tol 0
+in condition bool 4 : 0 0 0 1
+in x1 float32 3,4 : 3f9c4f74 3f896865 bdc6d9dc bfa84dad bf7b2317 bf5745e3 bff9780e be3b6170 3fb7430d 3fed8c82 3f847111 bf556356
+in x2 float32 - : 3f9f8955
+out float32 3,4 : 3f9f8955 3f9f8955 3f9f8955 bfa84dad 3f9f8955 3f9f8955 3f9f8955 be3b6170 3f9f8955 3f9f8955 3f9f8955 bf556356
+case float32/all-broadcast
+tol 0
+in condition bool 3,1 : 0 1 0
+in x1 float32 4 : 3f9c4f74 3f896865 bdc6d9dc bfa84dad
+in x2 float32 1,1 : 3f9f8955
+out float32 3,4 : 3f9f8955 3f9f8955 3f9f8955 3f9f8955 3f9c4f74 3f896865 bdc6d9dc bfa84dad 3f9f8955 3f9f8955 3f9f8955 3f9f8955
+case float32/transposed
+tol 0
+in condition bool 4,3 : 0 1 0 0 0 1 0 1 0 1 0 0
+in x1 float32 4,3 : 3f9c4f74 bf7b2317 3fb7430d 3f896865 bf5745e3 3fed8c82 bdc6d9dc bff9780e 3f847111 bfa84dad be3b6170 bf556356
+in x2 float32 4,3 : beacf980 bf3fc965 bf9897e7 3efa13f5 3e4ea391 3da2ab35 bec2f094 bf989b05 3f84c16d 3f9f8955 bfa29da0 3f0cc566
+out float32 4,3 : beacf980 bf7b2317 bf9897e7 3efa13f5 3e4ea391 3fed8c82 bec2f094 bff9780e 3f84c16d bfa84dad bfa29da0 3f0cc566
+case float64/3x4
+tol 0
+in condition bool 3,4 : 1 0 0 0 1 0 0 0 1 0 0 1
+in x1 float64 3,4 : bff139600c311fe4 bfd7bcb09e9556d8 3ffe956273b98592 bfafb55334774500 bfa60b5d2c32dfc0 bfe36bd5d7108e28 3fe28acccfb936e0 bfe6f8cf2bd426e4 3fefd939cd8046f4 3fe301a92c0b1a2c bfcbab5b07b3fbc0 3fbac29e29e57260
+in x2 float64 3,4 : 3ffc85a00126bda0 bfdd509e1e65be40 3fdf4c38f7c1ac38 bfee41426f5b6d00 bffaa975fa696000 3ff07c62752140bc 3fcc65dd0375d5a0 bff2469449689d88 3fea9a49e7817ee0 3fe789196cf1e2a0 bfe83a857b62e004 3ff82500db89d4f8
+out float64 3,4 : bff139600c311fe4 bfdd509e1e65be40 3fdf4c38f7c1ac38 bfee41426f5b6d00 bfa60b5d2c32dfc0 3ff07c62752140bc 3fcc65dd0375d5a0 bff2469449689d88 3fefd939cd8046f4 3fe789196cf1e2a0 bfe83a857b62e004 3fbac29e29e57260
+case float64/broadcast-values
+tol 0
+in condition bool 3,4 : 1 0 0 0 1 0 0 0 1 0 0 1
+in x1 float64 3,1 : bff139600c311fe4 bfa60b5d2c32dfc0 3fefd939cd8046f4
+in x2 float64 4 : 3ffc85a00126bda0 bfdd509e1e65be40 3fdf4c38f7c1ac38 bfee41426f5b6d00
+out float64 3,4 : bff139600c311fe4 bfdd509e1e65be40 3fdf4c38f7c1ac38 bfee41426f5b6d00 bfa60b5d2c32dfc0 bfdd509e1e65be40 3fdf4c38f7c1ac38 bfee41426f5b6d00 3fefd939cd8046f4 bfdd509e1e65be40 3fdf4c38f7c1ac38 3fefd939cd8046f4
+case float64/broadcast-condition
+tol 0
+in condition bool 4 : 1 0 0 0
+in x1 float64 3,4 : bff139600c311fe4 bfd7bcb09e9556d8 3ffe956273b98592 bfafb55334774500 bfa60b5d2c32dfc0 bfe36bd5d7108e28 3fe28acccfb936e0 bfe6f8cf2bd426e4 3fefd939cd8046f4 3fe301a92c0b1a2c bfcbab5b07b3fbc0 3fbac29e29e57260
+in x2 float64 - : 3ffc85a00126bda0
+out float64 3,4 : bff139600c311fe4 3ffc85a00126bda0 3ffc85a00126bda0 3ffc85a00126bda0 bfa60b5d2c32dfc0 3ffc85a00126bda0 3ffc85a00126bda0 3ffc85a00126bda0 3fefd939cd8046f4 3ffc85a00126bda0 3ffc85a00126bda0 3ffc85a00126bda0
+case float64/all-broadcast
+tol 0
+in condition bool 3,1 : 1 1 1
+in x1 float64 4 : bff139600c311fe4 bfd7bcb09e9556d8 3ffe956273b98592 bfafb55334774500
+in x2 float64 1,1 : 3ffc85a00126bda0
+out float64 3,4 : bff139600c311fe4 bfd7bcb09e9556d8 3ffe956273b98592 bfafb55334774500 bff139600c311fe4 bfd7bcb09e9556d8 3ffe956273b98592 bfafb55334774500 bff139600c311fe4 bfd7bcb09e9556d8 3ffe956273b98592 bfafb55334774500
+case float64/transposed
+tol 0
+in condition bool 4,3 : 1 1 1 0 0 0 0 0 0 0 0 1
+in x1 float64 4,3 : bff139600c311fe4 bfa60b5d2c32dfc0 3fefd939cd8046f4 bfd7bcb09e9556d8 bfe36bd5d7108e28 3fe301a92c0b1a2c 3ffe956273b98592 3fe28acccfb936e0 bfcbab5b07b3fbc0 bfafb55334774500 bfe6f8cf2bd426e4 3fbac29e29e57260
+in x2 float64 4,3 : bfee41426f5b6d00 bff2469449689d88 3ff82500db89d4f8 3fdf4c38f7c1ac38 3fcc65dd0375d5a0 bfe83a857b62e004 bfdd509e1e65be40 3ff07c62752140bc 3fe789196cf1e2a0 3ffc85a00126bda0 bffaa975fa696000 3fea9a49e7817ee0
+out float64 4,3 : bff139600c311fe4 bfa60b5d2c32dfc0 3fefd939cd8046f4 3fdf4c38f7c1ac38 3fcc65dd0375d5a0 bfe83a857b62e004 bfdd509e1e65be40 3ff07c62752140bc 3fe789196cf1e2a0 3ffc85a00126bda0 bffaa975fa696000 3fbac29e29e57260
+case mixed/int8+float32
+tol 0
+in condition bool 3 : 1 0 1
+in x1 int8 3 : 127 -128 -6
+in x2 float32 3 : bfb8dfa4 3f1ac2e3 3eb75c0a
+out float32 3 : 42fe0000 3f1ac2e3 c0c00000
+case mixed/bool+uint8
+tol 0
+in condition bool 3 : 1 0 1
+in x1 bool 3 : 1 1 0
+in x2 uint8 3 : 255 0 27
+out uint8 3 : 1 0 0
+case empty
+tol 0
+in condition bool 0,3 :
+in x1 float64 0,3 :
+in x2 float64 3 : 0000000000000000 0000000000000000 0000000000000000
+out float64 0,3 :
+"""

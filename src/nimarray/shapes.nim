@@ -206,3 +206,117 @@ proc reshapeTarget*(size: int; shape: seq[int]): seq[int] {.canFail.} =
     result[unknown] = size div known
   elif known != size:
     fail("cannot reshape " & $size & " items into " & shapeText(shape))
+
+# ---- The shapes of the answers
+#
+# What shape a function answers with, worked out from the shapes it is given: every backend
+# uses these, the one that computes and the one that only records.
+
+proc axesOf*(axes: seq[int]; ndim: int): seq[bool] {.canFail.} =
+  ## Which axes a list names, as one bool per axis. A negative axis counts from the end; an
+  ## axis named twice fails.
+  ##
+  ## ```nim
+  ## echo axesOf(@[0, -1], 3)
+  ## ```
+  ## ```text
+  ## @[true, false, true]
+  ## ```
+  result = newSeq[bool](ndim)
+  for a in axes:
+    let k = axisIndex(a, ndim)
+    if result[k]: fail("axis " & $a & " is named twice")
+    result[k] = true
+
+proc reducedShape*(shape: seq[int]; reduced: seq[bool]; keepdims: bool): seq[int] =
+  ## The shape left when the axes marked are folded away, or kept with a length of 1.
+  ##
+  ## ```nim
+  ## echo reducedShape(@[2, 3, 4], @[false, true, false], false)
+  ## echo reducedShape(@[2, 3, 4], @[false, true, false], true)
+  ## ```
+  ## ```text
+  ## @[2, 4]
+  ## @[2, 1, 4]
+  ## ```
+  result = @[]
+  var k = 0
+  while k < shape.len:
+    if not reduced[k]: result.add shape[k]
+    elif keepdims: result.add 1
+    k = k + 1
+
+proc concatShape*(shapes: seq[seq[int]]; axis: int): seq[int] {.canFail.} =
+  ## The shape of arrays joined along an axis: their lengths along it add up, and the other
+  ## lengths must be the same.
+  ##
+  ## ```nim
+  ## echo concatShape(@[@[2, 3], @[5, 3]], 0)
+  ## ```
+  ## ```text
+  ## @[7, 3]
+  ## ```
+  if shapes.len == 0: fail("concat of no array")
+  result = shapes[0]
+  let ax = axisIndex(axis, result.len)
+  var p = 1
+  while p < shapes.len:
+    if shapes[p].len != result.len:
+      fail("concat of an array with " & $shapes[p].len & " axes and one with " & $result.len)
+    var k = 0
+    while k < result.len:
+      if k == ax: result[k] = result[k] + shapes[p][k]
+      elif shapes[p][k] != result[k]:
+        fail("concat along axis " & $axis & " of the shapes " & shapeText(shapes[0]) & " and " &
+             shapeText(shapes[p]) & ": only that axis may differ")
+      k = k + 1
+    p = p + 1
+
+proc takeShape*(shape, indices: seq[int]; axis: int): seq[int] {.canFail.} =
+  ## The shape of `take`: the axis is replaced by the shape of the indices.
+  ##
+  ## ```nim
+  ## echo takeShape(@[3, 4, 5], @[7], 1)
+  ## ```
+  ## ```text
+  ## @[3, 7, 5]
+  ## ```
+  let ax = axisIndex(axis, shape.len)
+  result = @[]
+  var k = 0
+  while k < shape.len:
+    if k == ax:
+      for n in indices: result.add n
+    else: result.add shape[k]
+    k = k + 1
+
+proc matmulShape*(a, b: seq[int]): seq[int] {.canFail.} =
+  ## The shape of a matrix product: the last two axes are the matrices, `(n, k)` times
+  ## `(k, m)` is `(n, m)`, and the axes before them broadcast. An array with one axis is a
+  ## row on the left and a column on the right, and that axis is not in the answer.
+  ##
+  ## ```nim
+  ## echo matmulShape(@[2, 3], @[3, 4]), " ", matmulShape(@[3], @[3, 4]), " ", matmulShape(@[5, 2, 3], @[3])
+  ## ```
+  ## ```text
+  ## @[2, 4] @[4] @[5, 2]
+  ## ```
+  if a.len == 0 or b.len == 0: fail("matmul of an array with no axis: use multiply")
+  let ka = a[a.len - 1]
+  let kb = (if b.len == 1: b[0] else: b[b.len - 2])
+  if ka != kb:
+    fail("matmul of the shapes " & shapeText(a) & " and " & shapeText(b) & ": " & $ka &
+         " columns do not meet " & $kb & " rows")
+  var batchA: seq[int] = @[]
+  var batchB: seq[int] = @[]
+  var k = 0
+  while k < a.len - 2:
+    batchA.add a[k]
+    k = k + 1
+  k = 0
+  while k < b.len - 2:
+    batchB.add b[k]
+    k = k + 1
+  result = broadcastShapes(batchA, batchB)
+  if a.len >= 2: result.add a[a.len - 2]
+  if b.len >= 2: result.add b[b.len - 1]

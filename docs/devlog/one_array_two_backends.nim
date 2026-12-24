@@ -401,6 +401,8 @@ nbCode:
   proc load(a: var Bare; v: Values) = a.n = len(v)
   proc values(a: Bare): Values = emptyValues(dtBool, @[0])
   proc copy(a: Bare): Bare = a          # asked by Stored since the CPU backend
+  proc fill(a: var Bare; dtype: DType; shape: seq[int]; s: Scalar) =
+    a.n = shape.len                     # asked by Stored since the first thirty functions
 
   proc describe[B: Stored](a: B): string =
     "holds " & name(dtype(a)) & ", shape " & shapeText(shape(a))
