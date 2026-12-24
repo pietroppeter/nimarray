@@ -398,7 +398,8 @@
           "done_when": "Every elementwise row of the coverage map says done for the real dtypes, and the operators the standard lists (`__pow__`, `__pos__`, `__lshift__`, `__rshift__`) are in the Reference.",
           "status": "done",
           "owner": "Build the remaining elementwise functions",
-          "post": "the-rest-of-the-elementwise-functions"
+          "post": "the-rest-of-the-elementwise-functions",
+          "pr": "104"
         },
         {
           "id": "casting-inspection",
