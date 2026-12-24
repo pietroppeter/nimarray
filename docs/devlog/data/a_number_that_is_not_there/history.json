@@ -1,0 +1,13 @@
+{
+ "about": "The dated facts of the post, each with where it was read. The dates of commits are from NumPy's repository.",
+ "events": [
+  {"date": "21 September 1999", "what": "Paul Dubois tells Python's matrix list about \"what I call Masked Arrays\", and attaches the code. It ships with Numeric as `MA`, then with numarray.", "link": "https://mail.python.org/pipermail/matrix-sig/1999-September/003060.html"},
+  {"date": "2005 and 2006", "what": "Travis Oliphant and Dubois bring it to NumPy; Pierre Gerard-Marchant rewrites it as a kind of `ndarray`. It is `numpy.ma` today.", "link": "https://github.com/numpy/numpy/blob/main/numpy/ma/core.py"},
+  {"date": "23 June 2011", "what": "Mark Wiebe proposes missing values inside NumPy's own array, kept in a mask: NEP 12.", "link": "https://numpy.org/neps/nep-0012-missing-data.html"},
+  {"date": "30 June 2011", "what": "Nathaniel Smith and Matthew Brett answer with two separate things, missing values and masked arrays: NEP 24. NEP 25 follows in July.", "link": "https://numpy.org/neps/nep-0024-missing-data-2.html"},
+  {"date": "27 August 2011", "what": "Wiebe's version is merged, 167 commits. An array can hold `np.NA`.", "link": "https://github.com/numpy/numpy/commit/9ecd91b7b"},
+  {"date": "22 April 2012", "what": "Wiebe and Smith write one document together, to say where they agree and where they do not: NEP 26.", "link": "https://numpy.org/neps/nep-0026-missing-data-summary.html"},
+  {"date": "21 June 2012", "what": "Oliphant merges Smith's branch that takes `NA` out again, before any release had it: 11,563 lines less, in 87 files.", "link": "https://github.com/numpy/numpy/commit/b272bc605ce7784be5b3edb13ad7afe22b04e71f"},
+  {"date": "December 2012", "what": "Stepping down from NumPy, Oliphant lists what he would tell himself five years earlier. The fourth point: \"Define missing-value data-types\".", "link": "https://technicaldiscovery.blogspot.com/2012/12/passing-torch-of-numpy-and-moving-on-to.html"}
+ ]
+}
