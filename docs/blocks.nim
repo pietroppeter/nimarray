@@ -821,7 +821,7 @@ func firstSentence(text: string): string =
 
 proc aboutFile*(path, text: string): string =
   ## What a file says it is: the first sentence of the comment at its top (`##` in Nim, `#` in a
-  ## script, the docstring in Python, `"about"` in JSON), or "".
+  ## script, `//` in JavaScript, the docstring in Python, `"about"` in JSON), or "".
   let ext = path.splitFile.ext
   var lines: seq[string] = @[]
   case ext
@@ -856,6 +856,10 @@ proc aboutFile*(path, text: string): string =
         lines.add rest
         inDoc = true
       elif line.startsWith("#") and line.strip.len > 1: lines.add line[1 .. ^1]
+      elif lines.len > 0 or line.strip.len > 0: break
+  of ".js", ".cjs", ".mjs":
+    for line in text.splitLines:
+      if line.startsWith("//") and line.strip.len > 2: lines.add line[2 .. ^1]
       elif lines.len > 0 or line.strip.len > 0: break
   else: discard
   firstSentence(lines.join(" "))
