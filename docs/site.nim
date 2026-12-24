@@ -10,6 +10,8 @@ type
     id*, kind*, title*, what*, post*, pr*: string
     doneWhen*: string   ## the test the step must pass, or ""
     owner*: string      ## the thread that claimed the step, or ""
+    needs*: seq[string] ## a side quest: the steps of the phases it needs done first
+    next*: int          ## a side quest: its place in the short list of the next ones, or 0
     status*: Status
   Phase* = object
     id*, title*, goal*: string
@@ -27,7 +29,9 @@ proc toPhase(p: JsonNode): Phase =
     doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
     result.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
                           post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
-                          doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr)
+                          doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr,
+                          next: s{"next"}.getInt)
+    for n in s{"needs"}.getElems: result.steps[^1].needs.add n.getStr
 
 proc loadRoadmap*(): seq[Phase] =
   let j = parseFile(dataDir / "roadmap.json")

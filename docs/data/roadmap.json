@@ -292,6 +292,7 @@
       },
       {
         "id": "side-numeric-to-numpy",
+        "next": 3,
         "kind": "side",
         "title": "How NumPy started, and the other Python arrays",
         "what": "A historical side quest: Numeric, Numarray, the split, and how Travis Oliphant merged them into NumPy, a story he has told many times, from his own tellings. Then a short history of the other Python backends the standard was written for: CuPy, PyTorch, JAX, Dask and the rest.",
@@ -300,6 +301,8 @@
       },
       {
         "id": "side-life",
+        "next": 4,
+        "needs": ["operators-brackets"],
         "kind": "side",
         "title": "Game of Life on an array",
         "what": "A playful side quest, once there are views and elementwise functions: Conway's Game of Life in a few lines of nimarray, drawn on the page, on both compilers.",
@@ -308,6 +311,7 @@
       },
       {
         "id": "side-mandelbrot",
+        "needs": ["operators-brackets"],
         "kind": "side",
         "title": "A Mandelbrot set, broadcast",
         "what": "A playful side quest, once there is broadcasting: the Mandelbrot set computed without a loop over pixels, as NumPy tutorials do it, and what it costs.",
@@ -324,6 +328,7 @@
       },
       {
         "id": "side-real-pictures",
+        "needs": ["array-pictures"],
         "kind": "side",
         "title": "The same pictures, of the real array",
         "what": "Proposed by Pictures of an array. Once the library draws its own arrays (step A standard way to draw an array): the explorer of that post run on the real array instead of the toy, and the drawings used to find a bug.",
@@ -332,6 +337,7 @@
       },
       {
         "id": "side-cache-lines",
+        "needs": ["cpu-backend"],
         "kind": "side",
         "title": "Are smaller strides faster?",
         "what": "Proposed by Pictures of an array. Pauli Virtanen's Advanced NumPy chapter draws a cache line and asks the question. Measure it: the same array walked by rows and by columns, on C and on JavaScript, with the picture of what the processor reads. Why arrays? has a first number: four million floats in one block summed by columns took about three times what they took by rows, on C (docs/devlog/data/why_arrays/measured.json).",
@@ -348,6 +354,8 @@
       },
       {
         "id": "side-temporaries",
+        "next": 1,
+        "needs": ["operators-brackets"],
         "kind": "side",
         "title": "What does `a + b * c` cost?",
         "what": "Proposed by Why arrays?. Saying an operation once for the whole array has a price: every operation makes a whole new array before the next one starts. Measure it against the one loop a programmer would write, on C and on JavaScript, and see what recording the operations and running them together would save. On Nimony, also try the type plugin `std/deps/avoidtemps`, which is in the Nimony of the pin ([lib/std/deps/avoidtemps.nim](https://github.com/nim-lang/nimony/blob/26f2211905e14a2dd85bf632e31a509c88907201/lib/std/deps/avoidtemps.nim), used by `std/vectors`): attached to a type, it rewrites `let e = a*b + c - d` into one copy followed by `*=`, `+=` and `-=`. It removes the temporaries but does not join the operations into one loop: measure both.",
@@ -364,6 +372,8 @@
       },
       {
         "id": "side-named-axes",
+        "next": 5,
+        "needs": ["functions"],
         "kind": "side",
         "title": "Axes with names",
         "what": "Proposed by Why so many dimensions?, and given its task by Labels and chunks. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. A thin layer of names over the real Array: an object with an Array and a name for each axis, written only with the standard's functions (reductions along an axis, permute_dims, expand_dims, take, broadcasting), on the weather of Why so many dimensions?. What the standard did not give it is the finding. It can start when The first thirty functions is done, and it adds nothing to src/.",
@@ -380,6 +390,8 @@
       },
       {
         "id": "side-photograph",
+        "next": 2,
+        "needs": ["cpu-backend", "functions"],
         "kind": "side",
         "title": "A real photograph",
         "what": "Proposed by Why so many dimensions?. Once the CPU backend is there: a photograph of our own read into a nimarray array of bytes, shape (rows, columns, 3), then turned grey, blurred and searched for edges with what the library has, and what was missing written down.",
@@ -388,6 +400,7 @@
       },
       {
         "id": "side-weather-store",
+        "needs": ["cpu-backend"],
         "kind": "side",
         "title": "A real weather store",
         "what": "Proposed by Labels and chunks. Once the CPU backend is there: read a published Zarr store of weather data into nimarray arrays, with a small reader in the post's folder (the description, the chunks, and one codec to decompress them), and only the chunks a question needs. It shows what an array made from existing bytes must look like before the C ABI step fixes it, and hands the store's dimension_names to the names layer if Axes with names is done.",
