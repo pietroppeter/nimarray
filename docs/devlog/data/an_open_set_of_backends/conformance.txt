@@ -1,0 +1,6 @@
+# Nim 2, C
+conformance tally: 80 of 80 functions compared, 6020 of 6020 cases, 0 not yet, 0 need a capability it lacks, 85281 values, 0 errors
+# Nim 2, JavaScript
+conformance tally: 80 of 80 functions compared, 6020 of 6020 cases, 0 not yet, 0 need a capability it lacks, 85281 values, 0 errors
+# Nimony
+conformance tally: 80 of 80 functions compared, 6020 of 6020 cases, 0 not yet, 0 need a capability it lacks, 85281 values, 0 errors

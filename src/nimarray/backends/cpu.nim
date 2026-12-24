@@ -12,7 +12,7 @@
 ## A loop is chosen once per call, from the dtype and from the operation, and then runs with
 ## nothing left to decide for each element (the post *The reference CPU backend* shows how the
 ## templates below write those loops, and measures them).
-import ../dtypes, ../values, ../scalars, ../ops, ../kernels, ../shapes, ../reshaping
+import ../dtypes, ../values, ../scalars, ../ops, ../kernels, ../shapes, ../reshaping, ../concepts
 import ../compat/[failing, single]
 include ../compat/canfail
 
@@ -471,6 +471,9 @@ template choosing(x, y, o: Buffer; body: untyped) =
   of dtComplex64, dtComplex128: discard
 
 # ---- Stored
+
+const cpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied}
+  ## What the CPU backend can do: everything. `has(bkCpu, capability)` reads it.
 
 proc emptyCpuArray*(): CpuArray =
   ## An array with no item, to `load` values into: there is no array without a buffer.

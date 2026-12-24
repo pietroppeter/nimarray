@@ -27,6 +27,13 @@
       "chooses": "What a failure does (decision 0019). Without it, a failure raises `ArrayError`. With it, a failure stops the program with its message, nothing raises, and on Nimony no procedure has to be marked.",
       "read": "`src/nimarray/compat/failing.nim`, `src/nimarray/compat/canfail.nim`",
       "ci": "the job *nimony*, a second run of the tests"
+    },
+    {
+      "name": "nimarrayBackends",
+      "set": "`-d:nimarrayBackends=tally,other`, by whoever builds the program",
+      "chooses": "The backends the program adds to the library's own (decision 0037). Each name is a backend the program has on its path, exported by its module `nimarray_backends`; a macro writes the enum `Backend`, the type `Array` and a branch per backend from the list. Without it, the backends are `cpu` and `tape`.",
+      "read": "`src/nimarray/compat/backends.nim`, `src/nimarray/dispatch.nim`",
+      "ci": "the jobs *nim* and *nimony*, one more run of the tests with the backend of `tests/outside`"
     }
   ],
   "combinations": [
@@ -45,6 +52,18 @@
     {
       "what": "Nimony, C, failures stop the program",
       "command": "NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh"
+    },
+    {
+      "what": "Nim 2, C, with a backend from outside",
+      "command": "nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim"
+    },
+    {
+      "what": "Nim 2, JavaScript, with a backend from outside",
+      "command": "nim js -d:nodejs --path:tests/outside -d:nimarrayBackends=tally -r tests/all.nim"
+    },
+    {
+      "what": "Nimony, C, with a backend from outside",
+      "command": "NIMONY_FLAGS=\"--path:$PWD/tests/outside -d:nimarrayBackends=tally\" sh tools/nimonytest.sh"
     }
   ]
 }

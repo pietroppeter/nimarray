@@ -35,6 +35,8 @@ const toKnow = """
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
   goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide
   has the program).
+- Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
+  A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over
   what you remember of NumPy or of other Nim libraries.
 """

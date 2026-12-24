@@ -130,7 +130,8 @@ say """
 - Its **dtype**: what every item is. `dtFloat64` is Nim's `float`.
   [More below](#what-an-array-holds-dtypes).
 - Its **backend**: where the numbers live and who computes. There is one for real work so
-  far, `bkCpu`: plain memory, plain loops.
+  far, `bkCpu`: plain memory, plain loops. A program can bring its own when it is built: the
+  page [Backends](../backends/) says how.
 
 `ndim` is how many axes there are, `size` how many items.
 

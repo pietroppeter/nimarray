@@ -1,34 +1,56 @@
-## The one module that knows the backends (decision 0015). It has the array type, `Array`,
-## which is one type whatever backend holds its numbers, and it sends each request to the
-## backend of the array it is given, directly: a `case`, not a table of functions. Nothing
-## else in the library names a backend. The day the set of backends is opened to other
-## packages, this module is what is rewritten.
+## The one module that knows the backends (decisions 0015 and 0037). It has the array type,
+## `Array`, which is one type whatever backend holds its numbers, and it sends each request to
+## the backend of the array it is given, directly: a `case` with a branch per backend, not a
+## table of functions. Nothing else in the library names a backend.
 ##
-## To add a backend: a module in `backends/` whose array type satisfies the concepts it can
-## (`src/nimarray/concepts.nim`), a name in `Backend`, a field in `Array`, a branch in each
-## `case` below (the compiler lists the ones that are missing), and the conformance test
-## (`tools/conformance.nim`) passing.
+## The branches are not written here by hand: `declareBackends` (`compat/backends.nim`)
+## writes them when the library is compiled, from a list, the library's own backends and
+## then the ones the program was built with (`-d:nimarrayBackends=tally`). What it writes
+## is `Backend`, `Array` and, for each request, a procedure named after it (`unaryAt`,
+## `reduceAt`): the procedures below call those, and carry the documentation.
+##
+## A backend is a module whose array type satisfies the concepts it can
+## (`src/nimarray/concepts.nim`). Everything follows from its name. For `tally`: the type
+## `TallyArray`, a procedure `emptyTallyArray()` that gives an array to load values into, and
+## a constant `tallyCapabilities` that says which concepts it satisfies. It becomes
+## `bkTally`, and `tallyArray(a)` and `asarray(own)` take its own array out of an `Array`
+## and put one in. To add one to the library: its module in `backends/`, its name in the
+## list of `compat/backendsbody.nim`, and the conformance test (`tools/conformance.nim`)
+## passing. To add one from another package: the page *Backends*.
 import dtypes, values, scalars, ops, shapes, concepts
 import compat/failing
-import backends/[cpu, tape]
+import dispatch
 include compat/canfail
+export concepts.Capability
 
-type
-  Backend* = enum
-    ## The backends there are: a closed set. `bkCpu` is the reference implementation, which
-    ## computes; `bkTape` records and computes when the numbers are read.
-    bkCpu, bkTape
+export dispatch.Backend
+## The backends there are: `bkCpu`, the reference implementation, which computes; `bkTape`,
+## which records and computes when the numbers are read; then one name for each backend the
+## program was built with. `-d:nimarrayBackends=tally` adds `bkTally` (decision 0037). The
+## set is closed once the program is compiled.
 
-  Capability* = enum
-    ## What a backend can do, beyond holding numbers: the concepts it satisfies.
-    capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied
+export dispatch.Array
+## An array. What it holds is its `dtype`, a value (decision 0011); where its numbers live
+## is its `backend`, a value too (decision 0015). It is a reference to one backend's own
+## array: `b = a` gives the same array another name (decision 0023).
 
-  Array* = ref object
-    ## An array. What it holds is its `dtype`, a value (decision 0011); where its numbers live
-    ## is its `backend`, a value too (decision 0015).
-    case bk: Backend
-    of bkCpu: cpu: CpuArray
-    of bkTape: tape: TapeArray
+export dispatch.own
+## The array as its backend keeps it: `own(a, CpuArray)` is the CPU backend's own array.
+## There is one for each backend, named by its type, and it fails on an array of another
+## backend. It is for who writes a backend, to reach what only that backend has;
+## `asarray(own)` is the way back.
+##
+## ```nim
+## import nimarray/backends/cpu
+## let a = asarray(@[1, 2, 3])
+## let inside = own(a, CpuArray)
+## echo shape(inside), " ", asarray(inside) + 1, " ", fails(own(to(a, bkTape), CpuArray))
+## ```
+## ```text
+## @[3] [2, 3, 4] true
+## ```
+
+export dispatch.asarray
 
 const defaultBackend* = bkCpu
   ## The backend of an array that does not ask for one.
@@ -42,9 +64,7 @@ proc name*(b: Backend): string =
   ## ```text
   ## tape
   ## ```
-  case b
-  of bkCpu: result = "cpu"
-  of bkTape: result = "tape"
+  result = nameAt(b)
 
 proc has*(b: Backend; c: Capability): bool =
   ## Whether the backend has the capability: ask before a call that would fail.
@@ -55,46 +75,7 @@ proc has*(b: Backend; c: Capability): bool =
   ## ```text
   ## true false
   ## ```
-  case b
-  of bkCpu: result = true
-  of bkTape: result = c != capIndexed and c != capViews
-
-# The backends are reached through these, each generic over a concept: a backend that lacks a
-# requirement fails to compile here. Nimony also checks each body against the concept alone.
-
-proc dtypeOn[B: Stored](a: B): DType = dtype(a)
-proc shapeOn[B: Stored](a: B): seq[int] = shape(a)
-proc loadOn[B: Stored](a: var B; v: Values) {.canFail.} = load(a, v)
-proc valuesOn[B: Stored](a: B): Values {.canFail.} = values(a)
-proc copyOn[B: Stored](a: B): B {.canFail.} = copy(a)
-proc unaryOn[B: Elementwise](op: UnaryOp; a: B): B {.canFail.} = unary(op, a)
-proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B {.canFail.} = binary(op, a, b)
-proc astypeOn[B: Elementwise](a: B; to: DType; copy: bool): B {.canFail.} = astype(a, to, copy)
-proc itemOn[B: Indexed](a: B; index: openArray[int]): Scalar {.canFail.} = item(a, index)
-proc setItemOn[B: Indexed](a: var B; index: openArray[int]; s: Scalar) {.canFail.} = setItem(a, index, s)
-proc writeOn[B: Indexed](a: var B; b: B) {.canFail.} = write(a, b)
-proc writeableOn[B: Indexed](a: B): bool = writeable(a)
-proc lockOn[B: Indexed](a: var B) = lock(a)
-proc stridesOn[B: Viewed](a: B): seq[int] = strides(a)
-proc offsetOn[B: Viewed](a: B): int = offset(a)
-proc sharesMemoryOn[B: Viewed](a, b: B): bool = sharesMemory(a, b)
-proc memoryOn[B: Viewed](a: B): Values {.canFail.} = memory(a)
-proc reshapeOn[B: Shaped](a: B; shape: seq[int]; mode: CopyMode): B {.canFail.} = reshape(a, shape, mode)
-proc permuteOn[B: Shaped](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes)
-proc sliceOn[B: Shaped](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
-proc broadcastToOn[B: Shaped](a: B; shape: seq[int]): B {.canFail.} = broadcastTo(a, shape)
-proc fillOn[B: Stored](a: var B; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.} = fill(a, dtype, shape, s)
-proc selectOn[B: Elementwise](c, a, b: B): B {.canFail.} = select(c, a, b)
-proc reduceOn[B: Reduced](op: ReduceOp; a: B; axes: seq[int]; keepdims: bool): B {.canFail.} = reduce(op, a, axes, keepdims)
-proc scanOn[B: Reduced](op: ReduceOp; a: B; axis: int): B {.canFail.} = scan(op, a, axis)
-proc takeOn[B: Arranged](a, indices: B; axis: int): B {.canFail.} = take(a, indices, axis)
-proc sortOn[B: Arranged](a: B; axis: int; descending: bool): B {.canFail.} = sort(a, axis, descending)
-proc argsortOn[B: Arranged](a: B; axis: int; descending: bool): B {.canFail.} = argsort(a, axis, descending)
-proc searchOn[B: Arranged](a, probes: B; right: bool): B {.canFail.} = search(a, probes, right)
-proc matrixProductOn[B: Multiplied](a, b: B): B {.canFail.} = matrixProduct(a, b)
-
-proc lacks(b: Backend; what: string) {.canFail.} =
-  fail("the backend " & name(b) & " has no " & what)
+  result = hasAt(b, c)
 
 # ---- The array
 
@@ -107,7 +88,7 @@ proc backend*(a: Array): Backend =
   ## ```text
   ## bkCpu
   ## ```
-  result = a.bk
+  result = backendAt(a)
 
 proc dtype*(a: Array): DType =
   ## What the array holds: the standard's `dtype` attribute.
@@ -120,9 +101,7 @@ proc dtype*(a: Array): DType =
   ## dtFloat64
   ## dtInt8
   ## ```
-  case a.bk
-  of bkCpu: result = dtypeOn(a.cpu)
-  of bkTape: result = dtypeOn(a.tape)
+  result = dtypeAt(a)
 
 proc shape*(a: Array): seq[int] =
   ## The length of each axis: the standard's `shape` attribute.
@@ -133,13 +112,12 @@ proc shape*(a: Array): seq[int] =
   ## ```text
   ## @[3]
   ## ```
-  case a.bk
-  of bkCpu: result = shapeOn(a.cpu)
-  of bkTape: result = shapeOn(a.tape)
+  result = shapeAt(a)
 
 proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array that holds the values, on a backend. The backend is what the standard calls the
-  ## device.
+  ## device. Given a backend's own array (`asarray(own)`, the other way of `own`), it is that
+  ## array as an `Array`, and nothing is copied.
   ##
   ## ```nim
   ## echo asarray(valuesOf(@[1.0, 2.5]))
@@ -149,13 +127,7 @@ proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## [1.0, 2.5]
   ## bkTape
   ## ```
-  case backend
-  of bkCpu:
-    result = Array(bk: bkCpu, cpu: emptyCpuArray())
-    loadOn(result.cpu, v)
-  of bkTape:
-    result = Array(bk: bkTape, tape: default(TapeArray))
-    loadOn(result.tape, v)
+  result = loadAt(v, backend)
 
 proc values*(a: Array): Values {.canFail.} =
   ## The numbers of the array, out of its backend, in reading order.
@@ -167,9 +139,7 @@ proc values*(a: Array): Values {.canFail.} =
   ## ```text
   ## dtFloat64 @[2] @[1.0, 2.5]
   ## ```
-  case a.bk
-  of bkCpu: result = valuesOn(a.cpu)
-  of bkTape: result = valuesOn(a.tape)
+  result = valuesAt(a)
 
 proc copy*(a: Array): Array {.canFail.} =
   ## An array with the same numbers that shares nothing with `a`. In the reference
@@ -187,13 +157,11 @@ proc copy*(a: Array): Array {.canFail.} =
   ## ```text
   ## [7, 2, 3] [1, 8, 3]
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: copyOn(a.cpu))
-  of bkTape: result = Array(bk: bkTape, tape: copyOn(a.tape))
+  result = copyAt(a)
 
 proc sameBackend(what: string; a, b: Array) {.canFail.} =
-  if a.bk != b.bk:
-    fail(what & " of an array on the backend " & name(a.bk) & " and one on " & name(b.bk) &
+  if backendAt(a) != backendAt(b):
+    fail(what & " of an array on the backend " & name(backendAt(a)) & " and one on " & name(backendAt(b)) &
          ": move one of them first")
 
 # ---- Elementwise
@@ -207,9 +175,7 @@ proc unary*(op: UnaryOp; a: Array): Array {.canFail.} =
   ## ```text
   ## [1.5, 2.0]
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: unaryOn(op, a.cpu))
-  of bkTape: result = Array(bk: bkTape, tape: unaryOn(op, a.tape))
+  result = unaryAt(op, a)
 
 proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
   ## `op` on two arrays of one dtype and one backend, whose shapes broadcast. It does not
@@ -223,9 +189,7 @@ proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
   ## [true, true]
   ## ```
   sameBackend(name(op), a, b)
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: binaryOn(op, a.cpu, b.cpu))
-  of bkTape: result = Array(bk: bkTape, tape: binaryOn(op, a.tape, b.tape))
+  result = binaryAt(op, a, b)
 
 proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## The array with its elements converted to another dtype: the standard's `astype`. When
@@ -241,9 +205,7 @@ proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## [1.0, 2.0]
   ## false true
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: astypeOn(a.cpu, to, copy))
-  of bkTape: result = Array(bk: bkTape, tape: astypeOn(a.tape, to, copy))
+  result = astypeAt(a, to, copy)
 
 # ---- Indexed
 
@@ -259,9 +221,7 @@ proc item*(a: Array; index: openArray[int]): Scalar {.canFail.} =
   ## 6 7 2.5
   ## ```
   result = scalar(false)
-  case a.bk
-  of bkCpu: result = itemOn(a.cpu, index)
-  of bkTape: lacks(a.bk, "indexing: read its values first")
+  result = itemAt(a, index)
 
 proc setItem*(a: var Array; index: openArray[int]; s: Scalar) {.canFail.} =
   ## Writes one element, in place: every array that shares the numbers sees it. The scalar
@@ -277,9 +237,7 @@ proc setItem*(a: var Array; index: openArray[int]; s: Scalar) {.canFail.} =
   ## ```text
   ## [5, 5, 0]
   ## ```
-  case a.bk
-  of bkCpu: setItemOn(a.cpu, index, s)
-  of bkTape: lacks(a.bk, "indexing: its arrays are not written to")
+  setItemAt(a, index, s)
 
 proc write*(a, b: Array) {.canFail.} =
   ## Writes the numbers of `b` over those of `a`, in place: every array that shares `a`'s
@@ -296,11 +254,7 @@ proc write*(a, b: Array) {.canFail.} =
   ## [[0, 0, 0], [7, 8, 9]]
   ## ```
   sameBackend("write", a, b)
-  case a.bk
-  of bkCpu:
-    var target = a.cpu
-    writeOn(target, b.cpu)
-  of bkTape: lacks(a.bk, "indexing: its arrays are not written to")
+  writeAt(a, b)
 
 proc writeable*(a: Array): bool =
   ## Whether the array can be written to. False once its numbers are marked read-only
@@ -316,9 +270,7 @@ proc writeable*(a: Array): bool =
   ## true
   ## false
   ## ```
-  case a.bk
-  of bkCpu: result = writeableOn(a.cpu)
-  of bkTape: result = false
+  result = writeableAt(a)
 
 proc `writeable=`*(a: var Array; value: bool) {.canFail.} =
   ## `a.writeable = false` marks the array's numbers read-only, for good (decision 0020). The
@@ -342,9 +294,7 @@ proc `writeable=`*(a: var Array; value: bool) {.canFail.} =
   if value:
     if not writeable(a): fail("a read-only array stays read-only: write to a copy of it")
   else:
-    case a.bk
-    of bkCpu: lockOn(a.cpu)
-    of bkTape: discard
+    lockAt(a)
 
 # ---- Views
 
@@ -360,9 +310,7 @@ proc strides*(a: Array): seq[int] {.canFail.} =
   ## @[3, 1] @[1, 3]
   ## ```
   result = @[]
-  case a.bk
-  of bkCpu: result = stridesOn(a.cpu)
-  of bkTape: lacks(a.bk, "strides")
+  result = stridesAt(a)
 
 proc offset*(a: Array): int {.canFail.} =
   ## Where the array's first item is among its numbers. Fails on a backend without views.
@@ -374,9 +322,7 @@ proc offset*(a: Array): int {.canFail.} =
   ## 2
   ## ```
   result = 0
-  case a.bk
-  of bkCpu: result = offsetOn(a.cpu)
-  of bkTape: lacks(a.bk, "strides")
+  result = offsetAt(a)
 
 proc sharesMemory*(a, b: Array): bool =
   ## Whether two arrays read the same numbers, so that a write through one may be seen through
@@ -390,10 +336,8 @@ proc sharesMemory*(a, b: Array): bool =
   ## true false
   ## ```
   result = false
-  if a.bk == b.bk:
-    case a.bk
-    of bkCpu: result = sharesMemoryOn(a.cpu, b.cpu)
-    of bkTape: result = false
+  if backendAt(a) == backendAt(b):
+    result = sharesMemoryAt(a, b)
 
 proc memory*(a: Array): Values {.canFail.} =
   ## All the numbers the array reads from, as one row in the order they are kept: also the
@@ -408,16 +352,10 @@ proc memory*(a: Array): Values {.canFail.} =
   ## ```text
   ## [1, 3, 5] reads from [1, 2, 3, 4, 5, 6]
   ## ```
-  case a.bk
-  of bkCpu: result = memoryOn(a.cpu)
-  of bkTape:
-    result = emptyValues(dtype(a), @[0])
-    lacks(a.bk, "strides")
+  result = memoryAt(a)
 
 proc reshaped(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.} =
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: reshapeOn(a.cpu, shape, mode))
-  of bkTape: result = Array(bk: bkTape, tape: reshapeOn(a.tape, shape, mode))
+  result = reshapeAt(a, shape, mode)
 
 proc reshape*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## The same items in the same reading order, in another shape: the standard's `reshape`.
@@ -450,9 +388,7 @@ proc permuteDims*(a: Array; axes: seq[int]): Array {.canFail.} =
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]]
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: permuteOn(a.cpu, axes))
-  of bkTape: result = Array(bk: bkTape, tape: permuteOn(a.tape, axes))
+  result = permuteAt(a, axes)
 
 proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: int = 1): Array {.canFail.} =
   ## Python's `start:stop:step` along one axis: `a[1:5:2]` is `slice(a, 0, 1, 5, 2)`, and
@@ -470,9 +406,7 @@ proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: in
   ## [1, 3] [5, 6] [6, 3, 0]
   ## [0, 1, 2, 3, 4, 50, 6]
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: sliceOn(a.cpu, axis, start, stop, step))
-  of bkTape: result = Array(bk: bkTape, tape: sliceOn(a.tape, axis, start, stop, step))
+  result = sliceAt(a, axis, start, stop, step)
 
 proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## The array read as a larger shape: the standard's `broadcast_to`. A view, and a read-only
@@ -485,9 +419,7 @@ proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## ```text
   ## [[1, 2, 3], [1, 2, 3]] false
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: broadcastToOn(a.cpu, shape))
-  of bkTape: result = Array(bk: bkTape, tape: broadcastToOn(a.tape, shape))
+  result = broadcastToAt(a, shape)
 
 # ---- The other requests
 #
@@ -504,13 +436,7 @@ proc filled*(dtype: DType; shape: seq[int]; s: Scalar; backend: Backend = defaul
   ## ```text
   ## [[1.5, 1.5], [1.5, 1.5]]
   ## ```
-  case backend
-  of bkCpu:
-    result = Array(bk: bkCpu, cpu: emptyCpuArray())
-    fillOn(result.cpu, dtype, shape, s)
-  of bkTape:
-    result = Array(bk: bkTape, tape: default(TapeArray))
-    fillOn(result.tape, dtype, shape, s)
+  result = filledAt(dtype, shape, s, backend)
 
 proc select*(c, a, b: Array): Array {.canFail.} =
   ## The items of `a` where `c` is true and of `b` where it is false, for arrays of one dtype:
@@ -524,9 +450,7 @@ proc select*(c, a, b: Array): Array {.canFail.} =
   ## ```
   sameBackend("where", c, a)
   sameBackend("where", a, b)
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: selectOn(c.cpu, a.cpu, b.cpu))
-  of bkTape: result = Array(bk: bkTape, tape: selectOn(c.tape, a.tape, b.tape))
+  result = selectAt(c, a, b)
 
 proc reduce*(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool = false): Array {.canFail.} =
   ## The axes named folded away by `op`: what `sum`, `prod`, `max`, `min`, `any` and `all`
@@ -538,9 +462,7 @@ proc reduce*(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool = false): Ar
   ## ```text
   ## [5, 7]
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: reduceOn(op, a.cpu, axes, keepdims))
-  of bkTape: result = Array(bk: bkTape, tape: reduceOn(op, a.tape, axes, keepdims))
+  result = reduceAt(op, a, axes, keepdims)
 
 proc scan*(op: ReduceOp; a: Array; axis: int): Array {.canFail.} =
   ## The running fold of `op` along an axis: what `cumulativeSum` and `cumulativeProd` are
@@ -552,9 +474,7 @@ proc scan*(op: ReduceOp; a: Array; axis: int): Array {.canFail.} =
   ## ```text
   ## [1, 2, 6, 24]
   ## ```
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: scanOn(op, a.cpu, axis))
-  of bkTape: result = Array(bk: bkTape, tape: scanOn(op, a.tape, axis))
+  result = scanAt(op, a, axis)
 
 proc join*(parts: openArray[Array]; axis: int): Array {.canFail.} =
   ## Arrays of one dtype and one backend, one after the other along an axis: what `concat`
@@ -568,15 +488,7 @@ proc join*(parts: openArray[Array]; axis: int): Array {.canFail.} =
   ## ```
   if parts.len == 0: fail("concat of no array")
   for p in parts: sameBackend("concat", parts[0], p)
-  case parts[0].bk
-  of bkCpu:
-    var own: seq[CpuArray] = @[]
-    for p in parts: own.add p.cpu
-    result = Array(bk: bkCpu, cpu: join(own, axis))   # not through a concept: see concepts.nim
-  of bkTape:
-    var own: seq[TapeArray] = @[]
-    for p in parts: own.add p.tape
-    result = Array(bk: bkTape, tape: join(own, axis))
+  result = joinAt(parts, axis)
 
 proc take*(x, indices: Array; axis: int): Array {.canFail.} =
   ## The items at the indices along an axis, in a new array: the standard's `take`. The
@@ -591,9 +503,7 @@ proc take*(x, indices: Array; axis: int): Array {.canFail.} =
   ## [[20, 21, 22], [20, 21, 22], [10, 11, 12]]
   ## ```
   sameBackend("take", x, indices)
-  case x.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: takeOn(x.cpu, indices.cpu, axis))
-  of bkTape: result = Array(bk: bkTape, tape: takeOn(x.tape, indices.tape, axis))
+  result = takeAt(x, indices, axis)
 
 proc sort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = true): Array {.canFail.} =
   ## The items in order along an axis (the last one, unless another is given), in a new
@@ -609,9 +519,7 @@ proc sort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = tr
   ## [1.0, 2.0, 3.0]
   ## [[3, 2], [0, 1]]
   ## ```
-  case x.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: sortOn(x.cpu, axis, descending))
-  of bkTape: result = Array(bk: bkTape, tape: sortOn(x.tape, axis, descending))
+  result = sortAt(x, axis, descending)
 
 proc argsort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = true): Array {.canFail.} =
   ## The indices that sort the array along an axis, as `int64`: `take` with them gives
@@ -625,9 +533,7 @@ proc argsort*(x: Array; axis: int = -1; descending: bool = false; stable: bool =
   ## ```text
   ## [1, 3, 2, 0] [10, 10, 20, 30]
   ## ```
-  case x.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: argsortOn(x.cpu, axis, descending))
-  of bkTape: result = Array(bk: bkTape, tape: argsortOn(x.tape, axis, descending))
+  result = argsortAt(x, axis, descending)
 
 proc search*(a, probes: Array; right: bool): Array {.canFail.} =
   ## Where each probe belongs in a sorted array of the same dtype: what `searchsorted` is
@@ -640,9 +546,7 @@ proc search*(a, probes: Array; right: bool): Array {.canFail.} =
   ## [1] [2]
   ## ```
   sameBackend("searchsorted", a, probes)
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: searchOn(a.cpu, probes.cpu, right))
-  of bkTape: result = Array(bk: bkTape, tape: searchOn(a.tape, probes.tape, right))
+  result = searchAt(a, probes, right)
 
 proc matrixProduct*(a, b: Array): Array {.canFail.} =
   ## The matrix product of two arrays of one dtype: what `matmul` is written with.
@@ -654,9 +558,7 @@ proc matrixProduct*(a, b: Array): Array {.canFail.} =
   ## [[2, 1], [4, 3]]
   ## ```
   sameBackend("matmul", a, b)
-  case a.bk
-  of bkCpu: result = Array(bk: bkCpu, cpu: matrixProductOn(a.cpu, b.cpu))
-  of bkTape: result = Array(bk: bkTape, tape: matrixProductOn(a.tape, b.tape))
+  result = matrixProductAt(a, b)
 
 # ---- Between backends
 
@@ -670,7 +572,7 @@ proc to*(a: Array; backend: Backend): Array {.canFail.} =
   ## ```text
   ## bkTape [1.0, 2.0]
   ## ```
-  if a.bk == backend: result = a
+  if backendAt(a) == backend: result = a
   else: result = asarray(values(a), backend)
 
 proc `$`*(a: Array): string =

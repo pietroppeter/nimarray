@@ -8,6 +8,10 @@
 ## section: the `# ---- name` line above it. A ```nim fence in a doc comment is an example, and
 ## the ```text fence after it is what the example prints.
 ##
+## A module whose doc comment starts with `Internal:` is left out. A name of it that a program
+## may use is exported again by name (`export dispatch.Backend`) by a module that is in, with
+## its doc comment under that line: so a name that a macro writes is documented too.
+##
 ##   nim r tools/apidoc.nim            # prints the API as JSON
 ##   nim r tools/apidoc.nim --summary  # one line per module: symbols, documented, examples
 ##   nim r tools/apidoc.nim --check    # fails when the reference would lie (see `problems`)
@@ -252,10 +256,49 @@ proc apiModule*(module: string): ApiModule =
       result.symbols[k].doc = docBlock(lines, line - 1)
       result.symbols[k].examples = examplesOf(result.symbols[k].doc)
 
+func isInternal*(m: ApiModule): bool =
+  ## Whether the module is not for a program: its doc comment starts with `Internal:`. Such a
+  ## module is left out of the Reference. What a program may use of it is exported again, by
+  ## name, by a module that is in the Reference, and documented there (`adopt`).
+  m.doc.startsWith("Internal:")
+
+proc adopt(m: var ApiModule, internal: seq[ApiModule]) =
+  ## A line `export module.Name` that names an internal module makes `Name` a name of this
+  ## module: the signatures are the internal module's, and the doc comment is the `##` lines
+  ## under the `export` line. It is how a name that a macro writes (`Backend`, `Array`) is
+  ## documented where a reader looks for it. When the module already has the name (another
+  ## overload, written here), the signatures are added to it.
+  let lines = readFile(root / m.path).splitLines
+  for i, l in lines:
+    if not l.startsWith("export "): continue
+    for x in l[7 .. ^1].split(","):
+      let parts = x.strip.split(".")
+      if parts.len != 2: continue
+      for im in internal:
+        if im.name.lastPathPart != parts[0]: continue
+        for s in im.symbols:
+          if s.name != parts[1]: continue
+          var k = -1
+          for n, own in m.symbols:
+            if own.name == s.name and own.kind == s.kind: k = n
+          if k < 0:
+            m.symbols.add ApiSymbol(name: s.name, kind: s.kind, section: sectionAt(lines, i + 1))
+            k = m.symbols.high
+          m.symbols[k].signatures.add s.signatures
+          for _ in s.signatures: m.symbols[k].lines.add i + 1
+          if m.symbols[k].doc.len == 0:
+            m.symbols[k].doc = docBlock(lines, i + 1)
+            m.symbols[k].examples = examplesOf(m.symbols[k].doc)
+
 proc apiReference*(): seq[ApiModule] =
   let all = modules()
   fetchJsondoc(all, sourceHash())
-  for m in all: result.add apiModule(m)
+  var internal: seq[ApiModule]
+  for name in all:
+    let m = apiModule(name)
+    if m.isInternal: internal.add m
+    else: result.add m
+  for m in result.mitems: adopt(m, internal)
 
 
 # ------------------------------------------------------------------------------------ the check

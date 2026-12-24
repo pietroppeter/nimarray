@@ -36,6 +36,8 @@ const sitePages* = [
            what: "Every name nimarray exports, with its signature and a small example, read from the source."),
   SitePage(group: "Use it", title: "Coverage map", href: "coverage/", cadence: "kept up to date", kind: nkNim,
            what: "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."),
+  SitePage(group: "Use it", title: "Backends", href: "backends/", cadence: "kept up to date", kind: nkNim,
+           what: "Where an array's numbers live: the backends there are, what each can do, and how a program adds its own."),
   SitePage(group: "Follow the work", title: "Devlog", href: "devlog/", cadence: "dated posts", kind: nkReference,
            what: "Every step, explained: research, the library itself, tooling and side quests."),
   SitePage(group: "Follow the work", title: "Roadmap", href: "roadmap/", cadence: "kept up to date", kind: nkReference,
