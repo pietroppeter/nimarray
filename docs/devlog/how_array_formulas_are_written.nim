@@ -79,7 +79,6 @@ let written = all.filterIt(it.waits.len == 0)
 let asIs = written.filterIt(it.detour.len == 0)
 let detours = written.filterIt(it.detour.len > 0)
 let waiting = all.filterIt(it.waits.len > 0)
-let transposeDetours = detours.filterIt("matrixTranspose" in it.detour).len
 proc byName(name: string): Formula =
   for f in all:
     if f.name == name: return f
@@ -136,16 +135,18 @@ earlier research posts compare designs; this one compares what a user types, and
   who knows Arraymancer will have to learn that; a Python user will not.
 - **A quarter of the real uses of `@` stand beside another operator.** scikit-learn and SciPy
   write `@` {atAll} times; {atBeside} of them have another operator next to them without
-  parentheses, and {atChain} more are chains, `a @ b @ c`. Under the proposed decision 0029
-  those {atBeside + atChain} ({pct(atBeside + atChain, atAll)}) need parentheses added when
-  they are typed in nimarray. The chains need not: Nim reads them as Python does.
+  parentheses, and {atChain} more are chains, `a @ b @ c`. As decision 0029 was first
+  proposed, all {atBeside + atChain} ({pct(atBeside + atChain, atAll)}) needed parentheses
+  added when typed in nimarray. The chains need not, since Nim reads them as Python does:
+  the step took that in, and a chain now compiles. The {atBeside} remain.
 - **Nim can give the matrix product Python's strength, with another spelling.** An operator
   whose first character is `*` or `%` is as strong as `*`: `x *@ w + b` means `(x *@ w) + b`
   on Nim and on Nimony, as a plain procedure. Nobody knows that spelling; R's `%*%` has the
   same property and half a century of users.
 - **The transpose is written more often than the product.** `.T` appears
-  {both("names", ".T")} times in the two libraries, `@` {atAll}. nimarray has only the
-  standard's long name, `matrixTranspose(x)`: it is the detour the formulas below take most.
+  {both("names", ".T")} times in the two libraries, `@` {atAll}. nimarray had only the
+  standard's long name, `matrixTranspose(x)`, when the formulas below were first typed, and
+  it was the detour they took most. The step added `x.T` on this finding.
 - **The brackets agree with Nim's libraries.** Arraymancer, neo and manu all use `..` with its
   end included and `^1` for the last item; `_` for a whole axis and a bar for a step are
   Arraymancer's. Decisions 0026 and 0027 follow them. For a Python user that is a real
@@ -255,8 +256,8 @@ nbCode:
 nbNote("""
 The step *Operators and brackets* (pull request 61) keeps `@` and makes the trap impossible:
 `x @ w + b` does not compile, with a message that shows the parentheses, and `(x @ w) + b`
-does. Tried on that branch: `x @ -w` and `matrixTranspose(x) @ x` compile; `b + x @ w`,
-`x @ w / 2.0` and the chain `x @ x @ w` do not. The other two spellings above were tried
+does. Tried on that branch: `x @ -w`, `x.T @ x` and the chain `x @ x @ w` compile (the
+chain since this research); `b + x @ w` and `x @ w / 2.0` do not. The other two spellings above were tried
 there too, as plain procedures over `matmul`, on Nim 2.4 and on Nimony at the pin:
 `x *@ w + b`, `b + x *@ w` and `x *@ x *@ w` give the right values with no plugin.
 """, nkNim, "What nimarray does today")
@@ -436,13 +437,24 @@ nbText: """
 Here the formula can be computed, but not written as it is in NumPy. Each detour is something
 small that nimarray lacks.
 """
-for name in ["logistic-gradient", "least-squares-step", "standardize", "relu"]:
+for name in ["standardize", "distances-broadcast"]:
+  nbText: pair(byName(name))
+
+nbText: """
+When these formulas were first typed there were more detours: the transpose had only its long
+name, and `maximum(z, 0)` did not compile, because a function of two arrays did not take a
+number. The step *Operators and brackets* added both when it heard, so `x.T` and
+`maximum(z, 0)` are in the formulas now, and the test says they still compute NumPy's values.
+
+### Where `@` asks for parentheses
+"""
+for name in ["logistic-gradient", "least-squares-step"]:
   nbText: pair(byName(name))
 
 nbText: """
 The second one is worth a second look. NumPy's line is `w - rate * 2 / len(y) * X.T @ (X @ w - y)`:
 a row of `*` and `/` and then `@`. Python groups it from the left, so everything before the
-`@` is one side of the product. Typed into nimarray with only the transpose changed, it is
+`@` is one side of the product. Typed into nimarray as it is, it is
 refused, rightly; the parentheses that fix it had to be found by thinking about how Python
 groups, which is the thinking the formula's author did not have to do.
 
@@ -451,10 +463,10 @@ groups, which is the thinking the formula's author did not have to do.
 for f in waiting:
   nbText: pair(f)
 
-nbFold &"The other {all.len - 7 - 4 - waiting.len} formulas":
+nbFold &"The other {written.len - 7 - 4} formulas":
   for f in written:
     if f.name notin ["linear-predictor", "log-loss", "softmax", "normalize-rows", "trapezoid", "moving-average",
-                     "reverse-and-last", "logistic-gradient", "least-squares-step", "standardize", "relu"]:
+                     "reverse-and-last", "logistic-gradient", "least-squares-step", "standardize", "distances-broadcast"]:
       nbText: pair(f)
 
 block:
@@ -506,15 +518,18 @@ Three things you could change, each with what it costs. My recommendation is aft
    (d) Follow Nim's libraries: `*` is the matrix product. This leaves the standard, which
    nimarray's functions and referee are built on, and I would not.
 2. **A short transpose.** `x.T`, as NumPy, the standard and neo have it. It is written more
-   often than `@` itself, and {transposeDetours} of the formulas above take the long way for lack of it.
-   Tried on the branch: with `proc T(x: Array): Array`, `X.T @ X` compiles and is accepted
-   by `@` (a name after a dot is not an operator).
-3. **A number where a function takes two arrays.** `maximum(z, 0)` does not compile: the
-   operators take a number on either side, the functions do not.
+   often than `@` itself, and the formulas above took the long way for lack of it.
+   `X.T @ X` is accepted by `@` (a name after a dot is not an operator).
+3. **A number where a function takes two arrays.** `maximum(z, 0)` did not compile: the
+   operators took a number on either side, the functions did not.
 
 **I recommend 1(b), 2 and 3**, and keeping 1(c) in reserve: if the usage phase shows the
 parentheses getting in the way of porting scikit-learn's lines, the strong spelling is a
 small addition then. The other two points of 0029 I would accept as they are.
+
+**Since then**: the step *Operators and brackets* has built 1(b), 2 and 3 into its pull
+request, so the record you are asked about already has them. What stays open is yours:
+whether the matrix product is `@` with its parentheses, has a strong spelling too, or is `*`.
 """, nkQuestion, "For Pietro: what the research would change in 0029")
 
 nbText: &"""
@@ -526,12 +541,14 @@ nbText: &"""
   can show them and the usage phase can start from them; a formula that changes its spelling
   because of a decision changes there, and the test says whether it still computes NumPy's
   values.
-- **A list of what formulas wait for**, now a step on the roadmap (`formula-gaps`): a short
-  transpose, a power, a standard deviation, `argmax` and `argmin`, writing through a mask, a
-  number as an argument of `maximum` and its like, a range that starts or ends with `_`.
+- **A list of what formulas wait for**, now a step on the roadmap (`formula-gaps`): a
+  power, a standard deviation, `argmax` and `argmin`, writing through a mask, a range that
+  starts or ends with `_`. Three were built at once by the step *Operators and brackets*: the
+  short transpose, a number as an argument of `maximum` and `minimum`, and `asarray` of one
+  number.
   A linear solve and a median wait for later phases.
 - **Three findings for decision 0029**, sent to the thread that holds it: the chain of `@`
-  can be let through; the strong spellings exist; the standard's own text supports one
+  can be let through (it now is); the strong spellings exist; the standard's own text supports one
   element as an array.
 - **A habit.** Before a record about the public interface is proposed, read how the libraries
   a user comes from spell the same thing, and type real formulas with the proposal. This post

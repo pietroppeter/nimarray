@@ -38,10 +38,9 @@ proc logLoss*(y, p: Array): Array {.canFail.} =
   result = -mean(y * log(p) + (1 - y) * log(1 - p))
 
 # formula: logistic-gradient
-# detour: X.T is matrixTranspose(X)
 proc logisticGradient*(X, y, w: Array): Array {.canFail.} =
   let p = 1 / (1 + exp(-(X @ w)))
-  result = (matrixTranspose(X) @ (p - y)) / shape(y)[0]
+  result = (X.T @ (p - y)) / shape(y)[0]
 
 # formula: gradient-step
 proc gradientStep*(w, grad, rate: Array): Array {.canFail.} =
@@ -49,9 +48,8 @@ proc gradientStep*(w, grad, rate: Array): Array {.canFail.} =
   result -= rate * grad
 
 # formula: least-squares-step
-# detour: X.T is matrixTranspose(X)
 proc leastSquaresStep*(X, y, w, rate: Array): Array {.canFail.} =
-  result = w - ((rate * 2 / shape(y)[0] * matrixTranspose(X)) @ ((X @ w) - y))
+  result = w - ((rate * 2 / shape(y)[0] * X.T) @ ((X @ w) - y))
 
 # formula: mean-squared-error
 # detour: no power yet, so the square is a product
@@ -86,11 +84,10 @@ proc normalizeRows*(X: Array): Array {.canFail.} =
   result = X / norms[_, newaxis]
 
 # formula: distances-expanded
-# detour: Y.T is matrixTranspose(Y)
 proc distancesExpanded*(X, Y: Array): Array {.canFail.} =
   let XX = sum(X * X, axis = 1)[_, newaxis]
   let YY = sum(Y * Y, axis = 1)[newaxis, _]
-  result = XX - ((2 * X) @ matrixTranspose(Y)) + YY
+  result = XX - ((2 * X) @ Y.T) + YY
 
 # formula: distances-broadcast
 # detour: no power yet, so the square is a product
@@ -103,17 +100,15 @@ proc rbfKernel*(D, gamma: Array): Array {.canFail.} =
   result = exp(-gamma * D)
 
 # formula: cosine-similarity
-# detour: Y.T is matrixTranspose(Y)
 proc cosineSimilarity*(X, Y: Array): Array {.canFail.} =
   let nx = sqrt(sum(X * X, axis = 1))
   let ny = sqrt(sum(Y * Y, axis = 1))
-  result = (X @ matrixTranspose(Y)) / (nx[_, newaxis] * ny[newaxis, _])
+  result = (X @ Y.T) / (nx[_, newaxis] * ny[newaxis, _])
 
 # formula: covariance
-# detour: Xc.T is matrixTranspose(Xc)
 proc covariance*(X: Array): Array {.canFail.} =
   let Xc = X - mean(X, axis = 0)
-  result = (matrixTranspose(Xc) @ Xc) / (shape(X)[0] - 1)
+  result = (Xc.T @ Xc) / (shape(X)[0] - 1)
 
 # formula: moving-average
 proc movingAverage*(a: Array): Array {.canFail.} =
@@ -132,15 +127,12 @@ proc centralDifference*(f, h: Array): Array {.canFail.} =
   result = (f[2 .. ^1] - f[0 .. ^3]) / (2 * h)
 
 # formula: relu
-# detour: maximum takes two arrays, not an array and a number
 proc relu*(z: Array): Array {.canFail.} =
-  result = maximum(z, zerosLike(z))
+  result = maximum(z, 0)
 
 # formula: hinge-loss
-# detour: maximum takes two arrays, not an array and a number
 proc hingeLoss*(y, z: Array): Array {.canFail.} =
-  let losses = 1 - y * z
-  result = mean(maximum(zerosLike(losses), losses))
+  result = mean(maximum(0, 1 - y * z))
 
 # formula: clip-probabilities
 proc clipProbabilities*(p, eps: Array): Array {.canFail.} =
@@ -161,7 +153,7 @@ proc powerIteration*(A, v: Array): Array {.canFail.} =
 
 # formula: conjugate-gradient-step
 proc conjugateGradientStep*(A, x, r, p: Array): Array {.canFail.} =
-  let alpha = (r @ r) / ((p @ A) @ p)
+  let alpha = (r @ r) / (p @ A @ p)
   result = x + alpha * p
 
 # formula: reverse-and-last

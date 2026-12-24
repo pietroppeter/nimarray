@@ -697,8 +697,8 @@
    "cells": [
     {
      "library": "nimarray",
-     "code": "matrixTranspose(a)",
-     "note": "the standard's function; no short form yet"
+     "code": "a.T",
+     "note": "two axes only, as the standard; `matrixTranspose(a)` is the function"
     },
     {
      "library": "Arraymancer",

@@ -154,7 +154,7 @@ things = [
         ("a.slice(s![.., NewAxis])", "or `a.insert_axis(Axis(1))`"),
     ]),
     ("transpose", "Rows as columns", "The transpose of a matrix.", [
-        ("matrixTranspose(a)", "the standard's function; no short form yet"),
+        ("a.T", "two axes only, as the standard; `matrixTranspose(a)` is the function"),
         ("a.transpose", ""),
         ("m.t", "shares the numbers; `m.T` copies"),
         ("m.transpose", ""),
