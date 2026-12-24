@@ -1,4 +1,4 @@
-# the body of the macro declareBackends: `extra` is the list of the user's backends, "a,b".
+## The body of the macro declareBackends: `extra` is the list of the user's backends, "a,b".
 # Only strings here: at the pin a Nimony macro is a program of its own and takes no seq.
 proc capital(s: string): string =
   const lower = "abcdefghijklmnopqrstuvwxyz"

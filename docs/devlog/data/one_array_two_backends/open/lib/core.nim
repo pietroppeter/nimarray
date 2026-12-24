@@ -1,3 +1,4 @@
+## The prototype's core: values, two operations, one concept.
 type
   BinaryOp* = enum bAdd, bMultiply
   Values* = object

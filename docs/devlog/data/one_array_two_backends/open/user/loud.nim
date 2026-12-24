@@ -1,4 +1,4 @@
-# a backend that lives outside the library: it counts what it was asked
+## A backend that lives outside the library: it counts what it was asked.
 import core
 type LoudArray* = object
   data: Values

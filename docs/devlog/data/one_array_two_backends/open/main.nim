@@ -1,3 +1,4 @@
+## The prototype's program: it uses bkLoud only when the build added it.
 when defined(nimony): import std/syncio
 import backend
 let x = asarray(Values(f: @[1.0, 2.0]), bkToy)

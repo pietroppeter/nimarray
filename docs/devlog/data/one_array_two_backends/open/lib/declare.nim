@@ -1,3 +1,4 @@
+## The macro that writes the dispatch, under two headers: one for Nim 2, one for Nimony.
 import std/macros
 
 const nimarrayBackends* {.strdefine.} = ""

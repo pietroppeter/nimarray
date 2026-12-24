@@ -1,3 +1,4 @@
+## What the macro writes, written by hand: the baseline of the timing.
 import core, toy, tape
 export core
 proc loadOn[B: Elementwise](a: var B; v: Values) = load(a, v)

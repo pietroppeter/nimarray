@@ -1,3 +1,4 @@
+## The prototype's timing: an addition of two arrays of 4 numbers, 5 million times, best of 7.
 import std/[monotimes, times]
 when defined(hand): import hand
 else: import backend

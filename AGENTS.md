@@ -51,7 +51,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   every five build steps) one thread takes a side quest: a post of kind `side` that uses the
   library for something interesting and playful, or tells a piece of the history of arrays. It
   is its own step in *Along the way* (`along` in `docs/data/roadmap.json`), added and claimed
-  there first, and it never holds up a step of a phase. The page *Side quests*
+  there first, and it never holds up a step of a phase. It adds nothing to `src/`: what it
+  needs and the library lacks is a toy in the post's own data folder. The page *Side quests*
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
   update the page in the pull request that learns something about side quests.
 - The work must survive a session reset. What a later session needs is in the repository (this
@@ -190,8 +191,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `reference/PIN`, in a pull request of its own.
 - `uv run tools/reference.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
-- Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, list it for Pietro and carry on
-  without it.
+- Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
+  exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
+  meanwhile. A source that stays unread is named in the post's sources.
+- **When Pietro gives new sources** (a host he allows, a paper, a link), rewrite the post as
+  if they had been read from the start: fold what they add or correct into the text. No note
+  in the post about what was blocked, allowed or read later (Pietro, 24 December 2026). This
+  is the one case where a dated post is rewritten.
 
 ## Layout
 
@@ -303,7 +309,9 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbMermaid`, `nbPipeline`, `status`. No HTML tags in `nbText`, no CSS
+  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbMermaid`, `nbPipeline`, `status`, and
+  `nbInteractive` with `nbAppScript` for a figure that answers when pressed: its code is Nim,
+  compiled with `nim js` when the page is built and inlined, never JavaScript written by hand. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,
   and its CSS goes in `docs/theme.nim`, from the tokens. `nbRawHtml` is a last resort, with a
   comment saying why.

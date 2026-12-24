@@ -1,0 +1,3 @@
+Nim 2.4.4, C | toy: ok
+Nim 2.4.4, JavaScript on Node | toy: ok
+Nimony 26f2211 | toy: ok

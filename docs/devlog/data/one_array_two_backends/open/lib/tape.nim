@@ -1,3 +1,4 @@
+## The prototype's second backend (a copy of its toy: only its name differs).
 import core
 type TapeArray* = object
   data: Values

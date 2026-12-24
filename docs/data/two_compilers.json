@@ -154,6 +154,15 @@
       "checked": "here, at the pin"
     },
     {
+      "id": "init-proof",
+      "area": "Variables",
+      "title": "A variable that is only added to",
+      "nim2": "`var xs: seq[int]` then `xs.add 1` compiles: a variable starts at its default value. So does a `result` that is only added to.",
+      "nimony": "An error: `cannot prove that xs has been initialized` (and the same for `result`). It wants a value on every path before the first use.",
+      "do": "Give the value where the variable is declared (`var xs: seq[int] = @[]`), and start a proc that builds its `result` with `result = @[]`.",
+      "checked": "here, at the pin (the toy array of the post Pictures of an array)"
+    },
+    {
       "id": "raises",
       "area": "Errors",
       "title": "Raising an error",
