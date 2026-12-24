@@ -16,6 +16,8 @@ type
   Phase* = object
     id*, title*, goal*: string
     steps*: seq[Step]
+    outline*: bool      ## a phase that is only a goal for now: proposed, with no steps yet
+    open*: seq[string]  ## the questions an outline leaves open
   Milestone* = object
     ## A point where the library can prove something about itself: reached `after` a phase, by `proof`.
     id*, title*, after*, proof*: string
@@ -23,7 +25,9 @@ type
 const dataDir = docsDir / "data"
 
 proc toPhase(p: JsonNode): Phase =
-  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr)
+  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr,
+                 outline: p{"outline"}.getBool)
+  for q in p{"open"}.getElems: result.open.add q.getStr
   for s in p["steps"]:
     let kind = s{"kind"}.getStr("build")
     doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
