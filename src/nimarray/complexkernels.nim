@@ -56,10 +56,23 @@ template rounded(x: float; narrow: bool): float =
 
 # ---- Arithmetic, to the bit
 
+proc plus*(a, b: float; narrow: bool): float {.inline.} =
+  ## The sum of two parts, rounded as the array's dtype is.
+  result = rounded(a + b, narrow)
+
+proc productRe*(ar, ai, br, bi: float; narrow: bool): float {.inline.} =
+  ## The real part of a product, from the four parts. The loops over arrays use this and `productIm`
+  ## rather than `product`: on JavaScript every `Number` is an object made and thrown away, which is
+  ## most of the time of a loop this short.
+  result = rounded(rounded(ar * br, narrow) - rounded(ai * bi, narrow), narrow)
+
+proc productIm*(ar, ai, br, bi: float; narrow: bool): float {.inline.} =
+  ## The imaginary part.
+  result = rounded(rounded(ar * bi, narrow) + rounded(ai * br, narrow), narrow)
+
 proc product*(a, b: Number; narrow: bool): Number {.inline.} =
   ## The textbook product, which is also what `square` computes. Each of the four products is rounded by itself.
-  result = Number(re: rounded(rounded(a.re * b.re, narrow) - rounded(a.im * b.im, narrow), narrow),
-                  im: rounded(rounded(a.re * b.im, narrow) + rounded(a.im * b.re, narrow), narrow))
+  result = Number(re: productRe(a.re, a.im, b.re, b.im, narrow), im: productIm(a.re, a.im, b.re, b.im, narrow))
 
 proc quotient*(a, b: Number; narrow: bool): Number {.inline.} =
   ## NumPy's quotient: both sides are divided by the larger part of `b`, so that no square is
@@ -435,11 +448,13 @@ proc turned(z: Number): Number {.inline.} = Number(re: -z.im, im: z.re)       # 
 proc turnedBack(z: Number): Number {.inline.} = Number(re: z.im, im: -z.re)   # times -i
 proc swapped(z: Number): Number {.inline.} = Number(re: z.im, im: z.re)
 
-proc modulus*(z: Number; narrow: bool): float {.inline.} =
+proc modulus*(re, im: float; narrow: bool): float {.inline.} =
   ## The distance from zero, without a square that overflows. Infinite when either part is, even
   ## beside a NaN.
-  if isInf(z.re) or isInf(z.im): result = infinity
-  else: result = rounded(hypot(z.re, z.im), narrow)
+  if isInf(re) or isInf(im): result = infinity
+  else: result = rounded(hypot(re, im), narrow)
+
+proc modulus*(z: Number; narrow: bool): float {.inline.} = modulus(z.re, z.im, narrow)
 
 proc exponential*(z: Number): Number =
   ## e to the power of `z`.

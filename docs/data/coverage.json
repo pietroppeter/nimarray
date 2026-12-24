@@ -1034,7 +1034,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Of a real array, the array. On both backends, with the referee's cases on the three targets."
+   "note": "Of a real array, a copy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "copysign",
@@ -2006,7 +2006,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`side` is \"left\" or \"right\", as in Python; with a `sorter`. On both backends, with the referee's cases on the three targets."
+   "note": "`side` is \"left\" or \"right\", as in Python; with a `sorter`. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "where",
@@ -2030,7 +2030,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Arrays, or a whole number on either side; `invert`. A NaN is in nothing, as in NumPy. On both backends, with the referee's cases on the three targets."
+   "note": "Arrays, or a whole number on either side; `invert`. A NaN is in nothing, as in NumPy. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "unique_all",
@@ -2042,7 +2042,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A tuple with names: `values`, `indices`, `inverseIndices`, `counts`. Sorted, as NumPy's. Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets."
+   "note": "A tuple with names: `values`, `indices`, `inverseIndices`, `counts`. Sorted, as NumPy's. Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "unique_counts",
@@ -2054,7 +2054,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A tuple with names: `values`, `counts`. As `uniqueAll`. On both backends, with the referee's cases on the three targets."
+   "note": "A tuple with names: `values`, `counts`. As `uniqueAll`. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "unique_inverse",
@@ -2066,7 +2066,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A tuple with names: `values`, `inverseIndices`. As `uniqueAll`. On both backends, with the referee's cases on the three targets."
+   "note": "A tuple with names: `values`, `inverseIndices`. As `uniqueAll`. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "unique_values",
@@ -2078,7 +2078,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Sorted (NumPy's own order is its hash table's; the standard leaves the order open). Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets."
+   "note": "Sorted (NumPy's own order is its hash table's; the standard leaves the order open). Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "argsort",
@@ -2090,7 +2090,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`descending`, `stable` (always stable here); NaN last. On both backends, with the referee's cases on the three targets."
+   "note": "`descending`, `stable` (always stable here); NaN last. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "sort",
@@ -2102,7 +2102,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`descending`, `stable` (always stable here); NaN last. A new array: the argument is not changed. On both backends, with the referee's cases on the three targets."
+   "note": "`descending`, `stable` (always stable here); NaN last. A new array: the argument is not changed. On both backends, with the referee's cases on the three targets. Complex numbers have no order, so on them it fails (decisions 0052 and 0056)."
   },
   {
    "name": "cumulative_prod",

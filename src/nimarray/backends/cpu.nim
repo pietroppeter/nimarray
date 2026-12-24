@@ -377,6 +377,13 @@ template complexTrio(x, y, o: Buffer; body: untyped) =
     const narrow {.inject.} = true
     template xnum(at: int): Number {.inject.} = number(float(x.f32[2 * at]), float(x.f32[2 * at + 1]))
     template ynum(at: int): Number {.inject.} = number(float(y.f32[2 * at]), float(y.f32[2 * at + 1]))
+    template xre(at: int): float {.inject.} = float(x.f32[2 * at])
+    template xim(at: int): float {.inject.} = float(x.f32[2 * at + 1])
+    template yre(at: int): float {.inject.} = float(y.f32[2 * at])
+    template yim(at: int): float {.inject.} = float(y.f32[2 * at + 1])
+    template opair(at: int; re, im: float) {.inject.} =
+      o.f32[2 * at] = single(re)
+      o.f32[2 * at + 1] = single(im)
     template onum(at: int; v: Number) {.inject.} =
       o.f32[2 * at] = single(v.re)
       o.f32[2 * at + 1] = single(v.im)
@@ -385,6 +392,13 @@ template complexTrio(x, y, o: Buffer; body: untyped) =
     const narrow {.inject.} = false
     template xnum(at: int): Number {.inject.} = number(x.f64[2 * at], x.f64[2 * at + 1])
     template ynum(at: int): Number {.inject.} = number(y.f64[2 * at], y.f64[2 * at + 1])
+    template xre(at: int): float {.inject.} = x.f64[2 * at]
+    template xim(at: int): float {.inject.} = x.f64[2 * at + 1]
+    template yre(at: int): float {.inject.} = y.f64[2 * at]
+    template yim(at: int): float {.inject.} = y.f64[2 * at + 1]
+    template opair(at: int; re, im: float) {.inject.} =
+      o.f64[2 * at] = re
+      o.f64[2 * at + 1] = im
     template onum(at: int; v: Number) {.inject.} =
       o.f64[2 * at] = v.re
       o.f64[2 * at + 1] = v.im
@@ -953,7 +967,7 @@ proc complexToBool(w: var Walk; x, o: Buffer) =
 proc complexModulus(w: var Walk; x, o: Buffer) =
   complexTrio(x, x, x):
     floatOut(o):
-      pairs(w): put(k, modulus(xnum(i), narrow))
+      pairs(w): put(k, modulus(xre(i), xim(i), narrow))
 
 proc complexFunction(op: UnaryOp; w: var Walk; x, o: Buffer) =
   # the operation is chosen again for each item: next to an `exp` it costs nothing
@@ -1125,8 +1139,11 @@ proc complexArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   complexTrio(x, y, o):
     if op == bMultiply:
       pairs(w):
-        let z = product(xnum(i), ynum(j), narrow)
-        onum(k, z)
+        let ar = xre(i)
+        let ai = xim(i)
+        let br = yre(j)
+        let bi = yim(j)
+        opair(k, productRe(ar, ai, br, bi, narrow), productIm(ar, ai, br, bi, narrow))
     elif op == bDivide:
       pairs(w):
         let z = quotient(xnum(i), ynum(j), narrow)
@@ -2097,11 +2114,9 @@ proc complexSum(w: var Walk; g: Gather; x: Buffer; acc: var seq[float]) =
   let longest = (if span > 0: span * min(g.chunk, g.rows) else: w.n)
   var row = newSeq[float](2 * longest)
   complexTrio(x, x, x):
-    template into(at: int; z: Number) =
-      let before = number(acc[2 * at], acc[2 * at + 1])
-      let after = binaryComplex(bAdd, before, z, narrow)
-      acc[2 * at] = after.re
-      acc[2 * at + 1] = after.im
+    template into(at: int; re, im: float) =
+      acc[2 * at] = plus(acc[2 * at], re, narrow)
+      acc[2 * at + 1] = plus(acc[2 * at + 1], im, narrow)
     while nextRun(w):
       if w.sj == 0:
         var done = 0
@@ -2113,20 +2128,20 @@ proc complexSum(w: var Walk; g: Gather; x: Buffer; acc: var seq[float]) =
             let start = w.i + (done + t) * g.rowStep
             var k = 0
             while k < (if span > 0: span else: w.n):
-              let z = xnum(start + (if span > 0: g.core[k] else: k * w.si))
-              row[2 * n] = z.re
-              row[2 * n + 1] = z.im
+              let p = start + (if span > 0: g.core[k] else: k * w.si)
+              row[2 * n] = xre(p)
+              row[2 * n + 1] = xim(p)
               n = n + 1
               k = k + 1
             t = t + 1
           let total = pairwiseComplexSum(row, 0, 2, n, narrow)
-          into(w.j, total)
+          into(w.j, total.re, total.im)
           done = done + rows
       else:
         var k = 0
         while k < w.n:
-          let z = xnum(w.i + k * w.si)
-          into(w.j + k * w.sj, z)
+          let p = w.i + k * w.si
+          into(w.j + k * w.sj, xre(p), xim(p))
           k = k + 1
 
 proc complexProduct(w: var Walk; x: Buffer; acc: var seq[float]) =
@@ -2706,16 +2721,22 @@ proc complexMatmul(p: MatPlan; x, y, o: Buffer) =
       while r < p.n:
         var c = 0
         while c < p.m:
-          var acc = number(0.0, 0.0)
+          var re = 0.0
+          var im = 0.0
           var i = p.xs[t] + r * p.xr
           var j = p.ys[t] + c * p.yc
           var z = 0
           while z < p.k:
-            acc = binaryComplex(bAdd, acc, product(xnum(i), ynum(j), narrow), narrow)
+            let ar = xre(i)
+            let ai = xim(i)
+            let br = yre(j)
+            let bi = yim(j)
+            re = plus(re, productRe(ar, ai, br, bi, narrow), narrow)
+            im = plus(im, productIm(ar, ai, br, bi, narrow), narrow)
             i = i + p.xc
             j = j + p.yr
             z = z + 1
-          onum(at, acc)
+          opair(at, re, im)
           at = at + 1
           c = c + 1
         r = r + 1
