@@ -210,7 +210,8 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   of uLog1p: result = log1p(a)
   of uLog2: result = log2(a)
   of uLog10: result = log10(a)
-  of uLogicalNot, uIsnan, uIsfinite, uIsinf, uSignbit, uBitwiseInvert: result = 0.0
+  of uReciprocal: result = 1.0 / a
+  of uLogicalNot, uIsnan, uIsfinite, uIsinf, uSignbit, uBitwiseInvert, uConj, uReal, uImag: result = 0.0
 
 proc askFloat*(op: UnaryOp; a: float): bool {.inline.} =
   ## A question about one float: `isnan`, `isfinite`, `isinf`, `signbit`.
@@ -526,7 +527,7 @@ proc unaryValues*(op: UnaryOp; x: Values): Values {.canFail.} =
       if asks: result.i.add truth(op == uIsfinite)
       else: result.i.add truth(x.i[k] == 0'i64)
       k = k + 1
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex: fail("the loops on Values are for real numbers")
 
 proc broadcastValues*(v: Values; shape: seq[int]): Values {.canFail.} =
   ## The values repeated to fill a larger shape, by the standard's broadcasting: a copy, the
@@ -558,7 +559,7 @@ proc broadcastValues*(v: Values; shape: seq[int]): Values {.canFail.} =
     of dkFloat: result.f.add v.f[at]
     of dkBool, dkSigned: result.i.add v.i[at]
     of dkUnsigned: result.u.add v.u[at]
-    of dkComplex: fail("complex values are not here yet")
+    of dkComplex: fail("the loops on Values are for real numbers")
     # the next index: the last axis moves fastest, like the digits of a counter
     k = shape.len - 1
     while k >= 0:
@@ -622,7 +623,7 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
     while k < x.i.len:
       result.i.add truth(binaryBool(op, x.i[k] != 0'i64, y.i[k] != 0'i64))
       k = k + 1
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex: fail("the loops on Values are for real numbers")
   if comparison and result.i.len != len(x): fail("a comparison lost elements")
 
 proc castValues*(x: Values; to: DType): Values {.canFail.} =
@@ -641,7 +642,7 @@ proc castValues*(x: Values; to: DType): Values {.canFail.} =
   let nbits = bits(to)
   let from0 = kind(x.dtype)
   let to0 = kind(to)
-  if from0 == dkComplex or to0 == dkComplex: fail("complex values are not here yet")
+  if from0 == dkComplex or to0 == dkComplex: fail("the loops on Values are for real numbers")
   var k = 0
   let n = len(x)
   while k < n:

@@ -12,13 +12,15 @@
 ## A loop is chosen once per call, from the dtype and from the operation, and then runs with
 ## nothing left to decide for each element (the post *The reference CPU backend* shows how the
 ## templates below write those loops, and measures them).
-import ../dtypes, ../values, ../scalars, ../ops, ../kernels, ../shapes, ../reshaping, ../concepts
+import ../dtypes, ../values, ../scalars, ../ops, ../kernels, ../complexkernels, ../shapes, ../reshaping, ../concepts
 import ../compat/[failing, single]
 include ../compat/canfail
 
 type
   Buffer = ref object
-    ## The numbers: one seq of the dtype's own type. `frozen` is the read-only mark, on the
+    ## The numbers: one seq of the dtype's own type. A complex number is two floats that follow
+    ## each other, so a buffer is never complex: it is one of floats, twice as long.
+    ## `frozen` is the read-only mark, on the
     ## numbers and not on an array, so that it holds through every name (decision 0020).
     frozen: bool
     case dtype: DType
@@ -39,6 +41,7 @@ type
     ## The CPU backend's array: a buffer and how to read it. It is never changed once made
     ## (a view is a new one), and it is a `ref` so that handing it on copies nothing.
     buf: Buffer
+    dt: DType           # the buffer's own, or the complex dtype whose parts the buffer holds
     shape: seq[int]
     strides: seq[int]   # in items, one per axis; negative for an axis read backwards
     offset: int         # the position in the buffer of the first item
@@ -57,7 +60,7 @@ type
     started: bool
 
 proc newBuffer(dtype: DType; n: int): Buffer {.canFail.} =
-  if kind(dtype) == dkComplex: fail("complex values are not here yet")
+  ## A buffer for `n` items of the dtype.
   case dtype
   of dtBool: result = Buffer(frozen: false, dtype: dtBool, b: newSeq[bool](n))
   of dtInt8: result = Buffer(frozen: false, dtype: dtInt8, i8: newSeq[int8](n))
@@ -70,10 +73,16 @@ proc newBuffer(dtype: DType; n: int): Buffer {.canFail.} =
   of dtUint64: result = Buffer(frozen: false, dtype: dtUint64, u64: newSeq[uint64](n))
   of dtFloat32: result = Buffer(frozen: false, dtype: dtFloat32, f32: newSeq[float32](n))
   of dtFloat64: result = Buffer(frozen: false, dtype: dtFloat64, f64: newSeq[float64](n))
-  of dtComplex64, dtComplex128: result = Buffer(frozen: false, dtype: dtFloat64, f64: @[])
+  of dtComplex64: result = Buffer(frozen: false, dtype: dtFloat32, f32: newSeq[float32](2 * n))
+  of dtComplex128: result = Buffer(frozen: false, dtype: dtFloat64, f64: newSeq[float64](2 * n))
 
 proc fresh(buf: Buffer; shape: seq[int]): CpuArray =
-  result = CpuArray(buf: buf, shape: shape, strides: rowStrides(shape), offset: 0, readOnly: false)
+  result = CpuArray(buf: buf, dt: buf.dtype, shape: shape, strides: rowStrides(shape), offset: 0, readOnly: false)
+
+proc freshAs(buf: Buffer; dtype: DType; shape: seq[int]): CpuArray =
+  ## The same, when the buffer may hold complex numbers.
+  result = fresh(buf, shape)
+  result.dt = dtype
 
 # ---- The order a fresh answer lies in memory
 #
@@ -158,6 +167,50 @@ proc fresh(buf: Buffer; shape, order: seq[int]): CpuArray =
     while k < order.len:
       result.strides[order[k]] = steps[k]
       k = k + 1
+
+# ---- A complex array as one of floats
+#
+# Strides and offsets count items, so in an array of complex numbers they count pairs of floats:
+# the item at `i` is the floats at `2 * i` and `2 * i + 1`. The same buffer is also an array of
+# floats, with one axis more, of length 2, for the two parts. An operation that treats the
+# parts alike (a copy, a sum of two arrays, a write) is the one on floats, on that array.
+
+proc asPairs(a: CpuArray): CpuArray =
+  ## The array of floats a complex array is made of: its shape and an axis of length 2, last.
+  result = CpuArray(buf: a.buf, dt: a.buf.dtype, shape: a.shape, strides: a.strides, offset: 2 * a.offset,
+                    readOnly: a.readOnly)
+  var k = 0
+  while k < a.strides.len:
+    result.strides[k] = 2 * a.strides[k]
+    k = k + 1
+  result.shape.add 2
+  result.strides.add 1
+
+proc fromPairs(a: CpuArray): CpuArray =
+  ## The complex array that `asPairs` was given, from one whose last axis is a pair. An
+  ## operation keeps it so: the axis with the smallest stride stays innermost.
+  let n = a.shape.len - 1
+  result = CpuArray(buf: a.buf, dt: complexDType(a.dt), shape: newSeq[int](n), strides: newSeq[int](n),
+                    offset: a.offset div 2, readOnly: a.readOnly)
+  var k = 0
+  while k < n:
+    result.shape[k] = a.shape[k]
+    result.strides[k] = a.strides[k] div 2
+    k = k + 1
+
+proc withAxis(a: CpuArray): CpuArray =
+  ## The array with an axis of length 1 at the end: a mask, beside an array of pairs.
+  result = CpuArray(buf: a.buf, dt: a.dt, shape: a.shape, strides: a.strides, offset: a.offset, readOnly: a.readOnly)
+  result.shape.add 1
+  result.strides.add 0
+
+proc part(a: CpuArray; which: int): CpuArray =
+  ## The real parts (0) or the imaginary parts (1), where they are: a view that steps over the
+  ## others, so writing into it writes into the complex array.
+  result = asPairs(a)
+  result.shape = a.shape
+  result.strides.setLen(a.shape.len)
+  result.offset = result.offset + which
 
 # ---- Walking the items
 
@@ -312,6 +365,29 @@ template unsignedTrio(x, y, o: Buffer; body: untyped) =
     template xget(at: int): uint64 {.inject.} = x.u64[at]
     template yget(at: int): uint64 {.inject.} = y.u64[at]
     template oput(at: int; v: uint64) {.inject.} = o.u64[at] = v
+    body
+  else: discard
+
+# A complex number is read and written whole, as a `Number`. The buffers are of floats, and `i` counts
+# pairs. `narrow` says whether the kernels round to a float32 on the way.
+
+template complexTrio(x, y, o: Buffer; body: untyped) =
+  case x.dtype
+  of dtFloat32:
+    const narrow {.inject.} = true
+    template xnum(at: int): Number {.inject.} = number(float(x.f32[2 * at]), float(x.f32[2 * at + 1]))
+    template ynum(at: int): Number {.inject.} = number(float(y.f32[2 * at]), float(y.f32[2 * at + 1]))
+    template onum(at: int; v: Number) {.inject.} =
+      o.f32[2 * at] = single(v.re)
+      o.f32[2 * at + 1] = single(v.im)
+    body
+  of dtFloat64:
+    const narrow {.inject.} = false
+    template xnum(at: int): Number {.inject.} = number(x.f64[2 * at], x.f64[2 * at + 1])
+    template ynum(at: int): Number {.inject.} = number(y.f64[2 * at], y.f64[2 * at + 1])
+    template onum(at: int; v: Number) {.inject.} =
+      o.f64[2 * at] = v.re
+      o.f64[2 * at + 1] = v.im
     body
   else: discard
 
@@ -548,6 +624,9 @@ template perFloatLogarithm(op: UnaryOp; body: untyped) =
   of uLog10:
     const theOp {.inject.} = uLog10
     body
+  of uReciprocal:
+    const theOp {.inject.} = uReciprocal
+    body
   else: discard
 
 template perIntegerFunction(op: UnaryOp; body: untyped) =
@@ -672,7 +751,7 @@ proc emptyCpuArray*(): CpuArray =
   ## ```text
   ## @[0]
   ## ```
-  result = CpuArray(buf: Buffer(frozen: false, dtype: dtFloat64, f64: @[]), shape: @[0],
+  result = CpuArray(buf: Buffer(frozen: false, dtype: dtFloat64, f64: @[]), dt: dtFloat64, shape: @[0],
                     strides: @[1], offset: 0, readOnly: false)
 
 proc dtype*(a: CpuArray): DType =
@@ -684,7 +763,7 @@ proc dtype*(a: CpuArray): DType =
   ## ```text
   ## dtInt16
   ## ```
-  result = a.buf.dtype
+  result = a.dt
 
 proc shape*(a: CpuArray): seq[int] =
   ## The shape of the array.
@@ -734,8 +813,14 @@ proc load*(a: var CpuArray; v: Values) {.canFail.} =
     while k < n:
       o.b[k] = v.i[k] != 0'i64
       k = k + 1
-  of dkComplex: discard
-  a = fresh(o, v.shape)
+  of dkComplex:
+    if v.f.len != 2 * n:
+      fail("values of " & $v.f.len & " floats for " & $n & " complex numbers: each is two floats")
+    floatOut(o):
+      while k < 2 * n:
+        put(k, v.f[k])
+        k = k + 1
+  a = freshAs(o, v.dtype, v.shape)
 
 proc values*(a: CpuArray): Values {.canFail.} =
   ## The numbers of the array, in reading order, whatever its strides.
@@ -748,6 +833,9 @@ proc values*(a: CpuArray): Values {.canFail.} =
   ## @[1, 3, 2, 4]
   ## ```
   result = emptyValues(dtype(a), a.shape)
+  if isComplex(a.dt):
+    result.f = values(asPairs(a)).f
+    return
   let x = a.buf
   let n = size(a.shape)
   var w = emptyWalk()
@@ -768,7 +856,7 @@ proc values*(a: CpuArray): Values {.canFail.} =
   of dkBool:
     result.i = newSeq[int64](n)
     pairs(w): result.i[k] = (if x.b[i]: 1'i64 else: 0'i64)
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex: discard
 
 proc copy*(a: CpuArray): CpuArray {.canFail.} =
   ## A new buffer with the items in reading order: an array that shares nothing with `a`, is
@@ -783,6 +871,7 @@ proc copy*(a: CpuArray): CpuArray {.canFail.} =
   ## ```text
   ## [1, 2, 3] [9, 2, 3] false
   ## ```
+  if isComplex(a.dt): return fromPairs(copy(asPairs(a)))
   let x = a.buf
   let o = newBuffer(x.dtype, size(a.shape))
   var w = emptyWalk()
@@ -846,9 +935,48 @@ proc copyInOrder(a: CpuArray): CpuArray {.canFail.} =
   ## answer of an operation that changes nothing.
   let order = memoryOrder(a.shape, [a.strides])
   if order.len == 0: return copy(a)
-  let straight = CpuArray(buf: a.buf, shape: reordered(a.shape, order), strides: reordered(a.strides, order),
+  let straight = CpuArray(buf: a.buf, dt: a.dt, shape: reordered(a.shape, order), strides: reordered(a.strides, order),
                           offset: a.offset, readOnly: a.readOnly)
   result = fresh(copy(straight).buf, a.shape, order)
+  result.dt = a.dt
+
+proc complexQuestion(op: UnaryOp; w: var Walk; x, o: Buffer) =
+  complexTrio(x, x, x):
+    pairs(w): o.b[k] = askComplex(op, xnum(i))
+
+proc complexToBool(w: var Walk; x, o: Buffer) =
+  complexTrio(x, x, x):
+    pairs(w):
+      let z = xnum(i)
+      o.b[k] = z.re != 0.0 or z.im != 0.0
+
+proc complexModulus(w: var Walk; x, o: Buffer) =
+  complexTrio(x, x, x):
+    floatOut(o):
+      pairs(w): put(k, modulus(xnum(i), narrow))
+
+proc complexFunction(op: UnaryOp; w: var Walk; x, o: Buffer) =
+  # the operation is chosen again for each item: next to an `exp` it costs nothing
+  complexTrio(x, x, o):
+    pairs(w):
+      let z = unaryComplex(op, xnum(i), narrow)
+      onum(k, z)
+
+proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.}
+
+proc unaryOfComplex(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
+  if op == uReal: return part(a, 0)
+  if op == uImag: return part(a, 1)
+  if op == uNegative or op == uRound: return fromPairs(unary(op, asPairs(a)))
+  let o = newBuffer(resultDType(op, a.dt), size(a.shape))
+  var w = emptyWalk()
+  let order = memoryOrder(a.shape, [a.strides])
+  walkInOrder(w, a, order)
+  if isQuestion(op): complexQuestion(op, w, a.buf, o)
+  elif op == uAbs: complexModulus(w, a.buf, o)
+  else: complexFunction(op, w, a.buf, o)
+  result = fresh(o, a.shape, order)
+  result.dt = resultDType(op, a.dt)
 
 proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## `op` on every element, into a new array. The loop is chosen here, once: by the dtype
@@ -860,11 +988,12 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## ```text
   ## [2.0, 3.0]
   ## ```
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
   let x = a.buf
   # a plus in front changes nothing, and neither does rounding a whole number: a copy
   if op == uPositive or (isInteger(x.dtype) and (op == uFloor or op == uCeil or op == uTrunc or op == uRound)):
     return copyInOrder(a)
+  if isComplex(a.dt): return unaryOfComplex(op, a)
   let o = newBuffer(resultDType(op, x.dtype), size(a.shape))
   var w = emptyWalk()
   let order = memoryOrder(a.shape, [a.strides])
@@ -881,7 +1010,7 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   of dkFloat:
     case op
     of uTan, uAsin, uAcos, uAtan, uSinh, uCosh, uTanh, uAsinh, uAcosh, uAtanh: floatTrigonometry(op, w, x, o)
-    of uSign, uExpm1, uLog1p, uLog2, uLog10: floatLogarithm(op, w, x, o)
+    of uSign, uExpm1, uLog1p, uLog2, uLog10, uReciprocal: floatLogarithm(op, w, x, o)
     else: floatFunction(op, w, x, o)
   of dkSigned:
     signedTrio(x, x, o):
@@ -992,6 +1121,32 @@ proc unsignedComparison(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
     else:
       pairs(w): o.b[k] = xget(i) <= yget(j)
 
+proc complexArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+  complexTrio(x, y, o):
+    if op == bMultiply:
+      pairs(w):
+        let z = product(xnum(i), ynum(j), narrow)
+        onum(k, z)
+    elif op == bDivide:
+      pairs(w):
+        let z = quotient(xnum(i), ynum(j), narrow)
+        onum(k, z)
+    else:
+      pairs(w):
+        let z = power(xnum(i), ynum(j), narrow)
+        onum(k, z)
+
+proc complexEqual(w: var Walk; x, y, o: Buffer) =
+  complexTrio(x, y, x):
+    pairs(w): o.b[k] = xnum(i).re == ynum(j).re and xnum(i).im == ynum(j).im
+
+proc floatsToComplex(w: var Walk; x, y, o: Buffer) =
+  ## The real parts from `x`, the imaginary parts from `y`.
+  floatTrio(x, y, o):
+    pairs(w):
+      oput(2 * k, xget(i))
+      oput(2 * k + 1, yget(j))
+
 proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   ## `op` on every pair of elements of two arrays of one dtype, into a new array. The shapes
   ## broadcast, and nothing is copied for it: the smaller array is read with a stride of 0
@@ -1006,7 +1161,11 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   ## ```
   if dtype(a) != dtype(b):
     fail(name(op) & " of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
+  if isComplex(a.dt) and (op == bAdd or op == bSubtract):
+    discard broadcastShapes(a.shape, b.shape)
+    return fromPairs(binary(op, asPairs(a), asPairs(b)))
+  let answer = resultDType(op, a.dt)
   let x = a.buf
   let y = b.buf
   var w = emptyWalk()
@@ -1014,7 +1173,7 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
     # the usual case: nothing to stretch
     let order = memoryOrder(a.shape, [a.strides, b.strides])
     walk2(w, reordered(a.shape, order), reordered(a.strides, order), a.offset, reordered(b.strides, order), b.offset)
-    result = fresh(newBuffer(resultDType(op, x.dtype), size(a.shape)), a.shape, order)
+    result = fresh(newBuffer(answer, size(a.shape)), a.shape, order)
   else:
     let shape = broadcastShapes(a.shape, b.shape)
     var ok = false
@@ -1022,14 +1181,16 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
     let ys = broadcastStrides(b.shape, b.strides, shape, ok)
     let order = memoryOrder(shape, [xs, ys])
     walk2(w, reordered(shape, order), reordered(xs, order), a.offset, reordered(ys, order), b.offset)
-    result = fresh(newBuffer(resultDType(op, x.dtype), size(shape)), shape, order)
+    result = fresh(newBuffer(answer, size(shape)), shape, order)
+  result.dt = answer
   let o = result.buf
-  case kind(x.dtype)
+  case kind(a.dt)
   of dkFloat:
     if isComparison(op): floatComparison(op, w, x, y, o)
     elif op == bFloorDivide or op == bRemainder or op == bNextafter: floatDivision(op, w, x, y, o)
     elif op == bPow or op == bAtan2 or op == bHypot or op == bLogaddexp or op == bCopysign:
       floatMaths(op, w, x, y, o)
+    elif op == bComplex: floatsToComplex(w, x, y, o)
     else: floatArithmetic(op, w, x, y, o)
   of dkSigned:
     if isComparison(op): signedComparison(op, w, x, y, o)
@@ -1044,7 +1205,9 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
     elif isBitwise(op) or op == bPow: unsignedBits(op, w, x, y, o)
     else: unsignedArithmetic(op, w, x, y, o)
   of dkBool: logic(op, w, x, y, o)
-  of dkComplex: discard
+  of dkComplex:
+    if op == bEqual: complexEqual(w, x, y, o)
+    else: complexArithmetic(op, w, x, y, o)
 
 # The conversions, one small procedure per pair of families: inside each, one loop per pair
 # of dtypes.
@@ -1134,7 +1297,14 @@ proc astype*(a: CpuArray; to: DType; copy: bool): CpuArray {.canFail.} =
     if copy: return copy(a)
     else: return a
   let from0 = kind(dtype(a))
-  if from0 == dkComplex or kind(to) == dkComplex: fail("complex values are not here yet")
+  let refused = castRefusal(dtype(a), to)
+  if refused.len > 0: fail(refused)
+  if isComplex(to):
+    let parts = realDType(to)
+    if from0 == dkComplex: return fromPairs(astype(asPairs(a), parts, copy = true))
+    # a real number is the complex one with nothing in the imaginary part
+    let zero = freshAs(newBuffer(parts, 1), parts, @[])
+    return binary(bComplex, astype(a, parts, copy = false), zero)
   let x = a.buf
   let o = newBuffer(to, size(a.shape))
   var w = emptyWalk()
@@ -1163,7 +1333,7 @@ proc astype*(a: CpuArray; to: DType; copy: bool): CpuArray {.canFail.} =
     of dkUnsigned: unsignedToUnsigned(w, x, o)
     of dkFloat: unsignedToFloat(w, x, o)
     of dkComplex: discard
-  of dkComplex: discard
+  of dkComplex: complexToBool(w, x, o)
   result = fresh(o, a.shape, order)
 
 # ---- Indexed
@@ -1195,7 +1365,16 @@ proc item*(a: CpuArray; index: openArray[int]): Scalar {.canFail.} =
   ## ```
   let at = position(a, index)
   let x = a.buf
-  result = Scalar(dtype: x.dtype, f: 0.0, i: 0'i64, u: 0'u64)
+  if isComplex(a.dt):
+    result = Scalar(dtype: a.dt, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
+    if x.dtype == dtFloat32:
+      result.f = float(x.f32[2 * at])
+      result.im = float(x.f32[2 * at + 1])
+    else:
+      result.f = x.f64[2 * at]
+      result.im = x.f64[2 * at + 1]
+    return
+  result = Scalar(dtype: x.dtype, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
   case x.dtype
   of dtBool: result.i = (if x.b[at]: 1'i64 else: 0'i64)
   of dtInt8: result.i = int64(x.i8[at])
@@ -1238,6 +1417,15 @@ proc lock*(a: var CpuArray) =
   ## ```
   a.buf.frozen = true
 
+proc putNumber(o: Buffer; at: int; s: Scalar) =
+  ## The two floats of a complex number, into a buffer of floats.
+  if o.dtype == dtFloat32:
+    o.f32[at] = single(s.f)
+    o.f32[at + 1] = single(s.im)
+  else:
+    o.f64[at] = s.f
+    o.f64[at + 1] = s.im
+
 proc setItem*(a: var CpuArray; index: openArray[int]; s: Scalar) {.canFail.} =
   ## Writes one element into the buffer, so every array that reads it sees it. The scalar
   ## takes the array's dtype (`fit`). Fails on an array that is read-only.
@@ -1255,8 +1443,11 @@ proc setItem*(a: var CpuArray; index: openArray[int]; s: Scalar) {.canFail.} =
     if a.readOnly: fail("this array is a broadcast view, which is read-only: write to a copy of it")
     else: fail("this array is read-only: write to a copy of it")
   let at = position(a, index)
-  let v = fit(s, a.buf.dtype)
+  let v = fit(s, a.dt)
   let o = a.buf
+  if isComplex(a.dt):
+    putNumber(o, 2 * at, v)
+    return
   case o.dtype
   of dtBool: o.b[at] = v.i != 0'i64
   of dtInt8: o.i8[at] = int8(v.i)
@@ -1322,8 +1513,8 @@ proc memory*(a: CpuArray): Values {.canFail.} =
   ## ```text
   ## @[1, 2, 3, 4, 5, 6]
   ## ```
-  let n = bufferLen(a.buf)
-  result = values(CpuArray(buf: a.buf, shape: @[n], strides: @[1], offset: 0, readOnly: true))
+  let n = bufferLen(a.buf) div (if isComplex(a.dt): 2 else: 1)
+  result = values(CpuArray(buf: a.buf, dt: a.dt, shape: @[n], strides: @[1], offset: 0, readOnly: true))
 
 proc sharesMemory*(a, b: CpuArray): bool =
   ## Whether the two arrays read the same buffer.
@@ -1367,6 +1558,10 @@ proc write*(a: var CpuArray; b: CpuArray) {.canFail.} =
   let strides = broadcastStrides(source.shape, source.strides, a.shape, ok)
   if not ok:
     fail("a shape " & shapeText(source.shape) & " cannot be written into a shape " & shapeText(a.shape))
+  if isComplex(a.dt):
+    var pairs = asPairs(a)
+    write(pairs, asPairs(source))
+    return
   let o = a.buf
   let x = source.buf
   var w = emptyWalk()
@@ -1410,16 +1605,16 @@ proc reshape*(a: CpuArray; shape: seq[int]; mode: CopyMode): CpuArray {.canFail.
   ## ```
   let target = reshapeTarget(size(a.shape), shape)
   if mode == copyAlways:
-    return fresh(copy(a).buf, target)
+    return freshAs(copy(a).buf, a.dt, target)
   var ok = true
   var strides = rowStrides(target)
   if size(target) > 0: strides = reshapedStrides(a.shape, a.strides, target, ok)
   if ok:
-    result = CpuArray(buf: a.buf, shape: target, strides: strides, offset: a.offset, readOnly: a.readOnly)
+    result = CpuArray(buf: a.buf, dt: a.dt, shape: target, strides: strides, offset: a.offset, readOnly: a.readOnly)
   elif mode == copyNever:
     fail("this reshape to " & shapeText(target) & " needs a copy, and copy = false forbids it")
   else:
-    result = fresh(copy(a).buf, target)
+    result = freshAs(copy(a).buf, a.dt, target)
 
 proc permute*(a: CpuArray; axes: seq[int]): CpuArray {.canFail.} =
   ## The axes in another order. Nothing moves: the shape and the strides are reordered.
@@ -1444,7 +1639,7 @@ proc permute*(a: CpuArray; axes: seq[int]): CpuArray {.canFail.} =
     shape[k] = a.shape[axis]
     strides[k] = a.strides[axis]
     k = k + 1
-  result = CpuArray(buf: a.buf, shape: shape, strides: strides, offset: a.offset, readOnly: a.readOnly)
+  result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides, offset: a.offset, readOnly: a.readOnly)
 
 proc slice*(a: CpuArray; axis, start, stop, step: int): CpuArray {.canFail.} =
   ## `start:stop:step` along one axis, with Python's rules. Nothing moves: the offset goes to
@@ -1466,7 +1661,7 @@ proc slice*(a: CpuArray; axis, start, stop, step: int): CpuArray {.canFail.} =
   var strides = a.strides
   shape[ax] = count
   strides[ax] = a.strides[ax] * (if step == unset: 1 else: step)
-  result = CpuArray(buf: a.buf, shape: shape, strides: strides,
+  result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides,
                     offset: (if count > 0: a.offset + first * a.strides[ax] else: a.offset),
                     readOnly: a.readOnly)
 
@@ -1485,7 +1680,7 @@ proc broadcastTo*(a: CpuArray; shape: seq[int]): CpuArray {.canFail.} =
   var ok = false
   let strides = broadcastStrides(a.shape, a.strides, shape, ok)
   if not ok: fail("the shape " & shapeText(a.shape) & " does not broadcast to " & shapeText(shape))
-  result = CpuArray(buf: a.buf, shape: shape, strides: strides, offset: a.offset, readOnly: true)
+  result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides, offset: a.offset, readOnly: true)
 
 # ---- Filled
 
@@ -1504,7 +1699,9 @@ proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
   let v = fit(s, dtype)
   let n = size(shape)
   let o = newBuffer(dtype, n)
-  if n > 0:
+  let width = (if isComplex(dtype): 2 else: 1)
+  if isComplex(dtype) and n > 0: putNumber(o, 0, v)
+  elif n > 0:
     case o.dtype
     of dtBool: o.b[0] = v.i != 0'i64
     of dtInt8: o.i8[0] = int8(v.i)
@@ -1518,12 +1715,13 @@ proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
     of dtFloat32: o.f32[0] = single(v.f)
     of dtFloat64: o.f64[0] = v.f
     of dtComplex64, dtComplex128: discard
-    var k = 1
+  if n > 0:
+    var k = width
     moving(o, o):
-      while k < n:
-        move(k, 0)
+      while k < n * width:
+        move(k, k - width)
         k = k + 1
-  a = fresh(o, shape)
+  a = freshAs(o, dtype, shape)
 
 # ---- Chosen
 
@@ -1544,13 +1742,14 @@ proc select*(c, a, b: CpuArray): CpuArray {.canFail.} =
   if dtype(a) != dtype(b):
     fail("where of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
   let shape = broadcastShapes(broadcastShapes(c.shape, a.shape), b.shape)
+  if isComplex(a.dt): return fromPairs(select(withAxis(c), asPairs(a), asPairs(b)))
   var ok = false
   let cs = broadcastStrides(c.shape, c.strides, shape, ok)
   let xs = broadcastStrides(a.shape, a.strides, shape, ok)
   let ys = broadcastStrides(b.shape, b.strides, shape, ok)
   let order = memoryOrder(shape, [cs, xs, ys])
   let inOrder = reordered(shape, order)
-  let cond = copy(CpuArray(buf: c.buf, shape: inOrder, strides: reordered(cs, order), offset: c.offset, readOnly: true)).buf
+  let cond = copy(CpuArray(buf: c.buf, dt: c.dt, shape: inOrder, strides: reordered(cs, order), offset: c.offset, readOnly: true)).buf
   var w = emptyWalk()
   walk2(w, inOrder, reordered(xs, order), a.offset, reordered(ys, order), b.offset)
   let x = a.buf
@@ -1582,8 +1781,12 @@ proc writeWhere*(a: var CpuArray; mask, b: CpuArray) {.canFail.} =
   let ys = broadcastStrides(b.shape, b.strides, a.shape, ok)
   if not ok:
     fail("a shape " & shapeText(b.shape) & " cannot be written into a shape " & shapeText(a.shape))
+  if isComplex(a.dt):
+    var pairs = asPairs(a)
+    writeWhere(pairs, withAxis(mask), asPairs(b))
+    return
   # the mask in one block, in reading order, as in `select`
-  let cond = copy(CpuArray(buf: mask.buf, shape: a.shape, strides: ms, offset: mask.offset, readOnly: true)).buf
+  let cond = copy(CpuArray(buf: mask.buf, dt: mask.dt, shape: a.shape, strides: ms, offset: mask.offset, readOnly: true)).buf
   var source = b
   source.shape = a.shape
   source.strides = ys
@@ -1887,6 +2090,52 @@ proc filledUints(n: int; v: uint64): seq[uint64] =
     result[k] = v
     k = k + 1
 
+proc complexSum(w: var Walk; g: Gather; x: Buffer; acc: var seq[float]) =
+  ## `floatSum`, for numbers of two parts: the same runs in the same order, each added by
+  ## `pairwiseComplexSum`. The runs are first gathered in a row, whatever they are.
+  let span = g.core.len
+  let longest = (if span > 0: span * min(g.chunk, g.rows) else: w.n)
+  var row = newSeq[float](2 * longest)
+  complexTrio(x, x, x):
+    template into(at: int; z: Number) =
+      let before = number(acc[2 * at], acc[2 * at + 1])
+      let after = binaryComplex(bAdd, before, z, narrow)
+      acc[2 * at] = after.re
+      acc[2 * at + 1] = after.im
+    while nextRun(w):
+      if w.sj == 0:
+        var done = 0
+        while done < g.rows:
+          let rows = min(g.chunk, g.rows - done)
+          var n = 0
+          var t = 0
+          while t < rows:
+            let start = w.i + (done + t) * g.rowStep
+            var k = 0
+            while k < (if span > 0: span else: w.n):
+              let z = xnum(start + (if span > 0: g.core[k] else: k * w.si))
+              row[2 * n] = z.re
+              row[2 * n + 1] = z.im
+              n = n + 1
+              k = k + 1
+            t = t + 1
+          let total = pairwiseComplexSum(row, 0, 2, n, narrow)
+          into(w.j, total)
+          done = done + rows
+      else:
+        var k = 0
+        while k < w.n:
+          let z = xnum(w.i + k * w.si)
+          into(w.j + k * w.sj, z)
+          k = k + 1
+
+proc complexProduct(w: var Walk; x: Buffer; acc: var seq[float]) =
+  complexTrio(x, x, x):
+    pairs(w):
+      let z = product(number(acc[2 * j], acc[2 * j + 1]), xnum(i), narrow)
+      acc[2 * j] = z.re
+      acc[2 * j + 1] = z.im
+
 proc reduce*(op: ReduceOp; a: CpuArray; axes: seq[int]; keepdims: bool): CpuArray {.canFail.} =
   ## The axes named folded into one item each, by `op`: what `sum`, `prod`, `max`, `min`,
   ## `any` and `all` ask for. The answer is a new array, of the dtype `resultDType` says. An
@@ -1900,22 +2149,24 @@ proc reduce*(op: ReduceOp; a: CpuArray; axes: seq[int]; keepdims: bool): CpuArra
   ## ```text
   ## 21 [5, 7, 9] [[3], [6]]
   ## ```
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
+  # of each number `any` and `all` ask only whether it is zero
+  if isComplex(a.dt) and (op == rAny or op == rAll): return reduce(op, astype(a, dtBool, false), axes, keepdims)
   let reduced = axesOf(axes, a.shape.len)
   let shape = reducedShape(a.shape, reduced, keepdims)
   let n = size(shape)
   let x = a.buf
   if (op == rMax or op == rMin) and size(a.shape) == 0 and n > 0:
     fail(name(op) & " of no item: an empty array has no largest and no smallest")
-  var v = emptyValues(resultDType(op, x.dtype), shape)
+  var v = emptyValues(resultDType(op, a.dt), shape)
   var w = emptyWalk()
   var g = Gather(core: @[], rows: 1, rowStep: 0, chunk: 1)
   var steps: seq[int] = @[]                # the answer's strides, along the axes of `a`
-  if size(a.shape) > 0: foldPlan(w, a, reduced, op == rSum and kind(x.dtype) == dkFloat, g, steps)
+  if size(a.shape) > 0: foldPlan(w, a, reduced, op == rSum and (isRealFloat(a.dt) or isComplex(a.dt)), g, steps)
   let truth = op == rAny or op == rAll
   let start = (if op == rProd or op == rAll: 1 else: 0)
   if truth: v.i = filledInts(n, int64(start))
-  case kind(x.dtype)
+  case kind(a.dt)
   of dkFloat:
     if truth: floatTruth(op, w, x, v.i)
     else:
@@ -1935,7 +2186,15 @@ proc reduce*(op: ReduceOp; a: CpuArray; axes: seq[int]; keepdims: bool): CpuArra
   of dkBool:
     if not truth: v.i = filledInts(n, (if op == rProd or op == rMin: 1'i64 else: 0'i64))
     boolFold(op, w, x, v.i)
-  of dkComplex: discard
+  of dkComplex:
+    v.f = newSeq[float](2 * n)
+    if op == rSum: complexSum(w, g, x, v.f)
+    else:
+      var k = 0
+      while k < n:
+        v.f[2 * k] = 1.0
+        k = k + 1
+      complexProduct(w, x, v.f)
   result = emptyCpuArray()
   load(result, v)
   var kept = 0
@@ -1978,7 +2237,7 @@ proc scan*(op: ReduceOp; a: CpuArray; axis: int): CpuArray {.canFail.} =
   ## [[1, 2], [4, 6]]
   ## ```
   if op != rSum and op != rProd: fail("a running " & name(op) & " is not here")
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
   let nd = a.shape.len
   if nd == 0: fail("a running " & name(op) & " of an array with no axis")
   let ax = axisIndex(axis, nd)
@@ -1986,11 +2245,11 @@ proc scan*(op: ReduceOp; a: CpuArray; axis: int): CpuArray {.canFail.} =
   let lane = a.shape[ax]
   let n = size(a.shape)
   let x = a.buf
-  var v = emptyValues(resultDType(op, x.dtype), moved.shape)
+  var v = emptyValues(resultDType(op, a.dt), moved.shape)
   var w = emptyWalk()
   walk1(w, moved)
   let sums = op == rSum
-  case kind(x.dtype)
+  case kind(a.dt)
   of dkFloat:
     let single = x.dtype == dtFloat32
     v.f = newSeq[float](n)
@@ -2029,7 +2288,15 @@ proc scan*(op: ReduceOp; a: CpuArray; axis: int): CpuArray {.canFail.} =
         if x.b[i]: run = run + 1'i64
       elif not x.b[i]: run = 0'i64
       v.i[k] = run
-  of dkComplex: discard
+  of dkComplex:
+    v.f = newSeq[float](2 * n)
+    var run = number(0.0, 0.0)
+    complexTrio(x, x, x):
+      pairs(w):
+        if k mod lane == 0: run = number((if sums: 0.0 else: 1.0), 0.0)
+        run = binaryComplex((if sums: bAdd else: bMultiply), run, xnum(i), narrow)
+        v.f[2 * k] = run.re
+        v.f[2 * k + 1] = run.im
   result = emptyCpuArray()
   load(result, v)
   result = permute(result, axisBack(nd, ax))
@@ -2102,6 +2369,15 @@ proc join*(parts: seq[CpuArray]; axis: int): CpuArray {.canFail.} =
   let shape = concatShape(shapes, axis)
   let ax = axisIndex(axis, shape.len)
   result = fresh(newBuffer(dtype(parts[0]), size(shape)), shape, joinedOrder(parts))
+  result.dt = dtype(parts[0])
+  if isComplex(result.dt):
+    let whole = asPairs(result)
+    var at = 0
+    for p in parts:
+      var place = slice(whole, ax, at, at + p.shape[ax], unset)
+      write(place, asPairs(p))
+      at = at + p.shape[ax]
+    return
   let o = result.buf
   var start = 0
   for p in parts:
@@ -2139,6 +2415,7 @@ proc take*(a, indices: CpuArray; axis: int): CpuArray {.canFail.} =
   ## [[12, 10, 12], [22, 20, 22]]
   ## ```
   let ax = axisIndex(axis, a.shape.len)
+  if isComplex(a.dt): return fromPairs(take(asPairs(a), indices, ax))
   var at = wholeNumbers(indices, "an index")
   let length = a.shape[ax]
   var k = 0
@@ -2225,7 +2502,7 @@ proc sortLane(v: Values; base, n: int; descending: bool; order, spare: var seq[i
 proc sorted(a: CpuArray; axis: int; descending, positions: bool): CpuArray {.canFail.} =
   let nd = a.shape.len
   if nd == 0: fail("a sort of an array with no axis")
-  if kind(dtype(a)) == dkComplex: fail("complex values are not here yet")
+  if isComplex(dtype(a)): fail(refusal((if positions: "argsort" else: "sort"), dtype(a)))
   let ax = axisIndex(axis, nd)
   let moved = permute(a, axisLast(nd, ax))
   let v = values(moved)                           # the lanes, one after the other
@@ -2298,6 +2575,10 @@ proc scatter*(a: var CpuArray; places: CpuArray; axis, axes: int; b: CpuArray) {
   let after = offsets(a.shape, a.strides, axis + axes, a.shape.len)
   if size(b.shape) != before.len * at.len * after.len:
     fail("scatter of " & $size(b.shape) & " items at " & $(before.len * at.len * after.len) & " places")
+  if isComplex(a.dt):
+    var pairs = asPairs(a)
+    scatter(pairs, places, axis, axes, asPairs(b))
+    return
   # in one block, so that the items follow each other; apart, when it shares `a`'s numbers
   var source = b
   if sharesMemory(a, b) or not isContiguous(b.shape, b.strides): source = copy(b)
@@ -2353,7 +2634,7 @@ proc search*(a, probes: CpuArray; right: bool): CpuArray {.canFail.} =
   if a.shape.len != 1: fail("searchsorted in an array with " & $a.shape.len & " axes: it takes one")
   if dtype(a) != dtype(probes):
     fail("searchsorted of " & name(dtype(a)) & " and " & name(dtype(probes)) & " without promotion")
-  if kind(dtype(a)) == dkComplex: fail("complex values are not here yet")
+  if isComplex(dtype(a)): fail(refusal("searchsorted", dtype(a)))
   # the sorted items and the probes in one row, so that two positions compare
   let v = values(a)
   let p = values(probes)
@@ -2411,6 +2692,30 @@ proc floatMatmul(p: MatPlan; x, y, o: Buffer) =
             j = j + p.yr
             z = z + 1
           oput(at, acc)
+          at = at + 1
+          c = c + 1
+        r = r + 1
+      t = t + 1
+
+proc complexMatmul(p: MatPlan; x, y, o: Buffer) =
+  var at = 0
+  complexTrio(x, y, o):
+    var t = 0
+    while t < p.xs.len:
+      var r = 0
+      while r < p.n:
+        var c = 0
+        while c < p.m:
+          var acc = number(0.0, 0.0)
+          var i = p.xs[t] + r * p.xr
+          var j = p.ys[t] + c * p.yc
+          var z = 0
+          while z < p.k:
+            acc = binaryComplex(bAdd, acc, product(xnum(i), ynum(j), narrow), narrow)
+            i = i + p.xc
+            j = j + p.yr
+            z = z + 1
+          onum(at, acc)
           at = at + 1
           c = c + 1
         r = r + 1
@@ -2505,7 +2810,6 @@ proc matrixProduct*(a, b: CpuArray): CpuArray {.canFail.} =
   ## ```
   if dtype(a) != dtype(b):
     fail("matmul of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
-  if kind(dtype(a)) == dkComplex: fail("complex values are not here yet")
   let shape = matmulShape(a.shape, b.shape)
   # each side as a stack of matrices: one axis becomes a row (left) or a column (right)
   var ashape = a.shape
@@ -2547,11 +2851,11 @@ proc matrixProduct*(a, b: CpuArray): CpuArray {.canFail.} =
     k = k + 1
   let x = a.buf
   let y = b.buf
-  let o = newBuffer(x.dtype, size(shape))
-  case kind(x.dtype)
+  let o = newBuffer(a.dt, size(shape))
+  case kind(a.dt)
   of dkFloat: floatMatmul(p, x, y, o)
   of dkSigned: signedMatmul(p, x, y, o)
   of dkUnsigned: unsignedMatmul(p, x, y, o)
   of dkBool: boolMatmul(p, x, y, o)
-  of dkComplex: discard
-  result = fresh(o, shape)
+  of dkComplex: complexMatmul(p, x, y, o)
+  result = freshAs(o, a.dt, shape)

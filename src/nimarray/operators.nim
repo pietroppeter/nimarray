@@ -19,7 +19,7 @@
 ## `shr` are Nim's words, for the logic of bools and for the bits of integers; a power is `^`
 ## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
 ## its ASCII spelling.
-import dtypes, values, scalars, ops, shapes, concepts, backend, functions, brackets
+import dtypes, values, scalars, complexnumbers, ops, shapes, concepts, backend, functions, brackets
 import compat/failing
 include compat/canfail
 
@@ -40,10 +40,13 @@ proc holds(d: DType; v: int): bool =
     else: result = wide < (1'i64 shl bits(d))
   of dkBool, dkFloat, dkComplex: result = true
 
+proc holdsFloats(x: Array): bool = isRealFloat(dtype(x)) or isComplex(dtype(x))
+  ## Whether a float beside the array takes the array's dtype.
+
 proc beside(x: Array; v: float): Array {.canFail.} =
   ## The number as an array with no axes, of the dtype it takes beside `x`: `x`'s own when
   ## `x` holds floats, `float64` otherwise.
-  if kind(dtype(x)) == dkFloat: result = filled(dtype(x), @[], scalar(v, dtype(x)), backend(x))
+  if holdsFloats(x): result = filled(dtype(x), @[], scalar(v), backend(x))
   else: result = filled(dtFloat64, @[], scalar(v), backend(x))
 
 proc beside(x: Array; v: int; comparing: bool = false): Array {.canFail.} =
@@ -53,6 +56,12 @@ proc beside(x: Array; v: int; comparing: bool = false): Array {.canFail.} =
   let d = dtype(x)
   if d == dtBool or (comparing and not holds(d, v)): result = filled(dtInt64, @[], scalar(v), backend(x))
   else: result = filled(d, @[], fit(scalar(v), d), backend(x))
+
+proc beside(x: Array; v: Complex[float]): Array {.canFail.} =
+  ## A complex number, as an array with no axes that goes beside `x`: of `x`'s dtype when `x` is
+  ## complex; `complex64` beside `float32`, `complex128` beside every other dtype.
+  let d = (if isComplex(dtype(x)): dtype(x) else: complexDType(dtype(x)))
+  result = filled(d, @[], scalar(v), backend(x))
 
 # ---- Arithmetic
 
@@ -84,6 +93,12 @@ proc `+`*(x1: float; x2: Array): Array {.canFail.} =
 proc `+`*(x1: int; x2: Array): Array {.canFail.} =
   result = add(beside(x2, x1), x2)
 
+proc `+`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = add(x1, beside(x1, x2))
+
+proc `+`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
+  result = add(beside(x2, x1), x2)
+
 proc `-`*(x1, x2: Array): Array {.canFail.} =
   ## `subtract`, as an operator; with one array, `negative`.
   ##
@@ -106,6 +121,12 @@ proc `-`*(x1: float; x2: Array): Array {.canFail.} =
   result = subtract(beside(x2, x1), x2)
 
 proc `-`*(x1: int; x2: Array): Array {.canFail.} =
+  result = subtract(beside(x2, x1), x2)
+
+proc `-`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = subtract(x1, beside(x1, x2))
+
+proc `-`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
   result = subtract(beside(x2, x1), x2)
 
 proc `-`*(x: Array): Array {.canFail.} =
@@ -135,6 +156,12 @@ proc `*`*(x1: float; x2: Array): Array {.canFail.} =
 proc `*`*(x1: int; x2: Array): Array {.canFail.} =
   result = multiply(beside(x2, x1), x2)
 
+proc `*`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = multiply(x1, beside(x1, x2))
+
+proc `*`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
+  result = multiply(beside(x2, x1), x2)
+
 proc `/`*(x1, x2: Array): Array {.canFail.} =
   ## `divide`, as an operator. Integers divided by integers give floats (`float64`).
   ##
@@ -154,15 +181,21 @@ proc `/`*(x1: Array; x2: float): Array {.canFail.} =
 
 proc `/`*(x1: Array; x2: int): Array {.canFail.} =
   # an array of integers is divided as floats, so the number need not fit its dtype
-  if kind(dtype(x1)) == dkFloat: result = divide(x1, beside(x1, x2))
+  if holdsFloats(x1): result = divide(x1, beside(x1, x2))
   else: result = divide(x1, beside(x1, float(x2)))
 
 proc `/`*(x1: float; x2: Array): Array {.canFail.} =
   result = divide(beside(x2, x1), x2)
 
 proc `/`*(x1: int; x2: Array): Array {.canFail.} =
-  if kind(dtype(x2)) == dkFloat: result = divide(beside(x2, x1), x2)
+  if holdsFloats(x2): result = divide(beside(x2, x1), x2)
   else: result = divide(beside(x2, float(x1)), x2)
+
+proc `/`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = divide(x1, beside(x1, x2))
+
+proc `/`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
+  result = divide(beside(x2, x1), x2)
 
 proc `//`*(x1, x2: Array): Array {.canFail.} =
   ## `floorDivide`, as an operator, spelled as in Python: the quotient rounded down. It is not
@@ -248,11 +281,11 @@ proc `^`*(x1, x2: Array): Array {.canFail.} =
   result = pow(x1, x2)
 
 proc `^`*(x1: Array; x2: float): Array {.canFail.} =
-  if kind(dtype(x1)) == dkFloat: result = powerOf(x1, x2)
+  if holdsFloats(x1): result = powerOf(x1, x2)
   else: result = powerOf(astype(x1, dtFloat64), x2)
 
 proc `^`*(x1: Array; x2: int): Array {.canFail.} =
-  if kind(dtype(x1)) == dkFloat: result = powerOf(x1, float(x2))
+  if holdsFloats(x1): result = powerOf(x1, float(x2))
   elif x2 < 0: fail(negativePower)
   else: result = pow(x1, beside(x1, x2))
 
@@ -260,6 +293,12 @@ proc `^`*(x1: float; x2: Array): Array {.canFail.} =
   result = pow(beside(x2, x1), x2)
 
 proc `^`*(x1: int; x2: Array): Array {.canFail.} =
+  result = pow(beside(x2, x1), x2)
+
+proc `^`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = pow(x1, beside(x1, x2))
+
+proc `^`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
   result = pow(beside(x2, x1), x2)
 
 # ---- Comparisons, logic and bits
@@ -291,6 +330,12 @@ proc `==`*(x1: float; x2: Array): Array {.canFail.} =
 
 proc `==`*(x1: int; x2: Array): Array {.canFail.} =
   result = equal(beside(x2, x1, comparing = true), x2)
+
+proc `==`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = equal(x1, beside(x1, x2))
+
+proc `==`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
+  result = equal(beside(x2, x1), x2)
 
 proc `<`*(x1, x2: Array): Array {.canFail.} =
   ## `less`, as an operator. `a > b` comes with it: Nim reads it as `b < a`.
@@ -670,6 +715,12 @@ proc where*(condition, x1: Array; x2: float): Array {.canFail.} =
 proc where*(condition, x1: Array; x2: int): Array {.canFail.} =
   result = where(condition, x1, beside(x1, x2))
 
+proc where*(condition, x1: Array; x2: Complex[float]): Array {.canFail.} =
+  result = where(condition, x1, beside(x1, x2))
+
+proc where*(condition: Array; x1: Complex[float]; x2: Array): Array {.canFail.} =
+  result = where(condition, beside(x2, x1), x2)
+
 proc where*(condition, x1: Array; x2: bool): Array {.canFail.} =
   result = where(condition, x1, asarray(x2, backend(x1)))
 
@@ -703,6 +754,7 @@ proc sameKind(got, wanted: DType): bool =
   of dkUnsigned: result = kind(wanted) == dkSigned or kind(wanted) == dkUnsigned or kind(wanted) == dkFloat
   of dkFloat: result = kind(wanted) == dkFloat
   of dkComplex: result = false
+  if kind(wanted) == dkComplex: result = true
 
 proc checked(what: string; x1, answer: Array): Array {.canFail.} =
   ## The answer of an operation in `x1`'s dtype, when NumPy's rule allows writing it over `x1`.
@@ -752,6 +804,9 @@ proc inPlace*(op: BinaryOp; x1: Array; x2: float) {.canFail.} =
 proc inPlace*(op: BinaryOp; x1: Array; x2: int) {.canFail.} =
   writeBack(name(op), x1, beside(op, x1, x2))
 
+proc inPlace*(op: BinaryOp; x1: Array; x2: Complex[float]) {.canFail.} =
+  writeBack(name(op), x1, apply(op, x1, beside(x1, x2)))
+
 proc isRecorded(a: Array; indices: openArray[Index]; x2: Array): bool =
   ## Whether `a[mask] op= x2` can be a choice for every item, on a backend that is not written
   ## to: one value, through a mask.
@@ -798,3 +853,20 @@ proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: int) {.c
   else:
     let part = index(a, indices)
     assign(a, indices, checked(name(op), part, beside(op, part, x2)))
+
+proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: Complex[float]) {.canFail.} =
+  updatePart(op, a, indices, beside(a, x2))
+
+# ---- Parts of complex numbers
+
+proc complex*(re: Array; im: float): Array {.canFail.} =
+  result = complex(re, beside(re, im))
+
+proc complex*(re: Array; im: int): Array {.canFail.} =
+  result = complex(re, beside(re, im))
+
+proc complex*(re: float; im: Array): Array {.canFail.} =
+  result = complex(beside(im, re), im)
+
+proc complex*(re: int; im: Array): Array {.canFail.} =
+  result = complex(beside(im, re), im)

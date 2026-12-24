@@ -161,7 +161,8 @@ proc isBitwise*(op: BinaryOp): bool =
 
 proc operandDType*(op: BinaryOp; d: DType): DType =
   ## The dtype two arrays are converted to before `op`, when they promote to `d`: `d` itself,
-  ## and `float64` for a division of integers or bools, which NumPy answers with floats.
+  ## and `float64` for a division of integers or bools, which NumPy answers with floats, and for
+  ## the parts of a complex number, which are floats.
   ##
   ## ```nim
   ## echo operandDType(bDivide, dtInt8), " ", operandDType(bDivide, dtFloat32), " ", operandDType(bAdd, dtInt8)
@@ -169,7 +170,7 @@ proc operandDType*(op: BinaryOp; d: DType): DType =
   ## ```text
   ## dtFloat64 dtFloat32 dtInt8
   ## ```
-  if op == bDivide and (d == dtBool or isInteger(d)): result = dtFloat64
+  if (op == bDivide or op == bComplex) and (d == dtBool or isInteger(d)): result = dtFloat64
   else: result = d
 
 const negativePower* = "an integer to a negative power is not an integer: write a float, x ^ -1.0"
@@ -235,6 +236,24 @@ proc refusal*(what: string; d: DType): string =
                        what == "searchsorted"):
     result = what & " of " & name(d) & ": complex numbers have no order. Say which number is meant: abs(z) or real(z)"
   else: result = what & " is not here for " & name(d)
+
+proc castRefusal*(source, to: DType): string =
+  ## What a backend says when it refuses to cast complex numbers to real ones, which would drop
+  ## half of each without a word (decision 0052); empty when there is nothing to refuse. To
+  ## bool is no loss of that kind: whether the number is not zero.
+  ##
+  ## ```nim
+  ## echo castRefusal(dtComplex128, dtFloat64)
+  ## echo castRefusal(dtFloat64, dtComplex128).len
+  ## ```
+  ## ```text
+  ## complex128 to float64 would drop the imaginary part: say which number is meant, real(z), imag(z) or abs(z)
+  ## 0
+  ## ```
+  result = ""
+  if isComplex(source) and not isComplex(to) and to != dtBool:
+    result = name(source) & " to " & name(to) &
+             " would drop the imaginary part: say which number is meant, real(z), imag(z) or abs(z)"
 
 proc resultDType*(op: BinaryOp; d: DType): DType =
   ## The dtype of the answer for two arrays of dtype `d`: a bool for a comparison.

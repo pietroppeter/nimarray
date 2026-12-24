@@ -8,7 +8,7 @@
 ## `mean` is a `reduce` and a division, `stack` a `reshape` and a `join`, `diff` two `slice`s
 ## and a subtraction. So a backend writes a few requests and gets every function.
 import std/math
-import dtypes, values, scalars, shapes, ops, backend
+import dtypes, values, scalars, complexnumbers, shapes, ops, backend
 import compat/single
 import compat/failing
 include compat/canfail
@@ -203,8 +203,7 @@ proc reciprocal*(x: Array): Array {.canFail.} =
   ## ```text
   ## [0.25, -2.0]
   ## ```
-  if not supports(uSqrt, dtype(x)): fail("reciprocal is not here for " & name(dtype(x)) & ": it is for floats")
-  result = divide(filled(dtype(x), @[], scalar(1), backend(x)), x)
+  result = apply(uReciprocal, x)
 
 proc sign*(x: Array): Array {.canFail.} =
   ## 1 for each element above zero, -1 for each below, 0 for a zero, and a NaN for a NaN, in the
@@ -604,6 +603,7 @@ proc clip*(x: Array; min, max: Array): Array {.canFail.} =
 
 proc clip*(x: Array; min, max: float): Array {.canFail.} =
   let infinity = 1.0 / 0.0
+  if isComplex(dtype(x)): fail(refusal("minimum", dtype(x)))
   result = x
   if kind(dtype(x)) != dkFloat: result = astype(x, dtFloat64, copy = false)
   let d = dtype(result)
@@ -615,6 +615,69 @@ proc clip*(x: Array; min: int = low(int); max: int = high(int)): Array {.canFail
   let d = dtype(x)
   if min != low(int): result = maximum(result, filled(d, @[], scalar(min), backend(x)))
   if max != high(int): result = minimum(result, filled(d, @[], scalar(max), backend(x)))
+
+# ---- Complex numbers
+
+proc complex*(re, im: Array): Array {.canFail.} =
+  ## The complex numbers with these real and imaginary parts, which broadcast: `complex64` from
+  ## two arrays of `float32`, `complex128` from anything else. (Not in the standard, whose way
+  ## to write it is `re + 1j * im`; that one goes wrong on infinities.) A number may stand on
+  ## either side, and with two numbers it is one number, not an array.
+  ##
+  ## ```nim
+  ## echo complex(asarray(@[1.0, 2.0]), asarray(@[0.5, -0.5]))
+  ## echo dtype(complex(ones(2, dtFloat32), ones(2, dtFloat32)))
+  ## ```
+  ## ```text
+  ## [1.0+0.5j, 2.0-0.5j]
+  ## dtComplex64
+  ## ```
+  result = apply(bComplex, re, im)
+
+proc real*(x: Array): Array {.canFail.} =
+  ## The real parts, as floats. It is a view, so writing into it changes `x`; of an array that is
+  ## not complex it is the array itself.
+  ##
+  ## ```nim
+  ## let z = asarray(@[1 + 2'j, 3 - 4'j])
+  ## real(z)[0] = 10
+  ## echo real(z), " ", z
+  ## ```
+  ## ```text
+  ## [10.0, 3.0] [10.0+2.0j, 3.0-4.0j]
+  ## ```
+  if isComplex(dtype(x)): result = apply(uReal, x)
+  else: result = x
+
+proc imag*(x: Array): Array {.canFail.} =
+  ## The imaginary parts, as floats: a view, as `real` is. Of an array that is not complex they
+  ## are zeros, which are read-only: a write into them could not change `x`.
+  ##
+  ## ```nim
+  ## let z = asarray(@[1 + 2'j, 3 - 4'j])
+  ## imag(z) *= 2
+  ## echo imag(z), " ", z
+  ## ```
+  ## ```text
+  ## [4.0, -8.0] [1.0+4.0j, 3.0-8.0j]
+  ## ```
+  if isComplex(dtype(x)): result = apply(uImag, x)
+  else:
+    result = filled(dtype(x), shape(x), scalar(0), backend(x))
+    if has(backend(x), capIndexed) or has(backend(x), capMasked): result.writeable = false
+
+proc conj*(x: Array): Array {.canFail.} =
+  ## The conjugates: each number with the other sign on its imaginary part. Real numbers are their
+  ## own, so of an array of them it is a copy.
+  ##
+  ## ```nim
+  ## echo conj(asarray(@[1 + 2'j, 3 - 4'j]))
+  ## ```
+  ## ```text
+  ## [1.0-2.0j, 3.0+4.0j]
+  ## ```
+  if isComplex(dtype(x)): result = apply(uConj, x)
+  else: result = positive(x)
 
 # ---- Comparisons and logic
 
@@ -907,6 +970,12 @@ proc asarray*(x: seq[int]; dtype: DType = dtInt64; backend: Backend = defaultBac
 proc asarray*(x: seq[bool]; backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(valuesOf(x), backend)
 
+proc asarray*(x: seq[Complex[float]]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = asarray(valuesOf(x, dtype), backend)
+
+proc asarray*(x: Complex[float]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @[], scalar(x), backend)
+
 proc asarray*(x: float; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
   ## One number as an array with no axes: of a float (`float64` unless a dtype is given), of a
   ## whole number (`int64`) or of a bool. It is `full(@[], x)`. An operator and the functions
@@ -945,6 +1014,18 @@ proc asarray*(x: seq[seq[float]]; dtype: DType = dtFloat64; backend: Backend = d
 
 proc asarray*(x: seq[seq[int]]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
   var flat: seq[int] = @[]
+  let width = (if x.len > 0: x[0].len else: 0)
+  var r = 0
+  while r < x.len:
+    rowsLength(r, width, x[r].len)
+    for v in x[r]: flat.add v
+    r = r + 1
+  var v = valuesOf(flat, dtype)
+  v.shape = @[x.len, width]
+  result = asarray(v, backend)
+
+proc asarray*(x: seq[seq[Complex[float]]]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
+  var flat: seq[Complex[float]] = @[]
   let width = (if x.len > 0: x[0].len else: 0)
   var r = 0
   while r < x.len:
@@ -1134,6 +1215,9 @@ proc full*(shape: seq[int]; fillValue: float; dtype: DType = dtFloat64; backend:
 proc full*(shape: seq[int]; fillValue: int; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, shape, scalar(fillValue), backend)
 
+proc full*(shape: seq[int]; fillValue: Complex[float]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, shape, scalar(fillValue), backend)
+
 proc full*(shape: seq[int]; fillValue: bool; dtype: DType = dtBool; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, shape, scalar(fillValue), backend)
 
@@ -1190,6 +1274,9 @@ proc fullLike*(x: Array; fillValue: float): Array {.canFail.} =
 proc fullLike*(x: Array; fillValue: int): Array {.canFail.} =
   result = filled(dtype(x), shape(x), scalar(fillValue), backend(x))
 
+proc fullLike*(x: Array; fillValue: Complex[float]): Array {.canFail.} =
+  result = filled(dtype(x), shape(x), scalar(fillValue), backend(x))
+
 proc fullLike*(x: Array; fillValue: bool): Array {.canFail.} =
   result = filled(dtype(x), shape(x), scalar(fillValue), backend(x))
 
@@ -1223,7 +1310,9 @@ proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: B
     of dkUnsigned:
       if x < 0: fail("arange of " & $x & " into " & name(dtype))
       v.u.add uint64(x)
-    of dkComplex: fail("complex values are not here yet")
+    of dkComplex:
+      v.f.add float(x)
+      v.f.add 0.0
     k = k + 1
   result = asarray(v, backend)
 
@@ -1232,6 +1321,7 @@ proc arange*(stop: int; dtype: DType = dtInt64; backend: Backend = defaultBacken
 
 proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
   if step == 0.0: fail("arange with a step of 0")
+  if isComplex(dtype): return astype(arange(start, stop, step, realDType(dtype), backend), dtype)
   if kind(dtype) != dkFloat: fail("arange of floats into " & name(dtype) & ": give whole numbers")
   let count = ceil((stop - start) / step)
   var n = 0
@@ -1274,7 +1364,8 @@ proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType
   ## [0.0, 0.2, 0.4, 0.6000000000000001, 0.8]
   ## ```
   if num < 0: fail("linspace of " & $num & " numbers")
-  if kind(dtype) == dkComplex or dtype == dtBool: fail("linspace into " & name(dtype) & " is not here")
+  if isComplex(dtype): return astype(linspace(start, stop, num, endpoint, realDType(dtype), backend), dtype)
+  if dtype == dtBool: fail("linspace into " & name(dtype) & " is not here")
   let parts = (if endpoint: num - 1 else: num)
   let delta = stop - start
   var v = emptyValues(dtype, @[num])
@@ -1413,7 +1504,27 @@ proc toFloats*(x: Array): seq[float] {.canFail.} =
     for e in v.i: result.add float(e)
   of dkUnsigned:
     for e in v.u: result.add float(e)
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex: fail(castRefusal(v.dtype, dtFloat64))
+
+proc toComplexes*(x: Array): seq[Complex[float]] {.canFail.} =
+  ## The elements as a flat seq of complex numbers, in reading order; a real number has nothing
+  ## in its imaginary part.
+  ##
+  ## ```nim
+  ## echo toComplexes(asarray(@[1 + 2'j, 3 - 4'j]))
+  ## ```
+  ## ```text
+  ## @[1.0+2.0j, 3.0-4.0j]
+  ## ```
+  result = @[]
+  if isComplex(dtype(x)):
+    let v = values(x)
+    var k = 0
+    while k < len(v):
+      result.add complex(v.f[2 * k], v.f[2 * k + 1])
+      k = k + 1
+  else:
+    for e in toFloats(x): result.add complex(e, 0.0)
 
 proc toInts*(x: Array): seq[int] {.canFail.} =
   ## The numbers of an array of integers or of bools as a seq of Nim ints, in reading order.
@@ -1429,9 +1540,9 @@ proc toInts*(x: Array): seq[int] {.canFail.} =
   result = @[]
   case kind(v.dtype)
   of dkBool, dkSigned:
-    for e in v.i: result.add toInt(Scalar(dtype: dtInt64, f: 0.0, i: e, u: 0'u64))
+    for e in v.i: result.add toInt(Scalar(dtype: dtInt64, f: 0.0, im: 0.0, i: e, u: 0'u64))
   of dkUnsigned:
-    for e in v.u: result.add toInt(Scalar(dtype: dtUint64, f: 0.0, i: 0'i64, u: e))
+    for e in v.u: result.add toInt(Scalar(dtype: dtUint64, f: 0.0, im: 0.0, i: 0'i64, u: e))
   of dkFloat, dkComplex: fail("toInts of an array of " & name(v.dtype))
 
 proc toBools*(x: Array): seq[bool] {.canFail.} =
@@ -1475,12 +1586,14 @@ proc oneElement(x: Array; what: string): Scalar {.canFail.} =
   if size(shape(x)) != 1:
     fail(what & " of an array of shape " & shapeText(shape(x)) & ": it reads an array of one element")
   let v = values(x)
-  result = Scalar(dtype: v.dtype, f: 0.0, i: 0'i64, u: 0'u64)
+  result = Scalar(dtype: v.dtype, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
   case kind(v.dtype)
   of dkFloat: result.f = v.f[0]
   of dkBool, dkSigned: result.i = v.i[0]
   of dkUnsigned: result.u = v.u[0]
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex:
+    result.f = v.f[0]
+    result.im = v.f[1]
 
 proc toFloat*(x: Array): float {.canFail.} =
   ## The one element of an array, as a Nim `float`: Python's `float(a)`. For an array with no
@@ -1494,6 +1607,18 @@ proc toFloat*(x: Array): float {.canFail.} =
   ## 1.5 10.0
   ## ```
   result = toFloat(oneElement(x, "toFloat"))
+
+proc toComplex*(x: Array): Complex[float] {.canFail.} =
+  ## An array of one element as a complex number: the standard's `__complex__`.
+  ##
+  ## ```nim
+  ## let z = asarray(@[1 + 2'j, 3 - 4'j])
+  ## echo toComplex(sum(z)), " ", toComplex(z[0]) * 2
+  ## ```
+  ## ```text
+  ## 4.0-2.0j 2.0+4.0j
+  ## ```
+  result = toComplex(oneElement(x, "toComplex"))
 
 proc toInt*(x: Array): int {.canFail.} =
   ## The one element of an array, as a Nim `int`: Python's `int(a)`. Fails for a float that
@@ -1933,7 +2058,7 @@ proc countAlong(x: Array; axes: seq[int]): int {.canFail.} =
 proc meanOf(x: Array; axes: seq[int]; keepdims: bool): Array {.canFail.} =
   ## The sum over the axes, divided by how many elements each sum added.
   var y = x
-  if kind(dtype(x)) != dkFloat: y = astype(x, dtFloat64, copy = false)
+  if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, dtFloat64, copy = false)
   let count = countAlong(x, axes)
   let total = reduce(rSum, y, axes, keepdims)
   result = divide(total, filled(dtype(y), @[], scalar(float(count)), backend(x)))
@@ -1963,12 +2088,14 @@ proc varianceOf(x: Array; axes: seq[int]; correction: float; keepdims: bool): Ar
   ## The sum of the squares of what is left when the mean is taken away, divided by how many
   ## elements there are less the correction (by zero when the correction is larger).
   var y = x
-  if kind(dtype(x)) != dkFloat: y = astype(x, dtFloat64, copy = false)
+  if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, dtFloat64, copy = false)
   let d = subtract(y, meanOf(y, axes, true))
-  let total = reduce(rSum, multiply(d, d), axes, keepdims)
+  # of a complex number the square of the distance from the mean, which is a real number
+  let squares = (if isComplex(dtype(y)): add(square(real(d)), square(imag(d))) else: multiply(d, d))
+  let total = reduce(rSum, squares, axes, keepdims)
   var count = float(countAlong(x, axes)) - correction
   if count < 0.0: count = 0.0
-  result = divide(total, filled(dtype(y), @[], scalar(count), backend(x)))
+  result = divide(total, filled(dtype(total), @[], scalar(count), backend(x)))
 
 proc variance*(x: Array; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
   ## The variance of the elements: the mean of the squares of their distances from the mean,
@@ -2483,7 +2610,7 @@ proc nonzero*(x: Array): seq[Array] {.canFail.} =
     of dkFloat: here = v.f[k] != 0.0
     of dkBool, dkSigned: here = v.i[k] != 0'i64
     of dkUnsigned: here = v.u[k] != 0'u64
-    of dkComplex: fail("complex values are not here yet")
+    of dkComplex: here = v.f[2 * k] != 0.0 or v.f[2 * k + 1] != 0.0
     if here:
       var a = 0
       while a < s.len:
@@ -2506,7 +2633,7 @@ proc differ(v: Values; a, b: int): bool {.canFail.} =
   of dkFloat: result = v.f[a] != v.f[b]
   of dkBool, dkSigned: result = v.i[a] != v.i[b]
   of dkUnsigned: result = v.u[a] != v.u[b]
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex: fail(refusal("sort", v.dtype))
 
 proc uniqueValues*(x: Array): Array {.canFail.} =
   ## The different elements of the array, each once, sorted, with one axis: the standard's
@@ -2732,7 +2859,7 @@ proc vecdot*(x1, x2: Array; axis: int = -1): Array {.canFail.} =
   ## ```text
   ## [5.0, 25.0] [3.0, 7.0] [10.0, 20.0]
   ## ```
-  let a = moveaxis(x1, axis, -1)
+  let a = moveaxis((if isComplex(dtype(x1)): conj(x1) else: x1), axis, -1)
   let b = moveaxis(x2, axis, -1)
   let n = shape(a)[ndim(a) - 1]
   if shape(b)[ndim(b) - 1] != n:

@@ -49,16 +49,16 @@ proc signed(size, sign: float): float {.inline.} =
   ## C's `copysign`.
   result = (if minus(size) == minus(sign): size else: -size)
 
-template rounded(x: float): float =
+template rounded(x: float; narrow: bool): float =
   ## `x`, rounded to a float32 when the kernel is asked to be `narrow`.
   (if narrow: toSingle(x) else: x)
 
 # ---- Arithmetic, to the bit
 
 proc product*(a, b: Number; narrow: bool): Number {.inline.} =
-  ## The textbook product. Each of the four products is rounded by itself.
-  result = Number(re: rounded(rounded(a.re * b.re) - rounded(a.im * b.im)),
-                  im: rounded(rounded(a.re * b.im) + rounded(a.im * b.re)))
+  ## The textbook product, which is also what `square` computes. Each of the four products is rounded by itself.
+  result = Number(re: rounded(rounded(a.re * b.re, narrow) - rounded(a.im * b.im, narrow), narrow),
+                  im: rounded(rounded(a.re * b.im, narrow) + rounded(a.im * b.re, narrow), narrow))
 
 proc quotient*(a, b: Number; narrow: bool): Number {.inline.} =
   ## NumPy's quotient: both sides are divided by the larger part of `b`, so that no square is
@@ -67,32 +67,32 @@ proc quotient*(a, b: Number; narrow: bool): Number {.inline.} =
   let bi = fabs(b.im)
   if br >= bi:
     if br == 0.0 and bi == 0.0:                # by zero: an infinity or a NaN in each part
-      result = Number(re: rounded(a.re / br), im: rounded(a.im / bi))
+      result = Number(re: rounded(a.re / br, narrow), im: rounded(a.im / bi, narrow))
     else:
-      let ratio = rounded(b.im / b.re)
-      let scale = rounded(1.0 / rounded(b.re + rounded(b.im * ratio)))
-      result = Number(re: rounded(rounded(a.re + rounded(a.im * ratio)) * scale),
-                      im: rounded(rounded(a.im - rounded(a.re * ratio)) * scale))
+      let ratio = rounded(b.im / b.re, narrow)
+      let scale = rounded(1.0 / rounded(b.re + rounded(b.im * ratio, narrow), narrow), narrow)
+      result = Number(re: rounded(rounded(a.re + rounded(a.im * ratio, narrow), narrow) * scale, narrow),
+                      im: rounded(rounded(a.im - rounded(a.re * ratio, narrow), narrow) * scale, narrow))
   else:
-    let ratio = rounded(b.re / b.im)
-    let scale = rounded(1.0 / rounded(b.im + rounded(b.re * ratio)))
-    result = Number(re: rounded(rounded(rounded(a.re * ratio) + a.im) * scale),
-                    im: rounded(rounded(rounded(a.im * ratio) - a.re) * scale))
+    let ratio = rounded(b.re / b.im, narrow)
+    let scale = rounded(1.0 / rounded(b.im + rounded(b.re * ratio, narrow), narrow), narrow)
+    result = Number(re: rounded(rounded(rounded(a.re * ratio, narrow) + a.im, narrow) * scale, narrow),
+                    im: rounded(rounded(rounded(a.im * ratio, narrow) - a.re, narrow) * scale, narrow))
 
 proc reciprocal*(a: Number; narrow: bool): Number {.inline.} =
   ## 1 / a, with a division for each part where the quotient has a product.
   if fabs(a.im) <= fabs(a.re):
-    let ratio = rounded(a.im / a.re)
-    let size = rounded(a.re + rounded(a.im * ratio))
-    result = Number(re: rounded(1.0 / size), im: rounded(-ratio / size))
+    let ratio = rounded(a.im / a.re, narrow)
+    let size = rounded(a.re + rounded(a.im * ratio, narrow), narrow)
+    result = Number(re: rounded(1.0 / size, narrow), im: rounded(-ratio / size, narrow))
   else:
-    let ratio = rounded(a.re / a.im)
-    let size = rounded(rounded(a.re * ratio) + a.im)
-    result = Number(re: rounded(ratio / size), im: rounded(-1.0 / size))
+    let ratio = rounded(a.re / a.im, narrow)
+    let size = rounded(rounded(a.re * ratio, narrow) + a.im, narrow)
+    result = Number(re: rounded(ratio / size, narrow), im: rounded(-1.0 / size, narrow))
 
 proc direction*(a: Number; narrow: bool): Number =
   ## The standard's `sign`: the number divided by its modulus, on the circle of radius 1.
-  let size = rounded(hypot(a.re, a.im))
+  let size = rounded(hypot(a.re, a.im), narrow)
   if isNan(size): result = Number(re: notANumber, im: notANumber)
   elif isInf(size):
     if isInf(a.re):
@@ -100,7 +100,7 @@ proc direction*(a: Number; narrow: bool): Number =
       else: result = Number(re: (if a.re > 0.0: 1.0 else: -1.0), im: 0.0)
     else: result = Number(re: 0.0, im: (if a.im > 0.0: 1.0 else: -1.0))
   elif size == 0.0: result = Number(re: 0.0, im: 0.0)
-  else: result = Number(re: rounded(a.re / size), im: rounded(a.im / size))
+  else: result = Number(re: rounded(a.re / size, narrow), im: rounded(a.im / size, narrow))
 
 # ---- Exponentials and logarithms
 
@@ -154,13 +154,15 @@ proc logOf(z: Number): Number =
   result = Number(re: size, im: arctan2(z.im, z.re))
 
 proc expm1Of(z: Number; narrow: bool): Number =
-  let a = rounded(sin(rounded(z.im / 2.0)))
-  result = Number(re: rounded(rounded(rounded(expm1(z.re)) * rounded(cos(z.im))) - rounded(rounded(2.0 * a) * a)),
-                  im: rounded(rounded(exp(z.re)) * rounded(sin(z.im))))
+  let a = rounded(sin(rounded(z.im / 2.0, narrow)), narrow)
+  let wave = rounded(rounded(expm1(z.re), narrow) * rounded(cos(z.im), narrow), narrow)
+  result = Number(re: rounded(wave - rounded(rounded(2.0 * a, narrow) * a, narrow), narrow),
+                  im: rounded(rounded(exp(z.re), narrow) * rounded(sin(z.im), narrow), narrow))
 
 proc log1pOf(z: Number; narrow: bool): Number =
-  let right = rounded(z.re + 1.0)
-  result = Number(re: rounded(ln(rounded(hypot(right, z.im)))), im: rounded(arctan2(z.im, right)))
+  let right = rounded(z.re + 1.0, narrow)
+  let size = rounded(hypot(right, z.im), narrow)
+  result = Number(re: rounded(ln(size), narrow), im: rounded(arctan2(z.im, right), narrow))
 
 proc sqrtOf(z: Number): Number =
   var a = z.re
@@ -209,7 +211,7 @@ proc power*(a, b: Number; narrow: bool): Number =
   else:
     let l = logOf(a)
     let e = expOf(product(l, b, false))
-    result = Number(re: rounded(e.re), im: rounded(e.im))
+    result = Number(re: rounded(e.re, narrow), im: rounded(e.im, narrow))
 
 # ---- Hyperbolic functions, and through them the sine, the cosine and the tangent
 
@@ -432,11 +434,20 @@ proc turned(z: Number): Number {.inline.} = Number(re: -z.im, im: z.re)       # 
 proc turnedBack(z: Number): Number {.inline.} = Number(re: z.im, im: -z.re)   # times -i
 proc swapped(z: Number): Number {.inline.} = Number(re: z.im, im: z.re)
 
+proc modulus*(z: Number; narrow: bool): float {.inline.} =
+  ## The distance from zero, without a square that overflows. Infinite when either part is, even
+  ## beside a NaN.
+  if isInf(z.re) or isInf(z.im): result = infinity
+  else: result = rounded(hypot(z.re, z.im), narrow)
+
+proc exponential*(z: Number): Number =
+  ## e to the power of `z`.
+  result = expOf(z)
+
 proc unaryComplex*(op: UnaryOp; z: Number; narrow: bool): Number =
   ## One function of one complex number whose answer is complex.
   case op
   of uConj: return Number(re: z.re, im: -z.im)
-  of uSquare: return product(z, z, narrow)
   of uReciprocal: return reciprocal(z, narrow)
   of uSign: return direction(z, narrow)
   of uExpm1: return expm1Of(z, narrow)
@@ -471,8 +482,8 @@ proc binaryComplex*(op: BinaryOp; a, b: Number; narrow: bool): Number {.inline.}
   of bMultiply: result = product(a, b, narrow)
   of bDivide: result = quotient(a, b, narrow)
   of bPow: result = power(a, b, narrow)
-  of bAdd: result = Number(re: rounded(a.re + b.re), im: rounded(a.im + b.im))
-  of bSubtract: result = Number(re: rounded(a.re - b.re), im: rounded(a.im - b.im))
+  of bAdd: result = Number(re: rounded(a.re + b.re, narrow), im: rounded(a.im + b.im, narrow))
+  of bSubtract: result = Number(re: rounded(a.re - b.re, narrow), im: rounded(a.im - b.im, narrow))
   else: result = a
 
 proc askComplex*(op: UnaryOp; z: Number): bool {.inline.} =
@@ -491,8 +502,8 @@ proc pairwiseComplexSum*(a: seq[float]; at, step, n: int; narrow: bool): Number 
     result = Number(re: 0.0, im: 0.0)
     var k = 0
     while k < n:
-      result.re = rounded(result.re + a[at + k * step])
-      result.im = rounded(result.im + a[at + k * step + 1])
+      result.re = rounded(result.re + a[at + k * step], narrow)
+      result.im = rounded(result.im + a[at + k * step + 1], narrow)
       k = k + 1
   elif n <= 64:
     var r0 = a[at]
@@ -507,24 +518,24 @@ proc pairwiseComplexSum*(a: seq[float]; at, step, n: int; narrow: bool): Number 
     var k = 4
     while k < whole:
       let p = at + k * step
-      r0 = rounded(r0 + a[p])
-      i0 = rounded(i0 + a[p + 1])
-      r1 = rounded(r1 + a[p + step])
-      i1 = rounded(i1 + a[p + step + 1])
-      r2 = rounded(r2 + a[p + 2 * step])
-      i2 = rounded(i2 + a[p + 2 * step + 1])
-      r3 = rounded(r3 + a[p + 3 * step])
-      i3 = rounded(i3 + a[p + 3 * step + 1])
+      r0 = rounded(r0 + a[p], narrow)
+      i0 = rounded(i0 + a[p + 1], narrow)
+      r1 = rounded(r1 + a[p + step], narrow)
+      i1 = rounded(i1 + a[p + step + 1], narrow)
+      r2 = rounded(r2 + a[p + 2 * step], narrow)
+      i2 = rounded(i2 + a[p + 2 * step + 1], narrow)
+      r3 = rounded(r3 + a[p + 3 * step], narrow)
+      i3 = rounded(i3 + a[p + 3 * step + 1], narrow)
       k = k + 4
-    result = Number(re: rounded(rounded(r0 + r1) + rounded(r2 + r3)),
-                    im: rounded(rounded(i0 + i1) + rounded(i2 + i3)))
+    result = Number(re: rounded(rounded(r0 + r1, narrow) + rounded(r2 + r3, narrow), narrow),
+                    im: rounded(rounded(i0 + i1, narrow) + rounded(i2 + i3, narrow), narrow))
     while k < n:
-      result.re = rounded(result.re + a[at + k * step])
-      result.im = rounded(result.im + a[at + k * step + 1])
+      result.re = rounded(result.re + a[at + k * step], narrow)
+      result.im = rounded(result.im + a[at + k * step + 1], narrow)
       k = k + 1
   else:
     var half = n div 2
     half = half - half mod 4
     let first = pairwiseComplexSum(a, at, step, half, narrow)
     let second = pairwiseComplexSum(a, at + half * step, step, n - half, narrow)
-    result = Number(re: rounded(first.re + second.re), im: rounded(first.im + second.im))
+    result = Number(re: rounded(first.re + second.re, narrow), im: rounded(first.im + second.im, narrow))

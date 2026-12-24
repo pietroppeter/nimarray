@@ -25,7 +25,7 @@
 ## colours asks for `style = false`, puts `drawCss()` in its stylesheet once and sets the
 ## variables. The colours are read by a browser: a program that does not know CSS variables
 ## draws the tiles black.
-import dtypes, values, shapes, backend
+import dtypes, complexnumbers, values, shapes, backend
 import compat/failing
 include compat/canfail
 
@@ -156,14 +156,15 @@ proc count(v: Values): int =
   of dkFloat: result = v.f.len
   of dkBool, dkSigned: result = v.i.len
   of dkUnsigned: result = v.u.len
-  of dkComplex: result = 0
+  of dkComplex: result = v.f.len div 2
 
 proc number(v: Values; k: int): float =
+  ## What a tile is shaded by: the number, or the modulus of a complex one.
   case kind(v.dtype)
   of dkFloat: result = v.f[k]
   of dkBool, dkSigned: result = float(v.i[k])
   of dkUnsigned: result = float(v.u[k])
-  of dkComplex: result = 0.0
+  of dkComplex: result = abs(complex(v.f[2 * k], v.f[2 * k + 1]))
 
 proc isFinite(x: float): bool = x == x and x - x == 0.0
 
@@ -203,7 +204,9 @@ proc label(v: Values; k: int): string =
   of dkBool: result = (if v.i[k] != 0'i64: "T" else: "F")
   of dkSigned: result = $v.i[k]
   of dkUnsigned: result = $v.u[k]
-  of dkComplex: result = "?"
+  of dkComplex:
+    let im = floatLabel(v.f[2 * k + 1])
+    result = floatLabel(v.f[2 * k]) & (if im[0] == '-': "" else: "+") & im & "j"
 
 proc range(s: Strided; o: DrawOptions; lo, hi: var float) =
   ## The lightest and the strongest shade: the options', or 0 (or the lowest, when it is
