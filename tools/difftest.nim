@@ -4,61 +4,31 @@
 ##   nim js -d:nodejs -r tools/difftest.nim      on JavaScript
 ##   sh tools/nimonytest.sh tools/difftest.nim   on Nimony
 ##
-## It prints one `ERROR ...` line per problem, one line for each function that is not the same
-## bits everywhere, and a summary last. tests/test_referee.nim runs it with the other tests, so
+## What is compared is the library, once per backend (tools/conformance.nim), and the promotion
+## table. It prints one `ERROR ...` line per problem, one line for each function that is not
+## the same bits everywhere, and a summary per backend. tests/test_referee.nim runs it with the other tests, so
 ## CI runs it on the three. It first tests itself (`selfTest`): a referee that cannot see a
 ## difference in the last bit is worse than none.
 when defined(nimony):
   import std/syncio
-import referee, candidates
+import nimarray
+import referee, conformance
 import ../reference/values/index
-
-type
-  Tally* = object
-    functions*, compared*, withoutCandidate*: int
-    cases*, casesCompared*, values*: int
-    errors*: int
+export conformance
 
 proc difftest*(quiet: bool): Tally =
-  ## Runs every case of reference/values/ that has a candidate. `quiet` prints only errors.
-  result = Tally(functions: 0, compared: 0, withoutCandidate: 0, cases: 0, casesCompared: 0,
-                 values: 0, errors: 0)
-  for item in referenceValues():
-    let file = parseReference(item[1])
-    result.functions = result.functions + 1
-    for p in file.problems:
-      echo "ERROR reference/values/", item[0], "_values.nim: ", p
-      result.errors = result.errors + 1
-    var compared = 0
-    var notSame = 0
-    var maxUlp = 0.0
-    var tolerance = 0
-    for c in file.cases:
-      result.cases = result.cases + 1
-      var got = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
-      if candidate(c, got):
-        compared = compared + 1
-        let v = compare(c, got)
-        result.values = result.values + v.elements
-        notSame = notSame + v.notSameBits
-        if v.maxUlp > maxUlp: maxUlp = v.maxUlp
-        if c.tol > tolerance: tolerance = c.tol
-        if not v.ok:
-          result.errors = result.errors + 1
-          for m in v.messages: echo "ERROR ", m
-    result.casesCompared = result.casesCompared + compared
-    if compared == 0:
-      result.withoutCandidate = result.withoutCandidate + 1
-      if not quiet: echo "difftest ", item[0], ": ", file.cases.len, " cases, nothing to compare yet"
-    else:
-      result.compared = result.compared + 1
-      if notSame > 0 and not quiet:
-        echo "difftest ", item[0], ": ", notSame, " values are not NumPy's bits, the farthest ",
-          (if maxUlp >= farUlp: "far" else: $int(maxUlp) & " ulp"), " away (", tolerance, " allowed)"
-  if not quiet:
-    echo "difftest: ", result.compared, " of ", result.functions, " functions compared, ",
-      result.casesCompared, " of ", result.cases, " cases, ", result.values, " values, ",
-      result.errors, " errors"
+  ## The promotion table, then the conformance test on every backend. The tally adds them up.
+  result = promotion(quiet)
+  for backend in Backend:
+    let t = conformance(backend, quiet)
+    result.functions = result.functions + t.functions
+    result.compared = result.compared + t.compared
+    result.withoutCandidate = result.withoutCandidate + t.withoutCandidate
+    result.cases = result.cases + t.cases
+    result.casesCompared = result.casesCompared + t.casesCompared
+    result.notYet = result.notYet + t.notYet
+    result.values = result.values + t.values
+    result.errors = result.errors + t.errors
 
 proc check(condition: bool; what: string; failures: var int) =
   if not condition:

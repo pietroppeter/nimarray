@@ -170,6 +170,114 @@
       "nimony": "An error: `Type mismatch`, since `add` takes one item only. `xs & ys` gives the two joined, on both.",
       "do": "Add the items in a loop (`for y in ys: xs.add y`), or write `xs = xs & ys`.",
       "checked": "here, at the pin (the memory model of the post Why arrays?)"
+    },
+    {
+      "id": "raises",
+      "area": "Errors",
+      "title": "Raising an error",
+      "nim2": "Any procedure may raise an exception (`raise newException(ValueError, \"...\")`), and a caller may catch it. Errors that can be caught inherit from `CatchableError`.",
+      "nimony": "A routine that raises must say so (`{.raises.}` for an `ErrorCode`, or `{.raises: T.}` for one `ref` type that inherits from `Exception`), and so must every caller up to the one that catches. There is no `CatchableError`. `{.raises: [A, B].}` does not compile.",
+      "do": "A failure of the library goes through `fail` in `src/nimarray/compat/failing.nim` and raises `ArrayError` on both (decision 0019). A procedure that can fail carries `{.canFail.}`, which is `raises: ArrayError` on Nimony; a user's procedure on Nimony is marked too, or the program is built with `-d:nimarrayStop`. Offer a twin that answers instead of failing.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "quit",
+      "area": "Standard library",
+      "title": "Where `quit` is",
+      "nim2": "In `system`.",
+      "nimony": "In `std/syncio`, with `echo`.",
+      "do": "`when defined(nimony): import std/syncio`, in a compatibility module.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "template-names",
+      "area": "Templates",
+      "title": "What a template may name",
+      "nim2": "A template can use a variable of the place it is called from without receiving it, and can receive the name of a field (`a.field`, with `field` a parameter).",
+      "nimony": "The body is checked when the template is declared: a variable it does not receive is undeclared, and a parameter is not accepted as the name of a field.",
+      "do": "Pass a template everything it uses, and pass the field's value (`a.f64`), not its name.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "field-and-proc",
+      "area": "Templates",
+      "title": "A field and a procedure with the same name",
+      "nim2": "Inside a template, `T(dtype: a.dtype)` takes `dtype` for the procedure when one is in scope, and fails with a type mismatch.",
+      "nimony": "The same.",
+      "do": "Give a field another name than the procedure that reads it (`bk` and `backend`).",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "globals",
+      "area": "Globals",
+      "title": "A procedure that reads a global variable",
+      "nim2": "Accepts it.",
+      "nimony": "Rejects it: *unsynchronized access to global variable*. It wants a `.sync` routine, or `{.cast(assumeSync).}`.",
+      "do": "Pass the value as a parameter. A registry of backends kept in a global would have to answer this; the closed set of decision 0015 has no registry.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "variant-objects",
+      "area": "Types",
+      "title": "An object with a variant part (`case kind: K`)",
+      "nim2": "Compiles, on C and on JavaScript.",
+      "nimony": "Compiles. A constructor names the branch with a constant (`T(kind: kA, a: ...)`).",
+      "do": "Use it: the one array type is a variant over the backends, and a typed buffer is a variant over the dtypes.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "js-object-copy",
+      "area": "JavaScript",
+      "title": "Returning an object inside another object",
+      "nim2": "On C the inner object is moved. On JavaScript the result is copied (`nimCopy`), with every seq inside it: an array held by value in a wrapper is copied at each operation.",
+      "nimony": "Moved, on C. Its JavaScript backend was not tried.",
+      "do": "Hold an array's numbers behind a `ref`, so a copy of the wrapper copies a reference. Measured in the post *One array, two backends*.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "exception-type",
+      "area": "Errors",
+      "title": "An exception of one's own, with a message",
+      "nim2": "`type E = object of CatchableError`, raised with `newException(E, msg)`.",
+      "nimony": "`type E = ref object of Exception`, raised with `E(msg: msg)`. `except E as e` and `e.msg` then read the same as on Nim 2.",
+      "do": "Declare the type under `when defined(nimony)` in a compatibility module. A pragma made with `{.pragma: name, raises: E.}` works on both, in a file that is included.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "echo-object",
+      "area": "Standard library",
+      "title": "`echo` of a value with a `$` of its own",
+      "nim2": "`echo x` calls `$x`.",
+      "nimony": "`echo x` is refused for an object: write `echo $x`.",
+      "do": "Write `echo $x` in code that both compile.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "macro-own-program",
+      "area": "Metaprogramming",
+      "title": "What a macro's body may use",
+      "nim2": "A macro runs inside the compiler and may call any procedure of its module, and of the modules it imports.",
+      "nimony": "A macro is compiled into a program of its own. It lives in another module than the one that uses it, and its body saw neither the procedures and constants of its module nor a `seq`: only what it declares itself, strings, and `std/macros`. `parseStmt` works.",
+      "do": "Keep a macro in a module of its own, with everything it needs inside its body (an `include` shares a body between the two compilers), and build code as text for `parseStmt`.",
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+    },
+    {
+      "id": "macro-arguments",
+      "area": "Metaprogramming",
+      "title": "A constant given to a macro",
+      "nim2": "A `static[string]` parameter receives the value of the constant.",
+      "nimony": "The macro receives the name (`nnkIdent`), not the value, whatever the parameter's type. A `const` with `strdefine` declared inside the macro's body does read the command line.",
+      "do": "For a value from a compile switch, let the macro read the switch itself on Nimony.",
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+    },
+    {
+      "id": "macro-imports",
+      "area": "Metaprogramming",
+      "title": "An `import` written by a macro",
+      "nim2": "Works: the module is found and compiled when the macro's code is.",
+      "nimony": "The module is not compiled (*cannot open ...s.nif*): the modules of a program are found before macros run. An `import` under `when defined(...)` is found.",
+      "do": "Write every `import` in the source, under a `when` if it depends on a switch.",
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
     }
   ]
 }

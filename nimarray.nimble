@@ -2,7 +2,7 @@
 
 version       = "0.0.1"
 author        = "Pietro Peterlongo"
-description   = "A generic array interface for Nim and Nimony, with a reference implementation"
+description   = "An array for Nim and Nimony: the functions of the Array API standard, with NumPy's values"
 license       = "MIT"
 srcDir        = "src"
 

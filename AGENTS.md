@@ -7,8 +7,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## The goal, and the reference
 
-- nimarray is a generic array interface (concepts that a backend satisfies) and a reference
-  implementation on a CPU. It is the first step of an experiment: how much of SciPy and
+- nimarray is an array for Nim: one array type whose element type and backend are values, the
+  functions of the Array API standard, and a reference implementation on a CPU. It is the first step of an experiment: how much of SciPy and
   scikit-learn can be written in Nim. It starts under Pietro's account, and moves to SciNim if
   it works.
 - One source compiles on Nim 2.4 or later and on Nimony (decision 0002). Code that only one of
@@ -66,8 +66,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - `tools/difftest.nim` compares what there is with them, and tests itself first:
   `nim r tools/difftest.nim`, `sh tools/nimonytest.sh tools/difftest.nim`,
   `nim js -d:nodejs -r tools/difftest.nim`. The tests run it too (`tests/test_referee.nim`).
-  `tools/referee.nim` reads the files and compares; `tools/candidates.nim` is what is compared
-  until the library has functions.
+  `tools/referee.nim` reads the files and compares; `tools/conformance.nim` runs every case
+  the library can answer on every backend, through the one array type, and checks the
+  promotion table against NumPy's `result_type`.
 - **Cases before code.** A step that builds a function first adds its cases to
   `tools/reference.py` and commits the files it writes, then writes the function against them.
   A function is done when difftest finds NumPy's values on the three targets; its row in
@@ -78,6 +79,36 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - `uv run tools/coverage.py` rewrites the coverage map from the standard's stubs, keeping
   `status` and `note`; run it when the pin moves.
+
+## Arrays, dtypes and backends
+
+- An array is one type, `Array`. What it holds is its dtype and where its numbers live is its
+  backend: both are values, read when the program runs (decisions 0011 and 0015).
+- **One module knows the backends**: `src/nimarray/backend.nim`. It has `Array` (a variant
+  over the closed set of backends) and reaches each backend directly, with a `case`. No other
+  module of the library names a backend, and a function of the standard never does.
+- **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
+  `Stored`, `Elementwise`, `Indexed`, one per capability, every requirement spelled out. A
+  backend satisfies the ones it can; `backend.nim` calls it through procedures generic over
+  them. A user's program never names a concept.
+- **To add a backend**: a module in `src/nimarray/backends/`, a name in `Backend`, a field in
+  `Array`, a branch in each `case` of `backend.nim` (the compiler lists the missing ones), its
+  capabilities in `has`, and the conformance test passing on the targets it supports.
+- A function of the standard is written once, in `src/nimarray/functions.nim`: it promotes its
+  arguments (`resultType`, decision 0012) and asks the backend for one operation (`apply`). It
+  never changes its arguments (decision 0014).
+- **Every failure goes through `fail`** (`src/nimarray/compat/failing.nim`; decision 0019):
+  it raises `ArrayError` on Nim 2 and on Nimony; with `-d:nimarrayStop` it stops the program
+  instead. A procedure that can fail, or calls one that can, carries `{.canFail.}`: the module
+  imports `compat/failing` and has `include compat/canfail` (Nimony refuses an unmarked one).
+  A check that can fail has a twin that answers (`promote` beside `resultType`, `has`,
+  `supports`). A test asserts a failure with `fails(expression)`, and its body is a procedure
+  marked `canFail`, called inside a `try` (`tests/test_backends.nim` shows how).
+- Run the tests on Nimony both ways before pushing a change to what can fail:
+  `sh tools/nimonytest.sh` and `NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh`.
+- There are two backends today, both toys: `bkToy` computes (the step *The reference CPU
+  backend* replaces it) and `bkTape` records and runs when the numbers are read, and is not
+  indexed. A test of a function runs on every backend (`for backend in Backend`).
 
 ## The API reference
 
@@ -173,6 +204,15 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 ```
 src/nimarray.nim        the entry point
 src/nimarray/           the library; version.nim has the version
+  dtypes.nim            the dtypes and their promotion
+  values.nim            Values: an array's numbers outside any backend
+  ops.nim               the elementwise operations, as two enums
+  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed
+  backend.nim           Array, and the one place that reaches the backends
+  backends/             toy.nim (computes), tape.nim (records)
+  kernels.nim           each operation on one number, with NumPy's answers
+  functions.nim         the functions of the standard, written once
+  compat/               what differs by compiler or target: failing.nim, single.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against
@@ -180,7 +220,8 @@ reference/values/       NumPy's values, a Nim module per function (written by to
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
   referee.nim           reads the values and compares, on the three targets
-  difftest.nim          the comparison, with its self test; candidates.nim is what it runs today
+  difftest.nim          the comparison, with its self test
+  conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
 docs/                   the site: every page is a nimib notebook, built by Nim 2
@@ -264,6 +305,9 @@ nbSave
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
   this taught nimarray`) and `## Sources`.
 - Explain each concept from scratch, with a small example that runs on the page.
+- A post about code shows the code: what is small in full, copied from the source, and for
+  each piece why it exists and why it is built that way. A design cannot be judged from a
+  description of it (Pietro's review of *One array, two backends*).
 - Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
   from code or a data file, not typed by hand. Code in other languages is a fence with its
   language (`python`, `c`, `sh`, `json`), highlighted at build time.

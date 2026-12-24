@@ -169,6 +169,41 @@ class Cases:
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
 
+    def add_result_type(self, a: str, b: str):
+        """What NumPy says two dtypes become. The standard's `result_type` returns a dtype, not
+        an array, so the case is written with empty arrays: only their dtypes are read."""
+        out = np.result_type(np.dtype(a), np.dtype(b))
+        lines = [f"case {a}+{b}", "tol 0",
+                 f"in x1 {array_text(np.empty(0, dtype=a))}",
+                 f"in x2 {array_text(np.empty(0, dtype=b))}",
+                 f"out {array_text(np.empty(0, dtype=out))}"]
+        self.by_function.setdefault("result_type", []).extend(lines)
+
+
+# Every dtype of the standard, and the pairs nimarray refuses where NumPy answers float64
+# (decision 0012): uint64 with a signed integer. Those pairs have no case; the tests expect
+# the refusal.
+DTYPES = ["bool", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
+          "float32", "float64", "complex64", "complex128"]
+SIGNED = ["int8", "int16", "int32", "int64"]
+
+
+def refused(a: str, b: str) -> bool:
+    return (a == "uint64" and b in SIGNED) or (b == "uint64" and a in SIGNED)
+
+
+def mixed_values(label: str, dtype: str, n: int = 12) -> np.ndarray:
+    """Small numbers of a dtype, for the cases that mix two dtypes."""
+    r = rng(label)
+    if dtype == "bool":
+        return r.randint(0, 2, size=n).astype(bool)
+    if dtype.startswith("float"):
+        return uniform(r, n).astype(dtype)
+    info = np.iinfo(dtype)
+    values = r.randint(max(info.min, -100), min(info.max, 100) + 1, size=n).astype(dtype)
+    values[0], values[1] = info.max, info.min
+    return values
+
 
 def build() -> Cases:
     c = Cases()
@@ -207,6 +242,19 @@ def build() -> Cases:
     for f in ["logical_and", "logical_or", "logical_xor"]:
         c.add(f, "bool/all", {"x1": b1, "x2": b2})
     c.add("logical_not", "bool/all", {"x": np.array([False, True])})
+
+    # promotion: what two dtypes become (the standard's table, and NumPy where it is silent;
+    # decision 0012), then an addition of every two real dtypes, to see the values convert
+    for a in DTYPES:
+        for b in DTYPES:
+            if not refused(a, b):
+                c.add_result_type(a, b)
+    real = [d for d in DTYPES if not d.startswith("complex")]
+    for k, a in enumerate(real):
+        for b in real[k + 1:]:
+            if not refused(a, b):
+                c.add("add", f"mixed/{a}+{b}",
+                      {"x1": mixed_values(f"mixed/{a}+{b}/1", a), "x2": mixed_values(f"mixed/{a}+{b}/2", b)})
 
     # a reduction, to carry shapes and keyword arguments: NumPy does not add left to right
     for dt in FLOATS:
