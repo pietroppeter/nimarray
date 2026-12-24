@@ -1,7 +1,7 @@
 ---
 title: The API reference is made from the source, and its examples run
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -35,5 +35,7 @@ written), and its examples are run.
   NumPy by the referee, on the three targets.
 - The check compiles one more program on every run (about five seconds today; it grows with
   the number of examples, all in one compilation).
-- Proposed: Pietro asked for the reference and for small examples; that the check fails the
-  build, and that every function must have an example, are this record's and wait for his word.
+- Pietro, 24 December 2026, on every function needing an example or CI failing: "I guess it
+  might be too strict but we might have to live and see. We can try to adopt it now and see if
+  we need to allow for exceptions later". So the rule is adopted as a trial: a thread that
+  finds it in the way says so, and an exception is a new record.

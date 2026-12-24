@@ -141,6 +141,10 @@ nbNote("""
 The rule that every function must have an example, and that CI fails without one, is mine:
 Pietro asked for a reference kept up to date and said he likes small examples.
 [Decision 0017](../../decisions/) is proposed until he says so.
+
+**Pietro's answer** (24 December 2026): "I guess it might be too strict but we might have to
+live and see. We can try to adopt it now and see if we need to allow for exceptions later".
+The rule is adopted as a trial, and [decision 0017](../../decisions/) is accepted with his words.
 """, nkQuestion, "For Pietro")
 
 nbText: """
