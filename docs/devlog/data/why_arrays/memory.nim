@@ -196,4 +196,4 @@ proc label*(q: Question): string =
   of quAll: "the whole tray"
   of quRow: "row 1"
   of quColumn: "column 2"
-  of quItem: "one biscuit"
+  of quItem: "the biscuit at row 1, column 2"

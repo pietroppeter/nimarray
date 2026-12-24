@@ -10,11 +10,11 @@ type Asker = ref object
   question: Question
 
 proc render(a: Asker) =
-  var html = "<p class=\"app-note\">A tray of biscuits, three rows of four, and the chocolate chips on each. Ask for:</p>" &
+  var html = "<p class=\"app-note\">A tray of biscuits, three rows of four, with the chocolate chips on each. Rows and columns are counted from 0. Ask for:</p>" &
     "<div class=\"app-buttons\">"
   for q in [quItem, quRow, quColumn, quAll]:
     html.add "<button type=\"button\" data-q=\"" & $ord(q) & "\"" &
-      (if q == a.question: " class=\"app-on\" aria-pressed=\"true\"" else: " aria-pressed=\"false\"") & ">" & label(q) & "</button>"
+      (if q == a.question: " class=\"app-on\" aria-pressed=\"true\"" else: " aria-pressed=\"false\"") & ">" & (if q == quItem: "one biscuit" else: label(q)) & "</button>"
   html.add "</div>" & panels(a.question)
   a.root.innerHTML = html.cstring
 
@@ -27,7 +27,7 @@ proc attr(node: Element; name: string): string =
   result = ""
 
 proc mount(root: Element) =
-  let a = Asker(root: root, question: quColumn)
+  let a = Asker(root: root, question: quItem)
   root.addEventListener("click", proc (ev: Event) =
     let q = Element(ev.target).attr("data-q")
     if q.len > 0:
