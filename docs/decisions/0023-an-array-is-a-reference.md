@@ -26,7 +26,7 @@ copies were allocations.
 
 ## Consequences
 
-- Adding two arrays of four numbers on Node went from 4.7 to about 1 microsecond.
+- Adding two arrays of four numbers on Node went from 4.7 to 1.6 microseconds (`docs/devlog/data/the_reference_cpu_backend/`).
 - `var a: Array` with nothing assigned is `nil`, and using it stops the program, as an
   unassigned name does in Python.
 - `a == b` on two arrays asks whether they are the same object. Comparing numbers is `equal`.

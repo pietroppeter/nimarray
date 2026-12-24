@@ -400,6 +400,7 @@ nbCode:
   proc shape(a: Bare): seq[int] = @[a.n]
   proc load(a: var Bare; v: Values) = a.n = len(v)
   proc values(a: Bare): Values = emptyValues(dtBool, @[0])
+  proc copy(a: Bare): Bare = a          # asked by Stored since the CPU backend
 
   proc describe[B: Stored](a: B): string =
     "holds " & name(dtype(a)) & ", shape " & shapeText(shape(a))
@@ -533,12 +534,14 @@ answers at once, the other answers later.
 **Why it exists.** Something has to give NumPy's answers today, so that the referee has
 values to compare and the functions have something to run on. The reference CPU backend will
 do that properly (typed buffers, views, broadcasting) and is a step of its own. Until then the
-toy does it in the plainest way there is, and the next step replaces it.
+toy does it in the plainest way there is, and the next step replaces it. (It did, the same
+day: [The reference CPU backend](../the-reference-cpu-backend/). The code below is the toy as
+it was; on this page the examples that named it now name the default backend.)
 
 **Why it is built this way.** Its array is a `Values` and nothing else: the exchange format
 of the library is also its storage. So putting numbers in and taking them out is a copy of
 one field, and there is no second representation to get wrong. This is the whole backend
-([`backends/toy.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backends/toy.nim)):
+([`backends/toy.nim`](https://github.com/pietroppeter/nimarray/blob/e9f074fa163336746336fb64658e300df3346f5b/src/nimarray/backends/toy.nim)):
 
 ```nim
 type
@@ -809,10 +812,10 @@ nbCode:
   let u = t * t + t                     # recorded, not computed
   echo name(dtype(u)), " ", shapeText(shape(u))   # known without running
   echo u                                # reading the numbers runs the tape
-  echo "toy indexed: ", has(bkToy, capIndexed), ", tape indexed: ", has(bkTape, capIndexed)
+  echo "default indexed: ", has(defaultBackend, capIndexed), ", tape indexed: ", has(bkTape, capIndexed)
   echo "an element of the tape fails: ", fails(item(u, @[0]))
   echo "two backends in one call fail: ", fails(u + asarray(@[1.0, 2.0, 3.0]))
-  echo "moved first, it works: ", to(u, bkToy) + asarray(@[1.0, 2.0, 3.0])
+  echo "moved first, it works: ", to(u, defaultBackend) + asarray(@[1.0, 2.0, 3.0])
 
 nbText: &"""
 The last three lines are what decision 0015 warned about: mistakes that a type parameter

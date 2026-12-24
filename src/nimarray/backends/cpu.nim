@@ -114,7 +114,7 @@ proc emptyWalk(): Walk =
                 runs: 0, started: false)
 
 proc nextRun(w: var Walk): bool =
-  ## Moves to the next run. False when there is unset left.
+  ## Moves to the next run. False when there is none left.
   if w.runs <= 0: return false
   if w.started:
     # the next index along the outer axes: the last one moves fastest, like a counter
@@ -889,7 +889,7 @@ proc sharesMemory*(a, b: CpuArray): bool =
 
 proc reshape*(a: CpuArray; shape: seq[int]; mode: CopyMode): CpuArray {.canFail.} =
   ## The same items in the same reading order, in another shape. A view when some strides can
-  ## read the buffer that way (NumPy's rule, `reshaping.nim`), a copy when unset can.
+  ## read the buffer that way (NumPy's rule, `reshaping.nim`), a copy when none can.
   ##
   ## ```nim
   ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
