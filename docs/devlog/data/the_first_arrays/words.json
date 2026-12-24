@@ -1,0 +1,126 @@
+{
+  "about": "The words of an array today and the oldest document, among those read for the post The first arrays, where each was found with today's meaning. `before` is what the same thing was called earlier or elsewhere. A date here is a first sighting in these sources, not a proof that nobody wrote the word before.",
+  "words": [
+    {
+      "word": "array",
+      "today": "the thing itself",
+      "year": 1954,
+      "where": "Fortran, preliminary report",
+      "source": "fortran1954",
+      "quote": "a 3 by 4 by 5 array",
+      "before": "a *subscripted variable*, which is what both Fortran documents call an element"
+    },
+    {
+      "word": "dimension",
+      "today": "one of the directions of an array",
+      "year": 1956,
+      "where": "Fortran, manual",
+      "source": "fortran1956",
+      "quote": "1, 2, or 3-dimensional arrays",
+      "before": "in Iverson's book of 1962 the *dimension* of a vector is how many components it has"
+    },
+    {
+      "word": "column order",
+      "today": "`order='F'` in NumPy, Fortran order",
+      "year": 1956,
+      "where": "Fortran, manual",
+      "source": "fortran1956",
+      "quote": "it is stored \"columnwise\", with the first of its subscripts varying most rapidly",
+      "before": ""
+    },
+    {
+      "word": "reduction",
+      "today": "`sum`, `prod`, `max` along an axis",
+      "year": 1962,
+      "where": "Iverson, A Programming Language, 1.8",
+      "source": "iverson1962",
+      "quote": "An operation (such as summation) which is applied to all components of a vector to produce a result of a simpler structure is called a reduction.",
+      "before": "the sigma of mathematics"
+    },
+    {
+      "word": "rank",
+      "today": "`ndim`: how many axes",
+      "year": 1962,
+      "where": "Iverson, A Programming Language, 1.20",
+      "source": "iverson1962",
+      "quote": "more general arrays whose rank specifies the number of levels of structure",
+      "before": "*1, 2, or 3-dimensional* in Fortran; the word comes from tensor analysis"
+    },
+    {
+      "word": "axis",
+      "today": "`axis=`: which direction",
+      "year": 1967,
+      "where": "Falkoff and Iverson, APL\\360",
+      "source": "apl360",
+      "quote": "the selection of all components along the corresponding axis",
+      "before": "*coordinate*, in the same paper and in the book of 1962"
+    },
+    {
+      "word": "a scalar with any array",
+      "today": "the simplest case of broadcasting",
+      "year": 1967,
+      "where": "Falkoff and Iverson, APL\\360",
+      "source": "apl360",
+      "quote": "If one argument is a scalar the other may be any array",
+      "before": "in the book of 1962, a vector times one number, the *scalar multiple*"
+    },
+    {
+      "word": "row major order",
+      "today": "`order='C'` in NumPy, and nimarray's own order",
+      "year": 1967,
+      "where": "Falkoff and Iverson, APL\\360",
+      "source": "apl360",
+      "quote": "its elements are used in the sequence of “row major order”",
+      "before": "the *row list* and the *column list* of a matrix, in the book of 1962"
+    },
+    {
+      "word": "shape",
+      "today": "`shape`: the length of every axis",
+      "year": 1978,
+      "where": "Iverson, Operators and Functions",
+      "source": "opfns",
+      "quote": "a result of shape 3 4 3",
+      "before": "the *dimension vector* in 1967; *the size of the array* in the Fortran manual"
+    },
+    {
+      "word": "stride",
+      "today": "`strides`: how far to step in memory",
+      "year": 1991,
+      "where": "Fortran 90",
+      "source": "fortran90",
+      "quote": "the increment between the subscript values and is called the stride",
+      "before": "the *increment* of a DO, in 1954"
+    },
+    {
+      "word": "conformable, elemental",
+      "today": "shapes that can meet; elementwise",
+      "year": 1991,
+      "where": "Fortran 90",
+      "source": "fortran90",
+      "quote": "Two arrays are conformable if they have the same shape. A scalar is conformable with any array.",
+      "before": "*component-by-component* (1962), *matching arrays* (1967)"
+    },
+    {
+      "word": "broadcasting",
+      "today": "an axis of length one repeats",
+      "year": 1995,
+      "where": "Yorick's manual, 2.6",
+      "source": "yorick",
+      "quote": "the shorter operand simply repeats its values for every index of a dimension it doesn't have. This repitition is called \"broadcasting\".",
+      "before": "the year is the one in which Hugunin's paper names Yorick; the page of the manual that was read is from 2005"
+    }
+  ],
+  "sources": {
+    "fortran1954": "https://archive.computerhistory.org/resources/text/Fortran/102679231.05.01.acc.pdf",
+    "fortran1956": "https://archive.computerhistory.org/resources/text/Fortran/102649787.05.01.acc.pdf",
+    "algol60": "https://www.masswerk.at/algol60/report.htm",
+    "iverson1962": "https://www.jsoftware.com/papers/APL.htm",
+    "apl360": "https://www.jsoftware.com/papers/APL360TerminalSystem.htm",
+    "opfns": "https://www.jsoftware.com/papers/opfns.htm",
+    "moler": "https://www.mathworks.com/company/technical-articles/the-origins-of-matlab.html",
+    "fortran90": "https://wg5-fortran.org/N001-N1100/N692.pdf",
+    "hugunin1995": "https://github.com/python/historic-python-materials/blob/master/conferences/1995-12/papers/hugunin.html",
+    "yorick": "https://yorick.sourceforge.net/manual/yorick_50.php",
+    "harris2020": "https://arxiv.org/abs/2006.10256"
+  }
+}
