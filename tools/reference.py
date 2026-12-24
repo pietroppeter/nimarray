@@ -355,6 +355,7 @@ def build() -> Cases:
     build_operators(c)
     build_elementwise(c)
     build_formula_gaps(c)
+    build_shapes(c)
     build_random(c)
     build_casting(c)
     return c
@@ -921,6 +922,198 @@ def build_formula_gaps(c: Cases):
                 c.add(f, f"{dt}/nans-{axis_label(axis)}", {"x": m, "=axis": axis})
 
 
+def build_shapes(c: Cases):
+    """What is left where an array is made or rearranged, the sets, and the products that are
+    not `matmul` (the step Shapes, sets and searching). A function that answers with several
+    arrays has a case for each: `part` says which one."""
+    def parts(f: str, label: str, args: dict, found, names=None):
+        for k, a in enumerate(found):
+            part = k if names is None else names[k]
+            c.add_call(f, f"{label}/{part}", {**args, "part": part}, a)
+
+    def many(arrays) -> dict:
+        return {f"x{k}": a for k, a in enumerate(arrays)}
+
+    # ---- creation
+    for dt in REAL:
+        for n, m, k in [(3, None, 0), (3, 4, 0), (4, 3, 1), (3, 5, -1), (3, 3, 7), (3, 3, -7), (0, None, 0), (2, 0, 0), (1, 6, 3)]:
+            c.add("eye", f"{dt}/{n}x{m}/k{k}", {"n_rows": n, "n_cols": m, "=k": k, "=dtype": dt})
+        x = shaped(f"tri/{dt}", dt, (3, 4))
+        cube = shaped(f"tri/{dt}/cube", dt, (2, 4, 3))
+        for f in ["tril", "triu"]:
+            for k in [0, 1, -1, 2, -3, 9, -9]:
+                c.add(f, f"{dt}/3x4/k{k}", {"x": x, "=k": k})
+            c.add(f, f"{dt}/2x4x3", {"x": cube})
+            c.add(f, f"{dt}/2x4x3/k-1", {"x": cube, "=k": -1})
+            c.add(f, f"{dt}/0x3", {"x": x[:0, :3]})
+            c.add_call(f, f"{dt}/3x4-transposed", {"x": x, "view": "transposed"}, getattr(np, f)(x.T))
+        if dt.startswith("float"):
+            s = special_values(dt)[:12].reshape(3, 4)
+            for f in ["tril", "triu"]:
+                c.add(f, f"{dt}/special", {"x": s})
+        grid = [shaped(f"mesh/{dt}/{n}", dt, (n,)) for n in (3, 4, 2)]
+        for indexing in ["xy", "ij"]:
+            for n in [1, 2, 3]:
+                parts("meshgrid", f"{dt}/{n}-{indexing}", {**many(grid[:n]), "indexing": indexing},
+                      np.meshgrid(*grid[:n], indexing=indexing))
+    for indexing in ["xy", "ij"]:
+        a, b, z = np.arange(3), np.array([0.5, 1.5], dtype="float32"), np.zeros(0)
+        parts("meshgrid", f"mixed/{indexing}", {**many([a, b]), "indexing": indexing}, np.meshgrid(a, b, indexing=indexing))
+        parts("meshgrid", f"empty/{indexing}", {**many([a, z]), "indexing": indexing}, np.meshgrid(a, z, indexing=indexing))
+        parts("meshgrid", f"no-axis/{indexing}", {**many([a, np.array(7)]), "indexing": indexing},
+              np.meshgrid(a, np.array(7), indexing=indexing))
+    # an array given to `asarray` with another dtype
+    for a in ["int8", "uint8", "bool", "float32"]:
+        for b in ["int64", "float32", "float64"]:
+            if a == "float32" and b == "int64":
+                continue
+            c.add("asarray", f"{a}-to-{b}", {"x": shaped(f"asarray/{a}", a, (2, 3)), "=dtype": b})
+
+    # ---- manipulation
+    for dt in SOME:
+        x = shaped(f"shapes/{dt}", dt, (2, 3, 4))
+        row = shaped(f"shapes/{dt}/row", dt, (7,))
+        for source, to in [(0, 2), (0, -1), (2, 0), (-1, 0), (1, 1), (1, -3), ((0, 1), (1, 2)), ((0, 1), (-1, -2)),
+                           ((2, 0), (0, 1)), ((), ()), ((0, 1, 2), (2, 1, 0))]:
+            c.add("moveaxis", f"{dt}/{source}-{to}".replace(" ", ""), {"x": x, "source": source, "destination": to})
+        for axes in [(), (0,), (1, 2), (0, 1, 2), (-1, 0)]:
+            c.add("flip", f"{dt}/2x3x4-axes-{shape_label(axes)}", {"x": x, "=axis": axes})
+        for shift in [0, 1, 3, -1, -9, 7, 100]:
+            c.add("roll", f"{dt}/7/{shift}", {"x": row, "shift": shift})
+            c.add("roll", f"{dt}/2x3x4/{shift}", {"x": x, "shift": shift})
+            c.add("roll", f"{dt}/2x3x4/{shift}-axis1", {"x": x, "shift": shift, "=axis": 1})
+        for shift, axis in [((1, 2), (0, 2)), ((1, -1), (-1, -2)), (1, (0, 1)), ((1, 1), (2, 2)), ((1, 2, 3), (0, 1, 2))]:
+            c.add("roll", f"{dt}/2x3x4/{shift}-axes{axis}".replace(" ", ""), {"x": x, "shift": shift, "=axis": axis})
+        c.add("roll", f"{dt}/2x0x4/1", {"x": x[:, :0], "shift": 1})
+        c.add("roll", f"{dt}/2x0x4/1-axis1", {"x": x[:, :0], "shift": 1, "=axis": 1})
+        c.add_call("roll", f"{dt}/transposed", {"x": x[0], "view": "transposed", "shift": 1, "axis": 0}, np.roll(x[0].T, 1, axis=0))
+        c.add_call("roll", f"{dt}/transposed-all", {"x": x[0], "view": "transposed", "shift": 5}, np.roll(x[0].T, 5))
+        for reps in [(2,), (1,), (0,), (2, 1), (2, 3), (1, 1, 1), (2, 1, 1, 2), (1, 0, 1), (3, 1, 2), ()]:
+            c.add("tile", f"{dt}/2x3x4/{shape_label(reps)}", {"x": x, "repetitions": reps})
+            c.add("tile", f"{dt}/7/{shape_label(reps)}", {"x": row, "repetitions": reps})
+        c.add("tile", f"{dt}/scalar/2x2", {"x": x[0, 0, 0], "repetitions": (2, 2)})
+        c.add("tile", f"{dt}/7/3", {"x": row, "repetitions": 3})
+        c.add_call("tile", f"{dt}/transposed", {"x": x[0], "view": "transposed", "repetitions": (2, 2)}, np.tile(x[0].T, (2, 2)))
+        for axis in [0, 1, 2, -1]:
+            parts("unstack", f"{dt}/2x3x4-axis{axis}", {"x": x, "axis": axis}, np.unstack(x, axis=axis))
+        parts("broadcast_arrays", f"{dt}/3", many([x, x[:1, :, :1], x[0, 0]]), np.broadcast_arrays(x, x[:1, :, :1], x[0, 0]))
+        parts("broadcast_arrays", f"{dt}/both", many([x[:, :1, 0], x[0, :1]]), np.broadcast_arrays(x[:, :1, 0], x[0, :1]))
+        parts("broadcast_arrays", f"{dt}/one", many([row]), np.broadcast_arrays(row))
+        if dt != "bool":
+            table = shaped(f"shapes/{dt}/diff", dt, (3, 4))
+            for axis in [0, 1, -1]:
+                first, last = np.take(table, [1, 0], axis=axis), np.take(table, [2], axis=axis)
+                for n in [0, 1, 2]:
+                    label = f"{dt}/3x4-axis{axis}-n{n}"
+                    c.add("diff", f"{label}-prepend", {"x": table, "=axis": axis, "=n": n, "=prepend": first})
+                    c.add("diff", f"{label}-append", {"x": table, "=axis": axis, "=n": n, "=append": last})
+                    c.add("diff", f"{label}-both", {"x": table, "=axis": axis, "=n": n, "=prepend": first, "=append": last})
+            c.add("diff", f"{dt}/prepend-number", {"x": table, "=prepend": np.zeros((), dtype=dt)})
+            c.add("diff", f"{dt}/append-number", {"x": table, "=append": np.ones((), dtype=dt), "=axis": 0})
+    c.add("diff", "mixed/prepend-float", {"x": np.array([1, 4, 9]), "=prepend": np.array([0.5])})
+    for shapes in [((2, 1, 3), (4, 1)), ((5,), (3, 1), (2, 1, 1)), ((), (2,), (1, 1)), ((3,),), ((1, 0), (2, 1), (1,))]:
+        c.add_call("broadcast_shapes", "+".join(shape_label(s) for s in shapes),
+                   {f"shape{k}": s for k, s in enumerate(shapes)}, np.array(np.broadcast_shapes(*shapes), dtype="int64"))
+
+    # ---- sets
+    for dt in SOME:
+        x = special_values(dt)
+        few = x[rng(f"sets/{dt}").randint(0, len(x), size=30)]
+        wide = mixed_values(f"sets/{dt}/wide", dt, 40)
+        for label, a in [("special", x), ("few-3x10", few.reshape(3, 10)), ("wide", wide), ("one", x[:1]),
+                         ("empty", x[:0]), ("scalar", x[0]), ("2x0", np.zeros((2, 0), dtype=dt)), ("same", np.ones((2, 2), dtype=dt))]:
+            a = np.asarray(a)
+            everything = np.unique_all(a)
+            parts("unique_all", f"{dt}/{label}", {"x": a}, everything, ["values", "indices", "inverse_indices", "counts"])
+            # these two do not ask for the first place of each value, and NumPy then sorts with
+            # a sort that is not stable: which zero, and which NaN, comes first is not defined
+            # by it, and the case holds what its stable sort says
+            assert np.array_equal(np.unique_counts(a).counts, everything.counts)
+            parts("unique_counts", f"{dt}/{label}", {"x": a}, [everything.values, everything.counts], ["values", "counts"])
+            parts("unique_inverse", f"{dt}/{label}", {"x": a}, [everything.values, everything.inverse_indices], ["values", "inverse_indices"])
+        pool = x[1:6]
+        for invert in [False, True]:
+            tail = "-invert" if invert else ""
+            c.add("isin", f"{dt}/special{tail}", {"x1": x, "x2": pool, "=invert": invert})
+            c.add("isin", f"{dt}/few-3x10{tail}", {"x1": few.reshape(3, 10), "x2": pool[:4].reshape(2, 2), "=invert": invert})
+            c.add("isin", f"{dt}/in-nothing{tail}", {"x1": x, "x2": x[:0], "=invert": invert})
+            c.add("isin", f"{dt}/nothing-in{tail}", {"x1": x[:0], "x2": x, "=invert": invert})
+            c.add("isin", f"{dt}/scalars{tail}", {"x1": x[0], "x2": x[3], "=invert": invert})
+            if dt != "bool":
+                c.add("isin", f"{dt}/array-3{tail}", {"x1": x, "x2": 3, "=invert": invert})
+                c.add("isin", f"{dt}/3-array{tail}", {"x1": 3, "x2": x, "=invert": invert})
+    c.add("isin", "mixed/int8-in-int64", {"x1": np.arange(-3, 6, dtype="int8"), "x2": np.array([300, 4, -2])})
+    c.add("isin", "mixed/int64-in-float32", {"x1": np.arange(5), "x2": np.array([0.5, 2.0, 4.0], dtype="float32")})
+    c.add("isin", "uint8/array-300", {"x1": np.arange(5, dtype="uint8"), "x2": 300})
+
+    # ---- searching: a number on either side of `where`
+    for dt in REAL:
+        x = shaped(f"where/{dt}/1", dt, (3, 4))
+        cond = rng(f"where/{dt}/c").randint(0, 2, size=(3, 4)).astype(bool)
+        for value in [3, 0.3, True]:
+            c.add("where", f"number/{dt}/array-{value}", {"condition": cond, "x1": x, "x2": value})
+            c.add("where", f"number/{dt}/{value}-array", {"condition": cond, "x1": value, "x2": x})
+    for a, b in [(1, 0), (1.5, -0.0), (True, False)]:
+        c.add("where", f"number/{a}-{b}", {"condition": cond, "x1": a, "x2": b})
+
+    # ---- indexing
+    for dt in SOME:
+        x = shaped(f"along/{dt}", dt, (3, 4, 5))
+        for axis in [0, 1, 2, -1]:
+            n = x.shape[axis]
+            r = rng(f"along/{dt}/{axis}")
+            shape = list(x.shape)
+            shape[axis] = 2
+            c.add("take_along_axis", f"{dt}/3x4x5-axis{axis}", {"x": x, "indices": r.randint(0, n, size=shape), "=axis": axis})
+            c.add("take_along_axis", f"{dt}/3x4x5-axis{axis}-negative", {"x": x, "indices": r.randint(-n, n, size=shape), "=axis": axis})
+            order = np.argsort(x, axis=axis, stable=True)
+            c.add("take_along_axis", f"{dt}/3x4x5-axis{axis}-argsort", {"x": x, "indices": order, "=axis": axis})
+            shape = [1, 1, 1]
+            shape[axis] = n + 1
+            c.add("take_along_axis", f"{dt}/3x4x5-axis{axis}-broadcast", {"x": x, "indices": r.randint(0, n, size=shape), "=axis": axis})
+        c.add("take_along_axis", f"{dt}/1x4-stretched", {"x": x[0, :1, :4], "indices": np.array([[0, 1], [3, 2], [1, 1]]), "=axis": 1})
+        c.add("take_along_axis", f"{dt}/default-axis", {"x": x[0], "indices": np.array([[4], [0], [2], [2]], dtype="int32")})
+        c.add("take_along_axis", f"{dt}/uint8-indices", {"x": x[0], "indices": np.array([[3, 0, 2, 1, 1]], dtype="uint8"), "=axis": 0})
+        c.add("take_along_axis", f"{dt}/one-axis", {"x": x[0, 0], "indices": np.array([4, 0, -1])})
+        c.add("take_along_axis", f"{dt}/none", {"x": x[0], "indices": np.zeros((4, 0), dtype="int64")})
+        c.add_call("take_along_axis", f"{dt}/transposed", {"x": x[0], "view": "transposed", "indices": np.array([[3, 0, 2, 1]]), "axis": 0},
+                   np.take_along_axis(x[0].T, np.array([[3, 0, 2, 1]]), axis=0))
+
+    # ---- products. As for `matmul`: whole numbers have the same bits, other floats a tolerance.
+    tensors = [((3, 4), (3, 4), 2), ((2, 3, 4), (3, 4, 5), 2), ((2, 3), (3, 4), 1),
+               ((2, 3), (4,), 0), ((3,), (3,), 1), ((), (2, 2), 0),
+               ((2, 3, 4), (4, 3, 5), ((1, 2), (1, 0))), ((2, 3, 4), (5, 3), ((1,), (-1,))),
+               ((3, 4, 2), (4, 2, 3), ((-1, 0), (1, 2))), ((2, 0), (0, 3), 1), ((0, 2), (2, 3), 1),
+               ((2, 3), (4, 5), ((), ()))]
+    pairs_ = [((3,), (3,), -1), ((2, 3), (2, 3), -1), ((2, 3), (3,), -1), ((4, 2, 3), (2, 3), -1), ((2, 1, 3), (4, 3), -1),
+              ((3, 2), (3, 2), -2), ((4, 3, 2), (3, 2), -2), ((2, 0), (2, 0), -1), ((0, 3), (3,), -1), ((3, 4), (3, 4), 0)]
+    def two(f, dt, s1, s2, kind):
+        if kind == "whole":
+            return (shaped(f"{f}/{dt}/1/{s1}{s2}", "int8" if dt.startswith("float") else dt, s1).astype(dt),
+                    shaped(f"{f}/{dt}/2/{s1}{s2}", "int8" if dt.startswith("float") else dt, s2).astype(dt))
+        r = rng(f"{f}/{dt}/{s1}{s2}")
+        return tuple((r.random_sample(int(np.prod(s, dtype=int))) + 0.5).astype(dt).reshape(s) for s in (s1, s2))
+    for dt in ["int8", "int64", "uint8", "uint64", "bool", "float32", "float64"]:
+        for kind in ["whole"] + (["positive"] if dt.startswith("float") else []):
+            for s1, s2, axes in tensors:
+                x1, x2 = two("tensordot", dt, s1, s2, kind)
+                label = f"{dt}/{kind}/{shape_label(s1)}+{shape_label(s2)}"
+                tol = 0 if kind == "whole" else TOLERANCE["tensordot"]
+                if isinstance(axes, int):
+                    c.add("tensordot", f"{label}/{axes}", {"x1": x1, "x2": x2, "=axes": axes}, tol=tol)
+                else:
+                    with np.errstate(all="ignore"):
+                        out = np.tensordot(x1, x2, axes=axes)
+                    c.add_call("tensordot", f"{label}/{axes}".replace(" ", ""), {"x1": x1, "x2": x2, "axes1": axes[0], "axes2": axes[1]}, out, tol)
+            for s1, s2, axis in pairs_:
+                x1, x2 = two("vecdot", dt, s1, s2, kind)
+                c.add("vecdot", f"{dt}/{kind}/{shape_label(s1)}+{shape_label(s2)}/{axis}", {"x1": x1, "x2": x2, "=axis": axis},
+                      tol=0 if kind == "whole" else TOLERANCE["vecdot"])
+    for f in ["tensordot", "vecdot"]:
+        x1, x2 = shaped(f"{f}/mixed/1", "int8", (2, 3)), shaped(f"{f}/mixed/2", "int8", (2, 3)).astype("float32")
+        c.add(f, "mixed/int8+float32", {"x1": x1, "x2": x2})
+
+
 INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
            "ifloordiv": np.floor_divide, "imod": np.remainder, "ipow": np.power}
 
@@ -1385,7 +1578,7 @@ def build_random(c: Cases):
 # A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
 # away the draw can be three (measured on 100,000 draws on each target, in the post *The same
 # random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4,
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4,
              "standard_normal": 4, "normal": 4, "exponential": 2}
 # The functions of build_elementwise move by up to 2 as well (docs/devlog/data/
 # the_rest_of_the_elementwise_functions/machines.py).

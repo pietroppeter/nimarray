@@ -1,0 +1,10 @@
+# Choices the agents made in the step `shapes-sets`, while Pietro was away (weight `handed`,
+# until he reviews them).
+- at: 2026-12-24 23:10
+  phase: 2
+  about: functions
+  context: "Python passes any number of arrays to `meshgrid` and gets named tuples from `unique_all`; Nim needed a way for both."
+  decision: "Several arrays go in as a list, `meshgrid([x, y])`; answers come back as a seq, or as a tuple with the standard's names in camelCase."
+  kind: design
+  weight: handed
+  record: "0051"

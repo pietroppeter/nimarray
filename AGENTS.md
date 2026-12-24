@@ -159,8 +159,14 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   (`reshape`, `permute`, `slice`, `broadcastTo`), and, for a backend that is indexed, `write`
   (one array's numbers over another's, in place). Every other function of the standard is
   written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
-  `reshape` and a `join`, `diff` two `slice`s and a subtraction. Before adding a request, try
-  to write the function with the ones there are (the post *The first thirty functions*).
+  `reshape` and a `join`, `diff` two `slice`s and a subtraction, `roll` two `slice`s and a
+  `join`. Before adding a request, try to write the function with the ones there are (the posts
+  *The first thirty functions* and *Seventeen functions and no new request*).
+- **Several arrays go in as a list, and several answers come back as a seq or as a tuple with
+  names** (decision 0051, proposed): `meshgrid([x, y])` gives a `seq[Array]`, `uniqueCounts(x)` a
+  tuple with the standard's names in camelCase.
+- Joined arrays have a memory order of their own (`joinedOrder` in `cpu.nim`): NumPy's `concat`
+  decides it from the outermost axis, where an elementwise operation starts from the last.
 - A function whose answer's shape depends on the numbers (`nonzero`, `uniqueValues`, `repeat`
   with an array of counts) reads the numbers out of the backend (`values`), computes in
   `functions.nim` and puts the answer back on the same backend.
@@ -201,7 +207,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   is a reduction's answer. A later sum adds in that order, so it is seen in the last bits of a
   variance. A loop that fills a new array walks its arguments with `reordered` shapes and
   strides and ends with `fresh(buffer, shape, order)`. `reference/orders.nim` (written by
-  `uv run tools/orders.py`) has NumPy's strides for 500 operations on views, and
+  `uv run tools/orders.py`) has NumPy's strides for 700 operations on views, and
   `tests/test_orders.nim` compares them.
 - One element is a `Scalar` (`src/nimarray/scalars.nim`; decision 0022), read and written
   with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is
