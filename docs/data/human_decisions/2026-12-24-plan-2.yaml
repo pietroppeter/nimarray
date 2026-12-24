@@ -1,0 +1,40 @@
+# Decisions about how a phase is planned, heard while phase 2 was put in order, and the choices
+# the agents made on the details (weight `handed`, until Pietro reviews them).
+- at: 2026-12-24 22:21
+  phase: 2
+  about: framework
+  context: "Phase 2 was a list of ten steps, eight of them to build something, and three were starting."
+  decision: "Plan the phase, with a good mix of research and side quests along with the build steps."
+  kind: rule
+  weight: own
+  toward: factory
+  record: "0050"
+  source: TYMJfnJaP96KNXbtvGhtCH
+- at: 2026-12-24 22:22
+  phase: 2
+  about: framework
+  context: "A minute later, on the same plan."
+  decision: "Add a plan step in which an article discusses what the phase is going to do."
+  kind: start
+  weight: own
+  toward: show
+  record: "0050"
+  source: XAM4Tpsj3HtHZ68ocGyWaj
+- at: 2026-12-24 22:30
+  phase: 2
+  about: framework
+  context: "The post that closes a phase was also to give the next phase its steps, which the new plan article does."
+  decision: "The closing post keeps the milestone, the look back and the split into phases, and links the plan article of the next phase."
+  kind: rule
+  weight: handed
+  toward: factory
+  reverses: "part of decision 0043: the closing post plans the next phase"
+  record: "0050"
+- at: 2026-12-24 22:30
+  phase: 2
+  about: roadmap
+  context: "The order of phase 2, while Pietro was away until the next day."
+  decision: "Functions first, speed last; research before indexing with arrays, complex numbers and fast loops; a side quest beside each stretch of the work."
+  kind: steer
+  weight: handed
+  toward: research

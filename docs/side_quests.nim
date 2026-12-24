@@ -88,6 +88,7 @@ pull request.
     (`needs`), and this page says whether it can start. The order prefers, in this order: a
     quest whose answer a coming build step needs; one that uses the library as a stranger
     would; one Pietro asked for; then variety, a historical one after two playful ones. The
+    plan that opens a phase (decision 0050) picks the ones that run beside its steps. The
     short list is looked at again when a milestone is reached and when a quest is finished:
     the pull request that finishes one moves the next from the pool, and may drop a quest
     that no longer teaches anything.
