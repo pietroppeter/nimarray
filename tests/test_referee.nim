@@ -17,5 +17,5 @@ for backend in Backend:
   if backend != bkCpu and backend != bkTape:
     assert has(backend, capIndexed)
     added = added + 1
-assert tally.compared == 1 + 80 + 72 + added * 80 and tally.withoutCandidate == 8 and tally.notYet == 0
-assert tally.casesCompared == 161 + 6020 + 5805 + added * 6020 and tally.lacking == 215 and tally.values > 167000
+assert tally.compared == 1 + 89 + 81 + added * 89 and tally.withoutCandidate == 8 and tally.notYet == 0
+assert tally.casesCompared == 161 + 6992 + 6777 + added * 6992 and tally.lacking == 215 and tally.values > 177000

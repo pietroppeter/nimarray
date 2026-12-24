@@ -23,6 +23,9 @@ const
     ## Positive infinity, as a float64; `-inf` is the negative one. Nim's own spelling is `Inf`.
   pi* = PI
     ## The ratio of a circle's circumference to its diameter, as a float64. Nim's own is `PI`.
+  e* = E
+    ## Euler's number, the base of the natural logarithm, as a float64. Nim's own is `E`. A name
+    ## of your own called `e` takes its place where you declare it, as in `except ArrayError as e`.
 
 # ---- By operation
 
@@ -1068,20 +1071,45 @@ proc everyAxis(x: Array): seq[int] =
     result.add k
     k = k + 1
 
+proc foldAs(op: ReduceOp; x: Array; axes: seq[int]; dtype: DType; keepdims: bool): Array {.canFail.} =
+  ## A sum or a product computed in a dtype: the numbers are cast first, then folded.
+  # NumPy casts the numbers 8192 at a time, and adds each part on its own: for floats the order
+  # of the additions is in the last bits. An array of more, summed whole, is cut the same way
+  const part = 8192
+  let n = size(x)
+  if op == rSum and kind(dtype) == dkFloat and dtype(x) != dtype and n > part and axes.len == ndim(x):
+    let row = reshape(x, @[-1])
+    var start = 0
+    result = filled(dtype, @[], scalar(0.0), backend(x))
+    while start < n:
+      let numbers = astype(slice(row, 0, start, min(start + part, n)), dtype)
+      result = add(result, reduce(op, numbers, @[0], false))
+      start = start + part
+    if keepdims:
+      var ones: seq[int] = @[]
+      for a in axes: ones.add 1
+      result = reshape(result, ones)
+  else:
+    # a small integer is folded as an int64 and cast back: it wraps around to the same number
+    result = astype(reduce(op, astype(x, dtype, copy = false), axes, keepdims), dtype, copy = false)
+
 proc sum*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## The sum of the elements: of all of them, or along the axis or the axes given, and
   ## `keepdims` keeps those axes with a length of 1. The standard's `sum`. Small integers are
   ## added as `int64` (unsigned ones as `uint64`), as in NumPy, so the sum does not wrap
-  ## around. Floats are added in NumPy's order, in pairs, and have its bits.
+  ## around. Floats are added in NumPy's order, in pairs, and have its bits. With `dtype` the
+  ## numbers are cast to it first, and the sum is of that dtype: `dtype = dtFloat64` adds an
+  ## array of `float32` with less rounding.
   ##
   ## ```nim
   ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
   ## echo sum(a), " ", sum(a, axis = 0), " ", sum(a, axis = 1, keepdims = true)
-  ## echo sum(asarray(@[100, 100], dtInt8)), " ", dtype(sum(asarray(@[100, 100], dtInt8)))
+  ## let small = asarray(@[100, 100], dtInt8)
+  ## echo sum(small), " ", dtype(sum(small)), " ", sum(small, dtype = dtInt8)
   ## ```
   ## ```text
   ## 21 [5, 7, 9] [[6], [15]]
-  ## 200 dtInt64
+  ## 200 dtInt64 -56
   ## ```
   result = reduce(rSum, x, everyAxis(x), keepdims)
 
@@ -1091,9 +1119,19 @@ proc sum*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
 proc sum*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rSum, x, axis, keepdims)
 
+proc sum*(x: Array; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rSum, x, everyAxis(x), dtype, keepdims)
+
+proc sum*(x: Array; axis: int; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rSum, x, @[axis], dtype, keepdims)
+
+proc sum*(x: Array; axis: seq[int]; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rSum, x, axis, dtype, keepdims)
+
 proc prod*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## The product of the elements: of all of them, or along the axis or the axes given. The
-  ## standard's `prod`. The dtype is the one `sum` has. The product of no element is 1.
+  ## standard's `prod`. The dtype is the one `sum` has, unless `dtype` gives
+  ## another, which the numbers are cast to first. The product of no element is 1.
   ##
   ## ```nim
   ## echo prod(asarray(@[@[1, 2, 3], @[4, 5, 6]]), axis = 1), " ", prod(asarray(@[2.0, 0.5]))
@@ -1108,6 +1146,15 @@ proc prod*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
 
 proc prod*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rProd, x, axis, keepdims)
+
+proc prod*(x: Array; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rProd, x, everyAxis(x), dtype, keepdims)
+
+proc prod*(x: Array; axis: int; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rProd, x, @[axis], dtype, keepdims)
+
+proc prod*(x: Array; axis: seq[int]; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rProd, x, axis, dtype, keepdims)
 
 proc max*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## The largest element: of all of them, or along the axis or the axes given. The standard's
@@ -1324,8 +1371,9 @@ proc concat*(arrays: openArray[Array]; axis: int = 0): Array {.canFail.} =
   ## [1.0, 2.0, 0.5]
   ## ```
   if arrays.len == 0: fail("concat of no array")
-  var t = dtype(arrays[0])
-  for a in arrays: t = resultType(t, dtype(a))
+  var dtypes: seq[DType] = @[]
+  for a in arrays: dtypes.add dtype(a)
+  let t = resultType(dtypes)
   var parts: seq[Array] = @[]
   for a in arrays: parts.add astype(a, t, copy = false)
   result = join(parts, axis)

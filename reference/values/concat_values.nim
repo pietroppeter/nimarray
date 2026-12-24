@@ -395,4 +395,11 @@ in x1 uint8 2 : 255 0
 in x2 int16 2 : 32767 -32768
 arg axis int 0
 out int16 5 : 1 255 0 32767 -32768
+case mixed/int8+uint16+float32
+tol 0
+in x0 int8 2 : 1 -2
+in x1 uint16 1 : 3
+in x2 float32 1 : 3dcccccd
+arg axis int 0
+out float32 4 : 3f800000 c0000000 40400000 3dcccccd
 """

@@ -196,13 +196,21 @@ proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## the array already has the dtype, the answer is a copy, or the array itself with
   ## `copy = false`.
   ##
+  ## A float loses its fraction when it becomes an integer (`round` it first for the nearest
+  ## one). An integer that is too large for a smaller one wraps around, as in NumPy. A float that
+  ## is out of the integer's range becomes the nearest end of that range, and a NaN becomes 0
+  ## (decision 0047): NumPy warns, and its answer depends on the machine. Anything that is not
+  ## zero becomes true as a bool. `canCast` says whether a conversion can lose something.
+  ##
   ## ```nim
   ## let a = asarray(@[1, 2], dtInt8)
   ## echo astype(a, dtFloat32)
+  ## echo astype(asarray(@[1.9, -1.9, 300.0, nan]), dtUint8)
   ## echo sharesMemory(a, astype(a, dtInt8)), " ", sharesMemory(a, astype(a, dtInt8, copy = false))
   ## ```
   ## ```text
   ## [1.0, 2.0]
+  ## [1, 0, 255, 0]
   ## false true
   ## ```
   result = astypeAt(a, to, copy)

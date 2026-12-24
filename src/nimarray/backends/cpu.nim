@@ -792,6 +792,16 @@ proc floatToBool(w: var Walk; x, o: Buffer) =
   floatTrio(x, x, x):
     pairs(w): o.b[k] = xget(i) != 0.0          # a NaN is not zero: true
 
+proc floatToSigned(w: var Walk; x, o: Buffer) =
+  floatTrio(x, x, x):
+    signedOut(o):
+      pairs(w): put(k, floatToSigned(xget(i), obits))
+
+proc floatToUnsigned(w: var Walk; x, o: Buffer) =
+  floatTrio(x, x, x):
+    unsignedOut(o):
+      pairs(w): put(k, floatToUnsigned(xget(i), obits))
+
 proc boolTo(w: var Walk; x, o: Buffer) =
   case kind(o.dtype)
   of dkSigned:
@@ -846,7 +856,7 @@ proc unsignedToFloat(w: var Walk; x, o: Buffer) =
 proc astype*(a: CpuArray; to: DType; copy: bool): CpuArray {.canFail.} =
   ## The array converted to another dtype, into a new array. When it already has the dtype:
   ## a copy, or the array itself when `copy` is false. One loop per pair of dtypes; integers
-  ## wrap around. A float to an integer is not here yet.
+  ## wrap around, and a float loses its fraction (`backend.nim` says the rest).
   ##
   ## ```nim
   ## echo astype(asarray(@[1, -2], dtInt8, bkCpu), dtUint8)
@@ -859,16 +869,18 @@ proc astype*(a: CpuArray; to: DType; copy: bool): CpuArray {.canFail.} =
     else: return a
   let from0 = kind(dtype(a))
   if from0 == dkComplex or kind(to) == dkComplex: fail("complex values are not here yet")
-  if from0 == dkFloat and kind(to) != dkFloat and to != dtBool:
-    fail("astype from " & name(dtype(a)) & " to " & name(to) & " is not here yet")
   let x = a.buf
   let o = newBuffer(to, size(a.shape))
   var w = emptyWalk()
   walk1(w, a)
   case from0
   of dkFloat:
-    if to == dtBool: floatToBool(w, x, o)
-    else: floatToFloat(w, x, o)
+    case kind(to)
+    of dkBool: floatToBool(w, x, o)
+    of dkSigned: floatToSigned(w, x, o)
+    of dkUnsigned: floatToUnsigned(w, x, o)
+    of dkFloat: floatToFloat(w, x, o)
+    of dkComplex: discard
   of dkBool: boolTo(w, x, o)
   of dkSigned:
     case kind(to)

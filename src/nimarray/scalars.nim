@@ -5,7 +5,7 @@
 ## The number is held wide, in the field of its family: `f` for a float dtype, `i` for a
 ## signed integer and for a bool (0 or 1), `u` for an unsigned integer.
 import dtypes
-import compat/failing
+import compat/[failing, floattext]
 include compat/canfail
 
 type
@@ -69,9 +69,9 @@ proc toInt*(s: Scalar): int {.canFail.} =
   case kind(s.dtype)
   of dkFloat, dkComplex:
     if s.f != s.f or s.f - s.f != 0.0 or s.f >= 9.0e15 or s.f <= -9.0e15:
-      fail($s.f & " is not a number an int holds")
+      fail(floatText(s.f) & " is not a number an int holds")
     result = int(s.f)
-    if float(result) != s.f: fail($s.f & " is not a whole number")
+    if float(result) != s.f: fail(floatText(s.f) & " is not a whole number")
   of dkBool, dkSigned:
     if s.i > int64(high(int)) or s.i < int64(low(int)): fail($s.i & " does not fit an int")
     result = int(s.i)
@@ -103,7 +103,7 @@ proc `$`*(s: Scalar): string =
   ## 2.5
   ## ```
   case kind(s.dtype)
-  of dkFloat: result = $s.f
+  of dkFloat: result = floatText(s.f)
   of dkBool: result = (if s.i != 0'i64: "true" else: "false")
   of dkSigned: result = $s.i
   of dkUnsigned: result = $s.u

@@ -265,6 +265,38 @@ proc unsignedToSigned*(v: uint64; bits: int): int64 {.inline.} =
   if v <= uint64(high(int64)): result = wrapSigned(int64(v), bits)
   else: result = wrapSigned(int64(v - 9223372036854775808'u64) +% low(int64), bits)
 
+proc floatToSigned*(v: float; bits: int): int64 {.inline.} =
+  ## A float as a signed integer of `bits` bits: its fraction is cut off. A float the integer
+  ## cannot hold becomes the nearest one it can, and a NaN becomes 0 (decision 0047): C leaves
+  ## those undefined, and NumPy's answers for them move.
+  ##
+  ## ```nim
+  ## echo astype(asarray(@[1.9, -1.9, 300.0, -inf, nan]), dtInt8)
+  ## ```
+  ## ```text
+  ## [1, -1, 127, -128, 0]
+  ## ```
+  let half = (if bits == 64: 9223372036854775808.0 else: float(pow2i(bits) div 2'i64))
+  if v != v: result = 0'i64
+  elif v >= half: result = (if bits == 64: high(int64) else: pow2i(bits) div 2'i64 - 1'i64)
+  elif v <= -half: result = (if bits == 64: low(int64) else: -(pow2i(bits) div 2'i64))
+  else: result = int64(v)
+
+proc floatToUnsigned*(v: float; bits: int): uint64 {.inline.} =
+  ## A float as an unsigned integer of `bits` bits: its fraction is cut off. A negative float
+  ## and a NaN become 0, one that is too large becomes the largest integer (decision 0047).
+  ##
+  ## ```nim
+  ## echo astype(asarray(@[1.9, -1.9, 300.0, inf, nan]), dtUint8)
+  ## ```
+  ## ```text
+  ## [1, 0, 255, 255, 0]
+  ## ```
+  let span = (if bits == 64: 18446744073709551616.0 else: float(pow2i(bits)))
+  if v >= span: result = (if bits == 64: high(uint64) else: uint64(pow2i(bits) - 1'i64))
+  elif v >= 1.0: result = uint64(v)
+  else: result = 0'u64          # also a NaN, which is not larger than anything
+
 proc truth(b: bool): int64 = (if b: 1'i64 else: 0'i64)
 
 # --- the loops ---------------------------------------------------------------------------------
@@ -405,8 +437,8 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
 
 proc castValues*(x: Values; to: DType): Values {.canFail.} =
   ## The elements of `x` as dtype `to`: the conversions promotion needs (a bool or an integer
-  ## to a wider integer or to a float, a float32 to a float64), and between integers, which
-  ## wrap around. A float to an integer is not here yet.
+  ## to a wider integer or to a float, a float32 to a float64), between integers, which
+  ## wrap around, and from a float to an integer (`floatToSigned`).
   ##
   ## ```nim
   ## echo values(astype(asarray(@[-1, 2], dtInt8), dtUint8))
@@ -420,15 +452,17 @@ proc castValues*(x: Values; to: DType): Values {.canFail.} =
   let from0 = kind(x.dtype)
   let to0 = kind(to)
   if from0 == dkComplex or to0 == dkComplex: fail("complex values are not here yet")
-  if from0 == dkFloat and to0 != dkFloat and to0 != dkBool:
-    fail("astype from " & name(x.dtype) & " to " & name(to) & " is not here yet")
   var k = 0
   let n = len(x)
   while k < n:
     case from0
     of dkFloat:
-      if to0 == dkBool: result.i.add truth(x.f[k] != 0.0)
-      else: result.f.add (if to == dtFloat32: toSingle(x.f[k]) else: x.f[k])
+      case to0
+      of dkBool: result.i.add truth(x.f[k] != 0.0)
+      of dkSigned: result.i.add floatToSigned(x.f[k], nbits)
+      of dkUnsigned: result.u.add floatToUnsigned(x.f[k], nbits)
+      of dkFloat: result.f.add (if to == dtFloat32: toSingle(x.f[k]) else: x.f[k])
+      of dkComplex: discard
     of dkBool, dkSigned:
       let v = x.i[k]
       case to0

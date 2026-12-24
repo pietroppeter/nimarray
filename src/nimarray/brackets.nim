@@ -15,7 +15,7 @@
 ## The brackets are templates, one form for each number of indices, up to six. Each index goes
 ## through `ix` (`compat/syntax.nim`), which looks at it before its type is known: that is
 ## what lets `_` be written.
-import dtypes, scalars, shapes, backend, functions
+import dtypes, values, scalars, shapes, backend, functions
 import compat/syntax
 export syntax
 import compat/failing
@@ -76,6 +76,22 @@ proc toIndex*(s: HSlice[BackwardsIndex, int]): Index =
 
 proc toIndex*(i: Index): Index =
   result = i
+
+proc toIndex*(i: Array): Index {.canFail.} =
+  ## An array of one integer, with no axes, as an index: what `a[2]` of an array of indices
+  ## gives. It is what Python's `__index__` does.
+  ##
+  ## ```nim
+  ## let order = argsort(asarray(@[30, 10, 20]))
+  ## echo asarray(@[30, 10, 20])[order[0]], " ", fails(toIndex(order)), " ", fails(toIndex(asarray(1.0)))
+  ## ```
+  ## ```text
+  ## 10 true true
+  ## ```
+  if not isInteger(dtype(i)) or ndim(i) != 0:
+    fail("an array of " & name(dtype(i)) & " of shape " & shapeText(shape(i)) & " as an index between " &
+         "the brackets: it takes one integer, an array with no axes. `take` and `where` read many")
+  result = toIndex(toInt(i))
 
 proc before*(last: int): int =
   ## The end of a range that leaves its end out: `0 ..< 3` is `0 .. before(3)`, and
