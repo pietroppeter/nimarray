@@ -1,0 +1,3 @@
+Nim 2.4.4, C | mandelbrot: ok (4 windows of 61 by 80 points, 60 turns, against the loops; the tape; 5 known points; the mirror)
+Nim 2.4.4, JavaScript on Node | mandelbrot: ok (4 windows of 61 by 80 points, 60 turns, against the loops; the tape; 5 known points; the mirror)
+Nimony 26f2211 | mandelbrot: ok (4 windows of 61 by 80 points, 60 turns, against the loops; the tape; 5 known points; the mirror)
