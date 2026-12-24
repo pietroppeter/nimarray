@@ -792,7 +792,8 @@ not started.
 
 **Pietro's answer** (24 December 2026): yes, the recommended approach. The step
 *The first thirty functions* on the [roadmap](../../roadmap/) now takes its list from the
-ranking, and adds what a logistic regression needs beyond it.
+ranking, and adds what a logistic regression needs beyond it. It is decision 0025, on the
+[Decisions](../../decisions/) page.
 """, nkQuestion, "For Pietro: pick the first functions from this ranking?"
 
 nbText: """
