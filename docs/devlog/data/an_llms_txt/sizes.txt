@@ -1,0 +1,24 @@
+# What tools/agentfiles.nim --list printed on the site built for this post (24 December 2026): every file for agents with its length in characters, then the summary.
+   36955  api/index.json
+   34654  api/nimarray-functions.md
+   28960  api/index.md
+   16601  coverage/index.md
+   14344  api/nimarray-backend.md
+   13201  api/nimarray-backends-cpu.md
+   12061  api/nimarray-draw.md
+   10570  llms.txt
+    7244  api/nimarray-kernels.md
+    7203  api/nimarray-backends-tape.md
+    5786  api/nimarray-shapes.md
+    4054  api/nimarray-concepts.md
+    3480  api/nimarray-values.md
+    3380  api/nimarray-dtypes.md
+    2850  api/nimarray-ops.md
+    2549  api/nimarray-compat-failing.md
+    2479  api/nimarray-scalars.md
+    1130  api/nimarray-reshaping.md
+     941  api/nimarray-compat-single.md
+     795  api/nimarray.md
+     738  api/nimarray-compat-canfail.md
+     404  api/nimarray-version.md
+22 files for agents, the longest api/index.json with 36955 characters (limit 80000), 31 pages, 0 problems

@@ -34,12 +34,14 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 - [Side quests](https://pietroppeter.github.io/nimarray/side-quests/): playful and historical detours, and their guidelines.
 - [Nim 2 and Nimony](https://pietroppeter.github.io/nimarray/two-compilers/): what differs between the two compilers, as we find it.
 - [Reference](https://pietroppeter.github.io/nimarray/api/): every exported name, with a small example; made from the source.
+- [llms.txt](https://pietroppeter.github.io/nimarray/llms.txt): a map of the site for coding agents, which leads to the Reference in Markdown and JSON.
 - [Switches](https://pietroppeter.github.io/nimarray/switches/): the compile switches, and what is tested.
 - [Decisions](https://pietroppeter.github.io/nimarray/decisions/): every choice, short and dated.
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.
   - [A stage for an array](https://pietroppeter.github.io/nimarray/devlog/a-stage-for-an-array/) (23 Dec 2026)
   - [The referee](https://pietroppeter.github.io/nimarray/devlog/the-referee/) (23 Dec 2026)
   - [The reference CPU backend](https://pietroppeter.github.io/nimarray/devlog/the-reference-cpu-backend/) (24 Dec 2026)
+  - [An llms.txt, and the Reference in Markdown](https://pietroppeter.github.io/nimarray/devlog/an-llms-txt/) (24 Dec 2026)
 - [For agents building nimarray](https://pietroppeter.github.io/nimarray/agents/): the working rules (`AGENTS.md`).
 
 ## Working on it
@@ -50,7 +52,8 @@ nim r tests/all.nim       # the tests on Nim
 sh tools/nimonytest.sh    # the tests on Nimony
 nim js -d:nodejs -r tests/all.nim   # the tests on JavaScript (needs Node)
 nim r tools/difftest.nim  # nimarray against NumPy's values (reference/values/)
-nim r docs/all.nim        # the pages
+nim r docs/all.nim        # the pages, and the files for agents (llms.txt, the Reference in Markdown)
+nim r tools/agentfiles.nim   # checks those files: links, length, every page named
 ```
 
 ## How it is made

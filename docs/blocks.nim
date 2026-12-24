@@ -988,19 +988,31 @@ proc sharedReviewScript*(nb: Nb): string =
   ## `-d:singleFile`.
   when singleFile: "" else: assetHref("review.js", nb.doc.filename)
 
+proc agentLinks(pageFile, markdown: string): string =
+  ## The two links of the llms.txt proposal in a page's head: `describedby` names the
+  ## `llms.txt` that covers the page, `alternate` its twin in Markdown, when it has one. A page
+  ## that must work alone (`-d:singleFile`) names the one on the site.
+  let llms = when singleFile: siteUrl & "llms.txt"
+             else: relativePath(docsDir / "llms.txt", absolutePath(pageFile).parentDir).replace('\\', '/')
+  result = &"""<link rel="describedby" type="text/markdown" href="{llms}" title="llms.txt">""" & "\n"
+  if markdown.len > 0:
+    result.add &"""<link rel="alternate" type="text/markdown" href="{markdown}">""" & "\n"
+
 proc usePage*(nb: var Nb, section = "", cadence = "", title = "", description = "",
               homeHref = "", backLabel = "nimarray", wordmarkHref = "", review = true,
-              reviewPage = "") =
+              reviewPage = "", markdown = "") =
   ## The page: the look (`theme.nim`), the header (a way back, the mode switch, the wordmark,
   ## then `section`, the part of the site the page belongs to, and `cadence`, how the page lives:
   ## kept up to date, or dated) and the footer. `homeHref` links back, with `backLabel` as its
   ## text; `wordmarkHref` makes the wordmark a link. Every page has the review mode
   ## (`review.nim`): its version line under the lede and **✎ Review**; `review = false` leaves
   ## it out, `reviewPage` keeps the key its comments are stored under when the file is renamed.
+  ## The head names the `llms.txt` that covers the page and, when the page has a twin in
+  ## Markdown, `markdown`: the twin's file, beside the page (decision 0031).
   ## Set `nb.doc.filename` before calling it.
   let desc = if description.len > 0: "<meta name=\"description\" content=\"" & esc(description) & "\">\n" else: ""
   nb.doc.context["title"] = %(if title.len > 0: title else: "nimarray")
-  nb.doc.context["stylesheet"] = %(desc &
+  nb.doc.context["stylesheet"] = %(desc & agentLinks(nb.doc.filename, markdown) &
     """<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>✨</text></svg>">""" &
     "\n" & lookHeadScript & "\n" & siteCss(nb.doc.filename, extra = reviewCss))
   nb.doc.context["highlight"] = %""

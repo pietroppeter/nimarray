@@ -41,7 +41,8 @@ for f in functions:
 nbInit
 nb.doc.filename = docsDir / "coverage" / "index.html"
 nb.usePage(section = "Coverage map", cadence = "kept up to date", title = "Coverage map · nimarray", homeHref = "../",
-           description = "Every function of the Array API standard, and where nimarray stands on it.")
+           description = "Every function of the Array API standard, and where nimarray stands on it.",
+           markdown = "index.md")
 
 nbTitle "Coverage map · kept up to date", "Coverage map", &"""
 The [Array API standard](https://data-apis.org/array-api/{data["standard"].getStr}/) says which

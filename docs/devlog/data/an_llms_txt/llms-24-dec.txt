@@ -1,0 +1,92 @@
+# nimarray
+
+> An array for Nim: one array type whose element type and backend are values, the functions of
+> the Python Array API standard, and a reference implementation on a CPU. One source compiles on
+> Nim 2.4 or later and on Nimony, and runs on Nim's JavaScript backend.
+
+Base URL: https://pietroppeter.github.io/nimarray/
+
+The links of this file are relative to the file itself: `api/index.md` is beside it.
+
+Version 0.0.1, not released yet: early work that changes every day. It is measured
+against the Array API standard 2025.12 and NumPy 2.5.5; 50 of the
+standard's 226 names are done.
+
+- A program starts with `import nimarray`: it exports everything a user needs.
+- Names are the standard's, in camelCase: `unique_values` is `uniqueValues`.
+- NumPy says the values: where nimarray and NumPy disagree, nimarray is wrong.
+- The Reference is made from the source and its examples are run on every push: trust it over
+  what you remember of NumPy or of other Nim libraries.
+
+## Use it
+
+To write a program with nimarray. These files are Markdown or JSON, made from the source, and
+each is short enough to be read whole.
+
+- [Reference, the index](api/index.md): every module and one line for each of the 274 exported names; start here to find a name
+- [nimarray/backend](api/nimarray-backend.md): The one module that knows the backends (decision 0015)
+- [nimarray/backends/tape](api/nimarray-backends-tape.md): The tape backend: the smallest backend that does not compute when asked
+- [nimarray/compat/failing](api/nimarray-compat-failing.md): What happens when an array function is given something it cannot work with: two shapes that do not fit, a dtype the function is not defined for, arrays on two backends
+- [nimarray/compat/single](api/nimarray-compat-single.md): Rounding to a float32
+- [nimarray/draw](api/nimarray-draw.md): Drawings of an array: `draw` gives SVG text, `drawText` plain text for a terminal
+- [nimarray/dtypes](api/nimarray-dtypes.md): The dtypes: what an array holds, as a value (decision 0011), and what two of them become when they meet (decision 0012)
+- [nimarray/functions](api/nimarray-functions.md): The functions of the standard, written once, for every backend: none of them names a backend (decision 0015)
+- [nimarray/kernels](api/nimarray-kernels.md): The kernels: each elementwise operation on one number at a time, with NumPy's answers, and the plain loops over `Values` that the toy backends are made of
+- [nimarray/ops](api/nimarray-ops.md): The elementwise operations, as values: what a backend is asked to do, one enum for the functions of one array and one for the functions of two
+- [nimarray/reshaping](api/nimarray-reshaping.md): The rule NumPy uses to reshape without a copy (`_attempt_nocopy_reshape`, C order only), with strides counted in items
+- [nimarray/scalars](api/nimarray-scalars.md): A scalar: one number with its dtype, outside any backend
+- [nimarray/shapes](api/nimarray-shapes.md): Shapes and strides: the arithmetic of reading one block of numbers as an array, with no number in sight
+- [nimarray/values](api/nimarray-values.md): Values: an array's numbers outside any backend, as plainly as they can be written
+- [nimarray/version](api/nimarray-version.md): The version of nimarray, in one place (`nimarray.nimble` says the same)
+- [Reference as data](api/index.json): the index as JSON; each module has a `.json` file beside its `.md`
+- [Coverage map](coverage/index.md): every function of the standard and whether nimarray has it yet
+- [Reference, the page for people](api/): Every name nimarray exports, with its signature and a small example, read from the source.
+- [Coverage map, the page for people](coverage/): Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered.
+
+## How it is made
+
+To change nimarray, or to know why it is the way it is. The modules are Markdown; the pages
+are HTML, written for people.
+
+- [nimarray/backends/cpu](api/nimarray-backends-cpu.md): The CPU backend: the reference implementation
+- [nimarray/concepts](api/nimarray-concepts.md): The concepts: what a backend's own array type must have, as capabilities
+- [The working rules](https://raw.githubusercontent.com/pietroppeter/nimarray/main/AGENTS.md): AGENTS.md, for a coding agent that changes the repository
+- [Decisions](decisions/): Every choice a later session could make another way, short and dated.
+- [Nim 2 and Nimony](two-compilers/): What we found that differs between the two compilers, and what nimarray does about each.
+- [Switches](switches/): The compile switches the library reads, and the combinations that are tested.
+- [For agents building nimarray](agents/): The working rules of the repository, as the coding agents that build the library read them. A guide for agents that use nimarray is on the roadmap.
+
+## Follow the work
+
+Pages in HTML.
+
+- [Devlog](devlog/): Every step, explained: research, the library itself, tooling and side quests.
+- [Roadmap](roadmap/): The phases, their steps, who is working on each and when each is done.
+- [Side quests](side-quests/): Playful and historical detours beside the roadmap: the guidelines, and the ones planned.
+
+## Optional
+
+The dated posts, newest first: each step explained, with the code and the reasons. Pages in
+HTML, some of them long.
+
+- [An llms.txt, and the Reference in Markdown](devlog/an-llms-txt/): tooling, 24 Dec 2026. The site now serves a small map for coding agents and the Reference as Markdown and JSON, a file per module; all of it is rebuilt from the source, and a check fails when a file is too long to be read whole.
+- [Are smaller strides faster?](devlog/are-smaller-strides-faster/): side, 24 Dec 2026. The same array summed by rows and by columns, on C and in a browser, with a count of what the processor fetches: yes once the array is big, no while it is small, and 1024 is much worse than 1000.
+- [How NumPy started](devlog/how-numpy-started/): side, 24 Dec 2026. Python had one array, then two that could not work together, then one again, because one person spent a year and a half joining them. The story from the words of the people in it, the arrays that came after, and what it teaches an array library that starts today.
+- [The first arrays](devlog/the-first-arrays/): side, 24 Dec 2026. Fortran gave the array a place in memory in 1956. Iverson's notation gave it a meaning of its own in 1962. The words we use today, rank, shape, axis, stride, broadcast, were picked up on the way, and each has a date.
+- [Docs that agents can read](devlog/docs-for-agents/): research, 24 Dec 2026. What llms.txt is and who reads it, what Posit's Great Docs serves to agents and to people, what this site gives an agent today, and four options with a recommendation.
+- [A standard way to draw an array](devlog/a-standard-way-to-draw-an-array/): build, 24 Dec 2026. One call draws any nimarray array: its memory, its strides as jumps, and the array that reads it, as SVG or as text, on Nim, on Nimony and in the browser. The older posts now draw with it.
+- [The first thirty functions](devlog/the-first-thirty-functions/): build, 24 Dec 2026. The functions most libraries call, picked from the ranking and built on both backends from a dozen requests; and what it took to add floats in exactly NumPy's order.
+- [Labels and chunks](devlog/labels-and-chunks/): research, 24 Dec 2026. Should nimarray take pieces of xarray and Zarr? What each of the two is made of, what Julia, Rust and PyTorch did with the same pieces, and four options with a recommendation.
+- [Why so many dimensions?](devlog/why-many-dimensions/): side, 24 Dec 2026. A grey picture has two axes. Colour adds a third, a clip a fourth, a batch of clips a fifth. Each axis arrives because a real thing needs it, and each can be pressed.
+- [Where arrays are used](devlog/where-arrays-are-used/): research, 24 Dec 2026. Who in Python depends on NumPy and what an array is to each of them, from images to climate; who speaks the Array API standard; and the order of work this suggests for nimarray.
+- [The reference CPU backend](devlog/the-reference-cpu-backend/): build, 24 Dec 2026. The step that replaces the toy: an array is a small way to read a buffer of numbers held at their real width, a loop is chosen once per call, and views, broadcasting and promotion agree with NumPy on three targets.
+- [Why arrays?](devlog/why-arrays/): side, 24 Dec 2026. What a sequence already does, what it cannot, who explained it best, and an array built from nothing on three days of temperatures.
+- [Pictures of an array](devlog/pictures-of-an-array/): side, 24 Dec 2026. How people have drawn the memory, the strides and the stretch of an array, and the same pictures made in Nim, with three you can press.
+- [Docs that cannot lie](devlog/docs-that-cannot-lie/): tooling, 24 Dec 2026. The API reference is made from the source, and every example in it is run on every push.
+- [One array, two backends](devlog/one-array-two-backends/): build, 24 Dec 2026. The step The concepts: an array is one type that carries its dtype and its backend as values, the concepts check the backends inside the library, and two measurements say what that costs.
+- [The look, iterated](devlog/the-look-iterated/): tooling, 23 Dec 2026. Abaco was made in one sitting. Here it stands beside three other looks, in light and in dark, and any of them can be worn on the whole site before choosing.
+- [The referee](devlog/the-referee/): tooling, 23 Dec 2026. NumPy's answers, kept in files, and a program that tells on three targets whether nimarray gives the same ones, to the last bit.
+- [Tensors and arrays in Nim: the state of things, and the people](devlog/tensors-and-arrays-in-nim/): research, 23 Dec 2026. Eleven years of arrays in Nim, read from their own source and history: what exists, who made it, which arguments were already had, and what nimarray takes from each.
+- [The Array API standard](devlog/the-array-api-standard/): research, 23 Dec 2026. What the standard nimarray follows is, who wrote it, how it got NumPy, SciPy and scikit-learn to change, and what it leaves out on purpose.
+- [How other languages do arrays](devlog/how-other-languages-do-arrays/): research, 23 Dec 2026. Julia, Rust, C++, Fortran, APL, R, Mojo and Zig asked the same questions: where the array lives, how a new one plugs in, and what each would do differently.
+- [A stage for an array](devlog/a-stage-for-an-array/): tooling, 23 Dec 2026. Where nimarray starts: two compilers checked on every change, the shape borrowed from nimaki, and a look called Abaco.

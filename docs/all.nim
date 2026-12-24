@@ -6,6 +6,7 @@
 import std/[macros, os, algorithm, strutils]
 {.warning[UnusedImport]: off.}
 import index, roadmap, coverage, api, side_quests, two_compilers, switches, agents, decisions
+import llms   # not a page: the files for agents (llms.txt, the Reference in Markdown and JSON)
 import devlog/index as devlogIndex
 
 macro importPosts(): untyped =
