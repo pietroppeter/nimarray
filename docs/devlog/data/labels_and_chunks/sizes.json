@@ -1,0 +1,138 @@
+{
+ "about": "Lines of code (not blank, not only a comment; tests left out) of the projects the post Labels and chunks measures, and words of the Zarr specifications. Written by sizes.py.",
+ "projects": {
+  "xarray": {
+   "commit": "b4210c3c05f832360afe696a587a1d72453e70de",
+   "date": "2026-12-24",
+   "language": "Python",
+   "parts": {
+    "backends": 8781,
+    "coding": 4705,
+    "compat": 265,
+    "computation": 5128,
+    "core": 51351,
+    "indexes": 754,
+    "namedarray": 3600,
+    "plot": 7213,
+    "structure": 4071,
+    "util": 1390,
+    "(top level)": 2613
+   },
+   "total": 89871,
+   "variable": 2890
+  },
+  "zarr-python": {
+   "commit": "ad1d93df54541353049baa5f50619c04b0e4c9a5",
+   "date": "2026-12-23",
+   "language": "Python",
+   "parts": {
+    "_cli": 161,
+    "abc": 1204,
+    "api": 2521,
+    "buffer": 29,
+    "codecs": 3821,
+    "core": 23122,
+    "experimental": 387,
+    "metadata": 232,
+    "storage": 3610,
+    "(top level)": 1070
+   },
+   "total": 36157
+  },
+  "NamedDims.jl": {
+   "commit": "e0dea46fa398f21ae690bf992c261ee54b837a45",
+   "date": "2026-07-23",
+   "language": "Julia",
+   "total": 1209
+  },
+  "DimensionalData.jl": {
+   "commit": "0419082384eb0e3a613bc773e6746e5364620262",
+   "date": "2026-11-11",
+   "language": "Julia",
+   "parts": {
+    "Dimensions": 1745,
+    "Lookups": 2592,
+    "array": 2293,
+    "stack": 930,
+    "tree": 473,
+    "(top level)": 2180
+   },
+   "total": 10213
+  },
+  "Zarr.jl": {
+   "commit": "87c8953fb711789b99b19c895c0d1fa58ca7b950",
+   "date": "2026-12-17",
+   "language": "Julia",
+   "parts": {
+    "Zarr": 97,
+    "ZarrBlosc": 129,
+    "ZarrCore": 3418,
+    "ZarrGCS": 157,
+    "ZarrHTTP": 141,
+    "ZarrS3": 39,
+    "ZarrZip": 108,
+    "ZarrZlib": 110,
+    "ZarrZstd": 95
+   },
+   "total": 4294
+  },
+  "zarrs": {
+   "commit": "4ed714f9bb7f177232b277c88f9eb92c4be29c94",
+   "date": "2026-12-24",
+   "language": "Rust",
+   "parts": {
+    "zarrs": 56117,
+    "zarrs_byte_range": 356,
+    "zarrs_chunk_grid": 3176,
+    "zarrs_chunk_key_encoding": 147,
+    "zarrs_codec": 10174,
+    "zarrs_conformance": 52,
+    "zarrs_data_type": 3928,
+    "zarrs_filesystem": 1135,
+    "zarrs_metadata": 1571,
+    "zarrs_metadata_ext": 3205,
+    "zarrs_plugin": 528,
+    "zarrs_regression_testing": 4149,
+    "zarrs_storage": 4168,
+    "zarrs_storage_transformer": 359
+   },
+   "total": 89065,
+   "note": "Rust keeps unit tests inside the source files, so they are counted."
+  }
+ },
+ "spec": {
+  "commit": "4e23adef533123465e7906ada2082ae2ecbdea68",
+  "date": "2026-12-17",
+  "v2": 2970,
+  "v3_core": 9465,
+  "v3_codecs": {
+   "blosc": 735,
+   "bytes": 570,
+   "crc32c": 318,
+   "gzip": 365,
+   "sharding-indexed": 1978,
+   "transpose": 378
+  },
+  "v3_data_types": [
+   "bool",
+   "int8",
+   "int16",
+   "int32",
+   "int64",
+   "uint8",
+   "uint16",
+   "uint32",
+   "uint64",
+   "float16",
+   "float32",
+   "float64",
+   "complex64",
+   "complex128",
+   "r*"
+  ]
+ },
+ "standard": {
+  "commit": "ff497ed83220372eb689a4fb0878c831470f93bc",
+  "date": "2026-07-22"
+ }
+}

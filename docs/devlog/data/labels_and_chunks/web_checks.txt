@@ -1,0 +1,12 @@
+zarr languages | Python, Rust, JavaScript, C, C++, Java, Fortran, MATLAB, Julia, R, OCaml, and Elixir
+zarr language count | 12
+zarr implementations | 25
+zarr implementations reading v3 | 15
+zarr implementations list | Python Zarr-Python v2 v3; Java zarr-java v2 v3; Rust zarrs v2 v3; C++ acquire-zarr v3; C++ cpp-zarr v2 v3; C++ GDAL v2; C++ TensorStore v2 v3; C++ xtensor-zarr v2; C++ z5 v2; C NetCDF-C v2; JavaScript Zarr.js v2; JavaScript zarrita.js v2 v3; Java JZarr v2 v3; Java n5-zarr v2; Java netCDF-Java v2; Fortran zarr-fortran v2 v3; MATLAB MATLAB-support-for-Zarr-files v2; MATLAB zarr-matlab v3; MATLAB zarr-matlab (zarrs) v2 v3; Julia Zarr.jl v2; R pizzarr v2; R Rarr v2 v3; R zarr v2 v3; OCaml zarr-ml v3; Elixir ExZarr v2 v3
+pytorch named tensor page | 1.2.0 no (404), 1.3.0 yes, 2.5 yes, 2.10 yes, 2.11 yes, 2.12 yes, 2.13 no (404), 2.14 no (404), stable no (404), main no (404)
+pytorch last version with the page | 2.12
+pytorch says there it does not support | indexing, advanced indexing; NN modules
+pytorch warning there | The named tensor API is a prototype feature and subject to change.
+pytorch v2.5.0 torch/_tensor.py defines refine_names and align_to | yes
+pytorch v2.12.0 torch/_tensor.py defines refine_names and align_to | yes
+pytorch main torch/_tensor.py defines refine_names and align_to | no

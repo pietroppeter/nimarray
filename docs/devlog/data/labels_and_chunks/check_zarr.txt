@@ -1,0 +1,7 @@
+zarr-python version | 3.5.0
+reads the toy's store | yes, every value as written
+shape, chunks, type it sees | (6, 4), (3, 2), float32
+dimension names it sees | time, city
+format zarr-python writes by default | 3
+codecs zarr-python writes by default | bytes, zstd
+its codecs in full | [{"name": "bytes", "configuration": {"endian": "little"}}, {"name": "zstd", "configuration": {"level": 0, "checksum": false}}]
