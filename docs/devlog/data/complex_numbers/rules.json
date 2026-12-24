@@ -1,0 +1,90 @@
+{
+ "about": "NumPy's rules for complex arrays, asked by rules.py. `x` is [1, inf], `y` is [inf, 0], `z` is [1+2j, 3-4j], `f32` and `whole` are 1 as float32 and int8, `long` a thousand random numbers.",
+ "numpy": "2.5.5",
+ "rules": [
+  {
+   "group": "views",
+   "code": "z.real.strides, z.real.base is z",
+   "printed": "((16,), True)",
+   "why": "The real part is a view: every other float of the same memory (16 bytes from one to the next)."
+  },
+  {
+   "group": "views",
+   "code": "z.view(np.float64)",
+   "printed": "[ 1.  2.  3. -4.]",
+   "why": "The same memory, read as floats: real, imaginary, real, imaginary."
+  },
+  {
+   "group": "typing",
+   "code": "x + 1j * y",
+   "printed": "[nan+infj inf +0.j]",
+   "why": "Building an array from two parts with `1j`: `1j * inf` has a real part `0 * inf`, which is nan."
+  },
+  {
+   "group": "typing",
+   "code": "f32 + 1j, (f32 + 1j).dtype",
+   "printed": "(array([1.+1.j], dtype=complex64), dtype('complex64'))",
+   "why": "A Python complex number keeps the width of a float32 array."
+  },
+  {
+   "group": "typing",
+   "code": "(whole + 1j).dtype",
+   "printed": "complex128",
+   "why": "Beside integers it gives the widest."
+  },
+  {
+   "group": "real number",
+   "code": "np.array([0 + 1j]) * inf",
+   "printed": "[nan+infj]",
+   "why": "A real number beside a complex array becomes complex first, `inf + 0j`, so the nan comes back."
+  },
+  {
+   "group": "real number",
+   "code": "np.sqrt(np.array([-1.0]))",
+   "printed": "[nan]",
+   "why": "A real array stays real: ask for a complex dtype first."
+  },
+  {
+   "group": "order",
+   "code": "z < 1",
+   "printed": "[False False]",
+   "why": "NumPy compares the real parts, then the imaginary ones. The standard defines no order."
+  },
+  {
+   "group": "order",
+   "code": "np.max(z)",
+   "printed": "(3-4j)",
+   "why": "The same order: not the number with the largest modulus by rule, only by chance here."
+  },
+  {
+   "group": "order",
+   "code": "np.max(np.array([1 + 0j, 0 + 100j]))",
+   "printed": "(1+0j)",
+   "why": "Here it is not."
+  },
+  {
+   "group": "casts",
+   "code": "z.astype(np.float64)",
+   "printed": "[1. 3.]",
+   "why": "NumPy drops the imaginary part and warns. The standard forbids the cast."
+  },
+  {
+   "group": "tests",
+   "code": "np.isinf(np.array([complex(inf, nan)])), np.isnan(np.array([complex(inf, nan)]))",
+   "printed": "(array([ True]), array([ True]))",
+   "why": "One number can be both infinite and not a number."
+  },
+  {
+   "group": "sum",
+   "code": "np.sum(long[:3]).real == np.sum(long[:3].real)",
+   "printed": "True",
+   "why": "Three numbers: the same sum."
+  },
+  {
+   "group": "sum",
+   "code": "np.sum(long).real == np.sum(long.real.copy())",
+   "printed": "False",
+   "why": "A thousand: not the same last bits. A complex sum keeps 4 running totals where a real one keeps 8."
+  }
+ ]
+}
