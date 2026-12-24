@@ -107,7 +107,8 @@
           "title": "The concepts: what an array is, as capabilities",
           "what": "The concepts a backend satisfies (elementwise, indexed), spelled out so that Nim and Nimony both accept them, with the dtypes and their promotion. The element type is a dtype value, not a generic parameter (decision 0011): the step measures how a backend chooses its loop from the dtype on both compilers.",
           "done_when": "A toy backend satisfies the concepts on both compilers, and a function generic over them runs on it.",
-          "status": "planned"
+          "owner": "Design the array concepts",
+          "status": "started"
         },
         {
           "id": "cpu-backend",
