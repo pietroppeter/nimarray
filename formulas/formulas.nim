@@ -93,10 +93,10 @@ proc distancesExpanded*(X, Y: Array): Array {.canFail.} =
   result = XX - ((2 * X) @ matrixTranspose(Y)) + YY
 
 # formula: distances-broadcast
-# detour: no power yet, and the last axis is named by its number
+# detour: no power yet, so the square is a product
 proc distancesBroadcast*(X, Y: Array): Array {.canFail.} =
   let d = X[_, newaxis, _] - Y[newaxis, _, _]
-  result = sqrt(sum(d * d, axis = 2))
+  result = sqrt(sum(d * d, axis = -1))
 
 # formula: rbf-kernel
 proc rbfKernel*(D, gamma: Array): Array {.canFail.} =
@@ -132,10 +132,12 @@ proc centralDifference*(f, h: Array): Array {.canFail.} =
   result = (f[2 .. ^1] - f[0 .. ^3]) / (2 * h)
 
 # formula: relu
+# detour: maximum takes two arrays, not an array and a number
 proc relu*(z: Array): Array {.canFail.} =
   result = maximum(z, zerosLike(z))
 
 # formula: hinge-loss
+# detour: maximum takes two arrays, not an array and a number
 proc hingeLoss*(y, z: Array): Array {.canFail.} =
   let losses = 1 - y * z
   result = mean(maximum(zerosLike(losses), losses))
@@ -145,9 +147,8 @@ proc clipProbabilities*(p, eps: Array): Array {.canFail.} =
   result = clip(p, eps, 1 - eps)
 
 # formula: accuracy
-# detour: a mean of bools needs them as floats first
 proc accuracy*(y, pred: Array): Array {.canFail.} =
-  result = mean(astype(y == pred, dtFloat64))
+  result = mean(y == pred)
 
 # formula: one-hot
 proc oneHot*(y: Array): Array {.canFail.} =
