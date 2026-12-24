@@ -95,6 +95,16 @@ def number(value):
     return lambda r: np.float64(value)
 
 
+def given(*values):
+    return lambda r: np.array(values)
+
+
+def with_gaps(r):
+    x = np.round(r.uniform(-2.0, 2.0, size=7), 3)
+    x[[1, 4]] = np.nan, np.inf
+    return x
+
+
 def symmetric_positive(n):
     def make(r):
         m = np.round(r.uniform(-1.0, 1.0, size=(n, n)), 3)
@@ -330,6 +340,152 @@ def reverse_and_last(a):
          {"X": normal(6, 4)})
 def every_other_row(X):
     return X[::2, 1:]
+
+
+# an array between the brackets: from the post An array between the brackets
+
+@formula("floor-small", "Small values set to zero", "scikit-learn, `_nmf.py`",
+         {"W": lambda r: np.abs(normal(4, 3)(r)), "eps": number(0.5)},
+         link=sk("decomposition/_nmf.py", 346))
+def floor_small(W, eps):
+    W[W < eps] = 0
+    return W
+
+
+@formula("floor-small-recorded", "Small values set to zero, as a choice", "the same, without a write",
+         {"W": lambda r: np.abs(normal(4, 3)(r)), "eps": number(0.5)})
+def floor_small_recorded(W, eps):
+    return np.where(W < eps, 0, W)
+
+
+@formula("step-gains", "The step sizes of t-SNE", "scikit-learn, `_t_sne.py`",
+         {"gains": positive(7), "update": normal(7), "grad": normal(7)}, tol=4,
+         link=sk("manifold/_t_sne.py", 402))
+def step_gains(gains, update, grad):
+    inc = update * grad < 0.0
+    dec = np.invert(inc)
+    gains[inc] += 0.2
+    gains[dec] *= 0.8
+    return gains
+
+
+@formula("two-branches", "A function in two branches", "scikit-learn, `_data.py`, simplified",
+         {"x": normal(7)}, tol=4,
+         link=sk("preprocessing/_data.py", 3595))
+def two_branches(x):
+    out = np.zeros_like(x)
+    pos = x >= 0
+    out[pos] = np.exp(x[pos]) - 1
+    out[~pos] = 1 - np.exp(-x[~pos])
+    return out
+
+
+@formula("two-branches-recorded", "A function in two branches, as a choice", "the same, without a mask between the brackets",
+         {"x": normal(7)}, tol=4)
+def two_branches_recorded(x):
+    return np.where(x >= 0, np.exp(x) - 1, 1 - np.exp(-x))
+
+
+@formula("mean-of-finite", "The mean of what is finite", "NumPy's user guide, its `x[~np.isnan(x)]`",
+         {"x": with_gaps},
+         link="https://numpy.org/doc/stable/user/basics.indexing.html#boolean-array-indexing")
+def mean_of_finite(x):
+    return np.mean(x[np.isfinite(x)])
+
+
+@formula("mean-of-finite-recorded", "The mean of what is finite, as a choice", "the same, without a shorter array",
+         {"x": with_gaps})
+def mean_of_finite_recorded(x):
+    ok = np.isfinite(x)
+    return np.sum(np.where(ok, x, 0)) / np.count_nonzero(ok)
+
+
+@formula("class-mean", "The mean of one class", "scikit-learn, `discriminant_analysis.py`",
+         {"X": normal(6, 3), "y": given(0, 1, 2, 1, 0, 1)},
+         link=sk("discriminant_analysis.py", 122))
+def class_mean(X, y):
+    return np.mean(X[y == 1], axis=0)
+
+
+@formula("bins-in-use", "Only the bins in use", "scikit-learn, `calibration.py`",
+         {"hits": given(1.0, 0.0, 3.0, 0.0), "total": given(4.0, 0.0, 4.0, 5.0)},
+         link=sk("calibration.py", 1479))
+def bins_in_use(hits, total):
+    used = total != 0
+    return hits[used] / total[used]
+
+
+@formula("drop-null-space", "Eigenvectors without the null space", "scikit-learn, `_kernel_pca.py`",
+         {"V": normal(4, 4), "w": given(0.5, 0.0, 2.0, 1.25)},
+         link=sk("decomposition/_kernel_pca.py", 374))
+def drop_null_space(V, w):
+    return V[:, w > 0]
+
+
+@formula("sort-eigenvectors", "Eigenvectors by falling eigenvalue", "scikit-learn, `discriminant_analysis.py`",
+         {"V": normal(4, 4), "w": given(0.5, 0.25, 2.0, 1.25)},
+         link=sk("discriminant_analysis.py", 561))
+def sort_eigenvectors(V, w):
+    return V[:, np.argsort(w)[::-1]]
+
+
+@formula("decode-labels", "From codes back to labels", "scikit-learn, `_label_propagation.py`",
+         {"classes": given(10, 20, 30), "codes": labels(6, 3)},
+         link=sk("semi_supervised/_label_propagation.py", 336))
+def decode_labels(classes, codes):
+    return classes[codes]
+
+
+@formula("some-columns", "Some columns, in an order", "the plain form",
+         {"X": normal(5, 3)})
+def some_columns(X):
+    return X[:, [2, 0]]
+
+
+@formula("marginal-covariance", "The covariance of some variables", "SciPy, `_multivariate.py`",
+         {"C": symmetric_positive(4), "dims": given(2, 0)},
+         link=sp("stats/_multivariate.py", 951))
+def marginal_covariance(C, dims):
+    return C[np.ix_(dims, dims)]
+
+
+@formula("cross-entropy", "The cross-entropy of a classifier", "the textbook form",
+         {"P": probabilities(5, 3), "y": labels(5, 3)}, tol=4)
+def cross_entropy(P, y):
+    return -np.mean(np.log(P[np.arange(len(P)), y]))
+
+
+@formula("responsibilities", "One 1 per row", "scikit-learn, `mixture/_base.py`",
+         {"R": probabilities(5, 3), "y": labels(5, 3)},
+         link=sk("mixture/_base.py", 128))
+def responsibilities(R, y):
+    R = np.zeros_like(R)
+    R[np.arange(len(R)), y] = 1
+    return R
+
+
+@formula("last-axis-steps", "Steps along the last axis", "SciPy, `_quantile.py`",
+         {"w": normal(2, 3, 4)},
+         link=sp("stats/_quantile.py", 485))
+def last_axis_steps(w):
+    return w[..., 1:] - w[..., :-1]
+
+
+@formula("columns-of-points", "A new axis at the end", "SciPy, `_bary_rational.py`",
+         {"x": normal(2, 3)},
+         link=sp("interpolate/_bary_rational.py", 112))
+def columns_of_points(x):
+    return x[..., None] * np.array([1.0, 10.0])
+
+
+@formula("analytic-signal", "The analytic signal", "SciPy, `_signaltools.py`",
+         {"Xf": normal(2, 3, 8)},
+         link=sp("signal/_signaltools.py", 2633))
+def analytic_signal(Xf):
+    n = Xf.shape[-1]
+    Xf[..., 1: n // 2] *= 2.0
+    Xf[..., n // 2 + 1:] = 0.0
+    return Xf
 
 
 # ---------------------------------------------------------------------------------------------

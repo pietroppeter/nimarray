@@ -16,7 +16,6 @@ import nimarray
 include nimarray/compat/canfail
 
 const notYet* = [
-  ("relu-mask", "writing through a mask: `z[z < 0] = 0`"),
   ("normal-equations", "`linalg.solve`"),
   ("median-centre", "`sort` as a function, and a median"),
 ]
@@ -164,12 +163,111 @@ proc reverseAndLast*(a: Array): Array {.canFail.} =
 proc everyOtherRow*(X: Array): Array {.canFail.} =
   result = X[_ | 2, 1 .. _]
 
+# formula: relu-mask
+proc reluMask*(z: Array): Array {.canFail.} =
+  result = copy(z)
+  result[result < 0] = 0
+
+# formula: floor-small
+proc floorSmall*(W, eps: Array): Array {.canFail.} =
+  result = copy(W)
+  result[result < eps] = 0
+
+# formula: floor-small-recorded
+proc floorSmallRecorded*(W, eps: Array): Array {.canFail.} =
+  result = where(W < eps, zerosLike(W), W)
+
+# formula: step-gains
+proc stepGains*(gains, update, grad: Array): Array {.canFail.} =
+  let inc = update * grad < 0.0
+  let dec = not inc
+  result = copy(gains)
+  result[inc] += 0.2
+  result[dec] *= 0.8
+
+# formula: two-branches
+proc twoBranches*(x: Array): Array {.canFail.} =
+  let pos = x >= 0
+  let neg = not pos
+  result = zerosLike(x)
+  result[pos] = exp(x[pos]) - 1
+  result[neg] = 1 - exp(-x[neg])
+
+# formula: two-branches-recorded
+proc twoBranchesRecorded*(x: Array): Array {.canFail.} =
+  result = where(x >= 0, exp(x) - 1, 1 - exp(-x))
+
+# formula: mean-of-finite
+proc meanOfFinite*(x: Array): Array {.canFail.} =
+  result = mean(x[isfinite(x)])
+
+# formula: mean-of-finite-recorded
+proc meanOfFiniteRecorded*(x: Array): Array {.canFail.} =
+  let ok = isfinite(x)
+  result = sum(where(ok, x, zerosLike(x))) / countNonzero(ok)
+
+# formula: class-mean
+proc classMean*(X, y: Array): Array {.canFail.} =
+  result = mean(X[y == 1], axis = 0)
+
+# formula: bins-in-use
+proc binsInUse*(hits, total: Array): Array {.canFail.} =
+  let used = total != 0
+  result = hits[used] / total[used]
+
+# formula: drop-null-space
+proc dropNullSpace*(V, w: Array): Array {.canFail.} =
+  result = V[_, w > 0]
+
+# formula: sort-eigenvectors
+proc sortEigenvectors*(V, w: Array): Array {.canFail.} =
+  result = V[_, argsort(w)[_ | -1]]
+
+# formula: decode-labels
+proc decodeLabels*(classes, codes: Array): Array {.canFail.} =
+  result = classes[codes]
+
+# formula: some-columns
+proc someColumns*(X: Array): Array {.canFail.} =
+  result = X[_, @[2, 0]]
+
+# formula: marginal-covariance
+proc marginalCovariance*(C, dims: Array): Array {.canFail.} =
+  result = C[dims][_, dims]
+
+# formula: cross-entropy
+proc crossEntropy*(P, y: Array): Array {.canFail.} =
+  let rows = arange(shape(P)[0], backend = backend(P))
+  result = -mean(log(P[rows, y]))
+
+# formula: responsibilities
+proc responsibilities*(R, y: Array): Array {.canFail.} =
+  result = zerosLike(R)
+  result[arange(shape(R)[0]), y] = 1
+
+# formula: last-axis-steps
+proc lastAxisSteps*(w: Array): Array {.canFail.} =
+  result = w[…, 1 .. ^1] - w[…, 0 .. ^2]
+
+# formula: columns-of-points
+proc columnsOfPoints*(x: Array): Array {.canFail.} =
+  result = x[ellipsis, newaxis] * asarray(@[1.0, 10.0], backend = backend(x))
+
+# formula: analytic-signal
+proc analyticSignal*(Xf: Array): Array {.canFail.} =
+  let n = shape(Xf)[ndim(Xf) - 1]
+  result = copy(Xf)
+  result[…, 1 .. n div 2 - 1] *= 2.0
+  result[…, n div 2 + 1 .. ^1] = 0.0
+
 # ---- By name
 
 proc writes*(name: string): bool =
   ## Whether the formula writes into an array (an in-place operator, a write through the
-  ## brackets): it then needs a backend that can be written to (`capIndexed`).
-  result = name == "gradient-step" or name == "moving-average"
+  ## brackets) and needs a backend that can be written to (`capIndexed`). One value written
+  ## through a mask, as in `relu-mask`, does not: a backend that records can take it.
+  result = name == "gradient-step" or name == "moving-average" or name == "two-branches" or
+           name == "responsibilities" or name == "analytic-signal"
 
 proc compute*(name: string; x: seq[Array]; known: var bool): Array {.canFail.} =
   ## The formula of that name on its arguments, in the order `formulas/formulas.json` gives
@@ -208,4 +306,24 @@ proc compute*(name: string; x: seq[Array]; known: var bool): Array {.canFail.} =
   elif name == "conjugate-gradient-step": result = conjugateGradientStep(x[0], x[1], x[2], x[3])
   elif name == "reverse-and-last": result = reverseAndLast(x[0])
   elif name == "every-other-row": result = everyOtherRow(x[0])
+  elif name == "relu-mask": result = reluMask(x[0])
+  elif name == "floor-small": result = floorSmall(x[0], x[1])
+  elif name == "floor-small-recorded": result = floorSmallRecorded(x[0], x[1])
+  elif name == "step-gains": result = stepGains(x[0], x[1], x[2])
+  elif name == "two-branches": result = twoBranches(x[0])
+  elif name == "two-branches-recorded": result = twoBranchesRecorded(x[0])
+  elif name == "mean-of-finite": result = meanOfFinite(x[0])
+  elif name == "mean-of-finite-recorded": result = meanOfFiniteRecorded(x[0])
+  elif name == "class-mean": result = classMean(x[0], x[1])
+  elif name == "bins-in-use": result = binsInUse(x[0], x[1])
+  elif name == "drop-null-space": result = dropNullSpace(x[0], x[1])
+  elif name == "sort-eigenvectors": result = sortEigenvectors(x[0], x[1])
+  elif name == "decode-labels": result = decodeLabels(x[0], x[1])
+  elif name == "some-columns": result = someColumns(x[0])
+  elif name == "marginal-covariance": result = marginalCovariance(x[0], x[1])
+  elif name == "cross-entropy": result = crossEntropy(x[0], x[1])
+  elif name == "responsibilities": result = responsibilities(x[0], x[1])
+  elif name == "last-axis-steps": result = lastAxisSteps(x[0])
+  elif name == "columns-of-points": result = columnsOfPoints(x[0])
+  elif name == "analytic-signal": result = analyticSignal(x[0])
   else: known = false

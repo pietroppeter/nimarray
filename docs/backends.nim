@@ -30,9 +30,9 @@ proc conceptRows(): seq[ConceptRow] =
     if r.name == "Arranged": r.requests.add ", `join`"
 
 const conceptOf = [capElementwise: "Elementwise", capIndexed: "Indexed", capViews: "Viewed", capShaped: "Shaped",
-                   capReduced: "Reduced", capArranged: "Arranged", capMultiplied: "Multiplied"]
+                   capReduced: "Reduced", capArranged: "Arranged", capMultiplied: "Multiplied", capMasked: "Masked"]
 let concepts = conceptRows()
-doAssert concepts.len == 8, "concepts.nim has " & $concepts.len & " concepts: this page names 8"
+doAssert concepts.len == 9, "concepts.nim has " & $concepts.len & " concepts: this page names 9"
 
 nbInit
 nb.doc.filename = docsDir / "backends" / "index.html"
@@ -93,6 +93,11 @@ nbCode:
   echo has(bkTape, capIndexed)
   # the tape is not indexed: read its values
   echo fails(item(b, [0]))
+  # but it takes one value through a mask: it records a choice between two arrays
+  echo has(bkTape, capMasked)
+  let c = copy(b)
+  c[c > 2.0] = 0
+  echo c
 
 nbText: &"""
 ## What a backend has to do

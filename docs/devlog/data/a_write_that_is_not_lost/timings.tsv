@@ -1,0 +1,44 @@
+before	1	m[1, 2]	908
+before	1	m[_, 0]	620
+before	1	m[1, _] = 3	1082
+before	1	m[1, _] += 1	1958
+after	1	m[1, 2]	570
+after	1	m[_, 0]	377
+after	1	m[1, _] = 3	738
+after	1	m[1, _] += 1	1214
+after	1	mask, 1e6	2398304
+after	1	big[k]	24539078
+after	1	where(k, 0, big)	9942500
+after	1	w[k] = 0	8250396
+after	1	w[k] += 1	51306262
+after	1	big[p]	11391316
+after	1	w[p] = big	13909788
+numpy	1	mask, 1e6	354406
+numpy	1	big[k]	6241932
+numpy	1	where(k, 0, big)	5055603
+numpy	1	w[k] = 0	7234942
+numpy	1	w[k] += 1	16298893
+numpy	1	big[p]	3869864
+numpy	1	w[p] = big	4984820
+before	2	m[1, 2]	623
+before	2	m[_, 0]	393
+before	2	m[1, _] = 3	670
+before	2	m[1, _] += 1	1182
+after	2	m[1, 2]	916
+after	2	m[_, 0]	380
+after	2	m[1, _] = 3	756
+after	2	m[1, _] += 1	1219
+after	2	mask, 1e6	2405636
+after	2	big[k]	24888004
+after	2	where(k, 0, big)	9956761
+after	2	w[k] = 0	8105943
+after	2	w[k] += 1	53025161
+after	2	big[p]	11058421
+after	2	w[p] = big	12967955
+numpy	2	mask, 1e6	340386
+numpy	2	big[k]	6110284
+numpy	2	where(k, 0, big)	4764928
+numpy	2	w[k] = 0	5283552
+numpy	2	w[k] += 1	12033731
+numpy	2	big[p]	2858204
+numpy	2	w[p] = big	5233751

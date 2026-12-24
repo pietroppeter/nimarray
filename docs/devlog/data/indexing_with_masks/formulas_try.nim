@@ -5,7 +5,7 @@
 ##   nim r formulas_try.nim · nim js -d:nodejs -r formulas_try.nim · nimony c -r, with --path to src/
 when defined(nimony):
   import std/syncio
-import nimarray except `[]`, `[]=`, toIndex
+import nimarray except `[]`, `[]=`, toIndex, `…`, ellipsis
 import picks, numpy_values
 include nimarray/compat/canfail
 

@@ -164,10 +164,13 @@ request(code, list, "setItemAt(a: Array; index: openArray[int]; s: Scalar) {.can
 request(code, list, "writeAt(a, b: Array) {.canFail.}", "a.bk", "capIndexed",
   "writeOn(a.$f, b.$f)",
   "lacks($K, \"indexing: its arrays are not written to\")")
+request(code, list, "scatterAt(a, places: Array; axis, axes: int; b: Array) {.canFail.}", "a.bk", "capIndexed",
+  "scatterOn(a.$f, places.$f, axis, axes, b.$f)",
+  "lacks($K, \"indexing: its arrays are not written to\")")
 request(code, list, "writeableAt(a: Array): bool", "a.bk", "capIndexed",
   "result = writeableOn(a.$f)", "result = false")
-request(code, list, "lockAt(a: Array)", "a.bk", "capIndexed",
-  "lockOn(a.$f)", "discard")
+request(code, list, "lockAt(a: Array)", "a.bk", "",
+  "when capIndexed in $fCapabilities: lockOn(a.$f)\nelif capMasked in $fCapabilities: lockMaskedOn(a.$f)\nelse: discard", "")
 
 # Viewed
 request(code, list, "stridesAt(a: Array): seq[int] {.canFail.}", "a.bk", "capViews",
@@ -223,5 +226,10 @@ request(code, list, "searchAt(a, probes: Array; right: bool): Array {.canFail.}"
 request(code, list, "matrixProductAt(a, b: Array): Array {.canFail.}", "a.bk", "capMultiplied",
   "result = Array(bk: $K, $f: matrixProductOn(a.$f, b.$f))",
   "result = a\nlacks($K, \"matrix product\")")
+
+# Masked
+request(code, list, "writeWhereAt(a, mask, b: Array) {.canFail.}", "a.bk", "capMasked",
+  "writeWhereOn(a.$f, mask.$f, b.$f)",
+  "lacks($K, \"writing through a mask\")")
 
 result = parseStmt(code)
