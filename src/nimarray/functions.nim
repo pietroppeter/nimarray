@@ -151,8 +151,7 @@ proc positive*(x: Array): Array {.canFail.} =
   ## ```text
   ## [1.5, -2.0] false
   ## ```
-  if dtype(x) == dtBool: fail("positive is not here for bool")
-  result = copy(x)
+  result = apply(uPositive, x)
 
 proc abs*(x: Array): Array {.canFail.} =
   ## The absolute value of each element.

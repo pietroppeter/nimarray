@@ -57,6 +57,17 @@ proc main() {.canFail.} =
   let a = asarray(@[1, 2, 3])
   assert not sharesMemory(+a, a) and not sharesMemory(floor(a), a) and not sharesMemory(a ^ 1, a)
 
+  # the answer lies in memory as the argument does, as `sqrt`'s (tests/test_orders.nim compares
+  # that with NumPy): seen on a transposed array
+  let across = reshape(asarray(@[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]), @[2, 3]).T
+  assert strides(sqrt(across)) == @[1, 3]
+  for y in [+across, across ^ 2, across ^ 3, sinh(across), sign(across), signbit(across), hypot(across, across),
+            across // 2, nextafter(across, 9)]: assert strides(y) == @[1, 3]
+  let intsAcross = asarray(@[@[1, 2, 3], @[4, 5, 6]]).T
+  for y in [+intsAcross, floor(intsAcross), intsAcross ^ 2, intsAcross / 2, not intsAcross, intsAcross and 1,
+            intsAcross shl 1, sign(intsAcross)]: assert strides(y) == @[1, 3]
+  assert toBool(all(floor(intsAcross) == intsAcross)) and toBool(all(+across == across))
+
   # a power in place keeps the dtype, or refuses
   let view = a[1 .. 2]
   view ^= 2

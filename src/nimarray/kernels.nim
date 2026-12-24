@@ -184,6 +184,7 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   ## ```
   case op
   of uNegative: result = -a
+  of uPositive: result = a
   of uAbs: result = (if isNegative(a): -a else: a)
   of uSqrt: result = sqrt(a)
   of uFloor: result = floor(a)
@@ -325,6 +326,7 @@ proc unarySigned*(op: UnaryOp; a: int64; bits: int): int64 {.inline.} =
   ## ```
   case op
   of uNegative: result = wrapSigned(0'i64 -% a, bits)
+  of uPositive: result = a
   of uAbs: result = (if a < 0'i64: wrapSigned(0'i64 -% a, bits) else: a)
   of uRound, uFloor, uCeil, uTrunc: result = a
   of uSign: result = (if a > 0'i64: 1'i64 elif a < 0'i64: -1'i64 else: 0'i64)
@@ -398,6 +400,7 @@ proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
   ## ```
   case op
   of uNegative: result = wrapUnsigned(0'u64 - a, bits)
+  of uPositive: result = a
   of uAbs, uRound, uFloor, uCeil, uTrunc: result = a
   of uSign: result = (if a > 0'u64: 1'u64 else: 0'u64)
   of uBitwiseInvert: result = wrapUnsigned(not a, bits)

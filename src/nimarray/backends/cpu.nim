@@ -841,6 +841,15 @@ proc floatLogarithm(op: UnaryOp; w: var Walk; x, o: Buffer) =
     perFloatLogarithm(op):
       pairs(w): oput(k, unaryFloat(theOp, xget(i)))
 
+proc copyInOrder(a: CpuArray): CpuArray {.canFail.} =
+  ## A copy that lies in memory as `a` does, where `copy` puts the items in reading order: the
+  ## answer of an operation that changes nothing.
+  let order = memoryOrder(a.shape, [a.strides])
+  if order.len == 0: return copy(a)
+  let straight = CpuArray(buf: a.buf, shape: reordered(a.shape, order), strides: reordered(a.strides, order),
+                          offset: a.offset, readOnly: a.readOnly)
+  result = fresh(copy(straight).buf, a.shape, order)
+
 proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## `op` on every element, into a new array. The loop is chosen here, once: by the dtype
   ## (`floatTrio`), then by the operation (`perFloatFunction`).
@@ -853,8 +862,9 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## ```
   if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
   let x = a.buf
-  # rounding a whole number changes nothing: a copy
-  if isInteger(x.dtype) and (op == uFloor or op == uCeil or op == uTrunc or op == uRound): return copy(a)
+  # a plus in front changes nothing, and neither does rounding a whole number: a copy
+  if op == uPositive or (isInteger(x.dtype) and (op == uFloor or op == uCeil or op == uTrunc or op == uRound)):
+    return copyInOrder(a)
   let o = newBuffer(resultDType(op, x.dtype), size(a.shape))
   var w = emptyWalk()
   let order = memoryOrder(a.shape, [a.strides])

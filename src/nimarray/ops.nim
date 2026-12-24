@@ -9,7 +9,8 @@ type
     ## The elementwise functions of one array.
     uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot,
     uRound, uIsnan, uIsfinite, uIsinf, uSignbit, uSign, uTan, uAsin, uAcos, uAtan, uSinh, uCosh,
-    uTanh, uAsinh, uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uBitwiseInvert
+    uTanh, uAsinh, uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uBitwiseInvert,
+    uPositive
 
   BinaryOp* = enum
     ## The elementwise functions of two arrays.
@@ -66,6 +67,7 @@ proc name*(op: UnaryOp): string =
   of uLog2: result = "log2"
   of uLog10: result = "log10"
   of uBitwiseInvert: result = "bitwise_invert"
+  of uPositive: result = "positive"
 
 proc name*(op: BinaryOp): string =
   ## The standard's name of the function.
@@ -183,7 +185,7 @@ proc supports*(op: UnaryOp; d: DType): bool =
   ## true false
   ## ```
   case op
-  of uNegative, uAbs: result = isInteger(d) or isRealFloat(d)
+  of uNegative, uPositive, uAbs: result = isInteger(d) or isRealFloat(d)
   of uSqrt, uExp, uLog, uSin, uCos, uTan, uAsin, uAcos, uAtan, uSinh, uCosh, uTanh, uAsinh,
      uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uSignbit: result = isRealFloat(d)
   of uFloor, uCeil, uTrunc, uSign: result = isInteger(d) or isRealFloat(d)
