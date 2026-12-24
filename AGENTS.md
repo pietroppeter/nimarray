@@ -110,8 +110,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A backend answers a few requests, and the functions are written with them.** Beyond
   elementwise work a backend has `fill`, `select`, `reduce` (sum, product, largest, smallest,
   any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
-  `argsort`, `search`, `matrixProduct`, and the four ways to read an array in another shape
-  (`reshape`, `permute`, `slice`, `broadcastTo`). Every other function of the standard is
+  `argsort`, `search`, `matrixProduct`, the four ways to read an array in another shape
+  (`reshape`, `permute`, `slice`, `broadcastTo`), and, for a backend that is indexed, `write`
+  (one array's numbers over another's, in place). Every other function of the standard is
   written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
   `reshape` and a `join`, `diff` two `slice`s and a subtraction. Before adding a request, try
   to write the function with the ones there are (the post *The first thirty functions*).
@@ -152,7 +153,33 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is
   for a whole array entering or leaving a backend.
 - A test asserts that a statement fails with `refuses(statement)` (`fails` is for an
-  expression).
+  expression). An assignment needs a second pair of parentheses: `refuses((a[0] = 1))`.
+- **An operator is a function under another name** (`src/nimarray/operators.nim`): `a + b`
+  is `add(a, b)`, and it adds nothing but the spelling. A number on either side becomes an
+  array with no axes of the dtype NumPy gives it (`beside`): the array's own, `float64` for a
+  float beside integers, `int64` for an integer beside bools. `//` and `%` are Python's;
+  `!=`, `>`, `>=` come from `==`, `<`, `<=`, as for every type in Nim. `@` needs parentheses
+  beside another operator and does not compile without (decision 0029). A new function of
+  two arrays gets its operator there, with its five forms.
+- **The in-place operators and the writes through brackets are one request, `write`.**
+  `a += b` computes `a + b`, checks NumPy's rule for writing it back (`sameKind`) and writes
+  it over `a`; `a[1, _] = x` writes over the view the brackets read. Both take a plain
+  `Array`, not a `var`: what the brackets give is not a variable. Nothing else in the library
+  changes an argument (decision 0014).
+- **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
+  includes its end, `^1` is the last, `_` a whole axis, a step goes after a bar, a negative
+  number and an index out of the axis fail. Each index becomes an `Index` value (`ix`,
+  `toIndex`) and `index` turns the list into `slice`, `squeeze` and `expandDims`: no backend
+  knows the brackets. What they give is always a view, one element included (decision 0029).
+  Documentation writes `..`, and says where a Python user must watch out.
+- **What looks at a program's text is in `compat/syntax.nim`**: a macro on Nim 2, a plugin on
+  Nimony (`compat/plugins/`, one small program each), because Nimony at the pin runs a
+  `macro` through one file per macro and two modules compiled at once read each other's
+  answers. A change to one is a change to the other; `tests/test_operators.nim` runs both.
+  Do not write a `macro` the library's users call.
+- The referee has cases for all of it under names of its own: `getitem`, `setitem`, `iadd`
+  and the like, with the index as nimarray writes it (`0..^1|2,_`); `tools/reference.py`
+  turns it into NumPy's.
 
 ## The API reference
 
@@ -196,6 +223,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   needs a default value asks for it in its concept; a name bound late in a generic is a `mixin`
   in Nim 2; `echo` is in `std/syncio` on Nimony, imported under `when defined(nimony)`; Nimony
   reads neither `config.nims` nor `nim.cfg`.
+- Nimony's `macro` is not safe in a library at the pin (one file per macro, shared by the
+  modules compiled at once): use a template plugin there, as `compat/syntax.nim` does. After
+  a failure that looks impossible on Nimony, empty `nimcache/` and run again before believing it.
 - Neither compiler names the missing requirement when a type does not satisfy a concept: test
   each concept with a small type of your own.
 - For JavaScript (decision 0008): no raw pointers, `cast`, `copyMem` or C imports in the
@@ -259,7 +289,10 @@ src/nimarray/           the library; version.nim has the version
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
-  compat/               what differs by compiler or target: failing.nim, single.nim
+  operators.nim         the operators: a function under another name, a number on either side, in place
+  brackets.nim          indexing with brackets, as Nim writes it: read and written
+  compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim
+  compat/plugins/       Nimony's plugins for syntax.nim: index.nim, product.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against
