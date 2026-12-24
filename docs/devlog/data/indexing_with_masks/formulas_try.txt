@@ -1,0 +1,36 @@
+# What formulas_try.nim prints, the same lines on Nim 2, on JavaScript and on Nimony:
+# formula, backend, against NumPy, how many times the numbers were needed before the answer
+floor-small	cpu	same	0
+floor-small-recorded	cpu	same	0
+floor-small-recorded	tape	same	0
+step-gains	cpu	same	4
+two-branches	cpu	same	4
+two-branches-recorded	cpu	same	0
+two-branches-recorded	tape	same	0
+mean-of-finite	cpu	same	1
+mean-of-finite	tape	same	1
+mean-of-finite-recorded	cpu	same	0
+mean-of-finite-recorded	tape	same	0
+class-mean	cpu	same	1
+class-mean	tape	same	1
+bins-in-use	cpu	same	2
+bins-in-use	tape	same	2
+drop-null-space	cpu	same	1
+drop-null-space	tape	same	1
+sort-eigenvectors	cpu	same	0
+sort-eigenvectors	tape	same	0
+decode-labels	cpu	same	0
+decode-labels	tape	same	0
+some-columns	cpu	same	0
+some-columns	tape	same	0
+marginal-covariance	cpu	same	0
+marginal-covariance	tape	same	0
+cross-entropy	cpu	same	0
+cross-entropy	tape	same	0
+responsibilities	cpu	same	1
+last-axis-steps	cpu	same	0
+last-axis-steps	tape	same	0
+columns-of-points	cpu	same	0
+columns-of-points	tape	same	0
+analytic-signal	cpu	same	0
+update	cpu	[1.0, -2.0, 3.0]	0

@@ -1,0 +1,3374 @@
+{
+ "about": "How scikit-learn and SciPy index with masks, arrays of integers and the ellipsis, counted from their source by usage.py.",
+ "scikit-learn": {
+  "files": 201,
+  "mask": {
+   "alone, `a[m]`": 363,
+   "read, `a[m]`": 214,
+   "written, `a[m] = x`": 188,
+   "updated, `a[m] += x`": 22,
+   "first, before whole axes or ranges, `a[m, :]`": 20,
+   "with a number, `a[m, 0]`": 20,
+   "after whole axes or ranges, `a[:, m]`": 20,
+   "beside another array": 1
+  },
+  "mask_read": {
+   "kept, as a shorter array": 166,
+   "written back through the same mask": 37,
+   "folded to a number at once, `sum(a[m])`": 11
+  },
+  "mask_write": {
+   "a number, `a[m] = 0`": 89,
+   "anything else": 76,
+   "something read through the same mask, `a[m] = f(b[m])`": 23
+  },
+  "mask_update": {
+   "anything else": 9,
+   "a number, `a[m] = 0`": 8,
+   "something read through the same mask, `a[m] = f(b[m])`": 5
+  },
+  "ints": {
+   "read": 189,
+   "alone, `a[m]`": 161,
+   "written": 65,
+   "beside another array": 29,
+   "after whole axes or ranges, `a[:, m]`": 24,
+   "with a number, `a[m, 0]`": 24,
+   "first, before whole axes or ranges, `a[m, :]`": 16
+  },
+  "ints_read": {},
+  "ints_write": {
+   "written, `a[i] = x`": 58,
+   "updated, `a[i] += x`": 7
+  },
+  "two_arrays": {
+   "arrays of integers": 29,
+   "two masks": 1
+  },
+  "ellipsis": {
+   "last, `a[0, ...]`": 22,
+   "first, `a[..., 0]`": 20,
+   "alone, `a[...]`": 2
+  },
+  "functions": {
+   "take(...)": 51,
+   "where(...) with 3 arguments": 39,
+   "flatnonzero(...)": 34,
+   "where(...) with 1 argument": 28,
+   "nonzero(...)": 25,
+   "compress(...)": 5,
+   "ix_(...)": 3,
+   "take_along_axis(...)": 2
+  },
+  "examples": {
+   "functions: nonzero(...)": [
+    {
+     "file": "base.py",
+     "line": 828,
+     "code": "return np.nonzero(rows)[0], np.nonzero(columns)[0]"
+    },
+    {
+     "file": "base.py",
+     "line": 828,
+     "code": "return np.nonzero(rows)[0], np.nonzero(columns)[0]"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 1517,
+     "code": "indices = np.nonzero(counts)[0]"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 295,
+     "code": "selected_full = np.nonzero(~has_label)[0][selected]"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 236,
+     "code": "(indices,) = np.nonzero(masked_terminal_regions == leaf)"
+    },
+    {
+     "file": "decomposition/_lda.py",
+     "line": 127,
+     "code": "ids = np.nonzero(X[idx_d, :])[0]"
+    },
+    {
+     "file": "decomposition/_lda.py",
+     "line": 818,
+     "code": "ids = np.nonzero(X[idx_d, :])[0]"
+    },
+    {
+     "file": "decomposition/_nmf.py",
+     "line": 188,
+     "code": "ii, jj = X.nonzero()"
+    }
+   ],
+   "mask: alone, `a[m]`": [
+    {
+     "file": "calibration.py",
+     "line": 1014,
+     "code": "T[y <= 0] = 1.0 / (prior0 + 2.0)"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1013,
+     "code": "T[y > 0] = (prior1 + 1.0) / (prior1 + 2.0)"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1008,
+     "code": "prior1 = (sample_weight[~mask_negative_samples]).sum()"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1007,
+     "code": "prior0 = (sample_weight[mask_negative_samples]).sum()"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1480,
+     "code": "prob_pred = bin_sums[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1480,
+     "code": "prob_pred = bin_sums[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1479,
+     "code": "prob_true = bin_true[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1479,
+     "code": "prob_true = bin_true[nonzero] / bin_total[nonzero]"
+    }
+   ],
+   "mask: written, `a[m] = x`": [
+    {
+     "file": "calibration.py",
+     "line": 1014,
+     "code": "T[y <= 0] = 1.0 / (prior0 + 2.0)"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1013,
+     "code": "T[y > 0] = (prior1 + 1.0) / (prior1 + 2.0)"
+    },
+    {
+     "file": "calibration.py",
+     "line": 948,
+     "code": "proba[(1.0 < proba) & (proba <= 1.0 + 1e-5)] = 1.0"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 610,
+     "code": "std[std == 0] = 1.0"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 793,
+     "code": "X_step[non_zero] = factor_nz * np.sin(j * log_step_nz)"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 789,
+     "code": "X_step[non_zero] = factor_nz * np.cos(j * log_step_nz)"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 778,
+     "code": "X_step[non_zero] = np.sqrt(X_nz * sample_interval)"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 636,
+     "code": "y_binary[y == j] = 1"
+    }
+   ],
+   "mask_write: anything else": [
+    {
+     "file": "calibration.py",
+     "line": 1014,
+     "code": "T[y <= 0] = 1.0 / (prior0 + 2.0)"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1013,
+     "code": "T[y > 0] = (prior1 + 1.0) / (prior1 + 2.0)"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 793,
+     "code": "X_step[non_zero] = factor_nz * np.sin(j * log_step_nz)"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 789,
+     "code": "X_step[non_zero] = factor_nz * np.cos(j * log_step_nz)"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 778,
+     "code": "X_step[non_zero] = np.sqrt(X_nz * sample_interval)"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 502,
+     "code": "argmaxima[maxima == pred] = n_classes - i - 1"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 226,
+     "code": "tree.value[nz, 0, 0] = numerator[nz] / denominator[nz]"
+    },
+    {
+     "file": "decomposition/_base.py",
+     "line": 173,
+     "code": "scale[scale < min_scale] = min_scale"
+    }
+   ],
+   "mask: read, `a[m]`": [
+    {
+     "file": "calibration.py",
+     "line": 1008,
+     "code": "prior1 = (sample_weight[~mask_negative_samples]).sum()"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1007,
+     "code": "prior0 = (sample_weight[mask_negative_samples]).sum()"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1480,
+     "code": "prob_pred = bin_sums[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1480,
+     "code": "prob_pred = bin_sums[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1479,
+     "code": "prob_true = bin_true[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1479,
+     "code": "prob_true = bin_true[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 122,
+     "code": "means[i, :] = xp.mean(X[y_encoded == i], axis=0)"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 176,
+     "code": "Xg = X[y_encoded == idx, :]"
+    }
+   ],
+   "mask_read: folded to a number at once, `sum(a[m])`": [
+    {
+     "file": "calibration.py",
+     "line": 1008,
+     "code": "prior1 = (sample_weight[~mask_negative_samples]).sum()"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1007,
+     "code": "prior0 = (sample_weight[mask_negative_samples]).sum()"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 122,
+     "code": "means[i, :] = xp.mean(X[y_encoded == i], axis=0)"
+    },
+    {
+     "file": "manifold/_t_sne.py",
+     "line": 549,
+     "code": "t = np.sum(ranks[ranks > 0])"
+    },
+    {
+     "file": "impute/_knn.py",
+     "line": 302,
+     "code": "row_missing_idx = np.flatnonzero(mask[:, valid_mask].any(axis=1))"
+    },
+    {
+     "file": "cluster/_kmeans.py",
+     "line": 1837,
+     "code": "weight_sums[to_reassign] = np.min(weight_sums[~to_reassign])"
+    },
+    {
+     "file": "covariance/_robust_covariance.py",
+     "line": 914,
+     "code": "location_reweighted = data[mask].mean(0)"
+    },
+    {
+     "file": "linear_model/_logistic.py",
+     "line": 2411,
+     "code": "l1_ratio_check = np.min(l1_ratios[(l1_ratios > 0)])"
+    }
+   ],
+   "mask_read: kept, as a shorter array": [
+    {
+     "file": "calibration.py",
+     "line": 1480,
+     "code": "prob_pred = bin_sums[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1480,
+     "code": "prob_pred = bin_sums[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1479,
+     "code": "prob_true = bin_true[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1479,
+     "code": "prob_true = bin_true[nonzero] / bin_total[nonzero]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 176,
+     "code": "Xg = X[y_encoded == idx, :]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 600,
+     "code": "Xg = X[y_encoded == idx]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1112,
+     "code": "X_class = X[y == class_label, :]"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 372,
+     "code": "return X[keep_data], y[keep_data]"
+    }
+   ],
+   "mask_write: a number, `a[m] = 0`": [
+    {
+     "file": "calibration.py",
+     "line": 948,
+     "code": "proba[(1.0 < proba) & (proba <= 1.0 + 1e-5)] = 1.0"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 610,
+     "code": "std[std == 0] = 1.0"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 636,
+     "code": "y_binary[y == j] = 1"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 635,
+     "code": "y_binary[y == i] = 0"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 659,
+     "code": "y_binary[y == j] = 1"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 1200,
+     "code": "self.code_book_[self.code_book_ != 1] = 0.0"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 1198,
+     "code": "self.code_book_[self.code_book_ != 1] = -1.0"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 1195,
+     "code": "self.code_book_[self.code_book_ > 0.5] = 1.0"
+    }
+   ],
+   "mask: first, before whole axes or ranges, `a[m, :]`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 176,
+     "code": "Xg = X[y_encoded == idx, :]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1112,
+     "code": "X_class = X[y == class_label, :]"
+    },
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 905,
+     "code": "p = estimator.predict((X[mask, :])[:, features])"
+    },
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 1459,
+     "code": "predictions[mask] += estimator.predict((X[mask, :])[:, features])"
+    },
+    {
+     "file": "datasets/_kddcup99.py",
+     "line": 201,
+     "code": "data = np.c_[data[s, :11], data[s, 12:]]"
+    },
+    {
+     "file": "datasets/_kddcup99.py",
+     "line": 201,
+     "code": "data = np.c_[data[s, :11], data[s, 12:]]"
+    },
+    {
+     "file": "datasets/_kddcup99.py",
+     "line": 185,
+     "code": "abnormal_samples = data[t, :]"
+    },
+    {
+     "file": "datasets/_kddcup99.py",
+     "line": 183,
+     "code": "normal_samples = data[s, :]"
+    }
+   ],
+   "functions: take(...)": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 221,
+     "code": "return self.classes_.take(scores.argmax(axis=1))"
+    },
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 966,
+     "code": "return self.classes_.take((np.argmax(predicted_probabilitiy, axis=1)), axis=0)"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 845,
+     "code": "return self.classes_.take(np.argmax(proba, axis=1), axis=0)"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 1664,
+     "code": "yield self.classes_.take(encoded_classes, axis=0)"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 1660,
+     "code": "yield self.classes_.take(encoded_classes, axis=0)"
+    },
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 590,
+     "code": "return self.classes_.take(np.argmax(pred, axis=1), axis=0)"
+    },
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 588,
+     "code": "return self.classes_.take(pred > 0, axis=0)"
+    },
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 624,
+     "code": "yield np.array(classes.take(np.argmax(pred, axis=1), axis=0))"
+    }
+   ],
+   "ints: after whole axes or ranges, `a[:, m]`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 561,
+     "code": "evecs = evecs[:, np.argsort(evals)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1030,
+     "code": "rotation = rotation[:, np.argsort(scaling)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 554,
+     "code": "oob_pred[..., k] /= n_oob_pred[..., [k]]"
+    },
+    {
+     "file": "decomposition/_fastica.py",
+     "line": 628,
+     "code": "d, u = d[sort_indices], u[:, sort_indices]"
+    },
+    {
+     "file": "decomposition/_kernel_pca.py",
+     "line": 370,
+     "code": "self.eigenvectors_ = self.eigenvectors_[:, indices]"
+    },
+    {
+     "file": "feature_extraction/text.py",
+     "line": 1246,
+     "code": "return X[:, kept_indices]"
+    },
+    {
+     "file": "datasets/_california_housing.py",
+     "line": 181,
+     "code": "cal_housing = cal_housing[:, columns_index]"
+    },
+    {
+     "file": "datasets/_rcv1.py",
+     "line": 283,
+     "code": "y = _align_api_if_sparse(sp.csr_array(y[:, order]))"
+    }
+   ],
+   "ints: read": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 561,
+     "code": "evecs = evecs[:, np.argsort(evals)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1031,
+     "code": "scaling = scaling[np.argsort(scaling)[::-1]]  # sort eigenvalues"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1030,
+     "code": "rotation = rotation[:, np.argsort(scaling)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 132,
+     "code": "return X[starts], y_out.astype(X.dtype, copy=False), w_out"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 349,
+     "code": "X, y, sample_weight = [array[order] for array in [X, y, sample_weight]]"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 942,
+     "code": "return self.classes_[Y.argmax(axis=1)]"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 1518,
+     "code": "cat_count[j, indices] += counts[indices]"
+    },
+    {
+     "file": "semi_supervised/_label_propagation.py",
+     "line": 192,
+     "code": "return self.classes_[np.argmax(probas, axis=1)].ravel()"
+    }
+   ],
+   "mask: updated, `a[m] += x`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 820,
+     "code": "prediction[prediction == 0.0] += smallest_normal"
+    },
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 1460,
+     "code": "n_predictions[mask] += 1"
+    },
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 1459,
+     "code": "predictions[mask] += estimator.predict((X[mask, :])[:, features])"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 208,
+     "code": "hessian[y == 0] *= -1"
+    },
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1982,
+     "code": "gain[~all_irrelevant] /= normalizing_gain[~all_irrelevant]"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 2057,
+     "code": "X.data[mask] /= norms_elementwise[mask]"
+    },
+    {
+     "file": "preprocessing/_encoders.py",
+     "line": 1063,
+     "code": "X_int[X_int > to_drop] -= 1"
+    },
+    {
+     "file": "feature_selection/_rfe.py",
+     "line": 356,
+     "code": "ranking_[np.logical_not(support_)] += 1"
+    }
+   ],
+   "mask_update: anything else": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 820,
+     "code": "prediction[prediction == 0.0] += smallest_normal"
+    },
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 1459,
+     "code": "predictions[mask] += estimator.predict((X[mask, :])[:, features])"
+    },
+    {
+     "file": "utils/multiclass.py",
+     "line": 518,
+     "code": "class_prior_k[classes_k == 0] += zeros_samp_weight_sum"
+    },
+    {
+     "file": "linear_model/_glm/_newton_solver.py",
+     "line": 98,
+     "code": "mn_sgrad[weights < 0] -= alpha"
+    },
+    {
+     "file": "linear_model/_glm/_newton_solver.py",
+     "line": 97,
+     "code": "mn_sgrad[weights > 0] += alpha"
+    },
+    {
+     "file": "neighbors/_nearest_centroid.py",
+     "line": 319,
+     "code": "centroids_normalized[:, mask] /= self.within_class_std_dev_[mask]"
+    },
+    {
+     "file": "neighbors/_nearest_centroid.py",
+     "line": 317,
+     "code": "X_normalized[:, mask] /= self.within_class_std_dev_[mask]"
+    }
+   ],
+   "ints: alone, `a[m]`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1031,
+     "code": "scaling = scaling[np.argsort(scaling)[::-1]]  # sort eigenvalues"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 132,
+     "code": "return X[starts], y_out.astype(X.dtype, copy=False), w_out"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 349,
+     "code": "X, y, sample_weight = [array[order] for array in [X, y, sample_weight]]"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 942,
+     "code": "return self.classes_[Y.argmax(axis=1)]"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 1518,
+     "code": "cat_count[j, indices] += counts[indices]"
+    },
+    {
+     "file": "semi_supervised/_label_propagation.py",
+     "line": 192,
+     "code": "return self.classes_[np.argmax(probas, axis=1)].ravel()"
+    },
+    {
+     "file": "semi_supervised/_label_propagation.py",
+     "line": 336,
+     "code": "transduction = self.classes_[np.argmax(self.label_distributions_, axis=1)]"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 300,
+     "code": "self.labeled_iter_[selected_full] = self.n_iter_"
+    }
+   ],
+   "functions: where(...) with 1 argument": [
+    {
+     "file": "dummy.py",
+     "line": 385,
+     "code": "ind = np.where(classes_[k] == constant[k])"
+    },
+    {
+     "file": "multiclass.py",
+     "line": 509,
+     "code": "indices.extend(np.where(_predict_binary(e, X) > thresh)[0])"
+    },
+    {
+     "file": "feature_extraction/_dict_vectorizer.py",
+     "line": 433,
+     "code": "support = np.where(support)[0]"
+    },
+    {
+     "file": "feature_extraction/text.py",
+     "line": 1241,
+     "code": "kept_indices = np.where(mask)[0]"
+    },
+    {
+     "file": "feature_extraction/text.py",
+     "line": 1232,
+     "code": "new_mask[np.where(mask)[0][mask_inds]] = True"
+    },
+    {
+     "file": "preprocessing/_discretization.py",
+     "line": 419,
+     "code": "violating_indices = np.where(bad_nbins_value)[0]"
+    },
+    {
+     "file": "preprocessing/_encoders.py",
+     "line": 864,
+     "code": "drop_idx = np.where(cat_list == drop_val)[0]"
+    },
+    {
+     "file": "preprocessing/_label.py",
+     "line": 727,
+     "code": "y_i_argmax[np.where(row_nnz == 0)[0]] = 0"
+    }
+   ],
+   "functions: flatnonzero(...)": [
+    {
+     "file": "isotonic.py",
+     "line": 129,
+     "code": "starts = np.flatnonzero(np.concatenate(([True], np.diff(X) > eps)))"
+    },
+    {
+     "file": "ensemble/_hist_gradient_boosting/binning.py",
+     "line": 388,
+     "code": "categorical_features_indices = np.flatnonzero(self.is_categorical_)"
+    },
+    {
+     "file": "decomposition/_kernel_pca.py",
+     "line": 500,
+     "code": "non_zeros = np.flatnonzero(self.eigenvalues_)"
+    },
+    {
+     "file": "feature_extraction/image.py",
+     "line": 88,
+     "code": "order = np.searchsorted(np.flatnonzero(mask), np.arange(maxval + 1))"
+    },
+    {
+     "file": "metrics/_scorer.py",
+     "line": 1063,
+     "code": "neg_label_idx = np.flatnonzero(classes != pos_label)[0]"
+    },
+    {
+     "file": "metrics/_scorer.py",
+     "line": 1062,
+     "code": "pos_label_idx = np.flatnonzero(classes == pos_label)[0]"
+    },
+    {
+     "file": "inspection/_plot/decision_boundary.py",
+     "line": 832,
+     "code": "col_idx = np.flatnonzero(estimator.classes_ == class_of_interest)[0]"
+    },
+    {
+     "file": "preprocessing/_encoders.py",
+     "line": 332,
+     "code": "output = np.flatnonzero(infrequent_mask)"
+    }
+   ],
+   "ints: with a number, `a[m, 0]`": [
+    {
+     "file": "naive_bayes.py",
+     "line": 1518,
+     "code": "cat_count[j, indices] += counts[indices]"
+    },
+    {
+     "file": "metrics/_classification.py",
+     "line": 3588,
+     "code": "mask[np.arange(y_true.shape[0]), y_true] = False"
+    },
+    {
+     "file": "inspection/_permutation_importance.py",
+     "line": 74,
+     "code": "X_permuted[:, col_idx] = X_permuted[shuffling_idx, col_idx]"
+    },
+    {
+     "file": "inspection/_permutation_importance.py",
+     "line": 70,
+     "code": "col = X_permuted.iloc[shuffling_idx, col_idx]"
+    },
+    {
+     "file": "manifold/_locally_linear.py",
+     "line": 402,
+     "code": "M[neighbors[i], [i]] -= Wi_sum1"
+    },
+    {
+     "file": "manifold/_locally_linear.py",
+     "line": 401,
+     "code": "M[[i], neighbors[i]] -= Wi_sum1"
+    },
+    {
+     "file": "cluster/_optics.py",
+     "line": 691,
+     "code": "dists = X[[point_index], unproc]"
+    },
+    {
+     "file": "mixture/_base.py",
+     "line": 156,
+     "code": "resp[indices, np.arange(self.n_components)] = 1"
+    }
+   ],
+   "ints: written": [
+    {
+     "file": "naive_bayes.py",
+     "line": 1518,
+     "code": "cat_count[j, indices] += counts[indices]"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 300,
+     "code": "self.labeled_iter_[selected_full] = self.n_iter_"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 299,
+     "code": "has_label[selected_full] = True"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 298,
+     "code": "self.transduction_[selected_full] = pred[selected]"
+    },
+    {
+     "file": "feature_extraction/text.py",
+     "line": 1232,
+     "code": "new_mask[np.where(mask)[0][mask_inds]] = True"
+    },
+    {
+     "file": "metrics/_classification.py",
+     "line": 3588,
+     "code": "mask[np.arange(y_true.shape[0]), y_true] = False"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 863,
+     "code": "self.bars_[bar_idx] = ax.bar(feature_values, avg_preds, **bar_kw)[0]"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1069,
+     "code": "self.heatmaps_[heatmap_idx] = im"
+    }
+   ],
+   "ints_write: updated, `a[i] += x`": [
+    {
+     "file": "naive_bayes.py",
+     "line": 1518,
+     "code": "cat_count[j, indices] += counts[indices]"
+    },
+    {
+     "file": "manifold/_locally_linear.py",
+     "line": 402,
+     "code": "M[neighbors[i], [i]] -= Wi_sum1"
+    },
+    {
+     "file": "manifold/_locally_linear.py",
+     "line": 401,
+     "code": "M[[i], neighbors[i]] -= Wi_sum1"
+    },
+    {
+     "file": "manifold/_mds.py",
+     "line": 173,
+     "code": "B[np.arange(len(B)), np.arange(len(B))] += ratio.sum(axis=1)"
+    },
+    {
+     "file": "linear_model/_bayes.py",
+     "line": 363,
+     "code": "self.sigma_[np.diag_indices(n_features)] += 1.0 / lambda_"
+    },
+    {
+     "file": "linear_model/_bayes.py",
+     "line": 774,
+     "code": "sigma_[np.diag_indices(sigma_.shape[1])] += 1.0 / lambda_[keep_lambda]"
+    },
+    {
+     "file": "neighbors/_classification.py",
+     "line": 404,
+     "code": "proba_k[all_rows, idx] += weights[:, i]"
+    }
+   ],
+   "mask: with a number, `a[m, 0]`": [
+    {
+     "file": "naive_bayes.py",
+     "line": 1515,
+     "code": "weights = Y[mask, j]"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 226,
+     "code": "tree.value[nz, 0, 0] = numerator[nz] / denominator[nz]"
+    },
+    {
+     "file": "preprocessing/_encoders.py",
+     "line": 447,
+     "code": "X_int[~X_mask[:, col_idx], col_idx] = infrequent_idx[0]"
+    },
+    {
+     "file": "preprocessing/_encoders.py",
+     "line": 1594,
+     "code": "X_trans[X_missing_mask, cat_idx] = self.encoded_missing_value"
+    },
+    {
+     "file": "preprocessing/_polynomial.py",
+     "line": 1205,
+     "code": "XBS_sparse[below_xmin_mask, j] = linear_extr"
+    },
+    {
+     "file": "preprocessing/_target_encoder.py",
+     "line": 627,
+     "code": "X_out[X_unknown_mask[:, e_idx], e_idx] = target_mean"
+    },
+    {
+     "file": "preprocessing/_target_encoder.py",
+     "line": 623,
+     "code": "X_out[X_unknown_mask[:, feat_idx], e_idx] = target_mean[mean_idx]"
+    },
+    {
+     "file": "covariance/_graph_lasso.py",
+     "line": 213,
+     "code": "covariance_[indices != idx, idx] = coefs"
+    }
+   ],
+   "functions: where(...) with 3 arguments": [
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1227,
+     "code": "precision = xp.where(ps != 0, xp.divide(tps, ps), 0.0)"
+    },
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1584,
+     "code": "y_score_masked = xp.where(y_true_bool, y_score, xp.inf)"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1810,
+     "code": "denom = xp.where(denom == 0, xp.asarray(1, dtype=dtype, device=device), denom)"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1809,
+     "code": "nom = xp.where(denom == 0, xp.asarray(0, dtype=dtype, device=device), nom)"
+    },
+    {
+     "file": "metrics/cluster/_supervised.py",
+     "line": 939,
+     "code": "mi = np.where(np.abs(mi) < np.finfo(mi.dtype).eps, 0.0, mi)"
+    },
+    {
+     "file": "cluster/_bicluster.py",
+     "line": 36,
+     "code": "col_diag = np.where(np.isnan(col_diag), 0, col_diag)"
+    },
+    {
+     "file": "cluster/_bicluster.py",
+     "line": 35,
+     "code": "row_diag = np.where(np.isnan(row_diag), 0, row_diag)"
+    },
+    {
+     "file": "utils/_array_api.py",
+     "line": 978,
+     "code": "return xp.where(x == 0.0, xp.asarray(0.0, dtype=temp.dtype, device=device), temp)"
+    }
+   ],
+   "two_arrays: two masks": [
+    {
+     "file": "semi_supervised/_label_propagation.py",
+     "line": 287,
+     "code": "self.label_distributions_[y == label, classes == label] = 1"
+    }
+   ],
+   "mask: beside another array": [
+    {
+     "file": "semi_supervised/_label_propagation.py",
+     "line": 287,
+     "code": "self.label_distributions_[y == label, classes == label] = 1"
+    }
+   ],
+   "ints_write: written, `a[i] = x`": [
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 300,
+     "code": "self.labeled_iter_[selected_full] = self.n_iter_"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 299,
+     "code": "has_label[selected_full] = True"
+    },
+    {
+     "file": "semi_supervised/_self_training.py",
+     "line": 298,
+     "code": "self.transduction_[selected_full] = pred[selected]"
+    },
+    {
+     "file": "feature_extraction/text.py",
+     "line": 1232,
+     "code": "new_mask[np.where(mask)[0][mask_inds]] = True"
+    },
+    {
+     "file": "metrics/_classification.py",
+     "line": 3588,
+     "code": "mask[np.arange(y_true.shape[0]), y_true] = False"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 863,
+     "code": "self.bars_[bar_idx] = ax.bar(feature_values, avg_preds, **bar_kw)[0]"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1069,
+     "code": "self.heatmaps_[heatmap_idx] = im"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1053,
+     "code": "text[row, col] = ax.text(col, row, text_data, **text_kwargs)"
+    }
+   ],
+   "mask_read: written back through the same mask": [
+    {
+     "file": "decomposition/_nmf.py",
+     "line": 359,
+     "code": "H[H == 0] = abs(avg * rng.standard_normal(size=len(H[H == 0])) / 100)"
+    },
+    {
+     "file": "decomposition/_nmf.py",
+     "line": 358,
+     "code": "W[W == 0] = abs(avg * rng.standard_normal(size=len(W[W == 0])) / 100)"
+    },
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1982,
+     "code": "gain[~all_irrelevant] /= normalizing_gain[~all_irrelevant]"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 2057,
+     "code": "X.data[mask] /= norms_elementwise[mask]"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3595,
+     "code": "x_inv[~pos] = 1 - np.exp(-x[~pos])"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3593,
+     "code": "x_inv[~pos] = 1 - np.power(-(2 - lmbda) * x[~pos] + 1, 1 / (2 - lmbda))"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3589,
+     "code": "x_inv[pos] = np.power(x[pos] * lmbda + 1, 1 / lmbda) - 1"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3587,
+     "code": "x_inv[pos] = np.exp(x[pos]) - 1"
+    }
+   ],
+   "mask_update: something read through the same mask, `a[m] = f(b[m])`": [
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1982,
+     "code": "gain[~all_irrelevant] /= normalizing_gain[~all_irrelevant]"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 2057,
+     "code": "X.data[mask] /= norms_elementwise[mask]"
+    },
+    {
+     "file": "linear_model/_glm/_newton_solver.py",
+     "line": 1158,
+     "code": "y_cd[mask] -= self.grad_pointwise[mask] / self.hess_pointwise[mask]"
+    },
+    {
+     "file": "linear_model/_glm/_newton_solver.py",
+     "line": 1432,
+     "code": "z[mask] -= self.grad_pointwise[mask] / self.hess_pointwise[mask]"
+    }
+   ],
+   "mask_update: a number, `a[m] = 0`": [
+    {
+     "file": "ensemble/_bagging.py",
+     "line": 1460,
+     "code": "n_predictions[mask] += 1"
+    },
+    {
+     "file": "ensemble/_gb.py",
+     "line": 208,
+     "code": "hessian[y == 0] *= -1"
+    },
+    {
+     "file": "preprocessing/_encoders.py",
+     "line": 1063,
+     "code": "X_int[X_int > to_drop] -= 1"
+    },
+    {
+     "file": "feature_selection/_rfe.py",
+     "line": 356,
+     "code": "ranking_[np.logical_not(support_)] += 1"
+    },
+    {
+     "file": "manifold/_t_sne.py",
+     "line": 402,
+     "code": "gains[inc] += 0.2"
+    },
+    {
+     "file": "utils/multiclass.py",
+     "line": 569,
+     "code": "votes[predictions[:, k] == 1, j] += 1"
+    },
+    {
+     "file": "utils/multiclass.py",
+     "line": 568,
+     "code": "votes[predictions[:, k] == 0, i] += 1"
+    },
+    {
+     "file": "gaussian_process/kernels.py",
+     "line": 1703,
+     "code": "K[K == 0.0] += np.finfo(float).eps  # strict zeros result in nan"
+    }
+   ],
+   "ellipsis: first, `a[..., 0]`": [
+    {
+     "file": "ensemble/_forest.py",
+     "line": 554,
+     "code": "oob_pred[..., k] /= n_oob_pred[..., [k]]"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 554,
+     "code": "oob_pred[..., k] /= n_oob_pred[..., [k]]"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 719,
+     "code": "y_pred = y_pred[..., np.newaxis]"
+    },
+    {
+     "file": "cluster/_feature_agglomeration.py",
+     "line": 76,
+     "code": "return X[..., inverse]"
+    },
+    {
+     "file": "utils/stats.py",
+     "line": 242,
+     "code": "result = result[..., 0]"
+    },
+    {
+     "file": "utils/stats.py",
+     "line": 239,
+     "code": "result[..., p_idx] = array[percentile_in_sorted, col_indices]"
+    },
+    {
+     "file": "utils/stats.py",
+     "line": 172,
+     "code": "adjusted_percentile_rank = p_rank / 100 * weight_cdf[..., -1]"
+    },
+    {
+     "file": "gaussian_process/_gpr.py",
+     "line": 645,
+     "code": "inner_term -= K_inv[..., np.newaxis]"
+    }
+   ],
+   "ellipsis: last, `a[0, ...]`": [
+    {
+     "file": "ensemble/_forest.py",
+     "line": 540,
+     "code": "oob_pred[unsampled_indices, ...] += y_pred"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1095,
+     "code": "batch_Y = Y[j:j_end, ...]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1092,
+     "code": "batch_X = X[i:i_end, ...]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1936,
+     "code": "dist_matrix[slice_, ...] = dist_func(*args, **kwargs).T"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 2006,
+     "code": "return array[index, ...]"
+    },
+    {
+     "file": "metrics/cluster/_unsupervised.py",
+     "line": 469,
+     "code": "centroids[k, ...] = centroid"
+    },
+    {
+     "file": "datasets/_lfw.py",
+     "line": 197,
+     "code": "faces[i, ...] = face"
+    },
+    {
+     "file": "utils/_indexing.py",
+     "line": 62,
+     "code": "return array[key, ...] if axis == 0 else array[:, key]"
+    }
+   ],
+   "mask_write: something read through the same mask, `a[m] = f(b[m])`": [
+    {
+     "file": "decomposition/_nmf.py",
+     "line": 359,
+     "code": "H[H == 0] = abs(avg * rng.standard_normal(size=len(H[H == 0])) / 100)"
+    },
+    {
+     "file": "decomposition/_nmf.py",
+     "line": 358,
+     "code": "W[W == 0] = abs(avg * rng.standard_normal(size=len(W[W == 0])) / 100)"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3595,
+     "code": "x_inv[~pos] = 1 - np.exp(-x[~pos])"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3593,
+     "code": "x_inv[~pos] = 1 - np.power(-(2 - lmbda) * x[~pos] + 1, 1 / (2 - lmbda))"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3589,
+     "code": "x_inv[pos] = np.power(x[pos] * lmbda + 1, 1 / lmbda) - 1"
+    },
+    {
+     "file": "preprocessing/_data.py",
+     "line": 3587,
+     "code": "x_inv[pos] = np.exp(x[pos]) - 1"
+    },
+    {
+     "file": "impute/_iterative.py",
+     "line": 435,
+     "code": "imputed_values[~positive_sigmas] = mus[~positive_sigmas]"
+    },
+    {
+     "file": "cluster/_mean_shift.py",
+     "line": 549,
+     "code": "labels[bool_selector] = idxs.flatten()[bool_selector]"
+    }
+   ],
+   "two_arrays: arrays of integers": [
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 1074,
+     "code": "return predictions[np.arange(_num_samples(X)), median_estimators]"
+    },
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 1071,
+     "code": "median_estimators = sorted_idx[np.arange(_num_samples(X)), median_idx]"
+    },
+    {
+     "file": "feature_extraction/image.py",
+     "line": 452,
+     "code": "patches = extracted_patches[i_s, j_s, 0]"
+    },
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1738,
+     "code": "ranked = y_true[np.arange(ranking.shape[0])[:, np.newaxis], ranking]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 642,
+     "code": "values = dist[np.arange(dist.shape[0]), indices]"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1053,
+     "code": "text[row, col] = ax.text(col, row, text_data, **text_kwargs)"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1050,
+     "code": "text_data = format(data[row, col], values_format)"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1047,
+     "code": "color = cmap_max if data[row, col] < thresh else cmap_min"
+    }
+   ],
+   "ints: beside another array": [
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 1074,
+     "code": "return predictions[np.arange(_num_samples(X)), median_estimators]"
+    },
+    {
+     "file": "ensemble/_weight_boosting.py",
+     "line": 1071,
+     "code": "median_estimators = sorted_idx[np.arange(_num_samples(X)), median_idx]"
+    },
+    {
+     "file": "feature_extraction/image.py",
+     "line": 452,
+     "code": "patches = extracted_patches[i_s, j_s, 0]"
+    },
+    {
+     "file": "metrics/_ranking.py",
+     "line": 1738,
+     "code": "ranked = y_true[np.arange(ranking.shape[0])[:, np.newaxis], ranking]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 642,
+     "code": "values = dist[np.arange(dist.shape[0]), indices]"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1053,
+     "code": "text[row, col] = ax.text(col, row, text_data, **text_kwargs)"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1050,
+     "code": "text_data = format(data[row, col], values_format)"
+    },
+    {
+     "file": "inspection/_plot/partial_dependence.py",
+     "line": 1047,
+     "code": "color = cmap_max if data[row, col] < thresh else cmap_min"
+    }
+   ],
+   "mask: after whole axes or ranges, `a[:, m]`": [
+    {
+     "file": "decomposition/_kernel_pca.py",
+     "line": 374,
+     "code": "self.eigenvectors_ = self.eigenvectors_[:, self.eigenvalues_ > 0]"
+    },
+    {
+     "file": "feature_extraction/image.py",
+     "line": 81,
+     "code": "edges = edges[:, ind_mask]"
+    },
+    {
+     "file": "feature_selection/_mutual_info.py",
+     "line": 302,
+     "code": "means = np.maximum(1, np.mean(np.abs(X[:, continuous_mask]), axis=0))"
+    },
+    {
+     "file": "impute/_iterative.py",
+     "line": 648,
+     "code": "mask_missing_values = mask_missing_values[:, ~self._is_empty_feature]"
+    },
+    {
+     "file": "impute/_iterative.py",
+     "line": 647,
+     "code": "Xt = X[:, ~self._is_empty_feature]"
+    },
+    {
+     "file": "impute/_knn.py",
+     "line": 380,
+     "code": "Xc = X[:, valid_mask]"
+    },
+    {
+     "file": "impute/_knn.py",
+     "line": 378,
+     "code": "Xc[:, ~valid_mask] = 0"
+    },
+    {
+     "file": "impute/_knn.py",
+     "line": 302,
+     "code": "row_missing_idx = np.flatnonzero(mask[:, valid_mask].any(axis=1))"
+    }
+   ],
+   "ints: first, before whole axes or ranges, `a[m, :]`": [
+    {
+     "file": "metrics/pairwise.py",
+     "line": 2000,
+     "code": "return array[[index], :]"
+    },
+    {
+     "file": "datasets/_samples_generator.py",
+     "line": 2091,
+     "code": "X = X[idx, :]"
+    },
+    {
+     "file": "preprocessing/_polynomial.py",
+     "line": 1119,
+     "code": "XBS_sparse[nan_row_indices, :] = 0"
+    },
+    {
+     "file": "manifold/_spectral_embedding.py",
+     "line": 65,
+     "code": "neighbors = graph[[i], :].toarray().ravel()"
+    },
+    {
+     "file": "svm/_base.py",
+     "line": 71,
+     "code": "alpha2 = dual_coef[[class1], sv_locs[class2] : sv_locs[class2 + 1]]"
+    },
+    {
+     "file": "svm/_base.py",
+     "line": 69,
+     "code": "alpha1 = dual_coef[[class2 - 1], sv_locs[class1] : sv_locs[class1 + 1]]"
+    },
+    {
+     "file": "cluster/_agglomerative.py",
+     "line": 157,
+     "code": "mst_array = mst_array[np.argsort(mst_array.T[2], kind=\"mergesort\"), :]"
+    },
+    {
+     "file": "cluster/_agglomerative.py",
+     "line": 580,
+     "code": "mst = mst[np.argsort(mst.T[2], kind=\"mergesort\"), :]"
+    }
+   ],
+   "ellipsis: alone, `a[...]`": [
+    {
+     "file": "datasets/_samples_generator.py",
+     "line": 303,
+     "code": "X_k[...] = np.dot(X_k, A)  # introduce random covariance"
+    },
+    {
+     "file": "linear_model/_least_angle.py",
+     "line": 773,
+     "code": "least_squares[...] = 1"
+    }
+   ],
+   "functions: compress(...)": [
+    {
+     "file": "preprocessing/_label.py",
+     "line": 1064,
+     "code": "return [tuple(self.classes_.compress(indicators)) for indicators in yt]"
+    },
+    {
+     "file": "cluster/_optics.py",
+     "line": 684,
+     "code": "unproc = np.compress(~np.take(processed, indices), indices)"
+    },
+    {
+     "file": "utils/_indexing.py",
+     "line": 118,
+     "code": "return list(compress(X, key))"
+    },
+    {
+     "file": "neighbors/_base.py",
+     "line": 366,
+     "code": "indices = np.compress(mask, graph.indices)"
+    },
+    {
+     "file": "neighbors/_base.py",
+     "line": 365,
+     "code": "data = np.compress(mask, graph.data)"
+    }
+   ],
+   "functions: ix_(...)": [
+    {
+     "file": "utils/graph.py",
+     "line": 145,
+     "code": "D = X[np.ix_(idx_i, idx_j)]"
+    },
+    {
+     "file": "utils/metaestimators.py",
+     "line": 168,
+     "code": "X_subset = X[np.ix_(indices, train_indices)]"
+    },
+    {
+     "file": "utils/metaestimators.py",
+     "line": 166,
+     "code": "X_subset = X[np.ix_(indices, indices)]"
+    }
+   ],
+   "functions: take_along_axis(...)": [
+    {
+     "file": "utils/stats.py",
+     "line": 156,
+     "code": "sorted_nan_mask = xp.take_along_axis(xp.isnan(array), sorted_idx, axis=0)"
+    },
+    {
+     "file": "utils/stats.py",
+     "line": 146,
+     "code": "sorted_weights = xp.take_along_axis(sample_weight, sorted_idx, axis=0)"
+    }
+   ]
+  },
+  "commit": "d7914e80432c3d0ae44911ab67b4aeb0e3c2d391"
+ },
+ "SciPy": {
+  "files": 341,
+  "mask": {
+   "alone, `a[m]`": 1172,
+   "read, `a[m]`": 699,
+   "written, `a[m] = x`": 494,
+   "... of which written as `xpx.at(a)[m]`": 51,
+   "updated, `a[m] += x`": 33,
+   "with a number, `a[m, 0]`": 22,
+   "first, before whole axes or ranges, `a[m, :]`": 19,
+   "after whole axes or ranges, `a[:, m]`": 12,
+   "beside another array": 1
+  },
+  "mask_read": {
+   "kept, as a shorter array": 470,
+   "written back through the same mask": 214,
+   "folded to a number at once, `sum(a[m])`": 15
+  },
+  "mask_write": {
+   "anything else": 183,
+   "a number, `a[m] = 0`": 156,
+   "something read through the same mask, `a[m] = f(b[m])`": 155
+  },
+  "mask_update": {
+   "anything else": 15,
+   "a number, `a[m] = 0`": 12,
+   "something read through the same mask, `a[m] = f(b[m])`": 6
+  },
+  "ints": {
+   "alone, `a[m]`": 182,
+   "read": 182,
+   "written": 88,
+   "with a number, `a[m, 0]`": 35,
+   "beside another array": 20,
+   "after whole axes or ranges, `a[:, m]`": 18,
+   "first, before whole axes or ranges, `a[m, :]`": 13,
+   "with a number and a slice": 2
+  },
+  "ints_read": {},
+  "ints_write": {
+   "written, `a[i] = x`": 74,
+   "updated, `a[i] += x`": 14
+  },
+  "two_arrays": {
+   "arrays of integers": 11,
+   "arrays of integers, and a slice": 9,
+   "two masks": 1
+  },
+  "ellipsis": {
+   "first, `a[..., 0]`": 595,
+   "last, `a[0, ...]`": 193,
+   "alone, `a[...]`": 58
+  },
+  "functions": {
+   "where(...) with 3 arguments": 323,
+   "xpx.at(x)[...]": 309,
+   "apply_where(...)": 142,
+   "nonzero(...)": 80,
+   "xpx.at(x)[mask]": 68,
+   "place(...)": 67,
+   "take_along_axis(...)": 49,
+   "take(...)": 35,
+   "where(...) with 1 argument": 17,
+   "ix_(...)": 7,
+   "flatnonzero(...)": 5,
+   "compress(...)": 5,
+   "putmask(...)": 4,
+   "put_along_axis(...)": 3
+  },
+  "examples": {
+   "mask: alone, `a[m]`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 594,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 593,
+     "code": "work.status = xpx.at(work.status)[i].set(_EERRORINCREASE)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 583,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 582,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._EVALUEERR)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 581,
+     "code": "work.df = xpx.at(work.df)[i].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 577,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 576,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._ECONVERGED)"
+    }
+   ],
+   "mask: written, `a[m] = x`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 594,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 593,
+     "code": "work.status = xpx.at(work.status)[i].set(_EERRORINCREASE)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 583,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 582,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._EVALUEERR)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 581,
+     "code": "work.df = xpx.at(work.df)[i].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 577,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 576,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._ECONVERGED)"
+    }
+   ],
+   "mask: ... of which written as `xpx.at(a)[m]`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 594,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 593,
+     "code": "work.status = xpx.at(work.status)[i].set(_EERRORINCREASE)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 583,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 582,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._EVALUEERR)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 581,
+     "code": "work.df = xpx.at(work.df)[i].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 577,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 576,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._ECONVERGED)"
+    }
+   ],
+   "mask_write: a number, `a[m] = 0`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 594,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 583,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 581,
+     "code": "work.df = xpx.at(work.df)[i].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 577,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "_lib/_testutils.py",
+     "line": 453,
+     "code": "replacements[rng.random(len(replacements)) > 0.5] = 1"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1137,
+     "code": "gd[singular] = 0"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 183,
+     "code": "out[(x < -2) | (x > 2)] = 0"
+    }
+   ],
+   "functions: xpx.at(x)[...]": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 500,
+     "code": "x_eval = xpx.at(x_eval)[il].set(work.x[il][:, xp.newaxis] - hr[il])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 499,
+     "code": "x_eval = xpx.at(x_eval)[ic].set(work.x[ic][:, xp.newaxis] + hc[ic])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 498,
+     "code": "x_eval = xpx.at(x_eval)[ir].set(work.x[ir][:, xp.newaxis] + hr[ir])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 558,
+     "code": "work.df = xpx.at(work.df)[il].multiply(-1)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 557,
+     "code": "work.df = xpx.at(work.df)[io].set(fo @ wo / work.h[io])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 556,
+     "code": "work.df = xpx.at(work.df)[ic].set(fc @ wc / work.h[ic])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 552,
+     "code": "work.fs = xpx.at(work.fs)[io].set(work_fo)"
+    }
+   ],
+   "functions: xpx.at(x)[mask]": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 594,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 593,
+     "code": "work.status = xpx.at(work.status)[i].set(_EERRORINCREASE)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 583,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 582,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._EVALUEERR)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 581,
+     "code": "work.df = xpx.at(work.df)[i].set(xp.nan)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 577,
+     "code": "stop = xpx.at(stop)[i].set(True)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 576,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._ECONVERGED)"
+    }
+   ],
+   "functions: take_along_axis(...)": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 1146,
+     "code": "res.nfev = xp.take_along_axis(nfev, res_nit, axis=0)[0]"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1279,
+     "code": "yip1 = xp.take_along_axis(y, i+1, axis=-1)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1278,
+     "code": "yi = xp.take_along_axis(y, i, axis=-1)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1277,
+     "code": "xip1 = xp.take_along_axis(x, i+1, axis=-1)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1276,
+     "code": "xi = xp.take_along_axis(x, i, axis=-1)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1270,
+     "code": "y = xp.take_along_axis(y, j, axis=-1)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1269,
+     "code": "x = xp.take_along_axis(x, j, axis=-1)"
+    },
+    {
+     "file": "stats/_correlation.py",
+     "line": 28,
+     "code": "y = xp.take_along_axis(y, j, axis=-1)"
+    }
+   ],
+   "ellipsis: last, `a[0, ...]`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 1145,
+     "code": "res_nit = xp.astype(res.nit[xp.newaxis, ...], xp.int64)  # appease torch"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 554,
+     "code": "h_flipped = xp.flip(h[1:stop, ...], axis=0)"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 547,
+     "code": "h = h[:min(N, h.shape[0]), ...]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1638,
+     "code": "b = xpx.at(b)[i, ...].set(b_i)"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1636,
+     "code": "poly_i = xp.asarray(_pu.poly(z[i, ...], xp=xp), dtype=result_dtype)"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1628,
+     "code": "temp = _pu.poly(z[0, ...], xp=xp)"
+    },
+    {
+     "file": "signal/_fir_filter_design.py",
+     "line": 563,
+     "code": "left, right = bands[0, ...]"
+    },
+    {
+     "file": "signal/_peak_finding.py",
+     "line": 662,
+     "code": "return interval[0, ...], interval[1, ...]"
+    }
+   ],
+   "mask_write: anything else": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 593,
+     "code": "work.status = xpx.at(work.status)[i].set(_EERRORINCREASE)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 582,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._EVALUEERR)"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 576,
+     "code": "work.status = xpx.at(work.status)[i].set(eim._ECONVERGED)"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 647,
+     "code": "res[cond3] = result"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 731,
+     "code": "res[cond3] = result"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 133,
+     "code": "r = xpx.at(r)[inf].set(xp.sum(weights * support_values) / xp.sum(weights))"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 165,
+     "code": "A_reduced[elements_col0_only, :k] = A_kept[elements_col0_only, 1: k + 1]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 158,
+     "code": "A_reduced[elements_col0_only, :k] = A_kept[elements_col0_only, 1: k + 1]"
+    }
+   ],
+   "functions: where(...) with 3 arguments": [
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1289,
+     "code": "res = xp.where(x1 > xr, right, res)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1288,
+     "code": "res = xp.where(x1 < xl, left, res)"
+    },
+    {
+     "file": "signal/_signaltools.py",
+     "line": 1827,
+     "code": "out = xp.where(lVar < noise, lMean, res)"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 1915,
+     "code": "x /= np.where(norm > 1e-10, norm, 1.0)"
+    },
+    {
+     "file": "signal/_waveforms.py",
+     "line": 80,
+     "code": "y = xp.where(mask3, (xp.pi*(w + 1) - tmod)/(xp.pi*safe_1mw), y)"
+    },
+    {
+     "file": "signal/_waveforms.py",
+     "line": 79,
+     "code": "safe_1mw = xp.where(w == 1, one, 1 - w)"
+    },
+    {
+     "file": "signal/_waveforms.py",
+     "line": 75,
+     "code": "y = xp.where(mask2, (tmod - xp.pi*safe_w)/(xp.pi*safe_w), y)"
+    },
+    {
+     "file": "signal/_waveforms.py",
+     "line": 74,
+     "code": "safe_w = xp.where(w == 0, one, w)"
+    }
+   ],
+   "ellipsis: first, `a[..., 0]`": [
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1286,
+     "code": "right = y[..., -1:] if right is None else right"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1285,
+     "code": "left = y[..., 0:1] if left is None else left"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1284,
+     "code": "xr = x[..., -1:]"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1283,
+     "code": "xl = x[..., 0:1]"
+    },
+    {
+     "file": "signal/_czt.py",
+     "line": 355,
+     "code": "y = y[..., self._yidx] * self._wk2"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 558,
+     "code": "h = h[..., 0]"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1122,
+     "code": "yield x1[..., k_:k_ + self.m_num]"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1119,
+     "code": "x1 = x[..., k0:k1]"
+    }
+   ],
+   "functions: take(...)": [
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1330,
+     "code": "return xp.take(data, indices, axis=axis)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1318,
+     "code": "return xp.take(data, indices, axis=axis)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1305,
+     "code": "return np.take(data, indices, axis=axis, mode=mode)"
+    },
+    {
+     "file": "signal/_signaltools.py",
+     "line": 3136,
+     "code": "return np.take(p, indx, 0), indx"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 67,
+     "code": "f = xp.take(f, uni, axis=0)"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 64,
+     "code": "f = xp.take(f, xp.nonzero(to_keep)[0], axis=0)"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 579,
+     "code": "C_m = xp.take(C[:, : m + 1], xp.nonzero(i0)[0], axis=1)"
+    },
+    {
+     "file": "interpolate/_interpolate.py",
+     "line": 352,
+     "code": "fill_value = (np.take(self.y, 0, axis), np.nan)"
+    }
+   ],
+   "mask: read, `a[m]`": [
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 350,
+     "code": "work.args = [arg[proceed] for arg in work.args]"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 349,
+     "code": "work[key] = val[proceed] if getattr(val, 'ndim', 0) > 0 else val"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 341,
+     "code": "active = active[proceed]"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 374,
+     "code": "val = val[mask] if getattr(val, 'ndim', 0) > 0 else val"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 372,
+     "code": "active_mask = active[mask]"
+    },
+    {
+     "file": "_lib/_testutils.py",
+     "line": 454,
+     "code": "shapes[i][ndim - j:][mask] = replacements[mask]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 757,
+     "code": "roots[unstable] = 1.0 / np.conj(roots[unstable])"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 756,
+     "code": "gain = np.prod(np.abs(roots[unstable]))"
+    }
+   ],
+   "mask_read: kept, as a shorter array": [
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 350,
+     "code": "work.args = [arg[proceed] for arg in work.args]"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 349,
+     "code": "work[key] = val[proceed] if getattr(val, 'ndim', 0) > 0 else val"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 341,
+     "code": "active = active[proceed]"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 374,
+     "code": "val = val[mask] if getattr(val, 'ndim', 0) > 0 else val"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 372,
+     "code": "active_mask = active[mask]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 756,
+     "code": "gain = np.prod(np.abs(roots[unstable]))"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1392,
+     "code": "zn = z[z.imag < 0]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1391,
+     "code": "zp = z[z.imag > 0]"
+    }
+   ],
+   "functions: where(...) with 1 argument": [
+    {
+     "file": "_lib/_testutils.py",
+     "line": 457,
+     "code": "j = np.where(shape != 1)[0][0] if np.any(shape != 1) else ndim"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 83,
+     "code": "rows = np.where(in_band)[0]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 2919,
+     "code": "mask = np.where(t[j + order - 1] - t[j] > 0)"
+    },
+    {
+     "file": "interpolate/_regrid.py",
+     "line": 722,
+     "code": "iy = np.where((y >= yb) & (y <= ye))[0]"
+    },
+    {
+     "file": "interpolate/_regrid.py",
+     "line": 721,
+     "code": "ix = np.where((x >= xb) & (x <= xe))[0]"
+    },
+    {
+     "file": "stats/_fit.py",
+     "line": 705,
+     "code": "clipped = np.where(guess_clipped != guess_rounded)[0]"
+    },
+    {
+     "file": "stats/_fit.py",
+     "line": 698,
+     "code": "rounded = np.where(guess_rounded != guess_array)[0]"
+    },
+    {
+     "file": "stats/_mgc.py",
+     "line": 512,
+     "code": "max_corr_index = np.where((stat_mgc_map >= max_corr) & sig_connect)"
+    }
+   ],
+   "mask_read: written back through the same mask": [
+    {
+     "file": "_lib/_testutils.py",
+     "line": 454,
+     "code": "shapes[i][ndim - j:][mask] = replacements[mask]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 757,
+     "code": "roots[unstable] = 1.0 / np.conj(roots[unstable])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 637,
+     "code": "res[cond2] = cspline1d_eval(cj, 2 * (N - 1) - newx[cond2])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 636,
+     "code": "res[cond1] = cspline1d_eval(cj, -newx[cond1])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 721,
+     "code": "res[cond2] = qspline1d_eval(cj, 2 * (N - 1) - newx[cond2])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 720,
+     "code": "res[cond1] = qspline1d_eval(cj, -newx[cond1])"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 166,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 162,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    }
+   ],
+   "mask_write: something read through the same mask, `a[m] = f(b[m])`": [
+    {
+     "file": "_lib/_testutils.py",
+     "line": 454,
+     "code": "shapes[i][ndim - j:][mask] = replacements[mask]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 757,
+     "code": "roots[unstable] = 1.0 / np.conj(roots[unstable])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 637,
+     "code": "res[cond2] = cspline1d_eval(cj, 2 * (N - 1) - newx[cond2])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 636,
+     "code": "res[cond1] = cspline1d_eval(cj, -newx[cond1])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 721,
+     "code": "res[cond2] = qspline1d_eval(cj, 2 * (N - 1) - newx[cond2])"
+    },
+    {
+     "file": "signal/_spline_filters.py",
+     "line": 720,
+     "code": "res[cond1] = qspline1d_eval(cj, -newx[cond1])"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 166,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 162,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    }
+   ],
+   "functions: place(...)": [
+    {
+     "file": "_lib/_util.py",
+     "line": 99,
+     "code": "np.place(out, cond, func(*temp))"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 8361,
+     "code": "np.place(g2, mask, vals)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 8354,
+     "code": "np.place(g1, mask, vals)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 8348,
+     "code": "np.place(mu2, mask, bt / (bt-2.0) / (bt-1.0)**2)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 8343,
+     "code": "np.place(mu, mask, bt / (bt-1.0))"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 1250,
+     "code": "place(out0, cond, g2)"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 1225,
+     "code": "place(out0, cond, g1)"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 1209,
+     "code": "place(out0, cond, mu2 * scale * scale)"
+    }
+   ],
+   "ints: alone, `a[m]`": [
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1409,
+     "code": "chunk[...] = chunk[np.lexsort([abs(chunk.imag)])]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1379,
+     "code": "z = z[np.lexsort((abs(z.imag), z.real))]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1808,
+     "code": "mask = np.isreal(fro[order])"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 2104,
+     "code": "p2 = p[p2_idx]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 2103,
+     "code": "p2_idx = prealidx[idx_worst(p[prealidx])]"
+    },
+    {
+     "file": "signal/_peak_finding.py",
+     "line": 1219,
+     "code": "cols = np.array(line[1])[sortargs]"
+    },
+    {
+     "file": "signal/_peak_finding.py",
+     "line": 1218,
+     "code": "rows = np.array(line[0])[sortargs]"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 27,
+     "code": "return arr[idxs]"
+    }
+   ],
+   "ints: read": [
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1409,
+     "code": "chunk[...] = chunk[np.lexsort([abs(chunk.imag)])]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1379,
+     "code": "z = z[np.lexsort((abs(z.imag), z.real))]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1808,
+     "code": "mask = np.isreal(fro[order])"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 2104,
+     "code": "p2 = p[p2_idx]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 2103,
+     "code": "p2_idx = prealidx[idx_worst(p[prealidx])]"
+    },
+    {
+     "file": "signal/_fir_filter_design.py",
+     "line": 1154,
+     "code": "c = desired[:, [0]] - bands[:, [0]] * m"
+    },
+    {
+     "file": "signal/_fir_filter_design.py",
+     "line": 1154,
+     "code": "c = desired[:, [0]] - bands[:, [0]] * m"
+    },
+    {
+     "file": "signal/_ltisys.py",
+     "line": 2770,
+     "code": "mu2 = e_vec[:, e_val_idx[-2], np.newaxis]"
+    }
+   ],
+   "ellipsis: alone, `a[...]`": [
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1409,
+     "code": "chunk[...] = chunk[np.lexsort([abs(chunk.imag)])]"
+    },
+    {
+     "file": "interpolate/_cubic.py",
+     "line": 571,
+     "code": "t = xpx.at(t)[...].set(mk)"
+    },
+    {
+     "file": "interpolate/_interpolate.py",
+     "line": 515,
+     "code": "out[...] = np.nan"
+    },
+    {
+     "file": "interpolate/_interpolate.py",
+     "line": 899,
+     "code": "r2[...] = r"
+    },
+    {
+     "file": "stats/_bws_test.py",
+     "line": 74,
+     "code": "By_num = xpx.at(By_num)[...].multiply(xp.abs(By_num))"
+    },
+    {
+     "file": "stats/_bws_test.py",
+     "line": 73,
+     "code": "Bx_num = xpx.at(Bx_num)[...].multiply(xp.abs(Bx_num))"
+    },
+    {
+     "file": "stats/_bws_test.py",
+     "line": 71,
+     "code": "By_num = xpx.at(By_num)[...].multiply(By_num)"
+    },
+    {
+     "file": "stats/_bws_test.py",
+     "line": 70,
+     "code": "Bx_num = xpx.at(Bx_num)[...].multiply(Bx_num)"
+    }
+   ],
+   "functions: nonzero(...)": [
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1402,
+     "code": "run_stops = np.nonzero(diffs < 0)[0]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1401,
+     "code": "run_starts = np.nonzero(diffs > 0)[0]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1811,
+     "code": "return order[np.nonzero(mask)[0][0]]"
+    },
+    {
+     "file": "signal/_peak_finding.py",
+     "line": 100,
+     "code": "return xp.nonzero(results)"
+    },
+    {
+     "file": "signal/_peak_finding.py",
+     "line": 1158,
+     "code": "has_relmax = np.nonzero(all_max_cols.any(axis=1))[0]"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 64,
+     "code": "f = xp.take(f, xp.nonzero(to_keep)[0], axis=0)"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 136,
+     "code": "ii = xp.nonzero(xp.isnan(r))[0]"
+    },
+    {
+     "file": "interpolate/_bary_rational.py",
+     "line": 579,
+     "code": "C_m = xp.take(C[:, : m + 1], xp.nonzero(i0)[0], axis=1)"
+    }
+   ],
+   "functions: flatnonzero(...)": [
+    {
+     "file": "signal/_filter_design.py",
+     "line": 2102,
+     "code": "prealidx = np.flatnonzero(np.isreal(p))"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1857,
+     "code": "m0 = np.flatnonzero(self.win.real**2 + self.win.imag**2)[0]"
+    },
+    {
+     "file": "sparse/_compressed.py",
+     "line": 540,
+     "code": "major_index = np.flatnonzero(np.diff(self.indptr))"
+    },
+    {
+     "file": "sparse/_csr.py",
+     "line": 206,
+     "code": "spot = np.flatnonzero(self.indices == idx)"
+    },
+    {
+     "file": "optimize/_linprog_util.py",
+     "line": 805,
+     "code": "i = np.flatnonzero(i_f)"
+    }
+   ],
+   "functions: compress(...)": [
+    {
+     "file": "signal/_filter_design.py",
+     "line": 5575,
+     "code": "snew = np.compress(abs(s) > EPSILON, s, axis=-1)"
+    },
+    {
+     "file": "sparse/_data.py",
+     "line": 209,
+     "code": "value = np.compress(mask, value)"
+    },
+    {
+     "file": "sparse/_data.py",
+     "line": 208,
+     "code": "major_index = np.compress(mask, major_index).astype(idx_dtype, copy=False)"
+    },
+    {
+     "file": "io/matlab/_mio5.py",
+     "line": 930,
+     "code": "out_str = zlib.compress(stream.getvalue())"
+    }
+   ],
+   "ints: after whole axes or ranges, `a[:, m]`": [
+    {
+     "file": "signal/_fir_filter_design.py",
+     "line": 1154,
+     "code": "c = desired[:, [0]] - bands[:, [0]] * m"
+    },
+    {
+     "file": "signal/_fir_filter_design.py",
+     "line": 1154,
+     "code": "c = desired[:, [0]] - bands[:, [0]] * m"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 629,
+     "code": "result[:, a] = flatcount[np.newaxis, :]"
+    },
+    {
+     "file": "stats/_mgc.py",
+     "line": 28,
+     "code": "permy = self.y[order][:, order]"
+    },
+    {
+     "file": "stats/_mstats_basic.py",
+     "line": 711,
+     "code": "result = _spearmanr_2cols(x[:, [var1, var2]])"
+    },
+    {
+     "file": "stats/_qmc.py",
+     "line": 2498,
+     "code": "Rs = np.sqrt(-2 * np.log(samples[:, even]))"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 374,
+     "code": "diff[:, update_ind] = diff_new[:, update]"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 361,
+     "code": "f_new = fun(t, y[:, None] + h_vecs[:, ind])"
+    }
+   ],
+   "mask_read: folded to a number at once, `sum(a[m])`": [
+    {
+     "file": "signal/_fir_filter_design.py",
+     "line": 1394,
+     "code": "h_temp += 1e-7 * xp.min(h_temp[h_temp > 0])  # don't let log blow up"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 502,
+     "code": "return np.sum(x[finite_x]), bad_count"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 1585,
+     "code": "return -np.sum(logff[finite_logff], axis=0) + penalty"
+    },
+    {
+     "file": "stats/_hypotests.py",
+     "line": 382,
+     "code": "pvalue = np.sum((prob_x1 * prob_x2)[indicator])"
+    },
+    {
+     "file": "stats/_hypotests.py",
+     "line": 1603,
+     "code": "return np.float64(np.sum(freq[value >= zeta]) / combinations)"
+    },
+    {
+     "file": "stats/_qmc.py",
+     "line": 619,
+     "code": "sum_ = sum(sum_[mask])"
+    },
+    {
+     "file": "sparse/_coo.py",
+     "line": 594,
+     "code": "return self.data[index_mask].sum().astype(self.dtype, copy=False)"
+    },
+    {
+     "file": "special/_testutils.py",
+     "line": 296,
+     "code": "msg.append(f\"Max |rdiff|: {rdiff[bad_j].max():g}\")"
+    }
+   ],
+   "ints: with a number and a slice": [
+    {
+     "file": "signal/_ltisys.py",
+     "line": 2770,
+     "code": "mu2 = e_vec[:, e_val_idx[-2], np.newaxis]"
+    },
+    {
+     "file": "signal/_ltisys.py",
+     "line": 2769,
+     "code": "mu1 = e_vec[:, e_val_idx[-1], np.newaxis]"
+    }
+   ],
+   "functions: apply_where(...)": [
+    {
+     "file": "signal/_polyutils.py",
+     "line": 96,
+     "code": "s = xpx.apply_where(sing_val_mask, (s,), lambda x: 1. / x, fill_value=0.)"
+    },
+    {
+     "file": "stats/_binomtest.py",
+     "line": 336,
+     "code": "pval = xpx.apply_where(k < p*n, (d, k, p, n), k_lt_pn,  k_gte_pn)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 1620,
+     "code": "return xpx.apply_where(df < 300, df, regular_formula, asymptotic_formula)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3308,
+     "code": "return xpx.apply_where(c != 0, c, __munp, fill_value=sc.gamma(n + 1))"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3507,
+     "code": "gamk = xpx.apply_where(abs(c) >= eps, c, gamk_f, fill_value=-_EULER)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3503,
+     "code": "gam2k = xpx.apply_where(abs(c) >= 1e-7, c, gam2k_f, fill_value=np.pi**2.0/6.0)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3662,
+     "code": "return xpx.apply_where(a < 250, a, regular_formula, asymptotic_formula)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3965,
+     "code": "return xpx.apply_where(a >= 200, (a, c), asymptotic, regular)"
+    }
+   ],
+   "ints: with a number, `a[m, 0]`": [
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 84,
+     "code": "col[rows] = A_packed[rows, p[rows]]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 1824,
+     "code": "VT[np.arange(bs) - bs, np.arange(bs)] = 1"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 1820,
+     "code": "VT[np.arange(bs), np.arange(bs) - bs] = 1"
+    },
+    {
+     "file": "interpolate/_fitpack_repro.py",
+     "line": 701,
+     "code": "self.offset = np.r_[np.arange(nc, dtype=np.int64), b_offset]"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 635,
+     "code": "result[vv, a] = flatsum"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 622,
+     "code": "result[vv, a] = std"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 611,
+     "code": "result[vv, a] = flatsum[a] / flatcount[a]"
+    },
+    {
+     "file": "stats/_stats_pythran.py",
+     "line": 171,
+     "code": "medintercept_j = np.median(z[id_nonzero] / deltax[j, id_nonzero])"
+    }
+   ],
+   "ints: written": [
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 84,
+     "code": "col[rows] = A_packed[rows, p[rows]]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 1824,
+     "code": "VT[np.arange(bs) - bs, np.arange(bs)] = 1"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 1820,
+     "code": "VT[np.arange(bs), np.arange(bs) - bs] = 1"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 2920,
+     "code": "d[mask] = (order - 1) / (t[j[mask] + order - 1] - t[j[mask]])"
+    },
+    {
+     "file": "interpolate/_polyint.py",
+     "line": 777,
+     "code": "inv_permute[permute] = np.arange(self.n)"
+    },
+    {
+     "file": "interpolate/_polyint.py",
+     "line": 903,
+     "code": "p[r[:-1]] = self.yi[r[-1]]"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 635,
+     "code": "result[vv, a] = flatsum"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 629,
+     "code": "result[:, a] = flatcount[np.newaxis, :]"
+    }
+   ],
+   "ints_write: written, `a[i] = x`": [
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 84,
+     "code": "col[rows] = A_packed[rows, p[rows]]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 1824,
+     "code": "VT[np.arange(bs) - bs, np.arange(bs)] = 1"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 1820,
+     "code": "VT[np.arange(bs), np.arange(bs) - bs] = 1"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 2920,
+     "code": "d[mask] = (order - 1) / (t[j[mask] + order - 1] - t[j[mask]])"
+    },
+    {
+     "file": "interpolate/_polyint.py",
+     "line": 777,
+     "code": "inv_permute[permute] = np.arange(self.n)"
+    },
+    {
+     "file": "interpolate/_polyint.py",
+     "line": 903,
+     "code": "p[r[:-1]] = self.yi[r[-1]]"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 635,
+     "code": "result[vv, a] = flatsum"
+    },
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 629,
+     "code": "result[:, a] = flatcount[np.newaxis, :]"
+    }
+   ],
+   "mask: first, before whole axes or ranges, `a[m, :]`": [
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 166,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 166,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 165,
+     "code": "A_reduced[elements_col0_only, :k] = A_kept[elements_col0_only, 1: k + 1]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 165,
+     "code": "A_reduced[elements_col0_only, :k] = A_kept[elements_col0_only, 1: k + 1]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 162,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 162,
+     "code": "A_reduced[elements_last_only, :k] = A_kept[elements_last_only, :k]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 158,
+     "code": "A_reduced[elements_col0_only, :k] = A_kept[elements_col0_only, 1: k + 1]"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 158,
+     "code": "A_reduced[elements_col0_only, :k] = A_kept[elements_col0_only, 1: k + 1]"
+    }
+   ],
+   "functions: ix_(...)": [
+    {
+     "file": "interpolate/_regrid.py",
+     "line": 726,
+     "code": "return x[ix], y[iy], Z[np.ix_(ix, iy)], np.s_[ix], np.s_[iy]"
+    },
+    {
+     "file": "stats/_multivariate.py",
+     "line": 951,
+     "code": "cov = cov_object.covariance[np.ix_(dims, dims)]"
+    },
+    {
+     "file": "stats/_multivariate.py",
+     "line": 5533,
+     "code": "shape = shape[np.ix_(dims, dims)]"
+    },
+    {
+     "file": "stats/_qmvnt.py",
+     "line": 553,
+     "code": "return _bvn(a[nonzero], b[nonzero], A[np.ix_(nonzero, nonzero)])"
+    },
+    {
+     "file": "special/_mptestutils.py",
+     "line": 177,
+     "code": "args = np.array(np.broadcast_arrays(*np.ix_(*args))).reshape(nargs, -1).T"
+    },
+    {
+     "file": "linalg/_decomp_lu.py",
+     "line": 381,
+     "code": "nd_ix = np.ix_(*([np.arange(x) for x in nd]+[np.arange(m)]))"
+    },
+    {
+     "file": "optimize/_lsq/trf_linear.py",
+     "line": 60,
+     "code": "R = R[np.ix_(nns, nns)]"
+    }
+   ],
+   "ints_write: updated, `a[i] += x`": [
+    {
+     "file": "stats/_binned_statistic.py",
+     "line": 801,
+     "code": "sampBin[i][on_edge] -= 1"
+    },
+    {
+     "file": "stats/_mannwhitneyu.py",
+     "line": 99,
+     "code": "s_array[indices] -= d"
+    },
+    {
+     "file": "stats/_mannwhitneyu.py",
+     "line": 93,
+     "code": "s_array[indices] += d"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 224,
+     "code": "new_data[other_idx, :other_d] += other.data[:, :d]"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 222,
+     "code": "new_data[other_idx, :other_d] -= other.data[:, :d]"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 220,
+     "code": "new_data[self_idx, :self_d] += self.data[:, :d]"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 210,
+     "code": "new_data[self_idx, :] += self.data"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 205,
+     "code": "new_data[other_idx, :] += other.data"
+    }
+   ],
+   "mask: with a number, `a[m, 0]`": [
+    {
+     "file": "stats/_censored_data.py",
+     "line": 41,
+     "code": "right2 = interval[right_mask, 0]"
+    },
+    {
+     "file": "stats/_censored_data.py",
+     "line": 40,
+     "code": "left2 = interval[left_mask, 1]"
+    },
+    {
+     "file": "stats/_censored_data.py",
+     "line": 39,
+     "code": "uncensored2 = interval[uncensored_mask, 0]"
+    },
+    {
+     "file": "stats/_mstats_extras.py",
+     "line": 106,
+     "code": "hd[1, prob == 0] = hd[1, prob == 1] = np.nan"
+    },
+    {
+     "file": "stats/_mstats_extras.py",
+     "line": 106,
+     "code": "hd[1, prob == 0] = hd[1, prob == 1] = np.nan"
+    },
+    {
+     "file": "stats/_mstats_extras.py",
+     "line": 104,
+     "code": "hd[0, prob == 1] = xsorted[-1]"
+    },
+    {
+     "file": "stats/_mstats_extras.py",
+     "line": 103,
+     "code": "hd[0, prob == 0] = xsorted[0]"
+    },
+    {
+     "file": "stats/_stats_py.py",
+     "line": 5741,
+     "code": "obs = np.r_[True, (x[1:] != x[:-1]) | (y[1:] != y[:-1]), True]"
+    }
+   ],
+   "functions: putmask(...)": [
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3467,
+     "code": "np.putmask(logpdf, (c == 1) & (x == 1), 0.0)"
+    },
+    {
+     "file": "stats/_continuous_distns.py",
+     "line": 3461,
+     "code": "np.putmask(logpex2, (c == 0) & (x == -np.inf), 0.0)"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 2084,
+     "code": "putmask(output, (1-cond0)+np.isnan(x), self.badvalue)"
+    },
+    {
+     "file": "stats/_distn_infrastructure.py",
+     "line": 2126,
+     "code": "putmask(output, (1-cond0)+np.isnan(x), self.badvalue)"
+    }
+   ],
+   "functions: put_along_axis(...)": [
+    {
+     "file": "stats/_morestats.py",
+     "line": 4624,
+     "code": "xp.put_along_axis(x, i, values=x.copy(), axis=axis)"
+    },
+    {
+     "file": "stats/_morestats.py",
+     "line": 4622,
+     "code": "return xp.put_along_axis(x, i, values=x, axis=axis, inplace=False)"
+    },
+    {
+     "file": "stats/_stats_py.py",
+     "line": 10372,
+     "code": "xp.put_along_axis(ordered_ranks, j, ranks, axis=-1)"
+    }
+   ],
+   "mask: updated, `a[m] += x`": [
+    {
+     "file": "stats/_multivariate.py",
+     "line": 154,
+     "code": "dims[dims < 0] += multivariate_dims"
+    },
+    {
+     "file": "stats/_univariate_distribution/_core.py",
+     "line": 1533,
+     "code": "log_mass[flip_sign] += xp.pi * 1j"
+    },
+    {
+     "file": "stats/_univariate_distribution/_distributions.py",
+     "line": 741,
+     "code": "res[res < 0] += 1"
+    },
+    {
+     "file": "stats/_univariate_distribution/_util.py",
+     "line": 903,
+     "code": "res[i_swap] += 2."
+    },
+    {
+     "file": "stats/_univariate_distribution/_util.py",
+     "line": 902,
+     "code": "res[i_swap] *= -1"
+    },
+    {
+     "file": "stats/_univariate_distribution/_util.py",
+     "line": 900,
+     "code": "res[i_swap] *= -1."
+    },
+    {
+     "file": "sparse/_compressed.py",
+     "line": 894,
+     "code": "j[j < 0] += N"
+    },
+    {
+     "file": "sparse/_compressed.py",
+     "line": 892,
+     "code": "i[i < 0] += M"
+    }
+   ],
+   "mask_update: anything else": [
+    {
+     "file": "stats/_multivariate.py",
+     "line": 154,
+     "code": "dims[dims < 0] += multivariate_dims"
+    },
+    {
+     "file": "stats/_univariate_distribution/_core.py",
+     "line": 1533,
+     "code": "log_mass[flip_sign] += xp.pi * 1j"
+    },
+    {
+     "file": "sparse/_compressed.py",
+     "line": 894,
+     "code": "j[j < 0] += N"
+    },
+    {
+     "file": "sparse/_compressed.py",
+     "line": 892,
+     "code": "i[i < 0] += M"
+    },
+    {
+     "file": "sparse/_index.py",
+     "line": 462,
+     "code": "ix[ix < 0] += length"
+    },
+    {
+     "file": "integrate/_tanhsinh.py",
+     "line": 1259,
+     "code": "nfev[i4] += 2*tmp[-1]"
+    },
+    {
+     "file": "integrate/_tanhsinh.py",
+     "line": 1230,
+     "code": "nfev[i3] += tmp[-1]"
+    },
+    {
+     "file": "integrate/_tanhsinh.py",
+     "line": 1222,
+     "code": "nfev[i2] += tmp[-1]"
+    }
+   ],
+   "mask: after whole axes or ranges, `a[:, m]`": [
+    {
+     "file": "stats/_multivariate.py",
+     "line": 232,
+     "code": "self.V = u[:, s <= eps]"
+    },
+    {
+     "file": "sparse/linalg/_special_sparse_arrays.py",
+     "line": 331,
+     "code": "ev[:, odd] = np.sqrt(2. / n) * np.sin(np.outer(theta, j[odd] + 1))"
+    },
+    {
+     "file": "sparse/linalg/_special_sparse_arrays.py",
+     "line": 330,
+     "code": "ev[:, ~odd] = np.sqrt(2. / n) * np.cos(np.outer(theta, j[~odd]))"
+    },
+    {
+     "file": "optimize/_linprog_util.py",
+     "line": 795,
+     "code": "A_ub = A_ub[:, i_nf]"
+    },
+    {
+     "file": "optimize/_linprog_util.py",
+     "line": 794,
+     "code": "A_eq = A_eq[:, i_nf]"
+    },
+    {
+     "file": "optimize/_linprog_util.py",
+     "line": 787,
+     "code": "b_ub = b_ub - A_ub[:, i_f].dot(lb[i_f])"
+    },
+    {
+     "file": "optimize/_linprog_util.py",
+     "line": 786,
+     "code": "b_eq = b_eq - A_eq[:, i_f].dot(lb[i_f])"
+    },
+    {
+     "file": "optimize/_minimize.py",
+     "line": 1090,
+     "code": "y_out = y_out[..., ~self.i_fixed]"
+    }
+   ],
+   "two_arrays: arrays of integers, and a slice": [
+    {
+     "file": "stats/_multivariate.py",
+     "line": 6985,
+     "code": "cov[..., ii, ii] = var"
+    },
+    {
+     "file": "special/_multiufuncs.py",
+     "line": 666,
+     "code": "return out[..., 0, 0], out[..., [1, 0], [0, 1]]"
+    },
+    {
+     "file": "special/_multiufuncs.py",
+     "line": 748,
+     "code": "return out[..., 0, 0], out[..., [1, 0], [0, 1]]"
+    }
+   ],
+   "ints: beside another array": [
+    {
+     "file": "stats/_multivariate.py",
+     "line": 6985,
+     "code": "cov[..., ii, ii] = var"
+    },
+    {
+     "file": "stats/_sensitivity_analysis.py",
+     "line": 114,
+     "code": "AB[i, i] = B[i]"
+    },
+    {
+     "file": "sparse/_lil.py",
+     "line": 510,
+     "code": "new[new_r, new_c] = self[i, j]"
+    },
+    {
+     "file": "sparse/_lil.py",
+     "line": 504,
+     "code": "new[new_r, new_c] = self[i, j]"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 366,
+     "code": "scale_new = np.maximum(np.abs(f[max_ind]), np.abs(f_new[max_ind, r]))"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 365,
+     "code": "max_diff_new = np.abs(diff_new[max_ind, r])"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 360,
+     "code": "h_vecs[ind, ind] = h_new"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 353,
+     "code": "scale = np.maximum(np.abs(f[max_ind]), np.abs(f_new[max_ind, r]))"
+    }
+   ],
+   "two_arrays: arrays of integers": [
+    {
+     "file": "stats/_sensitivity_analysis.py",
+     "line": 114,
+     "code": "AB[i, i] = B[i]"
+    },
+    {
+     "file": "sparse/_lil.py",
+     "line": 510,
+     "code": "new[new_r, new_c] = self[i, j]"
+    },
+    {
+     "file": "sparse/_lil.py",
+     "line": 504,
+     "code": "new[new_r, new_c] = self[i, j]"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 366,
+     "code": "scale_new = np.maximum(np.abs(f[max_ind]), np.abs(f_new[max_ind, r]))"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 365,
+     "code": "max_diff_new = np.abs(diff_new[max_ind, r])"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 360,
+     "code": "h_vecs[ind, ind] = h_new"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 353,
+     "code": "scale = np.maximum(np.abs(f[max_ind]), np.abs(f_new[max_ind, r]))"
+    },
+    {
+     "file": "integrate/_ivp/common.py",
+     "line": 352,
+     "code": "max_diff = np.abs(diff[max_ind, r])"
+    }
+   ],
+   "mask_update: a number, `a[m] = 0`": [
+    {
+     "file": "stats/_univariate_distribution/_distributions.py",
+     "line": 741,
+     "code": "res[res < 0] += 1"
+    },
+    {
+     "file": "stats/_univariate_distribution/_util.py",
+     "line": 903,
+     "code": "res[i_swap] += 2."
+    },
+    {
+     "file": "stats/_univariate_distribution/_util.py",
+     "line": 902,
+     "code": "res[i_swap] *= -1"
+    },
+    {
+     "file": "stats/_univariate_distribution/_util.py",
+     "line": 900,
+     "code": "res[i_swap] *= -1."
+    },
+    {
+     "file": "cluster/hierarchy/_hierarchy_impl.py",
+     "line": 1323,
+     "code": "this_group[this_group > xp.max(last_group[idx])] -= 1"
+    },
+    {
+     "file": "optimize/_linprog_rs.py",
+     "line": 172,
+     "code": "r[r < 0] *= -1"
+    },
+    {
+     "file": "optimize/_linprog_simplex.py",
+     "line": 608,
+     "code": "b[is_negative_constraint] *= -1"
+    },
+    {
+     "file": "optimize/_linprog_simplex.py",
+     "line": 607,
+     "code": "A[is_negative_constraint] *= -1"
+    }
+   ],
+   "ints: first, before whole axes or ranges, `a[m, :]`": [
+    {
+     "file": "sparse/_dia.py",
+     "line": 224,
+     "code": "new_data[other_idx, :other_d] += other.data[:, :d]"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 222,
+     "code": "new_data[other_idx, :other_d] -= other.data[:, :d]"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 220,
+     "code": "new_data[self_idx, :self_d] += self.data[:, :d]"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 210,
+     "code": "new_data[self_idx, :] += self.data"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 205,
+     "code": "new_data[other_idx, :] += other.data"
+    },
+    {
+     "file": "sparse/_dia.py",
+     "line": 203,
+     "code": "new_data[other_idx, :] -= other.data"
+    },
+    {
+     "file": "linalg/_decomp_ldl.py",
+     "line": 353,
+     "code": "lu[[s_ind, ind], col_s:col_e] = lu[[ind, s_ind], col_s:col_e]"
+    },
+    {
+     "file": "linalg/_decomp_ldl.py",
+     "line": 353,
+     "code": "lu[[s_ind, ind], col_s:col_e] = lu[[ind, s_ind], col_s:col_e]"
+    }
+   ],
+   "mask_update: something read through the same mask, `a[m] = f(b[m])`": [
+    {
+     "file": "optimize/_bracket.py",
+     "line": 276,
+     "code": "work.d[ni] /= work.factor[ni]"
+    },
+    {
+     "file": "optimize/_bracket.py",
+     "line": 270,
+     "code": "work.d[i] *= work.factor[i]"
+    },
+    {
+     "file": "optimize/_numdiff.py",
+     "line": 807,
+     "code": "x2[mask_2] += h_vec[mask_2]"
+    },
+    {
+     "file": "optimize/_numdiff.py",
+     "line": 806,
+     "code": "x1[mask_2] -= h_vec[mask_2]"
+    },
+    {
+     "file": "optimize/_lsq/trf.py",
+     "line": 285,
+     "code": "v[dv != 0] *= scale_inv[dv != 0]"
+    },
+    {
+     "file": "optimize/_lsq/trf.py",
+     "line": 235,
+     "code": "v[dv != 0] *= scale_inv[dv != 0]"
+    }
+   ],
+   "two_arrays: two masks": [
+    {
+     "file": "optimize/_minimize.py",
+     "line": 1092,
+     "code": "y_out = y_out[~self.i_fixed, ~self.i_fixed]"
+    }
+   ],
+   "mask: beside another array": [
+    {
+     "file": "optimize/_minimize.py",
+     "line": 1092,
+     "code": "y_out = y_out[~self.i_fixed, ~self.i_fixed]"
+    }
+   ]
+  },
+  "commit": "4164158619ac4514cef8d6a63367625d870ba4bd"
+ }
+}
