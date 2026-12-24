@@ -1033,6 +1033,9 @@ nbNote(&"""
   "the same object?", not "equal numbers?" (that is `equal`). Saying no means the copies at
   every return come back, which on JavaScript made a small addition
   {times(once["first_version_on_node"]["add_4_microseconds_per_call"].getFloat, js("add_4", "cpu") * 4 / 1000)} times slower.
+
+**Pietro's answer** (24 December 2026): "Accept all three". The three records are accepted
+on the page [Decisions](../../decisions/), and the pull request of this step carries them.
 """, nkQuestion, "For Pietro: decisions 0021, 0022 and 0023")
 
 nbText: &"""

@@ -1,7 +1,7 @@
 ---
 title: An Array is a reference
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -32,4 +32,4 @@ copies were allocations.
 - `a == b` on two arrays asks whether they are the same object. Comparing numbers is `equal`.
 - `setItem` and `a.writeable = false` still take a `var`: a `let` array cannot be written
   through its own name, though it can through another (decision 0014).
-- Proposed by the step, not yet decided by Pietro.
+- Proposed by the step and accepted by Pietro on 24 December 2026, on a card that asked about 0021, 0022 and 0023 together: "Accept all three".

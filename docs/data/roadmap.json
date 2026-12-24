@@ -112,7 +112,9 @@
           "what": "A research article Pietro asked for (24 December 2026): whether it makes sense to put some of what xarray and Zarr do in nimarray. What xarray adds on top of an array (names for the axes, coordinates, picking by label, datasets) and what Zarr is (an array stored in chunks, compressed, its two formats, reading only what is asked for), each from the ground up; what Julia, Rust and the Array API standard did with the same pieces; which pieces are small and sit naturally beside Array and which are a library of their own; what each would cost and where it would go on the roadmap. It adds nothing to src/.",
           "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, and says what it changes for nimarray.",
           "owner": "Assess xarray and Zarr for nimarray",
-          "status": "started"
+          "status": "done",
+          "post": "labels-and-chunks",
+          "pr": "48"
         },
         {
           "id": "api-docs",
@@ -190,7 +192,7 @@
           "id": "c-abi",
           "kind": "build",
           "title": "The backend behind a C ABI: a static library, or from source",
-          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch.",
+          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch.",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "planned"
         },
@@ -343,7 +345,7 @@
         "id": "side-named-axes",
         "kind": "side",
         "title": "Axes with names",
-        "what": "Proposed by Why so many dimensions?. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. How xarray and others name their axes, from their own sources, what it cost them, and what a thin layer of names over nimarray would look like.",
+        "what": "Proposed by Why so many dimensions?, and given its task by Labels and chunks. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. A thin layer of names over the real Array: an object with an Array and a name for each axis, written only with the standard's functions (reductions along an axis, permute_dims, expand_dims, take, broadcasting), on the weather of Why so many dimensions?. What the standard did not give it is the finding. It can start when The first thirty functions is done, and it adds nothing to src/.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "status": "planned"
       },
@@ -361,6 +363,14 @@
         "title": "A real photograph",
         "what": "Proposed by Why so many dimensions?. Once the CPU backend is there: a photograph of our own read into a nimarray array of bytes, shape (rows, columns, 3), then turned grey, blurred and searched for edges with what the library has, and what was missing written down.",
         "done_when": "The post ships and its pictures are computed by nimarray when the page is built.",
+        "status": "planned"
+      },
+      {
+        "id": "side-weather-store",
+        "kind": "side",
+        "title": "A real weather store",
+        "what": "Proposed by Labels and chunks. Once the CPU backend is there: read a published Zarr store of weather data into nimarray arrays, with a small reader in the post's folder (the description, the chunks, and one codec to decompress them), and only the chunks a question needs. It shows what an array made from existing bytes must look like before the C ABI step fixes it, and hands the store's dimension_names to the names layer if Axes with names is done.",
+        "done_when": "The post ships, a map and a time series are read from the real store when the page is built or from a copy kept beside it, and it says what it taught nimarray.",
         "status": "planned"
       }
     ]

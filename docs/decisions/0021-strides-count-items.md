@@ -1,7 +1,7 @@
 ---
 title: Strides count items, not bytes
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -36,4 +36,4 @@ address. Such a buffer is indexed by item.
   multiplies by the item size, in one place.
 - The tests compare shape, strides and offset with NumPy's, divided by the item size, on 1096
   chains of views (`reference/chains.nim`).
-- Proposed by the step, not yet decided by Pietro.
+- Proposed by the step and accepted by Pietro on 24 December 2026, on a card that asked about 0021, 0022 and 0023 together: "Accept all three".

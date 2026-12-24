@@ -1,7 +1,7 @@
 ---
 title: One element is a Scalar; Values stays wide; an index is a list in brackets
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -41,4 +41,4 @@ one through a `Values` each cost several times a read that makes no seq.
   reads arrays from files.
 - A slice is a function for now, `slice(a, axis, start, stop, step)`: writing it with brackets
   (`a[1..3, _]`) is a choice of its own, asked in the post.
-- Proposed by the step, not yet decided by Pietro.
+- Proposed by the step and accepted by Pietro on 24 December 2026, on a card that asked about 0021, 0022 and 0023 together: "Accept all three".
