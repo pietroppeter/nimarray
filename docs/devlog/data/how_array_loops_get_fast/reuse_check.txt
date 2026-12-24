@@ -1,0 +1,13 @@
+a + b * c | 1 | 1 | right
+a * b + b * c + c | 2 | 2 | right
+t = b * c; t + a, and t is not used again | 1 | 1 | right
+the same, and t is used again | 2 | 0 | right
+t has a second name | 2 | 0 | right
+the second name is the operand | 2 | 0 | right
+a view reads t | 2 | 0 | right
+t + t | 2 | 0 | right
+x = x + a, three times | 1 | 3 | right
+a field of an object | 2 | 0 | right
+the items of a seq | 4 | 0 | right
+a procedure hands t back | 2 | 0 | right
+a, b and c at the end | 0 | 0 | right

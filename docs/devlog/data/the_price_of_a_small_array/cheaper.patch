@@ -1,0 +1,71 @@
+# The three small changes of the post *The price of a small array*, tried on a copy of the
+# library of commit 6ebfa41 and not merged: they are left to the step Faster loops. No copy of
+# the shape and the strides when there is nothing to reorder, no second `Walk`, and no question
+# about the order of one axis. `patch -p1 < cheaper.patch` applies them; measure.py does it.
+--- a/src/nimarray/backends/cpu.nim
++++ b/src/nimarray/backends/cpu.nim
+@@ -166,8 +166,18 @@
+   ## `xo` and `yo`. The last axes are merged into one run for as long as, in both arrays, a step
+   ## along an axis is exactly a whole run of the axes after it. (It fills a walk that exists:
+   ## Nim's JavaScript backend copies an object that is returned.)
+-  result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: xo, j: yo, n: 1, si: 0, sj: 0,
+-                runs: 0, started: false)
++  if result.outer.len > 0:
++    result.outer = @[]
++    result.sx = @[]
++    result.sy = @[]
++    result.index = @[]
++  result.i = xo
++  result.j = yo
++  result.n = 1
++  result.si = 0
++  result.sj = 0
++  result.runs = 0
++  result.started = false
+   if size(shape) == 0: return
+   var k = shape.len - 1
+   while k >= 0:
+@@ -194,12 +204,17 @@
+   walk2(result, a.shape, a.strides, a.offset, a.strides, a.offset)
+ 
+ proc walkInOrder(result: var Walk; a: CpuArray; order: seq[int]) =
++  if order.len == 0:
++    walk1(result, a)
++    return
+   let strides = reordered(a.strides, order)
+   walk2(result, reordered(a.shape, order), strides, a.offset, strides, a.offset)
+ 
+ proc emptyWalk(): Walk =
+-  result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: 0, j: 0, n: 1, si: 0, sj: 0,
+-                runs: 0, started: false)
++  when defined(js): result.n = 1               # an object handed to `result` is copied there
++  else:
++    result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: 0, j: 0, n: 1, si: 0, sj: 0,
++                  runs: 0, started: false)
+ 
+ proc nextRun(w: var Walk): bool =
+   ## Moves to the next run. False when there is none left.
+@@ -1012,8 +1027,10 @@
+   var w = emptyWalk()
+   if sameShape(a.shape, b.shape):
+     # the usual case: nothing to stretch
+-    let order = memoryOrder(a.shape, [a.strides, b.strides])
+-    walk2(w, reordered(a.shape, order), reordered(a.strides, order), a.offset, reordered(b.strides, order), b.offset)
++    var order: seq[int] = @[]
++    if a.shape.len > 1: order = memoryOrder(a.shape, [a.strides, b.strides])   # one axis has one order
++    if order.len == 0: walk2(w, a.shape, a.strides, a.offset, b.strides, b.offset)
++    else: walk2(w, reordered(a.shape, order), reordered(a.strides, order), a.offset, reordered(b.strides, order), b.offset)
+     result = fresh(newBuffer(resultDType(op, x.dtype), size(a.shape)), a.shape, order)
+   else:
+     let shape = broadcastShapes(a.shape, b.shape)
+--- a/src/nimarray/shapes.nim
++++ b/src/nimarray/shapes.nim
+@@ -26,7 +26,7 @@
+   ## ```text
+   ## @[12, 4, 1]
+   ## ```
+-  result = newSeq[int](shape.len)
++  newSeq(result, shape.len)
+   var step = 1
+   var k = shape.len - 1
+   while k >= 0:

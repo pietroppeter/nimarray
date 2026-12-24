@@ -65,6 +65,9 @@ pull request.
    A timing of something short reads the clock once for many runs, and takes a handful of
    items as well as a million: on ten items the clock, or the array itself, can be all that
    is timed ([What does `a + b * c` cost?](../devlog/what-does-a-plus-b-times-c-cost/)).
+   On a machine that is not quiet, a count goes beside the time: pieces of memory, or the
+   instructions of the processor. A slow spell can outlast a short program and turn a gain into
+   a loss, and the count shows it ([The price of a small array](../devlog/the-price-of-a-small-array/)).
    When the work depends on the numbers, every size is timed on the same picture: a wider
    window on the Mandelbrot set looked slow only because it showed more of the set
    ([A Mandelbrot set, broadcast](../devlog/a-mandelbrot-set-broadcast/)).
