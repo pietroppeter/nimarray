@@ -264,9 +264,53 @@ proc write*(a, b: Array) {.canFail.} =
   sameBackend("write", a, b)
   writeAt(a, b)
 
+proc writeWhere*(a, mask, b: Array) {.canFail.} =
+  ## Writes the numbers of `b` over those of `a` where the mask is true, in place: what
+  ## `a[mask] = 0` asks for. `b` has `a`'s dtype, and it and the mask have shapes that broadcast
+  ## to `a`'s. No shape depends on the numbers, so a backend that records can take it: `a` is
+  ## from then on `where(mask, b, a)`. Such a backend refuses to write into a part of another
+  ## array, and a part taken before the write fails when it is used, since it would show the
+  ## old numbers.
+  ##
+  ## ```nim
+  ## for backend in [bkCpu, bkTape]:
+  ##   let a = asarray(@[1, -2, 3], backend = backend)
+  ##   writeWhere(a, a < 0, asarray(0, backend = backend))
+  ##   echo a
+  ## ```
+  ## ```text
+  ## [1, 0, 3]
+  ## [1, 0, 3]
+  ## ```
+  sameBackend("a write through a mask", a, mask)
+  sameBackend("a write through a mask", a, b)
+  writeWhereAt(a, mask, b)
+
+proc scatter*(a, places: Array; axis, axes: int; b: Array) {.canFail.} =
+  ## Writes the numbers of `b` at some positions of `a`, in place: what `a[rows] = b` asks for,
+  ## and the other way of `take`. The positions are counted along `axes` axes, from `axis` on, as
+  ## if they were one; a negative one counts from the end, and one that comes twice keeps the
+  ## last number. `b` has `a`'s dtype and the shape `take` would answer with.
+  ##
+  ## ```nim
+  ## let a = zeros(@[2, 3], dtInt64)
+  ## scatter(a, asarray(@[5, 0]), axis = 0, axes = 2, asarray(@[7, 8]))
+  ## echo a
+  ## scatter(a, asarray(@[1]), axis = 1, axes = 1, asarray(@[@[1], @[2]]))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [[8, 0, 0], [0, 0, 7]]
+  ## [[8, 1, 0], [0, 2, 7]]
+  ## ```
+  sameBackend("scatter", a, places)
+  sameBackend("scatter", a, b)
+  scatterAt(a, places, axis, axes, b)
+
 proc writeable*(a: Array): bool =
   ## Whether the array can be written to. False once its numbers are marked read-only
-  ## (`a.writeable = false`), for a broadcast view, and on a backend that is not indexed.
+  ## (`a.writeable = false`), for a broadcast view, and on a backend that is not indexed, which
+  ## may still take one value through a mask (`has(backend, capMasked)`).
   ##
   ## ```nim
   ## var a = asarray(@[1, 2, 3])

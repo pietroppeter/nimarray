@@ -179,13 +179,19 @@ proc oneIndex(s: string; first, last: int): Index {.canFail.} =
       else: result = toIndex(x .. y)
   if bar >= 0: result = stepped(result, step)
 
-proc indices(spec: string): seq[Index] {.canFail.} =
+proc indices(c: RefCase; backend: Backend; good: var bool): seq[Index] {.canFail.} =
+  ## The indices of a case: `a` and `b` are its arrays, `rest` is the ellipsis.
+  let spec = arg(c, "index").str
   result = @[]
   var first = 0
   var k = 0
   while k <= spec.len:
     if k == spec.len or spec[k] == ',':
-      result.add oneIndex(spec, first, k - 1)
+      case spec[first]
+      of 'a': result.add toIndex(input(c, "a", backend, good))
+      of 'b': result.add toIndex(input(c, "b", backend, good))
+      of 'r': result.add ellipsis
+      else: result.add oneIndex(spec, first, k - 1)
       first = k + 1
     k = k + 1
 
@@ -232,6 +238,15 @@ template inPlaceByName(f: string; a, b: untyped; known: var bool) =
   elif f == "ipow": a ^= b
   else: known = false
 
+proc isMaskWrite(c: RefCase): bool =
+  ## Whether the case writes one value through a mask of the whole array, which a backend that
+  ## records can take (`capMasked`).
+  result = false
+  if hasArg(c, "a") and arg(c, "a").kind == "array" and arg(c, "a").arr.dtype == "bool":
+    let value = arg(c, (if c.function == "setitem": "value" else: "x2"))
+    let spec = arg(c, "index").str
+    result = value.kind != "array" and (spec == "a" or spec == "_,a" or spec == "rest,a" or spec == "a,rest")
+
 proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool): bool {.canFail.} =
   ## The cases of the step Operators and brackets: a number beside an array, the comparisons,
   ## the brackets read and written, the in-place operators. True when the case is one of
@@ -241,15 +256,16 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
   ok = true
   var good = true
   var known = true
-  let writes = f == "setitem" or f == "setitem_overlap" or (f.len > 1 and f[0] == 'i' and hasArg(c, "view"))
-  if writes and not has(backend, capIndexed):
+  let updates = f.len > 1 and f[0] == 'i' and hasArg(c, "index")
+  let writes = f == "setitem" or f == "setitem_overlap" or updates or (f.len > 1 and f[0] == 'i' and hasArg(c, "view"))
+  if writes and not has(backend, capIndexed) and not (has(backend, capMasked) and isMaskWrite(c)):
     lacking = true
     return true
   if f == "getitem":
-    y = index(input(c, "x", backend, good), indices(arg(c, "index").str))
+    y = index(input(c, "x", backend, good), indices(c, backend, good))
   elif f == "setitem":
     y = input(c, "x", backend, good)
-    let at = indices(arg(c, "index").str)
+    let at = indices(c, backend, good)
     let value = arg(c, "value")
     if value.kind == "int": assign(y, at, value.intValue)
     elif value.kind == "float": assign(y, at, value.floatValue)
@@ -259,6 +275,17 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
     y = input(c, "x", backend, good)
     if c.label == "int32/8/1..7=0..6": y[1 .. 7] = y[0 .. 6]
     else: y[0 .. 6] = y[1 .. 7]
+  elif updates:
+    y = input(c, "x", backend, good)
+    let at = indices(c, backend, good)
+    var op = bAdd
+    if f == "isub": op = bSubtract
+    elif f == "imul": op = bMultiply
+    elif f == "ipow": op = bPow
+    let x2 = arg(c, "x2")
+    if x2.kind == "int": updatePart(op, y, at, x2.intValue)
+    elif x2.kind == "float": updatePart(op, y, at, x2.floatValue)
+    else: updatePart(op, y, at, input(c, "x2", backend, good))
   elif writes:
     y = viewed(input(c, "x1", backend, good), c)
     let x2 = arg(c, "x2")

@@ -2,7 +2,8 @@
 ## written on a tape, with the dtype and the shape of its answer, and the tape is run only when
 ## the numbers are read. It is how a backend that compiles or sends work elsewhere looks from
 ## the library (a tracer, a GPU), and it is here so that the library always has two backends
-## that differ: it is neither `Indexed` nor `Viewed` (its arrays are not places in memory), and
+## that differ: it is neither `Indexed` nor `Viewed` (its arrays are not places in memory; a write through a
+## mask is the one it can record), and
 ## it has every other capability. Internal: a program reaches it through `Array`, with
 ## `bkTape`, and the examples here do the same.
 ##
@@ -36,12 +37,44 @@ type
     flag: bool
     fold: ReduceOp
 
+  Marks = ref object
+    ## What an array and its parts know together: how many times the array was written to
+    ## (`writeWhere`), and whether it is read-only. A part (a slice, another shape) is on the
+    ## CPU backend a view, which sees a write into the array; on a tape it was recorded
+    ## before the write, and would show the old numbers. So a part that is older than the
+    ## last write fails when it is used, rather than answer what no other backend answers.
+    writes: int
+    locked: bool
+
   TapeArray* = object
     ## The tape backend's array: the tape that computes it (its last step is the array), and
     ## what is known of the answer without running it.
     steps: seq[Step]
     dtype: DType
     shape: seq[int]
+    marks: Marks
+    seen: int           # how many writes there had been when it was recorded
+    part: bool          # whether it is a part of another array
+
+proc noMarks(): Marks = Marks(writes: 0, locked: false)
+
+proc ownNumbers(a: var TapeArray) =
+  ## The array is an answer with numbers of its own: no other array is a part of it yet.
+  a.marks = noMarks()
+  a.seen = 0
+  a.part = false
+
+proc partOf(result: var TapeArray; a: TapeArray) =
+  ## The array reads the numbers of `a`, as a view does.
+  result.marks = a.marks
+  result.seen = a.seen
+  result.part = true
+
+proc refuseStale(a: TapeArray) {.canFail.} =
+  ## Fails on a part that a write into its array has left behind.
+  if a.seen != a.marks.writes:
+    fail("this array was read from another one, which was then written through a mask: on the " &
+         "backend tape it does not see the write. Read it again")
 
 proc leafStep(v: Values): Step =
   result = Step(kind: skLeaf, leaf: v, unaryOp: uNegative, binaryOp: bAdd, to: v.dtype,
@@ -62,7 +95,7 @@ proc append(steps: var seq[Step]; other: seq[Step]): int =
     steps.add s
   result = steps.len - 1
 
-const tapeCapabilities* = {capElementwise, capShaped, capReduced, capArranged, capMultiplied}
+const tapeCapabilities* = {capElementwise, capShaped, capReduced, capArranged, capMultiplied, capMasked}
   ## What the tape can do: everything but indexing and views, since its arrays are not
   ## places in memory. `has(bkTape, capability)` reads it.
 
@@ -75,7 +108,7 @@ proc emptyTapeArray*(): TapeArray =
   ## ```text
   ## @[0]
   ## ```
-  result = TapeArray(steps: @[], dtype: dtFloat64, shape: @[0])
+  result = TapeArray(steps: @[], dtype: dtFloat64, shape: @[0], marks: noMarks(), seen: 0, part: false)
 
 proc dtype*(a: TapeArray): DType =
   ## The dtype the array will have, known without running the tape.
@@ -112,6 +145,7 @@ proc load*(a: var TapeArray; v: Values) =
   a.steps = @[leafStep(v)]
   a.dtype = v.dtype
   a.shape = v.shape
+  ownNumbers(a)
 
 proc values*(a: TapeArray): Values {.canFail.} =
   ## Runs the tape: only now is anything computed.
@@ -123,6 +157,7 @@ proc values*(a: TapeArray): Values {.canFail.} =
   ## ```text
   ## [2.0, 6.0]
   ## ```
+  refuseStale(a)
   var done: seq[CpuArray] = @[]
   for s in a.steps:
     case s.kind
@@ -164,6 +199,7 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   ## ```text
   ## [-1.0, -2.0]
   ## ```
+  refuseStale(a)
   if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
   result = a
   var s = leafStep(emptyValues(a.dtype, @[0]))
@@ -171,6 +207,7 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   s.unaryOp = op
   s.left = a.steps.len - 1
   result.steps.add s
+  ownNumbers(result)
   result.dtype = resultDType(op, a.dtype)
 
 proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
@@ -183,6 +220,8 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   ## ```text
   ## [0, 0]
   ## ```
+  refuseStale(a)
+  refuseStale(b)
   # what the kernels would refuse when the tape runs is refused when it is recorded
   if a.dtype != b.dtype:
     fail(name(op) & " of " & name(a.dtype) & " and " & name(b.dtype) & " without promotion")
@@ -198,11 +237,12 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   s.left = first
   s.right = second
   result.steps.add s
+  ownNumbers(result)
   result.dtype = resultDType(op, a.dtype)
   result.shape = shape
 
-proc copy*(a: TapeArray): TapeArray =
-  ## The array itself: a tape is never written to, so a copy has nothing to protect.
+proc copy*(a: TapeArray): TapeArray {.canFail.} =
+  ## The same tape, as an array of its own: a write into one is not seen by the other.
   ##
   ## ```nim
   ## echo copy(asarray(@[1.0, 2.0], dtFloat64, bkTape))
@@ -210,7 +250,9 @@ proc copy*(a: TapeArray): TapeArray =
   ## ```text
   ## [1.0, 2.0]
   ## ```
+  refuseStale(a)
   result = a
+  ownNumbers(result)
 
 proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   ## Records a conversion to another dtype.
@@ -221,13 +263,16 @@ proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   ## ```text
   ## dtFloat32
   ## ```
-  if a.dtype == to: return a
+  refuseStale(a)
+  if a.dtype == to:
+    return (if copy: copy(a) else: a)
   result = a
   var s = leafStep(emptyValues(a.dtype, @[0]))
   s.kind = skCast
   s.to = to
   s.left = a.steps.len - 1
   result.steps.add s
+  ownNumbers(result)
   result.dtype = to
 
 # ---- The steps the CPU backend runs
@@ -236,7 +281,8 @@ proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
 # refuse is refused when it is recorded, where that can be known without the numbers.
 
 proc record(call: Call; inputs: seq[TapeArray]; ints: seq[int]; flag: bool; fold: ReduceOp;
-            dtype: DType; shape: seq[int]): TapeArray =
+            dtype: DType; shape: seq[int]): TapeArray {.canFail.} =
+  for x in inputs: refuseStale(x)
   result = inputs[0]
   var at: seq[int] = @[result.steps.len - 1]
   var k = 1
@@ -251,6 +297,7 @@ proc record(call: Call; inputs: seq[TapeArray]; ints: seq[int]; flag: bool; fold
   s.flag = flag
   s.fold = fold
   result.steps.add s
+  ownNumbers(result)
   result.dtype = dtype
   result.shape = shape
 
@@ -269,6 +316,7 @@ proc fill*(a: var TapeArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail
   a.steps = @[leafStep(v)]
   a.dtype = v.dtype
   a.shape = v.shape
+  ownNumbers(a)
 
 proc select*(c, a, b: TapeArray): TapeArray {.canFail.} =
   ## Records a choice between two arrays, item by item.
@@ -403,8 +451,8 @@ proc matrixProduct*(a, b: TapeArray): TapeArray {.canFail.} =
   result = record(cMatrixProduct, @[a, b], @[], false, rSum, a.dtype, matmulShape(a.shape, b.shape))
 
 proc reshape*(a: TapeArray; shape: seq[int]; mode: CopyMode): TapeArray {.canFail.} =
-  ## Records a new shape. On a tape nothing is a view and nothing is written to, so whether
-  ## the answer is a copy is not a question: every `mode` is accepted.
+  ## Records a new shape. On a tape nothing is a view, so every `mode` is accepted: with
+  ## `copyAlways` the answer is an array of its own, otherwise a part of `a` (see `writeWhere`).
   ##
   ## ```nim
   ## echo reshape(asarray(@[1, 2, 3, 4], dtInt64, bkTape), @[2, 2])
@@ -414,6 +462,7 @@ proc reshape*(a: TapeArray; shape: seq[int]; mode: CopyMode): TapeArray {.canFai
   ## ```
   let target = reshapeTarget(size(a.shape), shape)
   result = record(cReshape, @[a], target, mode == copyAlways, rSum, a.dtype, target)
+  if mode != copyAlways: partOf(result, a)
 
 proc permute*(a: TapeArray; axes: seq[int]): TapeArray {.canFail.} =
   ## Records the axes in another order.
@@ -436,6 +485,7 @@ proc permute*(a: TapeArray; axes: seq[int]): TapeArray {.canFail.} =
     shape[k] = a.shape[axis]
     k = k + 1
   result = record(cPermute, @[a], axes, false, rSum, a.dtype, shape)
+  partOf(result, a)
 
 proc slice*(a: TapeArray; axis, start, stop, step: int): TapeArray {.canFail.} =
   ## Records `start:stop:step` along an axis.
@@ -453,6 +503,7 @@ proc slice*(a: TapeArray; axis, start, stop, step: int): TapeArray {.canFail.} =
   var shape = a.shape
   shape[ax] = count
   result = record(cSlice, @[a], @[axis, start, stop, step], false, rSum, a.dtype, shape)
+  partOf(result, a)
 
 proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
   ## Records the array read as a larger shape.
@@ -467,3 +518,45 @@ proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
   discard broadcastStrides(a.shape, rowStrides(a.shape), shape, ok)
   if not ok: fail("the shape " & shapeText(a.shape) & " does not broadcast to " & shapeText(shape))
   result = record(cBroadcast, @[a], shape, false, rSum, a.dtype, shape)
+  partOf(result, a)
+
+# ---- Masked
+
+proc lock*(a: var TapeArray) =
+  ## Marks the array read-only, for good: a write through a mask then fails.
+  ##
+  ## ```nim
+  ## var a = asarray(@[1, 2, 3], backend = bkTape)
+  ## a.writeable = false
+  ## echo refuses((a[a > 1] = 0))
+  ## ```
+  ## ```text
+  ## true
+  ## ```
+  a.marks.locked = true
+
+proc writeWhere*(a: var TapeArray; mask, b: TapeArray) {.canFail.} =
+  ## Records a write through a mask: the array becomes `where(mask, b, a)`, for every name it
+  ## has. A part of another array cannot be written, since that array would not see it, and a
+  ## part taken before the write fails from now on.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, -2, 3], backend = bkTape)
+  ## let first = a[0]
+  ## a[a < 0] = 0
+  ## echo a, " ", refuses((a[_ .. 1][asarray(@[true, false], backend = bkTape)] = 5)), " ", fails(first + 1)
+  ## ```
+  ## ```text
+  ## [1, 0, 3] true true
+  ## ```
+  if a.marks.locked: fail("this array is read-only: write to a copy of it")
+  if a.part:
+    fail("a write through a mask into a part of an array: on the backend tape the array would " &
+         "not see it. Write the mask of the whole array, or use `where`")
+  let answer = select(mask, b, a)
+  if not sameShape(answer.shape, a.shape):
+    fail("a mask of shape " & shapeText(mask.shape) & " and values of shape " & shapeText(b.shape) &
+         " on an array of shape " & shapeText(a.shape))
+  a.steps = answer.steps
+  a.marks.writes = a.marks.writes + 1
+  a.seen = a.marks.writes

@@ -8,7 +8,9 @@
 ##   plus 300 fails, because 300 is not an `int8`. A float beside an array of integers or
 ##   bools makes `float64`; an integer beside bools makes `int64`.
 ## - **The in-place ones change their left side**, and their name says so (decision 0014):
-##   `a += b` writes into `a`'s numbers, so every array that shares them sees it.
+##   `a += b` writes into `a`'s numbers, so every array that shares them sees it. They are in
+##   `compat/inplace.nim`, since they look at how their left side is written; what they do is
+##   `inPlace` and `updatePart`, here.
 ## - **`==` answers with an array of bools**, one per pair, as in NumPy. An `if` needs one
 ##   answer: `toBool(all(a == b))`.
 ##
@@ -17,7 +19,7 @@
 ## `shr` are Nim's words, for the logic of bools and for the bits of integers; a power is `^`
 ## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
 ## its ASCII spelling.
-import dtypes, values, scalars, ops, backend, functions
+import dtypes, values, scalars, ops, shapes, concepts, backend, functions, brackets
 import compat/failing
 include compat/canfail
 
@@ -648,15 +650,27 @@ proc sameKind(got, wanted: DType): bool =
   of dkFloat: result = kind(wanted) == dkFloat
   of dkComplex: result = false
 
-proc writeBack(what: string; x1, answer: Array) {.canFail.} =
-  ## Writes the answer of an operation over `x1`, when NumPy's rule allows it.
+proc checked(what: string; x1, answer: Array): Array {.canFail.} =
+  ## The answer of an operation in `x1`'s dtype, when NumPy's rule allows writing it over `x1`.
   if not sameShape(shape(answer), shape(x1)):
     fail(what & " in place: the answer has the shape " & shapeText(shape(answer)) &
          ", which is not the shape " & shapeText(shape(x1)) & " of the array it is written into")
   if not sameKind(dtype(answer), dtype(x1)):
     fail(what & " in place would write " & name(dtype(answer)) & " into an array of " &
          name(dtype(x1)) & ": convert the array first, with astype")
-  write(x1, astype(answer, dtype(x1), copy = false))
+  result = astype(answer, dtype(x1), copy = false)
+
+proc writeBack(what: string; x1, answer: Array) {.canFail.} =
+  write(x1, checked(what, x1, answer))
+
+proc beside(op: BinaryOp; x1: Array; x2: float): Array {.canFail.} =
+  ## `op` of an array and a number, for the operators in place.
+  if op == bPow: result = x1 ^ x2
+  else: result = apply(op, x1, beside(x1, x2))
+
+proc beside(op: BinaryOp; x1: Array; x2: int): Array {.canFail.} =
+  if op == bPow: result = x1 ^ x2
+  else: result = apply(op, x1, beside(x1, x2))
 
 proc inPlace*(op: BinaryOp; x1, x2: Array) {.canFail.} =
   ## `x1 = op(x1, x2)`, written into `x1`'s own numbers: what `+=` and the others are. Every
@@ -678,141 +692,55 @@ proc inPlace*(op: BinaryOp; x1, x2: Array) {.canFail.} =
   ## ```
   writeBack(name(op), x1, apply(op, x1, x2))
 
-proc `+=`*(x1, x2: Array) {.canFail.} =
-  ## Adds in place: `a += b` changes `a`'s numbers, so every array that shares them sees it
-  ## (decision 0014: the name says it changes its argument). `a = a + b` makes a new array and
-  ## leaves the old numbers alone.
+proc inPlace*(op: BinaryOp; x1: Array; x2: float) {.canFail.} =
+  writeBack(name(op), x1, beside(op, x1, x2))
+
+proc inPlace*(op: BinaryOp; x1: Array; x2: int) {.canFail.} =
+  writeBack(name(op), x1, beside(op, x1, x2))
+
+proc isRecorded(a: Array; indices: openArray[Index]; x2: Array): bool =
+  ## Whether `a[mask] op= x2` can be a choice for every item, on a backend that is not written
+  ## to: one value, through a mask.
+  result = false
+  if not has(backend(a), capIndexed) and ndim(x2) == 0:
+    for i in indices:
+      if i.kind == ikArray and dtype(i.by[0]) == dtBool: result = true
+
+proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: Array) {.canFail.} =
+  ## `a[indices] = op(a[indices], x2)`: what `a[mask] += x2` is. The in-place operators call it
+  ## when their left side is written with brackets, because what a mask or an array of positions
+  ## reads is a copy, and a change to the copy would be lost. The part is read once, and
+  ## written once: a position named twice is changed once, as in NumPy. The rules are
+  ## `inPlace`'s: the dtype and the shape of the part stay.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
-  ## let b = a                # shares
-  ## a += 10
-  ## echo b
-  ## a[0 .. 1] += asarray(@[5, 5])
-  ## echo b
-  ## ```
-  ## ```text
-  ## [11, 12, 13]
-  ## [16, 17, 13]
-  ## ```
-  inPlace(bAdd, x1, x2)
-
-proc `+=`*(x1: Array; x2: float) {.canFail.} =
-  inPlace(bAdd, x1, beside(x1, x2))
-
-proc `+=`*(x1: Array; x2: int) {.canFail.} =
-  inPlace(bAdd, x1, beside(x1, x2))
-
-proc `-=`*(x1, x2: Array) {.canFail.} =
-  ## Subtracts in place.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## a -= 0.5
+  ## let a = arange(6)
+  ## updatePart(bAdd, a, [toIndex(a > 3)], asarray(10))
+  ## echo a
+  ## a[a > 3] -= 10                    # the same, as an operator
+  ## a[@[0, 0, 0]] += 1
   ## echo a
   ## ```
   ## ```text
-  ## [0.5, 1.5]
+  ## [0, 1, 2, 3, 14, 15]
+  ## [1, 1, 2, 3, 4, 5]
   ## ```
-  inPlace(bSubtract, x1, x2)
+  if not picksItems(indices): inPlace(op, index(a, indices), x2)
+  elif isRecorded(a, indices, x2): assignWhere(a, indices, checked(name(op), a, apply(op, a, x2)))
+  else:
+    let part = index(a, indices)
+    assign(a, indices, checked(name(op), part, apply(op, part, x2)))
 
-proc `-=`*(x1: Array; x2: float) {.canFail.} =
-  inPlace(bSubtract, x1, beside(x1, x2))
+proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: float) {.canFail.} =
+  if not picksItems(indices): inPlace(op, index(a, indices), x2)
+  elif isRecorded(a, indices, asarray(x2)): assignWhere(a, indices, checked(name(op), a, beside(op, a, x2)))
+  else:
+    let part = index(a, indices)
+    assign(a, indices, checked(name(op), part, beside(op, part, x2)))
 
-proc `-=`*(x1: Array; x2: int) {.canFail.} =
-  inPlace(bSubtract, x1, beside(x1, x2))
-
-proc `*=`*(x1, x2: Array) {.canFail.} =
-  ## Multiplies in place, element by element.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## a *= a
-  ## echo a
-  ## ```
-  ## ```text
-  ## [1.0, 4.0]
-  ## ```
-  inPlace(bMultiply, x1, x2)
-
-proc `*=`*(x1: Array; x2: float) {.canFail.} =
-  inPlace(bMultiply, x1, beside(x1, x2))
-
-proc `*=`*(x1: Array; x2: int) {.canFail.} =
-  inPlace(bMultiply, x1, beside(x1, x2))
-
-proc `/=`*(x1, x2: Array) {.canFail.} =
-  ## Divides in place, for an array of floats.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## a /= 4
-  ## echo a
-  ## ```
-  ## ```text
-  ## [0.25, 0.5]
-  ## ```
-  inPlace(bDivide, x1, x2)
-
-proc `/=`*(x1: Array; x2: float) {.canFail.} =
-  inPlace(bDivide, x1, beside(x1, x2))
-
-proc `/=`*(x1: Array; x2: int) {.canFail.} =
-  inPlace(bDivide, x1, beside(x1, x2))
-
-proc `//=`*(x1, x2: Array) {.canFail.} =
-  ## Floor division in place.
-  ##
-  ## ```nim
-  ## let a = asarray(@[7, -7])
-  ## a //= 2
-  ## echo a
-  ## ```
-  ## ```text
-  ## [3, -4]
-  ## ```
-  inPlace(bFloorDivide, x1, x2)
-
-proc `//=`*(x1: Array; x2: float) {.canFail.} =
-  inPlace(bFloorDivide, x1, beside(x1, x2))
-
-proc `//=`*(x1: Array; x2: int) {.canFail.} =
-  inPlace(bFloorDivide, x1, beside(x1, x2))
-
-proc `%=`*(x1, x2: Array) {.canFail.} =
-  ## The remainder in place.
-  ##
-  ## ```nim
-  ## let a = asarray(@[7, -7])
-  ## a %= 3
-  ## echo a
-  ## ```
-  ## ```text
-  ## [1, 2]
-  ## ```
-  inPlace(bRemainder, x1, x2)
-
-proc `%=`*(x1: Array; x2: float) {.canFail.} =
-  inPlace(bRemainder, x1, beside(x1, x2))
-
-proc `%=`*(x1: Array; x2: int) {.canFail.} =
-  inPlace(bRemainder, x1, beside(x1, x2))
-
-proc `^=`*(x1, x2: Array) {.canFail.} =
-  ## A power in place: Python writes `**=`.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0, 3.0])
-  ## a ^= 2
-  ## echo a
-  ## ```
-  ## ```text
-  ## [1.0, 4.0, 9.0]
-  ## ```
-  inPlace(bPow, x1, x2)
-
-proc `^=`*(x1: Array; x2: float) {.canFail.} =
-  writeBack("pow", x1, x1 ^ x2)
-
-proc `^=`*(x1: Array; x2: int) {.canFail.} =
-  writeBack("pow", x1, x1 ^ x2)
+proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: int) {.canFail.} =
+  if not picksItems(indices): inPlace(op, index(a, indices), x2)
+  elif isRecorded(a, indices, asarray(x2)): assignWhere(a, indices, checked(name(op), a, beside(op, a, x2)))
+  else:
+    let part = index(a, indices)
+    assign(a, indices, checked(name(op), part, beside(op, part, x2)))

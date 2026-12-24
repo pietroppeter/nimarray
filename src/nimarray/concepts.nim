@@ -21,7 +21,8 @@ type
     ## What a backend can do, beyond holding numbers: one name per concept below, `Stored`
     ## apart, which every backend is. A backend says which it has in a constant, a set of
     ## these (`cpuCapabilities`), and `has(backend, capability)` reads it.
-    capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied
+    capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied,
+    capMasked
 
   Stored* = concept
     ## Every backend: its array says what it holds, and numbers can enter and leave it.
@@ -41,11 +42,13 @@ type
 
   Indexed* = concept
     ## A backend whose elements can be read and written in place: one at a time, or a whole
-    ## array over another (`write`, what `a[1 .. 2] = b` and `a += b` ask for).
+    ## array over another (`write`, what `a[1 .. 2] = b` and `a += b` ask for), or the items at
+    ## some positions along `axes` axes from `axis` on (`scatter`, what `a[rows] = b` asks for).
     ## It can also be marked read-only.
     proc item(a: Self; index: openArray[int]): Scalar
     proc setItem(a: var Self; index: openArray[int]; s: Scalar)
     proc write(a: var Self; b: Self)
+    proc scatter(a: var Self; places: Self; axis, axes: int; b: Self)
     proc writeable(a: Self): bool
     proc lock(a: var Self)
 
@@ -85,3 +88,11 @@ type
   Multiplied* = concept
     ## A backend that has the matrix product.
     proc matrixProduct(a, b: Self): Self
+
+  Masked* = concept
+    ## A backend that can put numbers in an array where a mask is true, and keep the rest:
+    ## `a[mask] = 0`. No shape depends on the numbers, so a backend that records can do it: it
+    ## is `where(mask, b, a)`, and `a` is that from then on. It must refuse to write into a
+    ## part of another array that would not see it. `lock` marks the array read-only.
+    proc writeWhere(a: var Self; mask, b: Self)
+    proc lock(a: var Self)

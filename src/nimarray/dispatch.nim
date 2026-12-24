@@ -32,6 +32,7 @@ proc astypeOn[B: Elementwise](a: B; to: DType; copy: bool): B {.canFail.} = asty
 proc itemOn[B: Indexed](a: B; index: openArray[int]): Scalar {.canFail.} = item(a, index)
 proc setItemOn[B: Indexed](a: var B; index: openArray[int]; s: Scalar) {.canFail.} = setItem(a, index, s)
 proc writeOn[B: Indexed](a: var B; b: B) {.canFail.} = write(a, b)
+proc scatterOn[B: Indexed](a: var B; places: B; axis, axes: int; b: B) {.canFail.} = scatter(a, places, axis, axes, b)
 proc writeableOn[B: Indexed](a: B): bool = writeable(a)
 proc lockOn[B: Indexed](a: var B) = lock(a)
 proc stridesOn[B: Viewed](a: B): seq[int] = strides(a)
@@ -51,6 +52,8 @@ proc sortOn[B: Arranged](a: B; axis: int; descending: bool): B {.canFail.} = sor
 proc argsortOn[B: Arranged](a: B; axis: int; descending: bool): B {.canFail.} = argsort(a, axis, descending)
 proc searchOn[B: Arranged](a, probes: B; right: bool): B {.canFail.} = search(a, probes, right)
 proc matrixProductOn[B: Multiplied](a, b: B): B {.canFail.} = matrixProduct(a, b)
+proc writeWhereOn[B: Masked](a: var B; mask, b: B) {.canFail.} = writeWhere(a, mask, b)
+proc lockMaskedOn[B: Masked](a: var B) = lock(a)
 
 declareBackends()
 
