@@ -83,14 +83,15 @@ proc broadcast*(a, b: seq[int]; ok: var bool): seq[int] =
     k = k + 1
 
 proc broadcastShapes*(a, b: seq[int]): seq[int] {.canFail.} =
-  ## The standard's `broadcast_shapes` for two shapes. Fails when they do not fit.
+  ## The shape that shapes become when their arrays meet: the standard's `broadcast_shapes`,
+  ## for two of them or for a list. Fails when they do not fit.
   ##
   ## ```nim
-  ## echo broadcastShapes(@[2, 1, 3], @[4, 1])
+  ## echo broadcastShapes(@[2, 1, 3], @[4, 1]), " ", broadcastShapes([@[5], @[3, 1], @[2, 1, 1]])
   ## echo fails(broadcastShapes(@[2, 3], @[2]))
   ## ```
   ## ```text
-  ## @[2, 4, 3]
+  ## @[2, 4, 3] @[2, 3, 5]
   ## true
   ## ```
   var ok = false
@@ -98,6 +99,10 @@ proc broadcastShapes*(a, b: seq[int]): seq[int] {.canFail.} =
   if not ok:
     fail("the shapes " & shapeText(a) & " and " & shapeText(b) & " do not broadcast: " &
          "lined up at the last axis, two lengths must be equal or one of them 1")
+
+proc broadcastShapes*(shapes: openArray[seq[int]]): seq[int] {.canFail.} =
+  result = @[]
+  for s in shapes: result = broadcastShapes(result, s)
 
 proc broadcastStrides*(shape, strides, to: seq[int]; ok: var bool): seq[int] =
   ## The strides that read an array of `shape` as the larger shape `to`: an axis that is

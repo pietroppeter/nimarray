@@ -577,8 +577,8 @@
    "signature": "(obj: Union[array, bool, int, float, complex, NestedSequence, SupportsBufferProtocol], /, *, dtype: Optional[dtype]=None, device: Optional[device]=None, copy: Optional[bool]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "From a seq, or a seq of seqs (a row of another length fails), of floats, integers or bools; the backend is the standard's device. Deeper nesting, `copy` and an array as input are not here yet."
+   "status": "done",
+   "note": "From a number, a seq, or seqs in seqs up to four levels (a row of another length fails), of floats, integers or bools; from an array, which comes back as it is, converted with a `dtype`, or as new memory with `copy = true` (`copy = false` fails when a copy is needed). The backend is the standard's device. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "empty",
@@ -613,8 +613,8 @@
    "signature": "(n_rows: int, n_cols: Optional[int]=None, /, *, k: int=0, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`nCols`, `k` and a dtype. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "from_dlpack",
@@ -673,8 +673,8 @@
    "signature": "(*arrays: array, indexing: Literal['xy', 'ij']='xy') -> Tuple[array, ...]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The arrays in a list, `meshgrid([x, y])`, and a seq back: new arrays, as NumPy's. `indexing` is `\"xy\"` or `\"ij\"`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "ones",
@@ -709,8 +709,8 @@
    "signature": "(x: array, /, *, k: int=0) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "With `k`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "triu",
@@ -721,8 +721,8 @@
    "signature": "(x: array, /, *, k: int=0) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "With `k`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "zeros",
@@ -1645,8 +1645,8 @@
    "signature": "(x: array, indices: array, /, *, axis: int=-1) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The other axes broadcast; a negative index counts from the end. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "__array_namespace_info__",
@@ -1753,8 +1753,8 @@
    "signature": "(x1: array, x2: array, /, *, axes: Union[int, Tuple[Sequence[int], Sequence[int]]]=2) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`axes` is a number, or a pair of seqs. The work is `matmul`'s. On both backends, with the referee's cases on the three targets. Within 4 units in the last place of NumPy, as `matmul`."
   },
   {
    "name": "vecdot",
@@ -1765,8 +1765,8 @@
    "signature": "(x1: array, x2: array, /, *, axis: int=-1) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The dtype stays, as in NumPy; the other axes broadcast. On both backends, with the referee's cases on the three targets. Within 4 units in the last place of NumPy, as `matmul`."
   },
   {
    "name": "broadcast_arrays",
@@ -1777,8 +1777,8 @@
    "signature": "(*arrays: array) -> Tuple[array, ...]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A list in, a seq of views out, read-only on the CPU backend. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "broadcast_shapes",
@@ -1789,8 +1789,8 @@
    "signature": "(*shapes: Tuple[Optional[int], ...]) -> Tuple[Optional[int], ...]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Seqs of lengths. No backend is asked. With the referee's cases on the three targets."
   },
   {
    "name": "broadcast_to",
@@ -1837,8 +1837,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Every axis, or one axis; a tuple of axes is not here yet. A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
+   "status": "done",
+   "note": "Every axis, one axis, or a seq of axes. A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "moveaxis",
@@ -1849,8 +1849,8 @@
    "signature": "(x: array, source: Union[int, Tuple[int, ...]], destination: Union[int, Tuple[int, ...]], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "One axis, or a seq of them. A view on the CPU backend. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "permute_dims",
@@ -1897,8 +1897,8 @@
    "signature": "(x: array, /, shift: Union[int, Tuple[int, ...]], *, axis: Optional[Union[int, Tuple[int, ...]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "One axis, several, or none (the array read as one row). A new array, in memory in NumPy's order. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "squeeze",
@@ -1933,8 +1933,8 @@
    "signature": "(x: array, repetitions: Tuple[int, ...], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A seq of repetitions, or one number for the last axis. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "unstack",
@@ -1945,8 +1945,8 @@
    "signature": "(x: array, /, *, axis: int=0) -> Tuple[array, ...]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A seq of views on the CPU backend. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "argmax",
@@ -2018,7 +2018,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "On both backends, with the referee's cases on the three targets. `x1` and `x2` are arrays: a number on either side, which the standard allows, is not here yet."
+   "note": "Numbers or arrays on either side, on both too. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "isin",
@@ -2029,8 +2029,8 @@
    "signature": "(x1: Union[array, int], x2: Union[array, int], /, *, invert: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Arrays, or a whole number on either side; `invert`. A NaN is in nothing, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "unique_all",
@@ -2041,8 +2041,8 @@
    "signature": "(x: array, /) -> Tuple[array, array, array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A tuple with names: `values`, `indices`, `inverseIndices`, `counts`. Sorted, as NumPy's. Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "unique_counts",
@@ -2053,8 +2053,8 @@
    "signature": "(x: array, /) -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A tuple with names: `values`, `counts`. As `uniqueAll`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "unique_inverse",
@@ -2065,8 +2065,8 @@
    "signature": "(x: array, /) -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A tuple with names: `values`, `inverseIndices`. As `uniqueAll`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "unique_values",
@@ -2246,7 +2246,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`axis` and `n`. On both backends, with the referee's cases on the three targets. No `prepend` and `append` yet."
+   "note": "`axis`, `n`, `prepend` and `append` (an array with no axis stands for a whole edge). On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "cholesky",

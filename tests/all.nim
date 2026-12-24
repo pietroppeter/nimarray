@@ -13,6 +13,7 @@ import test_orders
 import test_functions
 import test_operators
 import test_elementwise
+import test_shapes
 import test_referee
 import test_formulas
 import test_draw
