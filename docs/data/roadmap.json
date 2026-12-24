@@ -224,6 +224,15 @@
           "status": "planned"
         },
         {
+          "id": "docs-for-agents",
+          "kind": "research",
+          "title": "Docs that agents can read: llms.txt, and what Great Docs does",
+          "what": "A research article Pietro asked for (24 December 2026): a standard setup for the agents that read the site, such as an llms.txt. What llms.txt is and who reads it; what Posit's Great Docs does for agents and for human readers that this site lacks; what other documentation tools do; what the site gives an agent today, measured. It ends with options, a recommendation and the roadmap steps that would build them. Research and a plan: it builds nothing on the site.",
+          "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, says how they fit with the user guide and the guide for agents, and adds the steps that would build them to the roadmap.",
+          "owner": "Research docs for agents",
+          "status": "started"
+        },
+        {
           "id": "agents-guide",
           "kind": "tooling",
           "title": "A guide for agents that use nimarray",
