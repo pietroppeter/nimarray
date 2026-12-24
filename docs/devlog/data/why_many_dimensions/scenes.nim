@@ -1,6 +1,6 @@
 ## The arrays of the post *Why so many dimensions?*, all made here, by hand and by rule: a
 ## ladybird on a leaf as a grey picture, a colour picture, a sprite with alpha, a clip and a
-## batch of clips; and the temperatures of an invented valley through a day, at three heights.
+## batch of clips; and the air of a room with a heater and a window, as it warms.
 ## Every item is the thing itself: a brightness from 0 to 255, or degrees Celsius.
 import nd
 
@@ -85,35 +85,73 @@ proc batch*(): Toy =
 
 # ------------------------------------------------------------------------------- the weather
 const
-  notebookDay* = [4, 9, 7, 2]
-    ## the first day of the notebook of *Why arrays?*: degrees Celsius in the morning, at
-    ## noon, in the evening and at night
-  moments* = ["morning", "noon", "evening", "night"]
-  heights* = ["the ground", "1 km up", "2 km up"]
-  mapRows* = 5       ## north to south
-  mapCols* = 6       ## west to east
-  houseRow* = 2      ## where the notebook was kept
-  houseCol* = 1
+  moments* = ["at the start", "after 4 steps", "after 16 steps", "after 64 steps"]
+  momentSteps = [0, 4, 16, 64]
+  slices* = ["by the window", "mid room", "far side"]
+  heights* = ["ceiling", "high", "middle", "low", "floor"]
+  across* = 8           ## places from the heater's wall, 0, to the window's wall, 7
+  coldRoom* = 12        ## degrees Celsius everywhere before the heater is turned on
+  heater* = 30          ## the air at the heater, on the floor by the left wall
+  window* = 2           ## the air at the window, high on the right wall, in the first slice
 
-proc temperature*(moment, height, row, col: int): int =
-  ## The temperature of an invented valley, in whole degrees Celsius. At the house, on the
-  ## ground, it is the notebook's reading. It is six degrees colder for each kilometre up, a
-  ## degree warmer for each step south, two degrees colder on the hill in the north-west, and
-  ## the lake in the east warms and cools more slowly than the land around it.
-  result = notebookDay[moment] - 6 * height + (row - houseRow)
-  if height == 0:
-    if row + col <= 1: result = result - 2                      # the hill
-    if col >= 4: result = result + [1, -3, 0, 3][moment]        # the lake
+type Air = object
+  ## The air of a room in hundredths of a degree, so that whole numbers are enough:
+  ## slices by heights by places across, in one row.
+  hundredths: seq[int]
 
-proc weather*(): Toy =
-  ## One day in the valley: shape (4, 3, 5, 6), moments by heights by rows by columns.
-  var items: seq[int] = @[]
-  for moment in 0 ..< moments.len:
+proc where(slice, height, place: int): int =
+  ## Where a point of the room is in the row. A point outside the room is the nearest one
+  ## inside: a wall gives back what it gets.
+  let s = max(0, min(slices.len - 1, slice))
+  let h = max(0, min(heights.len - 1, height))
+  let p = max(0, min(across - 1, place))
+  result = (s * heights.len + h) * across + p
+
+proc hold(air: var Air) =
+  ## What does not change: the heater is hot in every slice, the window is cold in the first.
+  for slice in 0 ..< slices.len: air.hundredths[where(slice, heights.len - 1, 0)] = heater * 100
+  air.hundredths[where(0, 1, across - 1)] = window * 100
+  air.hundredths[where(0, 2, across - 1)] = window * 100
+
+proc step(air: Air): Air =
+  ## One step of the rule, a toy and not physics. Warm air is lighter than cold air, so the
+  ## air goes round: up the heater's wall, along the ceiling, down the window's wall and back
+  ## along the floor. A point on that loop takes three quarters of the air that arrives from
+  ## behind it. Then every point mixes a little with its six neighbours.
+  let floor = heights.len - 1
+  let wall = across - 1
+  result = Air(hundredths: newSeq[int](air.hundredths.len))
+  for slice in 0 ..< slices.len:
     for height in 0 ..< heights.len:
-      for row in 0 ..< mapRows:
-        for col in 0 ..< mapCols:
-          items.add temperature(moment, height, row, col)
-  result = fromItems(@[moments.len, heights.len, mapRows, mapCols], items)
+      for place in 0 ..< across:
+        let here = air.hundredths[where(slice, height, place)]
+        var behind = here
+        if place == 0 and height < floor: behind = air.hundredths[where(slice, height + 1, place)]       # rising
+        elif height == 0 and place > 0: behind = air.hundredths[where(slice, height, place - 1)]         # along the ceiling
+        elif place == wall and height > 0: behind = air.hundredths[where(slice, height - 1, place)]      # sinking
+        elif height == floor and place < wall: behind = air.hundredths[where(slice, height, place + 1)]  # along the floor
+        let carried = (here + 3 * behind) div 4
+        let around = air.hundredths[where(slice, height - 1, place)] + air.hundredths[where(slice, height + 1, place)] +
+          air.hundredths[where(slice, height, place - 1)] + air.hundredths[where(slice, height, place + 1)] +
+          air.hundredths[where(slice - 1, height, place)] + air.hundredths[where(slice + 1, height, place)]
+        result.hundredths[where(slice, height, place)] = (10 * carried + around) div 16
+  result.hold
+
+proc room*(): Toy =
+  ## The air of a room after the heater is turned on, in whole degrees Celsius: shape
+  ## (4, 3, 5, 8), moments by slices by heights by places across. Height 0 is the ceiling,
+  ## so that a drawing has the floor at the bottom.
+  var air = Air(hundredths: newSeq[int](slices.len * heights.len * across))
+  for i in 0 ..< air.hundredths.len: air.hundredths[i] = coldRoom * 100
+  air.hold
+  var items: seq[int] = @[]
+  var done = 0
+  for steps in momentSteps:
+    while done < steps:
+      air = air.step
+      inc done
+    for i in 0 ..< air.hundredths.len: items.add (air.hundredths[i] + 50) div 100
+  result = fromItems(@[moments.len, slices.len, heights.len, across], items)
 
 # --------------------------------------------------------------------------------- the sound
 const
