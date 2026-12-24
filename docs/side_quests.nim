@@ -41,7 +41,8 @@ These are a proposal. A side quest that finds one of them wrong changes it here,
 pull request.
 
 1. **When.** Once building has started: after a milestone, or about every five build steps.
-   One at a time. Before the first array exists, only historical side quests make sense.
+   One at a time. Before the library has what a quest needs, a historical quest makes sense,
+   or one that brings a toy of its own (guideline 7).
 2. **Never in the way.** A side quest does not hold up a step of a phase, and no step waits for
    one.
 3. **Claimed like a step.** It is a step in *Along the way* (`along` in
@@ -54,7 +55,11 @@ pull request.
 6. **It runs.** In a playful quest, the code runs when the page is built, on Nim; and the same
    code is checked on Nimony. What does not work is said, not hidden.
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
-   misses becomes a step of the roadmap, not a quick addition.
+   misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
+   library does not have yet writes a toy in its own data folder
+   (`docs/devlog/data/<slug>/`), never in `src/`, checks it against NumPy where it claims to
+   do what NumPy does, and says in the post that it is a toy.
+   [Pictures of an array](../devlog/pictures-of-an-array/) was the first to do so.
 8. **It teaches.** It ends with `## What this taught nimarray`, before the sources. Each lesson
    is carried out in the same pull request or filed: a rule in `AGENTS.md`, a decision record,
    a step of the roadmap that says which post found it, or a tool. "Nothing to change" is a fine

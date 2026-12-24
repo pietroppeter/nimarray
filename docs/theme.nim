@@ -455,7 +455,61 @@ func scoped*(rules, scope: string): string =
       let close = rules.find('}', e)
       result.add sels.join(", ") & " " & rules[e .. close]; i = close + 1
 
-const css* = fonts & tokens & marks & rules & lookRules
+# The rules of the drawings of an array (the post *Pictures of an array*,
+# docs/devlog/data/pictures_of_an_array/draw.nim) and of an interactive figure (`nbInteractive`).
+const arrayLevels = 12   ## the shades of a tile, `t0` (lightest) to `t11`
+
+func arrayRules(): string =
+  result = """
+/* an array drawn as tiles: the memory, the grid that reads it, the strides as jumps */
+.arr { max-width: 100%; height: auto; font-family: var(--mono); }
+.arr text { font-size: 11px; fill: var(--ink); }
+.arr .lab { font: 500 10.5px var(--display); fill: var(--muted); }
+.arr .pos { font-size: 8px; fill: var(--muted); }
+.arr .sign { font: 600 17px var(--display); }
+.arr .tile rect { stroke: var(--neutral-5); stroke-width: .6; }
+.arr .idle rect { fill: none; stroke: var(--neutral-4); stroke-dasharray: 2 2.5; }
+.arr .idle text { fill: var(--neutral-4); }
+.arr .ghost rect { fill: none; stroke: var(--neutral-5); stroke-dasharray: 3 2.5; }
+.arr .ghost text { fill: var(--neutral-5); }
+.arr .sel rect { stroke: var(--warning); stroke-width: 3.5; stroke-dasharray: none; }
+.arr .axis, .arr .jump { fill: none; stroke-width: 1.6; }
+.arr .ax0 { --ax: var(--primary); --ax-text: var(--primary-text); }
+.arr .ax1 { --ax: var(--secondary); --ax-text: var(--secondary-text); }
+.arr .ax2 { --ax: var(--success); --ax-text: var(--success-text); }
+.arr .axis, .arr .jump { stroke: var(--ax); }
+.arr .head { fill: var(--ax); }
+.arr text.axlab, .arr text.jumplab { font: 600 10.5px var(--display); fill: var(--ax-text); }
+/* a mosaic: an item is a tile of one of six colours */
+.arr .m0 { fill: var(--secondary-soft); } .arr .m1 { fill: var(--primary); } .arr .m2 { fill: var(--warning); }
+.arr .m3 { fill: var(--ink); } .arr .m4 { fill: var(--success); } .arr .m5 { fill: var(--secondary); }
+/* an interactive figure: a drawing with buttons, made by code compiled with nim js */
+figure.interactive { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
+.app .app-code { margin: 0 0 .7rem; }
+.app-facts { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .5rem 0; font: 500 .84rem/1.5 var(--display); color: var(--neutral-8); }
+.app-facts b { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+.app-view, .app-copy { padding: 0 .45rem; color: var(--ink); }
+.app-view { background: var(--success-soft); }
+.app-copy { background: var(--warning-soft); }
+.app-drawing { overflow-x: auto; margin: .7rem 0; }
+.app-drawing svg { display: block; margin: 0 auto; }
+.app-drawing [data-i] { cursor: pointer; }
+.app-note, .app-where { margin: .45rem 0; font-size: .92rem; line-height: 1.45; }
+.app-where { color: var(--neutral-8); }
+.app-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.app-buttons button { min-height: 44px; padding: 0 .7rem; font: 500 .84rem var(--mono); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
+.app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
+.app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
+"""
+  # the shades: the light half takes ink for its number, the dark half paper
+  for i in 0 ..< arrayLevels:
+    let dark = i >= arrayLevels div 2
+    let share = if dark: 58 + (i - arrayLevels div 2) * 8 else: 5 + i * 7
+    result.add &".arr .t{i} rect {{ fill: color-mix(in oklab, var(--secondary) {share}%, var(--paper)); }}\n"
+    if dark: result.add &".arr .t{i} text {{ fill: var(--paper); }}\n"
+
+const css* = fonts & tokens & marks & rules & lookRules & arrayRules()
   ## All the CSS of a page.
 
 const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="bead" x="3" y="3" width="12" height="12" rx="1.6"/><rect class="bead one" x="17" y="3" width="12" height="12" rx="1.6"/><rect class="bead" x="3" y="17" width="12" height="12" rx="1.6"/><rect class="bead" x="17" y="17" width="12" height="12" rx="1.6"/></svg>"""
