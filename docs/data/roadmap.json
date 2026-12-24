@@ -27,21 +27,21 @@
     },
     {
       "id": "M5",
-      "title": "An estimator stands on it",
+      "title": "It serves scikit-learn and SciPy",
       "after": "4",
-      "proof": "A logistic regression on nimarray gives scikit-learn's coefficients on the same data, on both compilers."
+      "proof": "A logistic regression on nimarray gives scikit-learn's coefficients, and a function of SciPy written on nimarray gives SciPy's values, on both compilers; and the list of what the two found missing or wrong is on the roadmap."
     },
     {
       "id": "M6",
-      "title": "Two real backends",
+      "title": "More than one real backend",
       "after": "5",
-      "proof": "The conformance test passes on a second backend that computes somewhere else than the CPU backend does."
+      "proof": "The conformance test passes on a backend that is not the reference CPU one and not a toy: one written here, or one that existed before nimarray."
     },
     {
       "id": "M7",
-      "title": "Released",
+      "title": "Released, and looked back on",
       "after": "6",
-      "proof": "A tagged version installs in a clean project and runs the examples of the user guide."
+      "proof": "A tagged version installs in a clean project and runs the examples of the user guide; the effort article and the retrospective are on the site; and the stage is in a form the next library can start from."
     }
   ],
   "phases": [
@@ -333,33 +333,34 @@
     },
     {
       "id": "4",
-      "title": "The first estimator",
+      "title": "Using it: a piece of scikit-learn and a piece of SciPy",
       "outline": true,
-      "goal": "What the project is for: a logistic regression written on nimarray and checked against scikit-learn, with the pieces of SciPy it needs (expit and logsumexp, L-BFGS-B) and the estimator's interface. It says whether the array is enough to write an estimator on.",
+      "goal": "A usage phase: the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found.",
       "open": [
-        "Where the estimator and the pieces of SciPy live: in nimarray's repository for now, or in repositories of their own from the start.",
-        "How scikit-learn's answers are kept as a reference: the referee's way (values in files) should carry over."
+        "Which piece of SciPy: one the estimator needs anyway, or one from another corner (a distribution, an integration, a sparse matrix), which would test more of the array.",
+        "Where the two examples live: a folder of this repository for now, or repositories of their own from the start. And how scikit-learn's and SciPy's answers are kept as a reference: the referee's way (values in files) should carry over."
       ],
       "steps": []
     },
     {
       "id": "5",
-      "title": "A second real backend",
+      "title": "More than one real backend",
       "outline": true,
-      "goal": "A backend that is not the CPU one and not a toy, to prove the interface was not shaped by one implementation: a GPU array or a tracer that compiles (the handoff names XLA through PJRT, MLX and ArrayFire as candidates). It passes the same conformance test.",
+      "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned in phase 1 and, if it is not done by then, moves here; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
-        "For Pietro: which backend, chosen when phase 2 has shown what the interface asks of one.",
-        "Whether the set of backends opens here (step open-backends) or stays closed."
+        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
+        "Whether the set of backends opens here (step open-backends) or stays closed, and whether the Arraymancer bridge stays in phase 1 or waits for this phase."
       ],
       "steps": []
     },
     {
       "id": "6",
-      "title": "A first release",
+      "title": "A first release, and a look back",
       "outline": true,
-      "goal": "A version someone else can install and use: a tag, a changelog, the user guide and the reference complete for what is exported, and what is not done said plainly.",
+      "goal": "A version someone else can install and use: a tag, a changelog, the user guide and the reference complete for what is exported, and what is not done said plainly. And the retrospective of the experiment: what it took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is nimarray's own) that the next libraries can start from.",
       "open": [
-        "For Pietro: the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer."
+        "For Pietro: the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer.",
+        "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. And which library comes next."
       ],
       "steps": []
     }
