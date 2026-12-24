@@ -480,7 +480,8 @@
         "title": "Are smaller strides faster?",
         "what": "Proposed by Pictures of an array. Pauli Virtanen's Advanced NumPy chapter draws a cache line and asks the question. Measure it: the same array walked by rows and by columns, on C and on JavaScript, with the picture of what the processor reads. Why arrays? has a first number: four million floats in one block summed by columns took about three times what they took by rows, on C (docs/devlog/data/why_arrays/measured.json).",
         "done_when": "The post ships with its measurements and how they were made.",
-        "status": "planned"
+        "owner": "Measure whether smaller strides are faster",
+        "status": "started"
       },
       {
         "id": "side-broadcast-game",
