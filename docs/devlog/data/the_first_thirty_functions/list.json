@@ -1,0 +1,655 @@
+{
+ "about": "The top 75 names of the ranking of Where arrays are used, and whether nimarray has each after the step The first thirty functions. Written by list.py.",
+ "this_step": 41,
+ "before": 23,
+ "not_yet": 4,
+ "outside": 7,
+ "new_functions": [
+  "all",
+  "any",
+  "arange",
+  "argsort",
+  "clip",
+  "concat",
+  "countNonzero",
+  "cumulativeProd",
+  "cumulativeSum",
+  "diff",
+  "empty",
+  "emptyLike",
+  "expandDims",
+  "full",
+  "fullLike",
+  "inf",
+  "isdtype",
+  "isfinite",
+  "isnan",
+  "linspace",
+  "matmul",
+  "max",
+  "maximum",
+  "mean",
+  "min",
+  "minimum",
+  "nan",
+  "nonzero",
+  "ones",
+  "onesLike",
+  "pi",
+  "prod",
+  "repeat",
+  "round",
+  "searchsorted",
+  "sort",
+  "squeeze",
+  "stack",
+  "sum",
+  "take",
+  "uniqueValues",
+  "where",
+  "zeros",
+  "zerosLike"
+ ],
+ "rows": [
+  {
+   "rank": 1,
+   "numpy": "ndarray",
+   "libraries": 40,
+   "standard": "array object",
+   "nim": "Array",
+   "state": "before"
+  },
+  {
+   "rank": 2,
+   "numpy": "array",
+   "libraries": 38,
+   "standard": "asarray",
+   "nim": "asarray",
+   "state": "before"
+  },
+  {
+   "rank": 3,
+   "numpy": "asarray",
+   "libraries": 37,
+   "standard": "asarray",
+   "nim": "asarray",
+   "state": "before"
+  },
+  {
+   "rank": 4,
+   "numpy": "empty",
+   "libraries": 36,
+   "standard": "empty",
+   "nim": "empty",
+   "state": "this step"
+  },
+  {
+   "rank": 5,
+   "numpy": "zeros",
+   "libraries": 34,
+   "standard": "zeros",
+   "nim": "zeros",
+   "state": "this step"
+  },
+  {
+   "rank": 6,
+   "numpy": "arange",
+   "libraries": 34,
+   "standard": "arange",
+   "nim": "arange",
+   "state": "this step"
+  },
+  {
+   "rank": 7,
+   "numpy": "any",
+   "libraries": 33,
+   "standard": "any",
+   "nim": "any",
+   "state": "this step"
+  },
+  {
+   "rank": 8,
+   "numpy": "float64",
+   "libraries": 32,
+   "standard": "float64",
+   "nim": "dtFloat64",
+   "state": "before"
+  },
+  {
+   "rank": 9,
+   "numpy": "float32",
+   "libraries": 32,
+   "standard": "float32",
+   "nim": "dtFloat32",
+   "state": "before"
+  },
+  {
+   "rank": 10,
+   "numpy": "where",
+   "libraries": 32,
+   "standard": "where",
+   "nim": "where",
+   "state": "this step"
+  },
+  {
+   "rank": 11,
+   "numpy": "ones",
+   "libraries": 32,
+   "standard": "ones",
+   "nim": "ones",
+   "state": "this step"
+  },
+  {
+   "rank": 12,
+   "numpy": "concatenate",
+   "libraries": 31,
+   "standard": "concat",
+   "nim": "concat",
+   "state": "this step"
+  },
+  {
+   "rank": 13,
+   "numpy": "all",
+   "libraries": 31,
+   "standard": "all",
+   "nim": "all",
+   "state": "this step"
+  },
+  {
+   "rank": 14,
+   "numpy": "isnan",
+   "libraries": 31,
+   "standard": "isnan",
+   "nim": "isnan",
+   "state": "this step"
+  },
+  {
+   "rank": 15,
+   "numpy": "dtype",
+   "libraries": 30,
+   "standard": "dtype object",
+   "nim": "DType",
+   "state": "before"
+  },
+  {
+   "rank": 16,
+   "numpy": "int64",
+   "libraries": 30,
+   "standard": "int64",
+   "nim": "dtInt64",
+   "state": "before"
+  },
+  {
+   "rank": 17,
+   "numpy": "issubdtype",
+   "libraries": 30,
+   "standard": "isdtype",
+   "nim": "isdtype",
+   "state": "this step"
+  },
+  {
+   "rank": 18,
+   "numpy": "sum",
+   "libraries": 29,
+   "standard": "sum",
+   "nim": "sum",
+   "state": "this step"
+  },
+  {
+   "rank": 19,
+   "numpy": "nan",
+   "libraries": 29,
+   "standard": "nan",
+   "nim": "nan",
+   "state": "this step"
+  },
+  {
+   "rank": 20,
+   "numpy": "max",
+   "libraries": 29,
+   "standard": "max",
+   "nim": "max",
+   "state": "this step"
+  },
+  {
+   "rank": 21,
+   "numpy": "int32",
+   "libraries": 29,
+   "standard": "int32",
+   "nim": "dtInt32",
+   "state": "before"
+  },
+  {
+   "rank": 22,
+   "numpy": "full",
+   "libraries": 29,
+   "standard": "full",
+   "nim": "full",
+   "state": "this step"
+  },
+  {
+   "rank": 23,
+   "numpy": "diff",
+   "libraries": 29,
+   "standard": "diff",
+   "nim": "diff",
+   "state": "this step"
+  },
+  {
+   "rank": 24,
+   "numpy": "vstack",
+   "libraries": 29,
+   "standard": "concat / stack",
+   "nim": "concat, stack",
+   "state": "this step"
+  },
+  {
+   "rank": 25,
+   "numpy": "repeat",
+   "libraries": 29,
+   "standard": "repeat",
+   "nim": "repeat",
+   "state": "this step"
+  },
+  {
+   "rank": 26,
+   "numpy": "mean",
+   "libraries": 28,
+   "standard": "mean",
+   "nim": "mean",
+   "state": "this step"
+  },
+  {
+   "rank": 27,
+   "numpy": "unique",
+   "libraries": 28,
+   "standard": "unique_values",
+   "nim": "uniqueValues",
+   "state": "this step"
+  },
+  {
+   "rank": 28,
+   "numpy": "integer",
+   "libraries": 28,
+   "standard": "isdtype",
+   "nim": "isdtype",
+   "state": "this step"
+  },
+  {
+   "rank": 29,
+   "numpy": "linspace",
+   "libraries": 28,
+   "standard": "linspace",
+   "nim": "linspace",
+   "state": "this step"
+  },
+  {
+   "rank": 30,
+   "numpy": "uint8",
+   "libraries": 28,
+   "standard": "uint8",
+   "nim": "dtUint8",
+   "state": "before"
+  },
+  {
+   "rank": 31,
+   "numpy": "cumsum",
+   "libraries": 28,
+   "standard": "cumulative_sum",
+   "nim": "cumulativeSum",
+   "state": "this step"
+  },
+  {
+   "rank": 32,
+   "numpy": "isfinite",
+   "libraries": 27,
+   "standard": "isfinite",
+   "nim": "isfinite",
+   "state": "this step"
+  },
+  {
+   "rank": 33,
+   "numpy": "min",
+   "libraries": 27,
+   "standard": "min",
+   "nim": "min",
+   "state": "this step"
+  },
+  {
+   "rank": 34,
+   "numpy": "argsort",
+   "libraries": 27,
+   "standard": "argsort",
+   "nim": "argsort",
+   "state": "this step"
+  },
+  {
+   "rank": 35,
+   "numpy": "sqrt",
+   "libraries": 26,
+   "standard": "sqrt",
+   "nim": "sqrt",
+   "state": "before"
+  },
+  {
+   "rank": 36,
+   "numpy": "clip",
+   "libraries": 26,
+   "standard": "clip",
+   "nim": "clip",
+   "state": "this step"
+  },
+  {
+   "rank": 37,
+   "numpy": "stack",
+   "libraries": 26,
+   "standard": "stack",
+   "nim": "stack",
+   "state": "this step"
+  },
+  {
+   "rank": 38,
+   "numpy": "nonzero",
+   "libraries": 26,
+   "standard": "nonzero",
+   "nim": "nonzero",
+   "state": "this step"
+  },
+  {
+   "rank": 39,
+   "numpy": "array_equal",
+   "libraries": 26,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 40,
+   "numpy": "inf",
+   "libraries": 25,
+   "standard": "inf",
+   "nim": "inf",
+   "state": "this step"
+  },
+  {
+   "rank": 41,
+   "numpy": "floating",
+   "libraries": 25,
+   "standard": "isdtype",
+   "nim": "isdtype",
+   "state": "this step"
+  },
+  {
+   "rank": 42,
+   "numpy": "atleast_1d",
+   "libraries": 25,
+   "standard": "reshape",
+   "nim": "reshape",
+   "state": "before"
+  },
+  {
+   "rank": 43,
+   "numpy": "ceil",
+   "libraries": 25,
+   "standard": "ceil",
+   "nim": "ceil",
+   "state": "before"
+  },
+  {
+   "rank": 44,
+   "numpy": "empty_like",
+   "libraries": 25,
+   "standard": "empty_like",
+   "nim": "emptyLike",
+   "state": "this step"
+  },
+  {
+   "rank": 45,
+   "numpy": "round",
+   "libraries": 25,
+   "standard": "round",
+   "nim": "round",
+   "state": "this step"
+  },
+  {
+   "rank": 46,
+   "numpy": "number",
+   "libraries": 25,
+   "standard": "isdtype",
+   "nim": "isdtype",
+   "state": "this step"
+  },
+  {
+   "rank": 47,
+   "numpy": "log",
+   "libraries": 24,
+   "standard": "log",
+   "nim": "log",
+   "state": "before"
+  },
+  {
+   "rank": 48,
+   "numpy": "pi",
+   "libraries": 24,
+   "standard": "pi",
+   "nim": "pi",
+   "state": "this step"
+  },
+  {
+   "rank": 49,
+   "numpy": "exp",
+   "libraries": 24,
+   "standard": "exp",
+   "nim": "exp",
+   "state": "before"
+  },
+  {
+   "rank": 50,
+   "numpy": "newaxis",
+   "libraries": 24,
+   "standard": "newaxis",
+   "nim": "",
+   "state": "not yet"
+  },
+  {
+   "rank": 51,
+   "numpy": "bool_",
+   "libraries": 24,
+   "standard": "bool",
+   "nim": "dtBool",
+   "state": "before"
+  },
+  {
+   "rank": 52,
+   "numpy": "prod",
+   "libraries": 24,
+   "standard": "prod",
+   "nim": "prod",
+   "state": "this step"
+  },
+  {
+   "rank": 53,
+   "numpy": "searchsorted",
+   "libraries": 24,
+   "standard": "searchsorted",
+   "nim": "searchsorted",
+   "state": "this step"
+  },
+  {
+   "rank": 54,
+   "numpy": "append",
+   "libraries": 24,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 55,
+   "numpy": "int8",
+   "libraries": 24,
+   "standard": "int8",
+   "nim": "dtInt8",
+   "state": "before"
+  },
+  {
+   "rank": 56,
+   "numpy": "abs",
+   "libraries": 23,
+   "standard": "abs",
+   "nim": "abs",
+   "state": "before"
+  },
+  {
+   "rank": 57,
+   "numpy": "intp",
+   "libraries": 23,
+   "standard": "int64",
+   "nim": "dtInt64",
+   "state": "before"
+  },
+  {
+   "rank": 58,
+   "numpy": "allclose",
+   "libraries": 23,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 59,
+   "numpy": "sort",
+   "libraries": 23,
+   "standard": "sort",
+   "nim": "sort",
+   "state": "this step"
+  },
+  {
+   "rank": 60,
+   "numpy": "nanmin",
+   "libraries": 23,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 61,
+   "numpy": "nanmax",
+   "libraries": 23,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 62,
+   "numpy": "uint32",
+   "libraries": 23,
+   "standard": "uint32",
+   "nim": "dtUint32",
+   "state": "before"
+  },
+  {
+   "rank": 63,
+   "numpy": "uint64",
+   "libraries": 23,
+   "standard": "uint64",
+   "nim": "dtUint64",
+   "state": "before"
+  },
+  {
+   "rank": 64,
+   "numpy": "int16",
+   "libraries": 23,
+   "standard": "int16",
+   "nim": "dtInt16",
+   "state": "before"
+  },
+  {
+   "rank": 65,
+   "numpy": "dot",
+   "libraries": 22,
+   "standard": "matmul / vecdot / tensordot",
+   "nim": "matmul",
+   "state": "this step"
+  },
+  {
+   "rank": 66,
+   "numpy": "maximum",
+   "libraries": 22,
+   "standard": "maximum",
+   "nim": "maximum",
+   "state": "this step"
+  },
+  {
+   "rank": 67,
+   "numpy": "cos",
+   "libraries": 22,
+   "standard": "cos",
+   "nim": "cos",
+   "state": "before"
+  },
+  {
+   "rank": 68,
+   "numpy": "zeros_like",
+   "libraries": 22,
+   "standard": "zeros_like",
+   "nim": "zerosLike",
+   "state": "this step"
+  },
+  {
+   "rank": 69,
+   "numpy": "finfo",
+   "libraries": 22,
+   "standard": "finfo",
+   "nim": "",
+   "state": "not yet"
+  },
+  {
+   "rank": 70,
+   "numpy": "isscalar",
+   "libraries": 22,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 71,
+   "numpy": "broadcast_to",
+   "libraries": 22,
+   "standard": "broadcast_to",
+   "nim": "broadcastTo",
+   "state": "before"
+  },
+  {
+   "rank": 72,
+   "numpy": "tile",
+   "libraries": 22,
+   "standard": "tile",
+   "nim": "",
+   "state": "not yet"
+  },
+  {
+   "rank": 73,
+   "numpy": "frombuffer",
+   "libraries": 22,
+   "standard": "",
+   "nim": "",
+   "state": "outside the standard"
+  },
+  {
+   "rank": 74,
+   "numpy": "argmax",
+   "libraries": 22,
+   "standard": "argmax",
+   "nim": "",
+   "state": "not yet"
+  },
+  {
+   "rank": 75,
+   "numpy": "expand_dims",
+   "libraries": 22,
+   "standard": "expand_dims",
+   "nim": "expandDims",
+   "state": "this step"
+  }
+ ]
+}

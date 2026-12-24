@@ -8,7 +8,12 @@
 ##
 ## Each concept spells out all its requirements (Nim 2 ignores the parent of `concept of`),
 ## and a backend may satisfy only some: a backend that records instead of computing is
-## `Stored` and `Elementwise`, and neither `Indexed` nor `Viewed`.
+## neither `Indexed` nor `Viewed`, and is all the others.
+##
+## The requirements are few on purpose: they are everything a backend has to write. The
+## functions of the standard are written once on top of them (`functions.nim`): `mean` is a
+## `reduce` and a division, `stack` a `reshape` and a `join`, `diff` two `slice`s and a
+## subtraction.
 import dtypes, values, scalars, ops, shapes
 
 type
@@ -19,12 +24,14 @@ type
     proc load(a: var Self; v: Values)
     proc values(a: Self): Values
     proc copy(a: Self): Self
+    proc fill(a: var Self; dtype: DType; shape: seq[int]; s: Scalar)
 
   Elementwise* = concept
     ## A backend that can apply an operation to every element, and convert a dtype.
     proc unary(op: UnaryOp; a: Self): Self
     proc binary(op: BinaryOp; a, b: Self): Self
     proc astype(a: Self; to: DType; copy: bool): Self
+    proc select(c, a, b: Self): Self
 
   Indexed* = concept
     ## A backend whose elements can be read and written one at a time, in place.
@@ -36,12 +43,37 @@ type
 
   Viewed* = concept
     ## A backend whose arrays are ways to read a block of numbers: a shape, strides and an
-    ## offset, so that a reshape, a slice, a transposition and a broadcast copy nothing.
+    ## offset, so that what `Shaped` asks for copies nothing.
     proc strides(a: Self): seq[int]
     proc offset(a: Self): int
     proc sharesMemory(a, b: Self): bool
     proc memory(a: Self): Values
+
+  Shaped* = concept
+    ## A backend that can read an array in another shape, order of axes, part or size. Whether
+    ## the answer shares the numbers is another matter (`Viewed`).
     proc reshape(a: Self; shape: seq[int]; mode: CopyMode): Self
     proc permute(a: Self; axes: seq[int]): Self
     proc slice(a: Self; axis, start, stop, step: int): Self
     proc broadcastTo(a: Self; shape: seq[int]): Self
+
+  Reduced* = concept
+    ## A backend that can fold axes away (`sum`, `max`, `any`), and keep a running fold along
+    ## one (`cumulative_sum`).
+    proc reduce(op: ReduceOp; a: Self; axes: seq[int]; keepdims: bool): Self
+    proc scan(op: ReduceOp; a: Self; axis: int): Self
+
+  Arranged* = concept
+    ## A backend that can move items around: take items by their index, put them in order,
+    ## find where an item belongs. It also joins arrays, `join(parts: seq[Self]; axis: int)`,
+    ## which is not written here: Nimony at the pin does not match a requirement that takes a
+    ## `seq[Self]` (the page Nim 2 and Nimony), so `backend.nim` calls each backend's `join`
+    ## by name, and a backend without one still fails to compile there.
+    proc take(a, indices: Self; axis: int): Self
+    proc sort(a: Self; axis: int; descending: bool): Self
+    proc argsort(a: Self; axis: int; descending: bool): Self
+    proc search(a, probes: Self; right: bool): Self
+
+  Multiplied* = concept
+    ## A backend that has the matrix product.
+    proc matrixProduct(a, b: Self): Self

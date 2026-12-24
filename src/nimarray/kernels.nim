@@ -8,7 +8,8 @@
 ## - an integer divided by zero is 0, and division rounds down, not towards zero.
 ##
 ## The loops over `Values` here choose what to do for every element (a `case` on the operation
-## inside the loop). That is the slow way, and fine for the tape, which is a toy. The CPU
+## inside the loop). That is the slow way: they are kept for the tests and for the posts that
+## show them, and no backend uses them now (the tape runs on the CPU backend). The CPU
 ## backend (`backends/cpu.nim`) calls the same kernels with the operation written as a
 ## constant, one loop per operation and per dtype, chosen once per call.
 import std/math
@@ -36,7 +37,32 @@ proc binaryFloat*(op: BinaryOp; a, b: float): float {.inline.} =
   of bSubtract: result = a - b
   of bMultiply: result = a * b
   of bDivide: result = a / b
+  # the larger and the smaller of two, as NumPy's: a NaN on either side wins, and of two that
+  # are equal (a zero and a minus zero) the second is kept
+  of bMaximum: result = (if a > b or a != a: a else: b)
+  of bMinimum: result = (if a < b or a != a: a else: b)
   else: result = 0.0
+
+proc roundHalfEven*(a: float): float {.inline.} =
+  ## The nearest whole number, and of two that are as near, the even one: 0.5 becomes 0, 1.5
+  ## becomes 2, 2.5 becomes 2. It is how NumPy and Python round, and not how Nim's `round`
+  ## does (away from zero). The sign of a zero is kept: -0.2 becomes -0.0.
+  ##
+  ## ```nim
+  ## echo round(asarray(@[0.5, 1.5, 2.5, -0.2]))
+  ## ```
+  ## ```text
+  ## [0.0, 2.0, 2.0, -0.0]
+  ## ```
+  let down = floor(a)
+  let rest = a - down
+  if rest > 0.5: result = down + 1.0
+  elif rest == 0.5:
+    # a half: the even neighbour. Half of an even number is whole.
+    if floor(down / 2.0) * 2.0 == down: result = down
+    else: result = down + 1.0
+  else: result = down          # also a NaN and the infinities, whose rest is a NaN
+  if result == 0.0 and isNegative(a): result = -0.0
 
 proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   ## One function of one float.
@@ -58,7 +84,20 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   of uLog: result = ln(a)
   of uSin: result = sin(a)
   of uCos: result = cos(a)
-  of uLogicalNot: result = 0.0
+  of uRound: result = roundHalfEven(a)
+  of uLogicalNot, uIsnan, uIsfinite: result = 0.0
+
+proc askFloat*(op: UnaryOp; a: float): bool {.inline.} =
+  ## A question about one float: `isnan`, `isfinite`.
+  ##
+  ## ```nim
+  ## echo isnan(asarray(@[1.0, 0.0]) / asarray(@[0.0, 0.0]))
+  ## ```
+  ## ```text
+  ## [false, true]
+  ## ```
+  if op == uIsnan: result = a != a
+  else: result = a - a == 0.0          # an infinity minus itself is a NaN, and so is a NaN
 
 # --- signed integers, held in an int64 -------------------------------------------------------
 
@@ -115,6 +154,8 @@ proc binarySigned*(op: BinaryOp; a, b: int64; bits: int): int64 {.inline.} =
     else:
       result = a mod b
       if result != 0'i64 and ((result < 0'i64) != (b < 0'i64)): result = result + b
+  of bMaximum: result = (if a >= b: a else: b)
+  of bMinimum: result = (if a <= b: a else: b)
   else: result = 0'i64
 
 proc unarySigned*(op: UnaryOp; a: int64; bits: int): int64 {.inline.} =
@@ -129,6 +170,7 @@ proc unarySigned*(op: UnaryOp; a: int64; bits: int): int64 {.inline.} =
   case op
   of uNegative: result = wrapSigned(0'i64 -% a, bits)
   of uAbs: result = (if a < 0'i64: wrapSigned(0'i64 -% a, bits) else: a)
+  of uRound: result = a
   else: result = 0'i64
 
 # --- unsigned integers, held in a uint64 (which wraps around by itself) ----------------------
@@ -160,6 +202,8 @@ proc binaryUnsigned*(op: BinaryOp; a, b: uint64; bits: int): uint64 {.inline.} =
   of bMultiply: result = wrapUnsigned(a * b, bits)
   of bFloorDivide: result = (if b == 0'u64: 0'u64 else: a div b)
   of bRemainder: result = (if b == 0'u64: 0'u64 else: a mod b)
+  of bMaximum: result = (if a >= b: a else: b)
+  of bMinimum: result = (if a <= b: a else: b)
   else: result = 0'u64
 
 proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
@@ -173,7 +217,7 @@ proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
   ## ```
   case op
   of uNegative: result = wrapUnsigned(0'u64 - a, bits)
-  of uAbs: result = a
+  of uAbs, uRound: result = a
   else: result = 0'u64
 
 proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
@@ -189,6 +233,8 @@ proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
   of bLogicalAnd: result = a and b
   of bLogicalOr: result = a or b
   of bLogicalXor: result = a != b
+  of bMaximum: result = a or b
+  of bMinimum: result = a and b
   else: result = false
 
 proc signedToUnsigned*(v: int64; bits: int): uint64 {.inline.} =
@@ -231,27 +277,33 @@ proc unaryValues*(op: UnaryOp; x: Values): Values {.canFail.} =
   ## ```
   if not supports(op, x.dtype):
     fail(name(op) & " is not here for " & name(x.dtype))
-  result = emptyValues(x.dtype, x.shape)
+  result = emptyValues(resultDType(op, x.dtype), x.shape)
   let nbits = bits(x.dtype)
+  let asks = op == uIsnan or op == uIsfinite
   var k = 0
   case kind(x.dtype)
   of dkFloat:
     let single = x.dtype == dtFloat32
     while k < x.f.len:
-      let v = unaryFloat(op, x.f[k])
-      result.f.add (if single: toSingle(v) else: v)
+      if asks: result.i.add truth(askFloat(op, x.f[k]))
+      else:
+        let v = unaryFloat(op, x.f[k])
+        result.f.add (if single: toSingle(v) else: v)
       k = k + 1
   of dkSigned:
     while k < x.i.len:
-      result.i.add unarySigned(op, x.i[k], nbits)
+      if asks: result.i.add truth(op == uIsfinite)      # a whole number is never a NaN
+      else: result.i.add unarySigned(op, x.i[k], nbits)
       k = k + 1
   of dkUnsigned:
     while k < x.u.len:
-      result.u.add unaryUnsigned(op, x.u[k], nbits)
+      if asks: result.i.add truth(op == uIsfinite)
+      else: result.u.add unaryUnsigned(op, x.u[k], nbits)
       k = k + 1
   of dkBool:
     while k < x.i.len:
-      result.i.add truth(x.i[k] == 0'i64)
+      if asks: result.i.add truth(op == uIsfinite)
+      else: result.i.add truth(x.i[k] == 0'i64)
       k = k + 1
   of dkComplex: fail("complex values are not here yet")
 
@@ -362,14 +414,15 @@ proc castValues*(x: Values; to: DType): Values {.canFail.} =
   let from0 = kind(x.dtype)
   let to0 = kind(to)
   if from0 == dkComplex or to0 == dkComplex: fail("complex values are not here yet")
-  if from0 == dkFloat and to0 != dkFloat:
+  if from0 == dkFloat and to0 != dkFloat and to0 != dkBool:
     fail("astype from " & name(x.dtype) & " to " & name(to) & " is not here yet")
   var k = 0
   let n = len(x)
   while k < n:
     case from0
     of dkFloat:
-      result.f.add (if to == dtFloat32: toSingle(x.f[k]) else: x.f[k])
+      if to0 == dkBool: result.i.add truth(x.f[k] != 0.0)
+      else: result.f.add (if to == dtFloat32: toSingle(x.f[k]) else: x.f[k])
     of dkBool, dkSigned:
       let v = x.i[k]
       case to0
@@ -404,3 +457,77 @@ proc roundSingles*(x: Values): Values =
   while k < result.f.len:
     result.f[k] = toSingle(result.f[k])
     k = k + 1
+
+# --- sums, in NumPy's order --------------------------------------------------------------------
+
+proc pairwiseSum*(a: seq[float]; at, step, n: int; single: bool): float =
+  ## The sum of `n` floats of `a`, the first at `at` and each next one `step` further, added in
+  ## the order NumPy adds them: not left to right, but in pairs. Fewer than 8 are added in
+  ## order. Up to 128 go into eight running sums, one item in turn to each, which are added
+  ## two by two at the end. More than that are cut in two halves, each summed this way. The
+  ## rounding errors of a long sum then grow much more slowly than left to right, and the
+  ## answer has NumPy's bits. With `single`, every sum is rounded to a float32.
+  ##
+  ## ```nim
+  ## var tenths: seq[float] = @[]
+  ## for k in 0 ..< 10: tenths.add 0.1
+  ## var inOrder = 0.0
+  ## for x in tenths: inOrder = inOrder + x
+  ## echo inOrder, " ", sum(asarray(tenths))
+  ## ```
+  ## ```text
+  ## 0.9999999999999999 1.0
+  ## ```
+  if n < 8:
+    result = 0.0
+    var k = 0
+    while k < n:
+      result = result + a[at + k * step]
+      if single: result = toSingle(result)
+      k = k + 1
+  elif n <= 128:
+    var r0 = a[at]
+    var r1 = a[at + step]
+    var r2 = a[at + 2 * step]
+    var r3 = a[at + 3 * step]
+    var r4 = a[at + 4 * step]
+    var r5 = a[at + 5 * step]
+    var r6 = a[at + 6 * step]
+    var r7 = a[at + 7 * step]
+    let whole = n - n mod 8
+    var k = 8
+    while k < whole:
+      let p = at + k * step
+      r0 = r0 + a[p]
+      r1 = r1 + a[p + step]
+      r2 = r2 + a[p + 2 * step]
+      r3 = r3 + a[p + 3 * step]
+      r4 = r4 + a[p + 4 * step]
+      r5 = r5 + a[p + 5 * step]
+      r6 = r6 + a[p + 6 * step]
+      r7 = r7 + a[p + 7 * step]
+      if single:
+        r0 = toSingle(r0)
+        r1 = toSingle(r1)
+        r2 = toSingle(r2)
+        r3 = toSingle(r3)
+        r4 = toSingle(r4)
+        r5 = toSingle(r5)
+        r6 = toSingle(r6)
+        r7 = toSingle(r7)
+      k = k + 8
+    if single:
+      result = toSingle(toSingle(toSingle(r0 + r1) + toSingle(r2 + r3)) +
+                        toSingle(toSingle(r4 + r5) + toSingle(r6 + r7)))
+    else:
+      result = ((r0 + r1) + (r2 + r3)) + ((r4 + r5) + (r6 + r7))
+    while k < n:
+      result = result + a[at + k * step]
+      if single: result = toSingle(result)
+      k = k + 1
+  else:
+    var half = n div 2
+    half = half - half mod 8
+    result = pairwiseSum(a, at, step, half, single) +
+             pairwiseSum(a, at + half * step, step, n - half, single)
+    if single: result = toSingle(result)

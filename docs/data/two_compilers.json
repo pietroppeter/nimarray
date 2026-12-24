@@ -332,6 +332,15 @@
       "nimony": "Not measured: Nimony's JavaScript backend is not built at the pin.",
       "do": "Keep a procedure that holds loops small: one family of dtypes per procedure.",
       "checked": "here, on Node 22 (V8), in the step The reference CPU backend (24 December 2026): `docs/devlog/data/the_reference_cpu_backend/measured.json`"
+    },
+    {
+      "id": "concept-seq-self",
+      "area": "Concepts",
+      "title": "A `seq[Self]` parameter in a concept",
+      "nim2": "A requirement `proc join(arrays: seq[Self]; axis: int): Self` is accepted, and a type with that procedure satisfies the concept.",
+      "nimony": "The same type does not satisfy the concept: a requirement whose parameter is a `seq[Self]` is not matched, though the procedure is there and a call to it compiles.",
+      "do": "`join` is not a requirement of the concept `Arranged`: `backend.nim` calls each backend's `join` by name, in its `case`.",
+      "checked": "here, at the pin, in the step The first thirty functions (24 December 2026): `src/nimarray/concepts.nim`, and `docs/devlog/data/the_first_thirty_functions/seq_self.nim`"
     }
   ]
 }

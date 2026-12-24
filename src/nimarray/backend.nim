@@ -21,7 +21,7 @@ type
 
   Capability* = enum
     ## What a backend can do, beyond holding numbers: the concepts it satisfies.
-    capElementwise, capIndexed, capViews
+    capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied
 
   Array* = ref object
     ## An array. What it holds is its `dtype`, a value (decision 0011); where its numbers live
@@ -57,7 +57,7 @@ proc has*(b: Backend; c: Capability): bool =
   ## ```
   case b
   of bkCpu: result = true
-  of bkTape: result = c == capElementwise
+  of bkTape: result = c != capIndexed and c != capViews
 
 # The backends are reached through these, each generic over a concept: a backend that lacks a
 # requirement fails to compile here. Nimony also checks each body against the concept alone.
@@ -78,10 +78,19 @@ proc stridesOn[B: Viewed](a: B): seq[int] = strides(a)
 proc offsetOn[B: Viewed](a: B): int = offset(a)
 proc sharesMemoryOn[B: Viewed](a, b: B): bool = sharesMemory(a, b)
 proc memoryOn[B: Viewed](a: B): Values {.canFail.} = memory(a)
-proc reshapeOn[B: Viewed](a: B; shape: seq[int]; mode: CopyMode): B {.canFail.} = reshape(a, shape, mode)
-proc permuteOn[B: Viewed](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes)
-proc sliceOn[B: Viewed](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
-proc broadcastToOn[B: Viewed](a: B; shape: seq[int]): B {.canFail.} = broadcastTo(a, shape)
+proc reshapeOn[B: Shaped](a: B; shape: seq[int]; mode: CopyMode): B {.canFail.} = reshape(a, shape, mode)
+proc permuteOn[B: Shaped](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes)
+proc sliceOn[B: Shaped](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
+proc broadcastToOn[B: Shaped](a: B; shape: seq[int]): B {.canFail.} = broadcastTo(a, shape)
+proc fillOn[B: Stored](a: var B; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.} = fill(a, dtype, shape, s)
+proc selectOn[B: Elementwise](c, a, b: B): B {.canFail.} = select(c, a, b)
+proc reduceOn[B: Reduced](op: ReduceOp; a: B; axes: seq[int]; keepdims: bool): B {.canFail.} = reduce(op, a, axes, keepdims)
+proc scanOn[B: Reduced](op: ReduceOp; a: B; axis: int): B {.canFail.} = scan(op, a, axis)
+proc takeOn[B: Arranged](a, indices: B; axis: int): B {.canFail.} = take(a, indices, axis)
+proc sortOn[B: Arranged](a: B; axis: int; descending: bool): B {.canFail.} = sort(a, axis, descending)
+proc argsortOn[B: Arranged](a: B; axis: int; descending: bool): B {.canFail.} = argsort(a, axis, descending)
+proc searchOn[B: Arranged](a, probes: B; right: bool): B {.canFail.} = search(a, probes, right)
+proc matrixProductOn[B: Multiplied](a, b: B): B {.canFail.} = matrixProduct(a, b)
 
 proc lacks(b: Backend; what: string) {.canFail.} =
   fail("the backend " & name(b) & " has no " & what)
@@ -384,10 +393,9 @@ proc memory*(a: Array): Values {.canFail.} =
     lacks(a.bk, "strides")
 
 proc reshaped(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.} =
-  result = a
   case a.bk
   of bkCpu: result = Array(bk: bkCpu, cpu: reshapeOn(a.cpu, shape, mode))
-  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+  of bkTape: result = Array(bk: bkTape, tape: reshapeOn(a.tape, shape, mode))
 
 proc reshape*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## The same items in the same reading order, in another shape: the standard's `reshape`.
@@ -420,10 +428,9 @@ proc permuteDims*(a: Array; axes: seq[int]): Array {.canFail.} =
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]]
   ## ```
-  result = a
   case a.bk
   of bkCpu: result = Array(bk: bkCpu, cpu: permuteOn(a.cpu, axes))
-  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+  of bkTape: result = Array(bk: bkTape, tape: permuteOn(a.tape, axes))
 
 proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: int = 1): Array {.canFail.} =
   ## Python's `start:stop:step` along one axis: `a[1:5:2]` is `slice(a, 0, 1, 5, 2)`, and
@@ -441,10 +448,9 @@ proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: in
   ## [1, 3] [5, 6] [6, 3, 0]
   ## [0, 1, 2, 3, 4, 50, 6]
   ## ```
-  result = a
   case a.bk
   of bkCpu: result = Array(bk: bkCpu, cpu: sliceOn(a.cpu, axis, start, stop, step))
-  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+  of bkTape: result = Array(bk: bkTape, tape: sliceOn(a.tape, axis, start, stop, step))
 
 proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## The array read as a larger shape: the standard's `broadcast_to`. A view, and a read-only
@@ -457,10 +463,178 @@ proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## ```text
   ## [[1, 2, 3], [1, 2, 3]] false
   ## ```
-  result = a
   case a.bk
   of bkCpu: result = Array(bk: bkCpu, cpu: broadcastToOn(a.cpu, shape))
-  of bkTape: lacks(a.bk, "views: move the array to another backend first")
+  of bkTape: result = Array(bk: bkTape, tape: broadcastToOn(a.tape, shape))
+
+# ---- The other requests
+#
+# What the functions of the standard are written with (`functions.nim`), beyond the
+# elementwise operations: each is one request to the array's backend. They do not promote.
+
+proc filled*(dtype: DType; shape: seq[int]; s: Scalar; backend: Backend = defaultBackend): Array {.canFail.} =
+  ## An array of the dtype and the shape with every item the scalar, on a backend: what
+  ## `zeros`, `ones` and `full` are written with.
+  ##
+  ## ```nim
+  ## echo filled(dtFloat32, @[2, 2], scalar(1.5))
+  ## ```
+  ## ```text
+  ## [[1.5, 1.5], [1.5, 1.5]]
+  ## ```
+  case backend
+  of bkCpu:
+    result = Array(bk: bkCpu, cpu: emptyCpuArray())
+    fillOn(result.cpu, dtype, shape, s)
+  of bkTape:
+    result = Array(bk: bkTape, tape: default(TapeArray))
+    fillOn(result.tape, dtype, shape, s)
+
+proc select*(c, a, b: Array): Array {.canFail.} =
+  ## The items of `a` where `c` is true and of `b` where it is false, for arrays of one dtype:
+  ## what `where` is written with.
+  ##
+  ## ```nim
+  ## echo select(asarray(@[true, false]), asarray(@[1, 2]), asarray(@[10, 20]))
+  ## ```
+  ## ```text
+  ## [1, 20]
+  ## ```
+  sameBackend("where", c, a)
+  sameBackend("where", a, b)
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: selectOn(c.cpu, a.cpu, b.cpu))
+  of bkTape: result = Array(bk: bkTape, tape: selectOn(c.tape, a.tape, b.tape))
+
+proc reduce*(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool = false): Array {.canFail.} =
+  ## The axes named folded away by `op`: what `sum`, `prod`, `max`, `min`, `any` and `all`
+  ## are written with.
+  ##
+  ## ```nim
+  ## echo reduce(rMax, asarray(@[@[1, 5], @[7, 2]]), @[1])
+  ## ```
+  ## ```text
+  ## [5, 7]
+  ## ```
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: reduceOn(op, a.cpu, axes, keepdims))
+  of bkTape: result = Array(bk: bkTape, tape: reduceOn(op, a.tape, axes, keepdims))
+
+proc scan*(op: ReduceOp; a: Array; axis: int): Array {.canFail.} =
+  ## The running fold of `op` along an axis: what `cumulativeSum` and `cumulativeProd` are
+  ## written with.
+  ##
+  ## ```nim
+  ## echo scan(rProd, asarray(@[1, 2, 3, 4]), 0)
+  ## ```
+  ## ```text
+  ## [1, 2, 6, 24]
+  ## ```
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: scanOn(op, a.cpu, axis))
+  of bkTape: result = Array(bk: bkTape, tape: scanOn(op, a.tape, axis))
+
+proc join*(parts: openArray[Array]; axis: int): Array {.canFail.} =
+  ## Arrays of one dtype and one backend, one after the other along an axis: what `concat`
+  ## and `stack` are written with.
+  ##
+  ## ```nim
+  ## echo join([asarray(@[1, 2]), asarray(@[3])], 0)
+  ## ```
+  ## ```text
+  ## [1, 2, 3]
+  ## ```
+  if parts.len == 0: fail("concat of no array")
+  for p in parts: sameBackend("concat", parts[0], p)
+  case parts[0].bk
+  of bkCpu:
+    var own: seq[CpuArray] = @[]
+    for p in parts: own.add p.cpu
+    result = Array(bk: bkCpu, cpu: join(own, axis))   # not through a concept: see concepts.nim
+  of bkTape:
+    var own: seq[TapeArray] = @[]
+    for p in parts: own.add p.tape
+    result = Array(bk: bkTape, tape: join(own, axis))
+
+proc take*(x, indices: Array; axis: int): Array {.canFail.} =
+  ## The items at the indices along an axis, in a new array: the standard's `take`. The
+  ## indices are an array of integers, and a negative one counts from the end (NumPy does
+  ## so; the standard leaves it open). It is how rows are picked from a table.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[10, 11, 12], @[20, 21, 22]])
+  ## echo take(a, asarray(@[1, 1, 0]), axis = 0)
+  ## ```
+  ## ```text
+  ## [[20, 21, 22], [20, 21, 22], [10, 11, 12]]
+  ## ```
+  sameBackend("take", x, indices)
+  case x.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: takeOn(x.cpu, indices.cpu, axis))
+  of bkTape: result = Array(bk: bkTape, tape: takeOn(x.tape, indices.tape, axis))
+
+proc sort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = true): Array {.canFail.} =
+  ## The items in order along an axis (the last one, unless another is given), in a new
+  ## array: the standard's `sort`. The smallest first, or the largest with `descending`. A
+  ## NaN counts as larger than every number, as in NumPy. The sort is always stable (equal
+  ## items keep their order), which `stable = false` allows too.
+  ##
+  ## ```nim
+  ## echo sort(asarray(@[3.0, 1.0, 2.0]))
+  ## echo sort(asarray(@[@[3, 1], @[0, 2]]), axis = 0, descending = true)
+  ## ```
+  ## ```text
+  ## [1.0, 2.0, 3.0]
+  ## [[3, 2], [0, 1]]
+  ## ```
+  case x.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: sortOn(x.cpu, axis, descending))
+  of bkTape: result = Array(bk: bkTape, tape: sortOn(x.tape, axis, descending))
+
+proc argsort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = true): Array {.canFail.} =
+  ## The indices that sort the array along an axis, as `int64`: `take` with them gives
+  ## `sort`. The standard's `argsort`. Equal items keep their order.
+  ##
+  ## ```nim
+  ## let a = asarray(@[30, 10, 20, 10])
+  ## let order = argsort(a)
+  ## echo order, " ", take(a, order, axis = 0)
+  ## ```
+  ## ```text
+  ## [1, 3, 2, 0] [10, 10, 20, 30]
+  ## ```
+  case x.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: argsortOn(x.cpu, axis, descending))
+  of bkTape: result = Array(bk: bkTape, tape: argsortOn(x.tape, axis, descending))
+
+proc search*(a, probes: Array; right: bool): Array {.canFail.} =
+  ## Where each probe belongs in a sorted array of the same dtype: what `searchsorted` is
+  ## written with.
+  ##
+  ## ```nim
+  ## echo search(asarray(@[10, 20, 30]), asarray(@[20]), false), " ", search(asarray(@[10, 20, 30]), asarray(@[20]), true)
+  ## ```
+  ## ```text
+  ## [1] [2]
+  ## ```
+  sameBackend("searchsorted", a, probes)
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: searchOn(a.cpu, probes.cpu, right))
+  of bkTape: result = Array(bk: bkTape, tape: searchOn(a.tape, probes.tape, right))
+
+proc matrixProduct*(a, b: Array): Array {.canFail.} =
+  ## The matrix product of two arrays of one dtype: what `matmul` is written with.
+  ##
+  ## ```nim
+  ## echo matrixProduct(asarray(@[@[1, 2], @[3, 4]]), asarray(@[@[0, 1], @[1, 0]]))
+  ## ```
+  ## ```text
+  ## [[2, 1], [4, 3]]
+  ## ```
+  sameBackend("matmul", a, b)
+  case a.bk
+  of bkCpu: result = Array(bk: bkCpu, cpu: matrixProductOn(a.cpu, b.cpu))
+  of bkTape: result = Array(bk: bkTape, tape: matrixProductOn(a.tape, b.tape))
 
 # ---- Between backends
 

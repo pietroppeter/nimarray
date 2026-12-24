@@ -1,0 +1,16 @@
+# What `nim r tools/difftest.nim` printed at the end of the step: the self test, the promotion
+# table and every case of the referee on both backends.
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu cos: 2 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu exp: 17 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance cpu log: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu matmul: 82 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance cpu sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance cpu: 67 of 67 functions compared, 4897 of 4897 cases, 0 not yet, 0 need a capability it lacks, 68982 values, 0 errors
+conformance tape cos: 2 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape exp: 17 values are not NumPy's bits, the farthest 2 ulp away (2 allowed)
+conformance tape log: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape matmul: 82 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance tape sin: 6 values are not NumPy's bits, the farthest 1 ulp away (2 allowed)
+conformance tape: 67 of 67 functions compared, 4897 of 4897 cases, 0 not yet, 0 need a capability it lacks, 68982 values, 0 errors

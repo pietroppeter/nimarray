@@ -6,7 +6,7 @@ import ../tools/difftest
 assert selfTest() == 0
 let tally = difftest(true)
 assert tally.errors == 0
-# the promotion table; 28 functions on the CPU backend and the 22 elementwise ones on the tape,
-# which has no views (177 cases need them); `sum` waits for its step
-assert tally.compared == 1 + 28 + 22 and tally.withoutCandidate == 1 + 7 and tally.notYet == 0
-assert tally.casesCompared == 161 + 632 + 455 and tally.lacking == 177 and tally.values > 39000
+# the promotion table, then every function that has values, on the CPU backend and on the
+# tape: nothing waits for a candidate, and no backend lacks what a case needs
+assert tally.compared == 1 + 67 + 67 and tally.withoutCandidate == 0 and tally.notYet == 0
+assert tally.casesCompared == 161 + 4897 + 4897 and tally.lacking == 0 and tally.values > 137000

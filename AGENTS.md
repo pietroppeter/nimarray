@@ -89,7 +89,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   directly, with a `case`. No other
   module of the library names a backend, and a function of the standard never does.
 - **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
-  `Stored`, `Elementwise`, `Indexed`, `Viewed`, one per capability, every requirement spelled out
+  `Stored`, `Elementwise`, `Indexed`, `Viewed`, `Shaped`, `Reduced`, `Arranged`, `Multiplied`, one per capability, every requirement spelled out
   (`Viewed` includes `memory`, the whole buffer as one row, which the drawings need). A
   backend satisfies the ones it can; `backend.nim` calls it through procedures generic over
   them. A user's program never names a concept.
@@ -108,9 +108,29 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   marked `canFail`, called inside a `try` (`tests/test_backends.nim` shows how).
 - Run the tests on Nimony both ways before pushing a change to what can fail:
   `sh tools/nimonytest.sh` and `NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh`.
+- **A backend answers a few requests, and the functions are written with them.** Beyond
+  elementwise work a backend has `fill`, `select`, `reduce` (sum, product, largest, smallest,
+  any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
+  `argsort`, `search`, `matrixProduct`, and the four ways to read an array in another shape
+  (`reshape`, `permute`, `slice`, `broadcastTo`). Every other function of the standard is
+  written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
+  `reshape` and a `join`, `diff` two `slice`s and a subtraction. Before adding a request, try
+  to write the function with the ones there are (the post *The first thirty functions*).
+- A function whose answer's shape depends on the numbers (`nonzero`, `uniqueValues`, `repeat`
+  with an array of counts) reads the numbers out of the backend (`values`), computes in
+  `functions.nim` and puts the answer back on the same backend.
+- `join` takes a seq of arrays, and Nimony at the pin does not match a concept's requirement
+  with a `seq[Self]` parameter: it is the one request that is not in a concept, and
+  `backend.nim` calls each backend's `join` by name.
 - There are two backends: `bkCpu`, the reference implementation, which computes, and
-  `bkTape`, a toy that records and runs when the numbers are read, and is neither indexed nor
-  viewed. A test of a function runs on every backend (`for backend in Backend`).
+  `bkTape`, a toy that records each request, with the dtype and the shape of its answer, and
+  runs them on the CPU backend when the numbers are read. It is neither indexed nor viewed
+  (its arrays are not places in memory). A test of a function runs on every backend
+  (`for backend in Backend`).
+- **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
+  `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
+  runs that do not follow each other in memory are gathered 8192 items at a time. Changing
+  that order changes the last bits of a sum; the referee's cases on views catch it.
 - **The CPU backend** (`src/nimarray/backends/cpu.nim`): an array is a way to read a buffer.
   The buffer is a `seq` of the dtype's own type behind a `ref`; the array is a shape, strides
   and an offset, **counted in items** (decision 0021), and is never changed once made: a view
@@ -246,9 +266,9 @@ src/nimarray/           the library; version.nim has the version
   shapes.nim            broadcasting, strides, Python's slices: the arithmetic of views
   reshaping.nim         NumPy's rule for a reshape without a copy (ported)
   ops.nim               the elementwise operations, as two enums
-  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed
+  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied
   backend.nim           Array, and the one place that reaches the backends
-  backends/             cpu.nim (the reference implementation), tape.nim (records)
+  backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
   functions.nim         the functions of the standard, written once
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)

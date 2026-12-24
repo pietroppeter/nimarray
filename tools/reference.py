@@ -23,6 +23,7 @@ import itertools
 import math
 import pathlib
 import sys
+import warnings
 
 import numpy as np
 
@@ -71,7 +72,7 @@ def array_text(a) -> str:
 
 def argument_text(name: str, value) -> str:
     """A line for one argument: an array (`in`), or a plain Python value (`arg`)."""
-    if isinstance(value, np.ndarray):
+    if isinstance(value, (np.ndarray, np.generic)):
         return f"in {name} {array_text(value)}"
     if value is None:
         return f"arg {name} none"
@@ -339,13 +340,370 @@ def build() -> Cases:
         c.add("sum", f"{dt}/3x4-axis0", {"x": m, "=axis": 0})
         c.add("sum", f"{dt}/3x4-axis1-keepdims", {"x": m, "=axis": 1, "=keepdims": True})
         c.add("sum", f"{dt}/3x4-axes", {"x": m, "=axis": (0, 1)})
+    build_thirty(c)
     return c
+
+
+# ---------------------------------------------------------------------------------------------
+# the first thirty functions (the step The first thirty functions)
+
+REAL = ["bool", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
+        "float32", "float64"]
+SOME = ["bool", "int8", "int64", "uint8", "uint64", "float32", "float64"]
+
+# A view of the input, made on both sides before the call: NumPy's answer for a float depends
+# on the order it adds in, and the order depends on how the array lies in memory.
+VIEWS = {
+    "whole": lambda a: a,
+    "reversed": lambda a: a[::-1],
+    "every-second": lambda a: a[::2],
+    "transposed": lambda a: a.T,
+}
+
+
+def axis_label(axis) -> str:
+    if axis is None:
+        return "all"
+    if isinstance(axis, tuple):
+        return "axes" + "+".join(str(a) for a in axis)
+    return f"axis{axis}"
+
+
+def special_values(dtype: str) -> np.ndarray:
+    """A short array with the values that make a function choose: zeros of both signs, a NaN,
+    infinities, repeats, the ends of an integer."""
+    if dtype == "bool":
+        return np.array([True, False, False, True, True, False])
+    if dtype.startswith("float"):
+        return np.array([2.5, -0.0, 0.0, math.nan, -1.5, math.inf, 2.5, -math.inf, 0.0, -0.0,
+                         math.nan, 1e-3, -1.5, 7.0], dtype=dtype)
+    info = np.iinfo(dtype)
+    values = [3, 0, info.max, 1, 3, info.min, 0, 2, info.max, 1, 2, 3]
+    return np.array(values, dtype=dtype)
+
+
+def build_thirty(c: Cases):
+    # ---- creation. `empty` promises a dtype and a shape and no values: nimarray's are zeros,
+    # and the case holds zeros, so only the dtype and the shape are NumPy's.
+    for dt in REAL:
+        for shape in [(0,), (3,), (2, 3), (), (2, 0, 2)]:
+            label = f"{dt}/{shape_label(shape)}"
+            c.add("zeros", label, {"shape": shape, "=dtype": dt})
+            c.add("ones", label, {"shape": shape, "=dtype": dt})
+            c.add_call("empty", label, {"shape": shape, "dtype": dt}, np.zeros(shape, dtype=dt))
+        x = shaped(f"like/{dt}", dt, (2, 3))
+        c.add("zeros_like", f"{dt}/2x3", {"x": x})
+        c.add("ones_like", f"{dt}/2x3", {"x": x})
+        c.add_call("empty_like", f"{dt}/2x3", {"x": x}, np.zeros_like(x))
+    for value in [0, 7, -3, 2.5, -0.0, math.inf, math.nan, True, False]:
+        name = repr(value)
+        c.add("full", f"default/{name}", {"shape": (2, 2), "fill_value": value})
+        for dt in ["float32", "float64"] + (["int8", "int64", "uint8", "bool"] if isinstance(value, (bool, int)) and value >= 0 else []):
+            c.add("full", f"{dt}/{name}", {"shape": (3,), "fill_value": value, "=dtype": dt})
+            if not isinstance(value, bool):
+                c.add("full_like", f"{dt}/{name}", {"x": np.zeros((2, 2), dtype=dt), "fill_value": value})
+    for start, stop, step in [(0, 5, 1), (2, 11, 3), (5, 0, -1), (10, -10, -3), (0, 0, 1), (3, 1, 1),
+                              (-4, 4, 2), (0, 100, 7)]:
+        label = f"{start}:{stop}:{step}"
+        c.add("arange", f"int64/{label}", {"start": start, "stop": stop, "step": step})
+        for dt in ["int8", "uint8", "float32", "float64"]:
+            if dt == "uint8" and min(start, stop) < 0:
+                continue
+            c.add("arange", f"{dt}/{label}", {"start": start, "stop": stop, "step": step, "=dtype": dt})
+    for start, stop, step in [(0.0, 1.0, 0.1), (1.0, 2.0, 0.1), (0.0, 1.0, 0.25), (1.0, 0.0, -0.3),
+                              (0.5, 10.0, 1.5), (-1.0, 1.0, 1 / 3), (0.0, 0.0, 0.5), (1e6, 1e6 + 1, 0.1),
+                              (0.1, 0.7, 0.1), (3.0, 3.5, 1.0)]:
+        label = f"{start}:{stop}:{step}"
+        c.add("arange", f"float64/{label}", {"start": start, "stop": stop, "step": step})
+        c.add("arange", f"float32/{label}", {"start": start, "stop": stop, "step": step, "=dtype": "float32"})
+    for start, stop in [(0.0, 1.0), (1.0, 0.0), (-2.5, 7.25), (0.1, 0.7), (1e-3, 1e3), (5.0, 5.0), (0.0, 1 / 3)]:
+        for num in [0, 1, 2, 3, 5, 10, 11, 50]:
+            for endpoint in [True, False]:
+                label = f"{start}:{stop}/n{num}{'' if endpoint else '-open'}"
+                c.add("linspace", f"float64/{label}", {"start": start, "stop": stop, "num": num, "=endpoint": endpoint})
+                c.add("linspace", f"float32/{label}", {"start": start, "stop": stop, "num": num, "=endpoint": endpoint, "=dtype": "float32"})
+    for start, stop, num in [(0, 10, 5), (0, 10, 11), (-5, 5, 4), (0, 1, 3), (10, 0, 7)]:
+        c.add("linspace", f"ints/{start}:{stop}/n{num}", {"start": start, "stop": stop, "num": num})
+        c.add("linspace", f"int64/{start}:{stop}/n{num}", {"start": start, "stop": stop, "num": num, "=dtype": "int64"})
+
+    # ---- reductions
+    def reduce_cases(f: str, dtypes: list[str], floats_matter: bool):
+        for dt in dtypes:
+            isfloat = dt.startswith("float")
+            sizes = [1, 2, 7, 8, 9, 16, 100, 129, 1000] if isfloat and floats_matter else [1, 2, 9]
+            empty_ok = f not in ("max", "min")
+            for n in ([0] if empty_ok else []) + sizes:
+                c.add(f, f"{dt}/n{n}", {"x": mixed_values(f"{f}/{dt}/n{n}", dt, max(n, 2))[:n]})
+            c.add(f, f"{dt}/special", {"x": special_values(dt)})
+            if isfloat:
+                finite = special_values(dt)
+                finite = finite[np.isfinite(finite)]
+                c.add(f, f"{dt}/zeros", {"x": finite})
+                c.add(f, f"{dt}/minus-zeros", {"x": np.array([-0.0, -0.0], dtype=dt)})
+                c.add(f, f"{dt}/zeros-both", {"x": np.array([0.0, -0.0, 0.0, -0.0, -0.0], dtype=dt)})
+            for shape, axes in [((3, 4), [None, 0, 1, -1, -2, (0, 1), (1, 0)]),
+                                ((2, 3, 4), [None, 0, 1, 2, (0, 2), (1, 2), (0, 1), (0, 1, 2), ()]),
+                                ((3, 1), [None, 0, 1]), ((2, 0, 3), [0, 2] if not empty_ok else [None, 0, 1, 2]),
+                                ((), [None])]:
+                x = shaped(f"{f}/{dt}/{shape}", dt, shape)
+                for axis in axes:
+                    c.add(f, f"{dt}/{shape_label(shape)}-{axis_label(axis)}", {"x": x, "=axis": axis})
+                if len(shape) == 3 and (empty_ok or 0 not in shape):
+                    c.add(f, f"{dt}/{shape_label(shape)}-axis1-keepdims", {"x": x, "=axis": 1, "=keepdims": True})
+                    c.add(f, f"{dt}/{shape_label(shape)}-all-keepdims", {"x": x, "=keepdims": True})
+                    c.add(f, f"{dt}/{shape_label(shape)}-axes-keepdims", {"x": x, "=axis": (0, 2), "=keepdims": True})
+            if isfloat and floats_matter:
+                # long enough for the order of the additions to show, and read through views
+                big = uniform(rng(f"{f}/{dt}/big"), (3, 9, 20)).astype(dt)
+                for view, make in VIEWS.items():
+                    if f != "sum" and view not in ("whole", "transposed"):
+                        continue
+                    for axis in ([None, 0, 1, 2, (0, 1), (1, 2), (0, 2)] if view == "whole" and f == "sum" else [None, 0, 2]):
+                        c.add_call(f, f"{dt}/3x9x20-{view}-{axis_label(axis)}",
+                                   {"x": big, "view": view, "axis": axis}, getattr(np, f)(make(big), axis=axis))
+                row = uniform(rng(f"{f}/{dt}/row"), 300).astype(dt)
+                for view in ["reversed", "every-second"]:
+                    c.add_call(f, f"{dt}/300-{view}", {"x": row, "view": view, "axis": None},
+                               getattr(np, f)(VIEWS[view](row)))
+
+    reduce_cases("sum", REAL, True)
+    # more items than NumPy gathers at a time (8192), read backwards: 4096 rows, then 4
+    tall = uniform(rng("sum/tall"), (4100, 2)).astype("float32")
+    c.add_call("sum", "float32/4100x2-reversed-all", {"x": tall, "view": "reversed", "axis": None}, np.sum(tall[::-1]))
+    reduce_cases("prod", SOME, True)
+    reduce_cases("mean", ["float32", "float64", "int8", "int64", "uint8", "bool"], True)
+    reduce_cases("max", REAL, False)
+    reduce_cases("min", REAL, False)
+    reduce_cases("any", SOME, False)
+    reduce_cases("all", SOME, False)
+    for dt in ["float32", "float64"]:
+        # the largest and the smallest of many, where a tie between zeros or a NaN can sit anywhere
+        r = rng(f"extremes/{dt}")
+        for n in [3, 8, 17, 64, 200]:
+            x = uniform(r, n).astype(dt)
+            x[r.randint(0, n, size=max(n // 4, 1))] = 0.0
+            x[r.randint(0, n, size=max(n // 8, 1))] = -0.0
+            for f in ["max", "min"]:
+                c.add(f, f"{dt}/zeros-among-{n}", {"x": np.abs(x) if f == "min" else -np.abs(x)})
+                y = x.copy()
+                y[r.randint(0, n)] = math.nan
+                c.add(f, f"{dt}/nan-among-{n}", {"x": y})
+
+    # ---- elementwise
+    for dt in REAL:
+        isfloat = dt.startswith("float")
+        if isfloat:
+            x = np.concatenate([float_edges(dt), float_randoms(f"{dt}/thirty", dt, 24)])
+            halves = np.array([0.5, 1.5, 2.5, 3.5, -0.5, -1.5, -2.5, 0.49999999999999994, -0.2, 0.2,
+                               4503599627370496.5, 1e300, -1e300, 8388608.5, 8388607.5, 0.7, -0.7], dtype=dt)
+            c.add("round", f"{dt}/halves", {"x": halves})
+        elif dt == "bool":
+            x = np.array([False, True])
+        else:
+            x = np.concatenate([int_edges(dt), int_randoms(f"{dt}/thirty", dt)])
+        for f in ["isnan", "isfinite"]:
+            c.add(f, f"{dt}/edges-and-random", {"x": x})
+        if dt != "bool":
+            c.add("round", f"{dt}/edges-and-random", {"x": x})
+            e = float_edges(dt) if isfloat else int_edges(dt)
+            e1, e2 = pairs(e)
+            for f in ["maximum", "minimum"]:
+                c.add(f, f"{dt}/edges", {"x1": e1, "x2": e2})
+                c.add(f, f"{dt}/broadcast", {"x1": shaped(f"{f}/{dt}/1", dt, (3, 1)), "x2": shaped(f"{f}/{dt}/2", dt, (4,))})
+            lo, hi = (-0.5, 1.25) if isfloat else (2, 9)
+            c.add_call("clip", f"{dt}/scalars", {"x": x, "min": lo, "max": hi}, np.clip(x, lo, hi))
+            c.add_call("clip", f"{dt}/min-only", {"x": x, "min": lo, "max": None}, np.clip(x, lo, None))
+            c.add_call("clip", f"{dt}/max-only", {"x": x, "min": None, "max": hi}, np.clip(x, None, hi))
+            los = shaped(f"clip/{dt}/lo", dt, (4,))
+            his = np.maximum(los, shaped(f"clip/{dt}/hi", dt, (4,)))
+            m = shaped(f"clip/{dt}/x", dt, (3, 4))
+            c.add_call("clip", f"{dt}/arrays", {"x": m, "min": los, "max": his}, np.clip(m, los, his))
+        else:
+            c.add("maximum", "bool/all", {"x1": np.array([False, False, True, True]), "x2": np.array([False, True, False, True])})
+            c.add("minimum", "bool/all", {"x1": np.array([False, False, True, True]), "x2": np.array([False, True, False, True])})
+    c.add_call("clip", "int8/float-bounds", {"x": np.array([1, 5, 9], dtype="int8"), "min": 2.5, "max": 7.5},
+               np.clip(np.array([1, 5, 9], dtype="int8"), 2.5, 7.5))
+    c.add("maximum", "mixed/int8+float32", {"x1": shaped("maximum/mixed/1", "int8", (4,)), "x2": shaped("maximum/mixed/2", "float32", (4,))})
+    for dt in REAL:
+        x1, x2 = shaped(f"where/{dt}/1", dt, (3, 4)), shaped(f"where/{dt}/2", dt, (3, 4))
+        cond = rng(f"where/{dt}/c").randint(0, 2, size=(3, 4)).astype(bool)
+        c.add("where", f"{dt}/3x4", {"condition": cond, "x1": x1, "x2": x2})
+        c.add("where", f"{dt}/broadcast-values", {"condition": cond, "x1": x1[:, :1], "x2": x2[0]})
+        c.add("where", f"{dt}/broadcast-condition", {"condition": cond[0], "x1": x1, "x2": x2[0, 0]})
+        c.add("where", f"{dt}/all-broadcast", {"condition": cond[:, :1], "x1": x1[0], "x2": x2[:1, :1]})
+        c.add("where", f"{dt}/transposed", {"condition": cond.T, "x1": x1.T, "x2": x2.T[::-1]})
+    c.add("where", "mixed/int8+float32", {"condition": np.array([True, False, True]),
+                                         "x1": shaped("where/mixed/1", "int8", (3,)), "x2": shaped("where/mixed/2", "float32", (3,))})
+    c.add("where", "mixed/bool+uint8", {"condition": np.array([True, False, True]),
+                                       "x1": np.array([True, True, False]), "x2": shaped("where/mixed/3", "uint8", (3,))})
+    c.add("where", "empty", {"condition": np.zeros((0, 3), dtype=bool), "x1": np.zeros((0, 3)), "x2": np.zeros((3,))})
+
+    # ---- running totals and differences
+    for dt in SOME:
+        isfloat = dt.startswith("float")
+        for f in ["cumulative_sum", "cumulative_prod"]:
+            for n in [0, 1, 5, 40]:
+                x = mixed_values(f"{f}/{dt}/n{n}", dt, max(n, 2))[:n]
+                c.add(f, f"{dt}/n{n}", {"x": x})
+                c.add(f, f"{dt}/n{n}-with-initial", {"x": x, "=include_initial": True})
+            m = shaped(f"{f}/{dt}/2x3x4", dt, (2, 3, 4))
+            for axis in [0, 1, 2, -1]:
+                c.add(f, f"{dt}/2x3x4-axis{axis}", {"x": m, "=axis": axis})
+            c.add(f, f"{dt}/2x3x4-axis1-with-initial", {"x": m, "=axis": 1, "=include_initial": True})
+            c.add_call(f, f"{dt}/3x4-transposed-axis0", {"x": m[0], "view": "transposed", "axis": 0},
+                       getattr(np, f)(m[0].T, axis=0))
+            if isfloat:
+                c.add(f, f"{dt}/special", {"x": special_values(dt)})
+        if dt != "bool":
+            x = np.concatenate([special_values(dt), mixed_values(f"diff/{dt}", dt, 10)])
+            for n in [0, 1, 2, 3]:
+                c.add("diff", f"{dt}/n{n}", {"x": x, "=n": n})
+            m = shaped(f"diff/{dt}/3x4", dt, (3, 4))
+            for axis in [0, 1, -1]:
+                c.add("diff", f"{dt}/3x4-axis{axis}", {"x": m, "=axis": axis})
+            c.add("diff", f"{dt}/3x4-axis0-n5", {"x": m, "=axis": 0, "=n": 5})
+            c.add("diff", f"{dt}/one", {"x": x[:1]})
+
+    # ---- joining and repeating. Several arrays are the arguments x0, x1, ...
+    def several(parts) -> dict:
+        return {f"x{k}": p for k, p in enumerate(parts)}
+
+    for dt in SOME:
+        a, b, d = (shaped(f"join/{dt}/{k}", dt, (2, 3)) for k in "abd")
+        for axis in [0, 1, -1, -2]:
+            c.add_call("concat", f"{dt}/2x3+2x3+2x3-axis{axis}", {**several([a, b, d]), "axis": axis}, np.concat([a, b, d], axis=axis))
+            c.add_call("stack", f"{dt}/2x3+2x3-axis{axis}", {**several([a, b]), "axis": axis}, np.stack([a, b], axis=axis))
+        c.add_call("stack", f"{dt}/2x3+2x3-axis2", {**several([a, b]), "axis": 2}, np.stack([a, b], axis=2))
+        c.add_call("concat", f"{dt}/flattened", {**several([a, b[0], d[:1, :2]]), "axis": None}, np.concat([a, b[0], d[:1, :2]], axis=None))
+        c.add_call("concat", f"{dt}/2x3+1x3+0x3", {**several([a, b[:1], d[:0]]), "axis": 0}, np.concat([a, b[:1], d[:0]], axis=0))
+        c.add_call("concat", f"{dt}/views", {**several([a.T, b.T[::-1], d[:, ::-1].T]), "axis": 1},
+                   np.concat([a.T, b.T[::-1], d[:, ::-1].T], axis=1), )
+        c.add_call("concat", f"{dt}/one", {**several([a]), "axis": 0}, np.concat([a], axis=0))
+        row = shaped(f"join/{dt}/row", dt, (4,))
+        c.add_call("stack", f"{dt}/rows", {**several([row, row[::-1], row]), "axis": 0}, np.stack([row, row[::-1], row]))
+        for axis in [None, 0, 1, -1]:
+            for repeats in [0, 1, 3]:
+                c.add("repeat", f"{dt}/2x3-{repeats}-times-{axis_label(axis)}", {"x": a, "repeats": repeats, "=axis": axis})
+        c.add("repeat", f"{dt}/2x3-each-axis1", {"x": a, "repeats": np.array([2, 0, 1]), "=axis": 1})
+        c.add("repeat", f"{dt}/2x3-each-all", {"x": a, "repeats": np.array([1, 0, 2, 3, 0, 1])})
+        c.add("repeat", f"{dt}/2x3-each-axis0", {"x": a, "repeats": np.array([3, 2]), "=axis": 0})
+    c.add_call("concat", "mixed/int8+float32", several([shaped("join/mixed/1", "int8", (3,)), shaped("join/mixed/2", "float32", (2,))]) | {"axis": 0},
+               np.concat([shaped("join/mixed/1", "int8", (3,)), shaped("join/mixed/2", "float32", (2,))]))
+    c.add_call("concat", "mixed/bool+uint8+int16", several([np.array([True]), shaped("join/mixed/3", "uint8", (2,)), shaped("join/mixed/4", "int16", (2,))]) | {"axis": 0},
+               np.concat([np.array([True]), shaped("join/mixed/3", "uint8", (2,)), shaped("join/mixed/4", "int16", (2,))]))
+    c.add_call("stack", "mixed/int8+float32", several([shaped("join/mixed/1", "int8", (3,)), shaped("join/mixed/5", "float32", (3,))]) | {"axis": 0},
+               np.stack([shaped("join/mixed/1", "int8", (3,)), shaped("join/mixed/5", "float32", (3,))]))
+
+    # ---- sorting and searching. `stable` is what the standard asks by default: with it the
+    # order of equal items is defined, and NumPy's answer is one answer.
+    for dt in REAL:
+        isfloat = dt.startswith("float")
+        r = rng(f"sort/{dt}")
+        rows = [special_values(dt)]
+        for n in [0, 1, 2, 17, 100]:
+            x = mixed_values(f"sort/{dt}/n{n}", dt, max(n, 2))[:n]
+            if n >= 17 and dt != "bool":
+                x[r.randint(0, n, size=n // 3)] = x[0]          # repeats
+            if n >= 17 and isfloat:
+                x[r.randint(0, n, size=3)] = 0.0
+                x[r.randint(0, n, size=3)] = -0.0
+            rows.append(x)
+        for x in rows:
+            for descending in [False, True]:
+                label = f"{dt}/n{len(x)}{'-descending' if descending else ''}"
+                c.add("sort", label, {"x": x, "=stable": True, "=descending": descending})
+                c.add("argsort", label, {"x": x, "=stable": True, "=descending": descending})
+        m = shaped(f"sort/{dt}/3x4x5", dt, (3, 4, 5))
+        if dt != "bool":
+            m[1] = m[0][::-1]
+        for axis in [0, 1, 2, -1]:
+            c.add("sort", f"{dt}/3x4x5-axis{axis}", {"x": m, "=axis": axis, "=stable": True})
+            c.add("argsort", f"{dt}/3x4x5-axis{axis}", {"x": m, "=axis": axis, "=stable": True})
+        c.add("argsort", f"{dt}/3x4x5-axis1-descending", {"x": m, "=axis": 1, "=stable": True, "=descending": True})
+        c.add_call("sort", f"{dt}/4x5-transposed-axis0", {"x": m[0], "view": "transposed", "axis": 0, "stable": True},
+                   np.sort(m[0].T, axis=0, stable=True))
+        if dt == "bool":
+            continue
+        base = np.sort(np.concatenate([special_values(dt), mixed_values(f"search/{dt}", dt, 12)]), stable=True)
+        probes = np.concatenate([special_values(dt), mixed_values(f"search/{dt}/v", dt, 12)])
+        for side in ["left", "right"]:
+            c.add("searchsorted", f"{dt}/{side}", {"x1": base, "x2": probes, "=side": side})
+            c.add("searchsorted", f"{dt}/{side}-2d", {"x1": base, "x2": probes[:12].reshape(3, 4), "=side": side})
+            c.add("searchsorted", f"{dt}/{side}-empty", {"x1": base[:0], "x2": probes[:3], "=side": side})
+            c.add("searchsorted", f"{dt}/{side}-one", {"x1": base[:1], "x2": probes, "=side": side})
+        order = np.argsort(probes, stable=True)
+        c.add("searchsorted", f"{dt}/sorter", {"x1": probes, "x2": base, "=sorter": order})
+
+    for dt in SOME:
+        x = special_values(dt)
+        m = shaped(f"nonzero/{dt}", dt, (3, 4))
+        m[rng(f"nonzero/{dt}/z").randint(0, 2, size=(3, 4)).astype(bool)] = 0
+        cube = np.stack([m, m[::-1]])
+        for label, a in [("special", x), ("3x4", m), ("2x3x4", cube), ("none", np.zeros((2, 2), dtype=dt)),
+                         ("empty", np.zeros((0,), dtype=dt)), ("transposed", m.T)]:
+            found = np.nonzero(a)
+            c.add_call("nonzero", f"{dt}/{label}", {"x": a}, np.stack(found) if len(found) else np.zeros((0, 0), dtype="int64"))
+            c.add("count_nonzero", f"{dt}/{label}", {"x": a})
+        c.add("count_nonzero", f"{dt}/3x4-axis0", {"x": m, "=axis": 0})
+        c.add("count_nonzero", f"{dt}/2x3x4-axis1-keepdims", {"x": cube, "=axis": 1, "=keepdims": True})
+        # the standard does not say in which order the values come, and NumPy's order is the
+        # one of its hash table: the case holds them sorted, as nimarray answers
+        many = mixed_values(f"unique/{dt}", dt, 60)
+        for label, a in [("special", x), ("3x4", m), ("empty", x[:0]), ("one", x[:1]), ("many", many),
+                         ("many-of-few", many[rng(f"unique/{dt}/i").randint(0, 5, size=40)])]:
+            c.add_call("unique_values", f"{dt}/{label}", {"x": a}, np.sort(np.unique_values(a)))
+
+    # ---- taking by index
+    for dt in SOME:
+        x = shaped(f"take/{dt}", dt, (3, 4, 5))
+        for axis, n in [(0, 3), (1, 4), (2, 5), (-1, 5)]:
+            idx = rng(f"take/{dt}/{axis}").randint(0, n, size=7)
+            c.add("take", f"{dt}/3x4x5-axis{axis}", {"x": x, "indices": idx, "=axis": axis})
+        c.add("take", f"{dt}/negative", {"x": x[0, 0], "indices": np.array([-1, 0, -5, 4, 2, 2])})
+        c.add("take", f"{dt}/none", {"x": x[0], "indices": np.zeros((0,), dtype="int64"), "=axis": 1})
+        c.add("take", f"{dt}/int32-indices", {"x": x[0], "indices": np.array([1, 0, 3], dtype="int32"), "=axis": 1})
+        c.add("take", f"{dt}/uint8-indices", {"x": x[0], "indices": np.array([1, 0, 3], dtype="uint8"), "=axis": 0 - 1})
+        c.add("take", f"{dt}/2d-indices", {"x": x[0], "indices": np.array([[1, 0], [3, 3]]), "=axis": 0})
+        c.add("take", f"{dt}/transposed", {"x": x.T, "indices": np.array([4, 0, 0, 2]), "=axis": 0})
+        c.add("take", f"{dt}/flattened", {"x": x[0], "indices": np.array([19, 0, 7, -1])})
+
+    # ---- the matrix product. NumPy multiplies integers itself, in order, and wraps around. It
+    # hands floats to a BLAS library, whose order and rounding depend on the machine: floats that
+    # are whole numbers come out exact anyway (the same bits), the others within a tolerance.
+    shapes = [((2, 3), (3, 4)), ((3,), (3,)), ((2, 3), (3,)), ((3,), (3, 2)), ((1, 1), (1, 1)),
+              ((2, 2, 3), (3, 2)), ((4, 2), (3, 2, 5)), ((2, 1, 3, 4), (5, 4, 2)), ((0, 3), (3, 2)),
+              ((2, 0), (0, 3)), ((5, 7), (7, 6)), ((7,), (2, 7, 3))]
+    for dt in ["int8", "int32", "int64", "uint8", "uint64", "bool"]:
+        for s1, s2 in shapes:
+            c.add("matmul", f"{dt}/{shape_label(s1)}@{shape_label(s2)}",
+                  {"x1": shaped(f"matmul/{dt}/1/{s1}{s2}", dt, s1), "x2": shaped(f"matmul/{dt}/2/{s1}{s2}", dt, s2)})
+    for dt in ["float32", "float64"]:
+        for s1, s2 in shapes:
+            whole1 = shaped(f"matmul/{dt}/1/{s1}{s2}", "int8", s1).astype(dt)
+            whole2 = shaped(f"matmul/{dt}/2/{s1}{s2}", "int8", s2).astype(dt)
+            c.add("matmul", f"{dt}/whole/{shape_label(s1)}@{shape_label(s2)}", {"x1": whole1, "x2": whole2})
+            r = rng(f"matmul/{dt}/{s1}{s2}")
+            n1, n2 = int(np.prod(s1, dtype=int)), int(np.prod(s2, dtype=int))
+            x1 = (r.random_sample(n1) + 0.5).astype(dt).reshape(s1)
+            x2 = (r.random_sample(n2) + 0.5).astype(dt).reshape(s2)
+            c.add("matmul", f"{dt}/positive/{shape_label(s1)}@{shape_label(s2)}", {"x1": x1, "x2": x2}, tol=TOLERANCE["matmul"])
+        c.add("matmul", f"{dt}/views", {"x1": shaped(f"matmul/{dt}/v1", "int8", (4, 3)).astype(dt).T[::-1],
+                                       "x2": shaped(f"matmul/{dt}/v2", "int8", (5, 4)).astype(dt)[::2].T})
+    c.add("matmul", "mixed/int8@float32", {"x1": shaped("matmul/mixed/1", "int8", (2, 3)),
+                                          "x2": shaped("matmul/mixed/2", "int8", (3, 2)).astype("float32")})
+
+    # ---- the kinds of dtypes: `isdtype` answers with a bool, written as an array with no axis
+    for dt in DTYPES:
+        for kind in ["bool", "signed integer", "unsigned integer", "integral", "real floating",
+                     "complex floating", "numeric"]:
+            c.add_call("isdtype", f"{dt}/{kind.replace(' ', '-')}", {"x": np.empty(0, dtype=dt), "kind": kind.replace(" ", "-")},
+                       np.array(np.isdtype(np.dtype(dt), kind)))
 
 
 # How far, in units in the last place, an implementation may be from the stored value
 # (decision 0009). Measured in the post *The referee*: NumPy itself moves by this much between
 # machines, and so do the maths libraries of C and of JavaScript.
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2}
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -384,6 +742,7 @@ def index_text(functions: list[str]) -> str:
 
 
 def main() -> int:
+    warnings.simplefilter("ignore", RuntimeWarning)   # a mean of nothing, a float32 that overflows
     check = "--check" in sys.argv[1:]
     pinned = pinned_numpy()
     if np.__version__ != pinned:

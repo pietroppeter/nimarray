@@ -506,7 +506,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "Nim's `E` (std/math) for now: a name of one letter exported to every program is a choice to make with the brackets."
   },
   {
    "name": "inf",
@@ -517,8 +517,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A constant, `inf`."
   },
   {
    "name": "nan",
@@ -529,8 +529,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A constant, `nan`."
   },
   {
    "name": "newaxis",
@@ -542,7 +542,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "`expandDims(a, axis)` does it today; `newaxis` comes with indexing in brackets (proposed decision 0026)."
   },
   {
    "name": "pi",
@@ -553,8 +553,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A constant, `pi`."
   },
   {
    "name": "arange",
@@ -565,8 +565,8 @@
    "signature": "(start: Union[int, float], /, stop: Optional[Union[int, float]]=None, step: Union[int, float]=1, *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Integers or floats, with NumPy's rule for the floats (the first plus k times the step). On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "asarray",
@@ -589,8 +589,8 @@
    "signature": "(shape: Union[int, Tuple[int, ...]], *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Holds zeros: an array of numbers nobody wrote is not something to hand out. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "empty_like",
@@ -601,8 +601,8 @@
    "signature": "(x: array, /, *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "As `zerosLike`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "eye",
@@ -637,8 +637,8 @@
    "signature": "(shape: Union[int, Tuple[int, ...]], fill_value: Union[bool, int, float, complex], *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A float, an integer or a bool; a value the dtype cannot hold fails. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "full_like",
@@ -649,8 +649,8 @@
    "signature": "(x: array, /, fill_value: Union[bool, int, float, complex], *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A float, an integer or a bool; a value the dtype cannot hold fails. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "linspace",
@@ -661,8 +661,8 @@
    "signature": "(start: Union[int, float, complex], stop: Union[int, float, complex], /, num: int, *, dtype: Optional[dtype]=None, device: Optional[device]=None, endpoint: bool=True) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "With `endpoint`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "meshgrid",
@@ -685,8 +685,8 @@
    "signature": "(shape: Union[int, Tuple[int, ...]], *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A shape or a length. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "ones_like",
@@ -697,8 +697,8 @@
    "signature": "(x: array, /, *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The shape, the dtype and the backend of its argument. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "tril",
@@ -733,8 +733,8 @@
    "signature": "(shape: Union[int, Tuple[int, ...]], *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A shape or a length. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "zeros_like",
@@ -745,8 +745,8 @@
    "signature": "(x: array, /, *, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The shape, the dtype and the backend of its argument. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "astype",
@@ -805,8 +805,8 @@
    "signature": "(dtype: dtype, kind: Union[dtype, str, Tuple[Union[dtype, str], ...]]) -> bool",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The kind is a string, as in Python, or a list of them, or a dtype."
   },
   {
    "name": "result_type",
@@ -1021,8 +1021,8 @@
    "signature": "(x: array, /, min: Optional[Union[int, float, array]]=None, max: Optional[Union[int, float, array]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Bounds that are numbers (either can be left out) or arrays. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "conj",
@@ -1201,8 +1201,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. No complex yet."
   },
   {
    "name": "isinf",
@@ -1225,8 +1225,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. No complex yet."
   },
   {
    "name": "less",
@@ -1369,8 +1369,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A NaN wins, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "minimum",
@@ -1381,8 +1381,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A NaN wins, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "multiply",
@@ -1501,8 +1501,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Half to even, as NumPy and Python. On both backends, with the referee's cases on the three targets. No complex yet."
   },
   {
    "name": "sign",
@@ -1633,8 +1633,8 @@
    "signature": "(x: array, indices: array, /, *, axis: Optional[int]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Indices as a seq or as an array of any shape, along an axis or on the flattened array; a negative index counts from the end. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "take_along_axis",
@@ -1729,8 +1729,8 @@
    "signature": "(x1: array, x2: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Vectors, matrices and stacks of matrices, in plain Nim loops. On both backends, with the referee's cases on the three targets. Integers have NumPy's bits; floats are within 4 units in the last place, because NumPy's own answer comes from a BLAS and moves between machines (decision 0009)."
   },
   {
    "name": "matrix_transpose",
@@ -1742,7 +1742,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
+   "note": "A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "tensordot",
@@ -1802,7 +1802,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views. The result of `broadcastTo` is read-only."
+   "note": "A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views. The result of `broadcastTo` is read-only."
   },
   {
    "name": "concat",
@@ -1813,8 +1813,8 @@
    "signature": "(arrays: Union[Tuple[array, ...], List[array]], /, *, axis: Optional[int]=0) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. `axis = None` (flatten first) is not here."
   },
   {
    "name": "expand_dims",
@@ -1825,8 +1825,8 @@
    "signature": "(x: array, /, axis: Union[int, Tuple[int, ...]]) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view on the CPU backend. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "flip",
@@ -1838,7 +1838,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "Every axis, or one axis; a tuple of axes is not here yet. A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
+   "note": "Every axis, or one axis; a tuple of axes is not here yet. A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "moveaxis",
@@ -1862,7 +1862,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
+   "note": "A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "repeat",
@@ -1873,8 +1873,8 @@
    "signature": "(x: array, repeats: Union[int, array], /, *, axis: Optional[int]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A count, or an array of counts (which reads the numbers, so the tape runs). On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "reshape",
@@ -1886,7 +1886,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A view when NumPy's rule allows it, else a copy; `copy = true` always copies, `copy = false` fails when a copy is needed; one `-1` is worked out. A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
+   "note": "A view when NumPy's rule allows it, else a copy; `copy = true` always copies, `copy = false` fails when a copy is needed; one `-1` is worked out. A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "roll",
@@ -1909,8 +1909,8 @@
    "signature": "(x: array, /, axis: Union[int, Tuple[int, ...]]) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "One axis; a view on the CPU backend. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "stack",
@@ -1921,8 +1921,8 @@
    "signature": "(arrays: Union[Tuple[array, ...], List[array]], /, *, axis: int=0) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "tile",
@@ -1981,8 +1981,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "nonzero",
@@ -1993,8 +1993,8 @@
    "signature": "(x: array, /) -> Tuple[array, ...]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A seq of arrays, one per axis. Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "searchsorted",
@@ -2005,8 +2005,8 @@
    "signature": "(x1: array, x2: Union[array, int, float], /, *, side: Literal['left', 'right']='left', sorter: Optional[array]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`side` is \"left\" or \"right\", as in Python; with a `sorter`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "where",
@@ -2017,8 +2017,8 @@
    "signature": "(condition: array, x1: Union[array, int, float, complex, bool], x2: Union[array, int, float, complex, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "isin",
@@ -2077,8 +2077,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Sorted (NumPy's own order is its hash table's; the standard leaves the order open). Its shape depends on the numbers, so the tape runs. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "argsort",
@@ -2089,8 +2089,8 @@
    "signature": "(x: array, /, *, axis: int=-1, descending: bool=False, stable: bool=True) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`descending`, `stable` (always stable here); NaN last. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "sort",
@@ -2101,8 +2101,8 @@
    "signature": "(x: array, /, *, axis: int=-1, descending: bool=False, stable: bool=True) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`descending`, `stable` (always stable here); NaN last. A new array: the argument is not changed. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "cumulative_prod",
@@ -2113,8 +2113,8 @@
    "signature": "(x: array, /, *, axis: Optional[int]=None, dtype: Optional[dtype]=None, include_initial: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
   },
   {
    "name": "cumulative_sum",
@@ -2125,8 +2125,8 @@
    "signature": "(x: array, /, *, axis: Optional[int]=None, dtype: Optional[dtype]=None, include_initial: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
   },
   {
    "name": "max",
@@ -2137,8 +2137,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. A NaN wins. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "mean",
@@ -2149,8 +2149,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. Integers give a float64, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "min",
@@ -2161,8 +2161,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. A NaN wins. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "prod",
@@ -2173,8 +2173,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, dtype: Optional[dtype]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. Small integers give an int64 or a uint64. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
   },
   {
    "name": "std",
@@ -2197,8 +2197,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, dtype: Optional[dtype]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. Floats are added in NumPy's order (in pairs, and through its buffer of 8192 items for a view), so the bits are NumPy's. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
   },
   {
    "name": "var",
@@ -2221,8 +2221,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "any",
@@ -2233,8 +2233,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Every axis, one, or several; `keepdims`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "diff",
@@ -2245,8 +2245,8 @@
    "signature": "(x: array, /, *, axis: int=-1, n: int=1, prepend: Optional[array]=None, append: Optional[array]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`axis` and `n`. On both backends, with the referee's cases on the three targets. No `prepend` and `append` yet."
   },
   {
    "name": "cholesky",
@@ -2365,8 +2365,8 @@
    "signature": "(x1: array, x2: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The same function as `matmul`."
   },
   {
    "name": "matrix_norm",
@@ -2414,7 +2414,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "A view on the CPU backend (the tape has no views), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
+   "note": "A view on the CPU backend (the tape records it), with the referee's cases on the three targets and NumPy's strides on 1096 chains of views."
   },
   {
    "name": "outer",
