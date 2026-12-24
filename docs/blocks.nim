@@ -8,6 +8,8 @@
 ##   `nkDone`, `nkWarning`, `nkQuestion`)
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards
 ## - `nbFold label: ...`: blocks folded away under a line to press
+## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
+##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
@@ -760,6 +762,136 @@ func pageHeader(blk: JsonNode, nb: Nb): string =
     (if section.len > 0: &"""<span class="section">{esc(section)}</span>""" else: "") &
     (if cadence.len > 0: &"""<span class="cadence">{esc(cadence)}</span>""" else: "") & "</div>\n</header>"
 
+# ------------------------------------------------------------------------------------ built with
+# Every post ends with everything else it was built with (Pietro, 24 December 2026; yammy's docs
+# do it with their page *How docs are made*): the files of its data folder, and any other file
+# the post names with `nb.builtWith`, each folded, read from the repository when the page is
+# built. `usePost` finds the folder: a post has nothing to do for it.
+
+const
+  builtShownLines = 400     # a longer file shows its first lines and links the rest
+  builtFirstLines = 40
+
+func firstSentence(text: string): string =
+  ## The first sentence of a comment: up to a full stop that ends a line or is followed by a space.
+  let t = text.splitWhitespace.join(" ")
+  for i, c in t:
+    if c in {'.', ':'} and (i == t.high or t[i + 1] == ' '):
+      return t[0 ..< i] & "."
+  t
+
+proc aboutFile*(path, text: string): string =
+  ## What a file says it is: the first sentence of the comment at its top (`##` in Nim, `#` in a
+  ## script, the docstring in Python, `"about"` in JSON), or "".
+  let ext = path.splitFile.ext
+  var lines: seq[string] = @[]
+  case ext
+  of ".json":
+    try:
+      let j = parseJson(text)
+      if j.kind == JObject: return firstSentence(j{"about"}.getStr)
+    except CatchableError: discard
+    return ""
+  of ".nim", ".nims":
+    for line in text.splitLines:
+      if line.startsWith("## port-") or line.startsWith("## devlog:") or line.startsWith("## kind:"): continue
+      if line.startsWith("##") and line.len > 2: lines.add line[2 .. ^1]
+      elif lines.len > 0 or not line.startsWith("##"): break
+  of ".py", ".sh":
+    var inScript = false   # the block `# /// script` ... `# ///` of a uv script is not a comment
+    var inDoc = false
+    for line in text.splitLines:
+      if inDoc:
+        if "\"\"\"" in line:
+          lines.add line.split("\"\"\"")[0]
+          break
+        lines.add line
+      elif line.startsWith("#!"): continue
+      elif line.startsWith("# ///"): inScript = not inScript
+      elif inScript: continue
+      elif line.startsWith("\"\"\""):
+        let rest = line[3 .. ^1]
+        if "\"\"\"" in rest:
+          lines.add rest.split("\"\"\"")[0]
+          break
+        lines.add rest
+        inDoc = true
+      elif line.startsWith("#") and line.strip.len > 1: lines.add line[1 .. ^1]
+      elif lines.len > 0 or line.strip.len > 0: break
+  else: discard
+  firstSentence(lines.join(" "))
+
+proc builtFileHtml(path, what: string): string =
+  ## One file, folded: its name, what it is, and its text (highlighted where the page knows how).
+  let full = repoDir / path
+  doAssert fileExists(full), "builtWith: no file " & path
+  let url = &"{repoUrl}/blob/main/{path}"
+  let name = path.extractFilename
+  let ext = path.splitFile.ext.toLowerAscii
+  if ext in [".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".woff2"]:
+    return &"""<p class="built-file"><a href="{url}"><code>{esc(name)}</code></a>""" &
+      (if what.len > 0: " " & inline(what) else: "") & "</p>"
+  let text = readFile(full)
+  let about = if what.len > 0: what else: aboutFile(path, text)
+  var lines = text.strip(leading = false).splitLines
+  let total = lines.len
+  let cut = total > builtShownLines
+  if cut: lines.setLen builtFirstLines
+  let code = lines.join("\n")
+  let lang = case ext
+    of ".nim", ".nims": "nim"
+    of ".py": "python"
+    of ".sh": "sh"
+    of ".json": "json"
+    else: ""
+  let shown = if lang == "nim": highlightNim(code)
+              elif lang.len > 0: highlightOther(code, lang)
+              else: esc(code)
+  let count = if total == 1: "1 line" else: $total & " lines"
+  &"""<details class="fold built-file"><summary><code>{esc(name)}</code><span class="lines">{count}</span></summary>""" &
+    "<p>" & (if about.len > 0: inline(about) & " " else: "") & &"""<a href="{url}">{esc(path)}</a></p>""" &
+    &"""<pre><code class="nohighlight {lang} hljs">{shown}</code></pre>""" &
+    (if cut: &"""<p>The first {builtFirstLines} lines of {total}: <a href="{url}">the whole file</a>.</p>""" else: "") &
+    "</details>"
+
+proc renderBuiltWith(nb: var Nb) =
+  ## Writes the fold of the footer from the list in the page's context.
+  let items = nb.doc.context{"built_items"}
+  if items.isNil or items.len == 0:
+    nb.doc.context["built_html"] = %""
+    return
+  var html = ""
+  for item in items:
+    html.add builtFileHtml(item["path"].getStr, item["what"].getStr)
+  let count = if items.len == 1: "1 file" else: $items.len & " files"
+  nb.doc.context["built_html"] = %(
+    &"""<details class="fold built" id="built-with"><summary>Everything else this page was built with ({count})</summary>""" &
+    "<p>Data, scripts and code beside the notebook, read from the repository when the page was built. " &
+    &"""The blocks and the look every page shares are in <a href="{repoUrl}/blob/main/docs/blocks.nim">docs/blocks.nim</a> """ &
+    &"""and <a href="{repoUrl}/blob/main/docs/theme.nim">docs/theme.nim</a>.</p>""" &
+    html & "</details>")
+
+proc builtWith*(nb: var Nb, path: string, what = "") =
+  ## Adds a file to *Everything else this page was built with*, the fold at the end of a page:
+  ## `path` from the root of the repository, or a folder for every file in it; `what` says what
+  ## it is when the file's first comment does not (or should not) say it. A post's own data
+  ## folder is already there: call this for what lives elsewhere, such as a tool in `tools/`.
+  var paths: seq[string] = @[]
+  if dirExists(repoDir / path):
+    for file in walkDirRec(repoDir / path):
+      paths.add file.relativePath(repoDir).replace('\\', '/')
+    paths.sort()
+  else: paths.add path
+  if nb.doc.context{"built_items"}.isNil: nb.doc.context["built_items"] = newJArray()
+  for p in paths:
+    var found = false
+    for item in nb.doc.context["built_items"]:
+      if item["path"].getStr == p:
+        found = true
+        if what.len > 0: item["what"] = %what
+    if not found: nb.doc.context["built_items"].add %*{"path": p, "what": what}
+  nb.renderBuiltWith()
+
 func pageFooter(blk: JsonNode, nb: Nb): string =
   let source = nb.doc.context{"source_path"}.getStr
   let highlighted = nb.doc.context{"source_highlighted"}.getStr   # the notebook itself, set by nbInit
@@ -771,6 +903,7 @@ func pageFooter(blk: JsonNode, nb: Nb): string =
     &"<code>{pin.shortNimony}</code> ({pin.nimonyDate}).</p>" &
     "<p>nimarray is an independent experiment by Pietro Peterlongo with Claude. It is not affiliated with " &
     "the Consortium for Python Data API Standards, NumPy or the Nim project.</p>" &
+    nb.doc.context{"built_html"}.getStr &
     (if highlighted.len == 0: "" else:
       """<details class="fold source"><summary>Show the nimib source of this page</summary>""" &
       """<pre><code class="nohighlight nim hljs">""" & highlighted & "</code></pre></details>") &
@@ -830,3 +963,5 @@ proc usePost*(nb: var Nb, toc = true) =
   nb.add newNbTitle(kicker = &"""{p.longDate} {p.letter} · <span class="kind {p.kind}">{p.kind}</span>""",
                     title = p.title, lede = p.lede)
   if toc: nb.addToc()
+  let data = "docs/devlog/data" / nb.doc.thisFile.string.splitFile.name
+  if dirExists(repoDir / data): nb.builtWith(data)   # everything else the post was built with

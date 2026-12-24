@@ -251,6 +251,15 @@ nbSave
 - **When Pietro answers a question a post asks** (an `nkQuestion` note), the post records the
   answer in that note: **Pietro's answer**, the date, what he chose, and a link to where it is
   carried out.
+- **A post ends with everything else it was built with** (Pietro, 24 December 2026, after
+  yammy's docs): the fold *Everything else this page was built with*, above the notebook's own
+  source in the footer, shows every file of the post's data folder
+  (`docs/devlog/data/<the notebook's name>/`), whole, read when the page is built. `usePost`
+  does it: a post only has to keep there what it used (data, the script that wrote the data,
+  code, what a tool printed). A file says what it is in its first comment (`##` in Nim, `#` in a
+  script, `"about"` in JSON), which the fold shows. For a file that lives elsewhere, such as a
+  tool in `tools/`, the post calls `nb.builtWith("tools/reference.py")` after `nb.usePost()`
+  (a second argument says what the file is; a folder adds every file in it).
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
   this taught nimarray`) and `## Sources`.
