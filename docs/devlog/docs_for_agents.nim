@@ -423,6 +423,10 @@ changelog wait for the first release.
 
 The decision record [0031](../../decisions/) proposes this, and waits for you. Which option:
 A, B, C or D?
+
+**Pietro's answer** (24 December 2026): option B, "index + Reference in Markdown". Decision
+[0031](../../decisions/) is accepted, and the step that builds it is on the
+[roadmap](../../roadmap/): *An llms.txt, and the Reference in Markdown*.
 """, nkQuestion, "For Pietro: which option?")
 
 nbText: &"""
@@ -457,8 +461,8 @@ three are, in Markdown.
 
 ## What this changes for nimarray
 
-1. **A proposed decision, [0031](../../decisions/)**: what the site serves to agents. It
-   waits for Pietro.
+1. **Decision [0031](../../decisions/)**: what the site serves to agents. Pietro chose
+   option B.
 2. **Three planned steps on the [roadmap](../../roadmap/)**, marked as proposed by this post:
    *An llms.txt, and the Reference in Markdown* (option B), *Search on the site*, and *Pages
    in Markdown, with a button to copy them* (option C, for the living pages, after the guide).
