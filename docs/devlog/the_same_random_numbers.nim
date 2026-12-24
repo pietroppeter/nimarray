@@ -470,7 +470,9 @@ weighed: the same names behind a second line, `import nimarray/random`, as drawi
 own import; or the names of NumPy's new generator (`standardNormal`, `integers`, `random`)
 on the old stream. The old names in the entry point are what this step built, because a
 line of scikit-learn that draws then keeps its words. Pietro was asked on a card, with the
-three as options.
+three as options, and handed the choice over on 24 December 2026 ("take decision yourself. I
+will review tomorrow"). So the agents chose, and kept the old names in the entry point. It is
+open to his review.
 """, nkQuestion, "Which names, and which import?")
 
 nbText: &"""
@@ -542,7 +544,7 @@ the three targets, and the [Reference](../../api/) has every draw with an exampl
   other numbers.
 - The referee can now check something that has a state: a case says what was drawn before.
   The same shape will serve for anything else that remembers.
-- Decision 0041 is proposed; its part on names and on the import waits for Pietro.
+- Decision 0041 is proposed: the agents chose the names and the import, and Pietro reviews them.
 - A tolerance of 2 units passed {thousands(randomCases)} cases and was still too tight:
   only measuring on {thousands(perDraw)} draws showed it. For a function with a tolerance,
   measure on more than the cases.

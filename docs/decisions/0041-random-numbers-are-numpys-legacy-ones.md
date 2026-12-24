@@ -53,9 +53,12 @@ check a port of scikit-learn number by number, the port must draw the numbers Nu
   2: the draws are the same ones (which pairs are kept never depends on the logarithm), and
   the measurement is the one above. This adds a line to decision 0009's list.
 
-Proposed by the step `random`. The first two points are the public interface and wait for
-Pietro, who was asked on a card with three options: these names in `import nimarray`, the same
-names in `import nimarray/random`, or the names of NumPy's new generator on the old stream.
+Proposed by the step `random`. The first two points are the public interface. Pietro was asked
+about them on a card with three options: these names in `import nimarray`, the same names in
+`import nimarray/random`, or the names of NumPy's new generator on the old stream. Before
+answering it he handed the choice over ("Keep working and take decision yourself. I will review
+tomorrow", 24 December 2026), and the agents took the first option, the one recommended. He has
+not chosen it himself: the record stays proposed, and open to his review.
 
 ## Consequences
 
