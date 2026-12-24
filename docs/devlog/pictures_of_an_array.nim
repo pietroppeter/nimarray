@@ -37,8 +37,10 @@ nbNote(&"""
 - People draw an array in **five ways** that keep coming back: a block of memory with a header,
   two layouts side by side, colour that follows the item, ghost cells for a stretch, and the
   array shown as a picture. Each is below, with who drew it, and redrawn here by Nim.
-- One picture is missing from what was read: **a stride as a jump** between two tiles of memory.
-  It is the one this post adds, and the one you can press.
+- The picture this post is after is **a stride as a jump** between two tiles of memory. Here
+  it is drawn for every axis of any array, and you can press it. (Corrected on 24 December:
+  this line first said the picture was missing from what was read. It is in the NumPy paper
+  of 2020, which was read [later the same day](#read-later-the-same-day).)
 - The library has no array yet, so the post brings a **toy array** of its own: {lineCount("toy.nim")} lines,
   a buffer, a shape, strides and a start. It runs on Nim, on Nimony and in the browser, and gives
   NumPy's answer on all {numpy.chains} chains of operations the explorer can make.
@@ -181,7 +183,42 @@ A photograph is a lot for a toy. A mosaic is not, and this site is made of tiles
 
 So this survey is of seven sources that were read from their own repositories, and three known
 ones that were not.
+
+### Read later, the same day
 """
+
+nbNote("""
+Pietro allowed arxiv.org and nature.com a few minutes after this post was merged, and the two
+papers were read, as their arXiv versions. They change one claim of this post.
+
+- **Harris and others, 2020, already draw a stride as a jump.** Panel a of their first figure
+  puts an array of shape (4, 3) beside a small table (data, data type, shape, strides) and a
+  row of twelve cells. A bracket under one cell says how many bytes an element takes, and an
+  arrow that leaps three cells says how many bytes it is to the next row. So the picture this
+  post said was missing exists, for one axis of one array. What is added here is every axis,
+  any view, and buttons. The same figure greys the cells a slice skips (panel b) and draws the
+  stretched cells of a broadcast in dashes (panel e): both ideas of this survey, in one figure.
+- **Van der Walt, Colbert and Varoquaux, 2011, have no drawing of an array.** They have the
+  definitions, a session, and a footnote saying that broadcasting is done with strides of
+  zero. Their example is `np.arange(9).reshape((3, 3))` and then `x[::2, ::2]`: the very pair
+  that Rougier draws six years later.
+- Lev Maximov's *NumPy Illustrated* is still unread: medium.com answers 403 to this
+  environment, though the host is allowed.
+
+Not checked: the figure as Nature printed it. nature.com sends a reader through a sign-in
+host that is not reachable, so what was read is the preprint of 18 June 2020.
+""", nkDone, "Added on 24 December 2026, after two more sources could be read")
+
+nbText: """
+The array of that figure, drawn by the toy of this post. The paper's strides are (24, 8)
+bytes; in items of eight bytes that is three and one:
+"""
+
+nbCode:
+  let x = arange(12).reshape(@[4, 3])
+  echo "strides in items ", x.strides
+
+nbSvg drawArray(x), "The array of Harris and others, figure 1a: one jump of three tiles to the next row, one of one tile to the next column."
 
 nbNote("""
 Two web searches for an interactive drawing of strides (a page where you press an operation
@@ -408,9 +445,12 @@ Three side quests this one proposes, added to the list as planned:
   (26 June 2019), read in [its repository](https://github.com/jalammar/jalammar.github.io/blob/master/_posts/2019-06-26-visual-numpy.md).
 - Alex Rogozhnikov, [einops](https://github.com/arogozhnikov/einops), the tutorial *Einops basics*.
 - Sasha Rush, with Marcos Treviso, [Tensor Puzzles](https://github.com/srush/Tensor-Puzzles).
-- Not read (see above): [Array programming with NumPy](https://www.nature.com/articles/s41586-020-2649-2),
-  [The NumPy array: a structure for efficient numerical computation](https://arxiv.org/abs/1102.1523),
-  and Lev Maximov's *NumPy Illustrated*.
+- Charles R. Harris and others, [Array programming with NumPy](https://www.nature.com/articles/s41586-020-2649-2)
+  (Nature, 2020), read as its preprint, [arXiv:2006.10256](https://arxiv.org/abs/2006.10256).
+  Stéfan van der Walt, S. Chris Colbert and Gaël Varoquaux,
+  [The NumPy array: a structure for efficient numerical computation](https://arxiv.org/abs/1102.1523)
+  (Computing in Science and Engineering, 2011). Both read after the post was merged.
+- Not read: Lev Maximov's *NumPy Illustrated*.
 - The code of this post: [`docs/devlog/data/pictures_of_an_array/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/pictures_of_an_array).
 """
 
