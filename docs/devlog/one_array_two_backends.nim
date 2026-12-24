@@ -128,6 +128,48 @@ nbText: """
 The loop runs the same three lines on each backend. Nothing in them is generic, and nothing
 names a backend except the line that makes the first array.
 
+### The type, as it is written
+
+The code in the grey boxes from here on is copied from the library, with its doc comments
+taken out to keep it short. Each box names its file. This is the array
+([`backend.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backend.nim)):
+
+```nim
+type
+  Backend* = enum
+    bkToy, bkTape
+
+  Array* = object
+    case bk: Backend
+    of bkToy: toy: ToyArray
+    of bkTape: tape: TapeArray
+```
+
+An `object` with a `case` inside is what Nim calls a variant: one type whose fields depend on
+a value it carries. An `Array` whose `bk` is `bkToy` has a field `toy`, the toy backend's own
+array; one whose `bk` is `bkTape` has a field `tape`. The set of backends is this `enum`, so
+it is closed: a new backend is a new line here, inside nimarray.
+
+There is no dtype in `Array`. Each backend keeps it with its numbers, and `dtype(a)` asks.
+
+The numbers travel between your program, the backends and the referee in one plain type
+([`values.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/values.nim)):
+
+```nim
+type
+  Values* = object
+    dtype*: DType
+    shape*: seq[int]
+    f*: seq[float]     # the numbers of a float dtype
+    i*: seq[int64]     # of a signed integer dtype
+    u*: seq[uint64]    # of an unsigned integer dtype, and of bool
+```
+
+Only one of the three seqs is filled, the one the dtype says. A `float32` sits in a `float`
+that was rounded to single precision; an `int8` in an `int64` that was wrapped to 8 bits. It
+is wide and slow on purpose: it is the exchange format, not how a real backend stores its
+numbers.
+
 ## What two dtypes become
 
 When two arrays of different dtypes meet, the answer has one dtype. Which one is called
@@ -194,14 +236,106 @@ nbCode:
       proc values(a: Self): Values
 
 nbText: """
-That is `Stored`, copied from `src/nimarray/concepts.nim`: every backend's array says what it
-holds, and numbers can be put in and taken out. There are two more, one per capability:
-`Elementwise` (apply an operation to every element, convert a dtype) and `Indexed` (read or
-write one element in place). A backend satisfies the ones it can.
+That is `Stored`: every backend's array says what it holds, and numbers can be put in and
+taken out. `Self` is the type being checked. There are two more, one per capability, and this
+is the whole of [`concepts.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/concepts.nim):
 
-One module, `src/nimarray/backend.nim`, is the only place that knows the backends. It reaches
-each of them through small procedures that are generic over a concept. If a backend lacks a
-requirement, that module does not compile.
+```nim
+type
+  Stored* = concept
+    proc dtype(a: Self): DType
+    proc shape(a: Self): seq[int]
+    proc load(a: var Self; v: Values)
+    proc values(a: Self): Values
+
+  Elementwise* = concept
+    proc unary(op: UnaryOp; a: Self): Self
+    proc binary(op: BinaryOp; a, b: Self): Self
+    proc astype(a: Self; to: DType): Self
+
+  Indexed* = concept
+    proc item(a: Self; index: seq[int]): Values
+    proc setItem(a: var Self; index: seq[int]; v: Values)
+```
+
+Nine procedures in all. A backend satisfies the concepts it can: `toy` all three, `tape` the
+first two.
+
+Notice what `Elementwise` does not have: an `add`, a `sqrt`, a `multiply`. It has `unary` and
+`binary`, which take the operation as a value of an enum ([`ops.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/ops.nim)):
+
+```nim
+type
+  UnaryOp* = enum
+    uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot
+
+  BinaryOp* = enum
+    bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess,
+    bLogicalAnd, bLogicalOr, bLogicalXor
+```
+
+So a new elementwise function is a new name in an enum and a line in each backend's loop, not
+a new requirement in a concept and a new procedure in every backend.
+
+### The one module that knows the backends
+
+[`backend.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backend.nim) is the only place that names a backend. It reaches each of them
+in two small steps. First, one procedure per requirement, generic over a concept:
+
+```nim
+proc dtypeOn[B: Stored](a: B): DType = dtype(a)
+proc valuesOn[B: Stored](a: B): Values {.canFail.} = values(a)
+proc unaryOn[B: Elementwise](op: UnaryOp; a: B): B {.canFail.} = unary(op, a)
+proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B {.canFail.} = binary(op, a, b)
+proc itemOn[B: Indexed](a: B; index: seq[int]): Values {.canFail.} = item(a, index)
+```
+
+`[B: Elementwise]` reads "for any type `B` that is `Elementwise`". This is where the concepts
+do their work: `unaryOn(op, a.tape)` compiles only if the tape's array has everything
+`Elementwise` asks. (`canFail` marks a procedure that can fail; it comes back
+[below](#when-something-does-not-fit).)
+
+Second, the procedures on `Array`, each a `case` on the backend:
+
+```nim
+proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
+  sameBackend(name(op), a, b)
+  case a.bk
+  of bkToy: result = Array(bk: bkToy, toy: binaryOn(op, a.toy, b.toy))
+  of bkTape: result = Array(bk: bkTape, tape: binaryOn(op, a.tape, b.tape))
+
+proc item*(a: Array; index: seq[int]): Values {.canFail.} =
+  case a.bk
+  of bkToy: result = itemOn(a.toy, index)
+  of bkTape: fail("the backend tape has no indexing: read its values first")
+```
+
+That `case` is "reached directly, without a function table" of decision 0015: the compiler
+sees which procedure each branch calls, and can inline it. And it is where "closed" shows: a
+third backend makes every such `case` incomplete, and the compiler lists them. In `item`, the
+tape has no branch that calls it, because the tape is not `Indexed`; writing
+`itemOn(a.tape, index)` there would not compile.
+
+### A function of the standard, written once
+
+Above that module nothing names a backend. This is the whole of addition
+([`functions.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/functions.nim)):
+
+```nim
+proc apply*(op: BinaryOp; x1, x2: Array): Array {.canFail.} =
+  let t = resultType(dtype(x1), dtype(x2))
+  result = binary(op, astype(x1, t), astype(x2, t))
+
+proc add*(x1, x2: Array): Array {.canFail.} =
+  result = apply(bAdd, x1, x2)
+
+proc `+`*(x1, x2: Array): Array {.canFail.} =
+  result = add(x1, x2)
+```
+
+`apply` finds the dtype that holds both (`resultType`, the next section's table), converts
+each argument to it, and asks the backend for one operation. The other elementwise functions
+are the same two lines with another name from the enum.
 """
 
 nbMermaid """flowchart TD
@@ -211,7 +345,7 @@ nbMermaid """flowchart TD
   B -->|checked by the concepts| P[tape: records]
   C[conformance test: the referee's cases] -.-> T
   C -.-> P
-""", "A function of the standard is written once. One module chooses the backend, with a case. The concepts check each backend when the library is compiled; the conformance test checks its values."
+""", "The same path as a drawing. A function of the standard is written once. One module chooses the backend, with a case. The concepts check each backend when the library is compiled; the conformance test checks its values."
 
 nbText: """
 To see a concept at work, here is a type of our own that has what `Stored` asks, and a
@@ -245,13 +379,109 @@ A design with one backend proves nothing about choosing a backend. So there are 
 are as different as two small backends can be.
 
 **`toy` computes.** Its array is the numbers and nothing else, and each operation loops over
-them at once. It stands in for the reference CPU backend, which is the next step.
+them at once. It stands in for the reference CPU backend, which is the next step. This is all
+of it but two lines of `load` about float32
+([`backends/toy.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backends/toy.nim)):
+
+```nim
+type
+  ToyArray* = object
+    data: Values
+
+proc dtype*(a: ToyArray): DType = a.data.dtype
+proc shape*(a: ToyArray): seq[int] = a.data.shape
+proc load*(a: var ToyArray; v: Values) {.canFail.} = a.data = v
+proc values*(a: ToyArray): Values = a.data
+
+proc unary*(op: UnaryOp; a: ToyArray): ToyArray {.canFail.} =
+  result = ToyArray(data: unaryValues(op, a.data))
+proc binary*(op: BinaryOp; a, b: ToyArray): ToyArray {.canFail.} =
+  result = ToyArray(data: binaryValues(op, a.data, b.data))
+proc astype*(a: ToyArray; to: DType): ToyArray {.canFail.} =
+  result = ToyArray(data: castValues(a.data, to))
+
+proc item*(a: ToyArray; index: seq[int]): Values {.canFail.} =
+  result = elementAt(a.data, flatIndex(a.data.shape, index))
+proc setItem*(a: var ToyArray; index: seq[int]; v: Values) {.canFail.} =
+  setElementAt(a.data, flatIndex(a.data.shape, index), v)
+```
+
+Those are the nine procedures of the three concepts, by name. The arithmetic is in
+`unaryValues` and `binaryValues` ([`kernels.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/kernels.nim)): a loop over the numbers,
+chosen by the kind of dtype, that calls a small procedure for one number. For floats that
+procedure is this:
+
+```nim
+proc binaryFloat(op: BinaryOp; a, b: float): float =
+  case op
+  of bAdd: result = a + b
+  of bSubtract: result = a - b
+  of bMultiply: result = a * b
+  of bDivide: result = a / b
+  else: result = 0.0
+```
+
+The integer ones wrap around at the dtype's width, as NumPy's do. The `case` on the operation
+is inside the loop here, once per number: fine for a toy, and the first thing the reference
+backend takes out of the loop.
 
 **`tape` records.** An operation on a tape array computes nothing: it writes a line on a
 tape, with the dtype and the shape the answer will have. The tape runs only when somebody
 reads the numbers. That is how a backend looks when it compiles the work first, or sends it to
 a GPU. The tape backend is `Stored` and `Elementwise`, and not `Indexed`: there is no element
-to write to until the tape has run.
+to write to until the tape has run. Its array is a list of steps, and what is known of the
+answer before running them ([`backends/tape.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backends/tape.nim)):
+
+```nim
+type
+  StepKind = enum skLeaf, skUnary, skBinary, skCast
+
+  Step = object
+    kind: StepKind
+    leaf: Values        # skLeaf: the numbers
+    unaryOp: UnaryOp    # skUnary
+    binaryOp: BinaryOp  # skBinary
+    to: DType           # skCast
+    left, right: int    # the steps this one reads, by position on the tape
+
+  TapeArray* = object
+    steps: seq[Step]    # its last step is the array
+    dtype: DType
+    shape: seq[int]
+```
+
+An operation adds a step and computes nothing. What the operation would refuse is refused
+now, so the mistake is reported where it was made and not where the numbers are read:
+
+```nim
+proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
+  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  result = a
+  var s = leafStep(emptyValues(a.dtype, @[0]))
+  s.kind = skUnary
+  s.unaryOp = op
+  s.left = a.steps.len - 1
+  result.steps.add s
+```
+
+Reading the numbers runs the tape from its first step, with the same kernels the toy uses
+(the rounding of a float32 leaf is left out here, as in the toy's `load`):
+
+```nim
+proc values*(a: TapeArray): Values {.canFail.} =
+  var done: seq[Values] = @[]
+  for s in a.steps:
+    case s.kind
+    of skLeaf: done.add s.leaf
+    of skUnary: done.add unaryValues(s.unaryOp, done[s.left])
+    of skBinary: done.add binaryValues(s.binaryOp, done[s.left], done[s.right])
+    of skCast: done.add castValues(done[s.left], s.to)
+  if done.len == 0: fail("an empty tape")
+  result = done[done.len - 1]
+```
+
+`binary` is the longest procedure of the two backends: it checks, copies the second array's
+tape after the first and moves its positions. It is folded under the next example.
 """
 
 nbCode:
@@ -264,8 +494,47 @@ nbCode:
   echo "two backends in one call fail: ", fails(u + asarray(@[1.0, 2.0, 3.0]))
   echo "moved first, it works: ", to(u, bkToy) + asarray(@[1.0, 2.0, 3.0])
 
+nbFold "The tape's binary, whole":
+  nbText: """
+```nim
+proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
+  # what the kernels would refuse when the tape runs is refused when it is recorded
+  if a.dtype != b.dtype:
+    fail(name(op) & " of " & name(a.dtype) & " and " & name(b.dtype) & " without promotion")
+  if not sameShape(a.shape, b.shape):
+    fail(name(op) & " of shapes " & shapeText(a.shape) & " and " & shapeText(b.shape) &
+         ": broadcasting is not here yet")
+  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  result = a
+  # the second tape is copied after the first, and its positions move by the first's length
+  let offset = a.steps.len
+  for s0 in b.steps:
+    var s = s0
+    if s.left >= 0: s.left = s.left + offset
+    if s.right >= 0: s.right = s.right + offset
+    result.steps.add s
+  var s = leafStep(emptyValues(a.dtype, @[0]))
+  s.kind = skBinary
+  s.binaryOp = op
+  s.left = offset - 1
+  s.right = result.steps.len - 1
+  result.steps.add s
+  result.dtype = resultDType(op, a.dtype)
+```
+
+A tape that copies is wasteful (`t * t + t` holds `t` three times). It is enough to prove that
+a backend may answer later; a real tracer shares its steps.
+"""
+
 nbText: &"""
-The last three lines are what decision 0015 warned about: mistakes that a type parameter
+### What a third backend would take
+
+A module in `backends/` with an array type and the procedures of the concepts it can satisfy;
+a name in `Backend`; a field in `Array`; a branch in each `case` of `backend.nim`; its
+capabilities in `has`; and the conformance test below passing. `functions.nim` and a user's
+program do not change.
+
+The last three lines of the example are what decision 0015 warned about: mistakes that a type parameter
 would have caught when compiling are now found when the program runs. Each has a message that
 names the backend, a test, and a way to ask first (`has`).
 
@@ -317,6 +586,43 @@ caught. On Nimony it stopped the program with the message. And every check has a
 answers instead of failing, as `promote` above, for code that wants to ask first. Then Pietro
 answered the question below, and the code changed before this post was merged: a failure now
 raises on both, and a switch gives the other behaviour.
+"""
+
+nbText: """
+The whole policy is this, in [`compat/failing.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/compat/failing.nim) (the template
+`fails`, for tests, is left out):
+
+```nim
+when defined(nimony):
+  type ArrayError* = ref object of Exception
+else:
+  type ArrayError* = object of CatchableError
+
+when defined(nimarrayStop):
+  proc fail*(msg: string) {.noreturn.} =
+    quit("nimarray: " & msg)
+else:
+  when defined(nimony):
+    proc fail*(msg: string) {.noreturn, canFail.} =
+      raise ArrayError(msg: msg)
+  else:
+    proc fail*(msg: string) {.noreturn.} =
+      raise newException(ArrayError, msg)
+```
+
+and the mark that every procedure that can fail carries, in a file of six lines that the
+modules include (`compat/canfail.nim`):
+
+```nim
+when defined(nimony) and not defined(nimarrayStop):
+  {.pragma: canFail, raises: ArrayError.}
+else:
+  {.pragma: canFail.}
+```
+
+On Nimony `canFail` is `raises: ArrayError`; on Nim 2, and with the switch, it is nothing. A
+check in the library is then one line, such as the tape's
+`if not supports(op, a.dtype): fail(...)` above.
 """
 
 nbCode:
