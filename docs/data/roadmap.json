@@ -270,7 +270,8 @@
           "title": "NumPy's Mersenne Twister, bit for bit",
           "what": "The legacy RandomState stream that scikit-learn's tests are written against.",
           "done_when": "The same seeds give the same numbers as NumPy for the draws scikit-learn uses.",
-          "status": "planned"
+          "owner": "Build random numbers",
+          "status": "started"
         },
         {
           "id": "milestone-2",
