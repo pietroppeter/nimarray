@@ -20,7 +20,7 @@
 ## goes in `theme.nim`, from the tokens. Code fences in Markdown are highlighted at build time
 ## (Nim, Python, C, shell, TOML, YAML, JSON and more).
 
-import std/[json, os, strutils, strformat, times, algorithm, sequtils]
+import std/[json, os, osproc, strutils, strformat, times, algorithm, sequtils]
 import nimib
 import theme, review
 import tabelline
@@ -474,6 +474,44 @@ template nbMermaid*(text: string, caption = "") =
   nbSvg drawing, caption
   nbFold "The Mermaid text of this diagram":
     nbText "```mermaid\n" & text.strip & "\n```\n"
+
+# --------------------------------------------------------------------------- interactive figures
+#
+# A figure that answers when it is pressed. Its code is Nim, compiled with `nim js` when the
+# page is built and inlined in the page (no remote assets, and it works in a single file): the
+# code fills every `<div class="app" data-app="NAME">` it knows. What the figure shows before
+# the script runs (or without JavaScript) is `still`, a drawing made at build time.
+
+newNbBlock(NbInteractive):
+  app: string
+  still: string
+  caption: string
+  toHtml:
+    &"""<figure class="interactive"><div class="app" data-app="{esc(blk.app)}">{blk.still}</div>""" &
+      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
+
+template nbInteractive*(tapp: string, tstill = "", tcaption = "") =
+  ## An interactive figure, filled by the script of `nbAppScript`: `tapp` is the name the script
+  ## looks for, `tstill` what is shown until it runs, `tcaption` a caption in Markdown.
+  nb.add newNbInteractive(app = tapp, still = tstill, caption = tcaption)
+
+newNbBlock(NbAppScript):
+  js: string
+  toHtml:
+    "<script>\n" & blk.js.replace("</script", "<\\/script") & "\n</script>"
+
+proc compileJs*(nimFile: string): string =
+  ## The JavaScript of a Nim program, compiled now with `nim js -d:release`.
+  let outFile = getTempDir() / ("nimarray_" & nimFile.extractFilename.changeFileExt("js"))
+  let (output, code) = execCmdEx("nim js -d:release --hints:off --warnings:off " &
+                                 "--out:" & quoteShell(outFile) & " " & quoteShell(nimFile))
+  doAssert code == 0, "nbAppScript: nim js failed on " & nimFile & "\n" & output
+  result = readFile(outFile)
+
+template nbAppScript*(nimFile: string) =
+  ## Compiles `nimFile` (a path beside the notebook) with `nim js` and puts its JavaScript in
+  ## the page, once, after the figures it fills.
+  nb.add newNbAppScript(js = compileJs(nb.doc.thisFile.string.parentDir / nimFile))
 
 # ------------------------------------------------------------------------ a look beside another
 #
