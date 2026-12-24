@@ -1,0 +1,18 @@
+# Choices the agents made in the side quest `side-small-arrays`, while Pietro was away (weight
+# `handed`, until he reviews them).
+- at: 2026-12-24 23:33
+  phase: 2
+  about: speed
+  context: "A patch of about twenty lines makes a small addition five times faster in a browser. A side quest does not change the library, and the step about speed is one of the last of the phase."
+  decision: "The patch is not merged with the side quest: it is kept beside the post, and is the first item of the step `faster-loops`, marked as waiting for nothing."
+  kind: steer
+  weight: handed
+  toward: factory
+- at: 2026-12-24 23:33
+  phase: 2
+  about: side quests
+  context: "The finished side quest left the third place of the short list free."
+  decision: "Iverson's examples, run again, takes it: it can start now, it uses the library as a stranger would, and it is history after several posts of measurements."
+  kind: steer
+  weight: handed
+  toward: play
