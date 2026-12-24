@@ -1,0 +1,988 @@
+# The decisions Pietro took in phases 0 and 1 (23 and 24 December 2026), collected afterwards
+# by the step `human-decisions` from the project's chat, the decision records and the threads'
+# notes. One entry per decision, short: not his words, a summary of them. Times are UTC.
+#
+#   at        when he decided
+#   phase     the phase of the roadmap under way
+#   about     the subject, in a word or two
+#   context   what he was answering or looking at
+#   decision  what he decided
+#   kind      what sort of decision it is  (classes.yaml)
+#   weight    how much of the decision was his  (classes.yaml)
+#   toward    where it pushes, when it pushes somewhere: the recorder's reading  (classes.yaml)
+#   asked     what he asked to have made clear before deciding
+#   reverses  what of his own it undoes
+#   corrects  what of the agents' it sent back or overrode
+#   record    the decision records that carry it (docs/decisions/)
+#   source    his message in the project (the end of its id), for the threads of the project
+#
+# `nim r tools/humandecisions.nim --check` reads this folder with yammy and checks every entry.
+- at: 2026-12-23 18:44
+  phase: 0
+  about: goal
+  context: "The project opens with a handoff note from an earlier experiment, with numbers on how big SciPy and scikit-learn are."
+  decision: "One array library for Nim 2.4 and Nimony, tried under his own account first and moved to SciNim if it works; backends ship as static libraries behind a C ABI."
+  kind: design
+  weight: own
+  record: "0002, 0003"
+  source: BvMy24MTmbtB9hqjSGZ7fa
+- at: 2026-12-23 18:48
+  phase: 0
+  about: stage
+  context: "Asked which environment, model and repository to use."
+  decision: "The newest model for everything, the repository is called nimarray, and it gets a setup like nimaki, gleam-in-nim, tabelline and nanuq."
+  kind: start
+  weight: own
+  toward: factory
+  asked: "Which environment should the threads use?"
+  source: 4cf3He9vbypncAVoLP1Cow
+- at: 2026-12-23 18:48
+  phase: 0
+  about: access
+  context: "The coordinator asked to connect seven repositories, one card each, and proposed the existing Nim 2.4 environment."
+  decision: "Added all seven repositories and switched the project to the Nim 2.4 environment."
+  kind: grant
+  weight: ok
+  source: 5czfgdqzs4cg3Lh6X1kg2n
+- at: 2026-12-23 18:53
+  phase: 0
+  about: stage
+  context: "A card with ways to set up the repository. The recommended one copied the parts of nimaki by hand, with the Array API standard and NumPy's values as the reference and decision records for the design."
+  decision: "nimaki's stage, without OpenSpec."
+  kind: rule
+  weight: ok
+  toward: factory
+  record: "0004, 0005"
+- at: 2026-12-23 18:57
+  phase: 0
+  about: access
+  context: "Nimony has to be built from source, which takes minutes; a second environment was one way to have it."
+  decision: "Keep the one Nim 2.4 environment; later he approved adding the build of Nimony to its script."
+  kind: grant
+  weight: own
+- at: 2026-12-23 19:12
+  phase: 0
+  about: research
+  context: "The stage was being built, and the first step after it would have been code."
+  decision: "Research comes before building: articles on the state of arrays in Nim and its people, on the Array API standard and its history, and on how other languages do arrays; and an article that iterates on the look."
+  kind: start
+  weight: own
+  toward: research
+  source: Topk89AT5B8XK98DkLRMQN
+- at: 2026-12-23 19:12
+  phase: 0
+  about: side quests
+  context: "His message asking for research articles before the building."
+  decision: "Side quests: playful uses of the library and pieces of history, with a living page of guidelines and a list of the planned ones."
+  kind: start
+  weight: own
+  toward: play
+  source: Topk89AT5B8XK98DkLRMQN
+- at: 2026-12-23 19:47
+  phase: 0
+  about: targets
+  context: "The stage tested on Nim 2 and on Nimony."
+  decision: "The reference implementation must also run on Nim's JavaScript backend."
+  kind: design
+  weight: own
+  toward: wider
+  record: "0008"
+- at: 2026-12-23 19:52
+  phase: 0
+  about: goal
+  context: "His review of the home page, which said Nimony would replace Nim 2 and that a backend is a static library."
+  decision: "Nim 2 is here to stay; a backend is a static library by default, and can also be compiled from source."
+  kind: design
+  weight: own
+  corrects: "the home page's text"
+  record: "0003"
+- at: 2026-12-23 19:52
+  phase: 0
+  about: side quests
+  context: "His review of the home page."
+  decision: "Two side quests to plan: a classic array, a GPU array and a tracer from first principles; and how NumPy started."
+  kind: start
+  weight: own
+  toward: play
+- at: 2026-12-23 19:59
+  phase: 0
+  about: framework
+  context: "He had heard of Jane Street's Socratic tutor and Matt Pocock's Grill Me."
+  decision: "Try a new way to take decisions: a short fact, then a quiz on what follows from it, as an improvement of the framework."
+  kind: start
+  weight: own
+  toward: factory
+  record: "0013"
+  source: UtSc2xsvkiFTZeH2PnLStH
+- at: 2026-12-23 20:06
+  phase: 0
+  about: dependencies
+  context: "First quiz, on what nimarray may depend on. The fact given was that Nimony has no package manager."
+  decision: "Corrected the fact (Nimony has pnak), and decided nimarray is not limited to what both standard libraries share: it can carry a compatibility layer and code meant for upstream."
+  kind: design
+  weight: own
+  corrects: "the agent's fact"
+  record: "0006"
+  source: SoiqzLUrAroUFLmN2ckP4S
+- at: 2026-12-23 20:07
+  phase: 0
+  about: dependencies
+  context: "Second round: where borrowed code such as fast matrix multiplication lives."
+  decision: "A core both compilers build on, with compile switches for what is borrowed: one way in from C, another from JavaScript."
+  kind: design
+  weight: own
+  record: "0006"
+  source: My9fzbZNid9PLFUrmLksnP
+- at: 2026-12-23 20:11
+  phase: 0
+  about: dependencies
+  context: "Third round: switches multiply the combinations to test."
+  decision: "The compatibility layer lives in nimarray for now and can be taken out later; not every combination of switches is tested; a page lists the main switches."
+  kind: design
+  weight: own
+  toward: simple
+  record: "0006"
+  source: 3ErVakFQNM47nKXidrezby
+- at: 2026-12-23 20:14
+  phase: 0
+  about: dependencies
+  context: "The coordinator added a rule: every borrowed piece has a plain Nim version that is the default."
+  decision: "Accepted, once it was explained with matrix multiplication as the example."
+  kind: design
+  weight: ok
+  toward: simple
+  asked: "Did not understand the rule: explain it better, with context."
+  record: "0006"
+  source: Uz5qp6oSbeeJ9jhgVRb4Va
+- at: 2026-12-23 20:42
+  phase: 0
+  about: targets
+  context: "The pages spoke of Node as one of the places the library runs."
+  decision: "Only the browser matters for JavaScript; Node is how the tests run, not a target."
+  kind: design
+  weight: own
+  corrects: "Node presented as a target"
+  record: "0008"
+- at: 2026-12-23 21:03
+  phase: 0
+  about: framework
+  context: "His review of the Decisions page: two records (the stage, who merges) and two rules on compile switches were still proposed."
+  decision: "What is proposed is approved: a thread merges its own pull request on green CI."
+  kind: rule
+  weight: ok
+  toward: factory
+  record: "0001, 0007"
+- at: 2026-12-23 21:03
+  phase: 0
+  about: framework
+  context: "His review of the Decisions page."
+  decision: "Records are grouped by domain, and one is accepted only when he decided it in his own words; proposed until then."
+  kind: rule
+  weight: own
+  toward: factory
+- at: 2026-12-23 21:03
+  phase: 0
+  about: docs
+  context: "His review of the Decisions page; differences between the two compilers kept turning up."
+  decision: "A living page of what differs between Nim 2 and Nimony, as it is found."
+  kind: start
+  weight: own
+  toward: living
+- at: 2026-12-23 21:11
+  phase: 0
+  about: posts
+  context: "His review of the page for coding agents, which had a rule on tables."
+  decision: "Diagrams (drawn with nimaki) matter as much as tables when writing for people."
+  kind: rule
+  weight: own
+  toward: show
+- at: 2026-12-23 21:11
+  phase: 0
+  about: concepts
+  context: "Nim 2 compiles a concept that refines another and ignores the parent's requirements; the thread proposed spelling every requirement out."
+  decision: "Ok."
+  kind: design
+  weight: ok
+- at: 2026-12-23 21:26
+  phase: 0
+  about: look
+  context: "The first look had a red primary colour."
+  decision: "Red reads as a warning: a pink or a purple instead."
+  kind: review
+  weight: own
+  corrects: "the look's primary colour"
+- at: 2026-12-23 21:39
+  phase: 0
+  about: stage
+  context: "The stage's pull request was green and reviewed page by page."
+  decision: "Merged it himself."
+  kind: review
+  weight: own
+- at: 2026-12-23 21:40
+  phase: 0
+  about: framework
+  context: "The stage had just been merged."
+  decision: "Record the effort and the usage as the work goes, keep thread titles accurate and reuse threads: an effort article will be written at the end."
+  kind: rule
+  weight: own
+  toward: factory
+  source: 3Bc8VeTtGXunySAbpyBNqX
+- at: 2026-12-23 21:46
+  phase: 0
+  about: framework
+  context: "Asked whether to start five steps at once or the research first."
+  decision: "The coordinator picks how much to start, runs things in parallel and passes findings between threads."
+  kind: rule
+  weight: handed
+  toward: factory
+  source: RLydDZ388MJsFP11piqBaW
+- at: 2026-12-23 22:57
+  phase: 0
+  about: referee
+  context: "A card: what 'the same value as NumPy' means where NumPy's own value moves between machines."
+  decision: "The same bits; a tolerance only where NumPy moves, with the measurement kept."
+  kind: design
+  weight: ok
+  record: "0009"
+- at: 2026-12-23 23:03
+  phase: 0
+  about: look
+  context: "A post showed four looks whole, on a card."
+  decision: "Tessere, the tiles of a mosaic."
+  kind: design
+  weight: chose
+  record: "0010"
+- at: 2026-12-24 04:56
+  phase: 0
+  about: dtype
+  context: "Seven open questions after the research posts, answered in one line."
+  decision: "The element type is a dtype read at run time, not part of the array's type."
+  kind: design
+  weight: chose
+  toward: familiar
+  record: "0011"
+  source: 7gZ7cTUkPURLJuS2wmEii7
+- at: 2026-12-24 04:56
+  phase: 0
+  about: the standard's gaps
+  context: "One of seven questions answered together. What to do where the standard says nothing."
+  decision: "Follow NumPy where the standard is silent, and refuse uint64 with a signed integer, as suggested."
+  kind: design
+  weight: ok
+  toward: familiar
+  record: "0012"
+  source: 7gZ7cTUkPURLJuS2wmEii7
+- at: 2026-12-24 04:56
+  phase: 0
+  about: roadmap
+  context: "One of seven questions answered together. A thread had added a bridge to Arraymancer to the roadmap without asking."
+  decision: "Keep the step."
+  kind: steer
+  weight: ok
+  source: 7gZ7cTUkPURLJuS2wmEii7
+- at: 2026-12-24 04:56
+  phase: 0
+  about: framework
+  context: "One of seven questions answered together. The decision quiz had been tried once."
+  decision: "The quiz becomes the way hard decisions are made, and each fact must come with more context."
+  kind: rule
+  weight: own
+  toward: factory
+  record: "0013"
+  source: 7gZ7cTUkPURLJuS2wmEii7
+- at: 2026-12-24 04:56
+  phase: 0
+  about: access
+  context: "One of seven questions answered together. Fourteen hosts were blocked, so a section on Mojo was second hand."
+  decision: "Allow all of them."
+  kind: grant
+  weight: ok
+  source: 7gZ7cTUkPURLJuS2wmEii7
+- at: 2026-12-24 05:01
+  phase: 0
+  about: assignment
+  context: "Quiz on whether b = a copies or shares. The first question was open and hard to answer; the second gave two concrete bugs and the fact that slices already share."
+  decision: "b = a shares (he was already convinced)."
+  kind: design
+  weight: own
+  toward: familiar
+  asked: "Is this only about the reference implementation?"
+  record: "0014"
+  source: KshskS3JJtMhrmLiczk3Zg
+- at: 2026-12-24 05:03
+  phase: 0
+  about: assignment
+  context: "Third round: with sharing, Nim's let no longer protects the numbers. Three options to react to."
+  decision: "Both an explicit copy and a way to mark an array read-only."
+  kind: design
+  weight: chose
+  record: "0014"
+  source: QYT9ZMuvz2d31TMD6mUDGQ
+- at: 2026-12-24 05:09
+  phase: 0
+  about: assignment
+  context: "The coordinator corrected itself: the standard leaves sharing open because some backends cannot share. Two readings offered."
+  decision: "Sharing is promised by the reference implementation only, as he had guessed; and functions never change their arguments."
+  kind: design
+  weight: chose
+  record: "0014"
+  source: Vj9NFfk487nayXcFJuLvZr
+- at: 2026-12-24 05:09
+  phase: 0
+  about: dtype
+  context: "Two records went beyond his words: only the standard's dtypes, and a type mismatch found when the program runs."
+  decision: "Accepted both."
+  kind: design
+  weight: ok
+  record: "0011, 0012"
+  source: Vj9NFfk487nayXcFJuLvZr
+- at: 2026-12-24 05:09
+  phase: 0
+  about: backends
+  context: "Quiz on when a program picks its backend; Burn moved from compile time to run time."
+  decision: "At run time (a feeling more than an answer to the question as asked)."
+  kind: design
+  weight: own
+  record: "0015"
+  source: Vj9NFfk487nayXcFJuLvZr
+- at: 2026-12-24 05:11
+  phase: 0
+  about: backends
+  context: "Second round: open to outside packages now, or closed for now."
+  decision: "Closed first, open later: no generality before specific cases work (we are not Julia), as long as opening later is cheap."
+  kind: design
+  weight: own
+  toward: simple
+  record: "0015"
+  source: PF7bDJsCL83kWYywYfaPh7
+- at: 2026-12-24 05:14
+  phase: 0
+  about: backends
+  context: "Third round: a table of functions keeps the door cheap to open but costs a call; direct calls are a rewrite later."
+  decision: "Direct calls: the interface should not add costs, and with AI a rewrite is cheap."
+  kind: design
+  weight: own
+  toward: simple
+  record: "0015"
+  source: VLBnNqbS2NPEwg7G6hyvNG
+- at: 2026-12-24 05:16
+  phase: 1
+  about: backends
+  context: "Three additions by the coordinator: backends named in one module, one conformance test for every backend, and measure compile time and dispatch cost once."
+  decision: "Accepted the first two at once, the third after it was explained again."
+  kind: design
+  weight: ok
+  asked: "Not sure I understand the last one."
+  record: "0015, 0016"
+  source: Xh1djteD4XiV4Rz1ie1Dxv
+- at: 2026-12-24 05:18
+  phase: 1
+  about: research
+  context: "The three research posts were open for his review."
+  decision: "Read them: they are fine."
+  kind: review
+  weight: ok
+  source: 9UXBC9UPwwrcreUkL2ZZVZ
+- at: 2026-12-24 05:19
+  phase: 1
+  about: docs
+  context: "nimaki and gleam-in-nim have no API docs; here people will call the library."
+  decision: "nimarray gets API docs, kept up to date, in the way of tabelline, with small examples."
+  kind: start
+  weight: own
+  toward: living
+  record: "0017"
+  source: VCMQe8By83A7QmQKkMpb4P
+- at: 2026-12-24 05:28
+  phase: 1
+  about: framework
+  context: "A passing thought."
+  decision: "Check the CI every once in a while and improve it where possible."
+  kind: rule
+  weight: own
+  toward: factory
+  source: MZedGzre6vc6nM9Crkp9s1
+- at: 2026-12-24 05:38
+  phase: 1
+  about: docs
+  context: "The Reference was built with a rule: every function has an example, or CI fails. Asked if that is too strict."
+  decision: "Might be too strict, but adopt it now as a trial and allow exceptions later if needed."
+  kind: rule
+  weight: own
+  toward: factory
+  record: "0017"
+  source: XEpVA11xQtDkJ9FLdB9KKP
+- at: 2026-12-24 06:23
+  phase: 1
+  about: errors
+  context: "Nimony treats errors differently from Nim 2; a card asked what a failed array operation does."
+  decision: "Raise on both compilers, as he does in yammy and as a Python user expects; make it easy to revert, or better let the user pick."
+  kind: design
+  weight: own
+  toward: familiar
+  record: "0019"
+  source: HnpkmGLmJSom53drQ7R3MJ
+- at: 2026-12-24 06:23
+  phase: 1
+  about: goal
+  context: "Said while deciding on errors."
+  decision: "The general idea of nimarray: do something familiar to Python users."
+  kind: steer
+  weight: own
+  toward: familiar
+  source: HnpkmGLmJSom53drQ7R3MJ
+- at: 2026-12-24 06:33
+  phase: 1
+  about: posts
+  context: "The post on the first array had results and timings but not the code of the concepts and of the two small backends."
+  decision: "A post about a building step shows the implementation: without the code the design is hard to judge."
+  kind: rule
+  weight: own
+  toward: show
+  corrects: "the agent's post"
+  source: GBB8huTk4TspXUcAz3CkNs
+- at: 2026-12-24 06:34
+  phase: 1
+  about: backends
+  context: "Seeing the code with its hard-coded backends, a day after choosing closed and direct."
+  decision: "Asked for a third way: an open set of backends with no indirect call, by registering a backend through metaprogramming. It was tried and works."
+  kind: design
+  weight: own
+  toward: nim
+  asked: "Did we decide that the backend is chosen at run time? What do you think of it?"
+  reverses: "his own 'closed first' of 05:11"
+  record: "0037"
+  source: D1wKVYzDCfyv8hkW4i8ZdG
+- at: 2026-12-24 07:06
+  phase: 1
+  about: side quests
+  context: "Thinking of strides and reshaping while the first array was in review."
+  decision: "A new side quest, to do now: research how people draw arrays, redo the best ideas in Nim, with something interactive."
+  kind: start
+  weight: own
+  toward: play
+  source: 3k9wfrQ4Evg5nvcfiDrHE5
+- at: 2026-12-24 07:07
+  phase: 1
+  about: backends
+  context: "A card: open the set of backends now, with compile-time registration, or later."
+  decision: "Later, as its own step."
+  kind: steer
+  weight: ok
+  source: LuMkXHknGa7qMK3RVMFQE5
+- at: 2026-12-24 07:11
+  phase: 1
+  about: posts
+  context: "The reworked post still summarized the toy and tape backends."
+  decision: "Show the code and the reasons of the toy and the tape too: it helps him understand."
+  kind: rule
+  weight: own
+  toward: show
+  asked: "Is Values, slow and big by design, a design taken from somewhere?"
+  source: E4GsXoQnX7i3gEMGv6xWbu
+- at: 2026-12-24 07:47
+  phase: 1
+  about: access
+  context: "A side quest reported sources it could not read and offered to ask for them."
+  decision: "Always ask for network sources."
+  kind: rule
+  weight: own
+  toward: research
+  source: JmmCy3G1JpRRY6yjKDCFRW
+- at: 2026-12-24 07:49
+  phase: 1
+  about: side quests
+  context: "After the pictures post."
+  decision: "Another side quest: why arrays and not just sequences, from first principles, after researching who explained it best, with playful examples."
+  kind: start
+  weight: own
+  toward: play
+  source: GUza2WMLa2CaCa9WeqSDms
+- at: 2026-12-24 07:56
+  phase: 1
+  about: posts
+  context: "A post got a dated note saying a claim was corrected once new sources were allowed."
+  decision: "When new sources are given, just rewrite the article: no dated notes, no remarks about what was blocked."
+  kind: rule
+  weight: own
+  toward: living
+  corrects: "the agent's dated note"
+  source: KZBMGsk6jNpvugnzLjnhxk
+- at: 2026-12-24 08:02
+  phase: 1
+  about: drawing
+  context: "The pictures post drew arrays with a module of its own."
+  decision: "A standard way to draw an array should be part of the library and kept up to date."
+  kind: design
+  weight: own
+  toward: living
+  asked: "How are the drawings made? Did we add an API for that?"
+  record: "0028"
+  source: 968AVoXXtinY4KCxuFM9Y2
+- at: 2026-12-24 08:02
+  phase: 1
+  about: posts
+  context: "Asking how the drawings are made; yammy's docs do it."
+  decision: "Every explainer ends with a way to see everything extra that was used to build it."
+  kind: rule
+  weight: own
+  toward: show
+  source: 968AVoXXtinY4KCxuFM9Y2
+- at: 2026-12-24 08:07
+  phase: 1
+  about: drawing
+  context: "The coordinator proposed drawing in the library as a step after the CPU backend, not now on the toy array."
+  decision: "Later is fine."
+  kind: steer
+  weight: ok
+  source: WCJz8RxhtNTXEKsHqqZPHp
+- at: 2026-12-24 08:18
+  phase: 1
+  about: the array type
+  context: "Decision 0018: one Array type, concepts only inside the library. He was not convinced: concepts also listed the allowed operations. The post gained a section showing where each list lives."
+  decision: "Accepted, once he saw nothing is lost and that it follows from his own choice of a backend at run time."
+  kind: design
+  weight: ok
+  toward: show
+  asked: "Recap what I have to decide, with context. Where is the list of operations? Why did we change from concepts to a type?"
+  record: "0018"
+  source: TuKTQgQH8S2hLHBhQHfkn5
+- at: 2026-12-24 08:19
+  phase: 1
+  about: figures
+  context: "The memory figure of Why arrays, sent back as a screenshot."
+  decision: "The figure does not explain itself: it was redrawn with a legend, names and numbered steps."
+  kind: review
+  weight: own
+  toward: show
+  corrects: "the agent's figure"
+  source: NffRj3xrXr1hiLGepC96it
+- at: 2026-12-24 08:25
+  phase: 1
+  about: side quests
+  context: "He liked the mosaic fish of the pictures post; it reminded him of Kensuke Koike's dog cut with a pasta cutter."
+  decision: "Add a section that reproduces the pasta cutter collage."
+  kind: start
+  weight: own
+  toward: play
+  source: 8Eienja3kvwnLvDiMiw6km
+- at: 2026-12-24 08:28
+  phase: 1
+  about: figures
+  context: "Why arrays used a tray of biscuits whose chocolate chips were the numbers."
+  decision: "The analogy is unclear (chips as numbers, numbers that repeat): find a better one; could they be emojis? It became a weather notebook, with emojis as column heads."
+  kind: review
+  weight: own
+  toward: show
+  corrects: "the agent's analogy"
+  source: WQn3RUetFcm5ypusj7LSGE
+- at: 2026-12-24 08:41
+  phase: 1
+  about: read-only
+  context: "NumPy's read-only flag does not stop a write through another name, which is what he had asked for. A card."
+  decision: "Read-only is on the numbers: a.writeable = false locks the buffer for every name, for good."
+  kind: design
+  weight: ok
+  record: "0020"
+  source: NhcJhYMiqp8ykfyHkdasCx
+- at: 2026-12-24 08:44
+  phase: 1
+  about: research
+  context: "The work had started from SciPy and scikit-learn, and the pictures stopped at two dimensions."
+  decision: "Widen the view: research the main areas where arrays are used in Python and who adopted the standard, and motivate the extra dimensions (images, audio, video, weather and climate). More than one piece."
+  kind: start
+  weight: own
+  toward: wider
+  source: RpwdQWDTMBEnWKBUUqp3ad
+- at: 2026-12-24 08:52
+  phase: 1
+  about: side quests
+  context: "A bug report on the side quests page; the quest on a + b * c reminded him of something Nimony announced."
+  decision: "Pointed the temporaries quest at Nimony's own feature for it (avoidtemps)."
+  kind: steer
+  weight: own
+  toward: nim
+  source: HxXy8bHS3qB5EotgtFKV72
+- at: 2026-12-24 08:55
+  phase: 1
+  about: framework
+  context: "He wanted the threads to stop before the usage limit; the coordinator cannot read the meter."
+  decision: "When he says pause or stop, every thread stops gracefully and restarts only when asked. Running in parallel stays: he keeps watch himself."
+  kind: rule
+  weight: own
+  toward: factory
+  source: 4t3Sh3qwrLp3XQ2UhJe5UY
+- at: 2026-12-24 08:59
+  phase: 1
+  about: look
+  context: "The devlog list had grown to seventeen posts."
+  decision: "Asked whether the kinds of post should have their own colours; the coordinator said yes and built tags."
+  kind: start
+  weight: own
+  source: SoFy2iY17vzpdBn8cJcj1X
+- at: 2026-12-24 09:31
+  phase: 1
+  about: figures
+  context: "His review of the post on why arrays have many dimensions, which used a weather example."
+  decision: "Model the example as a convection cell: a room with a heater and a window."
+  kind: review
+  weight: own
+  toward: show
+  corrects: "the agent's example"
+- at: 2026-12-24 09:45
+  phase: 1
+  about: labels and storage
+  context: "The research on where arrays are used met xarray and Zarr."
+  decision: "Research whether parts of xarray and Zarr belong in nimarray."
+  kind: start
+  weight: own
+  toward: research
+- at: 2026-12-24 09:52
+  phase: 1
+  about: look
+  context: "The kinds of post had got a colour each, one of them for plan posts."
+  decision: "No plan post exists: reuse green for tooling."
+  kind: review
+  weight: own
+  corrects: "the colours of the kinds"
+- at: 2026-12-24 10:16
+  phase: 1
+  about: labels and storage
+  context: "The research found that xarray and Zarr are layers around an array, not parts of one. A card."
+  decision: "xarray and Zarr stay out of the array; two side quests cover named axes and a reader for a weather store."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0024"
+  source: 6WWpjjkot2wgPkSriSTfuH
+- at: 2026-12-24 10:20
+  phase: 1
+  about: cpu backend
+  context: "The CPU backend made three choices that touch the interface: strides count items, one element is a Scalar, an Array is a reference. A card."
+  decision: "Accepted all three."
+  kind: design
+  weight: ok
+  record: "0021, 0022, 0023"
+  source: Lcc5RXELZJjZTk2RVDRsib
+- at: 2026-12-24 10:20
+  phase: 1
+  about: cpu backend
+  context: "The CPU backend keeps strides in items, NumPy in bytes."
+  decision: "Asked why NumPy counts strides in bytes; the answer went in the post."
+  kind: start
+  weight: own
+  toward: show
+  source: Lcc5RXELZJjZTk2RVDRsib
+- at: 2026-12-24 10:25
+  phase: 1
+  about: functions
+  context: "The research on where arrays are used ranked what 44 libraries call, and asked whether the first thirty functions should come from that ranking."
+  decision: "Yes: the first functions are picked by use."
+  kind: steer
+  weight: ok
+  toward: research
+  record: "0025"
+  source: HgsgaLNJyYu2G93peFgJ4D
+- at: 2026-12-24 10:35
+  phase: 1
+  about: look
+  context: "A screenshot of the roadmap."
+  decision: "The kind column is broken (it prints a span): fixed."
+  kind: review
+  weight: own
+  corrects: "a bug in a page"
+  source: BSQ9f4ijckVnG8qo8Z5TBy
+- at: 2026-12-24 11:13
+  phase: 1
+  about: drawing
+  context: "The post on the drawing module was ready."
+  decision: "Show the code under each image, and draw big arrays by their head and tail, with slices in between."
+  kind: design
+  weight: own
+  toward: show
+  asked: "Are all the images made with this API?"
+  record: "0028"
+  source: NVJ4gHQR6wvNq9rvNuyWCZ
+- at: 2026-12-24 11:27
+  phase: 1
+  about: brackets
+  context: "A card on how a range between brackets reads; the recommended option was Nim's spelling with Python's meaning (the end left out)."
+  decision: "None of the options: brackets as in Nim, in syntax and in meaning. 1 .. 2 includes its end and is preferred over 1 ..< 3, both work, and ^1 is the last instead of -1."
+  kind: design
+  weight: own
+  toward: nim
+  corrects: "the recommended option"
+  record: "0026"
+  source: 142aaPnj1RrkuUUN4SWyNU
+- at: 2026-12-24 11:33
+  phase: 1
+  about: brackets
+  context: "A card on how a whole axis is written."
+  decision: "An underscore, as Arraymancer."
+  kind: design
+  weight: chose
+  toward: nim
+  asked: "How does Arraymancer do it?"
+  record: "0027"
+- at: 2026-12-24 11:36
+  phase: 1
+  about: brackets
+  context: "The functions step had the bracket decisions but not the brackets."
+  decision: "Keep the brackets for the step on the public interface, along with the operators."
+  kind: steer
+  weight: own
+- at: 2026-12-24 11:56
+  phase: 1
+  about: drawing
+  context: "The drawing module showed the memory and the strides by default, as the posts that explain arrays needed."
+  decision: "The default is not driven by our first use: a drawing is for looking at data, and the memory is asked for."
+  kind: design
+  weight: own
+  corrects: "the default of the drawing"
+  record: "0028"
+  source: KZNTQjNKSzdpZet8KDFo72
+- at: 2026-12-24 11:58
+  phase: 1
+  about: roadmap
+  context: "A step called explainer had sat unstarted in phase 0 since day one, with a kind of its own."
+  decision: "Questioned whether it is still worth doing; on the card it became a user guide in phase 1 (the recommended option)."
+  kind: steer
+  weight: ok
+  asked: "Why is it not done yet, what is missing?"
+  source: Akxc3pLRpdpizRtrBEZjF6
+- at: 2026-12-24 12:02
+  phase: 1
+  about: docs
+  context: "The user guide had just been planned."
+  decision: "The user guide is kept up to date, like the Reference."
+  kind: rule
+  weight: own
+  toward: living
+  source: VYbMwNpfSHbn5apCAm9ttH
+- at: 2026-12-24 12:09
+  phase: 1
+  about: drawing
+  context: "The thread proposed the new default with its options."
+  decision: "Let's try your proposal."
+  kind: design
+  weight: ok
+  record: "0028"
+- at: 2026-12-24 12:12
+  phase: 1
+  about: roadmap
+  context: "The roadmap ended with phase 1."
+  decision: "Asked whether the roadmap is complete and how side quests are picked and ordered; the later phases and an order for the quests followed."
+  kind: start
+  weight: own
+  toward: factory
+- at: 2026-12-24 12:16
+  phase: 1
+  about: look
+  context: "Looking at the home page."
+  decision: "The cards of Where to go get colours and another order; For coding agents is renamed, because it is for the agents that build the library; a guide for agents that use it is a later step."
+  kind: review
+  weight: own
+  corrects: "the home page"
+  source: Tm9DzQnzXKVbZH1pZz5no6
+- at: 2026-12-24 12:17
+  phase: 1
+  about: docs
+  context: "His review of the home page."
+  decision: "Plan a standard setup for agents such as an llms.txt, after researching how Posit's Great Docs does it."
+  kind: start
+  weight: own
+  toward: research
+  record: "0031"
+  source: Jw4YWrcn4ncBKF2N4hctcK
+- at: 2026-12-24 12:20
+  phase: 1
+  about: roadmap
+  context: "The later phases had been added as outlines, as a proposal."
+  decision: "Add the new phases; and as a rule the roadmap is reevaluated, and changed when it should be, from time to time."
+  kind: rule
+  weight: own
+  toward: factory
+- at: 2026-12-24 12:29
+  phase: 1
+  about: roadmap
+  context: "The later phases had been added as outlines; he sent a screenshot of them."
+  decision: "The usage phase proves the library serves scikit-learn and SciPy, and its code stays out of the library; the backends phase can be a lazy CPU backend or existing ones; the last phase has the retro, the effort, an updated stage for the next libraries."
+  kind: steer
+  weight: own
+  source: JWyCjkg5rhkWvhWeb2q5c4
+- at: 2026-12-24 12:34
+  phase: 1
+  about: operators
+  context: "A card asked to accept decision 0029, the spelling of the operators, twice."
+  decision: "Not yet: he wanted to read the post first."
+  kind: steer
+  weight: chose
+  source: TuMr1Cy3h128G1BJi8ShyW
+- at: 2026-12-24 12:35
+  phase: 1
+  about: operators
+  context: "The operators had been chosen from NumPy, the standard and Nim's manual."
+  decision: "Research first how Arraymancer, the other Nim libraries and other languages write the same thing, and collect real formulas to type and check."
+  kind: start
+  weight: own
+  toward: research
+  corrects: "a proposal made without a survey"
+  source: MeMoLazr8KHn5YQ4YPocVp
+- at: 2026-12-24 12:58
+  phase: 1
+  about: operators
+  context: "The survey showed two traditions for the star: the matrix product or item by item."
+  decision: "Leaned to the star as the matrix product, and asked why Python chose @. Not decided."
+  kind: design
+  weight: own
+  asked: "Why did Python choose @?"
+  source: VMfR7y3TEwCquMZ83nwmmL
+- at: 2026-12-24 13:04
+  phase: 1
+  about: framework
+  context: "Three choices were waiting on him."
+  decision: "When the main line is blocked on him, do side quests."
+  kind: rule
+  weight: own
+  toward: play
+  source: 8oCAbs8iREjFo9amr2CFqB
+- at: 2026-12-24 15:05
+  phase: 1
+  about: operators
+  context: "The answer came with the costs of the star as a product."
+  decision: "The product operator is the crux: keep the star item by item, but neither @ nor *@ convinces. Proposed a Unicode operator with an ASCII way beside it."
+  kind: design
+  weight: own
+  reverses: "his own lean to the star of 12:58"
+  source: BkB6ZAFFxDgH32NKHdGBMD
+- at: 2026-12-24 15:12
+  phase: 1
+  about: drawing
+  context: "A card: where the drawing of arrays lives in the library."
+  decision: "In a module of its own beside the entry point: import nimarray/draw."
+  kind: design
+  weight: ok
+  record: "0028"
+  source: ELaNn5Xn6V46RBSfV7CkH2
+- at: 2026-12-24 15:12
+  phase: 1
+  about: operators
+  context: "A card with the symbols that work as operators on both compilers."
+  decision: "The matrix product is the dot operator, with matmul as the ASCII way; @ is removed."
+  kind: design
+  weight: ok
+  record: "0029"
+  source: DJnVCrtum1HdmbYfpqMxb9
+- at: 2026-12-24 15:13
+  phase: 1
+  about: docs
+  context: "The research on docs for agents ended in a card with options."
+  decision: "Option B: an llms.txt as an index, and the Reference in Markdown per module and as JSON."
+  kind: design
+  weight: ok
+  record: "0031"
+  source: BfiNHhMY4AXcamqXgSFr6h
+- at: 2026-12-24 15:14
+  phase: 1
+  about: docs
+  context: "The operators had just been decided."
+  decision: "The user guide has a syntax section that gives the reason of each choice; the dot was picked because with AI a Unicode operator costs nothing and it reads better."
+  kind: start
+  weight: own
+  toward: show
+  source: 3gzUknaFGgxHb1N7wroqaJ
+- at: 2026-12-24 15:20
+  phase: 1
+  about: operators
+  context: "Two points of the operators record were not yet his: // and % as in Python, one element through brackets is a view with no axes. A card."
+  decision: "Accepted both as built."
+  kind: design
+  weight: ok
+  toward: familiar
+  record: "0029"
+  source: 4osZucmATWbKy4vqRsdfeQ
+- at: 2026-12-24 15:21
+  phase: 1
+  about: docs
+  context: "llms.txt was being built."
+  decision: "llms.txt must be kept updated as the library progresses."
+  kind: rule
+  weight: own
+  toward: living
+  source: VBBjfEw7aYPvfFmn9Lcb25
+- at: 2026-12-24 15:38
+  phase: 1
+  about: roadmap
+  context: "Phase 1 had grown to nineteen steps."
+  decision: "Phase 1 has too much planned: postpone some. On the card he took the recommended split (keep what the milestone needs, move six steps)."
+  kind: steer
+  weight: ok
+  toward: simple
+  source: FL5pr9FS9zAmdHnrDfAn22
+- at: 2026-12-24 16:29
+  phase: 1
+  about: roadmap
+  context: "He asked whether the open set of backends should move to the backends phase; it was already built."
+  decision: "Ok, let's have it in phase 1."
+  kind: steer
+  weight: ok
+  source: WxF3ieTfvyfZK6bJzgVkWZ
+- at: 2026-12-24 16:29
+  phase: 1
+  about: framework
+  context: "Phase 1 was almost over and had been a bit messy."
+  decision: "Plan a couple of phases with their milestones, and revisit the plan at the end of each phase, in a planning article."
+  kind: rule
+  weight: own
+  toward: factory
+  record: "0042"
+  source: WxF3ieTfvyfZK6bJzgVkWZ
+- at: 2026-12-24 16:30
+  phase: 1
+  about: framework
+  context: "A milestone was only a label on the roadmap."
+  decision: "A milestone gets its own step and post, and each phase ends with a retro to see what to do better; the retro can live in the planning article."
+  kind: rule
+  weight: own
+  toward: factory
+  record: "0042"
+  source: XjqtPF4tcxD3qFDP7qZFzh
+- at: 2026-12-24 16:37
+  phase: 1
+  about: framework
+  context: "A card on how each phase ends."
+  decision: "One milestone post per phase: the milestone shown, the retro, the plan."
+  kind: rule
+  weight: ok
+  toward: factory
+  record: "0042"
+  source: HMLCDPhbYAkGnnqMeZ3pBz
+- at: 2026-12-24 16:42
+  phase: 1
+  about: backends
+  context: "The open set of backends was built: a program lists its backends when it is built. A card."
+  decision: "Accept as built, and merge."
+  kind: design
+  weight: ok
+  record: "0037"
+  source: Qg7BH3Xxz2rpTbqhDnPoeo
+- at: 2026-12-24 16:51
+  phase: 1
+  about: framework
+  context: "The rule just accepted asked each milestone post to plan the two next phases."
+  decision: "The end of a phase need not plan two phases: at least one, plus a look at the overall split into phases."
+  kind: rule
+  weight: own
+  toward: factory
+  reverses: "part of the rule he accepted fourteen minutes before"
+  record: "0043"
+  source: 8wU8zWHKoAwRMLSgaEDgkV
+- at: 2026-12-24 16:55
+  phase: 1
+  about: framework
+  context: "Near the end of phase 1."
+  decision: "Track the human decisions: a short record in YAML of what he decides, with a class, apart from the decision records the agents write; a tap on the recommended option is a light ok, not a real decision. Start with a retro on phases 0 and 1."
+  kind: start
+  weight: own
+  toward: factory
+  source: TabDdFt7k14Lu6PoYX34ig

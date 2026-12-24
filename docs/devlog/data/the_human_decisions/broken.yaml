@@ -1,0 +1,16 @@
+# Two entries that are wrong on purpose: the post shows what the check says about them.
+- at: 2026-12-24 11:27
+  phase: 1
+  about: brackets
+  context: "A card with two options."
+  decision: "None of them."
+  kind: api
+  weight: own
+- at: yesterday
+  phase: 1
+  about: drawing
+  context: "A card."
+  decision: "The first option."
+  kind: design
+  weight: ok
+  record: "0999"

@@ -375,8 +375,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 ## Setup
 
 - In a fresh checkout or sandbox, run `sh tools/setup.sh` first. It installs what is missing
-  (Nim from GitHub nightlies, PCRE for the pages), clones the pages' dependencies (nimib, tabelline, nimaki
-  and what they need) at the commits of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and builds the
+  (Nim from GitHub nightlies, PCRE for the pages), clones the pages' dependencies (nimib, tabelline, nimaki,
+  yammy and what they need) at the commits of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and builds the
   Nimony of `reference/PIN` into `~/.local/nimony` (about six minutes the first time). Safe to
   rerun. `--no-nimony` skips Nimony, when only the pages are needed.
 - `nim r tests/all.nim` runs the tests on Nim, `sh tools/nimonytest.sh` on Nimony,
@@ -439,6 +439,7 @@ tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_revi
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
+  humandecisions.nim    reads the human decisions with yammy; --check checks every entry
 docs/                   the site: every page is a nimib notebook, built by Nim 2
   all.nim               builds every page in one program; a new page adds its import here, a post nothing
   theme.nim             the look: fonts, colours, every CSS rule
@@ -451,6 +452,8 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   guide.nim             the page User guide: where a user starts; shows the examples of guide/
   api.nim               the page Reference: every exported name, its doc comment and examples
+  human_decisions.nim   the page Human decisions: what Pietro decided, from data/human_decisions/
+  data/human_decisions/ his decisions, in YAML: classes.yaml, and a file per step that recorded some
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
   switches.nim          the page Switches: the compile switches the library reads
@@ -474,6 +477,19 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   follows from it, one question at a time; at most three rounds; at least one fact cuts
   against the thread's own view; the recommendation comes only after his answers; his answers
   go in the record in his words. Anything else gets a recommendation and a plain question.
+
+- **The human decisions are recorded too** (decision 0044; Pietro chose the classes, who records is
+  in use, and proposed until he reviews it): when
+  Pietro decides, reverses or sends back something, the thread that hears it adds an entry in its
+  next pull request, in a file of its own, `docs/data/human_decisions/<yyyy-mm-dd>-<step id>.yaml`.
+  A decision taken in the project's chat is recorded by the thread it affects, or else by the one
+  that keeps the roadmap. An entry is short: `at` (UTC), `phase`, `about`, `context`, `decision`
+  (a summary, not his words), `kind` and `weight`, and when they apply `toward`, `asked`,
+  `reverses`, `corrects`, `record`, `source`. `classes.yaml` in that folder says what each class
+  means. Accepting the recommended option is an entry of weight `ok`; a choice the agents make
+  because he handed it to them is `handed`, never `own` or `chose`. Nothing personal goes in it.
+  `nim r tools/humandecisions.nim --check` (in CI) checks the entries, and the page *Human
+  decisions* shows them. The post that ends a phase reads them for its look back.
 
 ## A devlog post
 
@@ -568,7 +584,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, user guide, roadmap, coverage map, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, this one)
+- A living page (home, user guide, roadmap, coverage map, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, human decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
