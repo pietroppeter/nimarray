@@ -227,6 +227,13 @@ rows, which is what [broadcasting](#shapes-that-differ-broadcasting) often needs
 example "brackets/newaxis"
 
 say """
+A column beside a list gives a table of every pair: each item of one with each item of the
+other. Any function of two arrays fills it.
+"""
+
+example "brackets/pairs"
+
+say """
 An index outside the axis fails, as on a `seq`, and so does a negative one. `fails` answers
 whether an expression would fail, without stopping the program.
 """
