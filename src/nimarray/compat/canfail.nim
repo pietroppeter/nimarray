@@ -10,3 +10,6 @@ when defined(nimony) and not defined(nimarrayStop):
   {.pragma: canFail, raises: ArrayError.}
 else:
   {.pragma: canFail.}
+  # a module may import `compat/failing` only for `ArrayError`, which this branch does not
+  # name: Nim 2 would warn about the import (Nimony rejects this pragma, and needs none)
+  {.warning[UnusedImport]: off.}
