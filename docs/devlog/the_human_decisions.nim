@@ -66,8 +66,8 @@ went back over phases 0 and 1 to fill it. In about 22 hours there are **{all.len
 - **{asked.len} times he asked a question first.** {askedOk} of these ended in an ok: there the
   judgment is in the question, not in the answer.
 
-The whole record is a page, [Human decisions](../../human-decisions/). The classes used here are
-a proposal: the point of this post is to try them on real decisions and see where they fail.
+The whole record is a page, [Human decisions](../../human-decisions/). The point of this post
+is to try the classes on real decisions and see where they fail.
 """
 
 nbText: """
@@ -243,6 +243,9 @@ Which set of classes to keep:
   reviews go under *pointing*, grants are left out.
 - **Six kinds, only the real decisions**: every `ok` is left out of the record, and the weight
   goes with it.
+
+**Pietro's answer**, 24 December 2026: six kinds and a weight. It is itself an `ok`, the first
+entry recorded after this post: see [Human decisions](../../human-decisions/).
 """, nkQuestion, "For Pietro: the classes")
 
 nbText: """
@@ -366,7 +369,8 @@ of the cards, not on every card. The times of decisions made in a thread are tho
 - A living page, [Human decisions](../../human-decisions/), built from the YAML files.
 - `tools/humandecisions.nim` reads and checks them, and CI runs the check.
 - yammy joins the dependencies of the pages. The library itself still depends on nothing.
-- Decision 0044 and a rule in AGENTS.md, both proposed until Pietro answers.
+- Decision 0044 and a rule in AGENTS.md: the classes are chosen, who records an entry is proposed
+  until Pietro answers.
 
 ## Sources
 

@@ -478,7 +478,8 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   against the thread's own view; the recommendation comes only after his answers; his answers
   go in the record in his words. Anything else gets a recommendation and a plain question.
 
-- **The human decisions are recorded too** (decision 0044, proposed until Pietro answers): when
+- **The human decisions are recorded too** (decision 0044; Pietro chose the classes, who records is
+  proposed until he answers): when
   Pietro decides, reverses or sends back something, the thread that hears it adds an entry in its
   next pull request, in a file of its own, `docs/data/human_decisions/<yyyy-mm-dd>-<step id>.yaml`.
   A decision taken in the project's chat is recorded by the thread it affects, or else by the one

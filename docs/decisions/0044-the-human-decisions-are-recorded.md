@@ -21,12 +21,13 @@ them.
 Asked for by Pietro: a short record of his decisions, in YAML, separate from these records,
 with clarifications kept in the context and a lighter weight for an ok.
 
+Chosen by Pietro on 24 December 2026, on a card that recommended it: an entry has a kind
+(start, steer, design, rule, review, grant) and a weight (own, chose, ok, handed).
+
 Proposed by the thread, until he answers:
 
 - The record is a folder, `docs/data/human_decisions/`: a file per step that records something,
   and `classes.yaml`, which says what each class means. It is read with yammy.
-- An entry has a kind (start, steer, design, rule, review, grant) and a weight (own, chose, ok,
-  handed).
 - The thread that hears a decision records it in its next pull request. A decision taken in the
   project's chat is recorded by the thread it affects, or else by the one that keeps the roadmap.
 - An entry is a summary, not his words, and holds nothing personal.

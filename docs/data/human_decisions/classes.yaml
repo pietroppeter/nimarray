@@ -1,5 +1,5 @@
-# The classes of a human decision: what each word in the log means. A proposal (decision 0044)
-# until Pietro chooses; changing a class is a change to this file and to the entries that use it.
+# The classes of a human decision: what each word in the log means. Pietro chose them on
+# 24 December 2026 (decision 0044); changing a class is a change to this file and to the entries that use it.
 kinds:
   - name: start
     what: "Asks for something new: a step, a post, a page, a side quest, a piece of research."

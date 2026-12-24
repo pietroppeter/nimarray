@@ -1,0 +1,10 @@
+# Decisions heard by the step `human-decisions` while it was reviewed.
+- at: 2026-12-24 22:19
+  phase: 1
+  about: framework
+  context: "A card on how to classify his decisions: six kinds and a weight, only his own four words, or six kinds without the light oks."
+  decision: "Six kinds and a weight."
+  kind: rule
+  weight: ok
+  toward: factory
+  record: "0044"

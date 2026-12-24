@@ -46,9 +46,9 @@ back at the first two phases.
 """
 
 nbNote("""
-The classes below and the rule for who records an entry are a proposal
-([decision 0044](../decisions/)) until Pietro chooses.
-""", nkQuestion, "Proposed")
+Pietro chose the classes below on 24 December 2026. The rule for who records an entry, the
+thread that hears it, is still a proposal ([decision 0044](../decisions/)).
+""", nkQuestion, "One point is open")
 
 nbText: """
 ## The classes
