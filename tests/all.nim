@@ -11,5 +11,6 @@ import test_views
 import test_functions
 import test_operators
 import test_referee
+import test_formulas
 
-echo "ok: 8 test files"
+echo "ok: 9 test files"
