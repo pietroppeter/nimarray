@@ -17,7 +17,7 @@ had to choose what the roadmap left open: where the function lives and what it i
 where a drawing gets its colours outside this site, whether there is a text drawing, and when
 a large array is cut.
 
-What was measured: a small program grows by about 49 KB in C and 89 KB in JavaScript when it
+What was measured: a small program grows by about 48 KB in C and 87 KB in JavaScript when it
 draws one array; one that does not import the module carries nothing of it.
 
 ## Decision

@@ -170,7 +170,9 @@
           "title": "A standard way to draw an array",
           "what": "Asked by Pietro on 24 December 2026, who chose to do it after the CPU backend and not now on the toy array: one function in the library that draws any nimarray array as SVG text, with its memory, its shape and its strides, kept up to date with the library like the Reference. It comes after the CPU backend because it needs the real strides. It can be lifted from the side quest Pictures of an array, which draws a toy array and has no API: docs/devlog/data/pictures_of_an_array/draw.nim (drawArray: the memory as a row of tiles, the array as a grid, a jump per stride, ghosts for a broadcast; drawGrid; drawSum; 220 lines, no dependency, classes only) and its colours in docs/theme.nim (arrayRules). To decide in this step: what the function is called and where it lives (a module of its own that the entry point does not import, so a program that draws nothing pays nothing), how a drawing gets its colours outside this site (the site styles the classes; a drawing saved alone needs a default palette inside it), a text drawing for the terminal beside the SVG, and how large an array is drawn before it is cut. The explorer of the post (explorer.nim, ops.nim) stays a page's code, not the library's. From the side quest Why so many dimensions?: those drawings stop at three axes, so take also its one rule for any number of axes (docs/devlog/data/why_many_dimensions/draw.nim, drawNd: the last two axes are a grid, the axis before repeats the grid side by side, the one before that repeats the line of grids, and a sentence under the drawing says which axis went where), names for the axes and their steps, and a way to say that an axis is the colour of a tile.",
           "done_when": "A page draws a nimarray array with one call on Nim, on Nimony and in the browser, the Reference shows the function with an example, and the posts draw with it instead of the toy's draw.nim.",
-          "status": "started",
+          "status": "done",
+          "post": "a-standard-way-to-draw-an-array",
+          "pr": "55",
           "owner": "Add a standard way to draw arrays"
         },
         {
