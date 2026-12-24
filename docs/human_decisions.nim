@@ -3,7 +3,6 @@
 ## to date: a thread that hears a decision adds its entry in its next pull request.
 import std/[os, strformat, strutils, algorithm]
 import nimib
-import tabelline, tabelline/nimib
 import blocks
 import ../tools/humandecisions
 
@@ -54,22 +53,15 @@ The classes below and the rule for who records an entry are a proposal
 nbText: """
 ## The classes
 
-Every entry has a **kind**, what sort of decision it is.
+Every entry has a **kind**, what sort of decision it is. In brackets, how many
+entries have it; in italics, one of them.
 """
 
 block:
-  type Row = object
-    name, what: string
-    n: int
-  var rows: seq[Row]
+  var list = ""
   for c in classes.kinds:
-    rows.add Row(name: "**" & c.name & "**", what: c.what & "<br>*" & c.example & "*", n: decisions.count(kind = c.name))
-  let t = tabella(rows):
-    colsLabel {"name": "kind", "what": "what it means, and one of them", "n": "entries"}
-    fmtMarkdown "name"
-    fmtMarkdown "what"
-    optCssTheme()
-  nbTable t
+    list.add "- **" & c.name & "** (" & $decisions.count(kind = c.name) & "). " & c.what & " *" & c.example & "*\n"
+  nbText: list
 
 nbText: """
 And a **weight**, how much of the decision was his. An `ok` is a light decision: he accepted
@@ -77,18 +69,10 @@ what was recommended or already built.
 """
 
 block:
-  type Row = object
-    name, what: string
-    n: int
-  var rows: seq[Row]
+  var list = ""
   for c in classes.weights:
-    rows.add Row(name: "**" & c.name & "**", what: c.what & "<br>*" & c.example & "*", n: decisions.count(weight = c.name))
-  let t = tabella(rows):
-    colsLabel {"name": "weight", "what": "what it means, and one of them", "n": "entries"}
-    fmtMarkdown "name"
-    fmtMarkdown "what"
-    optCssTheme()
-  nbTable t
+    list.add "- **" & c.name & "** (" & $decisions.count(weight = c.name) & "). " & c.what & " *" & c.example & "*\n"
+  nbText: list
 
 nbText: """
 Some entries also say where the decision pushes (**toward**). This one is the reading of the
@@ -96,18 +80,12 @@ agent that recorded the entry, not something Pietro said.
 """
 
 block:
-  type Row = object
-    name, what: string
-    n: int
-  var rows: seq[Row]
-  for c in classes.towards:
-    rows.add Row(name: "**" & c.name & "**", what: c.what, n: decisions.count(toward = c.name))
-  rows.sort(proc (a, b: Row): int = cmp(b.n, a.n))
-  let t = tabella(rows):
-    colsLabel {"name": "toward", "what": "what it means", "n": "entries"}
-    fmtMarkdown "name"
-    optCssTheme()
-  nbTable t
+  var towards = classes.towards
+  towards.sort(proc (a, b: Class): int = cmp(decisions.count(toward = b.name), decisions.count(toward = a.name)))
+  var list = ""
+  for c in towards:
+    list.add "- **" & c.name & "** (" & $decisions.count(toward = c.name) & "). " & c.what & "\n"
+  nbText: list
 
 nbText: """
 What he asked to have made clear before deciding is part of an entry's context (*Asked

@@ -253,18 +253,12 @@ this post: Pietro did not say it, and may read it another way.
 """
 
 block:
-  type Row = object
-    toward, what: string
-    n: int
-  var rows: seq[Row]
-  for c in classes.towards:
-    rows.add Row(toward: "**" & c.name & "**", what: c.what, n: all.count(toward = c.name))
-  rows.sort(proc (a, b: Row): int = cmp(b.n, a.n))
-  let t = tabella(rows):
-    colsLabel {"toward": "toward", "what": "what it means", "n": "entries"}
-    fmtMarkdown "toward"
-    optCssTheme()
-  nbTable t
+  var towards = classes.towards
+  towards.sort(proc (a, b: Class): int = cmp(all.count(toward = b.name), all.count(toward = a.name)))
+  var list = ""
+  for c in towards:
+    list.add "- **" & c.name & "** (" & $all.count(toward = c.name) & "). " & c.what & "\n"
+  nbText: list
 
 nbText: &"""
 **Show me.** After the work itself, this is where he pushes most often: he judges from what he can see. A post without its code

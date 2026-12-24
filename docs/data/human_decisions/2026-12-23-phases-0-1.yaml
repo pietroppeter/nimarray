@@ -72,7 +72,7 @@
 - at: 2026-12-23 19:12
   phase: 0
   about: side quests
-  context: "Same message."
+  context: "His message asking for research articles before the building."
   decision: "Side quests: playful uses of the library and pieces of history, with a living page of guidelines and a list of the planned ones."
   kind: start
   weight: own
@@ -99,7 +99,7 @@
 - at: 2026-12-23 19:52
   phase: 0
   about: side quests
-  context: "Same review."
+  context: "His review of the home page."
   decision: "Two side quests to plan: a classic array, a GPU array and a tracer from first principles; and how NumPy started."
   kind: start
   weight: own
@@ -175,7 +175,7 @@
 - at: 2026-12-23 21:03
   phase: 0
   about: framework
-  context: "Same review."
+  context: "His review of the Decisions page."
   decision: "Records are grouped by domain, and one is accepted only when he decided it in his own words; proposed until then."
   kind: rule
   weight: own
@@ -183,7 +183,7 @@
 - at: 2026-12-23 21:03
   phase: 0
   about: docs
-  context: "Same review; differences between the two compilers kept turning up."
+  context: "His review of the Decisions page; differences between the two compilers kept turning up."
   decision: "A living page of what differs between Nim 2 and Nimony, as it is found."
   kind: start
   weight: own
@@ -522,7 +522,7 @@
 - at: 2026-12-24 08:02
   phase: 1
   about: posts
-  context: "Same message; yammy's docs do it."
+  context: "Asking how the drawings are made; yammy's docs do it."
   decision: "Every explainer ends with a way to see everything extra that was used to build it."
   kind: rule
   weight: own
@@ -667,7 +667,7 @@
 - at: 2026-12-24 10:20
   phase: 1
   about: cpu backend
-  context: "Same answer."
+  context: "The CPU backend keeps strides in items, NumPy in bytes."
   decision: "Asked why NumPy counts strides in bytes; the answer went in the post."
   kind: start
   weight: own
@@ -787,7 +787,7 @@
 - at: 2026-12-24 12:17
   phase: 1
   about: docs
-  context: "Same review of the home page."
+  context: "His review of the home page."
   decision: "Plan a standard setup for agents such as an llms.txt, after researching how Posit's Great Docs does it."
   kind: start
   weight: own
