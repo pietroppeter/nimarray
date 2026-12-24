@@ -320,6 +320,17 @@ a backend behind a C ABI is picked at link time or at run time, not by a type pa
 **For Pietro:** should the step *The concepts* also measure compile time, and should the
 alternative (one array type, the backend chosen at run time behind the C ABI) be written down as
 a decision record now, or after the measurement?
+
+**Pietro's answer**, 24 December 2026, in a decision quiz of three rounds: the backend is chosen
+at run time ("I already feel like the answer should be at runtime"); the set of backends is
+closed for now ("we could start with closed and open it up later"); and the built-in backends
+are reached directly, without a table of functions, accepting a rewrite on the day the set is
+opened ("the interface should not add costs"). It is
+[decision 0015](../../decisions/#0015-the-backend-is-chosen-at-run-time-from-a-closed-set-reached-directly).
+The same record has two rules he accepted afterwards: one module chooses the backend, and every
+backend passes the same conformance test. Measuring compile time in the step *The concepts* is
+[decision 0016](../../decisions/#0016-the-step-the-concepts-measures-compile-time-and-the-cost-of-dispatch-once),
+accepted too, once it was explained ("Yes"). The measuring belongs to that step.
 """, nkQuestion, "A question from Burn"
 
 nbText: """
