@@ -206,7 +206,7 @@ body > header { padding: .7rem 0 0; }
 .kind.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
 .kind.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
 .kind.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
-.kind.plan, .note.post.plan { --kind: var(--success); }            /* what comes next */
+.kind.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
 .kind.article, .note.post.article { --kind: var(--ink); }          /* an essay about the project itself */
 .kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
   font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
