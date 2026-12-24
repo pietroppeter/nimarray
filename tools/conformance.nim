@@ -46,7 +46,9 @@ proc binaryNamed(function: string; ok: var bool): BinaryOp =
       result = op
       ok = true
 
-proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool): bool =
+include nimarray/compat/canfail
+
+proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
   ## arguments it does not read yet); `notYet` when it has the function and not for this dtype.
   result = false
@@ -76,6 +78,20 @@ proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool): 
     got = toRef(values(apply(op, asarray(x1, backend), asarray(x2, backend))))
     result = true
 
+proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet: var bool;
+            failure: var string): bool =
+  ## `compute`, with a failure of the library caught: it is an error of the case, with its
+  ## message, not the end of the test.
+  result = false
+  failure = ""
+  when failuresCanBeCaught:
+    try:
+      result = compute(c, backend, got, notYet)
+    except ArrayError as e:
+      failure = e.msg
+  else:
+    result = compute(c, backend, got, notYet)
+
 proc conformance*(backend: Backend; quiet: bool): Tally =
   ## Runs every case the library can answer on one backend. `quiet` prints only errors.
   result = emptyTally()
@@ -94,7 +110,8 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
       result.cases = result.cases + 1
       var got = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
       var notYet = false
-      if answer(c, backend, got, notYet):
+      var failure = ""
+      if answer(c, backend, got, notYet, failure):
         compared = compared + 1
         let v = compare(c, got)
         result.values = result.values + v.elements
@@ -104,6 +121,9 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
         if not v.ok:
           result.errors = result.errors + 1
           for m in v.messages: echo "ERROR ", name(backend), ": ", m
+      elif failure.len > 0:
+        result.errors = result.errors + 1
+        echo "ERROR ", name(backend), " ", c.function, " ", c.label, ": the library failed: ", failure
       elif notYet: result.notYet = result.notYet + 1
     result.casesCompared = result.casesCompared + compared
     if compared == 0:

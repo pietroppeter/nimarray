@@ -90,8 +90,8 @@ small and on toy backends, built to find out what the concepts become.
   more on Nim and {percentMore("nimony", "clean_s")}% more on Nimony, for a program of
   {nFunctions} small functions.
 - **An error is where the two compilers differ most.** On Nimony a function that can raise
-  must be marked, and so must every caller. The step had to choose what a failure does, and
-  that choice is a question for Pietro, below.
+  must be marked, and so must every caller. What a failure does was a question for Pietro,
+  below, and he answered it: raise on both, with a switch for the other way.
 
 ## What an array is now
 
@@ -311,10 +311,12 @@ calls it, up to the one that catches it. Since `a + b` can fail on two shapes, t
 every function of the library, and every function of a user's program that adds two arrays.
 Nimony does not do that to itself: an index out of range stops the program.
 
-So the step chose this, in one small module (`src/nimarray/compat/failing.nim`): every failure
-goes through one procedure, `fail`. On Nim 2 it raises `ArrayError`, which can be caught. On
-Nimony it stops the program with the message. And every check has a twin that answers instead
-of failing, as `promote` above, for code that wants to ask first.
+So the step first chose this, in one small module (`src/nimarray/compat/failing.nim`): every
+failure goes through one procedure, `fail`. On Nim 2 it raised `ArrayError`, which can be
+caught. On Nimony it stopped the program with the message. And every check has a twin that
+answers instead of failing, as `promote` above, for code that wants to ask first. Then Pietro
+answered the question below, and the code changed before this post was merged: a failure now
+raises on both, and a switch gives the other behaviour.
 """
 
 nbCode:
@@ -343,6 +345,14 @@ A fact against the choice made here: scikit-learn's own tests check that wrong i
 error, hundreds of times (`pytest.raises`). Those errors come mostly from scikit-learn's own
 checks of its input, which a port can write as questions asked first. The policy is one
 procedure, so changing it later touches one module.
+
+**Pietro's answer** (24 December 2026): raise on both, as yammy does, because nimarray should
+feel familiar to a Python user; and make it easy to revert, or better, let the user pick.
+[Decision 0019](../../decisions/) is accepted that way. A failure raises `ArrayError` on Nim
+2 and on Nimony, with its message. A program built with `-d:nimarrayStop` gets answer 3
+instead. On Nimony, a procedure of yours that computes with arrays is marked
+`{{.raises: ArrayError.}}`, or the program uses the switch: an unmarked one does not compile.
+Checked on the three targets, and on Nimony both ways.
 """, nkQuestion, "For Pietro: what does a failure do?")
 
 nbText: &"""
@@ -447,7 +457,7 @@ decision 0015.
 
 ## What Nim 2 and Nimony disagreed on
 
-Seven new rows on the page [Nim 2 and Nimony](../../two-compilers/). The ones that shaped the
+Nine new rows on the page [Nim 2 and Nimony](../../two-compilers/). The ones that shaped the
 code:
 
 | | Nim 2 | Nimony |
@@ -481,7 +491,8 @@ a global variable. The closed set of decision 0015 has no registry, and so no su
 - **[Decision 0018](../../decisions/) is proposed**: one array type over a closed set of
   backends, the concepts as a check on backends, the capabilities, `Values`. It is the shape
   of the public interface, so it waits for Pietro.
-- **[Decision 0019](../../decisions/) is proposed**: what a failure does. The question above.
+- **[Decision 0019](../../decisions/) is accepted**: a failure raises on both compilers, and
+  `-d:nimarrayStop` makes it stop the program instead. Pietro's answer to the question above.
 - **The next step has three things to do that it did not know**: keep the numbers behind a
   `ref` (JavaScript, and sharing), choose the loop from the dtype once per call (rung 2, not
   rung 5), and replace the toy backend while the tape stays, so that there are always two.

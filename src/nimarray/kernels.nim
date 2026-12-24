@@ -13,6 +13,7 @@
 import std/math
 import dtypes, values, ops
 import compat/[failing, single]
+include compat/canfail
 
 proc isNegative(x: float): bool =
   ## The sign bit, also of a zero: 1 / -0.0 is minus infinity.
@@ -117,7 +118,7 @@ proc truth(b: bool): int64 = (if b: 1'i64 else: 0'i64)
 
 # --- the loops ---------------------------------------------------------------------------------
 
-proc unaryValues*(op: UnaryOp; x: Values): Values =
+proc unaryValues*(op: UnaryOp; x: Values): Values {.canFail.} =
   ## `op` on every element of `x`.
   ##
   ## ```nim
@@ -152,7 +153,7 @@ proc unaryValues*(op: UnaryOp; x: Values): Values =
       k = k + 1
   of dkComplex: fail("complex values are not here yet")
 
-proc binaryValues*(op: BinaryOp; x, y: Values): Values =
+proc binaryValues*(op: BinaryOp; x, y: Values): Values {.canFail.} =
   ## `op` on every pair of elements. The two have the same dtype and the same shape: who calls
   ## has promoted them. (Broadcasting comes with the reference backend.)
   ##
@@ -202,7 +203,7 @@ proc binaryValues*(op: BinaryOp; x, y: Values): Values =
   of dkComplex: fail("complex values are not here yet")
   if comparison and result.i.len != len(x): fail("a comparison lost elements")
 
-proc castValues*(x: Values; to: DType): Values =
+proc castValues*(x: Values; to: DType): Values {.canFail.} =
   ## The elements of `x` as dtype `to`: the conversions promotion needs (a bool or an integer
   ## to a wider integer or to a float, a float32 to a float64), and between integers, which
   ## wrap around. A float to an integer is not here yet.

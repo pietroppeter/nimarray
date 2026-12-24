@@ -30,7 +30,7 @@ the post [One array, two backends](../devlog/one-array-two-backends/) tells how.
   procedure generic over a concept, so a backend that lacks a requirement does not compile, on
   both compilers. A user's program never names a concept.
 - **A capability a backend lacks is asked for with `has(backend, capability)`**, and using it
-  anyway fails with a message that names the backend.
+  anyway fails (decision 0019) with a message that names the backend.
 - **An operation is a value.** The elementwise functions are two enums (`UnaryOp`, `BinaryOp`):
   a backend writes one procedure for each enum, not one per function, and a function of the
   standard is one line (`add(x1, x2)` is `apply(bAdd, x1, x2)`).

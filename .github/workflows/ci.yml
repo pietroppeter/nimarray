@@ -90,6 +90,11 @@ jobs:
       - name: Tests on Nimony
         run: sh tools/nimonytest.sh
 
+      # decision 0019: a program may choose that a failure stops it instead of raising, and then
+      # nothing is marked `raises`; the same tests must compile and pass that way too
+      - name: Tests on Nimony, with -d:nimarrayStop
+        run: NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh
+
   pages:
     runs-on: ubuntu-24.04
     steps:

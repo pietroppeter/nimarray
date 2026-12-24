@@ -4,6 +4,8 @@
 ## buffers). Internal: a program reaches it through `Array`, with `bkToy`, and the examples
 ## here do the same.
 import ../dtypes, ../values, ../ops, ../kernels
+import ../compat/failing
+include ../compat/canfail
 
 type
   ToyArray* = object
@@ -32,7 +34,7 @@ proc shape*(a: ToyArray): seq[int] =
   ## ```
   result = a.data.shape
 
-proc load*(a: var ToyArray; v: Values) =
+proc load*(a: var ToyArray; v: Values) {.canFail.} =
   ## Fills the array with values. A float32 is rounded on the way in.
   ##
   ## ```nim
@@ -55,7 +57,7 @@ proc values*(a: ToyArray): Values =
   ## ```
   result = a.data
 
-proc unary*(op: UnaryOp; a: ToyArray): ToyArray =
+proc unary*(op: UnaryOp; a: ToyArray): ToyArray {.canFail.} =
   ## `op` on every element, computed at once.
   ##
   ## ```nim
@@ -66,7 +68,7 @@ proc unary*(op: UnaryOp; a: ToyArray): ToyArray =
   ## ```
   result = ToyArray(data: unaryValues(op, a.data))
 
-proc binary*(op: BinaryOp; a, b: ToyArray): ToyArray =
+proc binary*(op: BinaryOp; a, b: ToyArray): ToyArray {.canFail.} =
   ## `op` on every pair of elements, computed at once.
   ##
   ## ```nim
@@ -78,7 +80,7 @@ proc binary*(op: BinaryOp; a, b: ToyArray): ToyArray =
   ## ```
   result = ToyArray(data: binaryValues(op, a.data, b.data))
 
-proc astype*(a: ToyArray; to: DType): ToyArray =
+proc astype*(a: ToyArray; to: DType): ToyArray {.canFail.} =
   ## The array converted to another dtype.
   ##
   ## ```nim
@@ -89,7 +91,7 @@ proc astype*(a: ToyArray; to: DType): ToyArray =
   ## ```
   result = ToyArray(data: castValues(a.data, to))
 
-proc item*(a: ToyArray; index: seq[int]): Values =
+proc item*(a: ToyArray; index: seq[int]): Values {.canFail.} =
   ## One element.
   ##
   ## ```nim
@@ -100,7 +102,7 @@ proc item*(a: ToyArray; index: seq[int]): Values =
   ## ```
   result = elementAt(a.data, flatIndex(a.data.shape, index))
 
-proc setItem*(a: var ToyArray; index: seq[int]; v: Values) =
+proc setItem*(a: var ToyArray; index: seq[int]; v: Values) {.canFail.} =
   ## Writes one element, in place.
   ##
   ## ```nim

@@ -5,10 +5,12 @@
 ## These are the elementwise functions the referee has cases for. They do not broadcast yet:
 ## two arrays must have the same shape.
 import dtypes, values, ops, backend
+import compat/failing
+include compat/canfail
 
 # ---- By operation
 
-proc apply*(op: BinaryOp; x1, x2: Array): Array =
+proc apply*(op: BinaryOp; x1, x2: Array): Array {.canFail.} =
   ## The function that `op` names. For two arrays: they are promoted to one dtype, then their
   ## backend computes; `add(x1, x2)` is `apply(bAdd, x1, x2)`. For one array: `sqrt(x)` is
   ## `apply(uSqrt, x)`.
@@ -24,12 +26,12 @@ proc apply*(op: BinaryOp; x1, x2: Array): Array =
   let t = resultType(dtype(x1), dtype(x2))
   result = binary(op, astype(x1, t), astype(x2, t))
 
-proc apply*(op: UnaryOp; x: Array): Array =
+proc apply*(op: UnaryOp; x: Array): Array {.canFail.} =
   result = unary(op, x)
 
 # ---- Arithmetic
 
-proc add*(x1, x2: Array): Array =
+proc add*(x1, x2: Array): Array {.canFail.} =
   ## The sum of each pair of elements. Integers wrap around, as NumPy's do.
   ##
   ## ```nim
@@ -42,7 +44,7 @@ proc add*(x1, x2: Array): Array =
   ## ```
   result = apply(bAdd, x1, x2)
 
-proc subtract*(x1, x2: Array): Array =
+proc subtract*(x1, x2: Array): Array {.canFail.} =
   ## The difference of each pair of elements.
   ##
   ## ```nim
@@ -53,7 +55,7 @@ proc subtract*(x1, x2: Array): Array =
   ## ```
   result = apply(bSubtract, x1, x2)
 
-proc multiply*(x1, x2: Array): Array =
+proc multiply*(x1, x2: Array): Array {.canFail.} =
   ## The product of each pair of elements.
   ##
   ## ```nim
@@ -64,7 +66,7 @@ proc multiply*(x1, x2: Array): Array =
   ## ```
   result = apply(bMultiply, x1, x2)
 
-proc divide*(x1, x2: Array): Array =
+proc divide*(x1, x2: Array): Array {.canFail.} =
   ## The quotient of each pair of elements. For floats, as the standard says; NumPy also divides
   ## integers, into a `float64`: that is not here yet.
   ##
@@ -76,7 +78,7 @@ proc divide*(x1, x2: Array): Array =
   ## ```
   result = apply(bDivide, x1, x2)
 
-proc floorDivide*(x1, x2: Array): Array =
+proc floorDivide*(x1, x2: Array): Array {.canFail.} =
   ## The quotient of each pair of integers, rounded down (not towards zero). Dividing by zero
   ## gives 0, as in NumPy. The standard's `floor_divide`; floats are not here yet.
   ##
@@ -88,7 +90,7 @@ proc floorDivide*(x1, x2: Array): Array =
   ## ```
   result = apply(bFloorDivide, x1, x2)
 
-proc remainder*(x1, x2: Array): Array =
+proc remainder*(x1, x2: Array): Array {.canFail.} =
   ## The remainder of each division of integers, with the sign of the divisor, as Python's `%`.
   ## Floats are not here yet.
   ##
@@ -100,7 +102,7 @@ proc remainder*(x1, x2: Array): Array =
   ## ```
   result = apply(bRemainder, x1, x2)
 
-proc negative*(x: Array): Array =
+proc negative*(x: Array): Array {.canFail.} =
   ## Each element with its sign changed.
   ##
   ## ```nim
@@ -111,7 +113,7 @@ proc negative*(x: Array): Array =
   ## ```
   result = apply(uNegative, x)
 
-proc abs*(x: Array): Array =
+proc abs*(x: Array): Array {.canFail.} =
   ## The absolute value of each element.
   ##
   ## ```nim
@@ -122,7 +124,7 @@ proc abs*(x: Array): Array =
   ## ```
   result = apply(uAbs, x)
 
-proc `+`*(x1, x2: Array): Array =
+proc `+`*(x1, x2: Array): Array {.canFail.} =
   ## `add`, as an operator.
   ##
   ## ```nim
@@ -133,7 +135,7 @@ proc `+`*(x1, x2: Array): Array =
   ## ```
   result = add(x1, x2)
 
-proc `-`*(x1, x2: Array): Array =
+proc `-`*(x1, x2: Array): Array {.canFail.} =
   ## `subtract`, as an operator; with one array, `negative`.
   ##
   ## ```nim
@@ -147,10 +149,10 @@ proc `-`*(x1, x2: Array): Array =
   ## ```
   result = subtract(x1, x2)
 
-proc `-`*(x: Array): Array =
+proc `-`*(x: Array): Array {.canFail.} =
   result = negative(x)
 
-proc `*`*(x1, x2: Array): Array =
+proc `*`*(x1, x2: Array): Array {.canFail.} =
   ## `multiply`, as an operator: element by element, not a matrix product.
   ##
   ## ```nim
@@ -162,7 +164,7 @@ proc `*`*(x1, x2: Array): Array =
   ## ```
   result = multiply(x1, x2)
 
-proc `/`*(x1, x2: Array): Array =
+proc `/`*(x1, x2: Array): Array {.canFail.} =
   ## `divide`, as an operator.
   ##
   ## ```nim
@@ -176,7 +178,7 @@ proc `/`*(x1, x2: Array): Array =
 
 # ---- Maths
 
-proc sqrt*(x: Array): Array =
+proc sqrt*(x: Array): Array {.canFail.} =
   ## The square root of each element. For floats.
   ##
   ## ```nim
@@ -187,7 +189,7 @@ proc sqrt*(x: Array): Array =
   ## ```
   result = apply(uSqrt, x)
 
-proc exp*(x: Array): Array =
+proc exp*(x: Array): Array {.canFail.} =
   ## e to the power of each element. For floats. Within 2 units in the last place of NumPy's
   ## value (decision 0009).
   ##
@@ -199,7 +201,7 @@ proc exp*(x: Array): Array =
   ## ```
   result = apply(uExp, x)
 
-proc log*(x: Array): Array =
+proc log*(x: Array): Array {.canFail.} =
   ## The natural logarithm of each element. For floats. Within 2 units in the last place of
   ## NumPy's value (decision 0009).
   ##
@@ -211,7 +213,7 @@ proc log*(x: Array): Array =
   ## ```
   result = apply(uLog, x)
 
-proc sin*(x: Array): Array =
+proc sin*(x: Array): Array {.canFail.} =
   ## The sine of each element, in radians. For floats. Within 2 units in the last place of
   ## NumPy's value (decision 0009).
   ##
@@ -223,7 +225,7 @@ proc sin*(x: Array): Array =
   ## ```
   result = apply(uSin, x)
 
-proc cos*(x: Array): Array =
+proc cos*(x: Array): Array {.canFail.} =
   ## The cosine of each element, in radians. For floats. Within 2 units in the last place of
   ## NumPy's value (decision 0009).
   ##
@@ -235,7 +237,7 @@ proc cos*(x: Array): Array =
   ## ```
   result = apply(uCos, x)
 
-proc floor*(x: Array): Array =
+proc floor*(x: Array): Array {.canFail.} =
   ## Each element rounded down. For floats; integers are not here yet.
   ##
   ## ```nim
@@ -246,7 +248,7 @@ proc floor*(x: Array): Array =
   ## ```
   result = apply(uFloor, x)
 
-proc ceil*(x: Array): Array =
+proc ceil*(x: Array): Array {.canFail.} =
   ## Each element rounded up. For floats; integers are not here yet.
   ##
   ## ```nim
@@ -257,7 +259,7 @@ proc ceil*(x: Array): Array =
   ## ```
   result = apply(uCeil, x)
 
-proc trunc*(x: Array): Array =
+proc trunc*(x: Array): Array {.canFail.} =
   ## Each element rounded towards zero. For floats; integers are not here yet.
   ##
   ## ```nim
@@ -270,7 +272,7 @@ proc trunc*(x: Array): Array =
 
 # ---- Comparisons and logic
 
-proc equal*(x1, x2: Array): Array =
+proc equal*(x1, x2: Array): Array {.canFail.} =
   ## Whether each pair of elements is equal: an array of bools.
   ##
   ## ```nim
@@ -281,7 +283,7 @@ proc equal*(x1, x2: Array): Array =
   ## ```
   result = apply(bEqual, x1, x2)
 
-proc less*(x1, x2: Array): Array =
+proc less*(x1, x2: Array): Array {.canFail.} =
   ## Whether each element of the first is less than that of the second: an array of bools.
   ##
   ## ```nim
@@ -292,7 +294,7 @@ proc less*(x1, x2: Array): Array =
   ## ```
   result = apply(bLess, x1, x2)
 
-proc logicalAnd*(x1, x2: Array): Array =
+proc logicalAnd*(x1, x2: Array): Array {.canFail.} =
   ## Whether both elements of each pair are true. For bools. The standard's `logical_and`.
   ##
   ## ```nim
@@ -303,7 +305,7 @@ proc logicalAnd*(x1, x2: Array): Array =
   ## ```
   result = apply(bLogicalAnd, x1, x2)
 
-proc logicalOr*(x1, x2: Array): Array =
+proc logicalOr*(x1, x2: Array): Array {.canFail.} =
   ## Whether one element of each pair is true. For bools. The standard's `logical_or`.
   ##
   ## ```nim
@@ -314,7 +316,7 @@ proc logicalOr*(x1, x2: Array): Array =
   ## ```
   result = apply(bLogicalOr, x1, x2)
 
-proc logicalXor*(x1, x2: Array): Array =
+proc logicalXor*(x1, x2: Array): Array {.canFail.} =
   ## Whether exactly one element of each pair is true. For bools. The standard's `logical_xor`.
   ##
   ## ```nim
@@ -325,7 +327,7 @@ proc logicalXor*(x1, x2: Array): Array =
   ## ```
   result = apply(bLogicalXor, x1, x2)
 
-proc logicalNot*(x: Array): Array =
+proc logicalNot*(x: Array): Array {.canFail.} =
   ## Each bool turned around. The standard's `logical_not`.
   ##
   ## ```nim
@@ -338,7 +340,7 @@ proc logicalNot*(x: Array): Array =
 
 # ---- Creation
 
-proc asarray*(x: seq[float]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array =
+proc asarray*(x: seq[float]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
   ## A one-dimensional array from a seq: of floats (`float64` unless a dtype is given), of
   ## integers (`int64`) or of bools. The standard's `asarray`.
   ##
@@ -354,8 +356,8 @@ proc asarray*(x: seq[float]; dtype: DType = dtFloat64; backend: Backend = defaul
   ## ```
   result = asarray(valuesOf(x, dtype), backend)
 
-proc asarray*(x: seq[int]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array =
+proc asarray*(x: seq[int]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(valuesOf(x, dtype), backend)
 
-proc asarray*(x: seq[bool]; backend: Backend = defaultBackend): Array =
+proc asarray*(x: seq[bool]; backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(valuesOf(x), backend)

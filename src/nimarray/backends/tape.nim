@@ -6,6 +6,7 @@
 ## it through `Array`, with `bkTape`, and the examples here do the same.
 import ../dtypes, ../values, ../ops, ../kernels
 import ../compat/failing
+include ../compat/canfail
 
 type
   StepKind = enum skLeaf, skUnary, skBinary, skCast
@@ -65,7 +66,7 @@ proc load*(a: var TapeArray; v: Values) =
   a.dtype = v.dtype
   a.shape = v.shape
 
-proc values*(a: TapeArray): Values =
+proc values*(a: TapeArray): Values {.canFail.} =
   ## Runs the tape: only now is anything computed.
   ##
   ## ```nim
@@ -87,7 +88,7 @@ proc values*(a: TapeArray): Values =
   if done.len == 0: fail("an empty tape")
   result = done[done.len - 1]
 
-proc unary*(op: UnaryOp; a: TapeArray): TapeArray =
+proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on the tape. What the operation would refuse is refused now.
   ##
   ## ```nim
@@ -104,7 +105,7 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray =
   s.left = a.steps.len - 1
   result.steps.add s
 
-proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray =
+proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on two arrays: the second tape is copied after the first.
   ##
   ## ```nim
@@ -137,7 +138,7 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray =
   result.steps.add s
   result.dtype = resultDType(op, a.dtype)
 
-proc astype*(a: TapeArray; to: DType): TapeArray =
+proc astype*(a: TapeArray; to: DType): TapeArray {.canFail.} =
   ## Records a conversion to another dtype.
   ##
   ## ```nim

@@ -96,11 +96,15 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - A function of the standard is written once, in `src/nimarray/functions.nim`: it promotes its
   arguments (`resultType`, decision 0012) and asks the backend for one operation (`apply`). It
   never changes its arguments (decision 0014).
-- **Every failure goes through `fail`** (`src/nimarray/compat/failing.nim`; decision 0019,
-  proposed): it raises `ArrayError` on Nim 2 and stops the program on Nimony, where no function
-  of the library is marked `{.raises.}`. A check that can fail has a twin that answers
-  (`promote` beside `resultType`, `has`, `supports`). A test asserts a failure with
-  `fails(expression)`.
+- **Every failure goes through `fail`** (`src/nimarray/compat/failing.nim`; decision 0019):
+  it raises `ArrayError` on Nim 2 and on Nimony; with `-d:nimarrayStop` it stops the program
+  instead. A procedure that can fail, or calls one that can, carries `{.canFail.}`: the module
+  imports `compat/failing` and has `include compat/canfail` (Nimony refuses an unmarked one).
+  A check that can fail has a twin that answers (`promote` beside `resultType`, `has`,
+  `supports`). A test asserts a failure with `fails(expression)`, and its body is a procedure
+  marked `canFail`, called inside a `try` (`tests/test_backends.nim` shows how).
+- Run the tests on Nimony both ways before pushing a change to what can fail:
+  `sh tools/nimonytest.sh` and `NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh`.
 - There are two backends today, both toys: `bkToy` computes (the step *The reference CPU
   backend* replaces it) and `bkTape` records and runs when the numbers are read, and is not
   indexed. A test of a function runs on every backend (`for backend in Backend`).

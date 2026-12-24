@@ -6,6 +6,7 @@
 ## refusal for `uint64` with a signed integer, where NumPy answers `float64`. The referee
 ## checks every pair against NumPy (`reference/values/result_type_values.nim`).
 import compat/failing
+include compat/canfail
 
 type
   DType* = enum
@@ -186,7 +187,7 @@ proc promote*(a, b: DType; ok: var bool): DType =
     if u == 64: ok = false
     else: result = signedOf(max(s, 2 * u))
 
-proc resultType*(a, b: DType): DType =
+proc resultType*(a, b: DType): DType {.canFail.} =
   ## The standard's `result_type` for two dtypes. Fails for `uint64` with a signed integer:
   ## write the conversion out (`astype`) to say which one is meant. NumPy answers `float64`
   ## there; everywhere else the answer is NumPy's.

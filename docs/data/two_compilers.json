@@ -159,7 +159,7 @@
       "title": "Raising an error",
       "nim2": "Any procedure may raise an exception (`raise newException(ValueError, \"...\")`), and a caller may catch it. Errors that can be caught inherit from `CatchableError`.",
       "nimony": "A routine that raises must say so (`{.raises.}` for an `ErrorCode`, or `{.raises: T.}` for one `ref` type that inherits from `Exception`), and so must every caller up to the one that catches. There is no `CatchableError`. `{.raises: [A, B].}` does not compile.",
-      "do": "A failure of the library goes through `fail` in `src/nimarray/compat/failing.nim`: it raises `ArrayError` on Nim 2 and stops the program on Nimony (decision 0019, proposed). Offer a twin that answers instead of failing.",
+      "do": "A failure of the library goes through `fail` in `src/nimarray/compat/failing.nim` and raises `ArrayError` on both (decision 0019). A procedure that can fail carries `{.canFail.}`, which is `raises: ArrayError` on Nimony; a user's procedure on Nimony is marked too, or the program is built with `-d:nimarrayStop`. Offer a twin that answers instead of failing.",
       "checked": "here, at the pin, in the step The concepts (24 December 2026)"
     },
     {
@@ -214,6 +214,24 @@
       "nim2": "On C the inner object is moved. On JavaScript the result is copied (`nimCopy`), with every seq inside it: an array held by value in a wrapper is copied at each operation.",
       "nimony": "Moved, on C. Its JavaScript backend was not tried.",
       "do": "Hold an array's numbers behind a `ref`, so a copy of the wrapper copies a reference. Measured in the post *One array, two backends*.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "exception-type",
+      "area": "Errors",
+      "title": "An exception of one's own, with a message",
+      "nim2": "`type E = object of CatchableError`, raised with `newException(E, msg)`.",
+      "nimony": "`type E = ref object of Exception`, raised with `E(msg: msg)`. `except E as e` and `e.msg` then read the same as on Nim 2.",
+      "do": "Declare the type under `when defined(nimony)` in a compatibility module. A pragma made with `{.pragma: name, raises: E.}` works on both, in a file that is included.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "echo-object",
+      "area": "Standard library",
+      "title": "`echo` of a value with a `$` of its own",
+      "nim2": "`echo x` calls `$x`.",
+      "nimony": "`echo x` is refused for an object: write `echo $x`.",
+      "do": "Write `echo $x` in code that both compile.",
       "checked": "here, at the pin, in the step The concepts (24 December 2026)"
     }
   ]

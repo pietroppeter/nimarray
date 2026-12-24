@@ -11,6 +11,7 @@
 import dtypes, values, ops, concepts
 import compat/failing
 import backends/[toy, tape]
+include compat/canfail
 
 type
   Backend* = enum
@@ -62,13 +63,13 @@ proc has*(b: Backend; c: Capability): bool =
 
 proc dtypeOn[B: Stored](a: B): DType = dtype(a)
 proc shapeOn[B: Stored](a: B): seq[int] = shape(a)
-proc loadOn[B: Stored](a: var B; v: Values) = load(a, v)
-proc valuesOn[B: Stored](a: B): Values = values(a)
-proc unaryOn[B: Elementwise](op: UnaryOp; a: B): B = unary(op, a)
-proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B = binary(op, a, b)
-proc astypeOn[B: Elementwise](a: B; to: DType): B = astype(a, to)
-proc itemOn[B: Indexed](a: B; index: seq[int]): Values = item(a, index)
-proc setItemOn[B: Indexed](a: var B; index: seq[int]; v: Values) = setItem(a, index, v)
+proc loadOn[B: Stored](a: var B; v: Values) {.canFail.} = load(a, v)
+proc valuesOn[B: Stored](a: B): Values {.canFail.} = values(a)
+proc unaryOn[B: Elementwise](op: UnaryOp; a: B): B {.canFail.} = unary(op, a)
+proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B {.canFail.} = binary(op, a, b)
+proc astypeOn[B: Elementwise](a: B; to: DType): B {.canFail.} = astype(a, to)
+proc itemOn[B: Indexed](a: B; index: seq[int]): Values {.canFail.} = item(a, index)
+proc setItemOn[B: Indexed](a: var B; index: seq[int]; v: Values) {.canFail.} = setItem(a, index, v)
 
 proc backend*(a: Array): Backend =
   ## The backend that holds the array's numbers.
@@ -109,7 +110,7 @@ proc shape*(a: Array): seq[int] =
   of bkToy: result = shapeOn(a.toy)
   of bkTape: result = shapeOn(a.tape)
 
-proc asarray*(v: Values; backend: Backend = defaultBackend): Array =
+proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array that holds the values, on a backend. The backend is what the standard calls the
   ## device.
   ##
@@ -129,7 +130,7 @@ proc asarray*(v: Values; backend: Backend = defaultBackend): Array =
     result = Array(bk: bkTape, tape: default(TapeArray))
     loadOn(result.tape, v)
 
-proc values*(a: Array): Values =
+proc values*(a: Array): Values {.canFail.} =
   ## The numbers of the array, out of its backend.
   ##
   ## ```nim
@@ -143,12 +144,12 @@ proc values*(a: Array): Values =
   of bkToy: result = valuesOn(a.toy)
   of bkTape: result = valuesOn(a.tape)
 
-proc sameBackend(what: string; a, b: Array) =
+proc sameBackend(what: string; a, b: Array) {.canFail.} =
   if a.bk != b.bk:
     fail(what & " of an array on the backend " & name(a.bk) & " and one on " & name(b.bk) &
          ": move one of them first")
 
-proc unary*(op: UnaryOp; a: Array): Array =
+proc unary*(op: UnaryOp; a: Array): Array {.canFail.} =
   ## `op` on every element, on the array's backend.
   ##
   ## ```nim
@@ -161,7 +162,7 @@ proc unary*(op: UnaryOp; a: Array): Array =
   of bkToy: result = Array(bk: bkToy, toy: unaryOn(op, a.toy))
   of bkTape: result = Array(bk: bkTape, tape: unaryOn(op, a.tape))
 
-proc binary*(op: BinaryOp; a, b: Array): Array =
+proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
   ## `op` on two arrays of one dtype, one shape and one backend. It does not promote:
   ## `apply` does, and the functions of the standard are written with `apply`.
   ##
@@ -177,7 +178,7 @@ proc binary*(op: BinaryOp; a, b: Array): Array =
   of bkToy: result = Array(bk: bkToy, toy: binaryOn(op, a.toy, b.toy))
   of bkTape: result = Array(bk: bkTape, tape: binaryOn(op, a.tape, b.tape))
 
-proc astype*(a: Array; to: DType): Array =
+proc astype*(a: Array; to: DType): Array {.canFail.} =
   ## The array with its elements converted to another dtype: the standard's `astype`.
   ##
   ## ```nim
@@ -190,7 +191,7 @@ proc astype*(a: Array; to: DType): Array =
   of bkToy: result = Array(bk: bkToy, toy: astypeOn(a.toy, to))
   of bkTape: result = Array(bk: bkTape, tape: astypeOn(a.tape, to))
 
-proc item*(a: Array; index: seq[int]): Values =
+proc item*(a: Array; index: seq[int]): Values {.canFail.} =
   ## One element. Fails on a backend that is not indexed.
   ##
   ## ```nim
@@ -203,7 +204,7 @@ proc item*(a: Array; index: seq[int]): Values =
   of bkToy: result = itemOn(a.toy, index)
   of bkTape: fail("the backend tape has no indexing: read its values first")
 
-proc setItem*(a: var Array; index: seq[int]; v: Values) =
+proc setItem*(a: var Array; index: seq[int]; v: Values) {.canFail.} =
   ## Writes one element, in place. Fails on a backend that is not indexed.
   ##
   ## ```nim
@@ -218,7 +219,7 @@ proc setItem*(a: var Array; index: seq[int]; v: Values) =
   of bkToy: setItemOn(a.toy, index, v)
   of bkTape: fail("the backend tape has no indexing: its arrays are not written to")
 
-proc to*(a: Array; backend: Backend): Array =
+proc to*(a: Array; backend: Backend): Array {.canFail.} =
   ## The same numbers on another backend (a copy), or the array itself when it is there.
   ##
   ## ```nim
@@ -240,4 +241,10 @@ proc `$`*(a: Array): string =
   ## ```text
   ## [1.0, 2.5]
   ## ```
-  result = $values(a)
+  when failuresCanBeCaught:
+    try:
+      result = $values(a)
+    except ArrayError as e:
+      result = "<" & e.msg & ">"   # so that printing an array never fails
+  else:
+    result = $values(a)

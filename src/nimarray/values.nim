@@ -8,6 +8,7 @@
 ## and of a bool (0 or 1); `u` those of an unsigned integer. Complex dtypes have no values yet.
 import dtypes
 import compat/failing
+include compat/canfail
 
 type
   Values* = object
@@ -89,7 +90,7 @@ proc shapeText*(shape: seq[int]): string =
     k = k + 1
   result.add ")"
 
-proc flatIndex*(shape, index: seq[int]): int =
+proc flatIndex*(shape, index: seq[int]): int {.canFail.} =
   ## Where the element at `index` is in the flat seq. Fails when the index does not fit the
   ## shape.
   ##
@@ -136,7 +137,7 @@ proc valuesOf*(x: seq[bool]): Values =
   result = emptyValues(dtBool, @[x.len])
   for v in x: result.i.add (if v: 1'i64 else: 0'i64)
 
-proc elementAt*(v: Values; k: int): Values =
+proc elementAt*(v: Values; k: int): Values {.canFail.} =
   ## The element at the flat position `k`, as values of a shape with no axis.
   ##
   ## ```nim
@@ -152,7 +153,7 @@ proc elementAt*(v: Values; k: int): Values =
   of dkUnsigned: result.u.add v.u[k]
   of dkComplex: fail("complex values are not here yet")
 
-proc setElementAt*(v: var Values; k: int; x: Values) =
+proc setElementAt*(v: var Values; k: int; x: Values) {.canFail.} =
   ## Writes the one element of `x` at the flat position `k`.
   ##
   ## ```nim
