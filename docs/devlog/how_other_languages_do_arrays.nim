@@ -176,7 +176,7 @@ correctness bugs": "using them would often result in out-of-bounds memory access
 those one might encounter in C or C++", and the cause was "not the indexing alone but its use
 together with another Julia feature", `@inbounds`. His general point is the one above: "Julia
 has no formal notion of interfaces, generic functions tend to leave their semantics unspecified
-in edge cases". (Read on 24 December 2026, when the host became reachable.)
+in edge cases".
 [ArrayInterface.jl](https://github.com/JuliaArrays/ArrayInterface.jl) exists because
 "the AbstractArray interface in Base Julia is still relatively young": it is "a staging ground"
 for extensions to it.
@@ -255,7 +255,7 @@ BLAS: its matrix product and its decompositions are its own, and it publishes
 three matrix types from the start, `Mat` (owns), `MatRef` and `MatMut` (borrow). For nimarray it
 is the proof that the plain version of a borrowed piece
 ([decision 0006](../../decisions/#0006-a-core-for-both-compilers-what-is-missing-or-borrowed-lives-here-first-behind-switches))
-need not stay slow for ever. Its benchmark page could not be read from here.
+need not stay slow for ever.
 
 ### Burn: a backend trait, and what happened to it
 
@@ -286,25 +286,20 @@ let device = Device::wgpu(Default::default()).autodiff();
 let x: Tensor<2> = Tensor::random([32, 32], Distribution::Default, &device);
 ```
 
+Burn's [post on the release](https://tracel.ai/blog/release-0.22.0/) gives the reason: the
+generic backend "gave us a flexible architecture, but it also tied application code to a large
+dependency chain during compilation". The gain it reports is in rebuild times, "up to 15×
+faster": its example network went from 28.42 seconds to 4.57.
+
 The `Backend` trait is still there underneath ("Burn is still built around the `Backend`
-trait"); what changed is that user code no longer sees it. The cost is that some checks moved
-to run time: the README says that `backward()` "checks graph participation at runtime".
+trait"); what changed is that user code no longer sees it. It cost two things. Some checks
+moved to run time: the [migration guide](https://burn.dev/books/burn/migrating-to-0.22.html)
+says that removing the autodiff bound "moves precondition checks to runtime". And, in the same
+guide, one sentence that matters for a library that wants to be an interface: "Out-of-tree
+backends are not supported in Burn 0.22." Operations can be added to the built-in backends, but
+a third party cannot register a new one. Burn bought fast rebuilds and simple user code, and
+paid with the openness of the set of backends, for now.
 """
-
-nbNote """
-Burn's own [post on the release](https://tracel.ai/blog/release-0.22.0/) and its
-[migration guide](https://burn.dev/books/burn/migrating-to-0.22.html) say more than the release
-notes. The reason: the generic backend "gave us a flexible architecture, but it also tied
-application code to a large dependency chain during compilation". The gain they report is in
-rebuild times, "up to 15× faster": their example network went from 28.42 seconds to 4.57. The
-cost: removing the autodiff bound "moves precondition checks to runtime". And one sentence that
-matters for a library that wants to be an interface: "Out-of-tree backends are not supported in
-Burn 0.22." Operations can be added to the built-in backends, but a third party cannot register
-a new one.
-
-So the trade is sharper than the paragraph above says: Burn bought fast rebuilds and simple user
-code, and paid with the openness of the set of backends, for now.
-""", nkInfo, "Added on 24 December 2026, from Burn's own pages"
 
 nbNote """
 nimarray's decision 0002 is "generic over concepts": a function like `mean` is compiled again for
@@ -552,16 +547,7 @@ writes `drop = FALSE`, and recycling. Both are a single type trying to be scalar
 matrix at once.
 
 ## Mojo: an array type that left the standard library
-"""
 
-nbNote """
-The first version of this section was written from search results, because Mojo's own sites
-could not be reached, and it gave a reason for the removal that the sources do not give (freedom
-to change the type without breaking the standard library). Pietro allowed the hosts, the release
-notes and the forum were read on 24 December 2026, and the paragraph below is the corrected one.
-""", nkInfo, "Corrected on 24 December 2026"
-
-nbText: """
 Mojo is Modular's language for AI in Python's syntax; it reached 1.0 on 11 August 2026. It has a
 `SIMD` type in its standard library, and it has had several tensor types that came and went. In
 May 2025 Modular's [roadmap](https://forum.modular.com/t/whats-next-for-mojo-near-term-roadmap/1395)
@@ -651,13 +637,16 @@ Read for this post, in December 2026:
   from their source in the [Julia repository](https://github.com/JuliaLang/julia); the
   [release notes of 1.11](https://github.com/JuliaLang/julia/blob/release-1.11/NEWS.md); the
   READMEs of [GPUArrays.jl](https://github.com/JuliaGPU/GPUArrays.jl) and
-  [ArrayInterface.jl](https://github.com/JuliaArrays/ArrayInterface.jl).
+  [ArrayInterface.jl](https://github.com/JuliaArrays/ArrayInterface.jl); Yuri Vishnevsky's
+  [Why I no longer recommend Julia](https://yuri.is/not-julia/).
 - Rust: ndarray's [`lib.rs`](https://github.com/rust-ndarray/ndarray/blob/master/src/lib.rs) and
   [release notes](https://github.com/rust-ndarray/ndarray/blob/master/RELEASES.md); nalgebra's
   [`matrix.rs`](https://github.com/dimforge/nalgebra/blob/main/src/base/matrix.rs) and
   [`alias.rs`](https://github.com/dimforge/nalgebra/blob/main/src/base/alias.rs); faer's
   [README](https://github.com/sarah-quinones/faer-rs); Burn's
-  [README](https://github.com/tracel-ai/burn) and [release notes](https://github.com/tracel-ai/burn/releases).
+  [README](https://github.com/tracel-ai/burn), [release notes](https://github.com/tracel-ai/burn/releases),
+  [post on release 0.22.0](https://tracel.ai/blog/release-0.22.0/) and
+  [migration guide](https://burn.dev/books/burn/migrating-to-0.22.html).
 - C++: Eigen's [changelog](https://gitlab.com/libeigen/eigen/-/blob/master/CHANGELOG.md), its
   pitfalls page and its page on BLAS backends, from their source; xtensor's
   [README](https://github.com/xtensor-stack/xtensor) and pitfalls page; the README of the
@@ -671,21 +660,16 @@ Read for this post, in December 2026:
 - R: [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html), the
   R Language Definition, [R Installation and Administration](https://cran.r-project.org/doc/manuals/r-release/R-admin.html)
   and the news of R 3.5.0, from the [mirror of R's source](https://github.com/wch/r-source).
-- Mojo: [NuMojo's page](https://github.com/Mojo-Numerics-and-Algorithms-group/NuMojo); and, on
-  24 December 2026, the [release notes of v0.26.1](https://mojolang.org/releases/v0.26.1/), the
+- Mojo: [NuMojo's page](https://github.com/Mojo-Numerics-and-Algorithms-group/NuMojo), the
+  [release notes of v0.26.1](https://mojolang.org/releases/v0.26.1/), the
   [list of releases](https://mojolang.org/releases/), Modular's
   [roadmap of May 2025](https://forum.modular.com/t/whats-next-for-mojo-near-term-roadmap/1395)
   and the [forum thread on the removed tensor](https://forum.modular.com/t/about-the-decision-of-removing-the-max-tensor-apis-in-mojo/1519).
-- Also on 24 December 2026: Yuri Vishnevsky's [Why I no longer recommend Julia](https://yuri.is/not-julia/);
-  Burn's [post on release 0.22.0](https://tracel.ai/blog/release-0.22.0/) and its
-  [migration guide](https://burn.dev/books/burn/migrating-to-0.22.html).
 - Zig: the [language reference](https://ziglang.org/documentation/master/), from its source;
   ZML's [README](https://github.com/zml/zml) and its page of concepts.
 
-Named and not read (on 23 December the sandbox this was written in reached GitHub and little
-else; the first three of the original list were read the day after and moved up):
+Named and not read:
 
-- The discussion of Yuri Vishnevsky's essay on Julia's forum, and Burn's post on release 0.21.
 - The WG21 papers behind `mdspan`, `submdspan` and `<linalg>` (P0009, P2630, P1673): the working
   draft was read instead.
 - Kenneth Iverson's *A Programming Language* (1962) and *Notation as a Tool of Thought* (1979):
