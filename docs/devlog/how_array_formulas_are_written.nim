@@ -20,12 +20,12 @@ nb.builtWith("tests/test_formulas.nim", "Compares nimarray's formulas with NumPy
 #   surface.json      how each library spells each thing (surface.py; typed by hand from sources)
 #   usage.json        what scikit-learn and SciPy write, counted with Python's parser (usage.py)
 #   tolerances.txt    how far nimarray's formulas are from NumPy's values, on the three targets
-# and two in the repository: formulas/formulas.json (NumPy's side) and formulas/formulas.nim, whose copy of
-# that day is beside this post (formulas_that_day.nim): it is what the page shows and runs.
+# and two copied from the repository on the day of the post, which the page shows and runs:
+#   formulas_that_day.json (formulas/formulas.json, NumPy's side) and formulas_that_day.nim (formulas/formulas.nim)
 let dataDir = docsDir / "devlog" / "data" / "how_array_formulas_are_written"
 let surface = parseFile(dataDir / "surface.json")
 let usage = parseFile(dataDir / "usage.json")
-let about = parseFile(repoDir / "formulas" / "formulas.json")
+let about = parseFile(dataDir / "formulas_that_day.json")
 let nimSource = readFile(dataDir / "formulas_that_day.nim")
 
 func pct(part, whole: int): string = $int(round(100 * part / whole)) & "%"
@@ -90,6 +90,7 @@ var sameBits, within, compared = 0
 block:
   let file = parseReference(formulaCases)
   for c in file.cases:
+    if not written.anyIt(it.name == c.label): continue  # a formula added after this post
     var worst = 0.0
     var known = false
     for backend in Backend:

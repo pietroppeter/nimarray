@@ -1189,4 +1189,1078 @@ tol 0
 in x bool 2,3,4 : 0 0 1 1 1 0 0 1 1 0 0 0 1 0 0 0 1 0 0 1 0 1 0 1
 arg index str _,^1..0|-1
 out bool 2,3,4 : 1 0 0 0 1 0 0 1 0 0 1 1 0 1 0 1 1 0 0 1 1 0 0 0
+case float64/scalar/a#0
+tol 0
+in x float64 - : bffe8d23ae31f328
+arg index str a
+in a bool - : 1
+out float64 1 : bffe8d23ae31f328
+case int16/scalar/a#0
+tol 0
+in x int16 - : 32767
+arg index str a
+in a bool - : 1
+out int16 1 : 32767
+case bool/scalar/a#0
+tol 0
+in x bool - : 0
+arg index str a
+in a bool - : 1
+out bool 1 : 0
+case float64/scalar/a#1
+tol 0
+in x float64 - : bffe8d23ae31f328
+arg index str a
+in a bool - : 0
+out float64 0 :
+case int16/scalar/a#1
+tol 0
+in x int16 - : 32767
+arg index str a
+in a bool - : 0
+out int16 0 :
+case bool/scalar/a#1
+tol 0
+in x bool - : 0
+arg index str a
+in a bool - : 0
+out bool 0 :
+case float64/7/a#0
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a bool 7 : 1 1 1 1 1 1 0
+out float64 6 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48
+case int16/7/a#0
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a bool 7 : 1 1 1 1 1 1 0
+out int16 6 : 32767 -32768 -75 14 87 -93
+case bool/7/a#0
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a bool 7 : 1 1 1 1 1 1 0
+out bool 6 : 1 0 0 1 1 0
+case float64/7/a#1
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a bool 7 : 0 0 0 0 0 0 0
+out float64 0 :
+case int16/7/a#1
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a bool 7 : 0 0 0 0 0 0 0
+out int16 0 :
+case bool/7/a#1
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a bool 7 : 0 0 0 0 0 0 0
+out bool 0 :
+case float64/7/a#2
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a bool 7 : 1 1 1 1 1 1 1
+out float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+case int16/7/a#2
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a bool 7 : 1 1 1 1 1 1 1
+out int16 7 : 32767 -32768 -75 14 87 -93 68
+case bool/7/a#2
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a bool 7 : 1 1 1 1 1 1 1
+out bool 7 : 1 0 0 1 1 0 1
+case float64/7/a#3
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a int64 4 : 2 0 0 -1
+out float64 4 : 3fe50b3895b74858 bfede79c2de2e4a8 bfede79c2de2e4a8 bfd2918dc176a7c8
+case int16/7/a#3
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a int64 4 : 2 0 0 -1
+out int16 4 : -75 32767 32767 68
+case bool/7/a#3
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a int64 4 : 2 0 0 -1
+out bool 4 : 0 1 1 1
+case float64/7/a#4
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a int64 2,2 : 0 1 6 -7
+out float64 2,2 : bfede79c2de2e4a8 bff663b2c2e6dd3e bfd2918dc176a7c8 bfede79c2de2e4a8
+case int16/7/a#4
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a int64 2,2 : 0 1 6 -7
+out int16 2,2 : 32767 -32768 68 32767
+case bool/7/a#4
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a int64 2,2 : 0 1 6 -7
+out bool 2,2 : 1 0 1 1
+case float64/7/a#5
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a uint8 2 : 6 1
+out float64 2 : bfd2918dc176a7c8 bff663b2c2e6dd3e
+case int16/7/a#5
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a uint8 2 : 6 1
+out int16 2 : 68 -32768
+case bool/7/a#5
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a uint8 2 : 6 1
+out bool 2 : 1 0
+case float64/7/a#6
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a
+in a int64 0 :
+out float64 0 :
+case int16/7/a#6
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a
+in a int64 0 :
+out int16 0 :
+case bool/7/a#6
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a
+in a int64 0 :
+out bool 0 :
+case float64/7/new,a#7
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str new,a
+in a int64 2 : 3 1
+out float64 1,2 : bff47d56f3994950 bff663b2c2e6dd3e
+case int16/7/new,a#7
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str new,a
+in a int64 2 : 3 1
+out int16 1,2 : 14 -32768
+case bool/7/new,a#7
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str new,a
+in a int64 2 : 3 1
+out bool 1,2 : 1 0
+case float64/7/a,new#8
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str a,new
+in a bool 7 : 1 1 0 1 1 0 1
+out float64 5,1 : bfede79c2de2e4a8 bff663b2c2e6dd3e bff47d56f3994950 3ff6b22db55464c8 bfd2918dc176a7c8
+case int16/7/a,new#8
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str a,new
+in a bool 7 : 1 1 0 1 1 0 1
+out int16 5,1 : 32767 -32768 14 87 68
+case bool/7/a,new#8
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str a,new
+in a bool 7 : 1 1 0 1 1 0 1
+out bool 5,1 : 1 0 1 1 1
+case float64/7/rest,a#9
+tol 0
+in x float64 7 : bfede79c2de2e4a8 bff663b2c2e6dd3e 3fe50b3895b74858 bff47d56f3994950 3ff6b22db55464c8 bfeccc24b6895e48 bfd2918dc176a7c8
+arg index str rest,a
+in a int64 2 : 5 5
+out float64 2 : bfeccc24b6895e48 bfeccc24b6895e48
+case int16/7/rest,a#9
+tol 0
+in x int16 7 : 32767 -32768 -75 14 87 -93 68
+arg index str rest,a
+in a int64 2 : 5 5
+out int16 2 : -93 -93
+case bool/7/rest,a#9
+tol 0
+in x bool 7 : 1 0 0 1 1 0 1
+arg index str rest,a
+in a int64 2 : 5 5
+out bool 2 : 0 0
+case float64/3x4/a#0
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a
+in a bool 3,4 : 1 0 1 0 0 1 1 1 1 1 1 0
+out float64 8 : 3fe8b79e88adb838 bff80b2b76b01648 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c
+case int16/3x4/a#0
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a
+in a bool 3,4 : 1 0 1 0 0 1 1 1 1 1 1 0
+out int16 8 : 32767 -27 20 -1 100 -96 6 83
+case bool/3x4/a#0
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a
+in a bool 3,4 : 1 0 1 0 0 1 1 1 1 1 1 0
+out bool 8 : 0 0 0 1 1 0 0 0
+case float64/3x4/a#1
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a
+in a bool 3 : 1 1 1
+out float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+case int16/3x4/a#1
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a
+in a bool 3 : 1 1 1
+out int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+case bool/3x4/a#1
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a
+in a bool 3 : 1 1 1
+out bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+case float64/3x4/_,a#2
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str _,a
+in a bool 4 : 1 0 1 1
+out float64 3,3 : 3fe8b79e88adb838 bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ffb316a25ea9b8c 3fed71ab1984fcfc
+case int16/3x4/_,a#2
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str _,a
+in a bool 4 : 1 0 1 1
+out int16 3,3 : 32767 -27 -66 -80 -1 100 -96 83 64
+case bool/3x4/_,a#2
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str _,a
+in a bool 4 : 1 0 1 1
+out bool 3,3 : 0 0 0 1 1 1 0 0 0
+case float64/3x4/1,a#3
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str 1,a
+in a bool 4 : 1 0 1 1
+out float64 3 : 3fb37aa61a8283a0 3fd63dd7d1e150e0 3ffaa2bdf20e594c
+case int16/3x4/1,a#3
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str 1,a
+in a bool 4 : 1 0 1 1
+out int16 3 : -80 -1 100
+case bool/3x4/1,a#3
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str 1,a
+in a bool 4 : 1 0 1 1
+out bool 3 : 1 1 1
+case float64/3x4/a,^1#4
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,^1
+in a bool 3 : 1 1 1
+out float64 3 : 3fc69d2002ff2f80 3ffaa2bdf20e594c 3fed71ab1984fcfc
+case int16/3x4/a,^1#4
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,^1
+in a bool 3 : 1 1 1
+out int16 3 : -66 100 64
+case bool/3x4/a,^1#4
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,^1
+in a bool 3 : 1 1 1
+out bool 3 : 0 1 0
+case float64/3x4/0..1,a#5
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str 0..1,a
+in a bool 4 : 1 0 1 1
+out float64 2,3 : 3fe8b79e88adb838 bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3fd63dd7d1e150e0 3ffaa2bdf20e594c
+case int16/3x4/0..1,a#5
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str 0..1,a
+in a bool 4 : 1 0 1 1
+out int16 2,3 : 32767 -27 -66 -80 -1 100
+case bool/3x4/0..1,a#5
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str 0..1,a
+in a bool 4 : 1 0 1 1
+out bool 2,3 : 0 0 0 1 1 1
+case float64/3x4/a,_|2#6
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,_|2
+in a bool 3 : 1 1 1
+out float64 3,2 : 3fe8b79e88adb838 bff80b2b76b01648 3fb37aa61a8283a0 3fd63dd7d1e150e0 3ff18d59b3d61c7e 3ffb316a25ea9b8c
+case int16/3x4/a,_|2#6
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,_|2
+in a bool 3 : 1 1 1
+out int16 3,2 : 32767 -27 -80 -1 -96 83
+case bool/3x4/a,_|2#6
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,_|2
+in a bool 3 : 1 1 1
+out bool 3,2 : 0 0 1 1 0 0
+case float64/3x4/a#7
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a
+in a bool 3,4 : 0 0 0 0 0 0 0 0 0 0 0 0
+out float64 0 :
+case int16/3x4/a#7
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a
+in a bool 3,4 : 0 0 0 0 0 0 0 0 0 0 0 0
+out int16 0 :
+case bool/3x4/a#7
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a
+in a bool 3,4 : 0 0 0 0 0 0 0 0 0 0 0 0
+out bool 0 :
+case float64/3x4/a#8
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a
+in a int64 2 : 2 0
+out float64 2,4 : 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80
+case int16/3x4/a#8
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a
+in a int64 2 : 2 0
+out int16 2,4 : -96 6 83 64 32767 -32768 -27 -66
+case bool/3x4/a#8
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a
+in a int64 2 : 2 0
+out bool 2,4 : 0 0 0 0 0 0 0 0
+case float64/3x4/a#9
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a
+in a int64 4 : -1 0 2 2
+out float64 4,4 : 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+case int16/3x4/a#9
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a
+in a int64 4 : -1 0 2 2
+out int16 4,4 : -96 6 83 64 32767 -32768 -27 -66 -96 6 83 64 -96 6 83 64
+case bool/3x4/a#9
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a
+in a int64 4 : -1 0 2 2
+out bool 4,4 : 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+case float64/3x4/_,a#10
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str _,a
+in a int64 3 : 3 -4 1
+out float64 3,3 : 3fc69d2002ff2f80 3fe8b79e88adb838 bff319249eb3848e 3ffaa2bdf20e594c 3fb37aa61a8283a0 3ff633472cb2a178 3fed71ab1984fcfc 3ff18d59b3d61c7e 3ff50d2a60710866
+case int16/3x4/_,a#10
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str _,a
+in a int64 3 : 3 -4 1
+out int16 3,3 : -66 32767 -32768 100 -80 20 64 -96 6
+case bool/3x4/_,a#10
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str _,a
+in a int64 3 : 3 -4 1
+out bool 3,3 : 0 0 0 1 1 0 0 0 0
+case float64/3x4/_|-1,a#11
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str _|-1,a
+in a int64 2 : 0 3
+out float64 3,2 : 3ff18d59b3d61c7e 3fed71ab1984fcfc 3fb37aa61a8283a0 3ffaa2bdf20e594c 3fe8b79e88adb838 3fc69d2002ff2f80
+case int16/3x4/_|-1,a#11
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str _|-1,a
+in a int64 2 : 0 3
+out int16 3,2 : -96 64 -80 100 32767 -66
+case bool/3x4/_|-1,a#11
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str _|-1,a
+in a int64 2 : 0 3
+out bool 3,2 : 0 0 1 1 0 0
+case float64/3x4/1,a#12
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str 1,a
+in a int64 3 : 3 3 0
+out float64 3 : 3ffaa2bdf20e594c 3ffaa2bdf20e594c 3fb37aa61a8283a0
+case int16/3x4/1,a#12
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str 1,a
+in a int64 3 : 3 3 0
+out int16 3 : 100 100 -80
+case bool/3x4/1,a#12
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str 1,a
+in a int64 3 : 3 3 0
+out bool 3 : 1 1 1
+case float64/3x4/a,2#13
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,2
+in a int64 2 : 2 -1
+out float64 2 : 3ffb316a25ea9b8c 3ffb316a25ea9b8c
+case int16/3x4/a,2#13
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,2
+in a int64 2 : 2 -1
+out int16 2 : 83 83
+case bool/3x4/a,2#13
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,2
+in a int64 2 : 2 -1
+out bool 2 : 0 0
+case float64/3x4/a,1..2#14
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,1..2
+in a int64 2 : 1 0
+out float64 2,2 : 3ff633472cb2a178 3fd63dd7d1e150e0 bff319249eb3848e bff80b2b76b01648
+case int16/3x4/a,1..2#14
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,1..2
+in a int64 2 : 1 0
+out int16 2,2 : 20 -1 -32768 -27
+case bool/3x4/a,1..2#14
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,1..2
+in a int64 2 : 1 0
+out bool 2,2 : 0 1 0 0
+case float64/3x4/_,a#15
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str _,a
+in a int64 2,2 : 0 1 2 3
+out float64 3,2,2 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+case int16/3x4/_,a#15
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str _,a
+in a int64 2,2 : 0 1 2 3
+out int16 3,2,2 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+case bool/3x4/_,a#15
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str _,a
+in a int64 2,2 : 0 1 2 3
+out bool 3,2,2 : 0 0 0 0 1 0 1 1 0 0 0 0
+case float64/3x4/a,b#16
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,b
+in a int64 3 : 0 2 1
+in b int64 3 : 1 -1 0
+out float64 3 : bff319249eb3848e 3fed71ab1984fcfc 3fb37aa61a8283a0
+case int16/3x4/a,b#16
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,b
+in a int64 3 : 0 2 1
+in b int64 3 : 1 -1 0
+out int16 3 : -32768 64 -80
+case bool/3x4/a,b#16
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,b
+in a int64 3 : 0 2 1
+in b int64 3 : 1 -1 0
+out bool 3 : 0 0 1
+case float64/3x4/a,b#17
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,b
+in a int64 2,1 : 0 -1
+in b int64 2 : 1 3
+out float64 2,2 : bff319249eb3848e 3fc69d2002ff2f80 3ff50d2a60710866 3fed71ab1984fcfc
+case int16/3x4/a,b#17
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,b
+in a int64 2,1 : 0 -1
+in b int64 2 : 1 3
+out int16 2,2 : -32768 -66 6 64
+case bool/3x4/a,b#17
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,b
+in a int64 2,1 : 0 -1
+in b int64 2 : 1 3
+out bool 2,2 : 0 0 0 0
+case float64/3x4/a,b#18
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,b
+in a int64 1 : 2
+in b int64 4 : 0 1 2 3
+out float64 4 : 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+case int16/3x4/a,b#18
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,b
+in a int64 1 : 2
+in b int64 4 : 0 1 2 3
+out int16 4 : -96 6 83 64
+case bool/3x4/a,b#18
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,b
+in a int64 1 : 2
+in b int64 4 : 0 1 2 3
+out bool 4 : 0 0 0 0
+case float64/3x4/b,a#19
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str b,a
+in a int64 2 : 0 1
+in b int64 2 : 2 2
+out float64 2 : 3ff18d59b3d61c7e 3ff50d2a60710866
+case int16/3x4/b,a#19
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str b,a
+in a int64 2 : 0 1
+in b int64 2 : 2 2
+out int16 2 : -96 6
+case bool/3x4/b,a#19
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str b,a
+in a int64 2 : 0 1
+in b int64 2 : 2 2
+out bool 2 : 0 0
+case float64/3x4/a,b,new#20
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,b,new
+in a int64 2 : 0 2
+in b int64 2 : 1 3
+out float64 2,1 : bff319249eb3848e 3fed71ab1984fcfc
+case int16/3x4/a,b,new#20
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,b,new
+in a int64 2 : 0 2
+in b int64 2 : 1 3
+out int16 2,1 : -32768 64
+case bool/3x4/a,b,new#20
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,b,new
+in a int64 2 : 0 2
+in b int64 2 : 1 3
+out bool 2,1 : 0 0
+case float64/3x4/rest,a#21
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str rest,a
+in a int64 2 : 1 2
+out float64 3,2 : bff319249eb3848e bff80b2b76b01648 3ff633472cb2a178 3fd63dd7d1e150e0 3ff50d2a60710866 3ffb316a25ea9b8c
+case int16/3x4/rest,a#21
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str rest,a
+in a int64 2 : 1 2
+out int16 3,2 : -32768 -27 20 -1 6 83
+case bool/3x4/rest,a#21
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str rest,a
+in a int64 2 : 1 2
+out bool 3,2 : 0 0 0 1 0 0
+case float64/3x4/a,rest#22
+tol 0
+in x float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+arg index str a,rest
+in a bool 3 : 1 1 1
+out float64 3,4 : 3fe8b79e88adb838 bff319249eb3848e bff80b2b76b01648 3fc69d2002ff2f80 3fb37aa61a8283a0 3ff633472cb2a178 3fd63dd7d1e150e0 3ffaa2bdf20e594c 3ff18d59b3d61c7e 3ff50d2a60710866 3ffb316a25ea9b8c 3fed71ab1984fcfc
+case int16/3x4/a,rest#22
+tol 0
+in x int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+arg index str a,rest
+in a bool 3 : 1 1 1
+out int16 3,4 : 32767 -32768 -27 -66 -80 20 -1 100 -96 6 83 64
+case bool/3x4/a,rest#22
+tol 0
+in x bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+arg index str a,rest
+in a bool 3 : 1 1 1
+out bool 3,4 : 0 0 0 0 1 0 1 1 0 0 0 0
+case float64/2x3x4/a#0
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str a
+in a bool 2,3,4 : 1 1 0 1 1 0 0 0 0 0 1 1 1 0 0 1 1 1 1 0 0 0 0 1
+out float64 12 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e bfea1fb0e75b7e38 3fe2c18d44666d3c bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3faf978a27242080
+case int16/2x3x4/a#0
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str a
+in a bool 2,3,4 : 1 1 0 1 1 0 0 0 0 0 1 1 1 0 0 1 1 1 1 0 0 0 0 1
+out int16 12 : 32767 -32768 76 -5 88 73 4 -8 -43 -17 97 -14
+case bool/2x3x4/a#0
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str a
+in a bool 2,3,4 : 1 1 0 1 1 0 0 0 0 0 1 1 1 0 0 1 1 1 1 0 0 0 0 1
+out bool 12 : 0 1 0 1 1 1 1 0 0 0 1 1
+case float64/2x3x4/a#1
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str a
+in a bool 2,3 : 1 0 0 1 0 0
+out float64 2,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c
+case int16/2x3x4/a#1
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str a
+in a bool 2,3 : 1 0 0 1 0 0
+out int16 2,4 : 32767 -32768 1 76 4 -90 99 -8
+case bool/2x3x4/a#1
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str a
+in a bool 2,3 : 1 0 0 1 0 0
+out bool 2,4 : 0 1 0 0 1 1 0 0
+case float64/2x3x4/_,a#2
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,a
+in a bool 3,4 : 0 0 0 1 1 0 1 0 1 1 0 0
+out float64 2,5 : bfea1fb0e75b7e38 3fe2c18d44666d3c bfe5cbac561fe7a0 bfdb4a5f770fd038 bffe05aff6bab4a0 bfe777cad979d55c bff55b19c63ecd7e bfeaa1042abe1698 3ff6852d5ef72e08 3ff37db42c0e5c30
+case int16/2x3x4/_,a#2
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,a
+in a bool 3,4 : 0 0 0 1 1 0 1 0 1 1 0 0
+out int16 2,5 : 76 -5 -71 -84 46 -8 -43 97 36 -47
+case bool/2x3x4/_,a#2
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,a
+in a bool 3,4 : 0 0 0 1 1 0 1 0 1 1 0 0
+out bool 2,5 : 0 1 0 1 1 0 0 1 1 1
+case float64/2x3x4/1,a#3
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str 1,a
+in a bool 3,4 : 0 0 0 1 1 0 1 0 1 1 0 0
+out float64 5 : bfe777cad979d55c bff55b19c63ecd7e bfeaa1042abe1698 3ff6852d5ef72e08 3ff37db42c0e5c30
+case int16/2x3x4/1,a#3
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str 1,a
+in a bool 3,4 : 0 0 0 1 1 0 1 0 1 1 0 0
+out int16 5 : -8 -43 97 36 -47
+case bool/2x3x4/1,a#3
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str 1,a
+in a bool 3,4 : 0 0 0 1 1 0 1 0 1 1 0 0
+out bool 5 : 0 0 1 1 1
+case float64/2x3x4/a,0#4
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str a,0
+in a bool 2,3 : 1 0 0 1 0 0
+out float64 2 : 3ff96f1fdb0f60b4 3fb6d1270bde1280
+case int16/2x3x4/a,0#4
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str a,0
+in a bool 2,3 : 1 0 0 1 0 0
+out int16 2 : 32767 4
+case bool/2x3x4/a,0#4
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str a,0
+in a bool 2,3 : 1 0 0 1 0 0
+out bool 2 : 0 1
+case float64/2x3x4/_,a#5
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,a
+in a bool 3 : 0 1 0
+out float64 2,1,4 : 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa
+case int16/2x3x4/_,a#5
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,a
+in a bool 3 : 0 1 0
+out int16 2,1,4 : -5 75 -71 -20 -43 -17 97 77
+case bool/2x3x4/_,a#5
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,a
+in a bool 3 : 0 1 0
+out bool 2,1,4 : 1 1 0 1 0 0 1 1
+case float64/2x3x4/_,a,1..2#6
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,a,1..2
+in a bool 3 : 0 1 0
+out float64 2,1,2 : 3ff9dc53f1ae21be bfe5cbac561fe7a0 bff713607d62505c bfeaa1042abe1698
+case int16/2x3x4/_,a,1..2#6
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,a,1..2
+in a bool 3 : 0 1 0
+out int16 2,1,2 : 75 -71 -17 97
+case bool/2x3x4/_,a,1..2#6
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,a,1..2
+in a bool 3 : 0 1 0
+out bool 2,1,2 : 1 0 0 1
+case float64/2x3x4/rest,a#7
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str rest,a
+in a bool 4 : 0 1 0 0
+out float64 2,3,1 : 3ff612cbcafe2a2e 3ff9dc53f1ae21be bffe05aff6bab4a0 3ff2781a2007543c bff713607d62505c 3ff37db42c0e5c30
+case int16/2x3x4/rest,a#7
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str rest,a
+in a bool 4 : 0 1 0 0
+out int16 2,3,1 : -32768 75 46 -90 -17 -47
+case bool/2x3x4/rest,a#7
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str rest,a
+in a bool 4 : 0 1 0 0
+out bool 2,3,1 : 1 1 1 1 0 1
+case float64/2x3x4/a#8
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str a
+in a int64 3 : 1 0 1
+out float64 3,3,4 : 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+case int16/2x3x4/a#8
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str a
+in a int64 3 : 1 0 1
+out int16 3,3,4 : 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+case bool/2x3x4/a#8
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str a
+in a int64 3 : 1 0 1
+out bool 3,3,4 : 1 1 0 0 0 0 1 1 1 1 0 1 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+case float64/2x3x4/_,a#9
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,a
+in a int64 2 : 2 -3
+out float64 2,2,4 : bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c
+case int16/2x3x4/_,a#9
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,a
+in a int64 2 : 2 -3
+out int16 2,2,4 : -84 46 88 73 32767 -32768 1 76 36 -47 33 -14 4 -90 99 -8
+case bool/2x3x4/_,a#9
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,a
+in a int64 2 : 2 -3
+out bool 2,2,4 : 1 1 1 1 0 1 0 0 1 1 0 1 1 1 0 0
+case float64/2x3x4/rest,a#10
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str rest,a
+in a int64 2 : 3 0
+out float64 2,3,2 : bfea1fb0e75b7e38 3ff96f1fdb0f60b4 bfff933d7d6b54a4 3fe2c18d44666d3c 3ff4e222c5f1b404 bfdb4a5f770fd038 bfe777cad979d55c 3fb6d1270bde1280 3fffc003e0ce64fa bff55b19c63ecd7e 3faf978a27242080 3ff6852d5ef72e08
+case int16/2x3x4/rest,a#10
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str rest,a
+in a int64 2 : 3 0
+out int16 2,3,2 : 76 32767 -20 -5 73 -84 -8 4 77 -43 -14 36
+case bool/2x3x4/rest,a#10
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str rest,a
+in a int64 2 : 3 0
+out bool 2,3,2 : 0 0 1 1 1 1 0 1 1 0 1 1
+case float64/2x3x4/a,b#11
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str a,b
+in a int64 2 : 0 1
+in b int64 2 : 2 -1
+out float64 2,4 : bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+case int16/2x3x4/a,b#11
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str a,b
+in a int64 2 : 0 1
+in b int64 2 : 2 -1
+out int16 2,4 : -84 46 88 73 36 -47 33 -14
+case bool/2x3x4/a,b#11
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str a,b
+in a int64 2 : 0 1
+in b int64 2 : 2 -1
+out bool 2,4 : 1 1 1 1 1 1 0 1
+case float64/2x3x4/_,a,b#12
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,a,b
+in a int64 3 : 0 2 2
+in b int64 3 : 3 -2 0
+out float64 2,3 : bfea1fb0e75b7e38 bfed4055567e29bc bfdb4a5f770fd038 bfe777cad979d55c bfbc80e62e2a1480 3ff6852d5ef72e08
+case int16/2x3x4/_,a,b#12
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,a,b
+in a int64 3 : 0 2 2
+in b int64 3 : 3 -2 0
+out int16 2,3 : 76 88 -84 -8 33 36
+case bool/2x3x4/_,a,b#12
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,a,b
+in a int64 3 : 0 2 2
+in b int64 3 : 3 -2 0
+out bool 2,3 : 0 1 1 0 0 1
+case float64/2x3x4/1,a,b#13
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str 1,a,b
+in a int64 2 : 0 2
+in b int64 2 : 3 3
+out float64 2 : bfe777cad979d55c 3faf978a27242080
+case int16/2x3x4/1,a,b#13
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str 1,a,b
+in a int64 2 : 0 2
+in b int64 2 : 3 3
+out int16 2 : -8 -14
+case bool/2x3x4/1,a,b#13
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str 1,a,b
+in a int64 2 : 0 2
+in b int64 2 : 3 3
+out bool 2 : 0 1
+case float64/2x3x4/_,a,^1#14
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,a,^1
+in a int64 2 : 2 0
+out float64 2,2 : 3ff4e222c5f1b404 bfea1fb0e75b7e38 3faf978a27242080 bfe777cad979d55c
+case int16/2x3x4/_,a,^1#14
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,a,^1
+in a int64 2 : 2 0
+out int16 2,2 : 73 76 -14 -8
+case bool/2x3x4/_,a,^1#14
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,a,^1
+in a int64 2 : 2 0
+out bool 2,2 : 1 0 1 0
+case float64/2x3x4/0..0,a,b#15
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str 0..0,a,b
+in a int64 2 : 1 1
+in b int64 2,1 : 0 3
+out float64 1,2,2 : 3fe2c18d44666d3c 3fe2c18d44666d3c bfff933d7d6b54a4 bfff933d7d6b54a4
+case int16/2x3x4/0..0,a,b#15
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str 0..0,a,b
+in a int64 2 : 1 1
+in b int64 2,1 : 0 3
+out int16 1,2,2 : -5 -5 -20 -20
+case bool/2x3x4/0..0,a,b#15
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str 0..0,a,b
+in a int64 2 : 1 1
+in b int64 2,1 : 0 3
+out bool 1,2,2 : 1 1 1 1
+case float64/2x3x4/a,b,_|-1#16
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str a,b,_|-1
+in a int64 2 : 1 0
+in b int64 2 : 0 2
+out float64 2,4 : bfe777cad979d55c 3fff3c7e54aa57e6 3ff2781a2007543c 3fb6d1270bde1280 3ff4e222c5f1b404 bfed4055567e29bc bffe05aff6bab4a0 bfdb4a5f770fd038
+case int16/2x3x4/a,b,_|-1#16
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str a,b,_|-1
+in a int64 2 : 1 0
+in b int64 2 : 0 2
+out int16 2,4 : -8 99 -90 4 73 88 46 -84
+case bool/2x3x4/a,b,_|-1#16
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str a,b,_|-1
+in a int64 2 : 1 0
+in b int64 2 : 0 2
+out bool 2,4 : 0 0 1 1 1 1 1 1
+case float64/2x3x4/rest,1,a#17
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str rest,1,a
+in a int64 2 : 0 3
+out float64 2,2 : 3fe2c18d44666d3c bfff933d7d6b54a4 bff55b19c63ecd7e 3fffc003e0ce64fa
+case int16/2x3x4/rest,1,a#17
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str rest,1,a
+in a int64 2 : 0 3
+out int16 2,2 : -5 -20 -43 77
+case bool/2x3x4/rest,1,a#17
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str rest,1,a
+in a int64 2 : 0 3
+out bool 2,2 : 1 1 0 1
+case float64/2x3x4/rest#18
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str rest
+out float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+case int16/2x3x4/rest#18
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str rest
+out int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+case bool/2x3x4/rest#18
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str rest
+out bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+case float64/2x3x4/rest,0#19
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str rest,0
+out float64 2,3 : 3ff96f1fdb0f60b4 3fe2c18d44666d3c bfdb4a5f770fd038 3fb6d1270bde1280 bff55b19c63ecd7e 3ff6852d5ef72e08
+case int16/2x3x4/rest,0#19
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str rest,0
+out int16 2,3 : 32767 -5 -84 4 -43 36
+case bool/2x3x4/rest,0#19
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str rest,0
+out bool 2,3 : 0 1 1 1 0 1
+case float64/2x3x4/0,rest,^1#20
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str 0,rest,^1
+out float64 3 : bfea1fb0e75b7e38 bfff933d7d6b54a4 3ff4e222c5f1b404
+case int16/2x3x4/0,rest,^1#20
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str 0,rest,^1
+out int16 3 : 76 -20 73
+case bool/2x3x4/0,rest,^1#20
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str 0,rest,^1
+out bool 3 : 0 1 1
+case float64/2x3x4/rest,new#21
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str rest,new
+out float64 2,3,4,1 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+case int16/2x3x4/rest,new#21
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str rest,new
+out int16 2,3,4,1 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+case bool/2x3x4/rest,new#21
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str rest,new
+out bool 2,3,4,1 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+case float64/2x3x4/1,rest#22
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str 1,rest
+out float64 3,4 : 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+case int16/2x3x4/1,rest#22
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str 1,rest
+out int16 3,4 : 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+case bool/2x3x4/1,rest#22
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str 1,rest
+out bool 3,4 : 1 1 0 0 0 0 1 1 1 1 0 1
+case float64/2x3x4/_,1,2,rest#23
+tol 0
+in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be bfe5cbac561fe7a0 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c bfeaa1042abe1698 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+arg index str _,1,2,rest
+out float64 2 : bfe5cbac561fe7a0 bfeaa1042abe1698
+case int16/2x3x4/_,1,2,rest#23
+tol 0
+in x int16 2,3,4 : 32767 -32768 1 76 -5 75 -71 -20 -84 46 88 73 4 -90 99 -8 -43 -17 97 77 36 -47 33 -14
+arg index str _,1,2,rest
+out int16 2 : -71 97
+case bool/2x3x4/_,1,2,rest#23
+tol 0
+in x bool 2,3,4 : 0 1 0 0 1 1 0 1 1 1 1 1 1 1 0 0 0 0 1 1 1 1 0 1
+arg index str _,1,2,rest
+out bool 2 : 0 1
 """

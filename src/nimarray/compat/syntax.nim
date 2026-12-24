@@ -11,8 +11,13 @@ when defined(nimony):
     ## `startingAt(a)`, `_ .. b` becomes `upTo(b)`, a bar becomes `stepped`, `a ..< b` becomes
     ## `a .. before(b)`, the rest goes to `toIndex`.
 
+  template placed*(a: untyped; i: untyped): untyped {.plugin: "plugins/placed".}
+    ## The array on the left of a write, `a` in `a[i] = x`. When it is written with brackets
+    ## itself, `index` becomes `place`, which refuses what an array picked.
+
 else:
   import std/macros
+  import leftside
 
   macro ix*(i: untyped): untyped =
     ## One index between the brackets, turned into a value before its type is looked at: `_`
@@ -59,3 +64,20 @@ else:
       else:
         result = newCall(ident"toIndex", n)
     result = convert(i)
+
+  macro placed*(a: typed; i: untyped): untyped =
+    ## The array on the left of a write: `a` in `a[i] = x`. It is `a` as written, unless `a` is
+    ## itself read with brackets, as in `rows[0][mask] = x`: those are then read with
+    ## `placeToWrite`, which refuses what an array picked, a copy where the write would be
+    ## lost. `i`, the first index, is not used: Nimony expands a template when it is declared,
+    ## unless one of its arguments is still unknown.
+    ##
+    ## ```nim
+    ## let a = zeros(@[2, 3], dtInt64)
+    ## placed(a[1], 0).write(asarray(5))
+    ## echo a, " ", refuses(placed(a[a > 1], 0).write(asarray(7)))
+    ## ```
+    ## ```text
+    ## [[0, 0, 0], [5, 5, 5]] true
+    ## ```
+    result = placedTree(a)

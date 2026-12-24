@@ -353,6 +353,7 @@ def build() -> Cases:
         c.add("sum", f"{dt}/3x4-axes", {"x": m, "=axis": (0, 1)})
     build_thirty(c)
     build_operators(c)
+    build_array_indices(c)
     build_elementwise(c)
     build_formula_gaps(c)
     build_shapes(c)
@@ -833,13 +834,25 @@ INDICES = {
 }
 
 
-def nim_index(spec: str, shape: tuple[int, ...]) -> tuple:
+def nim_index(spec: str, shape: tuple[int, ...], a=None, b=None) -> tuple:
     """The index NumPy takes for what nimarray writes: every number counted from the start and
-    inside the axis, so that NumPy's own rules for negative numbers and clipping play no part."""
+    inside the axis, so that NumPy's own rules for negative numbers and clipping play no part.
+    `a` and `b` between the brackets are arrays, `rest` is the ellipsis."""
+    covers = lambda k: k.ndim if k.dtype == bool else 1
     out, axis = [], 0
     for part in spec.split(","):
         if part == "new":
             out.append(None)
+            continue
+        if part in ("a", "b"):
+            out.append(a if part == "a" else b)
+            axis += covers(out[-1])
+            continue
+        if part == "rest":
+            out.append(Ellipsis)
+            named = sum(covers(a if k == "a" else b) if k in ("a", "b") else k not in ("rest", "new")
+                        for k in spec.split(","))
+            axis += len(shape) - named
             continue
         n = shape[axis]
         axis += 1
@@ -853,9 +866,9 @@ def nim_index(spec: str, shape: tuple[int, ...]) -> tuple:
         elif ".." in part:
             # an end left open with `_` is where the walk starts or stops: the other way round
             # when the step is negative
-            a, b = part.split("..")
-            first = place(a) if a != "_" else (0 if step > 0 else n - 1)
-            last = place(b) if b != "_" else (n - 1 if step > 0 else 0)
+            low, high = part.split("..")
+            first = place(low) if low != "_" else (0 if step > 0 else n - 1)
+            last = place(high) if high != "_" else (n - 1 if step > 0 else 0)
             if step > 0:
                 out.append(slice(first, last + 1, step) if last >= first else slice(0, 0))
             else:
@@ -863,6 +876,75 @@ def nim_index(spec: str, shape: tuple[int, ...]) -> tuple:
         else:
             out.append(place(part))
     return tuple(out)
+
+
+def array_indices(shape: tuple[int, ...]):
+    """The indices of the step An array between the brackets, for an array of the shape: what is
+    written between the brackets, and the arrays `a` and `b` in it. Where NumPy puts the new axis
+    first (an array apart from another index), nimarray refuses, and there is no case."""
+    mask = lambda label, s: (int_randoms(f"mask/{shape}/{label}", "int8", 64)[:int(np.prod(s))] % 2 == 0).reshape(s)
+    at = lambda *v: np.array(v, dtype="int64")
+    if shape == ():
+        return [("a", np.array(True), None), ("a", np.array(False), None)]
+    if shape == (7,):
+        return [("a", mask("a", 7), None), ("a", np.zeros(7, bool), None), ("a", np.ones(7, bool), None),
+                ("a", at(2, 0, 0, -1), None), ("a", np.array([[0, 1], [6, -7]]), None),
+                ("a", np.array([6, 1], dtype="uint8"), None), ("a", np.array([], dtype="int64"), None),
+                ("new,a", at(3, 1), None), ("a,new", mask("b", 7), None), ("rest,a", at(5, 5), None)]
+    if shape == (3, 4):
+        return [("a", mask("a", (3, 4)), None), ("a", mask("r", 3), None), ("_,a", mask("c", 4), None),
+                ("1,a", mask("c", 4), None), ("a,^1", mask("r", 3), None), ("0..1,a", mask("c", 4), None),
+                ("a,_|2", mask("r", 3), None), ("a", np.zeros((3, 4), bool), None),
+                ("a", at(2, 0), None), ("a", at(-1, 0, 2, 2), None), ("_,a", at(3, -4, 1), None),
+                ("_|-1,a", at(0, 3), None), ("1,a", at(3, 3, 0), None), ("a,2", at(2, -1), None),
+                ("a,1..2", at(1, 0), None), ("_,a", np.array([[0, 1], [2, 3]]), None),
+                ("a,b", at(0, 2, 1), at(1, -1, 0)), ("a,b", np.array([[0], [-1]]), at(1, 3)),
+                ("a,b", at(2), at(0, 1, 2, 3)), ("b,a", at(0, 1), at(2, 2)),
+                ("a,b,new", at(0, 2), at(1, 3)), ("rest,a", at(1, 2), None), ("a,rest", mask("r", 3), None)]
+    return [("a", mask("abc", (2, 3, 4)), None), ("a", mask("ab", (2, 3)), None), ("_,a", mask("bc", (3, 4)), None),
+            ("1,a", mask("bc", (3, 4)), None), ("a,0", mask("ab", (2, 3)), None), ("_,a", mask("b", 3), None),
+            ("_,a,1..2", mask("b", 3), None), ("rest,a", mask("c", 4), None),
+            ("a", at(1, 0, 1), None), ("_,a", at(2, -3), None), ("rest,a", at(3, 0), None),
+            ("a,b", at(0, 1), at(2, -1)), ("_,a,b", at(0, 2, 2), at(3, -2, 0)), ("1,a,b", at(0, 2), at(3, 3)),
+            ("_,a,^1", at(2, 0), None), ("0..0,a,b", at(1, 1), np.array([[0], [3]])),
+            ("a,b,_|-1", at(1, 0), at(0, 2)), ("rest,1,a", at(0, 3), None),
+            ("rest", None, None), ("rest,0", None, None), ("0,rest,^1", None, None), ("rest,new", None, None),
+            ("1,rest", None, None), ("_,1,2,rest", None, None)]
+
+
+def build_array_indices(c: Cases):
+    """An array between the brackets (decision 0048): read, written, and updated in place."""
+    def arguments(x, spec, a, b, **more):
+        return {"x": x, "index": spec} | {k: v for k, v in (("a", a), ("b", b)) if v is not None} | more
+
+    def label(dt, shape, spec, k):
+        return f"{dt}/{shape_label(shape)}/{spec}#{k}"
+    for shape in [(), (7,), (3, 4), (2, 3, 4)]:
+        for k, (spec, a, b) in enumerate(array_indices(shape)):
+            where = nim_index(spec, shape, a, b)
+            for dt in ["float64", "int16", "bool"]:
+                x = shaped(f"arrays/{dt}/{shape}", dt, shape)
+                c.add_call("getitem", label(dt, shape, spec, k), arguments(x, spec, a, b), x[where])
+            for dt in ["float32", "uint8", "bool"]:
+                x = shaped(f"arrays/{dt}/{shape}", dt, shape)
+                picked = x[where].shape
+                values = [("number", True if dt == "bool" else 7), ("each", shaped(f"arrays/{dt}/each/{k}", dt, picked))]
+                if len(picked) > 1:
+                    values.append(("last", shaped(f"arrays/{dt}/last/{k}", dt, picked[-1:])))
+                values.append(("one", shaped(f"arrays/{dt}/one", dt, (1,))))
+                for name, value in values:
+                    out = x.copy()
+                    out[where] = value
+                    c.add_call("setitem", f"{label(dt, shape, spec, k)}={name}", arguments(x, spec, a, b, value=value), out)
+            for f, dt, number in [("iadd", "int16", 3), ("imul", "float64", 0.5), ("ipow", "float64", 2),
+                                  ("isub", "float32", 1)]:
+                x = shaped(f"arrays/{dt}/{shape}", dt, shape)
+                each = shaped(f"arrays/{dt}/update/{k}", dt, x[where].shape)
+                for name, value in [("number", number)] + ([] if f == "ipow" else [("each", each)]):
+                    out = x.copy()
+                    with np.errstate(all="ignore"):
+                        out[where] = INPLACE[f](out[where], value)
+                    c.add_call(f, f"{label(dt, shape, spec, k)}/{name}", arguments(x, spec, a, b, x2=value), out)
 
 
 def build_formula_gaps(c: Cases):
