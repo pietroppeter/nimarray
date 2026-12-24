@@ -4,6 +4,10 @@ nimcache/
 # every page is generated (docs/all.nim) and built by CI (.github/workflows/ci.yml)
 *.html
 docs/assets/site.css
+# the files for agents, written by the same build (docs/llms.nim)
+docs/llms.txt
+docs/api/
+docs/coverage/index.md
 _site/
 # compiled binaries
 docs/all

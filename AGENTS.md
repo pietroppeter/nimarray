@@ -251,6 +251,22 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The rule on examples is a trial (Pietro: "adopt it now and see if we need to allow for
   exceptions later"). When it gets in the way, say so in the pull request: an exception is a
   new decision record, not a quiet skip.
+- **The site serves the same to agents** (decision 0031): `llms.txt` at its root, a small map
+  in Markdown; the Reference as Markdown and JSON, an index of one line per name and a file per
+  module (`api/index.md`, `api/nimarray-functions.md`, and `.json` beside each); the coverage
+  map as `coverage/index.md`. `docs/llms.nim` writes them when the site is built, from the
+  source, `sitePages` (`docs/site.nim`), the posts, `reference/PIN` and the coverage map.
+- **`llms.txt` is kept up to date as the library moves** (Pietro, 24 December 2026). Most of
+  it follows by being rebuilt. What is written by hand is `lede` and `toKnow` in
+  `docs/llms.nim`, the few things a user's agent must know first: a pull request that changes
+  the public interface reads them and changes what is no longer true, in the same pull request.
+  A new living page adds its line to `sitePages`, which gives it its card on the home page and
+  its line in `llms.txt`.
+- `nim r tools/agentfiles.nim` (in CI, after the pages are built) fails when a link of
+  `llms.txt` or of a file it leads to leads nowhere, when a file for agents is longer than
+  80,000 characters (an agent's fetch tool drops the end of a longer one: split it, a module by
+  section), when a page is not in `llms.txt`, or when a page does not name `llms.txt` and its
+  Markdown twin in its head (`usePage` does it; `markdown = "index.md"` names a twin).
 - **The user guide** (roadmap step `user-guide`, planned) will be a living page too: where a
   user starts, with examples that CI runs on the three targets. From the day it exists, a
   pull request that changes the public interface updates the guide in the same pull request.
@@ -360,11 +376,13 @@ tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_revi
   conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
+  agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
 docs/                   the site: every page is a nimib notebook, built by Nim 2
   all.nim               builds every page in one program; a new page adds its import here, a post nothing
   theme.nim             the look: fonts, colours, every CSS rule
   blocks.nim            the blocks of the pages, the pin, and usePage / usePost
-  site.nim              the data the living pages share
+  site.nim              the data the living pages share; sitePages, the list of the living pages
+  llms.nim              writes llms.txt, the Reference in Markdown and JSON, the coverage map in Markdown
   review.nim            the review mode (tabelline's, copied unchanged), assets/review.js
   data/roadmap.json     the roadmap
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
@@ -487,7 +505,7 @@ nbSave
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
 - A living page (home, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
-  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
+  is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
   `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files

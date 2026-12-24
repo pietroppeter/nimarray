@@ -28,7 +28,8 @@ func plural(n: int, one, many: string): string = $n & " " & (if n == 1: one else
 nbInit
 nb.doc.filename = docsDir / "api" / "index.html"
 nb.usePage(section = "Reference", cadence = "kept up to date", title = "Reference · nimarray", homeHref = "../",
-           description = "Every name nimarray exports: its signature, what it does, and a small example that is run on every push.")
+           description = "Every name nimarray exports: its signature, what it does, and a small example that is run on every push.",
+           markdown = "index.md")
 
 nbTitle "Reference · kept up to date", "Reference", """
 Every name nimarray exports, module by module: its signature, what it does, and a small
@@ -70,6 +71,14 @@ runs on every push and fails when a name has no doc comment, when a proc, func, 
 or iterator has no example, when an example does not print what it says, or when the coverage
 map calls a function done and no module exports it.
 """, nkDone, "How it stays true")
+
+nbNote("""
+The same Reference is served as plain files, for a coding agent or a program: an
+[index in Markdown](index.md) with one line per name, a Markdown file per module (such as
+[nimarray/functions](nimarray-functions.md)), and the same as JSON ([index.json](index.json)).
+Each is short enough for an agent to read whole, and [llms.txt](../llms.txt) is the map that
+leads to them.
+""", nkInfo, "For agents: Markdown and JSON")
 
 for m in api:
   var text = &"## `{m.name}`\n\n{m.doc}\n\n"
