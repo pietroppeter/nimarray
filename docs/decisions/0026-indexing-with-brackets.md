@@ -1,7 +1,7 @@
 ---
-title: Indexing with brackets is written with Nim's ranges and means what Python means
+title: Indexing with brackets is Nim's, in syntax and in meaning
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -31,26 +31,35 @@ Two facts weigh on the choice.
 
 ## Decision
 
-Proposed, for Pietro to choose among the options below. The recommendation is the first.
+Pietro, 24 December 2026, on the three options this record proposed (Nim's ranges with
+Python's meaning for the rest; Python's text in a string; no brackets): "Brackets should be
+done as in nim both syntax and semantics 1 .. 2 preferred over 1 ..< 3 (same meaning) but
+both supported. ^1 instead of -1".
 
-1. **Nim's ranges, Python's meaning for everything else.** `a[1]` is a row and the axis goes;
-   `a[1, 2]` is one element, as an array with no axes; `a[0 ..< 2, 1 ..< 3]` is a block;
-   `a[whole, 0]` is a column; `a[0 ..< 10 | 2]` takes every second item; a negative number
-   counts from the end, as in Python. `..` keeps Nim's meaning (the end is included) and
-   `..<` is Python's `:`. A range is a view, as `slice` is (decision 0012). `a[i, j] = x`
-   writes. `item`, `slice` and `take` stay.
-2. **Python's own text, in a string**: `a["1:5, :, 0"]`. Nothing to learn for a Python user,
-   and a mistake in the text is found only when the program runs; a variable inside the text
-   needs formatting.
-3. **No brackets**: keep the functions only. Nothing to decide and nothing to learn twice;
-   every Python example has to be translated by hand.
+- **The brackets are Nim's.** `a[1]` is a row and the axis goes; `a[1, 2]` is one element, as
+  an array with no axes; `a[0 .. 1, 1 .. 2]` is a block.
+- **`..` includes its end**, as everywhere in Nim, and is the spelling the documentation
+  uses. `..<` leaves the end out and is supported: `1 .. 2` and `1 ..< 3` are the same.
+- **From the end is `^`**: `a[^1]` is the last row, `a[1 .. ^1]` everything but the first. A
+  negative number is not an index: it fails, as it does on a seq. (The functions keep
+  Python's convention where the standard gives it: `axis = -1`, and the indices of `take`.)
+- A range is a view, as `slice` is (decision 0012). `a[i, j] = x` writes. `item`, `slice`
+  and `take` stay.
+- A step is written after a bar, as in Arraymancer: `a[0 .. 9 | 2]`.
+- **Open: how a whole axis is written**, Python's lone `:`. `a[0 .. ^1, 0]` is plain Nim and
+  always works. Whether there is a shorter spelling beside it (Arraymancer's `_`, which takes
+  a macro on the brackets, or a word) is asked separately and recorded in the record that
+  follows this one.
 
 ## Consequences
 
-- With the first option, the brackets are a thin layer over `slice`, `squeeze` and `item`,
-  written once in `functions.nim`; no backend changes. Indexing by an array of integers or of
-  bools (`a[mask]`) is not part of this record: it is `take` and `where` today.
+- The brackets are a thin layer over `slice`, `squeeze` and `item`, written once; no backend
+  changes. The try-out (`docs/devlog/data/the_first_thirty_functions/brackets.nim`) runs on
+  Nim 2, on Nimony and on JavaScript with this meaning.
+- A Python user meets one difference at the brackets and it is Nim's: the end is included.
+  The doc comment of the brackets says so, with an example.
+- Indexing by an array of integers or of bools (`a[mask]`) is not part of this record: it is
+  `take` and `where` today.
 - The page *Nim 2 and Nimony* gains a row: two indices of different kinds are a template, not
   a generic, because Nimony checks a generic when it is declared.
-- Whatever is chosen, the trap of the included end is named in the doc comment of the
-  brackets, with an example.
+- It is built in the roadmap step *Operators and brackets*.

@@ -559,6 +559,16 @@ a[-1, 1 .. 2]         [9, 10]
 It is not in the library: it waits for the answer. The word for a whole axis (`whole` here;
 Python's lone `:`) is open too: Arraymancer's `_` cannot be declared as a plain name on
 either compiler.
+
+**Pietro's answer** (24 December 2026): none of the three as written. "Brackets should be
+done as in nim both syntax and semantics 1 .. 2 preferred over 1 ..< 3 (same meaning) but
+both supported. ^1 instead of -1". So `..` includes its end, the end of an axis is `^1`, and
+a negative number is not an index. [Decision 0026](../../decisions/) is accepted with that
+meaning, and the try-out in the fold below was rewritten to it: `a[0 .. 1, 1 .. 2]` is the
+block above, `a[^1]` the last row, `a[0 .. ^1, 0]` a column. How a whole axis is written more
+briefly is still open: Arraymancer's `_` is turned into a value by a macro on its brackets,
+and the same idea runs on the three targets here (`underscore.nim`, in the fold). It is built in the step *Operators and brackets* of the
+[roadmap](../../roadmap/).
 """, nkQuestion, "For Pietro: how indexing with brackets is written (decision 0026)")
 
 nbText: &"""
@@ -590,7 +600,8 @@ the speed items was done, and no time was measured in this step:
   three targets. The reductions are checked on reversed, stepped and transposed views.
 - `nan`, `inf` and `pi` are constants of the library, spelled as Python does.
 - The step *An open set of backends* can start: it now has a real list of requests to open.
-- Indexing with brackets waits for decision 0026.
+- Indexing with brackets is Nim's, in syntax and meaning (decision 0026, accepted after
+  this post was written); it is built in the step *Operators and brackets*.
 
 ## Sources
 
