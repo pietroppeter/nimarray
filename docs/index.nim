@@ -58,6 +58,8 @@ nbCards "the pages of the site":
     nbText "The phases, their steps, who is working on each and when each is done."
   nbCard("Coverage map", "coverage/", "kept up to date", nkReference):
     nbText "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."
+  nbCard("Reference", "api/", "kept up to date", nkNim):
+    nbText "Every name nimarray exports, with its signature and a small example, read from the source."
   nbCard("Side quests", "side-quests/", "kept up to date", nkInfo):
     nbText "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."
   nbCard("Nim 2 and Nimony", "two-compilers/", "kept up to date", nkNim):

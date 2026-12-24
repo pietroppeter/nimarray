@@ -47,6 +47,11 @@ jobs:
       - name: Tests on Nim
         run: nim r tests/all.nim
 
+      # every exported name has a doc comment, every function an example that prints what it
+      # says (decision 0017)
+      - name: The API reference
+        run: nim r --hints:off tools/apidoc.nim --check
+
       # decision 0008: the reference implementation also runs on Nim's JavaScript backend
       # (Node is on the runner)
       - name: Tests on JavaScript

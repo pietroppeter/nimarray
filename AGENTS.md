@@ -78,6 +78,29 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - `uv run tools/coverage.py` rewrites the coverage map from the standard's stubs, keeping
   `status` and `note`; run it when the pin moves.
 
+## The API reference
+
+- The page *Reference* (`docs/api.nim`) is made from the source by `tools/apidoc.nim` when the
+  site is built: every exported name of every module under `src/`, its signature, its doc
+  comment and its examples. Nothing in it is written by hand, so it cannot fall behind
+  (decision 0017).
+- **Every exported name has a doc comment** (`##`, in Markdown, under the declaration; a
+  module's is at its top, and its first line says what the module is). Say what the name does
+  and where it differs from NumPy or the standard.
+- **Every exported proc, func, template, macro and iterator has a small example**: a ```nim
+  fence in its doc comment, followed by a ```text fence with what it prints. The example is a
+  few lines, starts from `import nimarray` (already there: do not write it) and ends with an
+  `echo`. For overloads, the first one carries the doc comment.
+- `nim r tools/apidoc.nim --check` (in CI, on Nim 2) runs every example and fails when a name
+  has no doc comment, a function has no example, an example does not print its ```text fence,
+  or the coverage map says a function is `done` and no module exports it. Run it before
+  pushing a change to `src/`. The examples show; the referee proves (the values are tested
+  against NumPy on the three targets by difftest, not here).
+- A line `# ---- name` in a module starts a section: the names under it are grouped under that
+  heading on the page. Use the standard's section names where they fit.
+- Something not meant for users is not exported, or lives in a module whose doc comment says
+  it is internal.
+
 ## Writing for two compilers
 
 - Run the tests the three ways before pushing: `nim r tests/all.nim`, `sh tools/nimonytest.sh`
@@ -150,6 +173,7 @@ tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_revi
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test; candidates.nim is what it runs today
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
+  apidoc.nim            the API as data, from the source; --check keeps the Reference honest
 docs/                   the site: every page is a nimib notebook, built by Nim 2
   all.nim               builds every page in one program; a new page adds its import here
   theme.nim             the look: fonts, colours, every CSS rule
@@ -159,6 +183,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/roadmap.json     the roadmap
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
+  api.nim               the page Reference: every exported name, its doc comment and examples
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
   switches.nim          the page Switches: the compile switches the library reads
@@ -258,7 +283,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, coverage map, side quests, Nim 2 and Nimony, switches, decisions, this one)
+- A living page (home, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
