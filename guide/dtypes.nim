@@ -22,8 +22,8 @@ var fits = false
 echo promote(dtUint64, dtInt64, fits), " ", fits
 
 # ---- division
-echo fails(small / 2)
-echo astype(small, dtFloat64) / 2
+echo small / 2
+echo dtype(small / 2), " ", small // 2
 
 # ---- cast
 let measured = asarray(@[1.9, -1.9, 254.6, 300.0, nan])

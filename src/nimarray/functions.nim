@@ -44,9 +44,9 @@ proc apply*(op: BinaryOp; x1, x2: Array): Array {.canFail.} =
   ## ```
   let d1 = dtype(x1)
   let d2 = dtype(x2)
-  if d1 == d2: result = binary(op, x1, x2)
+  if d1 == d2 and operandDType(op, d1) == d1: result = binary(op, x1, x2)
   else:
-    let t = resultType(d1, d2)
+    let t = operandDType(op, resultType(d1, d2))
     result = binary(op, astype(x1, t, copy = false), astype(x2, t, copy = false))
 
 proc apply*(op: UnaryOp; x: Array): Array {.canFail.} =
@@ -93,32 +93,36 @@ proc multiply*(x1, x2: Array): Array {.canFail.} =
   result = apply(bMultiply, x1, x2)
 
 proc divide*(x1, x2: Array): Array {.canFail.} =
-  ## The quotient of each pair of elements. For floats, as the standard says; NumPy also divides
-  ## integers, into a `float64`: that is not here yet.
+  ## The quotient of each pair of elements. Two arrays of integers give floats (`float64`), as
+  ## in NumPy: the standard leaves it open. For a whole quotient, `floorDivide`.
   ##
   ## ```nim
   ## echo divide(asarray(@[1.0, 2.0]), asarray(@[4.0, 0.0]))
+  ## echo divide(asarray(@[7, 8]), asarray(@[2, 2]))
   ## ```
   ## ```text
   ## [0.25, inf]
+  ## [3.5, 4.0]
   ## ```
   result = apply(bDivide, x1, x2)
 
 proc floorDivide*(x1, x2: Array): Array {.canFail.} =
-  ## The quotient of each pair of integers, rounded down (not towards zero). Dividing by zero
-  ## gives 0, as in NumPy. The standard's `floor_divide`; floats are not here yet.
+  ## The quotient of each pair of elements, rounded down (not towards zero). An integer divided
+  ## by zero gives 0, as in NumPy; a float gives an infinity or a NaN. The standard's
+  ## `floor_divide`.
   ##
   ## ```nim
   ## echo floorDivide(asarray(@[7, -7, 7]), asarray(@[2, 2, 0]))
+  ## echo floorDivide(asarray(@[7.5, -7.5]), asarray(@[2.0, 2.0]))
   ## ```
   ## ```text
   ## [3, -4, 0]
+  ## [3.0, -4.0]
   ## ```
   result = apply(bFloorDivide, x1, x2)
 
 proc remainder*(x1, x2: Array): Array {.canFail.} =
-  ## The remainder of each division of integers, with the sign of the divisor, as Python's `%`.
-  ## Floats are not here yet.
+  ## The remainder of each `floorDivide`, with the sign of the divisor, as Python's `%`.
   ##
   ## ```nim
   ## echo remainder(asarray(@[7, -7]), asarray(@[3, 3]))
@@ -139,6 +143,19 @@ proc negative*(x: Array): Array {.canFail.} =
   ## ```
   result = apply(uNegative, x)
 
+proc positive*(x: Array): Array {.canFail.} =
+  ## Each element as it is, in a new array: what `+x` is. The standard has it beside
+  ## `negative`. For numbers, not for bools.
+  ##
+  ## ```nim
+  ## let x = asarray(@[1.5, -2.0])
+  ## echo positive(x), " ", sharesMemory(positive(x), x)
+  ## ```
+  ## ```text
+  ## [1.5, -2.0] false
+  ## ```
+  result = apply(uPositive, x)
+
 proc abs*(x: Array): Array {.canFail.} =
   ## The absolute value of each element.
   ##
@@ -149,6 +166,57 @@ proc abs*(x: Array): Array {.canFail.} =
   ## [1.5, 2.0]
   ## ```
   result = apply(uAbs, x)
+
+proc pow*(x1, x2: Array): Array {.canFail.} =
+  ## Each element of `x1` to the power of its pair in `x2`: the operator `^`. For floats within 2
+  ## units in the last place of NumPy's value (decision 0009). Integers wrap around as a product
+  ## does, and an integer to a negative power fails, as in NumPy: its answer would not be an
+  ## integer.
+  ##
+  ## ```nim
+  ## echo pow(asarray(@[2.0, 3.0]), asarray(@[3, 2]))
+  ## echo pow(asarray(@[2, 3]), asarray(@[10, 2])), " ", fails(pow(asarray(@[2]), asarray(@[-1])))
+  ## ```
+  ## ```text
+  ## [8.0, 9.0]
+  ## [1024, 9] true
+  ## ```
+  result = apply(bPow, x1, x2)
+
+proc square*(x: Array): Array {.canFail.} =
+  ## Each element times itself: `x * x`, and what `x ^ 2` computes.
+  ##
+  ## ```nim
+  ## echo square(asarray(@[1.5, -2.0]))
+  ## ```
+  ## ```text
+  ## [2.25, 4.0]
+  ## ```
+  result = multiply(x, x)
+
+proc reciprocal*(x: Array): Array {.canFail.} =
+  ## One divided by each element. For floats.
+  ##
+  ## ```nim
+  ## echo reciprocal(asarray(@[4.0, -0.5]))
+  ## ```
+  ## ```text
+  ## [0.25, -2.0]
+  ## ```
+  if not supports(uSqrt, dtype(x)): fail("reciprocal is not here for " & name(dtype(x)) & ": it is for floats")
+  result = divide(filled(dtype(x), @[], scalar(1), backend(x)), x)
+
+proc sign*(x: Array): Array {.canFail.} =
+  ## 1 for each element above zero, -1 for each below, 0 for a zero, and a NaN for a NaN, in the
+  ## array's own dtype.
+  ##
+  ## ```nim
+  ## echo sign(asarray(@[2.5, -0.1, 0.0])), " ", sign(asarray(@[-7, 7]))
+  ## ```
+  ## ```text
+  ## [1.0, -1.0, 0.0] [-1, 1]
+  ## ```
+  result = apply(uSign, x)
 
 # ---- Maths
 
@@ -211,8 +279,247 @@ proc cos*(x: Array): Array {.canFail.} =
   ## ```
   result = apply(uCos, x)
 
+proc expm1*(x: Array): Array {.canFail.} =
+  ## e to the power of each element, minus 1, for floats: `exp(x) - 1` without losing the digits
+  ## of a small `x`. Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## let x = asarray(@[1e-10])
+  ## echo expm1(x), " ", exp(x) - 1
+  ## ```
+  ## ```text
+  ## [1.00000000005e-10] [1.000000082740371e-10]
+  ## ```
+  result = apply(uExpm1, x)
+
+proc log1p*(x: Array): Array {.canFail.} =
+  ## The natural logarithm of 1 plus each element, for floats: `log(1 + x)` without losing the
+  ## digits of a small `x`. Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo log1p(asarray(@[0.0, -1.0]))
+  ## ```
+  ## ```text
+  ## [0.0, -inf]
+  ## ```
+  result = apply(uLog1p, x)
+
+proc log2*(x: Array): Array {.canFail.} =
+  ## The logarithm in base 2 of each element, for floats. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo log2(asarray(@[8.0, 0.25]))
+  ## ```
+  ## ```text
+  ## [3.0, -2.0]
+  ## ```
+  result = apply(uLog2, x)
+
+proc log10*(x: Array): Array {.canFail.} =
+  ## The logarithm in base 10 of each element, for floats. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo log10(asarray(@[100.0, 1.0]))
+  ## ```
+  ## ```text
+  ## [2.0, 0.0]
+  ## ```
+  result = apply(uLog10, x)
+
+proc logaddexp*(x1, x2: Array): Array {.canFail.} =
+  ## `log(exp(x1) + exp(x2))` for each pair of floats, computed without the two `exp`, which are
+  ## infinite above 709: how probabilities kept as logarithms are added.
+  ##
+  ## ```nim
+  ## echo logaddexp(asarray(@[1000.0]), asarray(@[1000.0]))
+  ## echo log(exp(asarray(@[1000.0])) + exp(asarray(@[1000.0])))
+  ## ```
+  ## ```text
+  ## [1000.6931471805599]
+  ## [inf]
+  ## ```
+  result = apply(bLogaddexp, x1, x2)
+
+proc tan*(x: Array): Array {.canFail.} =
+  ## The tangent of each element, in radians, for floats. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo tan(asarray(@[0.0]))
+  ## ```
+  ## ```text
+  ## [0.0]
+  ## ```
+  result = apply(uTan, x)
+
+proc asin*(x: Array): Array {.canFail.} =
+  ## The angle, in radians, whose sine is each element, for floats: Nim's `arcsin`. Outside -1
+  ## and 1 there is none: a NaN.
+  ## Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo asin(asarray(@[0.0, 2.0]))
+  ## ```
+  ## ```text
+  ## [0.0, nan]
+  ## ```
+  result = apply(uAsin, x)
+
+proc acos*(x: Array): Array {.canFail.} =
+  ## The angle, in radians, whose cosine is each element, for floats: Nim's `arccos`. Outside -1
+  ## and 1 there is none: a NaN.
+  ## Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo acos(asarray(@[1.0, 2.0]))
+  ## ```
+  ## ```text
+  ## [0.0, nan]
+  ## ```
+  result = apply(uAcos, x)
+
+proc atan*(x: Array): Array {.canFail.} =
+  ## The angle, in radians, whose tangent is each element, for floats: Nim's `arctan`. For the
+  ## angle of a point, `atan2`.
+  ## Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo atan(asarray(@[0.0]))
+  ## ```
+  ## ```text
+  ## [0.0]
+  ## ```
+  result = apply(uAtan, x)
+
+proc atan2*(x1, x2: Array): Array {.canFail.} =
+  ## The angle, in radians between -pi and pi, of the point whose height is `x1` and whose
+  ## distance to the right is `x2`: height first, as in every language. For floats. Within
+  ## 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo atan2(asarray(@[0.0, 1.0, 0.0]), asarray(@[1.0, 0.0, -1.0])) / pi
+  ## ```
+  ## ```text
+  ## [0.0, 0.5, 1.0]
+  ## ```
+  result = apply(bAtan2, x1, x2)
+
+proc sinh*(x: Array): Array {.canFail.} =
+  ## The hyperbolic sine of each element, for floats. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo sinh(asarray(@[0.0]))
+  ## ```
+  ## ```text
+  ## [0.0]
+  ## ```
+  result = apply(uSinh, x)
+
+proc cosh*(x: Array): Array {.canFail.} =
+  ## The hyperbolic cosine of each element, for floats. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo cosh(asarray(@[0.0]))
+  ## ```
+  ## ```text
+  ## [1.0]
+  ## ```
+  result = apply(uCosh, x)
+
+proc tanh*(x: Array): Array {.canFail.} =
+  ## The hyperbolic tangent of each element, for floats: every number squeezed between -1 and 1. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo tanh(asarray(@[0.0, 100.0]))
+  ## ```
+  ## ```text
+  ## [0.0, 1.0]
+  ## ```
+  result = apply(uTanh, x)
+
+proc asinh*(x: Array): Array {.canFail.} =
+  ## The number whose hyperbolic sine is each element, for floats: Nim's `arcsinh`. Within 2 units in the last place of NumPy's
+  ## value (decision 0009).
+  ##
+  ## ```nim
+  ## echo asinh(asarray(@[0.0]))
+  ## ```
+  ## ```text
+  ## [0.0]
+  ## ```
+  result = apply(uAsinh, x)
+
+proc acosh*(x: Array): Array {.canFail.} =
+  ## The number whose hyperbolic cosine is each element, for floats: Nim's `arccosh`. Below 1
+  ## there is none: a NaN.
+  ## Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo acosh(asarray(@[1.0, 0.5]))
+  ## ```
+  ## ```text
+  ## [0.0, nan]
+  ## ```
+  result = apply(uAcosh, x)
+
+proc atanh*(x: Array): Array {.canFail.} =
+  ## The number whose hyperbolic tangent is each element, for floats: Nim's `arctanh`. At 1 it is
+  ## infinite, and beyond it a NaN.
+  ## Within 2 units in the last place of NumPy's value (decision 0009).
+  ##
+  ## ```nim
+  ## echo atanh(asarray(@[0.0, 1.0, 2.0]))
+  ## ```
+  ## ```text
+  ## [0.0, inf, nan]
+  ## ```
+  result = apply(uAtanh, x)
+
+proc hypot*(x1, x2: Array): Array {.canFail.} =
+  ## The length of the long side of a right triangle whose other sides are `x1` and `x2`:
+  ## `sqrt(x1 ^ 2 + x2 ^ 2)`, without the squares, which can be too large to write. For floats.
+  ##
+  ## ```nim
+  ## echo hypot(asarray(@[3.0, 1e200]), asarray(@[4.0, 0.0]))
+  ## ```
+  ## ```text
+  ## [5.0, 1e+200]
+  ## ```
+  result = apply(bHypot, x1, x2)
+
+proc copysign*(x1, x2: Array): Array {.canFail.} =
+  ## Each element of `x1` with the sign of its pair in `x2`, a zero's sign included. For floats.
+  ## A NaN in `x2` counts as positive (NumPy reads the bit of its sign, which not every target can).
+  ##
+  ## ```nim
+  ## echo copysign(asarray(@[1.0, -2.0]), asarray(@[-0.0, 5.0]))
+  ## ```
+  ## ```text
+  ## [-1.0, 2.0]
+  ## ```
+  result = apply(bCopysign, x1, x2)
+
+proc nextafter*(x1, x2: Array): Array {.canFail.} =
+  ## The float next to each element of `x1`, on the way to its pair in `x2`: there is no other
+  ## between the two, in the array's own dtype.
+  ##
+  ## ```nim
+  ## echo nextafter(asarray(@[1.0]), asarray(@[2.0]))
+  ## echo nextafter(asarray(@[1.0], dtFloat32), asarray(@[2.0], dtFloat32))
+  ## ```
+  ## ```text
+  ## [1.0000000000000002]
+  ## [1.0000001192092896]
+  ## ```
+  result = apply(bNextafter, x1, x2)
+
 proc floor*(x: Array): Array {.canFail.} =
-  ## Each element rounded down. For floats; integers are not here yet.
+  ## Each element rounded down, in the array's own dtype. Integers stay as they are.
   ##
   ## ```nim
   ## echo floor(asarray(@[1.5, -1.5]))
@@ -223,7 +530,7 @@ proc floor*(x: Array): Array {.canFail.} =
   result = apply(uFloor, x)
 
 proc ceil*(x: Array): Array {.canFail.} =
-  ## Each element rounded up. For floats; integers are not here yet.
+  ## Each element rounded up, in the array's own dtype. Integers stay as they are.
   ##
   ## ```nim
   ## echo ceil(asarray(@[1.5, -1.5]))
@@ -234,7 +541,7 @@ proc ceil*(x: Array): Array {.canFail.} =
   result = apply(uCeil, x)
 
 proc trunc*(x: Array): Array {.canFail.} =
-  ## Each element rounded towards zero. For floats; integers are not here yet.
+  ## Each element rounded towards zero, in the array's own dtype. Integers stay as they are.
   ##
   ## ```nim
   ## echo trunc(asarray(@[1.5, -1.5]))
@@ -450,6 +757,31 @@ proc isfinite*(x: Array): Array {.canFail.} =
   ## ```
   result = apply(uIsfinite, x)
 
+proc isinf*(x: Array): Array {.canFail.} =
+  ## Whether each element is an infinity, of either sign: an array of bools.
+  ##
+  ## ```nim
+  ## echo isinf(asarray(@[1.0, -inf, nan]))
+  ## ```
+  ## ```text
+  ## [false, true, false]
+  ## ```
+  result = apply(uIsinf, x)
+
+proc signbit*(x: Array): Array {.canFail.} =
+  ## Whether each element has a minus sign, for floats: an array of bools. It is `x < 0`, but
+  ## for -0.0, which has the sign and is not less than zero. A NaN counts as positive (NumPy
+  ## reads the bit of its sign, which not every target can).
+  ##
+  ## ```nim
+  ## let x = asarray(@[-1.5, -0.0, 0.0])
+  ## echo signbit(x), " ", x < 0
+  ## ```
+  ## ```text
+  ## [true, true, false] [true, false, false]
+  ## ```
+  result = apply(uSignbit, x)
+
 proc where*(condition, x1, x2: Array): Array {.canFail.} =
   ## An array that takes each element from `x1` where the condition is true and from `x2`
   ## where it is false. The three shapes broadcast, and the answer has the dtype that holds
@@ -468,6 +800,83 @@ proc where*(condition, x1, x2: Array): Array {.canFail.} =
   else:
     let t = resultType(d1, d2)
     result = select(condition, astype(x1, t, copy = false), astype(x2, t, copy = false))
+
+# ---- Bits
+
+proc bitwiseAnd*(x1, x2: Array): Array {.canFail.} =
+  ## The bits that both integers of each pair have: `and` between arrays. Two bools give a bool.
+  ## The standard's `bitwise_and`.
+  ##
+  ## ```nim
+  ## echo bitwiseAnd(asarray(@[12, 5]), asarray(@[10, 1]))
+  ## ```
+  ## ```text
+  ## [8, 1]
+  ## ```
+  result = apply(bBitwiseAnd, x1, x2)
+
+proc bitwiseOr*(x1, x2: Array): Array {.canFail.} =
+  ## The bits that either integer of each pair has: `or` between arrays. Two bools give a bool.
+  ## The standard's `bitwise_or`.
+  ##
+  ## ```nim
+  ## echo bitwiseOr(asarray(@[12, 5]), asarray(@[10, 1]))
+  ## ```
+  ## ```text
+  ## [14, 5]
+  ## ```
+  result = apply(bBitwiseOr, x1, x2)
+
+proc bitwiseXor*(x1, x2: Array): Array {.canFail.} =
+  ## The bits that exactly one integer of each pair has: `xor` between arrays. Two bools give a
+  ## bool. The standard's `bitwise_xor`.
+  ##
+  ## ```nim
+  ## echo bitwiseXor(asarray(@[12, 5]), asarray(@[10, 1]))
+  ## ```
+  ## ```text
+  ## [6, 4]
+  ## ```
+  result = apply(bBitwiseXor, x1, x2)
+
+proc bitwiseInvert*(x: Array): Array {.canFail.} =
+  ## Every bit of each integer turned around: `not` before an array. For a signed integer it is
+  ## `-x - 1`; a bool is turned around. The standard's `bitwise_invert`.
+  ##
+  ## ```nim
+  ## echo bitwiseInvert(asarray(@[0, 5])), " ", bitwiseInvert(asarray(@[0, 5], dtUint8))
+  ## ```
+  ## ```text
+  ## [-1, -6] [255, 250]
+  ## ```
+  result = apply(uBitwiseInvert, x)
+
+proc bitwiseLeftShift*(x1, x2: Array): Array {.canFail.} =
+  ## The bits of each integer of `x1` moved to the left, towards the large end, by its pair in
+  ## `x2`: `shl` between arrays. Each place doubles the number, until bits fall off the end. A
+  ## distance below zero, or of the whole width and more, gives 0, as in NumPy. The standard's
+  ## `bitwise_left_shift`.
+  ##
+  ## ```nim
+  ## echo bitwiseLeftShift(asarray(@[1, 3, 1], dtInt8), asarray(@[2, 1, 7], dtInt8))
+  ## ```
+  ## ```text
+  ## [4, 6, -128]
+  ## ```
+  result = apply(bBitwiseLeftShift, x1, x2)
+
+proc bitwiseRightShift*(x1, x2: Array): Array {.canFail.} =
+  ## The bits of each integer of `x1` moved to the right by its pair in `x2`: `shr` between
+  ## arrays. Each place halves the number and rounds down, so a negative one stays negative. The
+  ## standard's `bitwise_right_shift`.
+  ##
+  ## ```nim
+  ## echo bitwiseRightShift(asarray(@[12, 7, -7]), asarray(@[2, 1, 1]))
+  ## ```
+  ## ```text
+  ## [3, 3, -4]
+  ## ```
+  result = apply(bBitwiseRightShift, x1, x2)
 
 # ---- Creation
 

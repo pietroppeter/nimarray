@@ -124,4 +124,16 @@ in x1 uint64 3,4 : 18446744073709551615 0 68 13 3 41 66 69 73 30 78 76
 arg view str every-second
 arg x2 int 3
 out uint64 2,4 : 0 0 2 1 1 0 0 1
+case float64/3x4-0.3
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str whole
+arg x2 float 3fd3333333333333
+out float64 3,4 : 3fb368acc7134dac 3fb86043e3d1959c 3fb1a18d50c23038 3fbc7db332ef5264 3fd2157dfcf3d8f1 3f185cbf0ff7d000 3fd2b86afee0da97 3fa551daa27043f8 3fa3398cf6b17cc8 3fc06149c37091d8 3fcad97ec6baa578 3fc975e742891416
+case float32/3x4-0.3
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str whole
+arg x2 float 3fd3333333333333
+out float32 3,4 : 3d8eec10 3e22c493 3e5881fc 3e8f80f8 3e67d8cc 3d199060 3be83800 3e6039d8 3db751b8 3e8753e6 3e820269 3de46bd8
 """

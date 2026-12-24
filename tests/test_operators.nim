@@ -29,7 +29,8 @@ proc main() {.canFail.} =
     assert dtype(bools + 1) == dtInt64 and dtype(bools + 0.5) == dtFloat64
     assert fails(small + 300) and fails(300 * small)             # 300 is not an int8
     assert fails(asarray(@[1], dtUint8, backend) - (-1))         # nor -1 a uint8
-    assert fails(small / 2)                                      # integers divided: not here yet
+    assert dtype(small / 2) == dtFloat64 and dtype(small / small) == dtFloat64      # integers divided: floats
+    assert toFloat((small / 300)[2]) == 0.01 and dtype(bools / bools) == dtFloat64  # 300 need not fit an int8
     assert sameInts(shape(small + 1), @[3]) and sameInts(shape(reshape(small, @[3, 1]) * small), @[3, 3])
 
     # comparisons answer with bools, and a number too large for the dtype still compares
@@ -39,7 +40,9 @@ proc main() {.canFail.} =
     assert sameInts(toInts(astype(small > 1 and small < 3, dtInt64)), @[0, 1, 0])
     assert sameInts(toInts(astype(not (small > 1) or small == 3, dtInt64)), @[1, 0, 1])
     assert sameInts(toInts(astype(bools xor bools, dtInt64)), @[0, 0])
-    assert fails(small and small)                                # logic is for bools
+    # a bool beside an integer is a comparison that ran too early: `a and b == c`
+    assert dtype(small and small) == dtInt8 and dtype(bools and bools) == dtBool
+    assert fails(small and small == 1) and fails(1 or small == 1) and fails(bools xor 1) and fails(floats and floats)
     assert toBool(all(small == small)) and not toBool(any(small > 3))
 
     # Python's floor division and remainder, not Nim's div and mod

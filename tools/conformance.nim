@@ -205,6 +205,21 @@ template byName(f: string; a, b: untyped; y: var Array; known: var bool) =
   elif f == "greater_equal": y = a >= b
   elif f == "maximum": y = maximum(a, b)
   elif f == "minimum": y = minimum(a, b)
+  elif f == "pow": y = a ^ b
+  elif f == "atan2": y = atan2(a, b)
+  elif f == "hypot": y = hypot(a, b)
+  elif f == "logaddexp": y = logaddexp(a, b)
+  elif f == "copysign": y = copysign(a, b)
+  elif f == "nextafter": y = nextafter(a, b)
+  else: known = false
+
+template bitsByName(f: string; a, b: untyped; y: var Array; known: var bool) =
+  ## The same for the operators of bits, which take whole numbers and no float.
+  if f == "bitwise_and": y = a and b
+  elif f == "bitwise_or": y = a or b
+  elif f == "bitwise_xor": y = a xor b
+  elif f == "bitwise_left_shift": y = a shl b
+  elif f == "bitwise_right_shift": y = a shr b
   else: known = false
 
 template inPlaceByName(f: string; a, b: untyped; known: var bool) =
@@ -214,6 +229,7 @@ template inPlaceByName(f: string; a, b: untyped; known: var bool) =
   elif f == "itruediv": a /= b
   elif f == "ifloordiv": a //= b
   elif f == "imod": a %= b
+  elif f == "ipow": a ^= b
   else: known = false
 
 proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool): bool {.canFail.} =
@@ -252,7 +268,11 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
   elif c.args.len == 2 and hasArg(c, "x1") and hasArg(c, "x2"):
     let x1 = arg(c, "x1")
     let x2 = arg(c, "x2")
-    if x1.kind == "array" and x2.kind == "int": byName(f, input(c, "x1", backend, good), x2.intValue, y, known)
+    if f.len > 8 and f[0] == 'b' and f[1] == 'i':          # the bitwise functions
+      if x2.kind == "int": bitsByName(f, input(c, "x1", backend, good), x2.intValue, y, known)
+      elif x1.kind == "int": bitsByName(f, x1.intValue, input(c, "x2", backend, good), y, known)
+      else: result = false
+    elif x1.kind == "array" and x2.kind == "int": byName(f, input(c, "x1", backend, good), x2.intValue, y, known)
     elif x1.kind == "array" and x2.kind == "float": byName(f, input(c, "x1", backend, good), x2.floatValue, y, known)
     elif x1.kind == "int" and x2.kind == "array": byName(f, x1.intValue, input(c, "x2", backend, good), y, known)
     elif x1.kind == "float" and x2.kind == "array": byName(f, x1.floatValue, input(c, "x2", backend, good), y, known)
@@ -666,6 +686,13 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
                 intOr(arg(c, "stop"), unset), intOr(arg(c, "step"), 1))
     got = toRef(values(y))
     result = true
+  elif c.function == "square" or c.function == "reciprocal" or c.function == "positive":
+    let x = asarray(toValues(arrayArg(c, "x"), ok), backend)      # written with other functions
+    if c.function == "square": answer = square(x)
+    elif c.function == "reciprocal": answer = reciprocal(x)
+    else: answer = +x
+    got = toRef(values(answer))
+    result = true
   elif c.args.len == 1 and hasArg(c, "x"):
     let op = unaryNamed(c.function, ok)
     if not ok: return false
@@ -684,7 +711,7 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     let x2 = toValues(arrayArg(c, "x2"), ok)
     if not ok: return false
     let t = promote(x1.dtype, x2.dtype, ok)
-    if not ok or not supports(op, t):
+    if not ok or not supports(op, operandDType(op, t)):
       notYet = true
       return false
     got = toRef(values(apply(op, asarray(x1, backend), asarray(x2, backend))))

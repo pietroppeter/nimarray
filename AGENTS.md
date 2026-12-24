@@ -186,7 +186,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   how the buffers are read and written, `perFloatArithmetic` and its like make the operation a
   constant, `pairs` walks the items through the strides. A new elementwise operation is a
   name in `ops.nim`, a branch in a kernel of `kernels.nim` and a branch in the `per...`
-  template of its family. Keep each procedure that holds loops small (one family): a
+  template of its family. `supports` says for which dtypes it is, `operandDType` what its
+  arguments become first (integers that are divided become `float64`), and a maths function
+  that a target lacks or answers differently goes in `compat/maths.nim`. Keep each procedure that holds loops small (one family): a
   JavaScript engine does not optimise a function of thousands of lines. A template may not
   use a name another template injects (Nimony checks it when declared): write the loop in a
   procedure.
@@ -225,7 +227,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   is `add(a, b)`, and it adds nothing but the spelling. A number on either side becomes an
   array with no axes of the dtype NumPy gives it (`beside`): the array's own, `float64` for a
   float beside integers, `int64` for an integer beside bools. `//` and `%` are Python's;
-  `!=`, `>`, `>=` come from `==`, `<`, `<=`, as for every type in Nim. The matrix product is `∙`
+  `!=`, `>`, `>=` come from `==`, `<`, `<=`, as for every type in Nim. A power is `^`, and the
+  bits are Nim's words, `not`, `and`, `or`, `xor`, `shl`, `shr` (decision 0046): `-x ^ 2` is
+  `(-x) ^ 2`, so a formula is written `-(x ^ 2)`; and the operators on bits refuse a bool
+  beside an integer (`sameLogic`), where the functions promote as NumPy does. The matrix product is `∙`
   (U+2219, as strong as `*`), with `matmul` as its ASCII spelling; `@` is not defined on
   arrays (decision 0029). A new function of
   two arrays gets its operator there, with its five forms. A function of two arrays that
@@ -469,7 +474,7 @@ src/nimarray/           the library; version.nim has the version
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
-                        backends.nim (the macro declareBackends; its body is backendsbody.nim)
+                        maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim)
   compat/plugins/       Nimony's plugin for syntax.nim: index.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript

@@ -398,8 +398,10 @@
           "title": "The rest of the elementwise functions",
           "what": "The 35 elementwise names of the standard that are not started, on real numbers and bools: the inverse and hyperbolic trigonometry, `expm1`, `log1p`, `log2`, `log10`, `logaddexp`, `hypot`, `copysign`, `nextafter`, `sign`, `signbit`, `isinf`, `square`, `reciprocal`, `positive`, a power and its operator `^`, the bitwise functions and shifts with their operators, and integers divided into floats. Cases before code, as in The first thirty functions: a name in ops.nim, a branch in a kernel, NumPy's values on the three targets. `conj`, `real` and `imag` come with the step Complex numbers.",
           "done_when": "Every elementwise row of the coverage map says done for the real dtypes, and the operators the standard lists (`__pow__`, `__pos__`, `__lshift__`, `__rshift__`) are in the Reference.",
-          "status": "started",
-          "owner": "Build the remaining elementwise functions"
+          "status": "done",
+          "owner": "Build the remaining elementwise functions",
+          "post": "the-rest-of-the-elementwise-functions",
+          "pr": "104"
         },
         {
           "id": "casting-inspection",
@@ -448,14 +450,15 @@
           "title": "Complex numbers, for two compilers and a browser",
           "what": "Research before the step Complex numbers. What the reference does where complex numbers are hard: multiplication and division near the largest float, infinities, the branch cuts and the signs of zero, from the standard, C99's Annex G and NumPy's source, with a small table of cases asked of NumPy. What Nim 2, Nimony and JavaScript give today, and what other array libraries that run in a browser store. Two ways to store a complex array (pairs side by side, two buffers) as toys, timed on the three targets. How a user types one.",
           "done_when": "The post ships with its sources and measurements, and the step Complex numbers says how a complex array is stored and which cases the referee needs.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Research complex numbers for arrays"
         },
         {
           "id": "complex",
           "kind": "build",
           "title": "Complex numbers",
           "what": "The dtypes `complex64` and `complex128` on the three targets, after The rest of the elementwise functions and Casting (it widens every kernel they add): promotion, the kernels with NumPy's values (branch cuts and signed zeros included), `conj`, `real`, `imag`, `__complex__`. Nim 2 and Nimony do not have the same complex type, so the type is a compatibility piece (decision 0006), and JavaScript has none: the step measures what a complex array costs there and says how it is stored.",
-          "done_when": "The 56 rows of the coverage map that say started because complex is missing say done, and the conformance test runs complex cases on every backend and target.",
+          "done_when": "The rows of the coverage map that say started because complex is missing say done, and the conformance test runs complex cases on every backend and target.",
           "status": "planned",
           "needs": [
             "complex-research",

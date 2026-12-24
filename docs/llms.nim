@@ -33,6 +33,10 @@ const toKnow = """
   down, as Python's.
 - `astype` never fails on a number: a float loses its fraction, and one the integer cannot hold
   becomes the nearest it can (300.0 as `uint8` is 255; a NaN is 0). Integers wrap around.
+- A power is `x ^ 2`, not `x ** 2`. A minus in front goes first: `-x ^ 2` is `(-x) ^ 2`, so
+  write `-(x ^ 2)`. `not`, `and`, `or`, `xor`, `shl`, `shr` work on bools and on the bits of
+  integers; a comparison goes before `and`: write `(flags and 4) == 4`.
+- `/` on integers gives `float64`. `sqrt`, `exp` and the like take floats only: `astype` first.
 - The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis
   or an end left open (`a[1.._]`).
   What they give is a view, one element included.
