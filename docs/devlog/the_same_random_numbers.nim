@@ -360,7 +360,7 @@ block:
                    draw: draw, same: r["same_bits"].getInt, one: r["one_ulp"].getInt,
                    two: r["two_ulp"].getInt, more: r["more"].getInt)
   let t = tabella(rows, groupnameCol = "where", rownameCol = "draw"):
-    tabHeader &"How far from NumPy's, on {thousands(perDraw)} draws", "how many are the same, or 1, 2 or 3 units in the last place away"
+    tabHeader &"How far from NumPy's, on {thousands(perDraw)} draws", "how many are the same, or 1, 2, 3 last places off"
     colsLabel:
       same: "same"
       one: "1"
