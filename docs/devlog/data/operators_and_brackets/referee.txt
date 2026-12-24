@@ -1,0 +1,17 @@
+# What the referee printed after this step, on the three targets (24 December 2026):
+# the lines that count cases, for each backend.
+## nim
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu: 80 of 80 functions compared, 5940 of 5940 cases, 0 not yet, 0 need a capability it lacks, 84801 values, 0 errors
+conformance tape: 72 of 80 functions compared, 5725 of 5940 cases, 0 not yet, 215 need a capability it lacks, 82341 values, 0 errors
+## js
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu: 80 of 80 functions compared, 5940 of 5940 cases, 0 not yet, 0 need a capability it lacks, 84801 values, 0 errors
+conformance tape: 72 of 80 functions compared, 5725 of 5940 cases, 0 not yet, 215 need a capability it lacks, 82341 values, 0 errors
+## nimony
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu: 80 of 80 functions compared, 5940 of 5940 cases, 0 not yet, 0 need a capability it lacks, 84801 values, 0 errors
+conformance tape: 72 of 80 functions compared, 5725 of 5940 cases, 0 not yet, 215 need a capability it lacks, 82341 values, 0 errors

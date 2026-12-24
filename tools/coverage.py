@@ -78,10 +78,22 @@ def stubs_dir(version: str) -> tuple[pathlib.Path, str]:
     return folder, commit
 
 
+# How nimarray writes the operators it has (the step Operators and brackets). `!=`, `>` and
+# `>=` are not names of their own in Nim: they come with `==`, `<` and `<=`.
+OPERATORS = {
+    "__add__": "+", "__sub__": "-", "__mul__": "*", "__truediv__": "/", "__floordiv__": "//",
+    "__mod__": "%", "__neg__": "-", "__abs__": "abs", "__matmul__": "@",
+    "__eq__": "==", "__ne__": "==", "__lt__": "<", "__le__": "<=", "__gt__": "<", "__ge__": "<=",
+    "__and__": "and", "__or__": "or", "__xor__": "xor", "__invert__": "not",
+    "__getitem__": "[]", "__setitem__": "[]=",
+    "__float__": "toFloat", "__int__": "toInt", "__bool__": "toBool",
+}
+
+
 def nim_name(name: str) -> str:
     """The standard's snake_case in camelCase; a double-underscore method keeps its name."""
     if name.startswith("__"):
-        return name
+        return OPERATORS.get(name, name)
     head, *rest = name.split("_")
     return head + "".join(w.capitalize() for w in rest)
 

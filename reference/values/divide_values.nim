@@ -144,4 +144,34 @@ tol 0
 in x1 float32 1,1 : 3e813381
 in x2 float32 1 : bec37e2c
 out float32 1,1 : bf2930ba
+case number/float32/array-0.3
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 float 3fd3333333333333
+out float32 2,3 : c096cbb1 40c17cdf 408cb6ac c0c4d522 4087a22e c0931d1c
+case number/float32/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+out float32 2,3 : be594cf8 3e295ab7 3e68dec8 be2679fe 3e71979b be5ebd41
+case number/float32/array-4
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 int 4
+out float32 2,3 : beb4f46f 3ee82f73 3ea8db35 beec32f6 3ea2c29e beb08955
+case number/float64/array-0.3
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 float 3fd3333333333333
+out float64 2,3 : c004d95bbedfcc75 4010c16374a2b935 4018b20fcad64313 c0126da56c7f194e 4014a021e80d7dc4 40162c8172c77a68
+case number/float64/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+out float64 2,3 : bfd88eb620fec2d0 3fce8ea93573369a 3fc4bb83a0ad5fe8 bfcbc8896a285823 3fc8d2d8be24464f 3fc7171b608f6e81
+case number/float64/array-4
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 int 4
+out float64 2,3 : bfc904d47ea6288c 3fd41b4425901172 3fdda27959cdea16 bfd61d2ce89884c4 3fd8c028b0103084 3fda9bce89bc2c7c
 """

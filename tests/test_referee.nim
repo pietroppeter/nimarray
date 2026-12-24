@@ -7,6 +7,8 @@ assert selfTest() == 0
 let tally = difftest(true)
 assert tally.errors == 0
 # the promotion table, then every function that has values, on the CPU backend and on the
-# tape: nothing waits for a candidate, and no backend lacks what a case needs
-assert tally.compared == 1 + 67 + 67 and tally.withoutCandidate == 0 and tally.notYet == 0
-assert tally.casesCompared == 161 + 4897 + 4897 and tally.lacking == 0 and tally.values > 137000
+# tape. Nothing waits for a candidate on the CPU backend; the tape lacks one capability, being
+# written to, so the 8 functions that write (the brackets written, the in-place operators)
+# and their 215 cases are compared on the CPU backend only
+assert tally.compared == 1 + 80 + 72 and tally.withoutCandidate == 8 and tally.notYet == 0
+assert tally.casesCompared == 161 + 5940 + 5725 and tally.lacking == 215 and tally.values > 167000

@@ -279,4 +279,279 @@ tol 0
 in x1 uint64 1,1 : 18446744073709551615
 in x2 uint64 1 : 18446744073709551615
 out bool 1,1 : 1
+case bool/all
+tol 0
+in x1 bool 4 : 0 0 1 1
+in x2 bool 4 : 0 1 0 1
+out bool 4 : 1 0 0 1
+case mixed/int8+float32
+tol 0
+in x1 int8 12 : 127 -128 -40 -78 83 43 -89 22 50 64 53 -94
+in x2 float32 12 : bf6085e7 3e620577 bcc1d08d 3f63264e bfbf10fc bfe4681b 3f909f72 3ed43c1c bfa87a15 3f2ace42 3f3d9815 3fbf9657
+out bool 12 : 0 0 0 0 0 0 0 0 0 0 0 0
+case mixed/uint8+int64
+tol 0
+in x1 uint8 12 : 255 0 66 60 3 19 21 91 6 64 7 53
+in x2 int64 12 : 9223372036854775807 -9223372036854775808 73 -11 -3 -9 3 20 -9 18 -80 100
+out bool 12 : 0 0 0 0 0 0 0 0 0 0 0 0
+case mixed/bool+float64
+tol 0
+in x1 bool 12 : 0 0 1 1 1 0 0 1 0 0 0 0
+in x2 float64 12 : 3fed53f5bbc35878 3fe84a76c3c970f0 3fe9dacd32a19368 3ff436a4aafa2ba0 bfd8a0da5e44e058 3ffe549bd19d4318 bfd54ad6096427e0 3ff857934f28caaa 3ff7e648d94381fa bffd09b095951cf2 bffff7081c9ddfa8 3fefcfb40b491c34
+out bool 12 : 0 0 0 0 0 0 0 0 0 0 0 0
+case mixed/int16+uint32
+tol 0
+in x1 int16 12 : 32767 -32768 98 29 23 38 15 -77 -76 40 -85 -88
+in x2 uint32 12 : 4294967295 0 61 4 19 5 57 61 25 31 73 50
+out bool 12 : 0 0 0 0 0 0 0 0 0 0 0 0
+case number/bool/array-0.5
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/bool/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 bool 2,3 : 0 0 1 0 1 0
+out bool 2,3 : 0 0 0 0 0 0
+case number/int8/array-3
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/int8/3-array
+tol 0
+arg x1 int 3
+in x2 int8 2,3 : 127 -128 4 -74 -66 -77
+out bool 2,3 : 0 0 0 0 0 0
+case number/int8/array-0.5
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/int8/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 int8 2,3 : 127 -128 4 -74 -66 -77
+out bool 2,3 : 0 0 0 0 0 0
+case number/int16/array-3
+tol 0
+in x1 int16 2,3 : 32767 -32768 91 17 -44 93
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/int16/3-array
+tol 0
+arg x1 int 3
+in x2 int16 2,3 : 32767 -32768 91 17 -44 93
+out bool 2,3 : 0 0 0 0 0 0
+case number/int16/array-0.5
+tol 0
+in x1 int16 2,3 : 32767 -32768 91 17 -44 93
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/int16/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 int16 2,3 : 32767 -32768 91 17 -44 93
+out bool 2,3 : 0 0 0 0 0 0
+case number/int32/array-3
+tol 0
+in x1 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/int32/3-array
+tol 0
+arg x1 int 3
+in x2 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+out bool 2,3 : 0 0 0 0 0 0
+case number/int32/array-0.5
+tol 0
+in x1 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/int32/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+out bool 2,3 : 0 0 0 0 0 0
+case number/int64/array-3
+tol 0
+in x1 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/int64/3-array
+tol 0
+arg x1 int 3
+in x2 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+out bool 2,3 : 0 0 0 0 0 0
+case number/int64/array-0.5
+tol 0
+in x1 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/int64/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint8/array-3
+tol 0
+in x1 uint8 2,3 : 255 0 93 45 10 28
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint8/3-array
+tol 0
+arg x1 int 3
+in x2 uint8 2,3 : 255 0 93 45 10 28
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint8/array-0.5
+tol 0
+in x1 uint8 2,3 : 255 0 93 45 10 28
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint8/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 uint8 2,3 : 255 0 93 45 10 28
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint16/array-3
+tol 0
+in x1 uint16 2,3 : 65535 0 2 63 59 11
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint16/3-array
+tol 0
+arg x1 int 3
+in x2 uint16 2,3 : 65535 0 2 63 59 11
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint16/array-0.5
+tol 0
+in x1 uint16 2,3 : 65535 0 2 63 59 11
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint16/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 uint16 2,3 : 65535 0 2 63 59 11
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint32/array-3
+tol 0
+in x1 uint32 2,3 : 4294967295 0 82 57 10 76
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint32/3-array
+tol 0
+arg x1 int 3
+in x2 uint32 2,3 : 4294967295 0 82 57 10 76
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint32/array-0.5
+tol 0
+in x1 uint32 2,3 : 4294967295 0 82 57 10 76
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint32/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 uint32 2,3 : 4294967295 0 82 57 10 76
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint64/array-3
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint64/3-array
+tol 0
+arg x1 int 3
+in x2 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint64/array-0.5
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint64/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+out bool 2,3 : 0 0 0 0 0 0
+case number/float32/array-3
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/float32/3-array
+tol 0
+arg x1 int 3
+in x2 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+out bool 2,3 : 0 0 0 0 0 0
+case number/float32/array-0.5
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/float32/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+out bool 2,3 : 0 0 0 0 0 0
+case number/float64/array-3
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 int 3
+out bool 2,3 : 0 0 0 0 0 0
+case number/float64/3-array
+tol 0
+arg x1 int 3
+in x2 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+out bool 2,3 : 0 0 0 0 0 0
+case number/float64/array-0.5
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 float 3fe0000000000000
+out bool 2,3 : 0 0 0 0 0 0
+case number/float64/0.5-array
+tol 0
+arg x1 float 3fe0000000000000
+in x2 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+out bool 2,3 : 0 0 0 0 0 0
+case number/int8/array-70000
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 int 70000
+out bool 2,3 : 0 0 0 0 0 0
+case number/int8/70000-array
+tol 0
+arg x1 int 70000
+in x2 int8 2,3 : 127 -128 4 -74 -66 -77
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint8/array-70000
+tol 0
+in x1 uint8 2,3 : 255 0 93 45 10 28
+arg x2 int 70000
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint8/70000-array
+tol 0
+arg x1 int 70000
+in x2 uint8 2,3 : 255 0 93 45 10 28
+out bool 2,3 : 0 0 0 0 0 0
+case number/int16/array-70000
+tol 0
+in x1 int16 2,3 : 32767 -32768 91 17 -44 93
+arg x2 int 70000
+out bool 2,3 : 0 0 0 0 0 0
+case number/int16/70000-array
+tol 0
+arg x1 int 70000
+in x2 int16 2,3 : 32767 -32768 91 17 -44 93
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint16/array-70000
+tol 0
+in x1 uint16 2,3 : 65535 0 2 63 59 11
+arg x2 int 70000
+out bool 2,3 : 0 0 0 0 0 0
+case number/uint16/70000-array
+tol 0
+arg x1 int 70000
+in x2 uint16 2,3 : 65535 0 2 63 59 11
+out bool 2,3 : 0 0 0 0 0 0
 """

@@ -341,6 +341,60 @@
       "nimony": "The same type does not satisfy the concept: a requirement whose parameter is a `seq[Self]` is not matched, though the procedure is there and a call to it compiles.",
       "do": "`join` is not a requirement of the concept `Arranged`: `backend.nim` calls each backend's `join` by name, in its `case`.",
       "checked": "here, at the pin, in the step The first thirty functions (24 December 2026): `src/nimarray/concepts.nim`, and `docs/devlog/data/the_first_thirty_functions/seq_self.nim`"
+    },
+    {
+      "id": "macro-one-file",
+      "area": "Metaprogramming",
+      "title": "A `macro` used by two modules compiled at once",
+      "nim2": "A macro runs inside the compiler, once per call.",
+      "nimony": "A `macro` is compiled into a program, and each call writes its arguments to one file per macro (`nimcache/macro_<name>.in.nif`) and reads the answer from another. Modules are compiled several at once, so two modules that call the same macro can read each other's answer: one call got the expansion of another, silently, or the build failed with `open failed`. Seen with the brackets: `a[0 .. 6]` in one module came back as an index of another module.",
+      "do": "What looks at syntax is a plugin on Nimony (`template ix(i: untyped): untyped {.plugin: \"plugins/index\".}`), a macro on Nim 2, in `src/nimarray/compat/syntax.nim`. A plugin's files are named by a checksum of its input, so calls do not meet.",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimony/macro_plugin.nim`, `runMacroPlugin`, and `tests/all.nim`, which failed one run in two before the plugins"
+    },
+    {
+      "id": "macro-helpers",
+      "area": "Metaprogramming",
+      "title": "What a `macro` body can call",
+      "nim2": "A macro calls any procedure of its module that works on `NimNode`, and `error` to refuse its input with a message.",
+      "nimony": "The body is compiled alone: a procedure of the same module is `undeclared`, and so is one imported there. A procedure declared inside the macro's body works. `std/macros` has no `error`; a plugin has `errorTree(message, node)`.",
+      "do": "Not needed since the plugins: each is a whole program. Before them, the helper was nested in the macro, and the error was a call to a template whose body is `{.error: \"...\".}`.",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `docs/devlog/data/operators_and_brackets/macro_tryout.nim`"
+    },
+    {
+      "id": "dotdotless-backwards",
+      "area": "Standard library",
+      "title": "`0 ..< ^1`",
+      "nim2": "`a ..< ^1` leaves the last item out: it is `a .. ^2`.",
+      "nimony": "`0 ..< ^1` is `0 .. ^0`: the end moves the wrong way, and on an array it is out of bounds.",
+      "do": "The brackets rewrite `a ..< b` as `a .. before(b)` themselves (`before` in `src/nimarray/brackets.nim`), so it means the same on both.",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`, `a[0, 0, 1 ..< ^1]`"
+    },
+    {
+      "id": "export-one-template",
+      "area": "Templates",
+      "title": "Exporting one template of a module",
+      "nim2": "`export syntax.ix` exports the one name.",
+      "nimony": "`export syntax.ix` is refused for a template: `template 'ix' must be called`.",
+      "do": "`export syntax`, the whole module.",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimarray/brackets.nim`"
+    },
+    {
+      "id": "statement-as-argument",
+      "area": "Syntax",
+      "title": "An assignment as the argument of a template",
+      "nim2": "`refuses(a[0] = 1)` does not parse: `a[0] = 1` between a call's parentheses is read as a named argument.",
+      "nimony": "The same.",
+      "do": "A second pair of parentheses: `refuses((a[0] = 1))`. `refuses(a += 1)` needs none.",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`"
+    },
+    {
+      "id": "operator-strength",
+      "area": "Syntax",
+      "title": "The strength of `@`, `//` and `%`",
+      "nim2": "An operator's strength comes from its first character. `//` and `%` are as strong as `*`, as in Python. `@` is the weakest of all, weaker than `+`, `==` and `and`: `x @ w + b` is `x @ (w + b)`, where Python reads `(x @ w) + b`.",
+      "nimony": "The same.",
+      "do": "`@` goes through `matrixProductOf` (`src/nimarray/compat/syntax.nim`), which sees the syntax and refuses a product whose side is an operator without parentheses.",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`, and decision 0029"
     }
   ]
 }

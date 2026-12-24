@@ -147,58 +147,6 @@ proc abs*(x: Array): Array {.canFail.} =
   ## ```
   result = apply(uAbs, x)
 
-proc `+`*(x1, x2: Array): Array {.canFail.} =
-  ## `add`, as an operator.
-  ##
-  ## ```nim
-  ## echo asarray(@[1.0, 2.0]) + asarray(@[1, 1])
-  ## ```
-  ## ```text
-  ## [2.0, 3.0]
-  ## ```
-  result = add(x1, x2)
-
-proc `-`*(x1, x2: Array): Array {.canFail.} =
-  ## `subtract`, as an operator; with one array, `negative`.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## echo a - a
-  ## echo -a
-  ## ```
-  ## ```text
-  ## [0.0, 0.0]
-  ## [-1.0, -2.0]
-  ## ```
-  result = subtract(x1, x2)
-
-proc `-`*(x: Array): Array {.canFail.} =
-  result = negative(x)
-
-proc `*`*(x1, x2: Array): Array {.canFail.} =
-  ## `multiply`, as an operator: element by element, not a matrix product.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## echo a * a
-  ## ```
-  ## ```text
-  ## [1.0, 4.0]
-  ## ```
-  result = multiply(x1, x2)
-
-proc `/`*(x1, x2: Array): Array {.canFail.} =
-  ## `divide`, as an operator.
-  ##
-  ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## echo a / (a + a)
-  ## ```
-  ## ```text
-  ## [0.5, 0.5]
-  ## ```
-  result = divide(x1, x2)
-
 # ---- Maths
 
 proc sqrt*(x: Array): Array {.canFail.} =
@@ -381,6 +329,53 @@ proc less*(x1, x2: Array): Array {.canFail.} =
   ## [true, false]
   ## ```
   result = apply(bLess, x1, x2)
+
+proc lessEqual*(x1, x2: Array): Array {.canFail.} =
+  ## Whether each element of `x1` is less than or equal to its pair in `x2`, as bools. A NaN
+  ## is neither: so it is not `logicalNot(less(x2, x1))`.
+  ##
+  ## ```nim
+  ## echo lessEqual(asarray(@[1.0, 2.0, nan]), asarray(@[2.0, 2.0, nan]))
+  ## ```
+  ## ```text
+  ## [true, true, false]
+  ## ```
+  result = apply(bLessEqual, x1, x2)
+
+proc greater*(x1, x2: Array): Array {.canFail.} =
+  ## Whether each element of `x1` is greater than its pair in `x2`, as bools: `less`, the
+  ## other way round.
+  ##
+  ## ```nim
+  ## echo greater(asarray(@[1, 2, 3]), asarray(@[2, 2, 2]))
+  ## ```
+  ## ```text
+  ## [false, false, true]
+  ## ```
+  result = apply(bLess, x2, x1)
+
+proc greaterEqual*(x1, x2: Array): Array {.canFail.} =
+  ## Whether each element of `x1` is greater than or equal to its pair in `x2`, as bools.
+  ##
+  ## ```nim
+  ## echo greaterEqual(asarray(@[1, 2, 3]), asarray(@[2, 2, 2]))
+  ## ```
+  ## ```text
+  ## [false, true, true]
+  ## ```
+  result = apply(bLessEqual, x2, x1)
+
+proc notEqual*(x1, x2: Array): Array {.canFail.} =
+  ## Whether each pair of elements differs, as bools. A NaN differs from everything, itself
+  ## included.
+  ##
+  ## ```nim
+  ## echo notEqual(asarray(@[1.0, 2.0, nan]), asarray(@[1.0, 3.0, nan]))
+  ## ```
+  ## ```text
+  ## [false, true, true]
+  ## ```
+  result = apply(uLogicalNot, apply(bEqual, x1, x2))
 
 proc logicalAnd*(x1, x2: Array): Array {.canFail.} =
   ## Whether both elements of each pair are true. For bools. The standard's `logical_and`.
@@ -849,6 +844,58 @@ proc toRows*(x: Array): seq[seq[float]] {.canFail.} =
       c = c + 1
     result.add row
     r = r + 1
+
+proc oneElement(x: Array; what: string): Scalar {.canFail.} =
+  if size(shape(x)) != 1:
+    fail(what & " of an array of shape " & shapeText(shape(x)) & ": it reads an array of one element")
+  let v = values(x)
+  result = Scalar(dtype: v.dtype, f: 0.0, i: 0'i64, u: 0'u64)
+  case kind(v.dtype)
+  of dkFloat: result.f = v.f[0]
+  of dkBool, dkSigned: result.i = v.i[0]
+  of dkUnsigned: result.u = v.u[0]
+  of dkComplex: fail("complex values are not here yet")
+
+proc toFloat*(x: Array): float {.canFail.} =
+  ## The one element of an array, as a Nim `float`: Python's `float(a)`. For an array with no
+  ## axes, which is what `a[1, 2]` gives, or any array of one element; fails on the others.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## echo toFloat(a[1, 0]) / 2.0, " ", toFloat(sum(a))
+  ## ```
+  ## ```text
+  ## 1.5 10.0
+  ## ```
+  result = toFloat(oneElement(x, "toFloat"))
+
+proc toInt*(x: Array): int {.canFail.} =
+  ## The one element of an array, as a Nim `int`: Python's `int(a)`. Fails for a float that
+  ## is not a whole number, and on an array of more than one element.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## echo toInt(a[1, 0]) + 1, " ", toInt(max(a))
+  ## ```
+  ## ```text
+  ## 4 4
+  ## ```
+  result = toInt(oneElement(x, "toInt"))
+
+proc toBool*(x: Array): bool {.canFail.} =
+  ## The one element of an array, as a Nim `bool`: Python's `bool(a)`. An `if` needs one
+  ## answer, so a comparison of arrays goes through `all` or `any` first.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3])
+  ## if toBool(all(a < 5)): echo "all below 5"
+  ## echo toBool(any(a == 7))
+  ## ```
+  ## ```text
+  ## all below 5
+  ## false
+  ## ```
+  result = toBool(oneElement(x, "toBool"))
 
 # ---- The array object
 

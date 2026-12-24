@@ -9,6 +9,7 @@ import test_dtypes
 import test_backends
 import test_views
 import test_functions
+import test_operators
 import test_referee
 
-echo "ok: 7 test files"
+echo "ok: 8 test files"
