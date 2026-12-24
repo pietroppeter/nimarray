@@ -21,6 +21,11 @@ JavaScript and on Nimony, and he chose "Later, as its own step". This record is 
 (`open-backends`); the post [An open set of backends](../devlog/an-open-set-of-backends/) shows
 the code.
 
+When the step was built, Pietro asked whether it should move to the later phase about
+backends, was told that it was done and would come to him as this record, and answered
+(24 December 2026): "Ok let's have it". That keeps the step where it is; the record itself
+stays proposed until he has seen what it says.
+
 ## Decision
 
 - **A program lists its backends when it is built.** `-d:nimarrayBackends=tally,other` adds the

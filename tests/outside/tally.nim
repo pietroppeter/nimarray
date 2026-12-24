@@ -19,7 +19,8 @@ type TallyArray* = object
   inner: CpuArray
   asked*: int
 
-const tallyCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied}
+const tallyCapabilities* = {capElementwise, capIndexed, capViews, capShaped,
+                            capReduced, capArranged, capMultiplied}
   ## What this backend can do: all that the CPU backend can.
 
 proc emptyTallyArray*(): TallyArray =

@@ -54,6 +54,24 @@ for target in ["c", "js", "nimony"]:
         let change = (ns(target, backend, what, build) / ns(target, backend, what, "before") - 1) * 100
         if change > worst: worst = change
 
+# for scale: how far apart two runs of one build are, the build before the step
+var spread = 0.0
+block:
+  var lo, hi: Table[string, float]
+  for run in measured["runs"]:
+    if run["build"].getStr != "before": continue
+    for backend, numbers in run["ns"]:
+      for what, ns in numbers:
+        let key = [run["target"].getStr, backend, what].join(" ")
+        if key notin lo or ns.getFloat < lo[key]: lo[key] = ns.getFloat
+        if key notin hi or ns.getFloat > hi[key]: hi[key] = ns.getFloat
+  for key, low in lo:
+    spread = max(spread, (hi[key] / low - 1) * 100)
+let runsEach = measured["runs"].len div 9
+let worstPercent = int(worst + 0.5)
+let spreadPercent = int(spread + 0.5)
+doAssert worstPercent < spreadPercent, "a library's backend moved by more than the runs of one build differ: look at measured.json"
+
 let writtenLines = written.strip.splitLines.len
 var requestCount = 0
 for line in readFile(docsDir.parentDir / "src" / "nimarray" / "compat" / "backendsbody.nim").splitLines:
@@ -79,8 +97,9 @@ nbText: &"""
 - **The proof is a backend that lives outside `src/`.** `tests/outside/tally.nim` passes the
   conformance test on Nim 2, on JavaScript and on Nimony: {conformanceCases}, the same
   bits as NumPy.
-- **A call costs what it cost.** On the three targets, the library's own backends are within
-  {worst:.0f}% of their time before the step, which is less than one run differs from the next.
+- **A call costs what it cost.** On the three targets, the fastest run of the library's own
+  backends is within {worstPercent}% of what it was before the step, and two runs of the same
+  build differ by up to {spreadPercent}%.
 - **What a user types did not change.** Two names are new, for who writes a backend: `own`
   and an `asarray` that takes a backend's own array.
 
@@ -139,7 +158,8 @@ type TallyArray* = object
   inner: CpuArray
   asked*: int
 
-const tallyCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied}
+const tallyCapabilities* = {capElementwise, capIndexed, capViews, capShaped,
+                            capReduced, capArranged, capMultiplied}
 
 proc emptyTallyArray*(): TallyArray =
   result = TallyArray(inner: emptyCpuArray(), asked: 0)
@@ -326,13 +346,16 @@ export dispatch.Backend
 So the [Reference](../../api/) still shows `Backend` and `Array` under `nimarray/backend`,
 where they were, and `own` beside them, with an example that is run like the others.
 
+"""
+
+nbText: &"""
 ## What a call costs, before and after
 
 The roadmap asked that "the time per call of the library's own backends has not changed".
 The program `bench.nim` adds two arrays of 4 float64, where the call itself is most of the
 time, and sums an array of 1000, where the loop is. It was built against the library before
 the step, after it, and after it with `tally` added, on the three targets; each build ran
-three times, taking turns. The table has the fastest run of each, in nanoseconds per call.
+{runsEach} times, taking turns. The table has the fastest run of each, in nanoseconds per call.
 """
 
 block:
@@ -352,15 +375,15 @@ block:
   let t = tabella(rows):
     colsLabel {"what": "target: backend, call", "before": "before", "after": "after", "open": "with tally"}
     fmtNumber(["before", "after", "open"], decimals = 0)
-    tabSourceNote "Nanoseconds per call, the fastest of three runs. " & measured["machine"].getStr & "."
+    tabSourceNote "Nanoseconds per call, the fastest of " & $runsEach & " runs. " & measured["machine"].getStr & "."
     optCssTheme()
   nbTable t
 
 nbText: &"""
-The largest move upwards of a library's backend is {worst:.0f}%, and the runs of one build differ
-from each other by more than that: the file `measured.json`, in the fold at the end, has all
-of them. Some rows went down, which is the same noise. Nothing here says the step made a call
-slower or faster.
+The largest move upwards of a library's backend is {worstPercent}%. For scale, two runs of the same
+build, the one before the step, differ by up to {spreadPercent}%: the machine is shared, and a
+busy second shows. The file `measured.json`, in the fold at the end, has every run. Some rows
+went down, which is the same noise. Nothing here says the step made a call slower or faster.
 
 And the backend from outside, in the same build:
 """
@@ -382,7 +405,7 @@ block:
     tabSpanner("add 4", ["cpuAdd", "tallyAdd"])
     tabSpanner("sum 1000", ["cpuSum", "tallySum"])
     fmtNumber(["cpuAdd", "tallyAdd", "cpuSum", "tallySum"], decimals = 0)
-    tabSourceNote "Nanoseconds per call, the fastest of three runs, in the build with tally added."
+    tabSourceNote "Nanoseconds per call, the fastest of " & $runsEach & " runs, in the build with tally added."
     optCssTheme()
   nbTable t
 

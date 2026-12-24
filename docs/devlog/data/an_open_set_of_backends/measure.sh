@@ -1,7 +1,7 @@
 #!/bin/sh
 # Times bench.nim against the library before the step (a checkout of the commit given, or of
 # origin/main) and after it, alone and with the backend tally added, on C, on JavaScript and
-# on Nimony (there with -d:nimarrayStop, so that the program needs no try). Three runs of each, taking turns, so that a noisy minute falls on all of them.
+# on Nimony (there with -d:nimarrayStop, so that the program needs no try). Five runs of each, taking turns, so that a noisy minute falls on all of them.
 # Writes measured.json; the post reads it. Run by hand, from anywhere:
 #   sh docs/devlog/data/an_open_set_of_backends/measure.sh [commit before the step]
 set -eu
@@ -26,12 +26,12 @@ for v in before after open; do
 done
 {
   echo '{'
-  echo '  "about": "Nanoseconds per call, the fastest of 7 rounds, three runs of each build taking turns, by measure.sh. add4 adds two arrays of 4 float64, sum1000 sums an array of 1000. before is the library before the step, after is the library after it, open is the library after it built with -d:nimarrayBackends=tally. They move from machine to machine and from minute to minute: read the ratios.",'
+  echo '  "about": "Nanoseconds per call, the fastest of 7 rounds, five runs of each build taking turns, by measure.sh. add4 adds two arrays of 4 float64, sum1000 sums an array of 1000. before is the library before the step, after is the library after it, open is the library after it built with -d:nimarrayBackends=tally. They move from machine to machine and from minute to minute: read the ratios.",'
   echo "  \"machine\": \"$(nproc) cores, $(uname -sm), Nim $(nim --version | head -1 | cut -d' ' -f4), Node $(node --version), Nimony $(grep '^NIMONY=' "$root/reference/PIN" | cut -c8-14), $(date -u +'%d %B %Y')\","
   echo "  \"before\": \"$(git -C "$root" rev-parse --short "$before")\","
   echo '  "runs": ['
   first=1
-  for run in 1 2 3; do
+  for run in 1 2 3 4 5; do
     for v in before after open; do
       for t in c js nimony; do
         case $t in

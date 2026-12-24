@@ -56,14 +56,16 @@ the array it is given.
 """
 
 nbCode:
-  let a = asarray(@[1.0, 2.0, 3.0])               # on bkCpu
+  let a = asarray(@[1.0, 2.0, 3.0])   # on bkCpu
   let b = asarray(@[1.0, 2.0, 3.0], dtFloat64, bkTape)
-  echo backend(a + a), " ", backend(b + b), " ", b + b
-  echo fails(a + b), " ", a + to(b, bkCpu)        # two backends in one call fail: move one
+  echo backend(a + a), " ", backend(b + b)
+  echo b + b
+  # two backends in one call fail: move one
+  echo fails(a + b), " ", a + to(b, bkCpu)
 
 block:
   type Row = object
-    backend, what, lacks: string
+    backend, what: string
   var rows: seq[Row]
   for bk in Backend:
     var lacks = ""
@@ -72,12 +74,12 @@ block:
     rows.add Row(backend: "`" & $bk & "`",
                  what: (if bk == bkCpu: "The reference implementation: it computes, on the CPU, when it is asked."
                         elif bk == bkTape: "A toy that records each request, with the dtype and the shape of its answer, and computes when the numbers are read. It is how a backend that sends work elsewhere looks from the library."
-                        else: "Added by this build."),
-                 lacks: (if lacks.len == 0: "nothing" else: lacks))
+                        else: "Added by this build.") &
+                       "<br>*What it cannot do:* " & (if lacks.len == 0: "nothing" else: lacks))
   let t = tabella(rows):
-    colsLabel {"backend": "backend", "what": "what it is", "lacks": "what it cannot do"}
+    colsLabel {"backend": "backend", "what": "what it is"}
     fmtMarkdown "backend"
-    fmtMarkdown "lacks"
+    fmtMarkdown "what"
     colsWidth {"backend": "5em"}
     optCssTheme()
   nbTable t
@@ -87,8 +89,10 @@ nbText: """
 """
 
 nbCode:
-  echo has(bkCpu, capIndexed), " ", has(bkTape, capIndexed)
-  echo fails(item(b, [0]))                        # the tape is not indexed: read its values
+  echo has(bkCpu, capIndexed)
+  echo has(bkTape, capIndexed)
+  # the tape is not indexed: read its values
+  echo fails(item(b, [0]))
 
 nbText: &"""
 ## What a backend has to do
@@ -103,7 +107,7 @@ block:
   let t = tabella(concepts):
     colsLabel {"name": "concept", "requests": "the requests it asks for"}
     fmtMarkdown "requests"
-    colsWidth {"name": "6.5em"}
+    colsWidth {"name": "7.5em"}
     optCssTheme()
   nbTable t
 
