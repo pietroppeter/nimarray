@@ -77,6 +77,7 @@ proc lockOn[B: Indexed](a: var B) = lock(a)
 proc stridesOn[B: Viewed](a: B): seq[int] = strides(a)
 proc offsetOn[B: Viewed](a: B): int = offset(a)
 proc sharesMemoryOn[B: Viewed](a, b: B): bool = sharesMemory(a, b)
+proc memoryOn[B: Viewed](a: B): Values {.canFail.} = memory(a)
 proc reshapeOn[B: Shaped](a: B; shape: seq[int]; mode: CopyMode): B {.canFail.} = reshape(a, shape, mode)
 proc permuteOn[B: Shaped](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes)
 proc sliceOn[B: Shaped](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
@@ -371,6 +372,25 @@ proc sharesMemory*(a, b: Array): bool =
     case a.bk
     of bkCpu: result = sharesMemoryOn(a.cpu, b.cpu)
     of bkTape: result = false
+
+proc memory*(a: Array): Values {.canFail.} =
+  ## All the numbers the array reads from, as one row in the order they are kept: also the
+  ## ones a view steps over. A copy, for looking (`nimarray/draw` draws it). Fails on a backend
+  ## without views.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3, 4, 5, 6])
+  ## let v = slice(a, 0, step = 2)
+  ## echo v, " reads from ", memory(v)
+  ## ```
+  ## ```text
+  ## [1, 3, 5] reads from [1, 2, 3, 4, 5, 6]
+  ## ```
+  case a.bk
+  of bkCpu: result = memoryOn(a.cpu)
+  of bkTape:
+    result = emptyValues(dtype(a), @[0])
+    lacks(a.bk, "strides")
 
 proc reshaped(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.} =
   case a.bk
