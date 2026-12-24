@@ -103,8 +103,8 @@ nbText: &"""
 - **What a user types did not change.** Two names are new, for who writes a backend: `own`
   and an `asarray` that takes a backend's own array.
 
-The choice is [decision 0037](../../decisions/), which is *proposed*: there is a question for
-Pietro [at the end](#for-pietro). How to add a backend is on a new page that is kept up to
+The choice is [decision 0037](../../decisions/), which Pietro accepted: the question and his
+answer are [at the end](#for-pietro). How to add a backend is on a new page that is kept up to
 date, [Backends](../../backends/).
 
 ## Why the set was closed
@@ -463,7 +463,7 @@ nbText: """
 """
 
 nbNote("""
-Decision 0037 is *proposed*. It replaces one line of decision 0015, which you made, and it
+Decision 0037 was *proposed* when this was written. It replaces one line of decision 0015, which you made, and it
 adds a switch that a program's build may use, so it waits for you. What is built:
 
 1. **A program lists its backends when it is built**: `-d:nimarrayBackends=tally`, and a
@@ -477,6 +477,11 @@ The fact against it: point 3 is less than "open" may suggest. Two libraries that
 a backend cannot register themselves; the program that uses both must name both in its
 build. Going further means a table of functions for the backends from outside, and so an
 indirect call for them, which decision 0015 turned down for the library's own.
+
+**Pietro's answer** (24 December 2026): "Accept as built, and merge", on the card that asked
+"Accept decision 0037: a program lists its backends when it is built?". The record is
+[accepted](../../decisions/), and what it says is carried out in the pull request of this
+post.
 """, nkQuestion, "Decision 0037: accept it as built?")
 
 nbText: """

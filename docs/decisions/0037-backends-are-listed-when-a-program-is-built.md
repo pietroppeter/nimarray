@@ -1,7 +1,7 @@
 ---
 title: The set of backends is closed when a program is built, not when nimarray is written
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -23,8 +23,9 @@ the code.
 
 When the step was built, Pietro asked whether it should move to the later phase about
 backends, was told that it was done and would come to him as this record, and answered
-(24 December 2026): "Ok let's have it". That keeps the step where it is; the record itself
-stays proposed until he has seen what it says.
+(24 December 2026): "Ok let's have it". That kept the step where it was. With the post and this record
+in front of him, he then chose "Accept as built, and merge" on the card that asked "Accept
+decision 0037: a program lists its backends when it is built?" (24 December 2026).
 
 ## Decision
 
