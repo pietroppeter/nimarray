@@ -23,7 +23,7 @@ nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap ·
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
 verify, and it ships with a [devlog](../devlog/) post. The plan is revised after every step.
-The phase under way and the two after it have their steps. The later ones are outlines: where the road goes, and the steps that already wait there. Each phase ends with a step for its milestone.
+The phase under way and at least the one after it have their steps. The later ones are outlines: where the road goes, and the steps that already wait there. Each phase ends with a step for its milestone.
 """
 
 nbToc
@@ -110,8 +110,8 @@ nbText: """
   its pull request what changed and why. A change of goal goes to Pietro first.
 - **A phase ends with a step for its milestone** (decision 0042).
   Its post shows the milestone reached, looks back at the phase and at what to do better,
-  and looks again at the plan: the two phases after it get their steps, the later ones stay
-  outlines.
+  and looks again at the plan: the next phase gets its steps, and the split into phases
+  is looked at as a whole (decision 0043).
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
 """
