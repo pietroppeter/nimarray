@@ -172,6 +172,24 @@
       "checked": "here, at the pin (the memory model of the post Why arrays?)"
     },
     {
+      "id": "seq-insert",
+      "area": "Standard library",
+      "title": "Inserting into a seq",
+      "nim2": "`xs.insert(item, at)` puts an item in the middle of a seq.",
+      "nimony": "An error: `undeclared identifier: 'insert'`. Its `system` has `add` and no `insert` yet.",
+      "do": "Build the seq in order with `add`, as `moveAxis` does in the post Why so many dimensions?.",
+      "checked": "here, at the pin (the toy of the post Why so many dimensions?)"
+    },
+    {
+      "id": "ref-iteration",
+      "area": "Variables",
+      "title": "A `for` over a seq inside a `ref`",
+      "nim2": "`for v in buffer.items`, with `buffer` a `ref object`, compiles and reads the items.",
+      "nimony": "An error: `cannot iterate over a location reached through a ref: an alias of the ref could mutate it during the loop`. It names the two ways out: iterate by index, or over `uncheckedBorrow(...)`.",
+      "do": "Loop over the indexes (`for i in 0 ..< buffer.items.len`), or over a copy or the result of a proc, which nothing else can change.",
+      "checked": "here, at the pin (the check of the post Why so many dimensions?)"
+    },
+    {
       "id": "raises",
       "area": "Errors",
       "title": "Raising an error",

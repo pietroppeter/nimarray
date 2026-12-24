@@ -61,7 +61,9 @@ pull request.
    library does not have yet writes a toy in its own data folder
    (`docs/devlog/data/<slug>/`), never in `src/`, checks it against NumPy where it claims to
    do what NumPy does, and says in the post that it is a toy.
-   [Pictures of an array](../devlog/pictures-of-an-array/) was the first to do so.
+   [Pictures of an array](../devlog/pictures-of-an-array/) was the first to do so. A later
+   quest that needs the same toy imports it from that folder and adds to it in its own, as
+   [Why so many dimensions?](../devlog/why-many-dimensions/) does, instead of copying it.
 8. **It teaches.** It ends with `## What this taught nimarray`, before the sources. Each lesson
    is carried out in the same pull request or filed: a rule in `AGENTS.md`, a decision record,
    a step of the roadmap that says which post found it, or a tool. "Nothing to change" is a fine
