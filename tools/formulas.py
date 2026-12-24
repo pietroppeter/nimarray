@@ -1,0 +1,399 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["numpy==2.5.5"]
+# ///
+"""The formulas: real formulas in NumPy, their values, and what is known about each.
+
+    uv run tools/formulas.py            write reference/formulas.nim and formulas/formulas.json
+    uv run tools/formulas.py --check    fail if the committed files are not what NumPy says now
+
+A formula is a few lines of NumPy that a user would type: from scikit-learn, from SciPy or from
+a textbook. Each is a Python function here, so the text that is shown is the text that ran.
+The script calls it on small inputs and writes
+
+    reference/formulas.nim    the inputs and NumPy's answer, in the referee's format
+                              (tools/referee.nim reads it, on the three targets)
+    formulas/formulas.json    for each formula: its title, where it comes from, its NumPy text
+
+The same formulas in nimarray are in formulas/formulas.nim, and tests/test_formulas.nim
+compares them with these values on every backend. The post *How array formulas are written*
+explains the collection; the user guide and the usage phase are meant to reuse it.
+
+CI never runs this script (decision 0004): the files are committed. Rerun it when the pin
+moves or a formula is added.
+"""
+from __future__ import annotations
+
+import inspect
+import json
+import sys
+import textwrap
+
+import numpy as np
+
+from reference import ROOT, FORMAT, array_text, pinned_numpy, rng
+
+SKLEARN = "d7914e8"   # the commits the formulas were read at
+SCIPY = "4164158"
+
+FORMULAS = []
+
+
+def formula(name, title, source, inputs, tol=0, link=""):
+    """Registers a formula. `inputs` maps each argument to a function of a seeded generator;
+    `tol` is how many units in the last place nimarray may be away: 4 for a formula with a
+    matrix product, an `exp` or a `log`, as the referee gives those functions (decision 0009),
+    and 0, the same bits, for the others. What was measured is in
+    docs/devlog/data/how_array_formulas_are_written/tolerances.txt."""
+    def register(f):
+        FORMULAS.append({"name": name, "title": title, "source": source, "link": link,
+                         "inputs": inputs, "tol": tol, "f": f})
+        return f
+    return register
+
+
+def sk(path, line):
+    return f"https://github.com/scikit-learn/scikit-learn/blob/{SKLEARN}/sklearn/{path}#L{line}"
+
+
+def sp(path, line):
+    return f"https://github.com/scipy/scipy/blob/{SCIPY}/scipy/{path}#L{line}"
+
+
+# ---------------------------------------------------------------------------------------------
+# inputs: small, seeded, and away from the places where rounding decides the answer
+
+def normal(*shape):
+    return lambda r: np.round(r.uniform(-2.0, 2.0, size=shape), 3)
+
+
+def positive(*shape):
+    return lambda r: np.round(r.uniform(0.5, 3.0, size=shape), 3)
+
+
+def probabilities(*shape):
+    return lambda r: np.round(r.uniform(0.05, 0.95, size=shape), 3)
+
+
+def zero_one(*shape):
+    return lambda r: (r.uniform(size=shape) < 0.5).astype("float64")
+
+
+def plus_minus(*shape):
+    return lambda r: np.where(r.uniform(size=shape) < 0.5, -1.0, 1.0)
+
+
+def labels(n, k):
+    return lambda r: r.randint(0, k, size=n).astype("int64")
+
+
+def increasing(n):
+    return lambda r: np.round(np.cumsum(r.uniform(0.1, 1.0, size=n)), 3)
+
+
+def number(value):
+    return lambda r: np.float64(value)
+
+
+def symmetric_positive(n):
+    def make(r):
+        m = np.round(r.uniform(-1.0, 1.0, size=(n, n)), 3)
+        return m @ m.T + n * np.eye(n)
+    return make
+
+
+# ---------------------------------------------------------------------------------------------
+# the formulas
+
+@formula("linear-predictor", "What a linear model predicts",
+         "scikit-learn, `LinearModel._decision_function`", {"X": normal(6, 3), "w": normal(3), "b": number(0.25)},
+         tol=4, link=sk("linear_model/_base.py", 299))
+def linear_predictor(X, w, b):
+    return X @ w + b
+
+
+@formula("sigmoid", "The logistic function", "a textbook; SciPy has it as `scipy.special.expit`",
+         {"z": normal(7)}, tol=4)
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+
+@formula("log-loss", "The loss of a logistic regression", "a textbook; scikit-learn's `log_loss` for two classes",
+         {"y": zero_one(8), "p": probabilities(8)}, tol=4)
+def log_loss(y, p):
+    return -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+@formula("logistic-gradient", "The gradient of that loss", "a textbook",
+         {"X": normal(6, 3), "y": zero_one(6), "w": normal(3)}, tol=4)
+def logistic_gradient(X, y, w):
+    p = 1 / (1 + np.exp(-(X @ w)))
+    return X.T @ (p - y) / len(y)
+
+
+@formula("gradient-step", "One step of gradient descent, in place", "a textbook",
+         {"w": normal(3), "grad": normal(3), "rate": number(0.1)})
+def gradient_step(w, grad, rate):
+    w = w.copy()
+    w -= rate * grad
+    return w
+
+
+@formula("least-squares-step", "A gradient step for least squares", "a textbook",
+         {"X": normal(6, 3), "y": normal(6), "w": normal(3), "rate": number(0.05)}, tol=4)
+def least_squares_step(X, y, w, rate):
+    return w - rate * 2 / len(y) * X.T @ (X @ w - y)
+
+
+@formula("mean-squared-error", "The mean squared error", "scikit-learn's `mean_squared_error`, for one output",
+         {"y": normal(8), "pred": normal(8)})
+def mean_squared_error(y, pred):
+    return np.mean((y - pred) ** 2)
+
+
+@formula("softmax", "Softmax, row by row", "scikit-learn, `sklearn.utils.extmath.softmax`",
+         {"Z": normal(4, 3)}, tol=4, link=sk("utils/extmath.py", 973))
+def softmax(Z):
+    e = np.exp(Z - Z.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+
+@formula("logsumexp", "The log of a sum of exponentials", "SciPy, `scipy.special.logsumexp`, the idea without its special cases",
+         {"a": normal(9)}, tol=4, link=sp("special/_logsumexp.py", 241))
+def logsumexp(a):
+    m = a.max()
+    return m + np.log(np.sum(np.exp(a - m)))
+
+
+@formula("standardize", "Standardising columns", "scikit-learn, `StandardScaler`",
+         {"X": normal(6, 3)}, tol=4, link=sk("preprocessing/_data.py", 1082))
+def standardize(X):
+    return (X - X.mean(axis=0)) / X.std(axis=0)
+
+
+@formula("min-max", "Scaling columns between 0 and 1", "scikit-learn, `MinMaxScaler`",
+         {"X": normal(6, 3)}, link=sk("preprocessing/_data.py", 529))
+def min_max(X):
+    low = X.min(axis=0)
+    return (X - low) / (X.max(axis=0) - low)
+
+
+@formula("normalize-rows", "Rows of length one", "scikit-learn, `sklearn.preprocessing.normalize`",
+         {"X": normal(5, 3)}, link=sk("preprocessing/_data.py", 2066))
+def normalize_rows(X):
+    norms = np.sqrt((X * X).sum(axis=1))
+    return X / norms[:, None]
+
+
+@formula("distances-expanded", "Squared distances between two sets of points", "scikit-learn, `euclidean_distances`",
+         {"X": normal(4, 3), "Y": normal(5, 3)}, tol=4, link=sk("metrics/pairwise.py", 385))
+def distances_expanded(X, Y):
+    XX = (X * X).sum(axis=1)[:, None]
+    YY = (Y * Y).sum(axis=1)[None, :]
+    return XX - 2 * X @ Y.T + YY
+
+
+@formula("distances-broadcast", "The same distances, by broadcasting", "a NumPy idiom",
+         {"X": normal(4, 3), "Y": normal(5, 3)})
+def distances_broadcast(X, Y):
+    return np.sqrt(((X[:, None, :] - Y[None, :, :]) ** 2).sum(axis=-1))
+
+
+@formula("rbf-kernel", "A Gaussian kernel from squared distances", "scikit-learn, `rbf_kernel`",
+         {"D": positive(4, 5), "gamma": number(0.5)}, tol=4, link=sk("metrics/pairwise.py", 1598))
+def rbf_kernel(D, gamma):
+    return np.exp(-gamma * D)
+
+
+@formula("cosine-similarity", "Cosine similarity of the rows", "scikit-learn, `cosine_similarity`",
+         {"X": normal(4, 3), "Y": normal(5, 3)}, tol=4)
+def cosine_similarity(X, Y):
+    nx = np.sqrt((X * X).sum(axis=1))
+    ny = np.sqrt((Y * Y).sum(axis=1))
+    return X @ Y.T / (nx[:, None] * ny[None, :])
+
+
+@formula("covariance", "A covariance matrix", "scikit-learn, `empirical_covariance`; NumPy's `np.cov`",
+         {"X": normal(7, 3)}, tol=4, link=sk("covariance/_empirical_covariance.py", 117))
+def covariance(X):
+    Xc = X - X.mean(axis=0)
+    return Xc.T @ Xc / (X.shape[0] - 1)
+
+
+@formula("moving-average", "A moving average over three items", "a NumPy idiom, with a running sum",
+         {"a": normal(10)}, tol=4)
+def moving_average(a):
+    n = 3
+    c = np.cumsum(a)
+    c[n:] = c[n:] - c[:-n]
+    return c[n - 1:] / n
+
+
+@formula("trapezoid", "The area under a curve, by trapezoids", "SciPy, `scipy.integrate.trapezoid`",
+         {"x": increasing(9), "y": positive(9)}, link=sp("integrate/_quadrature.py", 152))
+def trapezoid(x, y):
+    d = x[1:] - x[:-1]
+    return np.sum(d * (y[1:] + y[:-1]) / 2.0)
+
+
+@formula("central-difference", "A derivative, from the neighbours on both sides", "a textbook; the inside of `np.gradient`",
+         {"f": normal(9), "h": number(0.5)})
+def central_difference(f, h):
+    return (f[2:] - f[:-2]) / (2 * h)
+
+
+@formula("relu", "Negative numbers become zero", "a textbook (ReLU); scikit-learn's `inplace_relu`",
+         {"z": normal(9)})
+def relu(z):
+    return np.maximum(z, 0)
+
+
+@formula("relu-mask", "The same, written with a mask", "a NumPy idiom",
+         {"z": normal(9)})
+def relu_mask(z):
+    z = z.copy()
+    z[z < 0] = 0
+    return z
+
+
+@formula("hinge-loss", "The loss of a support vector machine", "scikit-learn, `hinge_loss`",
+         {"y": plus_minus(8), "z": normal(8)}, link=sk("metrics/_classification.py", 3607))
+def hinge_loss(y, z):
+    return np.mean(np.maximum(0, 1 - y * z))
+
+
+@formula("clip-probabilities", "Keeping probabilities away from 0 and 1", "scikit-learn, `log_loss`",
+         {"p": probabilities(8), "eps": number(0.1)})
+def clip_probabilities(p, eps):
+    return np.clip(p, eps, 1 - eps)
+
+
+@formula("accuracy", "The share of right answers", "scikit-learn, `accuracy_score`",
+         {"y": labels(10, 3), "pred": labels(10, 3)})
+def accuracy(y, pred):
+    return np.mean(y == pred)
+
+
+@formula("one-hot", "One column per class", "a NumPy idiom; scikit-learn's `LabelBinarizer`",
+         {"y": labels(6, 3)})
+def one_hot(y):
+    return (y[:, None] == np.arange(3)).astype("float64")
+
+
+@formula("predict-class", "The most probable class of each row", "scikit-learn, `LinearClassifierMixin.predict`",
+         {"P": probabilities(5, 3)})
+def predict_class(P):
+    return np.argmax(P, axis=1)
+
+
+@formula("nearest-centre", "The nearest centre of each point", "scikit-learn, the first half of a k-means step",
+         {"X": normal(6, 2), "C": normal(3, 2)})
+def nearest_centre(X, C):
+    d = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=-1)
+    return d.argmin(axis=1)
+
+
+@formula("power-iteration", "One step towards the largest eigenvector", "a textbook (power iteration)",
+         {"A": symmetric_positive(4), "v": positive(4)}, tol=4)
+def power_iteration(A, v):
+    v = A @ v
+    return v / np.sqrt(v @ v)
+
+
+@formula("conjugate-gradient-step", "One step of the conjugate gradient method", "SciPy, `scipy.sparse.linalg.cg`",
+         {"A": symmetric_positive(4), "x": normal(4), "r": normal(4), "p": normal(4)}, tol=4,
+         link=sp("sparse/linalg/_isolve/iterative.py", 145))
+def conjugate_gradient_step(A, x, r, p):
+    alpha = r @ r / (p @ A @ p)
+    return x + alpha * p
+
+
+@formula("normal-equations", "Least squares, solved exactly", "a textbook (the normal equations); scikit-learn's `LinearRegression` uses `lstsq`",
+         {"X": normal(8, 3), "y": normal(8)})
+def normal_equations(X, y):
+    return np.linalg.solve(X.T @ X, X.T @ y)
+
+
+@formula("median-centre", "Subtracting each column's median", "scikit-learn, `RobustScaler`",
+         {"X": normal(7, 3)})
+def median_centre(X):
+    return X - np.median(X, axis=0)
+
+
+@formula("reverse-and-last", "The last item, and a list backwards", "everyday NumPy",
+         {"a": normal(6)})
+def reverse_and_last(a):
+    return a[::-1] - a[-1]
+
+
+@formula("every-other-row", "Every other row, and all but the first column", "everyday NumPy",
+         {"X": normal(6, 4)})
+def every_other_row(X):
+    return X[::2, 1:]
+
+
+# ---------------------------------------------------------------------------------------------
+# writing
+
+def body(f) -> str:
+    """The lines of a formula, without its `def` line: what a user would type."""
+    lines = inspect.getsource(f).split("\n")
+    start = next(i for i, line in enumerate(lines) if line.startswith("def "))
+    return textwrap.dedent("\n".join(lines[start + 1:])).strip()
+
+
+def signature(f) -> str:
+    return ", ".join(inspect.signature(f).parameters)
+
+
+def build():
+    cases, about = [], []
+    for item in FORMULAS:
+        r = rng("formula/" + item["name"])
+        args = {name: make(r) for name, make in item["inputs"].items()}
+        with np.errstate(all="ignore"):
+            out = item["f"](*[np.array(v, copy=True) for v in args.values()])
+        lines = [f"case {item['name']}", f"tol {item['tol']}"]
+        lines += [f"in {name} {array_text(value)}" for name, value in args.items()]
+        lines.append(f"out {array_text(out)}")
+        cases.extend(lines)
+        about.append({"name": item["name"], "title": item["title"], "source": item["source"],
+                      "link": item["link"], "arguments": signature(item["f"]), "numpy": body(item["f"]),
+                      "tol": item["tol"]})
+    module = "\n".join([
+        "## NumPy's values for the formulas of formulas/formulas.nim: written by tools/formulas.py,",
+        "## do not edit. The text is in the referee's format (tools/referee.nim).",
+        'const formulaCases* = """',
+        f"nimarray-reference {FORMAT}",
+        f"numpy {np.__version__}",
+        "function formulas",
+        *cases, '"""', ""])
+    data = {"about": "The formulas of formulas/formulas.nim as NumPy writes them: written by tools/formulas.py, do not edit.",
+            "numpy": np.__version__, "scikit_learn_commit": SKLEARN, "scipy_commit": SCIPY, "formulas": about}
+    return {ROOT / "reference" / "formulas.nim": module,
+            ROOT / "formulas" / "formulas.json": json.dumps(data, indent=1) + "\n"}
+
+
+def main() -> int:
+    check = "--check" in sys.argv[1:]
+    pinned = pinned_numpy()
+    if np.__version__ != pinned:
+        print(f"ERROR reference/PIN says NumPy {pinned}, this is NumPy {np.__version__}")
+        return 1
+    stale = 0
+    for path, text in build().items():
+        old = path.read_text() if path.exists() else None
+        if old != text:
+            stale += 1
+            if check:
+                print(f"ERROR {path.relative_to(ROOT)} is not what NumPy {pinned} says")
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+    verb = "differ" if check else "written"
+    print(f"formulas: NumPy {pinned}, {len(FORMULAS)} formulas, {stale} files {verb}")
+    return 1 if check and stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

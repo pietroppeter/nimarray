@@ -1,0 +1,314 @@
+{
+ "about": "The formulas of formulas/formulas.nim as NumPy writes them: written by tools/formulas.py, do not edit.",
+ "numpy": "2.5.5",
+ "scikit_learn_commit": "d7914e8",
+ "scipy_commit": "4164158",
+ "formulas": [
+  {
+   "name": "linear-predictor",
+   "title": "What a linear model predicts",
+   "source": "scikit-learn, `LinearModel._decision_function`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/linear_model/_base.py#L299",
+   "arguments": "X, w, b",
+   "numpy": "return X @ w + b",
+   "tol": 4
+  },
+  {
+   "name": "sigmoid",
+   "title": "The logistic function",
+   "source": "a textbook; SciPy has it as `scipy.special.expit`",
+   "link": "",
+   "arguments": "z",
+   "numpy": "return 1 / (1 + np.exp(-z))",
+   "tol": 4
+  },
+  {
+   "name": "log-loss",
+   "title": "The loss of a logistic regression",
+   "source": "a textbook; scikit-learn's `log_loss` for two classes",
+   "link": "",
+   "arguments": "y, p",
+   "numpy": "return -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))",
+   "tol": 4
+  },
+  {
+   "name": "logistic-gradient",
+   "title": "The gradient of that loss",
+   "source": "a textbook",
+   "link": "",
+   "arguments": "X, y, w",
+   "numpy": "p = 1 / (1 + np.exp(-(X @ w)))\nreturn X.T @ (p - y) / len(y)",
+   "tol": 4
+  },
+  {
+   "name": "gradient-step",
+   "title": "One step of gradient descent, in place",
+   "source": "a textbook",
+   "link": "",
+   "arguments": "w, grad, rate",
+   "numpy": "w = w.copy()\nw -= rate * grad\nreturn w",
+   "tol": 0
+  },
+  {
+   "name": "least-squares-step",
+   "title": "A gradient step for least squares",
+   "source": "a textbook",
+   "link": "",
+   "arguments": "X, y, w, rate",
+   "numpy": "return w - rate * 2 / len(y) * X.T @ (X @ w - y)",
+   "tol": 4
+  },
+  {
+   "name": "mean-squared-error",
+   "title": "The mean squared error",
+   "source": "scikit-learn's `mean_squared_error`, for one output",
+   "link": "",
+   "arguments": "y, pred",
+   "numpy": "return np.mean((y - pred) ** 2)",
+   "tol": 0
+  },
+  {
+   "name": "softmax",
+   "title": "Softmax, row by row",
+   "source": "scikit-learn, `sklearn.utils.extmath.softmax`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/utils/extmath.py#L973",
+   "arguments": "Z",
+   "numpy": "e = np.exp(Z - Z.max(axis=1, keepdims=True))\nreturn e / e.sum(axis=1, keepdims=True)",
+   "tol": 4
+  },
+  {
+   "name": "logsumexp",
+   "title": "The log of a sum of exponentials",
+   "source": "SciPy, `scipy.special.logsumexp`, the idea without its special cases",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/special/_logsumexp.py#L241",
+   "arguments": "a",
+   "numpy": "m = a.max()\nreturn m + np.log(np.sum(np.exp(a - m)))",
+   "tol": 4
+  },
+  {
+   "name": "standardize",
+   "title": "Standardising columns",
+   "source": "scikit-learn, `StandardScaler`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/preprocessing/_data.py#L1082",
+   "arguments": "X",
+   "numpy": "return (X - X.mean(axis=0)) / X.std(axis=0)",
+   "tol": 4
+  },
+  {
+   "name": "min-max",
+   "title": "Scaling columns between 0 and 1",
+   "source": "scikit-learn, `MinMaxScaler`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/preprocessing/_data.py#L529",
+   "arguments": "X",
+   "numpy": "low = X.min(axis=0)\nreturn (X - low) / (X.max(axis=0) - low)",
+   "tol": 0
+  },
+  {
+   "name": "normalize-rows",
+   "title": "Rows of length one",
+   "source": "scikit-learn, `sklearn.preprocessing.normalize`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/preprocessing/_data.py#L2066",
+   "arguments": "X",
+   "numpy": "norms = np.sqrt((X * X).sum(axis=1))\nreturn X / norms[:, None]",
+   "tol": 0
+  },
+  {
+   "name": "distances-expanded",
+   "title": "Squared distances between two sets of points",
+   "source": "scikit-learn, `euclidean_distances`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/metrics/pairwise.py#L385",
+   "arguments": "X, Y",
+   "numpy": "XX = (X * X).sum(axis=1)[:, None]\nYY = (Y * Y).sum(axis=1)[None, :]\nreturn XX - 2 * X @ Y.T + YY",
+   "tol": 4
+  },
+  {
+   "name": "distances-broadcast",
+   "title": "The same distances, by broadcasting",
+   "source": "a NumPy idiom",
+   "link": "",
+   "arguments": "X, Y",
+   "numpy": "return np.sqrt(((X[:, None, :] - Y[None, :, :]) ** 2).sum(axis=-1))",
+   "tol": 0
+  },
+  {
+   "name": "rbf-kernel",
+   "title": "A Gaussian kernel from squared distances",
+   "source": "scikit-learn, `rbf_kernel`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/metrics/pairwise.py#L1598",
+   "arguments": "D, gamma",
+   "numpy": "return np.exp(-gamma * D)",
+   "tol": 4
+  },
+  {
+   "name": "cosine-similarity",
+   "title": "Cosine similarity of the rows",
+   "source": "scikit-learn, `cosine_similarity`",
+   "link": "",
+   "arguments": "X, Y",
+   "numpy": "nx = np.sqrt((X * X).sum(axis=1))\nny = np.sqrt((Y * Y).sum(axis=1))\nreturn X @ Y.T / (nx[:, None] * ny[None, :])",
+   "tol": 4
+  },
+  {
+   "name": "covariance",
+   "title": "A covariance matrix",
+   "source": "scikit-learn, `empirical_covariance`; NumPy's `np.cov`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/covariance/_empirical_covariance.py#L117",
+   "arguments": "X",
+   "numpy": "Xc = X - X.mean(axis=0)\nreturn Xc.T @ Xc / (X.shape[0] - 1)",
+   "tol": 4
+  },
+  {
+   "name": "moving-average",
+   "title": "A moving average over three items",
+   "source": "a NumPy idiom, with a running sum",
+   "link": "",
+   "arguments": "a",
+   "numpy": "n = 3\nc = np.cumsum(a)\nc[n:] = c[n:] - c[:-n]\nreturn c[n - 1:] / n",
+   "tol": 4
+  },
+  {
+   "name": "trapezoid",
+   "title": "The area under a curve, by trapezoids",
+   "source": "SciPy, `scipy.integrate.trapezoid`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/integrate/_quadrature.py#L152",
+   "arguments": "x, y",
+   "numpy": "d = x[1:] - x[:-1]\nreturn np.sum(d * (y[1:] + y[:-1]) / 2.0)",
+   "tol": 0
+  },
+  {
+   "name": "central-difference",
+   "title": "A derivative, from the neighbours on both sides",
+   "source": "a textbook; the inside of `np.gradient`",
+   "link": "",
+   "arguments": "f, h",
+   "numpy": "return (f[2:] - f[:-2]) / (2 * h)",
+   "tol": 0
+  },
+  {
+   "name": "relu",
+   "title": "Negative numbers become zero",
+   "source": "a textbook (ReLU); scikit-learn's `inplace_relu`",
+   "link": "",
+   "arguments": "z",
+   "numpy": "return np.maximum(z, 0)",
+   "tol": 0
+  },
+  {
+   "name": "relu-mask",
+   "title": "The same, written with a mask",
+   "source": "a NumPy idiom",
+   "link": "",
+   "arguments": "z",
+   "numpy": "z = z.copy()\nz[z < 0] = 0\nreturn z",
+   "tol": 0
+  },
+  {
+   "name": "hinge-loss",
+   "title": "The loss of a support vector machine",
+   "source": "scikit-learn, `hinge_loss`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/metrics/_classification.py#L3607",
+   "arguments": "y, z",
+   "numpy": "return np.mean(np.maximum(0, 1 - y * z))",
+   "tol": 0
+  },
+  {
+   "name": "clip-probabilities",
+   "title": "Keeping probabilities away from 0 and 1",
+   "source": "scikit-learn, `log_loss`",
+   "link": "",
+   "arguments": "p, eps",
+   "numpy": "return np.clip(p, eps, 1 - eps)",
+   "tol": 0
+  },
+  {
+   "name": "accuracy",
+   "title": "The share of right answers",
+   "source": "scikit-learn, `accuracy_score`",
+   "link": "",
+   "arguments": "y, pred",
+   "numpy": "return np.mean(y == pred)",
+   "tol": 0
+  },
+  {
+   "name": "one-hot",
+   "title": "One column per class",
+   "source": "a NumPy idiom; scikit-learn's `LabelBinarizer`",
+   "link": "",
+   "arguments": "y",
+   "numpy": "return (y[:, None] == np.arange(3)).astype(\"float64\")",
+   "tol": 0
+  },
+  {
+   "name": "predict-class",
+   "title": "The most probable class of each row",
+   "source": "scikit-learn, `LinearClassifierMixin.predict`",
+   "link": "",
+   "arguments": "P",
+   "numpy": "return np.argmax(P, axis=1)",
+   "tol": 0
+  },
+  {
+   "name": "nearest-centre",
+   "title": "The nearest centre of each point",
+   "source": "scikit-learn, the first half of a k-means step",
+   "link": "",
+   "arguments": "X, C",
+   "numpy": "d = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=-1)\nreturn d.argmin(axis=1)",
+   "tol": 0
+  },
+  {
+   "name": "power-iteration",
+   "title": "One step towards the largest eigenvector",
+   "source": "a textbook (power iteration)",
+   "link": "",
+   "arguments": "A, v",
+   "numpy": "v = A @ v\nreturn v / np.sqrt(v @ v)",
+   "tol": 4
+  },
+  {
+   "name": "conjugate-gradient-step",
+   "title": "One step of the conjugate gradient method",
+   "source": "SciPy, `scipy.sparse.linalg.cg`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/sparse/linalg/_isolve/iterative.py#L145",
+   "arguments": "A, x, r, p",
+   "numpy": "alpha = r @ r / (p @ A @ p)\nreturn x + alpha * p",
+   "tol": 4
+  },
+  {
+   "name": "normal-equations",
+   "title": "Least squares, solved exactly",
+   "source": "a textbook (the normal equations); scikit-learn's `LinearRegression` uses `lstsq`",
+   "link": "",
+   "arguments": "X, y",
+   "numpy": "return np.linalg.solve(X.T @ X, X.T @ y)",
+   "tol": 0
+  },
+  {
+   "name": "median-centre",
+   "title": "Subtracting each column's median",
+   "source": "scikit-learn, `RobustScaler`",
+   "link": "",
+   "arguments": "X",
+   "numpy": "return X - np.median(X, axis=0)",
+   "tol": 0
+  },
+  {
+   "name": "reverse-and-last",
+   "title": "The last item, and a list backwards",
+   "source": "everyday NumPy",
+   "link": "",
+   "arguments": "a",
+   "numpy": "return a[::-1] - a[-1]",
+   "tol": 0
+  },
+  {
+   "name": "every-other-row",
+   "title": "Every other row, and all but the first column",
+   "source": "everyday NumPy",
+   "link": "",
+   "arguments": "X",
+   "numpy": "return X[::2, 1:]",
+   "tol": 0
+  }
+ ]
+}

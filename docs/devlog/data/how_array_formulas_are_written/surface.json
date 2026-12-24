@@ -1,0 +1,746 @@
+{
+ "about": "How each library spells the things a formula is made of: typed by hand in surface.py, each cell read from the library's own source or documents.",
+ "libraries": [
+  {
+   "name": "nimarray",
+   "what": "this library, on the branch of the step Operators and brackets",
+   "read": "src/nimarray/operators.nim, brackets.nim",
+   "at": "pull request 61",
+   "link": "https://github.com/pietroppeter/nimarray/pull/61"
+  },
+  {
+   "name": "Arraymancer",
+   "what": "Nim's tensor library: any number of axes",
+   "read": "src/arraymancer/tensor/operators_*.nim, accessors_macros_*.nim, docs/",
+   "at": "544515d",
+   "link": "https://github.com/mratsim/Arraymancer/tree/544515d"
+  },
+  {
+   "name": "neo",
+   "what": "Nim: vectors and matrices over BLAS",
+   "read": "neo/dense.nim, README.md",
+   "at": "6c6a81c",
+   "link": "https://github.com/andreaferretti/neo/tree/6c6a81c"
+  },
+  {
+   "name": "manu",
+   "what": "Nim: matrices, a port of Java's JAMA",
+   "read": "manu/matrix.nim",
+   "at": "7da3cb3",
+   "link": "https://github.com/planetis-m/manu/tree/7da3cb3"
+  },
+  {
+   "name": "NumPy",
+   "what": "Python's array",
+   "read": "doc/source/user/basics.indexing.rst, PEP 465",
+   "at": "2.5.5",
+   "link": "https://numpy.org/doc/stable/user/basics.indexing.html"
+  },
+  {
+   "name": "Array API standard",
+   "what": "what Python's array libraries agreed on",
+   "read": "spec/2025.12/API_specification/indexing.rst, array_object.py",
+   "at": "2025.12",
+   "link": "https://data-apis.org/array-api/2025.12/API_specification/indexing.html"
+  },
+  {
+   "name": "Julia",
+   "what": "arrays are in the language",
+   "read": "doc/src/manual/arrays.md, mathematical-operations.md",
+   "at": "703e205",
+   "link": "https://github.com/JuliaLang/julia/blob/703e205/doc/src/manual/arrays.md"
+  },
+  {
+   "name": "R",
+   "what": "vectors and matrices are in the language",
+   "read": "doc/manual/R-lang.texi",
+   "at": "f9af50d",
+   "link": "https://github.com/wch/r-source/blob/f9af50d/doc/manual/R-lang.texi"
+  },
+  {
+   "name": "ndarray",
+   "what": "Rust's array crate",
+   "read": "src/doc/ndarray_for_numpy_users/mod.rs, src/impl_ops.rs",
+   "at": "53df84a",
+   "link": "https://github.com/rust-ndarray/ndarray/blob/53df84a/src/doc/ndarray_for_numpy_users/mod.rs"
+  }
+ ],
+ "things": [
+  {
+   "key": "product",
+   "title": "Multiplying",
+   "question": "Two arrays, item by item; and a matrix product.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a * b\na ∙ b",
+     "note": "`∙` is as strong as `*`; `a.matmul(b)` on a plain keyboard"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a *. b\na * b",
+     "note": "`*` is the matrix product; a dot marks item by item"
+    },
+    {
+     "library": "neo",
+     "code": "a |*| b\na * b",
+     "note": "`*` is the matrix product"
+    },
+    {
+     "library": "manu",
+     "code": "a *. b\na * b",
+     "note": "`*` is the matrix product"
+    },
+    {
+     "library": "NumPy",
+     "code": "a * b\na @ b",
+     "note": "`@` since Python 3.5, as strong as `*`"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a * b\na @ b",
+     "note": "as NumPy"
+    },
+    {
+     "library": "Julia",
+     "code": "a .* b\na * b",
+     "note": "`*` is the matrix product; a dot in front broadcasts any operator"
+    },
+    {
+     "library": "R",
+     "code": "a * b\na %*% b",
+     "note": "`%*%` is as strong as `*`"
+    },
+    {
+     "library": "ndarray",
+     "code": "&a * &b\na.dot(&b)",
+     "note": "no operator for the matrix product"
+    }
+   ]
+  },
+  {
+   "key": "division",
+   "title": "Dividing whole numbers",
+   "question": "The quotient and the remainder of -7 by 2, on arrays.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a // b\na % b",
+     "note": "rounds down, as Python: -4 and 1. No `div`, no `mod`"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a div 2\na mod b",
+     "note": "Nim's own: towards zero, -3 and -1. `div` only by one number"
+    },
+    {
+     "library": "neo",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "manu",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "NumPy",
+     "code": "a // b\na % b",
+     "note": "rounds down: -4 and 1"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a // b\na % b",
+     "note": "rounds down; the remainder has the sign of the divisor"
+    },
+    {
+     "library": "Julia",
+     "code": "a .÷ b\na .% b",
+     "note": "towards zero: -3 and -1. `fld.(a, b)` and `mod.(a, b)` round down"
+    },
+    {
+     "library": "R",
+     "code": "a %/% b\na %% b",
+     "note": "rounds down: -4 and 1"
+    },
+    {
+     "library": "ndarray",
+     "code": "&a / &b\n&a % &b",
+     "note": "Rust's own on integers: towards zero"
+    }
+   ]
+  },
+  {
+   "key": "power",
+   "title": "A power",
+   "question": "Every item squared.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a * a",
+     "note": "no power yet; `^` is planned"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a ^. 2.0",
+     "note": "floats, to one number"
+    },
+    {
+     "library": "neo",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "manu",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "NumPy",
+     "code": "a ** 2",
+     "note": ""
+    },
+    {
+     "library": "Array API standard",
+     "code": "a ** 2",
+     "note": ""
+    },
+    {
+     "library": "Julia",
+     "code": "a .^ 2",
+     "note": "`a ^ 2` is the matrix times itself"
+    },
+    {
+     "library": "R",
+     "code": "a ^ 2",
+     "note": ""
+    },
+    {
+     "library": "ndarray",
+     "code": "a.mapv(|x| x.powi(2))",
+     "note": "no operator"
+    }
+   ]
+  },
+  {
+   "key": "compare",
+   "title": "Comparing",
+   "question": "Which items are equal; and whether the two arrays are equal.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a == b\ntoBool(all(a == b))",
+     "note": "`==` answers with an array of bools"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a ==. b\na == b",
+     "note": "`==` answers with one bool; a dot for item by item"
+    },
+    {
+     "library": "neo",
+     "code": "a == b",
+     "note": "one bool; `=~` for nearly equal. Nothing item by item"
+    },
+    {
+     "library": "manu",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "NumPy",
+     "code": "a == b\nnp.array_equal(a, b)",
+     "note": "`==` answers with an array of bools"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a == b\nall(a == b)",
+     "note": "as NumPy"
+    },
+    {
+     "library": "Julia",
+     "code": "a .== b\na == b",
+     "note": "`==` answers with one Bool"
+    },
+    {
+     "library": "R",
+     "code": "a == b\nidentical(a, b)",
+     "note": "`==` answers item by item"
+    },
+    {
+     "library": "ndarray",
+     "code": "a == b",
+     "note": "one bool. Item by item is `Zip` or `mapv`"
+    }
+   ]
+  },
+  {
+   "key": "inplace",
+   "title": "Changing an array where it is",
+   "question": "Adding b into a's own numbers.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a += b",
+     "note": "writes into `a`'s numbers; everything that shares them sees it"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a += b\na +.= b",
+     "note": "on a `var`; the dotted one broadcasts"
+    },
+    {
+     "library": "neo",
+     "code": "a += b",
+     "note": "on a `var`"
+    },
+    {
+     "library": "manu",
+     "code": "a += b\na *.= b",
+     "note": "on a `var`"
+    },
+    {
+     "library": "NumPy",
+     "code": "a += b",
+     "note": "writes into `a`'s numbers"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a += b",
+     "note": "allowed; the standard advises against it on what may be a view"
+    },
+    {
+     "library": "Julia",
+     "code": "a .+= b",
+     "note": "`a += b` makes a new array and gives it the name `a`"
+    },
+    {
+     "library": "R",
+     "code": "a <- a + b",
+     "note": "nothing in place: R copies"
+    },
+    {
+     "library": "ndarray",
+     "code": "a += &b",
+     "note": "on a `mut`"
+    }
+   ]
+  },
+  {
+   "key": "element",
+   "title": "One element",
+   "question": "Row 1, column 2 (the second and third, counting from 0): reading it, and adding 1 to it.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a[1, 2]\na[1, 2] += 1",
+     "note": "an array with no axes that shares the numbers; `toFloat(a[1, 2])` is the number"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a[1, 2]\na[1, 2] += 1.0",
+     "note": "the number itself (decided when compiling: every index is a whole number)"
+    },
+    {
+     "library": "neo",
+     "code": "m[1, 2]\nm[1, 2] += 1.0",
+     "note": "the number itself"
+    },
+    {
+     "library": "manu",
+     "code": "m[1, 2]\nm[1, 2] += 1.0",
+     "note": "the number itself"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[1, 2]\na[1, 2] += 1",
+     "note": "a NumPy number, a copy. Python turns `+=` into a read, an addition and a write"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[1, 2]",
+     "note": "\"the result must be a zero-dimensional array\"; shared or copied is left open"
+    },
+    {
+     "library": "Julia",
+     "code": "a[2, 3]\na[2, 3] += 1",
+     "note": "the number itself; counts from 1"
+    },
+    {
+     "library": "R",
+     "code": "a[2, 3]\na[2, 3] <- a[2, 3] + 1",
+     "note": "a vector of length one (R has no single numbers); counts from 1"
+    },
+    {
+     "library": "ndarray",
+     "code": "a[[1, 2]]\na[[1, 2]] += 1.",
+     "note": "the element, as a place"
+    }
+   ]
+  },
+  {
+   "key": "range",
+   "title": "A range of rows",
+   "question": "The first two rows.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a[0 .. 1]\na[0 ..< 2]",
+     "note": "from 0; `..` includes its end; shares the numbers"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a[0..1, _]\na[0..<2, _]",
+     "note": "from 0; `..` includes its end; shares the numbers"
+    },
+    {
+     "library": "neo",
+     "code": "m[0 .. 1, All]",
+     "note": "from 0; includes its end; shares the numbers"
+    },
+    {
+     "library": "manu",
+     "code": "m[0 .. 1, 0 .. ^1]",
+     "note": "from 0; includes its end; a copy"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[0:2]",
+     "note": "from 0; the end is left out; shares the numbers"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[0:2]",
+     "note": "from 0; the end is left out; shared or copied is left open"
+    },
+    {
+     "library": "Julia",
+     "code": "a[1:2, :]",
+     "note": "from 1; includes its end; a copy (`@view a[1:2, :]` shares)"
+    },
+    {
+     "library": "R",
+     "code": "a[1:2, ]",
+     "note": "from 1; includes its end; a copy"
+    },
+    {
+     "library": "ndarray",
+     "code": "a.slice(s![0..2, ..])",
+     "note": "from 0; the end is left out (`..=` includes it); shares the numbers"
+    }
+   ]
+  },
+  {
+   "key": "end",
+   "title": "Counting from the end",
+   "question": "The last item; and all but the last.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a[^1]\na[0 .. ^2]",
+     "note": "Nim's `^`. A negative number is refused"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a[^1]\na[_..^2]",
+     "note": "Nim's `^`"
+    },
+    {
+     "library": "neo",
+     "code": "v[^1]",
+     "note": "Nim's `^`, on a vector"
+    },
+    {
+     "library": "manu",
+     "code": "m[0 .. ^2, 0 .. ^1]",
+     "note": "Nim's `^`, in a range"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[-1]\na[:-1]",
+     "note": "a negative number counts from the end"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[-1]\na[:-1]",
+     "note": "as NumPy"
+    },
+    {
+     "library": "Julia",
+     "code": "a[end]\na[1:end-1]",
+     "note": "the word `end`"
+    },
+    {
+     "library": "R",
+     "code": "a[length(a)]\na[-length(a)]",
+     "note": "a negative number means \"all but this one\""
+    },
+    {
+     "library": "ndarray",
+     "code": "a[a.len() - 1]\na.slice(s![..-1])",
+     "note": "a negative number only inside `s![]`"
+    }
+   ]
+  },
+  {
+   "key": "whole",
+   "title": "A whole axis",
+   "question": "The first column: every row, one column.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a[_, 0]",
+     "note": "`_`, as Arraymancer"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a[_, 0]",
+     "note": "`_`"
+    },
+    {
+     "library": "neo",
+     "code": "m.column(0)\nm[All, 0 .. 0]",
+     "note": "the type `All`"
+    },
+    {
+     "library": "manu",
+     "code": "m[0 .. ^1, 0 .. 0]",
+     "note": "a full range"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[:, 0]",
+     "note": "a colon alone"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[:, 0]",
+     "note": "as NumPy"
+    },
+    {
+     "library": "Julia",
+     "code": "a[:, 1]",
+     "note": "a colon alone"
+    },
+    {
+     "library": "R",
+     "code": "a[, 1]",
+     "note": "nothing at all"
+    },
+    {
+     "library": "ndarray",
+     "code": "a.column(0)\na.slice(s![.., 0])",
+     "note": "`..`"
+    }
+   ]
+  },
+  {
+   "key": "step",
+   "title": "A step",
+   "question": "Every other item; and the items backwards.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a[_ | 2]\na[^1 .. 0 | -1]",
+     "note": "a bar, as Arraymancer"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a[_.._|2]\na[^1..0|-1]",
+     "note": "a bar"
+    },
+    {
+     "library": "neo",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "manu",
+     "code": "",
+     "note": "none (a list of indices instead: `m[[0, 2], [1]]`)"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[::2]\na[::-1]",
+     "note": "a second colon"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[::2]\na[::-1]",
+     "note": "as NumPy"
+    },
+    {
+     "library": "Julia",
+     "code": "a[1:2:end]\na[end:-1:1]",
+     "note": "the step goes in the middle"
+    },
+    {
+     "library": "R",
+     "code": "a[seq(1, n, by = 2)]\nrev(a)",
+     "note": "a function"
+    },
+    {
+     "library": "ndarray",
+     "code": "a.slice(s![..;2])\na.slice(s![..;-1])",
+     "note": "a semicolon"
+    }
+   ]
+  },
+  {
+   "key": "mask",
+   "title": "A mask",
+   "question": "The items greater than zero; and setting the negative ones to zero.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "where(a < 0, zerosLike(a), a)",
+     "note": "no mask between brackets yet"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a[a >. 0]\na[a <. 0] = 0",
+     "note": ""
+    },
+    {
+     "library": "neo",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "manu",
+     "code": "",
+     "note": "none"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[a > 0]\na[a < 0] = 0",
+     "note": ""
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[a > 0]",
+     "note": "a mask alone between the brackets"
+    },
+    {
+     "library": "Julia",
+     "code": "a[a .> 0]\na[a .< 0] .= 0",
+     "note": ""
+    },
+    {
+     "library": "R",
+     "code": "a[a > 0]\na[a < 0] <- 0",
+     "note": ""
+    },
+    {
+     "library": "ndarray",
+     "code": "a.mapv_inplace(|x| x.max(0.))",
+     "note": "no mask between brackets"
+    }
+   ]
+  },
+  {
+   "key": "newaxis",
+   "title": "A new axis",
+   "question": "A list of n numbers as a column, n by 1.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a[_, newaxis]",
+     "note": "or `expandDims(a, 1)`"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a.unsqueeze(1)",
+     "note": ""
+    },
+    {
+     "library": "neo",
+     "code": "",
+     "note": "a vector and a matrix are two types"
+    },
+    {
+     "library": "manu",
+     "code": "",
+     "note": "a matrix only"
+    },
+    {
+     "library": "NumPy",
+     "code": "a[:, None]",
+     "note": "or `np.newaxis`, or `np.expand_dims(a, 1)`"
+    },
+    {
+     "library": "Array API standard",
+     "code": "a[:, None]",
+     "note": "or `expand_dims(a, axis=1)`"
+    },
+    {
+     "library": "Julia",
+     "code": "reshape(a, :, 1)",
+     "note": ""
+    },
+    {
+     "library": "R",
+     "code": "dim(a) <- c(n, 1)",
+     "note": ""
+    },
+    {
+     "library": "ndarray",
+     "code": "a.slice(s![.., NewAxis])",
+     "note": "or `a.insert_axis(Axis(1))`"
+    }
+   ]
+  },
+  {
+   "key": "transpose",
+   "title": "Rows as columns",
+   "question": "The transpose of a matrix.",
+   "cells": [
+    {
+     "library": "nimarray",
+     "code": "a.T",
+     "note": "two axes only, as the standard; `matrixTranspose(a)` is the function"
+    },
+    {
+     "library": "Arraymancer",
+     "code": "a.transpose",
+     "note": ""
+    },
+    {
+     "library": "neo",
+     "code": "m.t",
+     "note": "shares the numbers; `m.T` copies"
+    },
+    {
+     "library": "manu",
+     "code": "m.transpose",
+     "note": ""
+    },
+    {
+     "library": "NumPy",
+     "code": "a.T",
+     "note": ""
+    },
+    {
+     "library": "Array API standard",
+     "code": "a.T",
+     "note": "two axes only; `a.mT` for a stack of matrices"
+    },
+    {
+     "library": "Julia",
+     "code": "a'",
+     "note": "`transpose(a)`; `'` also conjugates complex numbers"
+    },
+    {
+     "library": "R",
+     "code": "t(a)",
+     "note": ""
+    },
+    {
+     "library": "ndarray",
+     "code": "a.t()",
+     "note": ""
+    }
+   ]
+  }
+ ]
+}

@@ -11,6 +11,12 @@
 ##   nim r tools/apidoc.nim            # prints the API as JSON
 ##   nim r tools/apidoc.nim --summary  # one line per module: symbols, documented, examples
 ##   nim r tools/apidoc.nim --check    # fails when the reference would lie (see `problems`)
+##   nim r tools/apidoc.nim --write    # writes the Reference for agents under docs/api/
+##
+## The Reference for agents (decision 0031) is the same data as Markdown and as JSON: an index
+## of one line per name (`index.md`, `index.json`) and a file per module
+## (`nimarray-functions.md`, `nimarray-functions.json`), so that a reader that is a program
+## takes each file whole in one fetch. The page docs/api.nim writes them when the site is built.
 ##
 ## Each module is compiled once by `nim jsondoc`, and the JSON is kept in nimcache/apidoc/ until
 ## a source file changes. Nim 2 runs this tool and the examples; the library itself is tested on
@@ -323,6 +329,98 @@ proc problems*(api: seq[ApiModule]): seq[string] =
         result.add "the coverage map says `" & f["nim"].getStr & "` is done, and no module exports it"
   result.add runExamples(api)
 
+# ------------------------------------------------------------------- the Reference for agents
+
+func firstSentence*(doc: string): string =
+  ## The first sentence of a doc comment, on one line: what an index says of a name.
+  var words: seq[string]
+  for line in doc.splitLines:
+    # a header line (`port-of: file`, `upstream: where`) says where the code comes from, not what it is
+    if words.len == 0 and (line.startsWith("port-") or line.startsWith("upstream:")): continue
+    if line.strip.len == 0 or line.strip.startsWith("```"):
+      if words.len == 0: continue
+      break
+    words.add line.strip
+  let para = words.join(" ")
+  for i, c in para:
+    if c == '.' and (i == para.high or para[i + 1] == ' '):
+      return para[0 ..< i]
+  para.strip(leading = false, chars = {':', '.'})
+
+func fileName*(module: string): string =
+  ## The name of a module's files for agents, without the extension: `nimarray/backends/cpu`
+  ## is `nimarray-backends-cpu`.
+  module.replace('/', '-')
+
+func moduleMarkdown*(m: ApiModule, standard: Table[string, string]): string =
+  ## A module of the Reference as Markdown: its doc comment, then every exported name under its
+  ## section, with its signatures and its doc comment (the examples are in it). `standard`
+  ## gives, for a name of the Array API standard, the section of the standard it is in.
+  result = "# " & m.name & "\n\n" & m.doc.strip & "\n\n"
+  result.add "`import " & m.name & "`. Source: " & m.path & ". Part of the Reference of nimarray: [index](index.md), [llms.txt](../llms.txt).\n"
+  if m.reexports.len > 0:
+    result.add "\nIt also exports " & m.reexports.join(", ") & ", so importing it is enough.\n"
+  if m.symbols.len == 0:
+    result.add "\nIt declares no name of its own.\n"
+  var section = ""
+  for s in m.symbols:
+    if s.section != section and s.section.len > 0:
+      section = s.section
+      result.add "\n## " & section & "\n"
+    result.add "\n### `" & s.name & "` (" & s.kind & ")\n\n```nim\n" & s.signatures.join("\n") & "\n```\n\n" & s.doc.strip & "\n"
+    if s.name in standard:
+      result.add "\nIn the Array API standard: " & standard[s.name] & ".\n"
+
+func indexMarkdown*(api: seq[ApiModule], intro: string): string =
+  ## The index of the Reference as Markdown: every module with what it is, and one line per
+  ## exported name, its kind and the first sentence of its doc comment.
+  result = "# nimarray: Reference\n\n" & intro.strip & "\n"
+  for m in api:
+    result.add "\n## [" & m.name & "](" & m.name.fileName & ".md)\n\n" & m.doc.firstSentence & ".\n"
+    if m.reexports.len > 0: result.add "\nIt exports " & m.reexports.join(", ") & ".\n"
+    if m.symbols.len > 0: result.add "\n"
+    for s in m.symbols:
+      result.add "- `" & s.name & "` (" & s.kind & "): " & s.doc.firstSentence & "\n"
+
+func indexJson*(api: seq[ApiModule]): JsonNode =
+  ## The index of the Reference as data: every module, where its files are, and its names.
+  result = newJArray()
+  for m in api:
+    var names = newJArray()
+    for s in m.symbols:
+      names.add %*{"name": s.name, "kind": s.kind, "summary": s.doc.firstSentence}
+    result.add %*{"name": m.name, "path": m.path, "summary": m.doc.firstSentence,
+                  "markdown": m.name.fileName & ".md", "json": m.name.fileName & ".json", "symbols": names}
+
+proc writeAgentFiles*(api: seq[ApiModule], dir, intro: string, standard: Table[string, string]): seq[string] =
+  ## Writes the Reference for agents into `dir` and returns the files it wrote: `index.md`,
+  ## `index.json`, and a `.md` and a `.json` per module.
+  createDir(dir)
+  proc put(name, text: string): string =
+    writeFile(dir / name, text)
+    dir / name
+  result.add put("index.md", indexMarkdown(api, intro))
+  result.add put("index.json", $indexJson(api) & "\n")
+  for m in api:
+    result.add put(m.name.fileName & ".md", moduleMarkdown(m, standard))
+    result.add put(m.name.fileName & ".json", $(%m) & "\n")
+
+proc standardSections*(): Table[string, string] =
+  ## The names of the Array API standard, as nimarray writes them, and the section each is in
+  ## (from docs/data/coverage.json).
+  let coverage = root / "docs" / "data" / "coverage.json"
+  if fileExists(coverage):
+    for f in parseFile(coverage)["functions"]: result[f["nim"].getStr] = f["section"].getStr
+
+const agentIntro* = """
+Every name nimarray exports, read from the source when the site is built. This file is the
+index: each module with what it is, then one line per exported name. A module's own file has,
+for every name, its signatures, its doc comment and a small example with what it prints; the
+examples are run on every push. The same as data: [index.json](index.json), and a `.json` file
+beside each module's `.md`. A program starts from `import nimarray`, which exports what a user
+needs; the other modules are how the library is made.
+"""
+
 when isMainModule:
   let api = apiReference()
   if "--summary" in commandLineParams():
@@ -330,6 +428,9 @@ when isMainModule:
       echo m.name.alignLeft(28), ($m.symbols.len).align(4), " symbols, ",
            ($m.symbols.countIt(it.doc.len > 0)).align(3), " documented, ",
            ($m.symbols.mapIt(it.examples.len).foldl(a + b, 0)).align(3), " examples"
+  elif "--write" in commandLineParams():
+    for f in writeAgentFiles(api, root / "docs" / "api", agentIntro, standardSections()):
+      echo f.relativePath(root), " ", readFile(f).len
   elif "--check" in commandLineParams():
     let ps = problems(api)
     for p in ps: echo "ERROR ", p
