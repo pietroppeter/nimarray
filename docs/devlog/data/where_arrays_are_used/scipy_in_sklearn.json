@@ -1,0 +1,335 @@
+{
+ "about": "How much of SciPy's public interface scikit-learn's own code uses, and the size of NumPy's main namespace. Written by scipy_in_sklearn.py.",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "numpy_main_namespace": 498,
+ "scipy_public_names": 1777,
+ "used_by_sklearn": 104,
+ "by_package": {
+  "cluster": {
+   "public": 39,
+   "used": 2
+  },
+  "constants": {
+   "public": 164,
+   "used": 0
+  },
+  "datasets": {
+   "public": 5,
+   "used": 1
+  },
+  "differentiate": {
+   "public": 3,
+   "used": 0
+  },
+  "fft": {
+   "public": 41,
+   "used": 2
+  },
+  "fftpack": {
+   "public": 31,
+   "used": 0
+  },
+  "integrate": {
+   "public": 33,
+   "used": 1
+  },
+  "interpolate": {
+   "public": 56,
+   "used": 2
+  },
+  "io": {
+   "public": 21,
+   "used": 1
+  },
+  "linalg": {
+   "public": 110,
+   "used": 18
+  },
+  "ndimage": {
+   "public": 75,
+   "used": 0
+  },
+  "odr": {
+   "public": 14,
+   "used": 0
+  },
+  "optimize": {
+   "public": 71,
+   "used": 6
+  },
+  "signal": {
+   "public": 184,
+   "used": 0
+  },
+  "sparse": {
+   "public": 118,
+   "used": 41
+  },
+  "spatial": {
+   "public": 49,
+   "used": 3
+  },
+  "special": {
+   "public": 359,
+   "used": 17
+  },
+  "stats": {
+   "public": 404,
+   "used": 10
+  }
+ },
+ "by_module": {
+  "cluster.hierarchy": {
+   "public": 33,
+   "used": [
+    "linkage",
+    "ward"
+   ]
+  },
+  "cluster.vq": {
+   "public": 6,
+   "used": []
+  },
+  "constants": {
+   "public": 164,
+   "used": []
+  },
+  "datasets": {
+   "public": 5,
+   "used": [
+    "face"
+   ]
+  },
+  "differentiate": {
+   "public": 3,
+   "used": []
+  },
+  "fft": {
+   "public": 41,
+   "used": [
+    "fft",
+    "ifft"
+   ]
+  },
+  "fftpack": {
+   "public": 31,
+   "used": []
+  },
+  "integrate": {
+   "public": 33,
+   "used": [
+    "trapezoid"
+   ]
+  },
+  "interpolate": {
+   "public": 56,
+   "used": [
+    "BSpline",
+    "interp1d"
+   ]
+  },
+  "io": {
+   "public": 14,
+   "used": [
+    "loadmat"
+   ]
+  },
+  "io.arff": {
+   "public": 4,
+   "used": []
+  },
+  "io.wavfile": {
+   "public": 3,
+   "used": []
+  },
+  "linalg": {
+   "public": 98,
+   "used": [
+    "LinAlgError",
+    "LinAlgWarning",
+    "cho_solve",
+    "cholesky",
+    "eigh",
+    "get_blas_funcs",
+    "inv",
+    "lstsq",
+    "lu",
+    "norm",
+    "pinv",
+    "pinvh",
+    "qr",
+    "solve",
+    "solve_triangular",
+    "svd",
+    "svdvals"
+   ]
+  },
+  "linalg.blas": {
+   "public": 2,
+   "used": []
+  },
+  "linalg.lapack": {
+   "public": 1,
+   "used": [
+    "get_lapack_funcs"
+   ]
+  },
+  "linalg.interpolative": {
+   "public": 9,
+   "used": []
+  },
+  "ndimage": {
+   "public": 75,
+   "used": []
+  },
+  "odr": {
+   "public": 14,
+   "used": []
+  },
+  "optimize": {
+   "public": 71,
+   "used": [
+    "isotonic_regression",
+    "linear_sum_assignment",
+    "linprog",
+    "minimize",
+    "minimize_scalar",
+    "nnls"
+   ]
+  },
+  "signal": {
+   "public": 158,
+   "used": []
+  },
+  "signal.windows": {
+   "public": 26,
+   "used": []
+  },
+  "sparse": {
+   "public": 54,
+   "used": [
+    "SparseEfficiencyWarning",
+    "bmat",
+    "bsr_array",
+    "bsr_matrix",
+    "coo_array",
+    "coo_matrix",
+    "csc_array",
+    "csc_matrix",
+    "csr_array",
+    "csr_matrix",
+    "dia_array",
+    "dia_matrix",
+    "diags",
+    "diags_array",
+    "dok_array",
+    "dok_matrix",
+    "eye",
+    "eye_array",
+    "find",
+    "hstack",
+    "issparse",
+    "isspmatrix",
+    "lil_array",
+    "lil_matrix",
+    "rand",
+    "random",
+    "random_array",
+    "tril",
+    "vstack"
+   ]
+  },
+  "sparse.csgraph": {
+   "public": 26,
+   "used": [
+    "connected_components",
+    "laplacian",
+    "minimum_spanning_tree",
+    "shortest_path"
+   ]
+  },
+  "sparse.linalg": {
+   "public": 38,
+   "used": [
+    "LinearOperator",
+    "aslinearoperator",
+    "cg",
+    "eigsh",
+    "lobpcg",
+    "lsqr",
+    "norm",
+    "svds"
+   ]
+  },
+  "spatial": {
+   "public": 18,
+   "used": []
+  },
+  "spatial.distance": {
+   "public": 27,
+   "used": [
+    "cdist",
+    "pdist",
+    "squareform"
+   ]
+  },
+  "spatial.transform": {
+   "public": 4,
+   "used": []
+  },
+  "special": {
+   "public": 359,
+   "used": [
+    "betaln",
+    "binom",
+    "boxcox",
+    "chdtrc",
+    "comb",
+    "digamma",
+    "erf",
+    "expit",
+    "fdtrc",
+    "gamma",
+    "gammainc",
+    "gammaln",
+    "inv_boxcox",
+    "kv",
+    "logit",
+    "logsumexp",
+    "xlogy"
+   ]
+  },
+  "stats": {
+   "public": 304,
+   "used": [
+    "boxcox",
+    "chi2",
+    "f",
+    "gmean",
+    "mode",
+    "norm",
+    "rankdata",
+    "spearmanr",
+    "truncnorm",
+    "yeojohnson"
+   ]
+  },
+  "stats.contingency": {
+   "public": 7,
+   "used": []
+  },
+  "stats.mstats": {
+   "public": 73,
+   "used": []
+  },
+  "stats.qmc": {
+   "public": 11,
+   "used": []
+  },
+  "stats.sampling": {
+   "public": 9,
+   "used": []
+  }
+ }
+}
