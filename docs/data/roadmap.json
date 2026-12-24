@@ -446,7 +446,8 @@
           "title": "Complex numbers, for two compilers and a browser",
           "what": "Research before the step Complex numbers. What the reference does where complex numbers are hard: multiplication and division near the largest float, infinities, the branch cuts and the signs of zero, from the standard, C99's Annex G and NumPy's source, with a small table of cases asked of NumPy. What Nim 2, Nimony and JavaScript give today, and what other array libraries that run in a browser store. Two ways to store a complex array (pairs side by side, two buffers) as toys, timed on the three targets. How a user types one.",
           "done_when": "The post ships with its sources and measurements, and the step Complex numbers says how a complex array is stored and which cases the referee needs.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Research complex numbers for arrays"
         },
         {
           "id": "complex",
