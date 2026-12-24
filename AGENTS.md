@@ -160,8 +160,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `reference/PIN`, in a pull request of its own.
 - `uv run tools/reference.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
-- Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, list it for Pietro and carry on
-  without it.
+- Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
+  exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
+  meanwhile. A source that stays unread is named in the post.
 
 ## Layout
 
