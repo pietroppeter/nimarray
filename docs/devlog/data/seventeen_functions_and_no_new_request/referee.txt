@@ -1,0 +1,11 @@
+# What the referee printed (nim r tools/difftest.nim) before this step, on main at 6ebfa41, and after it.
+# before
+conformance cpu: 135 of 135 functions compared, 9414 of 9414 cases, 0 not yet, 0 need a capability it lacks, 146774 values, 0 errors
+conformance tape: 125 of 135 functions compared, 9160 of 9414 cases, 0 not yet, 254 need a capability it lacks, 143871 values, 0 errors
+# after
+conformance cpu tensordot: 49 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance cpu vecdot: 14 values are not NumPy's bits, the farthest 1 ulp away (4 allowed)
+conformance cpu: 153 of 153 functions compared, 11678 of 11678 cases, 0 not yet, 0 need a capability it lacks, 181630 values, 0 errors
+conformance tape tensordot: 49 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance tape vecdot: 14 values are not NumPy's bits, the farthest 1 ulp away (4 allowed)
+conformance tape: 143 of 153 functions compared, 11424 of 11678 cases, 0 not yet, 254 need a capability it lacks, 178727 values, 0 errors

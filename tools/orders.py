@@ -16,8 +16,9 @@ A line is an operation, its arguments, and NumPy's answer:
     operation | argument [| argument [| argument]] | strides in items | sum of the answer
 An argument is `memory shape / axes / steps`: the numbers `(k * 7919 % 1009) / 1000.0` in rows of
 that shape, the axes permuted so, then each axis read with its step (`a[::step]`). The operations:
-`sqrt`, `add`, `where` (of the first above 0.5, the second and the third), and `sum`, `var` over the
-axes after the name. The stride of an axis of one item is written 0: nothing reads it. The sum is
+`sqrt`, `add`, `where` (of the first above 0.5, the second and the third), `sum`, `var` over the
+axes after the name, `concat` along the axis after the name, and `roll` by the shift and along the
+axis after it. The stride of an axis of one item is written 0: nothing reads it. The sum is
 the hexadecimal of a float64. CI never runs this script: the file is committed.
 """
 import pathlib
@@ -27,6 +28,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINES = 500
+JOINED = 200
 
 
 def argument(r, shape, may_stretch):
@@ -41,6 +43,12 @@ def argument(r, shape, may_stretch):
     a = (np.arange(int(np.prod(memory))) * 7919 % 1009 / 1000.0).reshape(memory).transpose(axes)
     a = a[tuple(slice(None, None, s) for s in steps)]
     return a, " / ".join(" ".join(map(str, v)) for v in (memory, axes, steps))
+
+
+def line(name, texts, out):
+    strides = [0 if n == 1 else s // out.itemsize for n, s in zip(out.shape, out.strides)]
+    total = struct.pack(">d", float(np.sum(out))).hex()
+    return " | ".join([name, *texts, " ".join(map(str, strides)), total])
 
 
 def main():
@@ -59,9 +67,20 @@ def main():
             made = [argument(r, shape, count > 1) for _ in range(count)]
             xs, texts = [m[0] for m in made], [m[1] for m in made]
             out = (np.where(xs[0] > 0.5, xs[1], xs[2]) if name == "where" else getattr(np, name)(*xs))
-        strides = [0 if n == 1 else s // out.itemsize for n, s in zip(out.shape, out.strides)]
-        total = struct.pack(">d", float(np.sum(out))).hex()
-        lines.append(" | ".join([name, *texts, " ".join(map(str, strides)), total]))
+        lines.append(line(name, texts, out))
+    for k in range(JOINED):
+        shape = [int(v) for v in r.choice([1, 2, 3, 5, 9, 17], size=int(r.choice([2, 3, 3, 4])))]
+        axis = int(r.randint(0, len(shape)))
+        if k % 2:
+            x, text = argument(r, shape, False)
+            shift = int(r.randint(-9, 10))
+            lines.append(line(f"roll {shift} {axis}", [text], np.roll(x, shift, axis=axis)))
+        else:
+            made = []
+            for _ in range(int(r.choice([2, 2, 3]))):
+                shape[axis] = int(r.choice([1, 2, 3, 5, 9]))
+                made.append(argument(r, shape, False))
+            lines.append(line(f"concat {axis}", [m[1] for m in made], np.concat([m[0] for m in made], axis=axis)))
     (ROOT / "reference" / "orders.nim").write_text("\n".join([
         "## The order NumPy's answers lie in memory: written by tools/orders.py, do not edit.",
         "## A line: operation | arguments | strides in items | sum of the answer.",

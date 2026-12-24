@@ -137,8 +137,8 @@ say """
 
 ## Making an array
 
-From numbers you already have: a `seq` for one axis, a `seq` of `seq`s for two. A dtype can
-be asked for.
+From numbers you already have: a `seq` for one axis, a `seq` of `seq`s for two, and so on up
+to four. A dtype can be asked for.
 """
 
 example "making/from-seq"
@@ -156,6 +156,14 @@ keeps the standard's meaning); `linspace` includes both ends and takes how many 
 """
 
 example "making/ranges"
+
+say """
+Tables with a pattern. `eye` has ones on its diagonal, `tril` keeps what is on the diagonal and
+below it, `triu` what is above. `meshgrid` takes the marks of two axes and gives two tables: at
+each point of the grid, the first says the column's mark and the second the row's.
+"""
+
+example "making/tables"
 
 say """
 And `reshape` reads the same numbers in another shape. Most examples below start from this
@@ -421,6 +429,30 @@ Arranging and choosing:
 """
 
 example "functions/arrange"
+
+say """
+`where` chooses item by item between two arrays, or between an array and a number. `argmax`
+with `keepdims` gives one place for each row, and `takeAlongAxis` reads each row at its own
+place (`take` reads the same places in every row).
+"""
+
+example "functions/choose"
+
+say """
+Which values there are, and how often: `uniqueCounts` gives both, sorted by value. The answer
+is a tuple whose parts have names, so it can be taken apart as here or read as
+`uniqueCounts(votes).counts`. `isin` asks of each item whether it is in a second array.
+"""
+
+example "functions/sets"
+
+say """
+`roll` moves the items round, and those that fall off one end come back at the other. `tile`
+repeats the whole array. `diff` takes the steps between neighbours, and with a number put in
+front there are as many steps as items.
+"""
+
+example "functions/move"
 
 say """
 The [Reference](../api/) lists every function with an example, and the

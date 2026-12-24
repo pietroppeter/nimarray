@@ -21,7 +21,7 @@ for backend in Backend:
     added = added + 1
 var beyondInt = 0
 if int64(high(int)) < 4294967296'i64: beyondInt = 45
-assert tally.compared == 1 + 135 + 125 + added * 135 and tally.withoutCandidate == 10
+assert tally.compared == 1 + 153 + 143 + added * 153 and tally.withoutCandidate == 10
 assert tally.notYet == beyondInt * (2 + added)
-assert tally.casesCompared == 161 + 9414 + 9160 + added * 9414 - beyondInt * (2 + added)
-assert tally.lacking == 254 and tally.values > 280000
+assert tally.casesCompared == 161 + 11678 + 11424 + added * 11678 - beyondInt * (2 + added)
+assert tally.lacking == 254 and tally.values > 310000

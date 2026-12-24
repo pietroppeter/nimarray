@@ -1,0 +1,35 @@
+{
+ "about": "Uses of complex numbers in the Python files of two libraries (tests, benchmarks and docs left out), counted by usage.py.",
+ "SciPy": {
+  "commit": "90d3df0",
+  "files": 102,
+  "uses": {
+   "a part, `z.real` or `real(z)`": 391,
+   "the conjugate, `conj(z)` or `z.conj()`": 212,
+   "a literal, `1j`": 182,
+   "a question, `iscomplexobj(z)`": 78,
+   "a call, `complex(re, im)`": 16,
+   "a part written, `z.real = x`": 9,
+   "the phase, `angle(z)`": 7
+  },
+  "literals": {
+   "1j": 125,
+   "0j": 36,
+   "2j": 12,
+   "0.5j": 9
+  }
+ },
+ "scikit-learn": {
+  "commit": "d7914e8",
+  "files": 11,
+  "uses": {
+   "a part, `z.real` or `real(z)`": 11,
+   "the conjugate, `conj(z)` or `z.conj()`": 9,
+   "a literal, `1j`": 8
+  },
+  "literals": {
+   "0j": 4,
+   "1j": 4
+  }
+ }
+}

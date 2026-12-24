@@ -476,6 +476,24 @@
       "nimony": "As C.",
       "do": "`power` in `compat/maths.nim` answers 1 to both on JavaScript.",
       "checked": "here, at the pin, in the step The rest of the elementwise functions (24 December 2026): the referee's cases of `pow` on the three targets"
+    },
+    {
+      "id": "std-complex",
+      "area": "Standard library",
+      "title": "`std/complex`",
+      "nim2": "`Complex[T]` with the fields `re` and `im`, on C and on JavaScript, with the trigonometric functions. The quotient squares its divisor, so `1 / (1e200 + 1e200i)` is 0; `sqrt` ignores the sign of a zero, and `arcsin` answers for the lower side of its cut on both. `Complex64` is two 64-bit floats, NumPy's `complex128`. A product through its `*` takes 17 ns on C, where the same formula in the loop takes 2.",
+      "nimony": "The same type and fields, and fewer functions (`sqrt`, `exp`, `ln`, `pow`, no trigonometry). The same quotient; `sqrt` also loses small parts and overflows near the largest float. Its `*` costs nothing extra.",
+      "do": "Use the type for one number, and the library's own arithmetic for arrays (decision 0052, proposed).",
+      "checked": "here, at the pin, in the step Complex numbers, for two compilers and a browser (25 December 2026)"
+    },
+    {
+      "id": "fused-product",
+      "area": "Targets",
+      "title": "A product and a sum in one instruction",
+      "nim2": "On C, gcc turns `a * c - b * d` into one fused instruction when the processor it compiles for has it, and the last digits change: tried with `--passC:-mfma`. The usual x86 build does not have it; 64-bit ARM does. JavaScript never fuses.",
+      "nimony": "Not tried: it also compiles through C.",
+      "do": "Pass `-ffp-contract=off` to the C compiler where the bits must be NumPy's: with it the answer is the one of the usual build.",
+      "checked": "here, on x86, in the step Complex numbers, for two compilers and a browser (25 December 2026); no ARM machine was available"
     }
   ]
 }

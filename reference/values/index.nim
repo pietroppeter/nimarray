@@ -9,6 +9,7 @@ import arange_values
 import argmax_values
 import argmin_values
 import argsort_values
+import asarray_values
 import asin_values
 import asinh_values
 import astype_values
@@ -21,6 +22,8 @@ import bitwise_left_shift_values
 import bitwise_or_values
 import bitwise_right_shift_values
 import bitwise_xor_values
+import broadcast_arrays_values
+import broadcast_shapes_values
 import broadcast_to_values
 import can_cast_values
 import ceil_values
@@ -41,6 +44,7 @@ import empty_like_values
 import equal_values
 import exp_values
 import expm1_values
+import eye_values
 import finfo_values
 import flip_values
 import floor_values
@@ -60,6 +64,7 @@ import index_array_values
 import ipow_values
 import isdtype_values
 import isfinite_values
+import isin_values
 import isinf_values
 import isnan_values
 import isub_values
@@ -81,8 +86,10 @@ import matrix_transpose_values
 import max_values
 import maximum_values
 import mean_values
+import meshgrid_values
 import min_values
 import minimum_values
+import moveaxis_values
 import multiply_values
 import negative_values
 import nextafter_values
@@ -110,6 +117,7 @@ import reshape_values
 import result_type_values
 import result_type_many_values
 import result_type_number_values
+import roll_values
 import round_values
 import searchsorted_values
 import setitem_values
@@ -127,11 +135,21 @@ import std_values
 import subtract_values
 import sum_values
 import take_values
+import take_along_axis_values
 import tan_values
 import tanh_values
+import tensordot_values
+import tile_values
+import tril_values
+import triu_values
 import trunc_values
+import unique_all_values
+import unique_counts_values
+import unique_inverse_values
 import unique_values_values
+import unstack_values
 import var_values
+import vecdot_values
 import where_values
 import zeros_values
 import zeros_like_values
@@ -149,6 +167,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("argmax", argmaxCases))
   result.add (("argmin", argminCases))
   result.add (("argsort", argsortCases))
+  result.add (("asarray", asarrayCases))
   result.add (("asin", asinCases))
   result.add (("asinh", asinhCases))
   result.add (("astype", astypeCases))
@@ -161,6 +180,8 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("bitwise_or", bitwiseOrCases))
   result.add (("bitwise_right_shift", bitwiseRightShiftCases))
   result.add (("bitwise_xor", bitwiseXorCases))
+  result.add (("broadcast_arrays", broadcastArraysCases))
+  result.add (("broadcast_shapes", broadcastShapesCases))
   result.add (("broadcast_to", broadcastToCases))
   result.add (("can_cast", canCastCases))
   result.add (("ceil", ceilCases))
@@ -181,6 +202,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("equal", equalCases))
   result.add (("exp", expCases))
   result.add (("expm1", expm1Cases))
+  result.add (("eye", eyeCases))
   result.add (("finfo", finfoCases))
   result.add (("flip", flipCases))
   result.add (("floor", floorCases))
@@ -200,6 +222,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("ipow", ipowCases))
   result.add (("isdtype", isdtypeCases))
   result.add (("isfinite", isfiniteCases))
+  result.add (("isin", isinCases))
   result.add (("isinf", isinfCases))
   result.add (("isnan", isnanCases))
   result.add (("isub", isubCases))
@@ -221,8 +244,10 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("max", maxCases))
   result.add (("maximum", maximumCases))
   result.add (("mean", meanCases))
+  result.add (("meshgrid", meshgridCases))
   result.add (("min", minCases))
   result.add (("minimum", minimumCases))
+  result.add (("moveaxis", moveaxisCases))
   result.add (("multiply", multiplyCases))
   result.add (("negative", negativeCases))
   result.add (("nextafter", nextafterCases))
@@ -250,6 +275,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("result_type", resultTypeCases))
   result.add (("result_type_many", resultTypeManyCases))
   result.add (("result_type_number", resultTypeNumberCases))
+  result.add (("roll", rollCases))
   result.add (("round", roundCases))
   result.add (("searchsorted", searchsortedCases))
   result.add (("setitem", setitemCases))
@@ -267,11 +293,21 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("subtract", subtractCases))
   result.add (("sum", sumCases))
   result.add (("take", takeCases))
+  result.add (("take_along_axis", takeAlongAxisCases))
   result.add (("tan", tanCases))
   result.add (("tanh", tanhCases))
+  result.add (("tensordot", tensordotCases))
+  result.add (("tile", tileCases))
+  result.add (("tril", trilCases))
+  result.add (("triu", triuCases))
   result.add (("trunc", truncCases))
+  result.add (("unique_all", uniqueAllCases))
+  result.add (("unique_counts", uniqueCountsCases))
+  result.add (("unique_inverse", uniqueInverseCases))
   result.add (("unique_values", uniqueValuesCases))
+  result.add (("unstack", unstackCases))
   result.add (("var", varCases))
+  result.add (("vecdot", vecdotCases))
   result.add (("where", whereCases))
   result.add (("zeros", zerosCases))
   result.add (("zeros_like", zerosLikeCases))
