@@ -199,12 +199,24 @@ body > header { padding: .7rem 0 0; }
 
 /* the title of a page */
 .kicker { margin: 2.1rem 0 .3rem; font: 600 .8rem var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.kicker .kind { color: var(--ink); background: var(--secondary-soft); padding: .12rem .55rem; border-radius: 999px; }
-.kicker .kind.build { background: var(--primary-soft); }
-.kicker .kind.side { background: var(--success-soft); }
-.kicker .kind.plan { background: var(--success-soft); }
-.kicker .kind.tooling { background: var(--shade); }
-.kicker .kind.article { background: var(--warning-soft); }
+/* the kind of a post or of a step (kindTag, nbPostCard in blocks.nim): its word on a tag, with
+   a small tile in the colour of the kind; the same colour edges the card of a post. The word is
+   always there, so the colour is never the only sign. */
+.kind, .note.post { --kind: var(--neutral-6); }
+.kind.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
+.kind.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
+.kind.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
+.kind.plan, .note.post.plan { --kind: var(--success); }            /* what comes next */
+.kind.article, .note.post.article { --kind: var(--ink); }          /* an essay about the project itself */
+.kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
+  font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
+  background: color-mix(in oklab, var(--kind) 16%, var(--paper)); border-radius: var(--sheet); }
+.kind::before { content: ""; width: .6em; height: .6em; flex: none; background: var(--kind); border-radius: var(--dot); }
+.note.post { border-left: 4px solid var(--kind); }
+.note.post .head::before { content: none; }   /* the tag's tile says the kind: no second dot */
+.note.post .num { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; }
+.kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+.kinds li { margin: 0; font-size: .9rem; color: var(--neutral-8); }
 h1 { font: 760 2.35rem/1.08 var(--display); letter-spacing: -.03em; margin: .25rem 0 .7rem; text-wrap: balance; }
 .lede { font-size: 1.16rem; line-height: 1.5; color: var(--neutral-8); font-style: italic; }
 .lede p { margin: 0 0 .6rem; }
@@ -528,6 +540,27 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-title { margin: 1.1rem 0 .35rem; font: 600 .95rem/1.3 var(--display); color: var(--ink); }
 .app-title span { margin-left: .4rem; font-weight: 500; font-size: .82rem; color: var(--neutral-8); }
 .app-buttons .app-on { color: var(--ink); background: var(--secondary-soft); border-color: var(--secondary); border-width: 2px; }
+/* arrays with many axes (the post Why so many dimensions?): a tile whose colour is its own numbers,
+   the name over a grid, a shape read aloud, a sound as dots, and one line of buttons for each axis */
+.arr .px { stroke: none; }
+.arr rect[data-i] { cursor: pointer; }
+.arr text.cap { font: 500 9.5px var(--display); fill: var(--neutral-8); }
+.arr text.cap.line { font-weight: 600; font-size: 10.5px; fill: var(--ink); }
+.arr text.num { font-size: 9.5px; pointer-events: none; }
+.arr text.on-dark { fill: white; }
+.arr text.on-light { fill: black; }
+.arr .shape rect { fill: var(--surface); stroke: var(--ax); stroke-width: 1.6; }
+.arr .shape text.count { font: 600 15px var(--mono); fill: var(--ink); }
+.arr .zero { stroke: var(--neutral-4); stroke-width: 1; }
+.arr .wave { fill: none; stroke: var(--ax); stroke-width: 1; opacity: .55; }
+.arr .dot { fill: var(--ax); }
+.app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
+.app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
+.app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }
+.app-axis-name small { display: block; font-weight: 500; font-size: .76rem; color: var(--neutral-8); }
+.app-axis .app-step { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
+.app-axis .app-value { flex: 0 0 5.4rem; text-align: center; font: 500 .8rem/1.2 var(--mono); color: var(--ink); }
+.app-axis button:disabled { opacity: .35; cursor: default; }
 """
   # the shades: the light half takes ink for its number, the dark half paper
   for i in 0 ..< arrayLevels:

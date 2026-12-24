@@ -80,6 +80,5 @@ if posts.len > 0:
   nbCards "the latest posts":
     for i, p in posts:
       if i >= 3: break
-      nbCard(p.title, "devlog/" & p.slug & "/", &"{p.stamp} · {p.kind}", (if p.kind == "build": nkReference elif p.kind == "research": nkNim else: nkInfo)):
-        nbText p.lede
+      nbPostCard(p.title, "devlog/" & p.slug & "/", p.stamp, p.kind, p.lede)
 nbSave

@@ -1,0 +1,7 @@
+pixel.dtype | uint8
+pixel[0] + pixel[1] + pixel[2] | 34
+(pixel[0] + pixel[1] + pixel[2]) // 3 | 11
+pixel.sum() | 290
+pixel.sum().dtype | uint64
+pixel.sum() // 3 | 96
+pixel.mean() | 96.66666666666667

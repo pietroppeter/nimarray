@@ -295,7 +295,9 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
   build.
 - Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `article`, `side` for a
-  side quest).
+  side quest). The kind is all a post has to say: the devlog list, the home page and the post
+  itself show it as a tag with its word and its colour (`kindTag`, `nbPostCard`), and the
+  roadmap does the same for a step.
 - After `nbInit`, call `nb.usePost()`: it sets the output file, the look, the title, the
   contents and the review mode. Then Markdown and blocks, then `nbSave`.
 
