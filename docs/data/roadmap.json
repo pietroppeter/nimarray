@@ -113,7 +113,7 @@
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds.",
+          "what": "Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "status": "planned"
         },

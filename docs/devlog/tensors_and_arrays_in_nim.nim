@@ -582,11 +582,15 @@ record, in the step *The concepts*, before any function is written: it shapes ev
 `dtype` value, as in the standard. It is {decision("0011")}.
 """, nkQuestion, "Answered: the element type is a dtype")
 
-nbNote("""
+nbNote(&"""
 **Does `b = a` copy?** Arraymancer started with copies and moved to sharing within a year. The
 standard leaves views to each library and tells portable code not to rely on either. nimarray's
 reference backend must pick one and its tests must pin it. A second record, same step.
-""", nkQuestion, "Open, for the concepts step")
+
+**Pietro's answer**, 24 December 2026: it shares, as a slice does; a copy is asked for by name,
+and an array can be marked read-only. For the reference implementation only. It is
+{decision("0014")}.
+""", nkQuestion, "Answered: assignment shares")
 
 nbText: &"""
 Two more things the roadmap may want later, noted here and not added: Tensorcery as a GPU
