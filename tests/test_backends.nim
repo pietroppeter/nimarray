@@ -10,9 +10,16 @@ proc isStored[B: Stored](a: B): bool = true
 proc isElementwise[B: Elementwise](a: B): bool = true
 proc isIndexed[B: Indexed](a: B): bool = true
 proc isViewed[B: Viewed](a: B): bool = true
+proc isShaped[B: Shaped](a: B): bool = true
+proc isReduced[B: Reduced](a: B): bool = true
+proc isArranged[B: Arranged](a: B): bool = true
+proc isMultiplied[B: Multiplied](a: B): bool = true
 assert isStored(emptyCpuArray()) and isElementwise(emptyCpuArray()) and isIndexed(emptyCpuArray())
-assert isViewed(emptyCpuArray())
+assert isViewed(emptyCpuArray()) and isShaped(emptyCpuArray()) and isReduced(emptyCpuArray())
+assert isArranged(emptyCpuArray()) and isMultiplied(emptyCpuArray())
 assert isStored(default(TapeArray)) and isElementwise(default(TapeArray))
+assert isShaped(default(TapeArray)) and isReduced(default(TapeArray))
+assert isArranged(default(TapeArray)) and isMultiplied(default(TapeArray))
 # a type of our own that has only what `Stored` asks, one requirement at a time
 type Bare = object
   n: int
@@ -21,6 +28,7 @@ proc shape(a: Bare): seq[int] = @[a.n]
 proc load(a: var Bare; v: Values) = a.n = len(v)
 proc values(a: Bare): Values = emptyValues(dtBool, @[0])
 proc copy(a: Bare): Bare = a
+proc fill(a: var Bare; dtype: DType; shape: seq[int]; s: Scalar) = a.n = size(shape)
 assert isStored(Bare(n: 3))
 
 include nimarray/compat/canfail
@@ -55,10 +63,13 @@ proc main() {.canFail.} =
     assert fails(sqrt(b))
     assert fails(asarray(@[1], dtUint64, backend) + asarray(@[1], dtInt64, backend))
 
-  # capabilities: the tape is neither indexed nor viewed, the CPU backend is both
+  # capabilities: the tape is neither indexed nor viewed, the CPU backend is both, and both
+  # have the others
   assert has(bkCpu, capIndexed) and not has(bkTape, capIndexed)
   assert has(bkCpu, capViews) and not has(bkTape, capViews)
-  assert has(bkCpu, capElementwise) and has(bkTape, capElementwise)
+  for backend in Backend:
+    assert has(backend, capElementwise) and has(backend, capShaped) and has(backend, capReduced)
+    assert has(backend, capArranged) and has(backend, capMultiplied)
   var t = asarray(@[1.0, 2.0, 3.0])
   assert toFloat(item(t, @[1])) == 2.0
   setItem(t, @[1], scalar(20.0))
@@ -67,8 +78,10 @@ proc main() {.canFail.} =
   var onTape = to(t, bkTape)
   assert backend(onTape) == bkTape and values(onTape).f[1] == 20.0
   assert fails(item(onTape, @[0])) and refuses(setItem(onTape, @[0], scalar(1.0)))
-  assert fails(reshape(onTape, @[3, 1])) and fails(slice(onTape, 0, 1)) and fails(strides(onTape))
-  assert fails(permuteDims(onTape, @[0])) and fails(broadcastTo(onTape, @[2, 3]))
+  # the tape reads an array in another shape, but its arrays are not places in memory
+  assert shape(reshape(onTape, @[3, 1])).len == 2 and values(slice(onTape, 0, 1)).f[0] == 20.0
+  assert values(permuteDims(onTape, @[0])).f[1] == 20.0 and len(values(broadcastTo(onTape, @[2, 3]))) == 6
+  assert fails(strides(onTape)) and fails(offset(onTape))
   assert not onTape.writeable and not sharesMemory(onTape, onTape)
   assert values(copy(onTape)).f[1] == 20.0
   # two backends in one call: an error with a clear message, not a silent move

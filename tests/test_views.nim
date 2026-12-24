@@ -204,7 +204,7 @@ proc main() {.canFail.} =
           assert sameValues(values(apply(op, v, w)), values(apply(op, c, copy(w)))), name(op) & " " & name(d)
       for to in DType:
         if kind(to) == dkComplex: continue
-        if kind(d) == dkFloat and kind(to) != dkFloat: assert fails(astype(v, to))
+        if kind(d) == dkFloat and kind(to) != dkFloat and to != dtBool: assert fails(astype(v, to))
         else: assert sameValues(values(astype(v, to)), castValues(values(v), to)), name(d) & " to " & name(to)
 
 try:

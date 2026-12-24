@@ -2,14 +2,26 @@
 ## written on a tape, with the dtype and the shape of its answer, and the tape is run only when
 ## the numbers are read. It is how a backend that compiles or sends work elsewhere looks from
 ## the library (a tracer, a GPU), and it is here so that the library always has two backends
-## that differ: it is `Stored` and `Elementwise`, and neither `Indexed` nor `Viewed`. Internal: a program reaches
-## it through `Array`, with `bkTape`, and the examples here do the same.
-import ../dtypes, ../values, ../ops, ../kernels, ../shapes
+## that differ: it is neither `Indexed` nor `Viewed` (its arrays are not places in memory), and
+## it has every other capability. Internal: a program reaches it through `Array`, with
+## `bkTape`, and the examples here do the same.
+##
+## When the tape runs, each step is run by the CPU backend: the tape hands it the numbers, as
+## a backend that records would hand them to whatever computes for it. What the tape adds
+## is what it knows before running: the dtype and the shape of every answer, worked out by
+## the same rules (`shapes.nim`, `ops.nim`).
+import ../dtypes, ../values, ../scalars, ../ops, ../shapes
 import ../compat/failing
+import cpu
 include ../compat/canfail
 
 type
-  StepKind = enum skLeaf, skUnary, skBinary, skCast
+  StepKind = enum skLeaf, skUnary, skBinary, skCast, skCall
+
+  Call = enum
+    ## The steps the CPU backend runs.
+    cSelect, cReduce, cScan, cJoin, cTake, cSort, cArgsort, cSearch, cMatrixProduct,
+    cReshape, cPermute, cSlice, cBroadcast
 
   Step = object
     kind: StepKind
@@ -18,6 +30,11 @@ type
     binaryOp: BinaryOp  # skBinary
     to: DType           # skCast
     left, right: int    # the steps this one reads, by position on the tape
+    call: Call          # skCall: what is asked, of which steps, with which arguments
+    inputs: seq[int]
+    ints: seq[int]
+    flag: bool
+    fold: ReduceOp
 
   TapeArray* = object
     ## The tape backend's array: the tape that computes it (its last step is the array), and
@@ -28,7 +45,22 @@ type
 
 proc leafStep(v: Values): Step =
   result = Step(kind: skLeaf, leaf: v, unaryOp: uNegative, binaryOp: bAdd, to: v.dtype,
-                left: -1, right: -1)
+                left: -1, right: -1, call: cSelect, inputs: @[], ints: @[], flag: false, fold: rSum)
+
+proc append(steps: var seq[Step]; other: seq[Step]): int =
+  ## Copies another tape after this one, its positions moved by this one's length. Answers
+  ## with the position of its last step: the array it computes.
+  let offset = steps.len
+  for s0 in other:
+    var s = s0
+    if s.left >= 0: s.left = s.left + offset
+    if s.right >= 0: s.right = s.right + offset
+    var k = 0
+    while k < s.inputs.len:
+      s.inputs[k] = s.inputs[k] + offset
+      k = k + 1
+    steps.add s
+  result = steps.len - 1
 
 proc dtype*(a: TapeArray): DType =
   ## The dtype the array will have, known without running the tape.
@@ -76,17 +108,37 @@ proc values*(a: TapeArray): Values {.canFail.} =
   ## ```text
   ## [2.0, 6.0]
   ## ```
-  var done: seq[Values] = @[]
+  var done: seq[CpuArray] = @[]
   for s in a.steps:
     case s.kind
     of skLeaf:
-      if s.leaf.dtype == dtFloat32: done.add roundSingles(s.leaf)
-      else: done.add s.leaf
-    of skUnary: done.add unaryValues(s.unaryOp, done[s.left])
-    of skBinary: done.add binaryValues(s.binaryOp, done[s.left], done[s.right])
-    of skCast: done.add castValues(done[s.left], s.to)
+      var c = emptyCpuArray()
+      load(c, s.leaf)
+      done.add c
+    of skUnary: done.add unary(s.unaryOp, done[s.left])
+    of skBinary: done.add binary(s.binaryOp, done[s.left], done[s.right])
+    of skCast: done.add astype(done[s.left], s.to, false)
+    of skCall:
+      var ins: seq[CpuArray] = @[]
+      for p in s.inputs: ins.add done[p]
+      var r = ins[0]
+      case s.call
+      of cSelect: r = select(ins[0], ins[1], ins[2])
+      of cReduce: r = reduce(s.fold, ins[0], s.ints, s.flag)
+      of cScan: r = scan(s.fold, ins[0], s.ints[0])
+      of cJoin: r = join(ins, s.ints[0])
+      of cTake: r = take(ins[0], ins[1], s.ints[0])
+      of cSort: r = sort(ins[0], s.ints[0], s.flag)
+      of cArgsort: r = argsort(ins[0], s.ints[0], s.flag)
+      of cSearch: r = search(ins[0], ins[1], s.flag)
+      of cMatrixProduct: r = matrixProduct(ins[0], ins[1])
+      of cReshape: r = reshape(ins[0], s.ints, copyIfNeeded)
+      of cPermute: r = permute(ins[0], s.ints)
+      of cSlice: r = slice(ins[0], s.ints[0], s.ints[1], s.ints[2], s.ints[3])
+      of cBroadcast: r = broadcastTo(ins[0], s.ints)
+      done.add r
   if done.len == 0: fail("an empty tape")
-  result = done[done.len - 1]
+  result = values(done[done.len - 1])
 
 proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on the tape. What the operation would refuse is refused now.
@@ -104,6 +156,7 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   s.unaryOp = op
   s.left = a.steps.len - 1
   result.steps.add s
+  result.dtype = resultDType(op, a.dtype)
 
 proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on two arrays: the second tape is copied after the first.
@@ -122,17 +175,13 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   let shape = broadcastShapes(a.shape, b.shape)
   result = a
   # the second tape is copied after the first, and its positions move by the first's length
-  let offset = a.steps.len
-  for s0 in b.steps:
-    var s = s0
-    if s.left >= 0: s.left = s.left + offset
-    if s.right >= 0: s.right = s.right + offset
-    result.steps.add s
+  let first = a.steps.len - 1
+  let second = append(result.steps, b.steps)
   var s = leafStep(emptyValues(a.dtype, @[0]))
   s.kind = skBinary
   s.binaryOp = op
-  s.left = offset - 1
-  s.right = result.steps.len - 1
+  s.left = first
+  s.right = second
   result.steps.add s
   result.dtype = resultDType(op, a.dtype)
   result.shape = shape
@@ -165,3 +214,241 @@ proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   s.left = a.steps.len - 1
   result.steps.add s
   result.dtype = to
+
+# ---- The steps the CPU backend runs
+#
+# Each is recorded with the dtype and the shape its answer will have, and what it would
+# refuse is refused when it is recorded, where that can be known without the numbers.
+
+proc record(call: Call; inputs: seq[TapeArray]; ints: seq[int]; flag: bool; fold: ReduceOp;
+            dtype: DType; shape: seq[int]): TapeArray =
+  result = inputs[0]
+  var at: seq[int] = @[result.steps.len - 1]
+  var k = 1
+  while k < inputs.len:
+    at.add append(result.steps, inputs[k].steps)
+    k = k + 1
+  var s = leafStep(emptyValues(dtype, @[0]))
+  s.kind = skCall
+  s.call = call
+  s.inputs = at
+  s.ints = ints
+  s.flag = flag
+  s.fold = fold
+  result.steps.add s
+  result.dtype = dtype
+  result.shape = shape
+
+proc fill*(a: var TapeArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.} =
+  ## Starts a tape with an array of one value: the numbers are made now, as a first step.
+  ##
+  ## ```nim
+  ## echo zeros(@[3], dtInt8, bkTape)
+  ## ```
+  ## ```text
+  ## [0, 0, 0]
+  ## ```
+  var c = emptyCpuArray()
+  fill(c, dtype, shape, s)
+  let v = values(c)
+  a.steps = @[leafStep(v)]
+  a.dtype = v.dtype
+  a.shape = v.shape
+
+proc select*(c, a, b: TapeArray): TapeArray {.canFail.} =
+  ## Records a choice between two arrays, item by item.
+  ##
+  ## ```nim
+  ## let x = asarray(@[1, 2, 3], dtInt64, bkTape)
+  ## echo where(less(x, x + x - asarray(@[2], dtInt64, bkTape)), x, -x)
+  ## ```
+  ## ```text
+  ## [-1, -2, 3]
+  ## ```
+  if c.dtype != dtBool: fail("the condition of where holds " & name(c.dtype) & ", not bools")
+  if a.dtype != b.dtype:
+    fail("where of " & name(a.dtype) & " and " & name(b.dtype) & " without promotion")
+  let shape = broadcastShapes(broadcastShapes(c.shape, a.shape), b.shape)
+  result = record(cSelect, @[c, a, b], @[], false, rSum, a.dtype, shape)
+
+proc reduce*(op: ReduceOp; a: TapeArray; axes: seq[int]; keepdims: bool): TapeArray {.canFail.} =
+  ## Records a reduction. Its shape is known now: the axes named are gone.
+  ##
+  ## ```nim
+  ## let total = sum(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape), axis = 0)
+  ## echo shape(total), " ", total
+  ## ```
+  ## ```text
+  ## @[2] [4, 6]
+  ## ```
+  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  let shape = reducedShape(a.shape, axesOf(axes, a.shape.len), keepdims)
+  if (op == rMax or op == rMin) and size(a.shape) == 0 and size(shape) > 0:
+    fail(name(op) & " of no item: an empty array has no largest and no smallest")
+  result = record(cReduce, @[a], axes, keepdims, op, resultDType(op, a.dtype), shape)
+
+proc scan*(op: ReduceOp; a: TapeArray; axis: int): TapeArray {.canFail.} =
+  ## Records a running fold along an axis.
+  ##
+  ## ```nim
+  ## echo cumulativeSum(asarray(@[1, 2, 3], dtInt64, bkTape))
+  ## ```
+  ## ```text
+  ## [1, 3, 6]
+  ## ```
+  if op != rSum and op != rProd: fail("a running " & name(op) & " is not here")
+  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  if a.shape.len == 0: fail("a running " & name(op) & " of an array with no axis")
+  discard axisIndex(axis, a.shape.len)
+  result = record(cScan, @[a], @[axis], false, op, resultDType(op, a.dtype), a.shape)
+
+proc join*(parts: seq[TapeArray]; axis: int): TapeArray {.canFail.} =
+  ## Records arrays joined along an axis: every tape is copied onto one.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2], dtInt64, bkTape)
+  ## echo concat([a, a + a])
+  ## ```
+  ## ```text
+  ## [1, 2, 2, 4]
+  ## ```
+  var shapes: seq[seq[int]] = @[]
+  for p in parts:
+    if p.dtype != parts[0].dtype:
+      fail("concat of " & name(parts[0].dtype) & " and " & name(p.dtype) & " without promotion")
+    shapes.add p.shape
+  result = record(cJoin, parts, @[axis], false, rSum, parts[0].dtype, concatShape(shapes, axis))
+
+proc take*(a, indices: TapeArray; axis: int): TapeArray {.canFail.} =
+  ## Records items taken by their index. An index out of range is found when the tape runs.
+  ##
+  ## ```nim
+  ## echo take(asarray(@[10, 20, 30], dtInt64, bkTape), asarray(@[2, 0], dtInt64, bkTape), axis = 0)
+  ## ```
+  ## ```text
+  ## [30, 10]
+  ## ```
+  if not isInteger(indices.dtype):
+    fail("an index is a whole number, and this array holds " & name(indices.dtype))
+  result = record(cTake, @[a, indices], @[axis], false, rSum, a.dtype,
+                  takeShape(a.shape, indices.shape, axis))
+
+proc sort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} =
+  ## Records a sort along an axis.
+  ##
+  ## ```nim
+  ## echo sort(asarray(@[3, 1, 2], dtInt64, bkTape))
+  ## ```
+  ## ```text
+  ## [1, 2, 3]
+  ## ```
+  if a.shape.len == 0: fail("a sort of an array with no axis")
+  discard axisIndex(axis, a.shape.len)
+  result = record(cSort, @[a], @[axis], descending, rSum, a.dtype, a.shape)
+
+proc argsort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} =
+  ## Records the positions a sort would take the items from.
+  ##
+  ## ```nim
+  ## echo argsort(asarray(@[3, 1, 2], dtInt64, bkTape))
+  ## ```
+  ## ```text
+  ## [1, 2, 0]
+  ## ```
+  if a.shape.len == 0: fail("a sort of an array with no axis")
+  discard axisIndex(axis, a.shape.len)
+  result = record(cArgsort, @[a], @[axis], descending, rSum, dtInt64, a.shape)
+
+proc search*(a, probes: TapeArray; right: bool): TapeArray {.canFail.} =
+  ## Records a search of probes in a sorted array.
+  ##
+  ## ```nim
+  ## echo searchsorted(asarray(@[10, 20, 30], dtInt64, bkTape), asarray(@[25], dtInt64, bkTape))
+  ## ```
+  ## ```text
+  ## [2]
+  ## ```
+  if a.shape.len != 1: fail("searchsorted in an array with " & $a.shape.len & " axes: it takes one")
+  if a.dtype != probes.dtype:
+    fail("searchsorted of " & name(a.dtype) & " and " & name(probes.dtype) & " without promotion")
+  result = record(cSearch, @[a, probes], @[], right, rSum, dtInt64, probes.shape)
+
+proc matrixProduct*(a, b: TapeArray): TapeArray {.canFail.} =
+  ## Records a matrix product. Shapes that do not meet are refused now.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape)
+  ## echo shape(matmul(a, a)), " ", matmul(a, a)
+  ## ```
+  ## ```text
+  ## @[2, 2] [[7, 10], [15, 22]]
+  ## ```
+  if a.dtype != b.dtype:
+    fail("matmul of " & name(a.dtype) & " and " & name(b.dtype) & " without promotion")
+  result = record(cMatrixProduct, @[a, b], @[], false, rSum, a.dtype, matmulShape(a.shape, b.shape))
+
+proc reshape*(a: TapeArray; shape: seq[int]; mode: CopyMode): TapeArray {.canFail.} =
+  ## Records a new shape. On a tape nothing is a view and nothing is written to, so whether
+  ## the answer is a copy is not a question: every `mode` is accepted.
+  ##
+  ## ```nim
+  ## echo reshape(asarray(@[1, 2, 3, 4], dtInt64, bkTape), @[2, 2])
+  ## ```
+  ## ```text
+  ## [[1, 2], [3, 4]]
+  ## ```
+  let target = reshapeTarget(size(a.shape), shape)
+  result = record(cReshape, @[a], target, mode == copyAlways, rSum, a.dtype, target)
+
+proc permute*(a: TapeArray; axes: seq[int]): TapeArray {.canFail.} =
+  ## Records the axes in another order.
+  ##
+  ## ```nim
+  ## echo permuteDims(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape), @[1, 0])
+  ## ```
+  ## ```text
+  ## [[1, 3], [2, 4]]
+  ## ```
+  let n = a.shape.len
+  if axes.len != n: fail("a permutation of " & $axes.len & " axes for an array with " & $n)
+  var seen = newSeq[bool](n)
+  var shape = newSeq[int](n)
+  var k = 0
+  while k < n:
+    let axis = axisIndex(axes[k], n)
+    if seen[axis]: fail("axis " & $axes[k] & " is named twice in a permutation")
+    seen[axis] = true
+    shape[k] = a.shape[axis]
+    k = k + 1
+  result = record(cPermute, @[a], axes, false, rSum, a.dtype, shape)
+
+proc slice*(a: TapeArray; axis, start, stop, step: int): TapeArray {.canFail.} =
+  ## Records `start:stop:step` along an axis.
+  ##
+  ## ```nim
+  ## echo slice(asarray(@[0, 1, 2, 3, 4], dtInt64, bkTape), 0, 1, unset, 2)
+  ## ```
+  ## ```text
+  ## [1, 3]
+  ## ```
+  let ax = axisIndex(axis, a.shape.len)
+  var first = 0
+  var count = 0
+  sliceRange(a.shape[ax], start, stop, step, first, count)
+  var shape = a.shape
+  shape[ax] = count
+  result = record(cSlice, @[a], @[axis, start, stop, step], false, rSum, a.dtype, shape)
+
+proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
+  ## Records the array read as a larger shape.
+  ##
+  ## ```nim
+  ## echo broadcastTo(asarray(@[1, 2], dtInt64, bkTape), @[2, 2])
+  ## ```
+  ## ```text
+  ## [[1, 2], [1, 2]]
+  ## ```
+  var ok = false
+  discard broadcastStrides(a.shape, rowStrides(a.shape), shape, ok)
+  if not ok: fail("the shape " & shapeText(a.shape) & " does not broadcast to " & shapeText(shape))
+  result = record(cBroadcast, @[a], shape, false, rSum, a.dtype, shape)

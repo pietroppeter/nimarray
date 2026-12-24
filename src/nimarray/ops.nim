@@ -7,12 +7,19 @@ import dtypes
 type
   UnaryOp* = enum
     ## The elementwise functions of one array.
-    uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot
+    uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot,
+    uRound, uIsnan, uIsfinite
 
   BinaryOp* = enum
     ## The elementwise functions of two arrays.
     bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess,
-    bLogicalAnd, bLogicalOr, bLogicalXor
+    bLogicalAnd, bLogicalOr, bLogicalXor, bMaximum, bMinimum
+
+  ReduceOp* = enum
+    ## The functions that fold an axis into one item: what a backend is asked for a reduction
+    ## (`sum`, `prod`, `max`, `min`, `any`, `all`) and for a running total (`cumulative_sum`,
+    ## `cumulative_prod`).
+    rSum, rProd, rMax, rMin, rAny, rAll
 
 proc name*(op: UnaryOp): string =
   ## The standard's name of the function an operation is.
@@ -35,6 +42,9 @@ proc name*(op: UnaryOp): string =
   of uSin: result = "sin"
   of uCos: result = "cos"
   of uLogicalNot: result = "logical_not"
+  of uRound: result = "round"
+  of uIsnan: result = "isnan"
+  of uIsfinite: result = "isfinite"
 
 proc name*(op: BinaryOp): string =
   ## The standard's name of the function.
@@ -50,6 +60,18 @@ proc name*(op: BinaryOp): string =
   of bLogicalAnd: result = "logical_and"
   of bLogicalOr: result = "logical_or"
   of bLogicalXor: result = "logical_xor"
+  of bMaximum: result = "maximum"
+  of bMinimum: result = "minimum"
+
+proc name*(op: ReduceOp): string =
+  ## The standard's name of the reduction.
+  case op
+  of rSum: result = "sum"
+  of rProd: result = "prod"
+  of rMax: result = "max"
+  of rMin: result = "min"
+  of rAny: result = "any"
+  of rAll: result = "all"
 
 proc isComparison*(op: BinaryOp): bool =
   ## Whether the operation compares: its answer is an array of bools.
@@ -90,6 +112,8 @@ proc supports*(op: UnaryOp; d: DType): bool =
   of uNegative, uAbs: result = isInteger(d) or isRealFloat(d)
   of uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos: result = isRealFloat(d)
   of uLogicalNot: result = d == dtBool
+  of uRound: result = isInteger(d) or isRealFloat(d)
+  of uIsnan, uIsfinite: result = d == dtBool or isInteger(d) or isRealFloat(d)
 
 proc supports*(op: BinaryOp; d: DType): bool =
   ## Whether nimarray has `op` for two arrays of the dtype today (after promotion).
@@ -98,6 +122,11 @@ proc supports*(op: BinaryOp; d: DType): bool =
   of bDivide: result = isRealFloat(d)
   of bFloorDivide, bRemainder: result = isInteger(d)
   of bLogicalAnd, bLogicalOr, bLogicalXor: result = d == dtBool
+  of bMaximum, bMinimum: result = d == dtBool or isInteger(d) or isRealFloat(d)
+
+proc supports*(op: ReduceOp; d: DType): bool =
+  ## Whether nimarray has the reduction for the dtype today: every dtype but the complex ones.
+  result = kind(d) != dkComplex
 
 proc resultDType*(op: BinaryOp; d: DType): DType =
   ## The dtype of the answer for two arrays of dtype `d`: a bool for a comparison.
@@ -110,3 +139,36 @@ proc resultDType*(op: BinaryOp; d: DType): DType =
   ## ```
   if isComparison(op): result = dtBool
   else: result = d
+
+proc resultDType*(op: UnaryOp; d: DType): DType =
+  ## The dtype of the answer of a function of one array of dtype `d`: a bool for a question
+  ## (`isnan`, `isfinite`), `d` for the others.
+  ##
+  ## ```nim
+  ## echo resultDType(uIsnan, dtFloat32), " ", resultDType(uSqrt, dtFloat32)
+  ## ```
+  ## ```text
+  ## dtBool dtFloat32
+  ## ```
+  if op == uIsnan or op == uIsfinite: result = dtBool
+  else: result = d
+
+proc resultDType*(op: ReduceOp; d: DType): DType =
+  ## The dtype of a reduction of an array of dtype `d`. A sum or a product of small integers
+  ## is an `int64` (of unsigned ones a `uint64`), as in NumPy, so that it does not wrap around
+  ## at once; `max` and `min` keep the dtype; `any` and `all` answer with bools.
+  ##
+  ## ```nim
+  ## echo resultDType(rSum, dtInt8), " ", resultDType(rSum, dtFloat32), " ", resultDType(rMax, dtInt8)
+  ## ```
+  ## ```text
+  ## dtInt64 dtFloat32 dtInt8
+  ## ```
+  case op
+  of rSum, rProd:
+    case kind(d)
+    of dkBool, dkSigned: result = dtInt64
+    of dkUnsigned: result = dtUint64
+    of dkFloat, dkComplex: result = d
+  of rMax, rMin: result = d
+  of rAny, rAll: result = dtBool
