@@ -3,7 +3,7 @@
 ## an array, the buttons that change it, and its drawing, redrawn by the same toy.nim and
 ## draw.nim that drew the figures of the page.
 import std/[dom, strutils]
-import toy, ops, draw, mosaic
+import toy, ops, draw, mosaic, dog, cut
 
 type
   Explorer = ref object
@@ -141,8 +141,67 @@ proc mount(root: Element) =
   root.addEventListener("click", proc (ev: Event) = e.press(Element(ev.target)))
   e.render()
 
+# ------------------------------------------------------------------------------- the cutter
+type
+  Cutter = ref object
+    root: Element
+    picture: Toy
+    times: int     ## passes through the cutter so far: 0, 1 or 2
+    chosen: int    ## the pile that was tapped, or -1
+
+proc render(c: Cutter) =
+  let pieces = cut(c.picture, c.times)
+  var views: seq[Toy] = @[]
+  for p in pieces: views.add p.view
+  var html = "<pre class=\"app-code\"><code>dog  # 1024 items, shape (32, 32)"
+  if c.times > 0:
+    for i, p in pieces: html.add "\n" & "abcd"[i] & " = " & esc(p.text)
+  html.add "</code></pre>"
+  if c.chosen >= 0:
+    let v = views[c.chosen]
+    html.add "<p class=\"app-facts\"><span><b>" & "abcd"[c.chosen] & "</b></span> <span>shape <b>" & shapeText(v.shape) &
+      "</b></span> <span>strides <b>" & shapeText(v.strides) & "</b> items</span> <span>starts at <b>" & $v.offset &
+      "</b></span> <span class=\"app-view\">a view of dog's memory</span></p>"
+  html.add "<div class=\"app-drawing\">" & drawCut(c.picture, views, c.chosen) & "</div>"
+  if c.times == 0:
+    html.add "<p class=\"app-note\">A dog of 1024 tiles. Press the button: the strips are one tile wide.</p>"
+  elif c.chosen < 0:
+    html.add "<p class=\"app-note\">Nothing moved in memory: each pile reads every other tile of the dog above. Tap a pile to see which.</p>"
+  else:
+    html.add "<p class=\"app-note\">The tiles this pile reads are the ones still lit in the dog above. " &
+      (if c.times == 1: "It skips every other column." else: "It skips every other column and every other row.") & "</p>"
+  html.add "<div class=\"app-buttons\">"
+  if c.times == 0: html.add "<button type=\"button\" data-do=\"cut\">cut into strips, deal them into two piles</button>"
+  elif c.times == 1: html.add "<button type=\"button\" data-do=\"cut\">turn the piles, cut again</button>"
+  if c.times > 0:
+    html.add "<button type=\"button\" class=\"app-back\" data-do=\"undo\">undo</button>"
+  html.add "</div>"
+  c.root.innerHTML = html.cstring
+
+proc press(c: Cutter; target: Element) =
+  let what = target.attr("data-do")
+  let pile = target.attr("data-i")
+  if what == "cut" and c.times < 2:
+    inc c.times
+    c.chosen = -1
+  elif what == "undo" and c.times > 0:
+    dec c.times
+    c.chosen = -1
+  elif pile.len > 0:
+    let i = parseInt(pile)
+    c.chosen = if c.chosen == i: -1 else: i
+  else: return
+  c.render()
+
+proc mountCutter(root: Element) =
+  let c = Cutter(root: root, picture: dog(), times: 0, chosen: -1)
+  root.addEventListener("click", proc (ev: Event) = c.press(Element(ev.target)))
+  c.render()
+
 proc main() =
-  for root in document.querySelectorAll(".app[data-app]"): mount(root)
+  for root in document.querySelectorAll(".app[data-app]"):
+    if $root.getAttribute("data-app") == "cutter": mountCutter(root)
+    else: mount(root)
 
 # the script comes after the figures in the page, so they are there already
 main()

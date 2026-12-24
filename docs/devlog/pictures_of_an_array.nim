@@ -1,9 +1,9 @@
-## devlog: 24 Dec 2026 C | Pictures of an array | How people have drawn the memory, the strides and the stretch of an array, and the same pictures made in Nim, with two you can press.
+## devlog: 24 Dec 2026 C | Pictures of an array | How people have drawn the memory, the strides and the stretch of an array, and the same pictures made in Nim, with three you can press.
 ## kind: side
-import std/[strutils, strformat, os]
+import std/[strutils, strformat, os, sequtils]
 import nimib
 import ../blocks
-import data/pictures_of_an_array/[toy, draw, mosaic, compare]
+import data/pictures_of_an_array/[toy, draw, mosaic, compare, dog, cut]
 
 nbInit
 nb.usePost()
@@ -335,6 +335,80 @@ nbSvg drawMosaic(fish().transpose), "`fish.T`"
 nbSvg drawMosaic(fish().slice(1, step = -1).slice(0, step = 2)), "`fish[::2, ::-1]`: every other row, read from the right."
 
 nbText: """
+## A picture through a pasta cutter
+
+[Kensuke Koike](https://www.kensukekoike.com/) is a Japanese artist who lives in Venice and makes
+collages by hand, many of them from one photograph, with nothing added and nothing removed. In
+March 2018 he showed one made with a hand-cranked pasta machine
+([the video](https://www.dailymotion.com/video/x6gk2zm);
+[Lori Dorn's account of it](https://laughingsquid.com/a-clever-collage-shredding-trick/) on
+Laughing Squid). A photograph of a dog goes through the cutter and comes out as thin strips. He
+deals the strips into two piles, one strip here, the next there, and each pile is the dog
+again, narrower. He puts the two side by side, turns them, and cuts across: four dogs, each a
+quarter of the size, each a little less sharp.
+
+It is the best picture of a **slice with a step** that this post has met, and no array is in
+sight. A pile is every other strip: `dog[:, 0::2]` and `dog[:, 1::2]`. Cutting across is the
+same along the other axis. His photograph is his; here is a dog of our own, in tiles, and a
+cutter made of slices.
+"""
+
+nbInteractive("cutter", drawCut(dog(), @[]), "A dog of 1024 tiles. Cut it twice, then tap one of the four dogs to see which tiles of the first it reads.")
+
+nbText: "The cutter is short, because `slice` already does the work:\n\n" & code("cut.nim", "type Piece", "proc cut")
+
+nbText: """
+Each pile is a view: an offset and two strides over the memory of the one dog. The first pile
+starts at tile 0 and jumps two columns at a time, the second starts one tile later. After the
+second cut the jump between rows is two rows, 64 tiles.
+"""
+
+nbCode:
+  let whole = dog()
+  let four = cut(whole, 2)
+  for piece in four:
+    echo piece.text, ": shape ", shapeText(piece.view.shape), ", strides ", shapeText(piece.view.strides),
+      ", starts at ", piece.view.offset, ", shares memory: ", piece.view.sharesMemory(whole)
+
+nbText: """
+Nothing added, nothing removed, in the array's own terms: every tile of the dog is read by
+exactly one of the four.
+"""
+
+nbCode:
+  var readBy = newSeq[int](whole.size)
+  for piece in four:
+    for p in piece.view.positions: inc readBy[p]
+  echo "tiles: ", whole.size, ", read once: ", readBy.count(1), ", by four views of ", four[0].view.size, " tiles each"
+
+nbText: "For a page without JavaScript, the two cuts, each with one pile chosen:"
+
+block:
+  var two, quarters: seq[Toy]
+  for piece in cut(dog(), 1): two.add piece.view
+  for piece in cut(dog(), 2): quarters.add piece.view
+  nbSvg drawCut(dog(), two, 1), "`dog[:, 1::2]`, the second pile: the columns it reads stay lit in the dog above."
+  nbSvg drawCut(dog(), quarters, 2), "`dog[1::2, 0::2]`: every other column of every other row, from the second row."
+
+nbText: """
+Why are the four still dogs? Because in a picture a tile mostly looks like its neighbour, so
+taking every other one loses detail and keeps the dog. The mosaic was drawn that way: coarse,
+each tile doubled, and then a few single tiles changed, such as the light in each eye. Those
+single tiles are where the four differ, since each of them lands in one pile only:
+"""
+
+nbCode:
+  for i in 1 .. 3:
+    var differ = 0
+    for k in 0 ..< four[0].view.size:
+      if four[i].view.values[k] != four[0].view.values[k]: inc differ
+    echo four[i].text, " differs from ", four[0].text, " in ", differ, " tiles of ", four[0].view.size
+
+nbText: """
+A reshape could not do this. It keeps the reading order and only moves where the rows end,
+which is what tore the fish. A step changes which tiles are read at all, and still copies
+nothing.
+
 ## Is the toy right?
 
 A toy that draws wrong pictures teaches wrong things, so it is checked the way nimarray is:
@@ -425,6 +499,12 @@ Three side quests this one proposes, added to the list as planned:
 - Stéfan van der Walt, S. Chris Colbert and Gaël Varoquaux,
   [The NumPy array: a structure for efficient numerical computation](https://arxiv.org/abs/1102.1523),
   Computing in Science and Engineering 13 (2011).
+- Kensuke Koike, the collage of a dog cut with a pasta machine (March 2018):
+  [the video](https://www.dailymotion.com/video/x6gk2zm), credited to him, and Lori Dorn,
+  [A Clever Collage Shredding Trick](https://laughingsquid.com/a-clever-collage-shredding-trick/),
+  Laughing Squid (16 March 2018). [His site](https://www.kensukekoike.com/), and
+  [Wikipedia](https://en.wikipedia.org/wiki/Kensuke_Koike) for the facts of his life. The idea
+  is retold with a drawing of our own: no image of his is used.
 - Not read: Lev Maximov's *NumPy Illustrated*, on Medium.
 - The code of this post: [`docs/devlog/data/pictures_of_an_array/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/pictures_of_an_array).
 """
