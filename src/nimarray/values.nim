@@ -7,7 +7,7 @@
 ## (a float32 as the float64 of the same value, which is exact); `i` those of a signed integer
 ## and of a bool (0 or 1); `u` those of an unsigned integer. Complex dtypes have no values yet.
 import dtypes
-import compat/failing
+import compat/[failing, floattext]
 include compat/canfail
 
 type
@@ -175,7 +175,7 @@ proc setElementAt*(v: var Values; k: int; x: Values) {.canFail.} =
 
 proc elementText(v: Values; k: int): string =
   case kind(v.dtype)
-  of dkFloat: result = $v.f[k]
+  of dkFloat: result = floatText(v.f[k])
   of dkBool: result = (if v.i[k] != 0'i64: "true" else: "false")
   of dkSigned: result = $v.i[k]
   of dkUnsigned: result = $v.u[k]
@@ -195,7 +195,8 @@ proc nestedText(v: Values; axis: int; start: var int): string =
     result.add "]"
 
 proc `$`*(v: Values): string =
-  ## The values as text: nested brackets, one level per axis.
+  ## The values as text: nested brackets, one level per axis. A float is
+  ## written the same way on every target (`compat/floattext`).
   ##
   ## ```nim
   ## var v = valuesOf(@[1, 2, 3, 4, 5, 6])

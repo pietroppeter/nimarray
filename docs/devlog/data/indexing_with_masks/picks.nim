@@ -4,7 +4,8 @@
 ## the write through an array of integers goes one item at a time.
 ##
 ## `formulas_try.nim` imports it; both run on Nim 2, on Nimony and on JavaScript.
-import nimarray except `[]`, `[]=`
+import nimarray except `[]`, `[]=`, toIndex
+from nimarray/brackets import nil
 include nimarray/compat/canfail
 
 type
@@ -31,6 +32,15 @@ var asked* {.threadvar.}: int
   ## How many times the numbers had to be known to go on: what a backend that records must
   ## run its recording for, before the answer is read.
 
+# the library's indices, as they are; its own `toIndex` of an array takes one integer only
+proc toIndex*(i: int): Index = brackets.toIndex(i)
+proc toIndex*(i: BackwardsIndex): Index = brackets.toIndex(i)
+proc toIndex*(i: HSlice[int, int]): Index = brackets.toIndex(i)
+proc toIndex*(i: HSlice[int, BackwardsIndex]): Index = brackets.toIndex(i)
+proc toIndex*(i: HSlice[BackwardsIndex, BackwardsIndex]): Index = brackets.toIndex(i)
+proc toIndex*(i: HSlice[BackwardsIndex, int]): Index = brackets.toIndex(i)
+when not defined(nimony):   # Nimony finds the one beside the type `Index` by itself
+  proc toIndex*(i: Index): Index = brackets.toIndex(i)
 proc toIndex*(m: Array): Pick = Pick(kind: pkArray, index: wholeAxis, by: @[m])
 proc toIndex*(l: seq[int]): Pick {.canFail.} = Pick(kind: pkArray, index: wholeAxis, by: @[asarray(l)])
 proc toIndex*(r: Rest): Pick = Pick(kind: pkRest, index: wholeAxis, by: @[])

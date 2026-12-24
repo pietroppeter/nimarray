@@ -407,10 +407,12 @@
           "id": "casting-inspection",
           "kind": "build",
           "title": "Casting, the limits of a dtype, and inspection",
-          "what": "What a program asks about dtypes and about the library: `astype` from a float to an integer and the other casts not done, `canCast`, `finfo`, `iinfo`, `resultType` on everything the standard lists, the `dtype` argument of `sum` and `prod`, `__index__`, the constants `e` and `newaxis`, and the inspection names (`__array_namespace_info__` with `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets, with the digits `nimarray/draw` already writes (today a very small float reads `1e-7` on JavaScript and `0.0000001` elsewhere).",
+          "what": "What a program asks about dtypes and about the library: `astype` between all the real dtypes (a float that an integer cannot hold becomes the nearest it can, decision 0047, proposed), `canCast`, `finfo`, `iinfo`, `resultType` with arrays, numbers and lists, the `dtype` argument of `sum` and `prod`, an array of one integer as an index, the constants `e` and `newaxis`, and the standard's inspection (`arrayNamespaceInfo()`: `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets. The rows `astype` and `result_type` stay started for the complex dtypes only, which the step `complex` adds.",
           "done_when": "The rows of Data types, Inspection and Constants say done, and `$` of an array is the same text on Nim, Nimony and JavaScript in a test.",
           "owner": "Build casts and dtype limits",
-          "status": "started"
+          "status": "done",
+          "post": "casts-and-limits",
+          "pr": "106"
         },
         {
           "id": "shapes-sets",

@@ -31,6 +31,8 @@ const toKnow = """
 - An operator is a function under another name: `a + b` is `add(a, b)`. `*` multiplies element
   by element; the matrix product is `a ∙ b` (U+2219) or `matmul(a, b)`. `//` and `%` round
   down, as Python's.
+- `astype` never fails on a number: a float loses its fraction, and one the integer cannot hold
+  becomes the nearest it can (300.0 as `uint8` is 255; a NaN is 0). Integers wrap around.
 - A power is `x ^ 2`, not `x ** 2`. A minus in front goes first: `-x ^ 2` is `(-x) ^ 2`, so
   write `-(x ^ 2)`. `not`, `and`, `or`, `xor`, `shl`, `shr` work on bools and on the bits of
   integers; a comparison goes before `and`: write `(flags and 4) == 4`.

@@ -6,6 +6,7 @@ when defined(nimony):
 import test_version
 import test_two_compilers
 import test_dtypes
+import test_casting
 import test_backends
 import test_views
 import test_orders
@@ -18,4 +19,4 @@ import test_draw
 import test_open
 import test_random
 
-echo "ok: 14 test files"
+echo "ok: 15 test files"

@@ -258,15 +258,15 @@
   },
   {
    "name": "__index__",
-   "nim": "__index__",
+   "nim": "[]",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> int",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "An array of one integer, with no axes, between the brackets: `a[order[0]]` (`toIndex`). Anywhere else Nim wants an `int`, `toInt(x)` gives it."
   },
   {
    "name": "__int__",
@@ -505,8 +505,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": "Nim's `E` (std/math) for now: a name of one letter exported to every program is a choice to make with the brackets."
+   "status": "done",
+   "note": "A constant, `e`."
   },
   {
    "name": "inf",
@@ -541,8 +541,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": "`expandDims(a, axis)` does it today; `newaxis` comes with indexing in brackets (proposed decision 0026)."
+   "status": "done",
+   "note": "An index between the brackets: `a[_, newaxis]`."
   },
   {
    "name": "pi",
@@ -758,7 +758,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "The conversions promotion needs, and between integers; `copy = false` returns the same array when the dtype is the same. A float to an integer is not here yet."
+   "note": "Every real dtype to every other, with NumPy's values. A float an integer cannot hold becomes the nearest it can, where NumPy's answer moves (decision 0047). `copy = false` returns the same array when the dtype is the same. Complex dtypes come with the step Complex numbers."
   },
   {
    "name": "can_cast",
@@ -769,8 +769,8 @@
    "signature": "(from_: Union[dtype, array], to: dtype, /) -> bool",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "From a dtype or an array. Every pair is NumPy's answer."
   },
   {
    "name": "finfo",
@@ -781,8 +781,8 @@
    "signature": "(type: Union[dtype, array], /) -> finfo_object",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Of a dtype or an array; the limits are Nim floats. NumPy's values."
   },
   {
    "name": "iinfo",
@@ -793,8 +793,8 @@
    "signature": "(type: Union[dtype, array], /) -> iinfo_object",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Of a dtype or an array; `min` and `max` are scalars of the dtype. NumPy's values."
   },
   {
    "name": "isdtype",
@@ -818,7 +818,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "For two dtypes: every pair is NumPy's answer, except uint64 with a signed integer, refused (decision 0012)."
+   "note": "Of two dtypes, arrays or a number, or of a list: NumPy's answer, except uint64 with a signed integer and no float, refused (decision 0012). A complex number as an argument comes with the step Complex numbers."
   },
   {
    "name": "abs",
@@ -1650,15 +1650,15 @@
   },
   {
    "name": "__array_namespace_info__",
-   "nim": "__array_namespace_info__",
+   "nim": "arrayNamespaceInfo",
    "section": "Inspection",
    "extension": "",
    "kind": "function",
    "signature": "() -> Info",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`arrayNamespaceInfo()`: the functions of this section are called on it."
   },
   {
    "name": "capabilities",
@@ -1669,8 +1669,8 @@
    "signature": "() -> Capabilities",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`arrayNamespaceInfo().capabilities`. No boolean indexing yet, and it says so."
   },
   {
    "name": "default_device",
@@ -1681,8 +1681,8 @@
    "signature": "() -> device",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`arrayNamespaceInfo().defaultDevice`: a backend (decision 0015)."
   },
   {
    "name": "default_dtypes",
@@ -1693,8 +1693,8 @@
    "signature": "(*, device: Optional[device]=None) -> DefaultDataTypes",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`arrayNamespaceInfo().defaultDtypes`: NumPy's."
   },
   {
    "name": "dtypes",
@@ -1705,8 +1705,8 @@
    "signature": "(*, device: Optional[device]=None, kind: Optional[Union[str, Tuple[str, ...]]]=None) -> DataTypes",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`arrayNamespaceInfo().dtypes`, of all kinds or of the ones named: a list, where Python has a dictionary. The complex dtypes join it when arrays hold them."
   },
   {
    "name": "devices",
@@ -1717,8 +1717,8 @@
    "signature": "() -> Tuple[device, ...]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`arrayNamespaceInfo().devices`: every backend the program was built with."
   },
   {
    "name": "matmul",
@@ -2114,7 +2114,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
+   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
   },
   {
    "name": "cumulative_sum",
@@ -2126,7 +2126,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
+   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
   },
   {
    "name": "max",
@@ -2174,7 +2174,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Every axis, one, or several; `keepdims`. Small integers give an int64 or a uint64. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
+   "note": "Every axis, one, or several; `keepdims`. Small integers give an int64 or a uint64. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
   },
   {
    "name": "std",
@@ -2198,7 +2198,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Every axis, one, or several; `keepdims`. Floats are added in NumPy's order (in pairs, and through its buffer of 8192 items for a view), so the bits are NumPy's. On both backends, with the referee's cases on the three targets. No `dtype` argument, no complex yet."
+   "note": "Every axis, one, or several; `keepdims`. Floats are added in NumPy's order (in pairs, and through its buffer of 8192 items for a view), so the bits are NumPy's. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
   },
   {
    "name": "var",

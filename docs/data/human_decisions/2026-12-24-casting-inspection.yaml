@@ -1,0 +1,18 @@
+# Choices the step `casting-inspection` made for Pietro while he was away: open to his review.
+- at: 2026-12-24 22:35
+  phase: 2
+  about: library
+  context: "What a float becomes as an integer that cannot hold it: NumPy itself gives two answers on one machine."
+  decision: "The nearest integer the dtype has, and 0 for a NaN, rather than a failure or what NumPy gives on x86."
+  kind: design
+  weight: handed
+  toward: simple
+  record: "0047"
+- at: 2026-12-24 22:35
+  phase: 2
+  about: library
+  context: "How four new names are typed: the constant `e`, the limits of an integer dtype, and the standard's inspection functions."
+  decision: "`e` is exported like `pi`; `iinfo(d).max` is a scalar of the dtype; the inspection functions are called on `arrayNamespaceInfo()`, as in Python."
+  kind: design
+  weight: handed
+  toward: familiar

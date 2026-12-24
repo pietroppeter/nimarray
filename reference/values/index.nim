@@ -11,6 +11,7 @@ import argmin_values
 import argsort_values
 import asin_values
 import asinh_values
+import astype_values
 import atan_values
 import atan2_values
 import atanh_values
@@ -21,6 +22,7 @@ import bitwise_or_values
 import bitwise_right_shift_values
 import bitwise_xor_values
 import broadcast_to_values
+import can_cast_values
 import ceil_values
 import clip_values
 import concat_values
@@ -30,13 +32,16 @@ import cosh_values
 import count_nonzero_values
 import cumulative_prod_values
 import cumulative_sum_values
+import default_dtypes_values
 import diff_values
 import divide_values
+import dtypes_values
 import empty_values
 import empty_like_values
 import equal_values
 import exp_values
 import expm1_values
+import finfo_values
 import flip_values
 import floor_values
 import floor_divide_values
@@ -48,8 +53,10 @@ import greater_equal_values
 import hypot_values
 import iadd_values
 import ifloordiv_values
+import iinfo_values
 import imod_values
 import imul_values
+import index_array_values
 import ipow_values
 import isdtype_values
 import isfinite_values
@@ -101,6 +108,8 @@ import remainder_values
 import repeat_values
 import reshape_values
 import result_type_values
+import result_type_many_values
+import result_type_number_values
 import round_values
 import searchsorted_values
 import setitem_values
@@ -142,6 +151,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("argsort", argsortCases))
   result.add (("asin", asinCases))
   result.add (("asinh", asinhCases))
+  result.add (("astype", astypeCases))
   result.add (("atan", atanCases))
   result.add (("atan2", atan2Cases))
   result.add (("atanh", atanhCases))
@@ -152,6 +162,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("bitwise_right_shift", bitwiseRightShiftCases))
   result.add (("bitwise_xor", bitwiseXorCases))
   result.add (("broadcast_to", broadcastToCases))
+  result.add (("can_cast", canCastCases))
   result.add (("ceil", ceilCases))
   result.add (("clip", clipCases))
   result.add (("concat", concatCases))
@@ -161,13 +172,16 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("count_nonzero", countNonzeroCases))
   result.add (("cumulative_prod", cumulativeProdCases))
   result.add (("cumulative_sum", cumulativeSumCases))
+  result.add (("default_dtypes", defaultDtypesCases))
   result.add (("diff", diffCases))
   result.add (("divide", divideCases))
+  result.add (("dtypes", dtypesCases))
   result.add (("empty", emptyCases))
   result.add (("empty_like", emptyLikeCases))
   result.add (("equal", equalCases))
   result.add (("exp", expCases))
   result.add (("expm1", expm1Cases))
+  result.add (("finfo", finfoCases))
   result.add (("flip", flipCases))
   result.add (("floor", floorCases))
   result.add (("floor_divide", floorDivideCases))
@@ -179,8 +193,10 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("hypot", hypotCases))
   result.add (("iadd", iaddCases))
   result.add (("ifloordiv", ifloordivCases))
+  result.add (("iinfo", iinfoCases))
   result.add (("imod", imodCases))
   result.add (("imul", imulCases))
+  result.add (("index_array", indexArrayCases))
   result.add (("ipow", ipowCases))
   result.add (("isdtype", isdtypeCases))
   result.add (("isfinite", isfiniteCases))
@@ -232,6 +248,8 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("repeat", repeatCases))
   result.add (("reshape", reshapeCases))
   result.add (("result_type", resultTypeCases))
+  result.add (("result_type_many", resultTypeManyCases))
+  result.add (("result_type_number", resultTypeNumberCases))
   result.add (("round", roundCases))
   result.add (("searchsorted", searchsortedCases))
   result.add (("setitem", setitemCases))
