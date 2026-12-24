@@ -250,6 +250,26 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   and the like, with the index as nimarray writes it (`0..^1|2,_`); `tools/reference.py`
   turns it into NumPy's.
 
+## Random numbers
+
+- `src/nimarray/random.nim` is NumPy's legacy generator, `RandomState` (decision 0041): the
+  Mersenne Twister and NumPy's old ways of making floats, integers, normal numbers, shuffles
+  and choices from it, ported from NumPy's C. A generator is made with a seed
+  (`randomState(42)`) and every draw is a call on it; nothing is hidden in the module.
+- The numbers are made in plain Nim, on `seq`s, and handed to the backend whole
+  (`asarray(values, backend)`): no backend has a request for random numbers.
+- The referee has a file per draw, `reference/values/random_*`: a case is a seed, what is
+  drawn before (`before`: the answer of a call depends on everything drawn since the seed),
+  one call and NumPy's answer. Whole numbers, permutations, choices and the floats of
+  `randomSample` and `uniform` are compared to the bit; the draws through a logarithm within
+  the tolerance of `TOLERANCE` in `tools/reference.py`.
+- **A new draw is a port of NumPy's legacy code for it** (`numpy/random/src/legacy/`,
+  `mtrand.pyx`), never a formula from a textbook: the same distribution drawn another way is
+  other numbers. Add its cases first, with a case after other draws, and keep the order in
+  which NumPy takes words from the stream.
+- An `int` has 32 bits on JavaScript: the generator counts in `uint32`, `uint64` and `int64`
+  inside, and a case whose range does not fit an `int` is `not yet` there.
+
 ## The formulas
 
 - `formulas/formulas.nim` holds real formulas written with nimarray (from scikit-learn, SciPy
@@ -434,6 +454,7 @@ src/nimarray/           the library; version.nim has the version
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
+  random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         backends.nim (the macro declareBackends; its body is backendsbody.nim)

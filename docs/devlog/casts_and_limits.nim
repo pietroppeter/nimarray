@@ -12,7 +12,7 @@ nb.usePost()
 nb.builtWith("src/nimarray/limits.nim", "finfo, iinfo, resultType with arrays and numbers, and the inspection functions, whole.")
 nb.builtWith("src/nimarray/compat/floattext.nim", "How a float becomes text, whole.")
 nb.builtWith("tests/test_casting.nim", "What the referee cannot check: the casts NumPy has no single answer for, and the text.")
-nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added the last cases of `build`.")
+nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added `build_casting`.")
 
 let root = docsDir.parentDir
 let casts = parseFile(docsDir / "devlog" / "data" / "casts_and_limits" / "numpy_casts.json")

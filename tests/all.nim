@@ -15,5 +15,6 @@ import test_referee
 import test_formulas
 import test_draw
 import test_open
+import test_random
 
 echo "ok: 12 test files"
