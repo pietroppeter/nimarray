@@ -27,4 +27,8 @@ m.put(@[0, 0], 99)
 assert a.values[0] == 99 and t.values[0] == 99 and flat.values[0] == 0
 let halves = a.slice(0, none, none, 2).reshape(@[2, 3])
 assert halves.sharesMemory(a) and halves.strides == @[6, 2]
+let grid = arange(16).reshape(@[4, 4])   # the pasta cutter of cut.nim: four views with a step of 2
+let lower = grid.slice(1, 1, none, 2).slice(0, 1, none, 2)
+assert lower.sharesMemory(grid) and lower.offset == 5 and lower.strides == @[8, 2]
+assert lower.values == @[5, 7, 13, 15]
 echo "toy: ok"

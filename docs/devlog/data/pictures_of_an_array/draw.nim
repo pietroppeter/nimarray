@@ -218,3 +218,44 @@ proc drawMosaic*(a: Toy; tileSize = 0): string =
       $(margin + (i div cols) * t) & "\" width=\"" & $(t - 1) & "\" height=\"" & $(t - 1) & "\"/>"
   d.height = rows * t + 2 * margin
   d.finish("A mosaic read as " & $rows & " rows of " & $cols & " tiles", cols * t + 2 * margin)
+
+proc drawCut*(whole: Toy; pieces: seq[Toy]; chosen = -1; tileSize = 8): string =
+  ## A picture and the piles it was cut into (cut.nim). On top the whole picture, as it lies
+  ## in memory: when a pile is `chosen`, the tiles it does not read are dimmed. Under it the
+  ## piles, side by side, two to a row; each is a group with `data-i`, to be pressed.
+  var d = Drawing()
+  let t = tileSize
+  let cols = whole.shape[1]
+  var read = newSeq[bool](whole.buffer.items.len)
+  if chosen >= 0 and chosen < pieces.len:
+    for p in pieces[chosen].positions: read[p] = true
+  for p in 0 ..< read.len:
+    let dim = if chosen >= 0 and not read[p]: " dim" else: ""
+    d.parts.add "<rect class=\"m" & $whole.buffer.items[p] & dim & "\" x=\"" & $(margin + t + 4 + (p mod cols) * t) &
+      "\" y=\"" & $(margin + (p div cols) * t) & "\" width=\"" & $(t - 1) & "\" height=\"" & $(t - 1) & "\"/>"
+  let w = cols * t + 2 * (margin + t + 4)   # room for the gap between two piles, and their frame
+  d.height = whole.shape[0] * t + margin
+  if pieces.len > 1:
+    let gap = 2 * t
+    let perLine = 2
+    let pw = pieces[0].shape[1] * t
+    let ph = pieces[0].shape[0] * t
+    let left = (w - perLine * pw - (perLine - 1) * gap) div 2
+    let top = d.height + gap
+    for i, piece in pieces:
+      let x0 = left + (i mod perLine) * (pw + gap)
+      let y0 = top + (i div perLine) * (ph + gap)
+      d.parts.add "<g data-i=\"" & $i & "\">"
+      let values = piece.values
+      let pc = piece.shape[1]
+      for k in 0 ..< values.len:
+        d.parts.add "<rect class=\"m" & $values[k] & "\" x=\"" & $(x0 + (k mod pc) * t) & "\" y=\"" &
+          $(y0 + (k div pc) * t) & "\" width=\"" & $(t - 1) & "\" height=\"" & $(t - 1) & "\"/>"
+      if i == chosen:
+        d.parts.add "<rect class=\"pick\" x=\"" & $(x0 - 3) & "\" y=\"" & $(y0 - 3) & "\" width=\"" &
+          $(pw + 5) & "\" height=\"" & $(ph + 5) & "\"/>"
+      d.parts.add "</g>"
+    d.height = top + ((pieces.len + perLine - 1) div perLine) * (ph + gap) - gap + margin
+  d.height += margin
+  d.finish("A picture of " & $whole.shape[0] & " rows of " & $cols & " tiles and the " & $pieces.len &
+    " piles it was cut into", w)

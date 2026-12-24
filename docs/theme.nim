@@ -491,6 +491,10 @@ func arrayRules(): string =
 /* a mosaic: an item is a tile of one of six colours */
 .arr .m0 { fill: var(--secondary-soft); } .arr .m1 { fill: var(--primary); } .arr .m2 { fill: var(--warning); }
 .arr .m3 { fill: var(--ink); } .arr .m4 { fill: var(--success); } .arr .m5 { fill: var(--secondary); }
+/* a picture cut into piles: the tiles a pile does not read are dimmed, the chosen pile is framed */
+.arr .dim { opacity: .16; }
+.arr .pick { fill: none; stroke: var(--ink); stroke-width: 2; }
+.arr g[data-i] { cursor: pointer; }
 /* an interactive figure: a drawing with buttons, made by code compiled with nim js */
 figure.interactive { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
 .app .app-code { margin: 0 0 .7rem; }
