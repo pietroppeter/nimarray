@@ -141,8 +141,8 @@ proc find(s: string; c: char; first, last: int): int =
     k = k + 1
 
 proc oneIndex(s: string; first, last: int): Index {.canFail.} =
-  ## One index as tools/reference.py writes it: `3`, `^1`, `0..^1`, `_`, `new`, and a step
-  ## after a bar. The same values the brackets make of what a program writes.
+  ## One index as tools/reference.py writes it: `3`, `^1`, `0..^1`, `2.._`, `_`, `new`, and a
+  ## step after a bar. The same values the brackets make of what a program writes.
   var stop = last
   var step = 1
   let bar = find(s, '|', first, last)
@@ -150,9 +150,18 @@ proc oneIndex(s: string; first, last: int): Index {.canFail.} =
     step = wholeNumber(s, bar + 1, last)
     stop = bar - 1
   if s[first] == 'n': return newaxis
-  if s[first] == '_': result = wholeAxis
+  let dots = find(s, '.', first, stop)
+  if s[first] == '_' and dots < 0: result = wholeAxis
+  elif dots >= 0 and (s[first] == '_' or s[dots + 2] == '_'):
+    # an end left open
+    let b = dots + 2
+    if s[first] != '_':
+      if s[first] == '^': result = startingAt(BackwardsIndex(wholeNumber(s, first + 1, dots - 1)))
+      else: result = startingAt(wholeNumber(s, first, dots - 1))
+    elif s[b] == '_': result = wholeAxis
+    elif s[b] == '^': result = upTo(BackwardsIndex(wholeNumber(s, b + 1, stop)))
+    else: result = upTo(wholeNumber(s, b, stop))
   else:
-    let dots = find(s, '.', first, stop)
     if dots < 0:
       if s[first] == '^': result = toIndex(BackwardsIndex(wholeNumber(s, first + 1, stop)))
       else: result = toIndex(wholeNumber(s, first, stop))
@@ -383,6 +392,32 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
   else: result = false
   if not good: ok = false
 
+proc spreadAndPlaces(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
+  ## The functions of the step What the formulas wait for: `var`, `std`, `argmax`, `argmin`.
+  let f = c.function
+  result = f == "var" or f == "std" or f == "argmax" or f == "argmin"
+  if not result: return
+  ok = true
+  let x = viewed(input(c, "x", backend, ok), c)
+  let axis = arg(c, "axis")
+  let keep = arg(c, "keepdims").boolValue
+  if f == "argmax":
+    y = (if axis.kind == "int": argmax(x, axis.intValue, keep) else: argmax(x, keep))
+  elif f == "argmin":
+    y = (if axis.kind == "int": argmin(x, axis.intValue, keep) else: argmin(x, keep))
+  else:
+    let given = arg(c, "correction")
+    var correction = 0.0
+    if given.kind == "int": correction = float(given.intValue)
+    elif given.kind == "float": correction = given.floatValue
+    if axis.kind == "int": y = variance(x, axis.intValue, correction, keep)
+    elif axis.kind == "ints": y = variance(x, axis.ints, correction, keep)
+    else: y = variance(x, correction, keep)
+    if f == "std":
+      if axis.kind == "int": y = std(x, axis.intValue, correction, keep)
+      elif axis.kind == "ints": y = std(x, axis.ints, correction, keep)
+      else: y = std(x, correction, keep)
+
 proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
   ## arguments it does not read yet); `notYet` when it has the function and not for this dtype;
@@ -398,6 +433,9 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     if lacking or not ok: return false
     got = toRef(values(answer))
     result = true
+  elif spreadAndPlaces(c, backend, answer, ok):
+    if ok: got = toRef(values(answer))
+    result = ok
   elif thirty(c, backend, answer, ok):
     if not ok: return false
     got = toRef(values(answer))
