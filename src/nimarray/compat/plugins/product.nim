@@ -13,7 +13,14 @@ proc transform(input: NifCursor): NifBuilder =
   for c in input.children:
     if at == 2: x2 = c       # the wrapper is (stmts name x1 x2)
     at = at + 1
-  if x1.exprKind == InfixX or x1.exprKind == PrefixX or x2.exprKind == InfixX:
+  # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
+  var chain = false
+  if x1.exprKind == InfixX:
+    var first = 0
+    for c in x1.children:
+      if first == 0: chain = eqIdent(c, "@")
+      first = first + 1
+  if (x1.exprKind == InfixX and not chain) or x1.exprKind == PrefixX or x2.exprKind == InfixX:
     return errorTree("`@` binds more loosely than every other operator in Nim: `x @ w + b` " &
       "would be `x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
   result = createTree()

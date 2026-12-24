@@ -57,16 +57,21 @@ else:
 
   macro matrixProductOf*(x1, x2: untyped): untyped =
     ## `matmul(x1, x2)`, or an error when either side is an operator without parentheses:
-    ## what `x1 @ x2` is. `x @ w + b` reaches here as `x` and `w + b`, and is refused.
+    ## what `x1 @ x2` is. `x @ w + b` reaches here as `x` and `w + b`, and is refused; a chain,
+    ## `a @ b @ c`, is allowed.
     ##
     ## ```nim
     ## let x = asarray(@[@[1, 2], @[3, 4]])
     ## echo matrixProductOf(x, x), " ", compiles(matrixProductOf(x, x + x))
+    ## echo x @ x @ x                      # a chain is read from the left, as in Python
     ## ```
     ## ```text
     ## [[7, 10], [15, 22]] false
+    ## [[37, 54], [81, 118]]
     ## ```
-    if x1.kind == nnkInfix or x1.kind == nnkPrefix or x2.kind == nnkInfix:
+    # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
+    let chain = x1.kind == nnkInfix and x1[0].eqIdent("@")
+    if (x1.kind == nnkInfix and not chain) or x1.kind == nnkPrefix or x2.kind == nnkInfix:
       error("`@` binds more loosely than every other operator in Nim: `x @ w + b` would be " &
             "`x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
     result = newCall(ident"matmul", x1, x2)

@@ -51,6 +51,8 @@ proc main() {.canFail.} =
     assert sameInts(toInts(m @ m), @[7, 10, 15, 22])
     assert sameInts(toInts((m @ m) + 1), @[8, 11, 16, 23])
     assert sameInts(toInts(m @ (m + 1)), @[10, 13, 22, 29])
+    assert sameInts(toInts(m @ m @ m), @[37, 54, 81, 118])        # a chain, from the left
+    assert sameInts(toInts((m @ m @ m) - 1), @[36, 53, 80, 117])
 
     # the brackets read the same on every backend
     let a = reshape(arange(24, backend = backend), @[2, 3, 4])
@@ -144,5 +146,6 @@ when not defined(nimony):
     assert compiles((x @ w) + 0.5) and compiles(x @ w)
     assert not compiles(x @ w + 0.5) and not compiles(0.5 + x @ w) and not compiles(-x @ w)
     assert not compiles(x @ w == w)
+    assert compiles(x @ x @ w) and not compiles(x @ x + x @ w)
     # a comparison of arrays is an array, not a bool, and a lone `_` is nothing outside brackets
     assert not compiles((if x == x: 1 else: 2))

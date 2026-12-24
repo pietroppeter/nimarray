@@ -34,13 +34,36 @@ not with a view (`old` changes with `a[0]`; with rows, NumPy has the same trap).
 `a[i] += x` into a read, an addition and a write, as Python does, so the addition would be
 done on the copy and lost, silently.
 
+**What other libraries do** (read from their sources on 24 December 2026, after Pietro asked
+whether they had been looked at; the step *How array formulas are written* has the full
+survey):
+
+| | Matrix product | Element by element | Remainder | One element |
+|---|---|---|---|---|
+| The standard, NumPy | `@` | `*` | `%`, rounds down, as Python's | the standard: an array with no axes; NumPy: a number |
+| Arraymancer (544515d) | `*` | `*.` | `mod`, Nim's | not read |
+| neo (6c6a81c) | `*` | `\|*\|` | none | the element (`var` on a `var` matrix) |
+| ndarray, Rust (53df84a) | `a.dot(&b)` | `*` | `%`, Rust's, towards zero | the element, as a place |
+
+Three things follow. There are two traditions for the product: `*` is the product and the
+elementwise one is marked (Arraymancer, neo, and MATLAB and Julia before them), or `*` is
+elementwise and the product is spelled apart (NumPy, the standard, Rust's ndarray). The
+standard puts nimarray in the second, and no Nim library read uses `@`. Every library keeps
+its own language's remainder under its own language's spelling. And on one element the
+standard itself says what this record proposes: "for any index, or combination of indices,
+which select a single value, the result must be a zero-dimensional array containing the
+selected value" (`indexing.rst`, 2025.12); NumPy's number is the exception. The libraries
+that return the element can, because they know its type when the program is compiled;
+nimarray's dtype is a value (decision 0011).
+
 ## Decision
 
 Proposed, built this way:
 
 1. **`@` is the matrix product, and beside another operator it must be in parentheses.**
    `x @ w` and `(x @ w) + b` compile; `x @ w + b`, `a + x @ w`, `-x @ w` and `x @ w == y` do
-   not, with a message that shows the parentheses. `@` looks at how it was written
+   not, with a message that shows the parentheses. A chain, `a @ b @ c`, compiles and is
+   read from the left, as in Python. `@` looks at how it was written
    (`matrixProductOf` in `compat/syntax.nim`) and refuses a side that is an operator without
    parentheses. `matmul(x, w)` stays.
 2. **`//` and `%` are floor division and remainder, with Python's spelling and meaning.**
@@ -59,10 +82,13 @@ says it changes its argument); the logic of bools is Nim's `not`, `and`, `or`, `
 The other ways, for each:
 
 1. `@` with Nim's strength and a warning in the documentation (shorter to build, and wrong
-   answers without a word); another spelling that is as strong as `*`, such as `*@` (safe,
-   and nobody knows it); no operator, `matmul` only.
+   answers without a word); another spelling that is as strong as `*`, such as `*@` or R's `%*%`, in place of `@` or
+   beside it (an operator that starts with `*` or `%` has Python's strength in Nim, so
+   `x *@ w + b` needs no parentheses and no check; nobody knows the spelling); no operator, `matmul` only.
 2. `div` and `mod` with NumPy's meaning (familiar words, another meaning than on Nim's own
-   numbers); or both spellings.
+   numbers); or, beside `//` and `%`, `div` and `mod` with Nim's meaning, towards zero (each
+   spelling keeps its language's meaning, as in the libraries above; it takes two new
+   operations in a backend, and NumPy's values for them are `trunc(a / b)` and `fmod`).
 3. A copy when every axis has a whole number, as NumPy (the swap works; `a[1, 2] += 1` must
    then be refused when compiled, which also refuses `a[0 .. 1] += 1`).
 
