@@ -588,8 +588,8 @@ standard leaves views to each library and tells portable code not to rely on eit
 reference backend must pick one and its tests must pin it. A second record, same step.
 
 **Pietro's answer**, 24 December 2026: it shares, as a slice does; a copy is asked for by name,
-and an array can be marked read-only. Decided for the reference implementation; whether every
-backend must do the same is still open. It is {decision("0014")}.
+and an array can be marked read-only. For the reference implementation only: the concepts
+promise nothing about it. It is {decision("0014")}.
 """, nkQuestion, "Answered: assignment shares")
 
 nbText: &"""
