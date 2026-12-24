@@ -40,6 +40,9 @@ const toKnow = """
 - The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis
   or an end left open (`a[1.._]`).
   What they give is a view, one element included.
+- An array between the brackets is a mask (bools) or positions (integers, or `@[2, 0]`), and
+  what it reads is a copy; `a[a < 0] = 0` and `a[mask] += 1` change `a`. Two arrays of positions
+  go in pairs; a block is `c[rows][_, cols]`. The ellipsis is `…` (U+2026) or `ellipsis`.
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
   goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide
   has the program).

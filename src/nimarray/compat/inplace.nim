@@ -8,7 +8,7 @@
 ## ways (`syntax.nim`): a macro on Nim 2, a plugin on Nimony, `plugins/update.nim`. On Nimony
 ## a plugin has to be the operator itself, and it is not told its own name: the last
 ## parameter, which a program leaves out, tells it which operation it is.
-import ../ops, ../backend, ../operators, ../brackets
+import ../ops, ../backend, ../operators
 when not defined(nimony):
   import std/macros
   import leftside

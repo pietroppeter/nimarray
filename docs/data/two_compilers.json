@@ -458,6 +458,42 @@
       "nimony": "As C.",
       "do": "`power` in `compat/maths.nim` answers 1 to both on JavaScript.",
       "checked": "here, at the pin, in the step The rest of the elementwise functions (24 December 2026): the referee's cases of `pow` on the three targets"
+    },
+    {
+      "id": "plugin-typed-arguments",
+      "area": "Metaprogramming",
+      "title": "A template that hands its typed arguments to a plugin",
+      "nim2": "No plugins. A macro called from a template sees the arguments of the call.",
+      "nimony": "When all the arguments a template passes to a plugin are typed, the plugin runs once, when the template is declared, and sees the names of the parameters, not what a program wrote.",
+      "do": "Put the plugin on the operator itself (`+=` in `compat/inplace.nim`), or pass it at least one `untyped` argument (`placed` in `compat/syntax.nim`): it then runs at each call.",
+      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `tests/test_indexing.nim`"
+    },
+    {
+      "id": "plugin-own-name",
+      "area": "Metaprogramming",
+      "title": "One program behind several operators",
+      "nim2": "One macro with a `static` parameter, called by a template per operator.",
+      "nimony": "A plugin gets the arguments of the call and not the name it was called by, so seven operators with one plugin all look alike to it.",
+      "do": "A last parameter with a default value, `op: BinaryOp = bAdd`: the compiler fills it in before the plugin sees the call.",
+      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `compat/inplace.nim`"
+    },
+    {
+      "id": "const-with-refs",
+      "area": "Types",
+      "title": "A constant that holds a `seq` of references",
+      "nim2": "Refused, even when the seq is empty.",
+      "nimony": "Not tried.",
+      "do": "`wholeAxis`, `newaxis`, `…` and `ellipsis` are templates that make an `Index`, not constants: an index can hold an array.",
+      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `brackets.nim`"
+    },
+    {
+      "id": "default-of-a-ref",
+      "area": "Types",
+      "title": "`default` of an object with a reference in it",
+      "nim2": "The reference is `nil`.",
+      "nimony": "Refused: a `ref` is never `nil` unless its type says so, and there is no default for it.",
+      "do": "A backend has a procedure that makes an empty array, `emptyTapeArray()`: call it in place of `default(TapeArray)`.",
+      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `tests/test_backends.nim`"
     }
   ]
 }

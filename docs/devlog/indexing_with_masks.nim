@@ -3,7 +3,7 @@
 import std/[strutils, strformat, json, os, math]
 import nimib
 import ../blocks
-import nimarray except `[]`, `[]=`, toIndex
+import nimarray except `[]`, `[]=`, toIndex, `…`, ellipsis
 import data/indexing_with_masks/picks
 
 nbInit

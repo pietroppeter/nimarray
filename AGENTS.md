@@ -125,7 +125,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   macro is text handling only (strings, no seq, no procedure of another module): on Nimony a
   macro is a program of its own.
 - **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
-  `Stored`, `Elementwise`, `Indexed`, `Viewed`, `Shaped`, `Reduced`, `Arranged`, `Multiplied`, one per capability, every requirement spelled out
+  `Stored`, `Elementwise`, `Indexed`, `Viewed`, `Shaped`, `Reduced`, `Arranged`, `Multiplied`,
+  `Masked`, one per capability, every requirement spelled out
   (`Viewed` includes `memory`, the whole buffer as one row, which the drawings need). A
   backend satisfies the ones it can; `backend.nim` calls it through procedures generic over
   them. A user's program never names a concept.
@@ -157,7 +158,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
   `argsort`, `search`, `matrixProduct`, the four ways to read an array in another shape
   (`reshape`, `permute`, `slice`, `broadcastTo`), and, for a backend that is indexed, `write`
-  (one array's numbers over another's, in place). Every other function of the standard is
+  (one array's numbers over another's, in place) and `scatter` (at a list of positions), and
+  `writeWhere` (where a mask is true) for one that is masked. Every other function of the standard is
   written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
   `reshape` and a `join`, `diff` two `slice`s and a subtraction. Before adding a request, try
   to write the function with the ones there are (the post *The first thirty functions*).
@@ -170,7 +172,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The library has two backends: `bkCpu`, the reference implementation, which computes, and
   `bkTape`, a toy that records each request, with the dtype and the shape of its answer, and
   runs them on the CPU backend when the numbers are read. It is neither indexed nor viewed
-  (its arrays are not places in memory). A test of a function runs on every backend
+  (its arrays are not places in memory). It is masked: `a[mask] = 0` turns the array into a
+  recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
   (`for backend in Backend`).
 - **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
   `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
@@ -236,7 +239,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   two arrays gets its operator there, with its five forms. A function of two arrays that
   has no operator (`maximum`, `minimum`) takes a number on either side there too. `x.T` and
   `x.mT` are `matrixTranspose` (`T` for two axes only, as the standard says).
-- **The in-place operators and the writes through brackets are one request, `write`.**
+- **The in-place operators and the writes through brackets are one request, `write`**, unless
+  an array stands between the brackets.
   `a += b` computes `a + b`, checks NumPy's rule for writing it back (`sameKind`) and writes
   it over `a`; `a[1, _] = x` writes over the view the brackets read. Both take a plain
   `Array`, not a `var`: what the brackets give is not a variable. Nothing else in the library
@@ -250,14 +254,26 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   time: `int8`, `uint16` and `float32` make `float32`, and pair by pair they make `float64`.
 - `src/nimarray/limits.nim` has what a program asks of a dtype (`finfo`, `iinfo`, `resultType`
   with arrays and numbers) and of the library (`arrayNamespaceInfo()`). **A step that adds what
-  `capabilities` or `dtypes` deny today** (an array of bools as an index, complex numbers) changes
+  `capabilities` or `dtypes` deny today** (complex numbers) changes
   their answers in the same pull request.
 - **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
   includes its end, `^1` is the last, `_` a whole axis or the open end of a range (`1 .. _`), a step goes after a bar, a negative
   number and an index out of the axis fail. Each index becomes an `Index` value (`ix`,
   `toIndex`) and `index` turns the list into `slice`, `squeeze` and `expandDims`: no backend
-  knows the brackets. What they give is always a view, one element included (decision 0029).
+  knows the brackets. What they give is a view, one element included (decision 0029).
   Documentation writes `..`, and says where a Python user must watch out.
+- **An array between the brackets picks a copy** (decisions 0048 and 0053, both proposed): bools
+  are a mask, integers are positions. `picked` takes the indices apart into a view and the
+  arrays that pick from its axes; `places` says where the items are (arrays of integers in
+  pairs; a mask through `nonzero`, the one thing that makes a recording backend run); `read` is
+  `take` there and `writePicked` is `writeWhere` or `scatter`. Those procedures are where a
+  different answer from Pietro would be carried out.
+- **No write into a copy is lost.** The seven operators in place are in `compat/inplace.nim`: they
+  look at their left side, and `a[mask] += x` becomes `updatePart`, which writes the part back.
+  Every other array on the way to a write goes through `placeToWrite`, which fails if it was
+  picked: `a[mask][0] = 1`. `compat/leftside.nim` (Nim 2) and `compat/plugins/leftside.nim` (Nimony) say
+  which functions give a view of their first argument (`viewers`): **a new function that can
+  return a view goes in both lists**, with a line in `tests/test_indexing.nim`.
 - **What looks at a program's text is in `compat/syntax.nim`**: a macro on Nim 2, a plugin on
   Nimony (`compat/plugins/`, one small program each), because Nimony at the pin runs a
   `macro` through one file per macro and two modules compiled at once read each other's
@@ -462,7 +478,7 @@ src/nimarray/           the library; version.nim has the version
   shapes.nim            broadcasting, strides, Python's slices: the arithmetic of views
   reshaping.nim         NumPy's rule for a reshape without a copy (ported)
   ops.nim               the elementwise operations, as two enums
-  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied
+  concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied, Masked
   backend.nim           every request to a backend under its name, documented; exports Backend and Array
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
@@ -470,12 +486,13 @@ src/nimarray/           the library; version.nim has the version
   functions.nim         the functions of the standard, written once
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
-  brackets.nim          indexing with brackets, as Nim writes it: read and written
+  brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
-                        maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim)
-  compat/plugins/       Nimony's plugin for syntax.nim: index.nim
+                        maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
+                        inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write)
+  compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it

@@ -1,4 +1,5 @@
-## Indexing with brackets, written as Nim writes it (decisions 0026 and 0027).
+## Indexing with brackets, written as Nim writes it (decisions 0026 and 0027), and with an
+## array between them (decision 0048).
 ##
 ## - `a[1]` is a row, and the axis goes; `a[1, 2]` is one element, as an array with no axes.
 ## - `a[0 .. 1]` is a range, and **`..` includes its end**, as everywhere in Nim: two rows.
@@ -9,10 +10,14 @@
 ##   included (`a[_ ..< 2]` leaves it out).
 ## - A step comes after a bar: `a[0 .. 5 | 2]`, `a[_ | 2]`, and backwards `a[^1 .. 0 | -1]`.
 ## - `newaxis` adds an axis of length 1.
+## - `…` (or `ellipsis`) is every axis not named: `a[…, 0]`.
 ## - An index out of the axis fails, as on a `seq`: nothing is clipped as Python clips a slice.
+## - An array of bools is a mask, `a[a > 0]`: the items where it is true. An array or a list of
+##   integers is positions, `a[@[2, 0]]`; two side by side go in pairs, `P[rows, columns]`.
 ##
 ## What the brackets give is a view (decision 0012): it shares the numbers. `a[1, _] = x`
-## writes into them, an array or one number, and fails on a read-only array.
+## writes into them, an array or one number, and fails on a read-only array. **What a mask or
+## positions read is a copy.** `a[mask] = x` and `a[mask] += x` still change `a`.
 ##
 ## The brackets are templates, one form for each number of indices, up to six. Each index goes
 ## through `ix` (`compat/syntax.nim`), which looks at it before its type is known: that is
@@ -26,8 +31,7 @@ include compat/canfail
 type
   IndexKind* = enum
     ## What one index between the brackets is: one item (the axis goes), a range, a whole
-    ## axis, or a new axis.
-    ## The last two are the ellipsis (all the axes not named) and an array: a mask, or positions.
+    ## axis, a new axis, the ellipsis (all the axes not named), or an array: a mask, or positions.
     ikOne, ikRange, ikWhole, ikNewAxis, ikRest, ikArray
 
   Index* = object

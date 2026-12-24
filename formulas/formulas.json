@@ -309,6 +309,177 @@
    "arguments": "X",
    "numpy": "return X[::2, 1:]",
    "tol": 0
+  },
+  {
+   "name": "floor-small",
+   "title": "Small values set to zero",
+   "source": "scikit-learn, `_nmf.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/decomposition/_nmf.py#L346",
+   "arguments": "W, eps",
+   "numpy": "W[W < eps] = 0\nreturn W",
+   "tol": 0
+  },
+  {
+   "name": "floor-small-recorded",
+   "title": "Small values set to zero, as a choice",
+   "source": "the same, without a write",
+   "link": "",
+   "arguments": "W, eps",
+   "numpy": "return np.where(W < eps, 0, W)",
+   "tol": 0
+  },
+  {
+   "name": "step-gains",
+   "title": "The step sizes of t-SNE",
+   "source": "scikit-learn, `_t_sne.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/manifold/_t_sne.py#L402",
+   "arguments": "gains, update, grad",
+   "numpy": "inc = update * grad < 0.0\ndec = np.invert(inc)\ngains[inc] += 0.2\ngains[dec] *= 0.8\nreturn gains",
+   "tol": 4
+  },
+  {
+   "name": "two-branches",
+   "title": "A function in two branches",
+   "source": "scikit-learn, `_data.py`, simplified",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/preprocessing/_data.py#L3595",
+   "arguments": "x",
+   "numpy": "out = np.zeros_like(x)\npos = x >= 0\nout[pos] = np.exp(x[pos]) - 1\nout[~pos] = 1 - np.exp(-x[~pos])\nreturn out",
+   "tol": 4
+  },
+  {
+   "name": "two-branches-recorded",
+   "title": "A function in two branches, as a choice",
+   "source": "the same, without a mask between the brackets",
+   "link": "",
+   "arguments": "x",
+   "numpy": "return np.where(x >= 0, np.exp(x) - 1, 1 - np.exp(-x))",
+   "tol": 4
+  },
+  {
+   "name": "mean-of-finite",
+   "title": "The mean of what is finite",
+   "source": "NumPy's user guide, its `x[~np.isnan(x)]`",
+   "link": "https://numpy.org/doc/stable/user/basics.indexing.html#boolean-array-indexing",
+   "arguments": "x",
+   "numpy": "return np.mean(x[np.isfinite(x)])",
+   "tol": 0
+  },
+  {
+   "name": "mean-of-finite-recorded",
+   "title": "The mean of what is finite, as a choice",
+   "source": "the same, without a shorter array",
+   "link": "",
+   "arguments": "x",
+   "numpy": "ok = np.isfinite(x)\nreturn np.sum(np.where(ok, x, 0)) / np.count_nonzero(ok)",
+   "tol": 0
+  },
+  {
+   "name": "class-mean",
+   "title": "The mean of one class",
+   "source": "scikit-learn, `discriminant_analysis.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/discriminant_analysis.py#L122",
+   "arguments": "X, y",
+   "numpy": "return np.mean(X[y == 1], axis=0)",
+   "tol": 0
+  },
+  {
+   "name": "bins-in-use",
+   "title": "Only the bins in use",
+   "source": "scikit-learn, `calibration.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/calibration.py#L1479",
+   "arguments": "hits, total",
+   "numpy": "used = total != 0\nreturn hits[used] / total[used]",
+   "tol": 0
+  },
+  {
+   "name": "drop-null-space",
+   "title": "Eigenvectors without the null space",
+   "source": "scikit-learn, `_kernel_pca.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/decomposition/_kernel_pca.py#L374",
+   "arguments": "V, w",
+   "numpy": "return V[:, w > 0]",
+   "tol": 0
+  },
+  {
+   "name": "sort-eigenvectors",
+   "title": "Eigenvectors by falling eigenvalue",
+   "source": "scikit-learn, `discriminant_analysis.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/discriminant_analysis.py#L561",
+   "arguments": "V, w",
+   "numpy": "return V[:, np.argsort(w)[::-1]]",
+   "tol": 0
+  },
+  {
+   "name": "decode-labels",
+   "title": "From codes back to labels",
+   "source": "scikit-learn, `_label_propagation.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/semi_supervised/_label_propagation.py#L336",
+   "arguments": "classes, codes",
+   "numpy": "return classes[codes]",
+   "tol": 0
+  },
+  {
+   "name": "some-columns",
+   "title": "Some columns, in an order",
+   "source": "the plain form",
+   "link": "",
+   "arguments": "X",
+   "numpy": "return X[:, [2, 0]]",
+   "tol": 0
+  },
+  {
+   "name": "marginal-covariance",
+   "title": "The covariance of some variables",
+   "source": "SciPy, `_multivariate.py`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/stats/_multivariate.py#L951",
+   "arguments": "C, dims",
+   "numpy": "return C[np.ix_(dims, dims)]",
+   "tol": 0
+  },
+  {
+   "name": "cross-entropy",
+   "title": "The cross-entropy of a classifier",
+   "source": "the textbook form",
+   "link": "",
+   "arguments": "P, y",
+   "numpy": "return -np.mean(np.log(P[np.arange(len(P)), y]))",
+   "tol": 4
+  },
+  {
+   "name": "responsibilities",
+   "title": "One 1 per row",
+   "source": "scikit-learn, `mixture/_base.py`",
+   "link": "https://github.com/scikit-learn/scikit-learn/blob/d7914e8/sklearn/mixture/_base.py#L128",
+   "arguments": "R, y",
+   "numpy": "R = np.zeros_like(R)\nR[np.arange(len(R)), y] = 1\nreturn R",
+   "tol": 0
+  },
+  {
+   "name": "last-axis-steps",
+   "title": "Steps along the last axis",
+   "source": "SciPy, `_quantile.py`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/stats/_quantile.py#L485",
+   "arguments": "w",
+   "numpy": "return w[..., 1:] - w[..., :-1]",
+   "tol": 0
+  },
+  {
+   "name": "columns-of-points",
+   "title": "A new axis at the end",
+   "source": "SciPy, `_bary_rational.py`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/interpolate/_bary_rational.py#L112",
+   "arguments": "x",
+   "numpy": "return x[..., None] * np.array([1.0, 10.0])",
+   "tol": 0
+  },
+  {
+   "name": "analytic-signal",
+   "title": "The analytic signal",
+   "source": "SciPy, `_signaltools.py`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/signal/_signaltools.py#L2633",
+   "arguments": "Xf",
+   "numpy": "n = Xf.shape[-1]\nXf[..., 1: n // 2] *= 2.0\nXf[..., n // 2 + 1:] = 0.0\nreturn Xf",
+   "tol": 0
   }
  ]
 }
