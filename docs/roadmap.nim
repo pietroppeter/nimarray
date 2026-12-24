@@ -1,7 +1,7 @@
 ## The roadmap, docs/roadmap/index.html: the phases of the work and their steps, with their
 ## status. Kept up to date: the data is docs/data/roadmap.json, changed in the pull request
 ## that starts, ships or replans a step.
-import std/[strformat]
+import std/[sequtils, strformat, strutils, tables]
 import nimib
 import tabelline, tabelline/nimib
 import blocks, site
@@ -10,6 +10,11 @@ let phases = loadRoadmap()
 let milestones = loadMilestones()
 let along = loadAlong()
 let posts = devlogPosts()
+
+# every step and side quest by its id: the order of a phase and what a step waits for name them
+var byId: Table[string, Step]
+for phase in phases & @[along]:
+  for s in phase.steps: byId[s.id] = s
 
 proc hasPost(slug: string): bool =
   for p in posts:
@@ -23,7 +28,7 @@ nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap ·
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
 verify, and it ships with a [devlog](../devlog/) post. The plan is revised after every step.
-The phase under way and at least the one after it have their steps. The later ones are outlines: where the road goes, and the steps that already wait there. Each phase ends with a step for its milestone.
+The phase under way and at least the one after it have their steps. The later ones are outlines: where the road goes, and the steps that already wait there. Each phase opens with a step whose article discusses the plan, and ends with a step for its milestone.
 """
 
 nbToc
@@ -74,6 +79,28 @@ for phase in phases & @[along]:
       text.add "\nOpen:\n\n"
       for q in phase.open: text.add &"- {q}\n"
     nbText: text
+  if phase.order.len > 0:
+    # the order of the work: every step of the phase is in one stretch, and in one only
+    var placed: seq[string]
+    var text = "### The order of phase " & phase.id & "\n\nThe steps of a stretch can run at the same time, and the side quests run beside them: a stretch does not wait for its side quests.\n\n"
+    for i, stretch in phase.order:
+      proc names(ids: seq[string]): string =
+        var parts: seq[string]
+        for id in ids:
+          doAssert id in byId, "roadmap.json: the order of phase " & phase.id & " names " & id & ", which is not a step"
+          let s = byId[id]
+          var notes: seq[string]
+          if s.kind != "side": notes.add s.kind
+          if s.status != stPlanned: notes.add (if s.status == stDone: "done" else: "started")
+          parts.add s.title & (if notes.len > 0: " (" & notes.join(", ") & ")" else: "")
+        parts.join("; ")
+      placed.add stretch.steps
+      text.add &"{i + 1}. **{stretch.title}.** {names(stretch.steps)}."
+      if stretch.side.len > 0: text.add &" *Beside them:* {names(stretch.side)}."
+      text.add &" {stretch.why}\n"
+    for s in phase.steps:
+      doAssert sequtils.count(placed, s.id) == 1, "roadmap.json: step " & s.id & " must be once in the order of phase " & phase.id
+    nbText: text & "\n### The steps of phase " & phase.id & "\n"
   block:
     type Row = object
       step, kind, status: string
@@ -83,7 +110,13 @@ for phase in phases & @[along]:
       let pr = if s.pr.len > 0: &" ([#{s.pr}]({repoUrl}/pull/{s.pr}))" else: ""
       let doneWhen = if s.doneWhen.len > 0: &"<br>*Done when:* {s.doneWhen}" else: ""
       let owner = if s.owner.len > 0: &"<br>*Thread:* {s.owner}" else: ""
-      rows.add Row(step: &"{title}{pr}<br>{s.what}{doneWhen}{owner}", kind: kindTag(s.kind), status: status(s.status))
+      var waits: seq[string]
+      for n in s.needs:
+        doAssert n in byId, "roadmap.json: " & s.id & " needs " & n & ", which is not a step"
+        if byId[n].status != stDone: waits.add byId[n].title
+      # the side quests page says what a side quest waits for
+      let after = if waits.len > 0 and s.status == stPlanned and phase.id != along.id: "<br>*Waits for:* " & waits.join("; ") else: ""
+      rows.add Row(step: &"{title}{pr}<br>{s.what}{doneWhen}{after}{owner}", kind: kindTag(s.kind), status: status(s.status))
     let t = tabella(rows):
       colsLabel {"step": "step, and what it does"}
       fmtMarkdown "step"
@@ -108,10 +141,13 @@ nbText: """
   thread that does it asks of every planned step and every outline whether it is still worth
   doing, still in the right place and still the right size, changes what is not, and says in
   its pull request what changed and why. A change of goal goes to Pietro first.
+- **A phase opens with a step for its plan** (decision 0050). Its article discusses what the
+  phase will do and why: the steps, their order, the research before the build steps it
+  informs, and the side quests beside them. The order is `order` in the phase's data. A step
+  added while the phase runs is put in it too: the page does not build otherwise.
 - **A phase ends with a step for its milestone** (decision 0042).
   Its post shows the milestone reached, looks back at the phase and at what to do better,
-  and looks again at the plan: the next phase gets its steps, and the split into phases
-  is looked at as a whole (decision 0043).
+  and looks at the split into phases as a whole (decision 0043).
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
 """
