@@ -170,10 +170,10 @@ class Cases:
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
 
-    def add_call(self, function: str, label: str, args: dict, out):
+    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0):
         """Records a call that is not one NumPy function: `out` is what NumPy returned for it.
-        For a slice, which Python writes with brackets."""
-        lines = [f"case {label}", "tol 0"]
+        For a slice, which Python writes with brackets, and a power, which it writes `**`."""
+        lines = [f"case {label}", f"tol {tol}"]
         lines += [argument_text(k, v) for k, v in args.items()]
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
@@ -342,6 +342,7 @@ def build() -> Cases:
         c.add("sum", f"{dt}/3x4-axes", {"x": m, "=axis": (0, 1)})
     build_thirty(c)
     build_operators(c)
+    build_elementwise(c)
     build_formula_gaps(c)
     build_random(c)
     return c
@@ -813,7 +814,7 @@ def build_formula_gaps(c: Cases):
 
 
 INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
-           "ifloordiv": np.floor_divide, "imod": np.remainder}
+           "ifloordiv": np.floor_divide, "imod": np.remainder, "ipow": np.power}
 
 
 def build_operators(c: Cases):
@@ -944,6 +945,156 @@ def build_operators(c: Cases):
                  ("int64", "bool"), ("uint8", "uint64"), ("float64", "uint64"), ("int16", "uint32")]:
         x1, x2 = mixed_values(f"inplace/{a}+{b}/1", a), mixed_values(f"inplace/{a}+{b}/2", b)
         c.add_call("iadd", f"mixed/{a}+={b}", {"x1": x1, "view": "whole", "x2": x2}, after("iadd", x1, "whole", x2))
+
+
+# ---------------------------------------------------------------------------------------------
+# the rest of the elementwise functions (the step The rest of the elementwise functions)
+
+# The functions no standard defines to the last bit: compared within TOLERANCE.
+APPROXIMATE = ["tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
+               "expm1", "log1p", "log2", "log10"]
+APPROXIMATE2 = ["atan2", "hypot", "logaddexp", "pow"]
+
+
+def maths_inputs(dt: str) -> np.ndarray:
+    """The edges, numbers of every size, and numbers where the new functions live: between -1
+    and 1 (`asin`, `atanh`), just above 1 (`acosh`), near 0 (`expm1`, `log1p`)."""
+    r = rng(f"maths/{dt}")
+    unit = r.random_sample(24) * 2.0 - 1.0
+    above = 1.0 + r.random_sample(12) * np.array([1e-6, 1e-3, 1.0, 10.0] * 3)
+    small = (r.random_sample(12) * 2.0 - 1.0) * np.array([1e-12, 1e-8, 1e-4, 1e-2] * 3)
+    tens = r.random_sample(12) * 60.0 - 30.0
+    exact = np.array([2.0, 4.0, 8.0, 1024.0, 0.25, 10.0, 100.0, 1000.0, 1e6, 0.001, 27.0, 80.0, -80.0])
+    return np.concatenate([float_edges(dt), float_randoms(f"{dt}/maths", dt, 40),
+                           np.concatenate([unit, above, small, tens, exact]).astype(dt)])
+
+
+def build_elementwise(c: Cases):
+    for dt in FLOATS:
+        x = maths_inputs(dt)
+        for f in APPROXIMATE:
+            c.add(f, f"{dt}/edges-and-random", {"x": x}, tol=TOLERANCE[f])
+        # these are exact: IEEE 754, or a choice between a few numbers
+        for f in ["sign", "signbit", "isinf", "square", "reciprocal", "positive"]:
+            c.add(f, f"{dt}/edges-and-random", {"x": x})
+        e1, e2 = pairs(float_edges(dt))
+        r1, r2 = float_randoms(f"{dt}/two/a", dt, 60), float_randoms(f"{dt}/two/b", dt, 60)
+        for f in ["copysign", "nextafter", "floor_divide", "remainder"]:
+            c.add(f, f"{dt}/float-edges", {"x1": e1, "x2": e2})
+            c.add(f, f"{dt}/float-random", {"x1": r1, "x2": r2})
+        # a quotient that is almost whole, where rounding down twice goes wrong
+        tenths = np.arange(-30, 31).astype(dt) / np.array(10, dtype=dt)
+        for f in ["floor_divide", "remainder"]:
+            c.add(f, f"{dt}/tenths", {"x1": tenths, "x2": np.array([0.1], dtype=dt)})
+            c.add(f, f"{dt}/large", {"x1": np.abs(r1) * np.array(1e9, dtype=dt), "x2": np.array([0.7], dtype=dt)})
+        # the smallest numbers there are, and the powers of two, where the distance changes
+        steps = np.array([2.0**k for k in ((-149, -148, -127, -126, -125, -124, -1, 0, 1, 24, 127) if dt == "float32"
+                                           else (-1074, -1073, -1023, -1022, -1021, -970, -969, -968, -967, -1, 0, 1, 53, 1023))], dtype=dt)
+        steps = np.concatenate([steps, steps * np.array(1.5, dtype=dt), -steps])
+        for toward in [math.inf, -math.inf, 0.0]:
+            c.add("nextafter", f"{dt}/steps-toward-{toward}", {"x1": steps, "x2": np.full(steps.shape, toward, dtype=dt)})
+        for f in APPROXIMATE2:
+            c.add(f, f"{dt}/edges", {"x1": e1, "x2": e2}, tol=TOLERANCE[f])
+            c.add(f, f"{dt}/random", {"x1": r1, "x2": r2}, tol=TOLERANCE[f])
+        r = rng(f"pow/{dt}")
+        base, power = np.ldexp(1.0, r.randint(-4, 5, size=40)).astype(dt), (r.random_sample(40) * 12 - 6).astype(dt)
+        base = base * (1 + r.random_sample(40)).astype(dt)
+        c.add("pow", f"{dt}/positive", {"x1": base, "x2": power}, tol=TOLERANCE["pow"])
+        whole = np.arange(-6, 7).astype(dt)
+        c.add("pow", f"{dt}/whole", {"x1": whole.reshape(13, 1), "x2": np.arange(-4, 5).astype(dt)}, tol=TOLERANCE["pow"])
+
+    ints = [d for d in REAL if "int" in d]
+    for dt in ints:
+        e = int_edges(dt)
+        e1, e2 = pairs(e)
+        r1, r2 = int_randoms(f"{dt}/two/a", dt), int_randoms(f"{dt}/two/b", dt)
+        for f in ["bitwise_and", "bitwise_or", "bitwise_xor", "divide"]:
+            c.add(f, f"{dt}/edges", {"x1": e1, "x2": e2})
+            c.add(f, f"{dt}/random", {"x1": r1, "x2": r2})
+        x = np.concatenate([e, int_randoms(f"{dt}/rest", dt)])
+        for f in ["bitwise_invert", "sign", "isinf", "square", "positive", "floor", "ceil", "trunc"]:
+            c.add(f, f"{dt}/edges-and-random", {"x": x})
+        # shifts by every distance worth trying: none, some, the width, more, and below zero
+        width = np.dtype(dt).itemsize * 8
+        by = np.array([0, 1, 2, 7, width - 1, width, width + 1, 100] + ([-1, -8] if not dt.startswith("u") else []), dtype=dt)
+        for f in ["bitwise_left_shift", "bitwise_right_shift"]:
+            c.add(f, f"{dt}/every-distance", {"x1": x.reshape(-1, 1), "x2": by})
+        # a power wraps around as a product does
+        c.add("pow", f"{dt}/whole", {"x1": x.reshape(-1, 1), "x2": np.array([0, 1, 2, 3, 5, 8, 63, 100], dtype=dt)})
+    b1, b2 = pairs(np.array([False, True]))
+    for f in ["bitwise_and", "bitwise_or", "bitwise_xor", "divide"]:
+        c.add(f, "bool/all", {"x1": b1, "x2": b2})
+    c.add("bitwise_invert", "bool/all", {"x": np.array([False, True])})
+    c.add("isinf", "bool/all", {"x": np.array([False, True])})
+
+    # two dtypes, and shapes that broadcast
+    for a, b in [("int8", "int64"), ("uint8", "int16"), ("uint8", "uint64"), ("int32", "uint32")]:
+        x1, x2 = mixed_values(f"rest/{a}+{b}/1", a), mixed_values(f"rest/{a}+{b}/2", b)
+        for f in ["bitwise_and", "bitwise_or", "bitwise_xor", "divide"]:
+            c.add(f, f"mixed/{a}+{b}", {"x1": x1, "x2": x2})
+        for f in ["bitwise_left_shift", "bitwise_right_shift"]:
+            c.add(f, f"mixed/{a}+{b}", {"x1": x1, "x2": np.abs(x2 % 12)})
+    c.add("bitwise_and", "mixed/bool+int16", {"x1": np.array([True, False, True]), "x2": np.array([3, 3, -2], dtype="int16")})
+    c.add("divide", "mixed/bool+int8", {"x1": np.array([True, False, True]), "x2": np.array([3, 3, -2], dtype="int8")})
+    for a, b in [("int8", "float32"), ("float32", "float64"), ("int64", "float64"), ("uint8", "float32")]:
+        x1, x2 = mixed_values(f"rest/{a}+{b}/1", a), mixed_values(f"rest/{a}+{b}/2", b)
+        for f in ["copysign", "nextafter", "floor_divide", "remainder"]:
+            c.add(f, f"mixed/{a}+{b}", {"x1": x1, "x2": x2})
+        for f in APPROXIMATE2:
+            c.add(f, f"mixed/{a}+{b}", {"x1": x1, "x2": x2}, tol=TOLERANCE[f])
+    for s1, s2 in BROADCASTS:
+        label = f"{shape_label(s1)}+{shape_label(s2)}"
+        for f, dt in [("floor_divide", "float64"), ("remainder", "float32"), ("copysign", "float64"), ("bitwise_xor", "int16"),
+                      ("divide", "int8"), ("atan2", "float32"), ("hypot", "float64"), ("logaddexp", "float64")]:
+            c.add(f, f"broadcast/{dt}/{label}",
+                  {"x1": shaped(f"rest/{f}/1/{label}", dt, s1), "x2": shaped(f"rest/{f}/2/{label}", dt, s2)}, tol=TOLERANCE.get(f, 0))
+
+    # a number on either side
+    for dt in REAL:
+        if dt == "bool":
+            continue
+        x = shaped(f"number/{dt}", dt, (2, 3))
+        isfloat = dt.startswith("float")
+        for n in [0, 1, 2, 3]:
+            c.add_call("pow", f"number/{dt}/array-{n}", {"x1": x, "x2": n}, x ** n, tol=TOLERANCE["pow"] if isfloat and n == 3 else 0)
+        small = np.arange(6).astype(dt).reshape(2, 3)
+        c.add_call("pow", f"number/{dt}/3-array", {"x1": 3, "x2": small}, 3 ** small, tol=TOLERANCE["pow"] if isfloat else 0)
+        c.add_call("pow", f"number/{dt}/2.5-array", {"x1": 2.5, "x2": small}, 2.5 ** small, tol=TOLERANCE["pow"])
+        # the three exponents NumPy does not take a power for: a square, a root, a reciprocal
+        with np.errstate(all="ignore"):
+            for n in [0.5, 2.0, -1.0]:
+                y = float_edges(dt) if isfloat else x
+                c.add_call("pow", f"number/{dt}/array-{n}", {"x1": y, "x2": n}, y ** n)
+            c.add_call("pow", f"number/{dt}/array-1.5", {"x1": x, "x2": 1.5}, x ** 1.5, tol=TOLERANCE["pow"])
+        if isfloat:
+            for f in ["floor_divide", "remainder"]:
+                c.add(f, f"number/{dt}/array-3", {"x1": x, "x2": 3})
+                c.add(f, f"number/{dt}/array-0.3", {"x1": x, "x2": 0.3})
+                c.add(f, f"number/{dt}/0.3-array", {"x1": 0.3, "x2": x})
+            for f in ["atan2", "hypot", "logaddexp", "copysign", "nextafter"]:
+                for n in [2, -0.5]:
+                    c.add(f, f"number/{dt}/array-{n}", {"x1": x, "x2": n}, tol=TOLERANCE.get(f, 0))
+                    c.add(f, f"number/{dt}/{n}-array", {"x1": n, "x2": x}, tol=TOLERANCE.get(f, 0))
+        else:
+            for f in ["bitwise_and", "bitwise_or", "bitwise_xor", "bitwise_left_shift", "bitwise_right_shift", "divide"]:
+                c.add(f, f"number/{dt}/array-3", {"x1": x, "x2": 3})
+                c.add(f, f"number/{dt}/3-array", {"x1": 3, "x2": x})
+            c.add("divide", f"number/{dt}/array-300", {"x1": x, "x2": 300})
+            c.add("divide", f"number/{dt}/array-0.3", {"x1": x, "x2": 0.3})
+
+    # in place
+    for dt in ["float64", "float32", "int8", "uint64"]:
+        x1 = shaped(f"inplace/{dt}/1", dt, (3, 4))
+        for view in ["whole", "every-second"]:
+            out = x1.copy()
+            target = VIEWS[view](out)
+            target **= 2
+            c.add_call("ipow", f"{dt}/3x4-{view}-2", {"x1": x1, "view": view, "x2": 2}, target)
+        if dt.startswith("float"):
+            for f, np_f in [("ifloordiv", np.floor_divide), ("imod", np.remainder)]:
+                out = x1.copy()
+                np_f(out, 0.3, out=out)
+                c.add_call(f, f"{dt}/3x4-0.3", {"x1": x1, "view": "whole", "x2": 0.3}, out)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1122,11 +1273,15 @@ def build_random(c: Cases):
 # How far, in units in the last place, an implementation may be from the stored value
 # (decision 0009). Measured in the post *The referee*: NumPy itself moves by this much between
 # machines, and so do the maths libraries of C and of JavaScript.
+#
 # A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
 # away the draw can be three (measured on 100,000 draws on each target, in the post *The same
 # random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
 TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4,
              "standard_normal": 4, "normal": 4, "exponential": 2}
+# The functions of build_elementwise move by up to 2 as well (docs/devlog/data/
+# the_rest_of_the_elementwise_functions/machines.py).
+TOLERANCE |= {f: 2 for f in APPROXIMATE + APPROXIMATE2}
 
 
 # ---------------------------------------------------------------------------------------------

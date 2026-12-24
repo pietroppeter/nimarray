@@ -15,8 +15,8 @@ true
 dtUint64 false
 
 # ---- division
-true
 [0.5, 1.0, 1.5]
+dtFloat64 [0, 1, 1]
 
 # ---- names
 bool 8

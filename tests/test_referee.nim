@@ -9,8 +9,8 @@ let tally = difftest(true)
 assert tally.errors == 0
 # the promotion table, then every function that has values, on the CPU backend and on the
 # tape. Nothing waits for a candidate on the CPU backend; the tape lacks one capability, being
-# written to, so the 9 functions that write (the brackets written, the in-place operators,
-# the shuffle) and their 242 cases are compared on the CPU backend only. A backend the program
+# written to, so the 10 functions that write (the brackets written, the in-place operators,
+# the shuffle) and their 254 cases are compared on the CPU backend only. A backend the program
 # was built with (-d:nimarrayBackends=tally, which can do all the CPU backend can) is compared
 # in full. Where an `int` has 32 bits (JavaScript), 45 cases that draw whole numbers from a
 # range it cannot hold are not yet answered, on each backend
@@ -21,7 +21,7 @@ for backend in Backend:
     added = added + 1
 var beyondInt = 0
 if int64(high(int)) < 4294967296'i64: beyondInt = 45
-assert tally.compared == 1 + 93 + 84 + added * 93 and tally.withoutCandidate == 9
+assert tally.compared == 1 + 126 + 116 + added * 126 and tally.withoutCandidate == 10
 assert tally.notYet == beyondInt * (2 + added)
-assert tally.casesCompared == 161 + 7764 + 7522 + added * 7764 - beyondInt * (2 + added)
-assert tally.lacking == 242 and tally.values > 167000
+assert tally.casesCompared == 161 + 8442 + 8188 + added * 8442 - beyondInt * (2 + added)
+assert tally.lacking == 254 and tally.values > 167000

@@ -8,12 +8,16 @@ type
   UnaryOp* = enum
     ## The elementwise functions of one array.
     uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot,
-    uRound, uIsnan, uIsfinite
+    uRound, uIsnan, uIsfinite, uIsinf, uSignbit, uSign, uTan, uAsin, uAcos, uAtan, uSinh, uCosh,
+    uTanh, uAsinh, uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uBitwiseInvert,
+    uPositive
 
   BinaryOp* = enum
     ## The elementwise functions of two arrays.
     bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess, bLessEqual,
-    bLogicalAnd, bLogicalOr, bLogicalXor, bMaximum, bMinimum
+    bLogicalAnd, bLogicalOr, bLogicalXor, bMaximum, bMinimum, bPow, bAtan2, bHypot, bLogaddexp,
+    bCopysign, bNextafter, bBitwiseAnd, bBitwiseOr, bBitwiseXor, bBitwiseLeftShift,
+    bBitwiseRightShift
 
   ReduceOp* = enum
     ## The functions that fold an axis into one item: what a backend is asked for a reduction
@@ -45,6 +49,25 @@ proc name*(op: UnaryOp): string =
   of uRound: result = "round"
   of uIsnan: result = "isnan"
   of uIsfinite: result = "isfinite"
+  of uIsinf: result = "isinf"
+  of uSignbit: result = "signbit"
+  of uSign: result = "sign"
+  of uTan: result = "tan"
+  of uAsin: result = "asin"
+  of uAcos: result = "acos"
+  of uAtan: result = "atan"
+  of uSinh: result = "sinh"
+  of uCosh: result = "cosh"
+  of uTanh: result = "tanh"
+  of uAsinh: result = "asinh"
+  of uAcosh: result = "acosh"
+  of uAtanh: result = "atanh"
+  of uExpm1: result = "expm1"
+  of uLog1p: result = "log1p"
+  of uLog2: result = "log2"
+  of uLog10: result = "log10"
+  of uBitwiseInvert: result = "bitwise_invert"
+  of uPositive: result = "positive"
 
 proc name*(op: BinaryOp): string =
   ## The standard's name of the function.
@@ -63,6 +86,17 @@ proc name*(op: BinaryOp): string =
   of bLogicalXor: result = "logical_xor"
   of bMaximum: result = "maximum"
   of bMinimum: result = "minimum"
+  of bPow: result = "pow"
+  of bAtan2: result = "atan2"
+  of bHypot: result = "hypot"
+  of bLogaddexp: result = "logaddexp"
+  of bCopysign: result = "copysign"
+  of bNextafter: result = "nextafter"
+  of bBitwiseAnd: result = "bitwise_and"
+  of bBitwiseOr: result = "bitwise_or"
+  of bBitwiseXor: result = "bitwise_xor"
+  of bBitwiseLeftShift: result = "bitwise_left_shift"
+  of bBitwiseRightShift: result = "bitwise_right_shift"
 
 proc name*(op: ReduceOp): string =
   ## The standard's name of the reduction.
@@ -96,10 +130,51 @@ proc isLogical*(op: BinaryOp): bool =
   ## ```
   result = op == bLogicalAnd or op == bLogicalOr or op == bLogicalXor
 
+proc isQuestion*(op: UnaryOp): bool =
+  ## Whether the function asks something about each element: its answer is an array of bools.
+  ##
+  ## ```nim
+  ## echo isQuestion(uSignbit), " ", isQuestion(uSign)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = op == uIsnan or op == uIsfinite or op == uIsinf or op == uSignbit
+
+proc isBitwise*(op: BinaryOp): bool =
+  ## Whether the operation works on the bits of its numbers: it takes integers, and the three
+  ## that are logic (`bitwise_and`, `bitwise_or`, `bitwise_xor`) take bools too.
+  ##
+  ## ```nim
+  ## echo isBitwise(bBitwiseXor), " ", isBitwise(bLogicalXor)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = op == bBitwiseAnd or op == bBitwiseOr or op == bBitwiseXor or
+           op == bBitwiseLeftShift or op == bBitwiseRightShift
+
+proc operandDType*(op: BinaryOp; d: DType): DType =
+  ## The dtype two arrays are converted to before `op`, when they promote to `d`: `d` itself,
+  ## and `float64` for a division of integers or bools, which NumPy answers with floats.
+  ##
+  ## ```nim
+  ## echo operandDType(bDivide, dtInt8), " ", operandDType(bDivide, dtFloat32), " ", operandDType(bAdd, dtInt8)
+  ## ```
+  ## ```text
+  ## dtFloat64 dtFloat32 dtInt8
+  ## ```
+  if op == bDivide and (d == dtBool or isInteger(d)): result = dtFloat64
+  else: result = d
+
+const negativePower* = "an integer to a negative power is not an integer: write a float, x ^ -1.0"
+  ## What a backend says when the power of integers has an exponent below zero (NumPy raises
+  ## an error too).
+
 proc supports*(op: UnaryOp; d: DType): bool =
-  ## Whether nimarray has `op` for the dtype today. It grows towards the standard's rule; what
-  ## is false here and true in the standard is not written yet (complex numbers, the rounding
-  ## functions on integers). For two arrays, the dtype is the one after promotion.
+  ## Whether a backend is asked for `op` on the dtype. It is the standard's rule, but for
+  ## complex numbers, which are not here yet. For two arrays, the dtype is the one after
+  ## promotion (`operandDType`).
   ##
   ## ```nim
   ## echo supports(uSqrt, dtFloat32), " ", supports(uSqrt, dtInt32)
@@ -110,19 +185,23 @@ proc supports*(op: UnaryOp; d: DType): bool =
   ## true false
   ## ```
   case op
-  of uNegative, uAbs: result = isInteger(d) or isRealFloat(d)
-  of uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos: result = isRealFloat(d)
+  of uNegative, uPositive, uAbs: result = isInteger(d) or isRealFloat(d)
+  of uSqrt, uExp, uLog, uSin, uCos, uTan, uAsin, uAcos, uAtan, uSinh, uCosh, uTanh, uAsinh,
+     uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uSignbit: result = isRealFloat(d)
+  of uFloor, uCeil, uTrunc, uSign: result = isInteger(d) or isRealFloat(d)
+  of uBitwiseInvert: result = d == dtBool or isInteger(d)
   of uLogicalNot: result = d == dtBool
   of uRound: result = isInteger(d) or isRealFloat(d)
-  of uIsnan, uIsfinite: result = d == dtBool or isInteger(d) or isRealFloat(d)
+  of uIsnan, uIsfinite, uIsinf: result = d == dtBool or isInteger(d) or isRealFloat(d)
 
 proc supports*(op: BinaryOp; d: DType): bool =
-  ## Whether nimarray has `op` for two arrays of the dtype today (after promotion).
+  ## Whether a backend is asked for `op` on two arrays of the dtype (after promotion).
   case op
-  of bAdd, bSubtract, bMultiply: result = isInteger(d) or isRealFloat(d)
+  of bAdd, bSubtract, bMultiply, bFloorDivide, bRemainder, bPow: result = isInteger(d) or isRealFloat(d)
   of bEqual, bLess, bLessEqual: result = d == dtBool or isInteger(d) or isRealFloat(d)
-  of bDivide: result = isRealFloat(d)
-  of bFloorDivide, bRemainder: result = isInteger(d)
+  of bDivide, bAtan2, bHypot, bLogaddexp, bCopysign, bNextafter: result = isRealFloat(d)
+  of bBitwiseAnd, bBitwiseOr, bBitwiseXor: result = d == dtBool or isInteger(d)
+  of bBitwiseLeftShift, bBitwiseRightShift: result = isInteger(d)
   of bLogicalAnd, bLogicalOr, bLogicalXor: result = d == dtBool
   of bMaximum, bMinimum: result = d == dtBool or isInteger(d) or isRealFloat(d)
 
@@ -144,7 +223,7 @@ proc resultDType*(op: BinaryOp; d: DType): DType =
 
 proc resultDType*(op: UnaryOp; d: DType): DType =
   ## The dtype of the answer of a function of one array of dtype `d`: a bool for a question
-  ## (`isnan`, `isfinite`), `d` for the others.
+  ## (`isnan`, `signbit`: see `isQuestion`), `d` for the others.
   ##
   ## ```nim
   ## echo resultDType(uIsnan, dtFloat32), " ", resultDType(uSqrt, dtFloat32)
@@ -152,7 +231,7 @@ proc resultDType*(op: UnaryOp; d: DType): DType =
   ## ```text
   ## dtBool dtFloat32
   ## ```
-  if op == uIsnan or op == uIsfinite: result = dtBool
+  if isQuestion(op): result = dtBool
   else: result = d
 
 proc resultDType*(op: ReduceOp; d: DType): DType =

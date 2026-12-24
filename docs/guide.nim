@@ -292,6 +292,14 @@ An operator works item by item. A number on either side goes with every item.
 example "computing/arithmetic"
 
 say """
+A power is `^`, Nim's operator, where Python writes `**`. It goes before the operators
+between two values, as in Python, but after a minus in front, which is not as in Python:
+`-a ^ 2` is `(-a) ^ 2`. Where the minus is for the answer, write `-(a ^ 2)`.
+"""
+
+example "computing/power"
+
+say """
 ### Shapes that differ: broadcasting
 
 Two arrays need not have the same shape. Their shapes are lined up at the last axis, and an
@@ -341,6 +349,16 @@ numbers. Nim's own `div` and `mod` round towards zero, and are not defined on ar
 """
 
 example "computing/floor"
+
+say """
+### Bits
+
+On whole numbers `and`, `or`, `xor` and `not` work bit by bit, and `shl` and `shr` move the
+bits left and right: they are Nim's own words. A comparison goes before `and`, so the test of
+a flag needs its parentheses. Without them a bool would meet a whole number, and that fails.
+"""
+
+example "computing/bits"
 
 say """
 ## Functions
@@ -464,7 +482,9 @@ there). `promote` asks the same question without failing.
 example "dtypes/refuse"
 
 say """
-Dividing whole numbers by whole numbers with `/` is not built yet. Convert first:
+Whole numbers divided by whole numbers with `/` give floats, `float64` whatever their size, as
+in NumPy. `//` stays in whole numbers. The functions that need a float, such as `sqrt` and
+`exp`, refuse whole numbers: convert them first with `astype`.
 """
 
 example "dtypes/division"
@@ -645,6 +665,29 @@ is -3. NumPy's `//` rounds down: -4. Nim lets a library define `//` and `%`, bot
 as `*`, so arrays have Python's spelling with Python's meaning, and `div` and `mod` keep
 Nim's meaning for Nim's numbers and are not defined on arrays. Each spelling means one thing.
 
+### A power is Nim's `^`
+
+Python's `**` could be defined, but Nim gives an operator its strength by how it is spelled,
+and `**` would be only as strong as `*`: `2 * x ** 2` would square the 2 as well. `^` is what
+Nim uses for its own numbers, it is stronger than `*`, and a chain is read from the right, as
+it should be. (In Python `^` is the exclusive or, which here is `xor`.)
+
+It has one trap. Nim gives the minus to the number next to it, before any operator between
+two values, so `-x ^ 2` is `(-x) ^ 2`, on arrays and on Nim's own numbers alike. A bell curve
+copied from Python, `exp(-x ** 2)`, becomes `exp(-(x ^ 2))`
+([decision 0046](../decisions/#0046-a-power-is-and-bits-are-nim-s-words), taken while Pietro was
+away and open to his review).
+
+### Bits are Nim's words
+
+Nim writes the logic of bools and the bits of integers with the same words, `not`, `and`, `or`
+and `xor`, and shifts with `shl` and `shr`. Arrays do the same. Python's `~`, `&`, `|`, `<<` and
+`>>` are not defined. Their order is Nim's too: `and` comes after a comparison, so
+`a > 1 and a < 4` needs no parentheses and `(flags and 4) == 4` does.
+
+NumPy lets a bool meet an integer there, counting true as 1. The operators refuse it, because
+it is almost always that pair of parentheses forgotten; `bitwiseAnd` allows it, as NumPy does.
+
 ### One element is a view
 
 `a[1, 2]` gives an array with no axes that shares the numbers, where NumPy hands back a
@@ -677,6 +720,11 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `a[:, None]` | `a[_, newaxis]` |
 | `a[2:99]` stops at the end | fails: write `a[2 .. _]` |
 | `x @ w` | `x ∙ w` or `x.matmul(w)` |
+| `x ** 2` | `x ^ 2` |
+| `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
+| `(a > 1) & (a < 4)` | `a > 1 and a < 4` |
+| `~mask` | `not mask` |
+| `flags & 4`, `n << 2` | `flags and 4`, `n shl 2` |
 | `np.zeros((2, 3))` | `zeros(@[2, 3])` |
 | `a.shape` is `(3, 4)` | `a.shape` is `@[3, 4]` |
 | `a.sum(axis=0)` | `a.sum(axis = 0)` or `sum(a, axis = 0)` |
@@ -697,7 +745,6 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 """
 
 say """
-- A power (Python's `**`), and `/` between two arrays of whole numbers.
 - An array of bools or of indices between the brackets, to read or to write (`a[mask]`,
   `z[z < 0] = 0`): `where` and `take` do the reading today.
 - A median.

@@ -1,5 +1,9 @@
+## port-part-of: numpy/_core/src/npymath/npy_math_internal.h.src
 ## The kernels: each elementwise operation on one number at a time, with NumPy's answers, and
 ## the plain loops over `Values` that the toy backends are made of.
+##
+## `floorDivideFloat`, `remainderFloat` and `logAddExp` follow NumPy's `divmod` and `logaddexp`
+## step by step (NumPy is BSD-3-Clause: see NOTICE at the root).
 ##
 ## They were the referee's candidates (the post *The referee*). What they do to return NumPy's
 ## values on Nim, on Nimony and on JavaScript:
@@ -14,13 +18,32 @@
 ## constant, one loop per operation and per dtype, chosen once per call.
 import std/math
 import dtypes, values, ops, shapes
-import compat/[failing, single]
+import compat/[failing, single, maths]
 include compat/canfail
+
+const
+  LogOf2 = 0.6931471805599453
+  half64 = 1.1102230246251565e-16         # 2 to the -53: half the distance from 1.0 to the next float64
+  half32 = 5.960464477539063e-08          # 2 to the -24, the same for a float32
+  tiny32 = 1.401298464324817e-45          # 2 to the -149, the smallest float32
+  smallNormal32 = 2.350988701644575e-38   # 2 to the -125
+  maxFloat32 = 3.4028234663852886e+38
+  maxFloat64 = 1.7976931348623157e+308
 
 proc isNegative(x: float): bool =
   ## The sign bit, also of a zero: 1 / -0.0 is minus infinity.
   if x == 0.0: result = 1.0 / x < 0.0
   else: result = x < 0.0
+
+proc logAddExp(a, b: float): float =
+  ## log(exp(a) + exp(b)) without computing exp(a) or exp(b), which are infinite above 709:
+  ## the larger of the two, and what the other adds to it. NumPy's way, branch by branch.
+  if a == b: result = a + LogOf2                   # also two infinities of one sign
+  else:
+    let apart = a - b
+    if apart > 0.0: result = a + log1p(exp(-apart))
+    elif apart <= 0.0: result = b + log1p(exp(apart))
+    else: result = apart                           # a NaN
 
 proc binaryFloat*(op: BinaryOp; a, b: float): float {.inline.} =
   ## One arithmetic operation on two floats. With the operation written as a constant, the
@@ -41,7 +64,93 @@ proc binaryFloat*(op: BinaryOp; a, b: float): float {.inline.} =
   # are equal (a zero and a minus zero) the second is kept
   of bMaximum: result = (if a > b or a != a: a else: b)
   of bMinimum: result = (if a < b or a != a: a else: b)
+  of bPow: result = power(a, b)
+  of bAtan2: result = arctan2(a, b)
+  of bHypot: result = hypot(a, b)
+  of bLogaddexp: result = logAddExp(a, b)
+  of bCopysign: result = (if isNegative(a) == isNegative(b): a else: -a)
   else: result = 0.0
+
+# Three operations whose answer for two float32 is not the float64 answer rounded: they take
+# `single`, whether the numbers are float32.
+
+proc floorDivideFloat*(a, b: float; single: bool): float =
+  ## The quotient of two floats rounded down to a whole number, in Python's way, which is
+  ## NumPy's. It is not `floor(a / b)`: 1.0 / 0.1 is rounded up to 10.0, while 0.1 (which is
+  ## a little more than a tenth) goes into 1.0 nine times. So the remainder is taken first,
+  ## exactly (`mod` on floats is exact), and what is left divides almost evenly.
+  ##
+  ## ```nim
+  ## echo floorDivide(asarray(@[1.0]), asarray(@[0.1])), " ", floor(asarray(@[1.0]) / asarray(@[0.1]))
+  ## ```
+  ## ```text
+  ## [9.0] [10.0]
+  ## ```
+  if b == 0.0 or a != a or b != b: return a / b
+  let rest = a mod b
+  var quotient = a - rest
+  if single: quotient = toSingle(quotient)
+  quotient = quotient / b
+  if single: quotient = toSingle(quotient)
+  if rest != 0.0 and ((b < 0.0) != (rest < 0.0)): quotient = quotient - 1.0
+  if quotient != 0.0:
+    result = floor(quotient)
+    if quotient - result > 0.5: result = result + 1.0       # it was a whole number, less a rounding
+  else:
+    result = 0.0
+    if isNegative(a / b): result = -0.0
+
+proc remainderFloat*(a, b: float; single: bool): float =
+  ## What is left of `a` after `floorDivide`: between zero and `b`, with the sign of `b`.
+  ##
+  ## ```nim
+  ## echo remainder(asarray(@[5.5, -5.5]), asarray(@[2.0]))
+  ## ```
+  ## ```text
+  ## [1.5, 0.5]
+  ## ```
+  result = a mod b
+  if b == 0.0: return                        # a NaN
+  if result != 0.0:
+    if (b < 0.0) != (result < 0.0): result = result + b
+  elif isNegative(b): result = -0.0
+  else: result = 0.0
+  if single: result = toSingle(result)
+
+proc nextAfterFloat*(a, b: float; single: bool): float =
+  ## The float next to `a` on the way to `b`. There is no reading of bits here, which would
+  ## be written differently on each target: adding a little more than half the distance to the
+  ## next float, and rounding, lands on it (Rump, Zimmermann, Boldo and Melquiond, *Computing
+  ## predecessor and successor in rounding to nearest*, 2009).
+  ##
+  ## ```nim
+  ## echo nextafter(asarray(@[1.0, 0.1]), asarray(@[2.0, 0.0]))
+  ## ```
+  ## ```text
+  ## [1.0000000000000002, 0.09999999999999999]
+  ## ```
+  if a != a or b != b: return a + b
+  if a == b: return b
+  let infinity = 1.0 / 0.0
+  let size = (if a < 0.0: -a else: a)
+  let away = a == 0.0 or (b > a) == (a > 0.0)        # away from zero, or towards it
+  if size == infinity: result = (if single: maxFloat32 else: maxFloat64)
+  elif single:
+    # a float32 inside a float64: no small number gets lost, so one rule and one exception
+    if size < smallNormal32: result = (if away: size + tiny32 else: size - tiny32)
+    else:
+      let step = size * (half32 * (1.0 + 2.0 * half32))
+      result = toSingle(if away: size + step else: size - step)
+  else:
+    let up = (if away: 1.0 else: -1.0)
+    if size >= 2.004168360008973e-292:               # 2 to the -969: the step is a normal number
+      result = size + up * (size * (half64 * (1.0 + 2.0 * half64)))
+    elif size < 4.450147717014403e-308:              # below 2 to the -1021 the steps are all one size
+      result = size + up * 5e-324
+    else:                                            # between the two: the same, scaled up
+      let large = size / half64
+      result = (large + up * (large * (half64 * (1.0 + 2.0 * half64)))) * half64
+  if a < 0.0 or (a == 0.0 and b < 0.0): result = -result
 
 proc roundHalfEven*(a: float): float {.inline.} =
   ## The nearest whole number, and of two that are as near, the even one: 0.5 becomes 0, 1.5
@@ -75,6 +184,7 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   ## ```
   case op
   of uNegative: result = -a
+  of uPositive: result = a
   of uAbs: result = (if isNegative(a): -a else: a)
   of uSqrt: result = sqrt(a)
   of uFloor: result = floor(a)
@@ -85,10 +195,25 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   of uSin: result = sin(a)
   of uCos: result = cos(a)
   of uRound: result = roundHalfEven(a)
-  of uLogicalNot, uIsnan, uIsfinite: result = 0.0
+  of uSign: result = (if a > 0.0: 1.0 elif a < 0.0: -1.0 elif a == 0.0: 0.0 else: a)
+  of uTan: result = tan(a)
+  of uAsin: result = arcsin(a)
+  of uAcos: result = arccos(a)
+  of uAtan: result = arctan(a)
+  of uSinh: result = sinh(a)
+  of uCosh: result = cosh(a)
+  of uTanh: result = tanh(a)
+  of uAsinh: result = arcsinh(a)
+  of uAcosh: result = arccosh(a)
+  of uAtanh: result = arctanh(a)
+  of uExpm1: result = expm1(a)
+  of uLog1p: result = log1p(a)
+  of uLog2: result = log2(a)
+  of uLog10: result = log10(a)
+  of uLogicalNot, uIsnan, uIsfinite, uIsinf, uSignbit, uBitwiseInvert: result = 0.0
 
 proc askFloat*(op: UnaryOp; a: float): bool {.inline.} =
-  ## A question about one float: `isnan`, `isfinite`.
+  ## A question about one float: `isnan`, `isfinite`, `isinf`, `signbit`.
   ##
   ## ```nim
   ## echo isnan(asarray(@[1.0, 0.0]) / asarray(@[0.0, 0.0]))
@@ -97,7 +222,9 @@ proc askFloat*(op: UnaryOp; a: float): bool {.inline.} =
   ## [false, true]
   ## ```
   if op == uIsnan: result = a != a
-  else: result = a - a == 0.0          # an infinity minus itself is a NaN, and so is a NaN
+  elif op == uIsinf: result = a == a and a - a != 0.0      # an infinity minus itself is a NaN
+  elif op == uSignbit: result = isNegative(a)
+  else: result = a - a == 0.0
 
 # --- signed integers, held in an int64 -------------------------------------------------------
 
@@ -126,6 +253,24 @@ proc wrapSigned*(x: int64; bits: int): int64 {.inline.} =
   result = (x +% half) mod span
   if result < 0'i64: result = result + span
   result = result - half
+
+proc powerSigned*(a, b: int64; bits: int): int64 =
+  ## `a` to the power of `b`, which is not negative, by squaring: 5 is 4 + 1, so `a` to the 5
+  ## is `a` squared twice, times `a`. It wraps around as the products do.
+  ##
+  ## ```nim
+  ## echo pow(asarray(@[2, 3], dtInt8), asarray(@[7, 4], dtInt8))
+  ## ```
+  ## ```text
+  ## [-128, 81]
+  ## ```
+  result = 1'i64
+  var square = a
+  var left = b
+  while left > 0'i64:
+    if left mod 2'i64 == 1'i64: result = wrapSigned(result *% square, bits)
+    left = left div 2'i64
+    if left > 0'i64: square = wrapSigned(square *% square, bits)
 
 proc binarySigned*(op: BinaryOp; a, b: int64; bits: int): int64 {.inline.} =
   ## One operation on two signed integers of `bits` bits, held in an `int64`: it wraps around
@@ -156,6 +301,18 @@ proc binarySigned*(op: BinaryOp; a, b: int64; bits: int): int64 {.inline.} =
       if result != 0'i64 and ((result < 0'i64) != (b < 0'i64)): result = result + b
   of bMaximum: result = (if a >= b: a else: b)
   of bMinimum: result = (if a <= b: a else: b)
+  of bPow: result = powerSigned(a, b, bits)
+  of bBitwiseAnd: result = a and b
+  of bBitwiseOr: result = a or b
+  of bBitwiseXor: result = a xor b
+  # a shift by the width or more, or by less than zero, pushes every bit out, as in NumPy
+  # (Nim's `shl` alone would take the distance modulo 64)
+  of bBitwiseLeftShift:
+    if b < 0'i64 or b >= int64(bits): result = 0'i64
+    else: result = wrapSigned(a shl b, bits)
+  of bBitwiseRightShift:
+    if b < 0'i64 or b >= int64(bits): result = (if a < 0'i64: -1'i64 else: 0'i64)
+    else: result = a shr b                         # the sign is what comes in: it rounds down
   else: result = 0'i64
 
 proc unarySigned*(op: UnaryOp; a: int64; bits: int): int64 {.inline.} =
@@ -169,8 +326,11 @@ proc unarySigned*(op: UnaryOp; a: int64; bits: int): int64 {.inline.} =
   ## ```
   case op
   of uNegative: result = wrapSigned(0'i64 -% a, bits)
+  of uPositive: result = a
   of uAbs: result = (if a < 0'i64: wrapSigned(0'i64 -% a, bits) else: a)
-  of uRound: result = a
+  of uRound, uFloor, uCeil, uTrunc: result = a
+  of uSign: result = (if a > 0'i64: 1'i64 elif a < 0'i64: -1'i64 else: 0'i64)
+  of uBitwiseInvert: result = not a
   else: result = 0'i64
 
 # --- unsigned integers, held in a uint64 (which wraps around by itself) ----------------------
@@ -186,6 +346,23 @@ proc wrapUnsigned*(x: uint64; bits: int): uint64 {.inline.} =
   ## ```
   if bits == 64: result = x
   else: result = x mod uint64(pow2i(bits))
+
+proc powerUnsigned*(a, b: uint64; bits: int): uint64 =
+  ## `a` to the power of `b`, by squaring, as `powerSigned`.
+  ##
+  ## ```nim
+  ## echo pow(asarray(@[2, 3], dtUint8), asarray(@[8, 5], dtUint8))
+  ## ```
+  ## ```text
+  ## [0, 243]
+  ## ```
+  result = 1'u64
+  var square = a
+  var left = b
+  while left > 0'u64:
+    if left mod 2'u64 == 1'u64: result = wrapUnsigned(result * square, bits)
+    left = left div 2'u64
+    if left > 0'u64: square = wrapUnsigned(square * square, bits)
 
 proc binaryUnsigned*(op: BinaryOp; a, b: uint64; bits: int): uint64 {.inline.} =
   ## One operation on two unsigned integers of `bits` bits, held in a `uint64`.
@@ -204,6 +381,12 @@ proc binaryUnsigned*(op: BinaryOp; a, b: uint64; bits: int): uint64 {.inline.} =
   of bRemainder: result = (if b == 0'u64: 0'u64 else: a mod b)
   of bMaximum: result = (if a >= b: a else: b)
   of bMinimum: result = (if a <= b: a else: b)
+  of bPow: result = powerUnsigned(a, b, bits)
+  of bBitwiseAnd: result = a and b
+  of bBitwiseOr: result = a or b
+  of bBitwiseXor: result = a xor b
+  of bBitwiseLeftShift: result = (if b >= uint64(bits): 0'u64 else: wrapUnsigned(a shl b, bits))
+  of bBitwiseRightShift: result = (if b >= uint64(bits): 0'u64 else: a shr b)
   else: result = 0'u64
 
 proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
@@ -217,7 +400,10 @@ proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
   ## ```
   case op
   of uNegative: result = wrapUnsigned(0'u64 - a, bits)
-  of uAbs, uRound: result = a
+  of uPositive: result = a
+  of uAbs, uRound, uFloor, uCeil, uTrunc: result = a
+  of uSign: result = (if a > 0'u64: 1'u64 else: 0'u64)
+  of uBitwiseInvert: result = wrapUnsigned(not a, bits)
   else: result = 0'u64
 
 proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
@@ -230,9 +416,9 @@ proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
   ## [true]
   ## ```
   case op
-  of bLogicalAnd: result = a and b
-  of bLogicalOr: result = a or b
-  of bLogicalXor: result = a != b
+  of bLogicalAnd, bBitwiseAnd: result = a and b
+  of bLogicalOr, bBitwiseOr: result = a or b
+  of bLogicalXor, bBitwiseXor: result = a != b
   of bMaximum: result = a or b
   of bMinimum: result = a and b
   of bEqual: result = a == b
@@ -282,7 +468,7 @@ proc unaryValues*(op: UnaryOp; x: Values): Values {.canFail.} =
     fail(name(op) & " is not here for " & name(x.dtype))
   result = emptyValues(resultDType(op, x.dtype), x.shape)
   let nbits = bits(x.dtype)
-  let asks = op == uIsnan or op == uIsfinite
+  let asks = isQuestion(op)
   var k = 0
   case kind(x.dtype)
   of dkFloat:
@@ -379,7 +565,10 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
       elif op == bLess: result.i.add truth(x.f[k] < y.f[k])
       elif op == bLessEqual: result.i.add truth(x.f[k] <= y.f[k])
       else:
-        let v = binaryFloat(op, x.f[k], y.f[k])
+        let v = (if op == bFloorDivide: floorDivideFloat(x.f[k], y.f[k], single)
+                 elif op == bRemainder: remainderFloat(x.f[k], y.f[k], single)
+                 elif op == bNextafter: nextAfterFloat(x.f[k], y.f[k], single)
+                 else: binaryFloat(op, x.f[k], y.f[k]))
         result.f.add (if single: toSingle(v) else: v)
       k = k + 1
   of dkSigned:
@@ -387,6 +576,7 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
       if op == bEqual: result.i.add truth(x.i[k] == y.i[k])
       elif op == bLess: result.i.add truth(x.i[k] < y.i[k])
       elif op == bLessEqual: result.i.add truth(x.i[k] <= y.i[k])
+      elif op == bPow and y.i[k] < 0'i64: fail(negativePower)
       else: result.i.add binarySigned(op, x.i[k], y.i[k], nbits)
       k = k + 1
   of dkUnsigned:

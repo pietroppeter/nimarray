@@ -14,7 +14,7 @@ proc sameValues(a, b: Values): bool =
            a.i.len == b.i.len and a.u.len == b.u.len
   if result:
     for k in 0 ..< a.f.len:
-      if a.f[k] != b.f[k]: result = false
+      if a.f[k] != b.f[k] and (a.f[k] == a.f[k] or b.f[k] == b.f[k]): result = false    # a NaN is a NaN
     for k in 0 ..< a.i.len:
       if a.i[k] != b.i[k]: result = false
     for k in 0 ..< a.u.len:
@@ -215,11 +215,12 @@ proc main() {.canFail.} =
       assert sameInts(strides(c), rowStrides(shape(c))) and offset(c) == 0
       assert sameValues(values(v), values(c))
       for op in UnaryOp:
-        if supports(op, d) and op != uSqrt and op != uLog:
+        if supports(op, d):
           assert sameValues(values(apply(op, v)), values(apply(op, c))), name(op) & " " & name(d)
       for op in BinaryOp:
         if supports(op, d):
-          let w = slice(v, 1, step = -1)             # a second view, read the other way
+          var w = slice(v, 1, step = -1)             # a second view, read the other way
+          if op == bPow and kind(d) == dkSigned: w = abs(w)     # no negative power of an integer
           assert sameValues(values(apply(op, v, w)), values(apply(op, c, copy(w)))), name(op) & " " & name(d)
       for to in DType:
         if kind(to) == dkComplex: continue

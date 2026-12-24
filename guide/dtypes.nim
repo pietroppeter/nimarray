@@ -22,8 +22,8 @@ var fits = false
 echo promote(dtUint64, dtInt64, fits), " ", fits
 
 # ---- division
-echo fails(small / 2)
-echo astype(small, dtFloat64) / 2
+echo small / 2
+echo dtype(small / 2), " ", small // 2
 
 # ---- names
 for d in [dtBool, dtInt8, dtUint8, dtInt64, dtFloat32, dtFloat64]:
