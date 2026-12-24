@@ -169,7 +169,42 @@ Only one of the three seqs is filled, the one the dtype says. A `float32` sits i
 that was rounded to single precision; an `int8` in an `int64` that was wrapped to 8 bits. It
 is wide and slow on purpose: it is the exchange format, not how a real backend stores its
 numbers.
+"""
 
+nbNote("""
+Pietro asked where this comes from, and whether it is a known design. Honestly: the *role* is
+a known one, the *layout* is a shortcut of this step.
+
+**Where it comes from.** It is the referee's own type, carried into the library. The files of
+NumPy's values already held an array as a dtype, a shape and three wide seqs (`RefArray` in
+`tools/referee.nim`), because that reads the same on C, on JavaScript and on Nimony with no
+`cast`. `Values` is that with the dtype as an enum. It was not copied from another library.
+
+**What it resembles.** Burn has the same piece in the same place:
+[`TensorData`](https://github.com/tracel-ai/burn/blob/main/crates/burn-std/src/data/tensor/base.rs),
+"the values of the tensor (as bytes)", a shape and a dtype. Every Burn backend makes a tensor
+from one and gives one back (`from_data`, `into_data`), and the documentation of `into_data`
+advises reading several tensors back together, "for better performance". NumPy's `tolist` and `asarray` of a list play the same part.
+The difference is that Burn packs the numbers as bytes at their real width, and `Values`
+keeps every number 64 bits wide: simpler to write for three targets, and up to eight times
+the room.
+
+**What it is not.** It is not how libraries hand arrays to each other at speed. That is
+[DLPack](https://github.com/dmlc/dlpack/blob/main/include/dlpack/dlpack.h), which the standard
+uses (`from_dlpack`): a pointer to the numbers with a device, a dtype, a shape and strides, so
+two libraries share one buffer and nothing is copied. It needs raw memory, so it belongs to
+native builds and to the step *The C ABI*, where it is on the reading list.
+
+**Can it end up on a hot path?** Between two operations, no: `binary` goes from a backend's
+array to a backend's array, and `Values` is crossed only at the edges (making an array from a
+seq, printing, moving to another backend, the tests). Today there are two exceptions, both
+known: the toy *stores* a `Values`, which the reference CPU backend ends; and `item` answers
+one element as a whole `Values`, which is too heavy for a loop over elements. The second is a
+real weakness of this step's concepts, and it goes on the list of the CPU backend, with the
+question whether `Values` should pack its numbers as Burn does.
+""", nkInfo, "Is Values a known design?")
+
+nbText: """
 ## What two dtypes become
 
 When two arrays of different dtypes meet, the answer has one dtype. Which one is called

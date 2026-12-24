@@ -127,7 +127,7 @@
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why.",
+          "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why. Also from that post: reading one element should not build a whole Values (item), and Values could pack its numbers at their real width, as Burn's TensorData does.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "status": "planned"
         },
