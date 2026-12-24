@@ -71,6 +71,7 @@ for phase in phases & @[along]:
     let t = tabella(rows):
       colsLabel {"step": "step, and what it does"}
       fmtMarkdown "step"
+      fmtPassthrough "kind", escape = false
       fmtPassthrough "status", escape = false
       colsWidth {"kind": "7em", "status": "5.5em"}
       optCssTheme()
