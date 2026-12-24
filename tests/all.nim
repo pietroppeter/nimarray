@@ -12,5 +12,6 @@ import test_functions
 import test_operators
 import test_referee
 import test_formulas
+import test_draw
 
-echo "ok: 9 test files"
+echo "ok: 10 test files"

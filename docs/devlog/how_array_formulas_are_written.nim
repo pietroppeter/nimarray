@@ -531,7 +531,7 @@ often: a slice with a bound is in about one subscript in seven. Nothing to chang
 decisions. What follows for the work: the user guide needs the table of translations early,
 and the formulas above are its examples.
 
-### The operators (0029, proposed)
+### The operators (0029)
 
 **`//` and `%` as Python, no `div` and no `mod`.** Confirmed: it is the rule every library
 follows (its language's remainder under its language's spelling), and the operators are rare.

@@ -89,8 +89,8 @@ the brackets Pietro chose this morning
   other's answers. The brackets are a plugin there. It is the most useful
   thing this step found for whoever builds on Nimony.
 - **Three choices about the interface** are in [decision 0029](../../decisions/): the
-  matrix product, which Pietro decided; `//` and `%` as Python spells them; and one element
-  that is a view. They are at the [end](#for-pietro-decision-0029).
+  matrix product, `//` and `%` as Python spells them, and one element that is a view. Pietro
+  decided them. They are at the [end](#for-pietro-decision-0029).
 
 ## The regression, as its formula
 
@@ -710,18 +710,20 @@ values, {cpuTally.errors} errors. The tape compares {tapeTally.casesCompared}: t
 """
 
 nbNote("""
-Three choices about the public interface were made to build this, and are yours. The record
-is [decision 0029](../../decisions/).
+Three choices about the public interface were made to build this, and were Pietro's to
+make. He made them: the record, [decision 0029](../../decisions/), is accepted.
 
 1. **The matrix product.** Built first: `@`, refused beside another operator without
    parentheses. **Pietro's answer**, 24 December 2026: `∙`, with `matmul` as the ASCII way;
    `*` stays elementwise; `@` is not defined on arrays. "picked dot symbol since now with AI
    the cost of Unicode operator is zero and it helps readability". Carried out in this pull
    request: [the section above](#the-matrix-product-from-at-to-a-dot) and the record.
-2. **`//` and `%` as Python spells them** (recommended, built). `div` and `mod` are not
+2. **`//` and `%` as Python spells them** (built). **Pietro's answer**, 24 December 2026:
+   accepted as built. `div` and `mod` are not
    defined on arrays. The other way: `div` and `mod` with NumPy's meaning, which is not
    their meaning on Nim's own numbers (`-7 div 2` is -3, NumPy's is -4).
-3. **One element through the brackets is a view** (recommended, built): `a[1, 2]` shares the
+3. **One element through the brackets is a view** (built; **Pietro's answer**, 24 December
+   2026: accepted as built): `a[1, 2]` shares the
    numbers, `toFloat(a[1, 2])` is the number. NumPy gives a copy there. With a view
    `a[1, 2] += 1` works; with a copy it would add to the copy and lose it, silently, because
    Nim cannot turn `a[i] += x` into a read and a write as Python does. The price: a swap
@@ -760,8 +762,8 @@ nbText: &"""
 - The coverage map has a row for every operator the library has, under its Nim spelling.
 - The referee has {cpuTally.casesCompared} cases for the library and the chains of views
   are {chainCount}.
-- [Decision 0029](../../decisions/): the matrix product is decided; its other two points
-  wait for Pietro's word. *An open set of
+- [Decision 0029](../../decisions/) is accepted: the dot, Python's `//` and `%`, one
+  element as a view. *An open set of
   backends* can start: its list of requests is the one of the last post, plus `write`.
 
 ## Sources
