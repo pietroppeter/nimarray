@@ -416,7 +416,8 @@
           "title": "The rest of creation, manipulation, sets and searching",
           "what": "What is left where an array is made or rearranged: `eye`, `meshgrid`, `tril`, `triu`, `asarray` of everything the standard allows; `broadcastArrays`, `broadcastShapes`, `moveaxis`, `roll`, `tile`, `unstack`, a tuple of axes in `flip`, `prepend` and `append` in `diff`; `isin` and the three other `unique` functions; `takeAlongAxis`; `tensordot` and `vecdot`. Written from the requests a backend already answers wherever it can be (the rule of The first thirty functions). The doc comment of `uniqueValues` says that its sorted order is not NumPy's. Found by the side quest Game of Life on an array: `where` with a number on either side, as the standard allows.",
           "done_when": "The rows of Creation, Manipulation, Sets, Searching, Indexing and Linear algebra outside the extensions say done, except the DLPack ones.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Build shapes, sets and searching"
         },
         {
           "id": "indexing-research",
