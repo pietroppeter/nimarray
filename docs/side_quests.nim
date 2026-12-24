@@ -1,7 +1,7 @@
 ## Side quests, docs/side-quests/index.html: the guidelines for side quests, and the ones that
 ## are planned (`along` in docs/data/roadmap.json). Kept up to date: the guidelines are a
 ## proposal that changes as side quests are done, in the pull request that learns something.
-import std/[strformat]
+import std/[strformat, strutils, tables, algorithm]
 import nimib
 import tabelline, tabelline/nimib
 import blocks, site
@@ -70,22 +70,44 @@ pull request.
    answer, said plainly.
 9. **It proposes the next.** It ends by proposing two or three side quests, added to the list
    below as planned.
-10. **Kind to people.** History names real people: credit them, link what they wrote, and say
+10. **How the next one is picked.** Each finished quest proposes two or three, so the list
+    grows much faster than quests are done. Five are *next up*, in order (`next` in the
+    roadmap); the others wait in the pool. A quest says which steps of the phases it needs
+    (`needs`), and this page says whether it can start. The order prefers, in this order: a
+    quest whose answer a coming build step needs; one that uses the library as a stranger
+    would; one Pietro asked for; then variety, a historical one after two playful ones. The
+    short list is looked at again when a milestone is reached and when a quest is finished:
+    the pull request that finishes one moves the next from the pool, and may drop a quest
+    that no longer teaches anything.
+11. **Kind to people.** History names real people: credit them, link what they wrote, and say
     what could not be checked.
 
 ## Planned, and done
 """
 
-nbText: &"{along.done} of {along.steps.len} done. The list is a first guess: quests are added, changed and dropped as the work goes.\n"
+# the status of every step of the phases, to say what a quest still waits for
+var stepStatus: Table[string, Status]
+for phase in loadRoadmap():
+  for s in phase.steps: stepStatus[s.id] = s.status
 
-block:
+proc waits(s: Step): string =
+  ## What the quest still waits for, or that it can start.
+  var open: seq[string]
+  for n in s.needs:
+    doAssert n in stepStatus, "roadmap.json: " & s.id & " needs " & n & ", which is not a step of a phase"
+    if stepStatus[n] != stDone: open.add "`" & n & "`"
+  if open.len == 0: "can start now" else: "waits for " & open.join(", ")
+
+proc questTable(steps: seq[Step], numbered = false) =
   type Row = object
     quest, status: string
   var rows: seq[Row]
-  for s in along.steps:
+  for i, s in steps:
     let title = if s.post.len > 0 and hasPost(s.post): &"[**{s.title}**](../devlog/{s.post}/)" else: &"**{s.title}**"
     let owner = if s.owner.len > 0: &"<br>*Thread:* {s.owner}" else: ""
-    rows.add Row(quest: &"{title} · `{s.id}`<br>{s.what}{owner}", status: status(s.status))
+    let place = if numbered: $(i + 1) & ". " else: ""
+    let wait = if s.status == stPlanned: &"<br>*{waits(s)}*" else: ""
+    rows.add Row(quest: &"{place}{title} · `{s.id}`<br>{s.what}{wait}{owner}", status: status(s.status))
   let t = tabella(rows):
     colsLabel {"quest": "side quest, and what it does"}
     fmtMarkdown "quest"
@@ -93,6 +115,36 @@ block:
     colsWidth {"status": "5.5em"}
     optCssTheme()
   nbTable t
+
+var nextUp, pool, finished: seq[Step]
+for s in along.steps:
+  if s.status == stPlanned and s.next > 0: nextUp.add s
+  elif s.status == stPlanned: pool.add s
+  else: finished.add s
+nextUp.sort(proc (a, b: Step): int = cmp(a.next, b.next))
+
+nbText: &"""
+{along.steps.len} side quests: {finished.len} done or under way, {nextUp.len} next, {pool.len} in the pool.
+
+### Next up
+
+The short list, in the order they will be taken. A quest that waits for a step of a phase is
+passed over until that step is done.
+"""
+questTable(nextUp, numbered = true)
+
+nbText: """
+### The pool
+
+Proposed and not yet chosen, in no order. Most will not be done: the pool is where ideas wait,
+and where the next list is picked from.
+"""
+questTable(pool)
+
+nbText: """
+### Done, or under way
+"""
+questTable(finished)
 
 nbText: """
 ## Research is not a side quest
