@@ -31,9 +31,16 @@ explicit copy, a read-only mark, or only a page that explains it, he chose the f
   `reshape`, `astype`) and a plain `a.copy()` give an array that shares nothing.
 - An array can be marked read-only. A write through any name of a read-only array fails, as
   with NumPy's `flags.writeable = False`.
-- This is about the reference implementation. The concepts do not promise it: another backend
-  may copy, or have no writes at all, so code written against the concepts must not rely on
-  two names sharing.
+- What is decided is the reference implementation, the first backend to follow the rule.
+
+**Open: does the rule bind every backend?** Pietro asked whether this is only about the
+reference implementation, and has not settled it in his own words. There are two readings.
+One: whether `a[0]` changes after `b = a; b[0] = 9` is visible to the user's program, so every
+backend must share, or the same program gives different numbers on different backends. The
+other: the standard leaves it to each library, a tracer has no writes and a GPU backend may
+copy, so the concepts promise nothing and portable code never writes through a second name
+(what decision 0012 says of slices). Until he chooses, the concepts promise nothing, and the
+step *The concepts* brings him the choice with what each reading costs a backend.
 
 ## Consequences
 
