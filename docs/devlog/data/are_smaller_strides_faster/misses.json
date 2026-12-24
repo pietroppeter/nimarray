@@ -1,0 +1,21 @@
+{
+  "about": "Lines fetched by each walk of misses.nim, counted by Valgrind cachegrind (misses.sh) simulating a first level of 48 KB (64 sets of 12 lines) and a second of 2 MB (2048 sets of 16), lines of 64 bytes. A simulation: counts, not times. `l1` and `l2` are the reads that had to fetch into each level, with what filling the block costs taken away; for a stride, the reads of the second pass.",
+  "tool": "valgrind-3.22.0, 24 December 2026",
+  "square": [
+    {"walk": "rows", "n": 125, "offset": 7, "reads": 15625, "l1": 1959, "l2": 3},
+    {"walk": "columns", "n": 125, "offset": 7, "reads": 15625, "l1": 1910, "l2": 2},
+    {"walk": "rows", "n": 1000, "offset": 7, "reads": 1000000, "l1": 125013, "l2": 125013},
+    {"walk": "columns", "n": 1000, "offset": 7, "reads": 1000000, "l1": 1000013, "l2": 120489},
+    {"walk": "rows", "n": 1024, "offset": 7, "reads": 1048576, "l1": 131084, "l2": 131084},
+    {"walk": "columns", "n": 1024, "offset": 7, "reads": 1048576, "l1": 1048588, "l2": 1048587}
+  ],
+  "stride": [
+    {"stride": 1, "offset": 7, "reads": 20000, "l1": 2505, "l2": 2},
+    {"stride": 8, "offset": 7, "reads": 20000, "l1": 20007, "l2": 3},
+    {"stride": 16, "offset": 7, "reads": 20000, "l1": 20007, "l2": 20007},
+    {"stride": 32, "offset": 7, "reads": 20000, "l1": 20009, "l2": 20009},
+    {"stride": 33, "offset": 7, "reads": 20000, "l1": 20009, "l2": 9},
+    {"stride": 64, "offset": 7, "reads": 20000, "l1": 20008, "l2": 20008},
+    {"stride": 67, "offset": 7, "reads": 20000, "l1": 20008, "l2": 8}
+  ]
+}
