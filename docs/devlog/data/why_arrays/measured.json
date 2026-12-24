@@ -1,0 +1,9 @@
+{
+  "about": "Measured once, on the machine named in `machine`, by measure.sh. Times in milliseconds, the fastest of several runs. They move from machine to machine: read the ratios.",
+  "machine": "4 cores, Linux x86_64, Nim 2.4.4, Node v22.24.0, 24 December 2026",
+  "nim": [
+    {"target": "C", "n": 2000, "nested_rows": 2.33, "nested_columns": 25.66, "flat_rows": 2.46, "flat_columns": 8.11, "flat_one_loop": 2.15, "nested_add": 9.07, "flat_add": 8.0},
+    {"target": "JavaScript on Node", "n": 2000, "nested_rows": 12.71, "nested_columns": 55.0, "flat_rows": 18.94, "flat_columns": 29.54, "flat_one_loop": 16.44, "nested_add": 70.68, "flat_add": 82.85}
+  ],
+  "python": {"python": "3.13.18", "numpy": "2.5.5", "n": 1000000, "one_float_bytes": 24, "list_bytes": 32448728, "array_module_bytes": 8000080, "numpy_bytes": 8000000, "numpy_header_bytes": 112, "multiply_list_ms": 38.94, "multiply_numpy_ms": 1.1, "side": 2000, "columns_list_ms": 263.63, "columns_numpy_ms": 1.62}
+}

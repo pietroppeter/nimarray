@@ -161,6 +161,15 @@
       "nimony": "An error: `cannot prove that xs has been initialized` (and the same for `result`). It wants a value on every path before the first use.",
       "do": "Give the value where the variable is declared (`var xs: seq[int] = @[]`), and start a proc that builds its `result` with `result = @[]`.",
       "checked": "here, at the pin (the toy array of the post Pictures of an array)"
+    },
+    {
+      "id": "seq-add-seq",
+      "area": "Standard library",
+      "title": "Adding a seq to a seq",
+      "nim2": "`xs.add ys` with two seqs compiles: `add` takes one item, or an `openArray` of them.",
+      "nimony": "An error: `Type mismatch`, since `add` takes one item only. `xs & ys` gives the two joined, on both.",
+      "do": "Add the items in a loop (`for y in ys: xs.add y`), or write `xs = xs & ys`.",
+      "checked": "here, at the pin (the memory model of the post Why arrays?)"
     }
   ]
 }
