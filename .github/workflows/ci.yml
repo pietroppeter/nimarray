@@ -167,6 +167,10 @@ jobs:
       - name: The files for agents
         run: nim r --hints:off tools/agentfiles.nim
 
+      # every entry of docs/data/human_decisions/ is well made (about four seconds, to compile)
+      - name: The human decisions
+        run: nim r --hints:off tools/humandecisions.nim --check
+
       - name: No HTML, styles or colours in the pages
         run: nim r tools/drift.nim --fail --allow:docs/theme.nim --allow:docs/blocks.nim --allow:docs/review.nim docs/
 

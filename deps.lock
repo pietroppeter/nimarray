@@ -11,3 +11,5 @@ fusion     https://github.com/nim-lang/fusion         0b0a0273b8df860cd54e3fcca7
 nimaki     https://github.com/pietroppeter/nimaki     a5e6ce69459b09a43db644d09d9d2948db3e8d56 src
 regex      https://github.com/nitely/nim-regex       a0f1df6a6512340df9ababe59f55140c94a2200f src
 unicodedb  https://github.com/nitely/nim-unicodedb   b70aac15a3fdc7647997bd6cd10bccd8b2c00e54 src
+# yammy reads the YAML of the pages' data (the human decisions); v0.1.1.
+yammy      https://github.com/pietroppeter/yammy      dbb9eab9573d263f04744e036eae2f91d960a4d6 src

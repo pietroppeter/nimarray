@@ -1,0 +1,53 @@
+# The classes of a human decision: what each word in the log means. A proposal (decision 0044)
+# until Pietro chooses; changing a class is a change to this file and to the entries that use it.
+kinds:
+  - name: start
+    what: "Asks for something new: a step, a post, a page, a side quest, a piece of research."
+    example: "Research comes before building."
+  - name: steer
+    what: "Says where something goes: the order, the size, which phase, now or later."
+    example: "Phase 1 has too much planned: postpone some."
+  - name: design
+    what: "Decides what the library is or how a user types it."
+    example: "Brackets as in Nim, in syntax and in meaning."
+  - name: rule
+    what: "A standing rule for how the work is done, true from then on."
+    example: "A post about a building step shows the implementation."
+  - name: review
+    what: "Judges something an agent made: lets it pass, or sends it back."
+    example: "The figure does not explain itself."
+  - name: grant
+    what: "Lets the agents reach something: a repository, a host, an environment."
+    example: "Allow all fourteen hosts."
+weights:
+  - name: own
+    what: "His own: decided in his words or by his hand, with no option offered or against the ones offered."
+    example: "None of the options: brackets as in Nim."
+  - name: chose
+    what: "Picked among options where none was recommended, or not the recommended one."
+    example: "Tessere, among four looks."
+  - name: ok
+    what: "Accepted what was recommended or already built: a tap on a card, an ok. A light decision."
+    example: "Accept all three."
+  - name: handed
+    what: "Left the choice to the agents."
+    example: "The coordinator picks how much to start."
+towards:
+  - name: familiar
+    what: "What a Python user already knows."
+  - name: nim
+    what: "Nim's own way, where Nim has one."
+  - name: simple
+    what: "The specific case first, the cheap way now; generality and rewrites later."
+  - name: show
+    what: "Show the code, the reasons and the picture: he judges from what he can see."
+  - name: living
+    what: "Kept up to date, not written once."
+  - name: research
+    what: "Look first at how others did it, from the sources."
+  - name: wider
+    what: "A wider view than the first goal: more uses, more places to run."
+  - name: play
+    what: "Side quests: playful uses and history."
+  - name: factory
+    what: "How the work itself is run: the threads, the plan, the decisions."
