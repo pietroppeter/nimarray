@@ -216,6 +216,15 @@
           "owner": "Build operators and brackets"
         },
         {
+          "id": "formulas",
+          "kind": "research",
+          "title": "How array formulas are written",
+          "what": "A research article Pietro asked for (24 December 2026), before he answers decision 0029: how the surface a user types is spelled in the libraries a nimarray user comes from. Operators, the matrix product, comparisons, in place operators, one element, slices, the end of an axis, a whole axis, a step, masks and a new axis, side by side in Arraymancer and the other Nim libraries, NumPy, the Array API standard, Julia and a few others, each read from its own source or docs. With it, a collection of real formulas (from scikit-learn, SciPy and textbooks) written in NumPy and in nimarray, kept as a file that runs and is checked against NumPy's values, for the user guide and the usage phase to reuse. It ends with what this says about decisions 0026, 0027 and 0029.",
+          "done_when": "The article ships with its sources and its data; the formulas run in CI against NumPy's values where nimarray can write them and are listed with what is missing where it cannot; and Pietro has options with a recommendation for every choice the survey puts in doubt.",
+          "owner": "Research how array formulas are written",
+          "status": "started"
+        },
+        {
           "id": "user-guide",
           "kind": "build",
           "title": "A guide for users, from import nimarray",
