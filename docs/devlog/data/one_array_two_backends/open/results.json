@@ -1,0 +1,10 @@
+{
+  "about": "Adding two arrays of 4 float64 on the toy backend of the prototype, Nim 2.4.4, C, -d:release, best of 7 rounds of 5 million calls, three runs each, one 4-core sandbox, 24 December 2026.",
+  "ns_per_call": {
+    "hand": [35.9, 36.8, 35.7],
+    "macro": [35.3, 37.0, 36.4],
+    "open": [24.5, 24.8, 25.4]
+  },
+  "nimony_clean_seconds": 1.45,
+  "nimony_again_seconds": 0.02
+}

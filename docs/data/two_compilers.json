@@ -233,6 +233,33 @@
       "nimony": "`echo x` is refused for an object: write `echo $x`.",
       "do": "Write `echo $x` in code that both compile.",
       "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "macro-own-program",
+      "area": "Metaprogramming",
+      "title": "What a macro's body may use",
+      "nim2": "A macro runs inside the compiler and may call any procedure of its module, and of the modules it imports.",
+      "nimony": "A macro is compiled into a program of its own. It lives in another module than the one that uses it, and its body saw neither the procedures and constants of its module nor a `seq`: only what it declares itself, strings, and `std/macros`. `parseStmt` works.",
+      "do": "Keep a macro in a module of its own, with everything it needs inside its body (an `include` shares a body between the two compilers), and build code as text for `parseStmt`.",
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+    },
+    {
+      "id": "macro-arguments",
+      "area": "Metaprogramming",
+      "title": "A constant given to a macro",
+      "nim2": "A `static[string]` parameter receives the value of the constant.",
+      "nimony": "The macro receives the name (`nnkIdent`), not the value, whatever the parameter's type. A `const` with `strdefine` declared inside the macro's body does read the command line.",
+      "do": "For a value from a compile switch, let the macro read the switch itself on Nimony.",
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+    },
+    {
+      "id": "macro-imports",
+      "area": "Metaprogramming",
+      "title": "An `import` written by a macro",
+      "nim2": "Works: the module is found and compiled when the macro's code is.",
+      "nimony": "The module is not compiled (*cannot open ...s.nif*): the modules of a program are found before macros run. An `import` under `when defined(...)` is found.",
+      "do": "Write every `import` in the source, under a `when` if it depends on a switch.",
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
     }
   ]
 }

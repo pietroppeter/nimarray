@@ -760,10 +760,105 @@ it should be: Burn's backends are large and ours are two toys, so each copy the 
 makes of a function is tiny. The direction is the one Burn reported, and the gap grows with
 the size of a backend and with the number of backends a program uses. It does not contradict
 decision 0015.
+"""
 
+nbText: """
+## An open set at the same price?
+
+Pietro read the code above and asked, the same day: can the set of backends be open, with no
+indirect call, by registering a backend through metaprogramming? I tried it, on a small copy
+of the design (`docs/devlog/data/one_array_two_backends/open/`, with a `run.sh`). The answer
+is yes, on the three targets, with one condition.
+
+**What works.** The `enum`, the `Array` type and every `case` of `backend.nim` are written by
+a macro, from a list of names. The library's own backends are always on the list. A program
+adds others when it is compiled:
+
+```sh
+nim c -d:nimarrayBackends=loud --path:where/loud/is program.nim
+```
+
+`loud` is a backend in a module outside the library, with an array type `LoudArray` and the
+procedures the concept asks. The program then has a `bkLoud`, and the same `Array`:
+
+```nim
+let y = asarray(Values(f: @[1.0, 2.0]), bkLoud)
+echo values(binary(bMultiply, binary(bAdd, y, y), y)).f
+```
+
+The macro writes the same `case` a person would, so the call is as direct as before. The
+concept still checks: a `loud` without `binary` does not compile, on either compiler.
+
+**The condition.** The list is closed when the program is compiled, by the program, on its
+command line. A package cannot add its backend just by being imported: nimarray is compiled
+before the modules that import it, on both compilers, so by then `Array` is already made.
+Somebody building the program names the backend. It is "open to other packages", not "open
+while the program runs"; a backend loaded while running would be the function table again.
+
+**What it costs.** Adding two arrays of 4 numbers on the prototype's toy backend, on C, three
+runs each:
+"""
+
+block:
+  let open = parseFile(here / "open" / "results.json")
+  type OpenRow = object
+    version, ns: string
+  proc runs(key: string): string =
+    var parts: seq[string]
+    for x in open["ns_per_call"][key]: parts.add formatFloat(x.getFloat, ffDecimal, 1)
+    parts.join(", ")
+  let rows = @[
+    OpenRow(version: "the `case` written by hand, two backends", ns: runs("hand")),
+    OpenRow(version: "the `case` written by the macro, two backends", ns: runs("macro")),
+    OpenRow(version: "the macro, with `loud` added", ns: runs("open"))]
+  let t = tabella(rows):
+    colsLabel {"version": "the prototype", "ns": "ns per call, three runs"}
+    fmtMarkdown "version"
+    optCssTheme()
+  nbTable t
+  let cleanSeconds = open["nimony_clean_seconds"].getFloat
+  let againSeconds = open["nimony_again_seconds"].getFloat
+  nbText: &"""
+The first two are the same code, and the same time. The third is faster, which I did not
+expect and have not explained (the object is laid out differently with a third branch; I did
+not look further). What it shows is only that a third backend does not make the first slower.
+On Nimony the macro is a small program compiled once: a clean build of the prototype took
+{cleanSeconds} s, the next one {againSeconds} s.
+"""
+
+nbText: """
+**What Nimony needed.** Its macros exist "for Nim 2 backwards compatibility", and at the pin
+they are narrower: the macro sits in a module of its own; its body sees none of its module's
+procedures and no `seq`, so it builds the code as text, with strings only; it is given the
+name of a constant and not its value, so it reads the compile switch itself; and an `import`
+it writes is not found, so the program's backends are imported by one module with a fixed
+name (`nimarray_backends.nim`, two lines, in the program). With that, one macro body serves
+both compilers, under two headers: the compatibility piece is six lines.
+
+**What it would change.** The `case`s of `backend.nim` would be written by a macro and no
+longer by hand, so a mistake in a backend is reported at the macro's line, and the
+[reference](../../api/) could not read those procedures' doc comments as it does today (a
+smaller macro that writes only the `case` inside a hand-written procedure would keep them; not
+tried). Decision 0015 says "closed inside nimarray, reached directly": the second half stays,
+and the first would become "closed when the program is compiled". That is a new decision
+record, and Pietro's to make.
+"""
+
+nbNote("""
+Should the set of backends be opened this way?
+
+1. **Later, as a step of its own**, after the reference CPU backend: this step merges with the
+   closed set, and the roadmap gets a step *An open set of backends* that carries the
+   prototype into the library. Until a second real backend exists there is nothing to
+   register.
+2. **Now**, in this step, before it merges.
+3. **Keep the set closed**, and the prototype as a record that the door opens cheaply.
+""", nkQuestion, "For Pietro: open the set of backends?")
+
+nbText: &"""
 ## What Nim 2 and Nimony disagreed on
 
-Nine new rows on the page [Nim 2 and Nimony](../../two-compilers/). The ones that shaped the
+Twelve new rows on the page [Nim 2 and Nimony](../../two-compilers/). The ones that shaped the
 code:
 
 | | Nim 2 | Nimony |
@@ -775,7 +870,8 @@ code:
 | an object with a variant part | works | works |
 
 The fourth matters for a later day: a registry where backends from other packages sign up is
-a global variable. The closed set of decision 0015 has no registry, and so no such problem.
+a global variable. The closed set of decision 0015 has no registry, and so no such problem;
+neither has the list of the section above, which exists only while compiling.
 
 ## What was checked, and what was not
 
@@ -783,6 +879,8 @@ a global variable. The closed set of decision 0015 has no registry, and so no su
   [reference](../../api/) on Nim 2 (C), on Nim 2 (JavaScript, run by Node) and on Nimony at
   the pin. A type that lacks a requirement is refused by both compilers.
 - Checked: the cause of the JavaScript numbers, by reading the JavaScript that Nim wrote.
+- Checked, on a prototype and not in the library: an open set of backends written by a macro,
+  on the three targets, with a backend from outside the library.
 - Not checked: a browser (Node ran the JavaScript); Nimony's own JavaScript backend; a real
   backend behind the C ABI, which is the step `c-abi`. The measurements were made once, on
   one machine.
