@@ -1003,6 +1003,34 @@ proc offset*(a: CpuArray): int =
   ## ```
   result = a.offset
 
+proc bufferLen(x: Buffer): int =
+  case x.dtype
+  of dtBool: result = x.b.len
+  of dtInt8: result = x.i8.len
+  of dtInt16: result = x.i16.len
+  of dtInt32: result = x.i32.len
+  of dtInt64: result = x.i64.len
+  of dtUint8: result = x.u8.len
+  of dtUint16: result = x.u16.len
+  of dtUint32: result = x.u32.len
+  of dtUint64: result = x.u64.len
+  of dtFloat32: result = x.f32.len
+  of dtFloat64: result = x.f64.len
+  of dtComplex64, dtComplex128: result = 0
+
+proc memory*(a: CpuArray): Values {.canFail.} =
+  ## The whole buffer the array reads, as one row: also the items this array steps over.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3, 4, 5, 6])
+  ## echo memory(slice(a, 0, step = 2)).i
+  ## ```
+  ## ```text
+  ## @[1, 2, 3, 4, 5, 6]
+  ## ```
+  let n = bufferLen(a.buf)
+  result = values(CpuArray(buf: a.buf, shape: @[n], strides: @[1], offset: 0, readOnly: true))
+
 proc sharesMemory*(a, b: CpuArray): bool =
   ## Whether the two arrays read the same buffer.
   ##

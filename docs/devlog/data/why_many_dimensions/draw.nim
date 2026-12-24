@@ -4,6 +4,9 @@
 ## built and redraws them in the browser (app.nim). Classes are styled in docs/theme.nim;
 ## the only colours written here are the ones a picture's own numbers say.
 import nd
+import nimarray/values
+import nimarray/draw as lib
+export lib.Axis, lib.Look
 
 const
   margin = 4
@@ -11,14 +14,6 @@ const
   levels = 12           ## shades a temperature can take (`t0` .. `t11` in theme.nim)
 
 type
-  Axis* = object
-    name*: string         ## what its steps are, in the plural: "frames"
-    one*: string          ## one step: "frame"
-    labels*: seq[string]  ## a name for each step ("noon"); empty when a number will do
-  Look* = enum
-    lkShade      ## an item is a quantity: a shade from the lowest to the highest
-    lkGrey       ## an item is a brightness from 0 to 255
-    lkColour     ## the last axis holds the colours of a pixel: three items make one tile
   Picture* = object
     a*: Toy
     axes*: seq[Axis]      ## one for each axis of `a`
@@ -72,107 +67,20 @@ proc numberClass(v, tint: int): string =
   if seen < 120: "num on-dark" else: "num on-light"
 
 proc drawNd*(p: Picture): string =
-  ## The one rule. With lkColour the last axis is not laid out: it is the colour of the tile.
-  var d = Drawing()
-  let n = p.a.shape.len
-  let pixel = p.look == lkColour
-  let g = if pixel: n - 1 else: n          # the axes that are laid out on the page
-  assert g <= 4, "this rule draws four axes at most"
-  let cols = if g >= 1: p.a.shape[g - 1] else: 1
-  let rows = if g >= 2: p.a.shape[g - 2] else: 1
-  let grids = if g >= 3: p.a.shape[g - 3] else: 1
-  let lines = if g >= 4: p.a.shape[g - 4] else: 1
-  let gap = 8
-  let avail = width - 2 * margin
-  var perLine = grids
-  if g == 3 and (avail - (grids - 1) * gap) div (grids * cols) < 5: perLine = (grids + 1) div 2
-  var t = min(27, (avail - (perLine - 1) * gap) div (perLine * cols))
-  if t < 2: t = 2
-  let inner = if t >= 8: t - 1 else: t     # small tiles touch, so that a picture stays whole
-  let numbers = not pixel and t >= 20
-  let gridW = cols * t
-  let gridH = rows * t
-  let caption = if g >= 3: 13 else: 0
-  let heading = if g >= 4: 15 else: 0
-  let left = margin + (avail - perLine * gridW - (perLine - 1) * gap) div 2
-  let gridLines = if g == 3: (grids + perLine - 1) div perLine else: lines
-  let lineH = heading + caption + gridH + 8
-  # the names: a heading over each line of grids, a caption over each grid
-  for line in 0 ..< gridLines:
-    let y = line * lineH
-    if g >= 4: d.text(left, y + 11, stepName(p.axes[g - 4], line), "cap line")
-    if g >= 3:
-      for k in 0 ..< perLine:
-        let which = if g == 3: line * perLine + k else: k
-        if which < grids:
-          # a name that is wider than its grid gives way to the number of the step
-          var name = stepName(p.axes[g - 3], which)
-          if name.len * 5 > gridW + gap - 2: name = $which
-          d.text(left + k * (gridW + gap), y + heading + 10, name, "cap")
-  # the tiles, in reading order
-  var index = newSeq[int](n)
-  var count = 0
-  let total = p.a.size div (if pixel: p.a.shape[n - 1] else: 1)
-  while count < total:
-    let col = if g >= 1: index[g - 1] else: 0
-    let row = if g >= 2: index[g - 2] else: 0
-    let grid = if g >= 3: index[g - 3] else: 0
-    let line = if g >= 4: index[g - 4] elif g == 3: grid div perLine else: 0
-    let across = if g == 3: grid mod perLine else: grid
-    let x = left + across * (gridW + gap) + col * t
-    let y = line * lineH + heading + caption + row * t
-    let where = p.a.position(index)
-    let v = p.a.buffer.items[where]
-    let attrs = " x=\"" & $x & "\" y=\"" & $y & "\" width=\"" & $inner & "\" height=\"" & $inner & "\"" &
-      (if p.tap: " data-i=\"" & $count & "\"" else: "")
-    case p.look
-    of lkColour:
-      let step = p.a.strides[n - 1]
-      d.parts.add "<rect class=\"px\" fill=\"" & rgb(v, p.a.buffer.items[where + step],
-        p.a.buffer.items[where + 2 * step]) & "\"" & attrs & "/>"
-    of lkGrey:
-      let tint = if p.tintByGrid: grid else: p.tint
-      d.parts.add "<rect class=\"px\" fill=\"" & tinted(v, tint) & "\"" & attrs & "/>"
-      if numbers:
-        d.text(x + inner div 2, y + inner div 2 + 3, $v, numberClass(v, tint), "middle")
-    of lkShade:
-      var level = if p.hi > p.lo: (v - p.lo) * (levels - 1) div (p.hi - p.lo) else: 0
-      level = max(0, min(levels - 1, level))
-      d.parts.add "<g class=\"tile t" & $level & "\"><rect" & attrs & "/>"
-      if numbers:
-        d.parts.add "<text x=\"" & $(x + inner div 2) & "\" y=\"" & $(y + inner div 2 + 4) &
-          "\" text-anchor=\"middle\">" & $v & "</text>"
-      d.parts.add "</g>"
-    if count == p.sel:
-      d.parts.add "<rect class=\"pick\" x=\"" & $(x - 1) & "\" y=\"" & $(y - 1) & "\" width=\"" & $(inner + 2) &
-        "\" height=\"" & $(inner + 2) & "\"/>"
-    inc count
-    var k = g - 1
-    while k >= 0:
-      inc index[k]
-      if index[k] < p.a.shape[k]: break
-      index[k] = 0
-      dec k
-  d.height = gridLines * lineH + 2
-  # under the drawing, in words: which axis went where
-  var notes: seq[string] = @[]
-  if g >= 2: notes.add p.axes[g - 2].name & " go down, " & p.axes[g - 1].name & " go across"
-  elif g == 1: notes.add p.axes[0].name & " go across"
-  if g >= 4: notes.add "a grid for each " & p.axes[g - 3].one & ", a line of grids for each " & p.axes[g - 4].one
-  elif g == 3: notes.add "a grid for each " & p.axes[g - 3].one
-  if pixel: notes.add "a tile is a pixel: its " & $p.a.shape[n - 1] & " " & p.axes[n - 1].name & " are mixed"
-  var line = ""
-  for c in p.legend:                       # a legend may have several lines
-    if c == '\n':
-      notes.add line
-      line = ""
-    else: line.add c
-  if line.len > 0: notes.add line
-  for note in notes:
-    d.text(margin, d.height + 11, note)
-    d.height += 14
-  d.height += 4
-  d.finish("An array of shape " & shapeText(p.a.shape))
+  ## The one rule, which is now the library's (`draw` of `src/nimarray/draw.nim`, lifted from
+  ## here): the picture is handed to it. With lkColour the last axis is not laid out: it is
+  ## the colour of the tile.
+  var o = drawOptions(memory = false, header = false, notes = true, style = false, sel = p.sel, arrows = false, tap = p.tap, look = p.look,
+                      legend = p.legend)
+  o.axes = p.axes
+  o.tint = p.tint
+  o.tintByGrid = p.tintByGrid
+  o.lo = float(p.lo)
+  o.hi = float(p.hi)
+  o.minTile = 5
+  o.maxTiles = 20000   # the batch of clips is drawn whole
+  lib.draw(Strided(memory: valuesOf(p.a.buffer.items), shape: p.a.shape, strides: p.a.strides,
+                   offset: p.a.offset, viewed: true), o)
 
 proc drawShape*(shape: seq[int]; axes: seq[Axis]; unit = "numbers"): string =
   ## A shape, read aloud: a box for each axis with its length and what its steps are, and
