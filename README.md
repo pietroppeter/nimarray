@@ -40,7 +40,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
   - [A stage for an array](https://pietroppeter.github.io/nimarray/devlog/a-stage-for-an-array/) (23 Dec 2026)
   - [The referee](https://pietroppeter.github.io/nimarray/devlog/the-referee/) (23 Dec 2026)
   - [The reference CPU backend](https://pietroppeter.github.io/nimarray/devlog/the-reference-cpu-backend/) (24 Dec 2026)
-- [For coding agents](https://pietroppeter.github.io/nimarray/agents/): the working rules (`AGENTS.md`).
+- [For agents building nimarray](https://pietroppeter.github.io/nimarray/agents/): the working rules (`AGENTS.md`).
 
 ## Working on it
 

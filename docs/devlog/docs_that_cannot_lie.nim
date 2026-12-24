@@ -151,7 +151,7 @@ nbText: """
 ## What this changes for nimarray
 
 - A pull request that exports a name writes its doc comment, and for a function its example
-  with its output. The rules are in [For coding agents](../../agents/), section *The API reference*.
+  with its output. The rules are in [For agents building nimarray](../../agents/), section *The API reference*.
 - A line `# ---- name` in a module groups the names under it on the page.
 - The step that designs the array concepts is the first to write under this rule.
 

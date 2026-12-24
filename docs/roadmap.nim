@@ -23,8 +23,7 @@ nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap ·
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
 verify, and it ships with a [devlog](../devlog/) post. The plan is revised after every step.
-Phases 0 and 1 have their steps. The phases after them are outlines: where the road goes, as
-a proposal.
+Phases 0 and 1 have their steps. The phases after them are outlines: where the road goes.
 """
 
 nbToc
@@ -65,7 +64,7 @@ for phase in phases & @[along]:
       text.add "Open:\n\n"
       for q in phase.open: text.add &"- {q}\n"
     nbText: text
-    nbNote("An outline, proposed on 24 December 2026: a goal and a milestone, no steps yet. Pietro can reorder it, change it or cut it. Its steps are written when the phase before it nears its end.", nkQuestion, "A proposal")
+    nbNote("A goal and a milestone, no steps yet (Pietro agreed to the outlines on 24 December 2026). Its steps are written when the phase before it nears its end, and the outline itself is looked at again whenever the roadmap is.", nkInfo, "An outline")
     continue
   else:
     nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
@@ -98,6 +97,11 @@ nbText: """
   before it starts, so no step is done twice. *Done when* is the test the step must pass.
 - A side quest is a step added to *Along the way* and claimed there like any other; it never
   holds up a step of a phase.
+- **The roadmap is looked at again from time to time** (Pietro's rule, 24 December 2026): when
+  a milestone is reached, when a phase nears its end, and about every ten merged steps. The
+  thread that does it asks of every planned step and every outline whether it is still worth
+  doing, still in the right place and still the right size, changes what is not, and says in
+  its pull request what changed and why. A change of goal goes to Pietro first.
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
 """

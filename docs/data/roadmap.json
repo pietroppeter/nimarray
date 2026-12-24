@@ -27,21 +27,21 @@
     },
     {
       "id": "M5",
-      "title": "An estimator stands on it",
+      "title": "It serves scikit-learn and SciPy",
       "after": "4",
-      "proof": "A logistic regression on nimarray gives scikit-learn's coefficients on the same data, on both compilers."
+      "proof": "A logistic regression on nimarray gives scikit-learn's coefficients, and a function of SciPy written on nimarray gives SciPy's values, on both compilers; and the list of what the two found missing or wrong is on the roadmap."
     },
     {
       "id": "M6",
-      "title": "Two real backends",
+      "title": "More than one real backend",
       "after": "5",
-      "proof": "The conformance test passes on a second backend that computes somewhere else than the CPU backend does."
+      "proof": "The conformance test passes on a backend that is not the reference CPU one and not a toy: one written here, or one that existed before nimarray."
     },
     {
       "id": "M7",
-      "title": "Released",
+      "title": "Released, and looked back on",
       "after": "6",
-      "proof": "A tagged version installs in a clean project and runs the examples of the user guide."
+      "proof": "A tagged version installs in a clean project and runs the examples of the user guide; the effort article and the retrospective are on the site; and the stage is in a form the next library can start from."
     }
   ],
   "phases": [
@@ -218,11 +218,64 @@
           "pr": "61"
         },
         {
+          "id": "formulas",
+          "kind": "research",
+          "title": "How array formulas are written",
+          "what": "A research article Pietro asked for (24 December 2026), before he answers decision 0029: how the surface a user types is spelled in the libraries a nimarray user comes from. Operators, the matrix product, comparisons, in place operators, one element, slices, the end of an axis, a whole axis, a step, masks and a new axis, side by side in Arraymancer and the other Nim libraries, NumPy, the Array API standard, Julia and a few others, each read from its own source or docs. With it, a collection of real formulas (from scikit-learn, SciPy and textbooks) written in NumPy and in nimarray, kept as a file that runs and is checked against NumPy's values, for the user guide and the usage phase to reuse. It ends with what this says about decisions 0026, 0027 and 0029.",
+          "done_when": "The article ships with its sources and its data; the formulas run in CI against NumPy's values where nimarray can write them and are listed with what is missing where it cannot; and Pietro has options with a recommendation for every choice the survey puts in doubt.",
+          "owner": "Research how array formulas are written",
+          "status": "started"
+        },
+        {
           "id": "user-guide",
           "kind": "build",
           "title": "A guide for users, from import nimarray",
           "what": "A living page, kept up to date like the Reference and not a dated post, for someone who wants to use nimarray: make an array, read and change it with brackets, compute with operators and the standard's functions, take views, choose a dtype, and where it differs from NumPy. Short, with a link to the post that explains each idea in depth. Its examples are run on Nim, on Nimony and on JavaScript in CI, so a change to the library that breaks the guide fails the build; from the day the guide exists, a pull request that changes the public interface updates it (AGENTS.md). It replaces the step that would have moved the deep dive from claude-artifacts here: the posts now explain the design, and what is missing is a place to start. Notes it inherits: lead with the four reasons for an array that hold in Nim (a shape that is always a rectangle, whole-array operations, views, a common currency with other code; from the side quest Why arrays?), and explain dtypes with a pixel: in bytes, 215 + 40 + 35 is 34 in NumPy and not 290, while sum answers 290 (docs/devlog/data/why_many_dimensions/uint8_wrap.txt).",
           "done_when": "The page builds from this repository, its examples run in CI on Nim, on Nimony and on JavaScript, one of them runs in the page in a browser, and the page has its card on the home page.",
+          "status": "planned"
+        },
+        {
+          "id": "docs-for-agents",
+          "kind": "research",
+          "title": "Docs that agents can read: llms.txt, and what Great Docs does",
+          "what": "A research article Pietro asked for (24 December 2026): a standard setup for the agents that read the site, such as an llms.txt. What llms.txt is and who reads it; what Posit's Great Docs does for agents and for human readers that this site lacks; what other documentation tools do; what the site gives an agent today, measured. It ends with options, a recommendation and the roadmap steps that would build them. Research and a plan: it builds nothing on the site.",
+          "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, says how they fit with the user guide and the guide for agents, and adds the steps that would build them to the roadmap.",
+          "owner": "Research docs for agents",
+          "status": "done",
+          "post": "docs-for-agents",
+          "pr": "66"
+        },
+        {
+          "id": "llms-txt",
+          "kind": "tooling",
+          "title": "An llms.txt, and the Reference in Markdown",
+          "what": "Proposed by Docs that agents can read (option B; decision 0031, which waits for Pietro). The site serves an llms.txt at its root, in the format of the proposal's version 2.1, written at build time from data the site already has; the Reference as Markdown (an index of one line per name and a file per module) and as JSON, from tools/apidoc.nim, as tabelline does; every page names the llms.txt in its head, and its Markdown twin where it has one. A file meant for an agent is read whole in one fetch: the Reference as one file is already too long for the tool the post tried.",
+          "done_when": "The files are on the site, CI checks that every link of llms.txt leads somewhere and that no file for agents is longer than the limit, and an agent given only the address of llms.txt answers three questions about the API, the last name of the Reference among them. The change to CI comes with what it costs.",
+          "status": "planned"
+        },
+        {
+          "id": "site-search",
+          "kind": "tooling",
+          "title": "Search on the site",
+          "what": "Proposed by Docs that agents can read: what a Great Docs site gives a person and ours lacks. A reader finds a name of the Reference, a decision or a post by typing. The index is made when the site is built and is a local asset, and the code that searches is Nim compiled by nim js, as the interactive figures are.",
+          "done_when": "Every page has the search, it finds a name of the Reference and a word of a post, it works at 390px in both modes, and no asset is remote.",
+          "status": "planned"
+        },
+        {
+          "id": "markdown-pages",
+          "needs": ["llms-txt", "user-guide"],
+          "kind": "tooling",
+          "title": "Pages in Markdown, with a button to copy them",
+          "what": "Proposed by Docs that agents can read (option C, for the living pages; decision 0031, which waits for Pietro). The user guide and the other living pages are also served as Markdown, each named in the head of its page and linked from llms.txt, with a button on the page to copy it, as Great Docs, ExDoc and pkgdown do. Each block of docs/blocks.nim says how it is written in Markdown. The dated posts stay as they are.",
+          "done_when": "The living pages have a Markdown twin that reads well without the page, the button copies it, and a new block cannot be added without its Markdown.",
+          "status": "planned"
+        },
+        {
+          "id": "agents-guide",
+          "kind": "tooling",
+          "title": "A guide for agents that use nimarray",
+          "what": "A living page for a coding agent asked to write a program with nimarray, as the page For agents building nimarray is for one changing the library: how to add it to a project, the few idioms to follow, the traps agents meet, and where the Reference and the user guide answer the rest. It holds what those pages do not say and copies neither. Proposed by Docs that agents can read (decision 0031, which waits for Pietro): it is written as a skill, skills/nimarray/SKILL.md; the page is that file rendered, as For agents building nimarray is AGENTS.md rendered, the same file installs in an agent (the repository as a plugin, as tabelline), and a rule enters it with a case that fails without it. A step down the road (Pietro, 24 December 2026): it comes after the user guide, when there is enough to use.",
+          "done_when": "The page builds, its examples run in CI, an agent that has only the page writes a small program that compiles on Nim and on Nimony, and the page has its card on the home page under Use it.",
           "status": "planned"
         },
         {
@@ -291,33 +344,34 @@
     },
     {
       "id": "4",
-      "title": "The first estimator",
+      "title": "Using it: a piece of scikit-learn and a piece of SciPy",
       "outline": true,
-      "goal": "What the project is for: a logistic regression written on nimarray and checked against scikit-learn, with the pieces of SciPy it needs (expit and logsumexp, L-BFGS-B) and the estimator's interface. It says whether the array is enough to write an estimator on.",
+      "goal": "A usage phase: the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found.",
       "open": [
-        "Where the estimator and the pieces of SciPy live: in nimarray's repository for now, or in repositories of their own from the start.",
-        "How scikit-learn's answers are kept as a reference: the referee's way (values in files) should carry over."
+        "Which piece of SciPy: one the estimator needs anyway, or one from another corner (a distribution, an integration, a sparse matrix), which would test more of the array.",
+        "Where the two examples live: a folder of this repository for now, or repositories of their own from the start. And how scikit-learn's and SciPy's answers are kept as a reference: the referee's way (values in files) should carry over."
       ],
       "steps": []
     },
     {
       "id": "5",
-      "title": "A second real backend",
+      "title": "More than one real backend",
       "outline": true,
-      "goal": "A backend that is not the CPU one and not a toy, to prove the interface was not shaped by one implementation: a GPU array or a tracer that compiles (the handoff names XLA through PJRT, MLX and ArrayFire as candidates). It passes the same conformance test.",
+      "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned in phase 1 and, if it is not done by then, moves here; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
-        "For Pietro: which backend, chosen when phase 2 has shown what the interface asks of one.",
-        "Whether the set of backends opens here (step open-backends) or stays closed."
+        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
+        "Whether the set of backends opens here (step open-backends) or stays closed, and whether the Arraymancer bridge stays in phase 1 or waits for this phase."
       ],
       "steps": []
     },
     {
       "id": "6",
-      "title": "A first release",
+      "title": "A first release, and a look back",
       "outline": true,
-      "goal": "A version someone else can install and use: a tag, a changelog, the user guide and the reference complete for what is exported, and what is not done said plainly.",
+      "goal": "A version someone else can install and use: a tag, a changelog, the user guide and the reference complete for what is exported, and what is not done said plainly. And the retrospective of the experiment: what it took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is nimarray's own) that the next libraries can start from.",
       "open": [
-        "For Pietro: the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer."
+        "For Pietro: the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer.",
+        "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. And which library comes next."
       ],
       "steps": []
     }
@@ -374,7 +428,8 @@
         "title": "The first arrays: Fortran, APL, and where the ideas come from",
         "what": "A historical side quest: where arrays in programming come from. Fortran's DIMENSION (1957), Iverson's notation and APL, and which of today's words (shape, rank, axis, broadcast) were coined when and by whom.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Tell the history of the first arrays",
+        "status": "started"
       },
       {
         "id": "side-numeric-to-numpy",
