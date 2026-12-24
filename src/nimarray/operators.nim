@@ -13,9 +13,10 @@
 ##   answer: `toBool(all(a == b))`.
 ##
 ## The spellings: `//` and `%` are Python's floor division and remainder; `!=`, `>` and `>=`
-## come with `==`, `<` and `<=`, as for every type in Nim; the logic of bools is Nim's `not`,
-## `and`, `or`, `xor`; a power is not here yet. `∙` is the matrix product (decision 0029), as
-## strong as `*`; `matmul` is its ASCII spelling.
+## come with `==`, `<` and `<=`, as for every type in Nim; `not`, `and`, `or`, `xor`, `shl` and
+## `shr` are Nim's words, for the logic of bools and for the bits of integers; a power is `^`
+## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
+## its ASCII spelling.
 import dtypes, values, scalars, ops, backend, functions
 import compat/failing
 include compat/canfail
@@ -109,7 +110,7 @@ proc `-`*(x: Array): Array {.canFail.} =
   result = negative(x)
 
 proc `*`*(x1, x2: Array): Array {.canFail.} =
-  ## `multiply`, as an operator: element by element. The matrix product is `@`.
+  ## `multiply`, as an operator: element by element. The matrix product is `∙`.
   ##
   ## ```nim
   ## let a = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
@@ -133,13 +134,12 @@ proc `*`*(x1: int; x2: Array): Array {.canFail.} =
   result = multiply(beside(x2, x1), x2)
 
 proc `/`*(x1, x2: Array): Array {.canFail.} =
-  ## `divide`, as an operator. For floats, as `divide` is: an array of integers divided by a
-  ## whole number is not here yet (NumPy answers with `float64`); divide it by `2.0`.
+  ## `divide`, as an operator. Integers divided by integers give floats (`float64`).
   ##
   ## ```nim
   ## let a = asarray(@[1.0, 2.0])
   ## echo a / (a + a), " ", a / 4, " ", 1 / a
-  ## echo asarray(@[1, 2]) / 2.0
+  ## echo asarray(@[1, 2]) / 2
   ## ```
   ## ```text
   ## [0.5, 0.5] [0.25, 0.5] [1.0, 0.5]
@@ -151,13 +151,16 @@ proc `/`*(x1: Array; x2: float): Array {.canFail.} =
   result = divide(x1, beside(x1, x2))
 
 proc `/`*(x1: Array; x2: int): Array {.canFail.} =
-  result = divide(x1, beside(x1, x2))
+  # an array of integers is divided as floats, so the number need not fit its dtype
+  if kind(dtype(x1)) == dkFloat: result = divide(x1, beside(x1, x2))
+  else: result = divide(x1, beside(x1, float(x2)))
 
 proc `/`*(x1: float; x2: Array): Array {.canFail.} =
   result = divide(beside(x2, x1), x2)
 
 proc `/`*(x1: int; x2: Array): Array {.canFail.} =
-  result = divide(beside(x2, x1), x2)
+  if kind(dtype(x2)) == dkFloat: result = divide(beside(x2, x1), x2)
+  else: result = divide(beside(x2, float(x1)), x2)
 
 proc `//`*(x1, x2: Array): Array {.canFail.} =
   ## `floorDivide`, as an operator, spelled as in Python: the quotient rounded down. It is not
@@ -207,7 +210,57 @@ proc `%`*(x1: float; x2: Array): Array {.canFail.} =
 proc `%`*(x1: int; x2: Array): Array {.canFail.} =
   result = remainder(beside(x2, x1), x2)
 
-# ---- Comparisons and logic
+proc `+`*(x: Array): Array {.canFail.} =
+  result = positive(x)
+
+proc powerOf(x: Array; n: float): Array {.canFail.} =
+  ## An array of floats to the power of one number. Three exponents are not computed as powers,
+  ## as in NumPy: 2 is a product, 0.5 a square root, -1 a division. They are exact and faster.
+  if n == 2.0: result = square(x)
+  elif n == 0.5: result = sqrt(x)
+  elif n == -1.0: result = reciprocal(x)
+  else: result = pow(x, beside(x, n))
+
+proc `^`*(x1, x2: Array): Array {.canFail.} =
+  ## `pow`, as an operator: `x ^ 2`, where Python writes `x ** 2`. It is the strongest of the
+  ## operators between two values, and a chain is read from the right, both as in Python:
+  ## `2 * x ^ 2` squares first. **A minus in front is not as in Python**: Nim gives `-x ^ 2` to
+  ## the minus first, so it is `(-x) ^ 2`, as for Nim's own numbers. Write `-(x ^ 2)`, or
+  ## `0.5 * -(x ^ 2)`. (Python's `**` would be a weaker operator in Nim, as strong as `*`: it
+  ## is not defined.)
+  ##
+  ## With a number, 2 is computed as a product, 0.5 as a square root and -1 as a division, as
+  ## in NumPy. An integer to a negative power fails: write `x ^ -1.0`.
+  ##
+  ## ```nim
+  ## let x = asarray(@[1.0, 2.0, 3.0])
+  ## echo x ^ 2, " ", 2 * x ^ 2, " ", 2 ^ x
+  ## echo -x ^ 2, " ", -(x ^ 2)
+  ## echo asarray(@[1, 2, 3]) ^ 2, " ", asarray(@[1, 2, 4]) ^ -1.0
+  ## ```
+  ## ```text
+  ## [1.0, 4.0, 9.0] [2.0, 8.0, 18.0] [2.0, 4.0, 8.0]
+  ## [1.0, 4.0, 9.0] [-1.0, -4.0, -9.0]
+  ## [1, 4, 9] [1.0, 0.5, 0.25]
+  ## ```
+  result = pow(x1, x2)
+
+proc `^`*(x1: Array; x2: float): Array {.canFail.} =
+  if kind(dtype(x1)) == dkFloat: result = powerOf(x1, x2)
+  else: result = powerOf(astype(x1, dtFloat64), x2)
+
+proc `^`*(x1: Array; x2: int): Array {.canFail.} =
+  if kind(dtype(x1)) == dkFloat: result = powerOf(x1, float(x2))
+  elif x2 < 0: fail(negativePower)
+  else: result = pow(x1, beside(x1, x2))
+
+proc `^`*(x1: float; x2: Array): Array {.canFail.} =
+  result = pow(beside(x2, x1), x2)
+
+proc `^`*(x1: int; x2: Array): Array {.canFail.} =
+  result = pow(beside(x2, x1), x2)
+
+# ---- Comparisons, logic and bits
 
 proc `==`*(x1, x2: Array): Array {.canFail.} =
   ## `equal`, as an operator: an array of bools, one per pair, and not one bool. `a != b` comes
@@ -285,55 +338,133 @@ proc `<=`*(x1: float; x2: Array): Array {.canFail.} =
 proc `<=`*(x1: int; x2: Array): Array {.canFail.} =
   result = lessEqual(beside(x2, x1, comparing = true), x2)
 
+proc sameLogic(op: string; d1, d2: DType) {.canFail.} =
+  ## Refuses a bool beside an integer. NumPy counts true as 1; in Nim that is almost always
+  ## `flags and mask == mask`, which Nim reads as `flags and (mask == mask)`.
+  if (d1 == dtBool) != (d2 == dtBool):
+    fail("`" & op & "` between " & name(d1) & " and " & name(d2) & ": it takes two arrays of bools or two " &
+         "of integers. In Nim it is weaker than a comparison: write (a " & op & " b) == c")
+
 proc `not`*(x: Array): Array {.canFail.} =
-  ## `logicalNot`, as an operator, for an array of bools: Python writes `~mask`.
+  ## `bitwiseInvert`, as an operator: each bool turned around, or every bit of each integer.
+  ## Python writes `~mask`.
   ##
   ## ```nim
   ## let a = asarray(@[1, 2, 3])
-  ## echo not (a < 2)
+  ## echo not (a < 2), " ", not a
   ## ```
   ## ```text
-  ## [false, true, true]
+  ## [false, true, true] [-2, -3, -4]
   ## ```
-  result = logicalNot(x)
+  result = bitwiseInvert(x)
 
 proc `and`*(x1, x2: Array): Array {.canFail.} =
-  ## `logicalAnd`, as an operator, for two arrays of bools: Python writes `&`. Nim's `and`
-  ## binds more loosely than a comparison, so `a > 1 and a < 3` needs no parentheses (Python's
-  ## `&` needs them).
+  ## `bitwiseAnd`, as an operator, for two arrays of bools (whether both are true) or two of
+  ## integers (the bits both have): Python writes `&`. Nim's `and` binds more loosely than a
+  ## comparison, so `a > 1 and a < 3` needs no parentheses (Python's `&` needs them), and
+  ## `(a and 1) == 0` does. Forgetting those does not pass in silence: a bool beside an integer
+  ## fails.
   ##
   ## ```nim
   ## let a = asarray(@[1, 2, 3])
   ## echo a > 1 and a < 3
+  ## echo a and 1, " ", (a and 1) == 0, " ", fails(a and a == 0)
   ## ```
   ## ```text
   ## [false, true, false]
+  ## [1, 0, 1] [false, true, false] true
   ## ```
-  result = logicalAnd(x1, x2)
+  sameLogic("and", dtype(x1), dtype(x2))
+  result = bitwiseAnd(x1, x2)
+
+proc `and`*(x1: Array; x2: int): Array {.canFail.} =
+  sameLogic("and", dtype(x1), dtInt64)
+  result = bitwiseAnd(x1, beside(x1, x2))
+
+proc `and`*(x1: int; x2: Array): Array {.canFail.} =
+  sameLogic("and", dtInt64, dtype(x2))
+  result = bitwiseAnd(beside(x2, x1), x2)
 
 proc `or`*(x1, x2: Array): Array {.canFail.} =
-  ## `logicalOr`, as an operator, for two arrays of bools: Python writes `|`.
+  ## `bitwiseOr`, as an operator, for two arrays of bools (whether one is true) or two of
+  ## integers (the bits either has): Python writes `|`.
   ##
   ## ```nim
   ## let a = asarray(@[1, 2, 3])
-  ## echo a < 2 or a > 2
+  ## echo a < 2 or a > 2, " ", a or 4
   ## ```
   ## ```text
-  ## [true, false, true]
+  ## [true, false, true] [5, 6, 7]
   ## ```
-  result = logicalOr(x1, x2)
+  sameLogic("or", dtype(x1), dtype(x2))
+  result = bitwiseOr(x1, x2)
+
+proc `or`*(x1: Array; x2: int): Array {.canFail.} =
+  sameLogic("or", dtype(x1), dtInt64)
+  result = bitwiseOr(x1, beside(x1, x2))
+
+proc `or`*(x1: int; x2: Array): Array {.canFail.} =
+  sameLogic("or", dtInt64, dtype(x2))
+  result = bitwiseOr(beside(x2, x1), x2)
 
 proc `xor`*(x1, x2: Array): Array {.canFail.} =
-  ## `logicalXor`, as an operator, for two arrays of bools: Python writes `^`.
+  ## `bitwiseXor`, as an operator, for two arrays of bools (whether exactly one is true) or two
+  ## of integers (the bits exactly one has): Python writes `^`, which here is a power.
   ##
   ## ```nim
   ## let a = asarray(@[1, 2, 3])
-  ## echo a < 3 xor a > 1
+  ## echo a < 3 xor a > 1, " ", a xor 1
   ## ```
   ## ```text
-  ## [true, false, true]
+  ## [true, false, true] [0, 3, 2]
   ## ```
-  result = logicalXor(x1, x2)
+  sameLogic("xor", dtype(x1), dtype(x2))
+  result = bitwiseXor(x1, x2)
+
+proc `xor`*(x1: Array; x2: int): Array {.canFail.} =
+  sameLogic("xor", dtype(x1), dtInt64)
+  result = bitwiseXor(x1, beside(x1, x2))
+
+proc `xor`*(x1: int; x2: Array): Array {.canFail.} =
+  sameLogic("xor", dtInt64, dtype(x2))
+  result = bitwiseXor(beside(x2, x1), x2)
+
+proc `shl`*(x1, x2: Array): Array {.canFail.} =
+  ## `bitwiseLeftShift`, as an operator, for integers: Python writes `<<`. In Nim it is as
+  ## strong as `*`, so `1 + a shl 2` shifts first; Python's `<<` is weaker than `+`.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3])
+  ## echo a shl 2, " ", 1 shl a, " ", 1 + a shl 2
+  ## ```
+  ## ```text
+  ## [4, 8, 12] [2, 4, 8] [5, 9, 13]
+  ## ```
+  result = bitwiseLeftShift(x1, x2)
+
+proc `shl`*(x1: Array; x2: int): Array {.canFail.} =
+  result = bitwiseLeftShift(x1, beside(x1, x2))
+
+proc `shl`*(x1: int; x2: Array): Array {.canFail.} =
+  result = bitwiseLeftShift(beside(x2, x1), x2)
+
+proc `shr`*(x1, x2: Array): Array {.canFail.} =
+  ## `bitwiseRightShift`, as an operator, for integers: Python writes `>>`. A negative number
+  ## stays negative.
+  ##
+  ## ```nim
+  ## echo asarray(@[12, 7, -7]) shr 1
+  ## ```
+  ## ```text
+  ## [6, 3, -4]
+  ## ```
+  result = bitwiseRightShift(x1, x2)
+
+proc `shr`*(x1: Array; x2: int): Array {.canFail.} =
+  result = bitwiseRightShift(x1, beside(x1, x2))
+
+proc `shr`*(x1: int; x2: Array): Array {.canFail.} =
+  result = bitwiseRightShift(beside(x2, x1), x2)
 
 # ---- The matrix product
 
@@ -404,6 +535,106 @@ proc minimum*(x1: float; x2: Array): Array {.canFail.} =
 proc minimum*(x1: int; x2: Array): Array {.canFail.} =
   result = minimum(beside(x2, x1), x2)
 
+proc atan2*(x1: Array; x2: float): Array {.canFail.} =
+  ## The angle of each point where the height or the distance to the right is one number.
+  ##
+  ## ```nim
+  ## echo atan2(asarray(@[0.0, 2.0]), 0) / pi
+  ## ```
+  ## ```text
+  ## [0.0, 0.5]
+  ## ```
+  result = atan2(x1, beside(x1, x2))
+
+proc atan2*(x1: Array; x2: int): Array {.canFail.} =
+  result = atan2(x1, beside(x1, x2))
+
+proc atan2*(x1: float; x2: Array): Array {.canFail.} =
+  result = atan2(beside(x2, x1), x2)
+
+proc atan2*(x1: int; x2: Array): Array {.canFail.} =
+  result = atan2(beside(x2, x1), x2)
+
+proc hypot*(x1: Array; x2: float): Array {.canFail.} =
+  ## The long side of each right triangle where one of the others is one number.
+  ##
+  ## ```nim
+  ## echo hypot(asarray(@[3.0, 0.0]), 4)
+  ## ```
+  ## ```text
+  ## [5.0, 4.0]
+  ## ```
+  result = hypot(x1, beside(x1, x2))
+
+proc hypot*(x1: Array; x2: int): Array {.canFail.} =
+  result = hypot(x1, beside(x1, x2))
+
+proc hypot*(x1: float; x2: Array): Array {.canFail.} =
+  result = hypot(beside(x2, x1), x2)
+
+proc hypot*(x1: int; x2: Array): Array {.canFail.} =
+  result = hypot(beside(x2, x1), x2)
+
+proc logaddexp*(x1: Array; x2: float): Array {.canFail.} =
+  ## `logaddexp` where one of the two is one number.
+  ##
+  ## ```nim
+  ## echo logaddexp(asarray(@[0.0]), -inf)
+  ## ```
+  ## ```text
+  ## [0.0]
+  ## ```
+  result = logaddexp(x1, beside(x1, x2))
+
+proc logaddexp*(x1: Array; x2: int): Array {.canFail.} =
+  result = logaddexp(x1, beside(x1, x2))
+
+proc logaddexp*(x1: float; x2: Array): Array {.canFail.} =
+  result = logaddexp(beside(x2, x1), x2)
+
+proc logaddexp*(x1: int; x2: Array): Array {.canFail.} =
+  result = logaddexp(beside(x2, x1), x2)
+
+proc copysign*(x1: Array; x2: float): Array {.canFail.} =
+  ## `copysign` where one of the two is one number: `copysign(x, -1)` makes every element negative.
+  ##
+  ## ```nim
+  ## echo copysign(asarray(@[1.5, -2.0]), -1)
+  ## ```
+  ## ```text
+  ## [-1.5, -2.0]
+  ## ```
+  result = copysign(x1, beside(x1, x2))
+
+proc copysign*(x1: Array; x2: int): Array {.canFail.} =
+  result = copysign(x1, beside(x1, x2))
+
+proc copysign*(x1: float; x2: Array): Array {.canFail.} =
+  result = copysign(beside(x2, x1), x2)
+
+proc copysign*(x1: int; x2: Array): Array {.canFail.} =
+  result = copysign(beside(x2, x1), x2)
+
+proc nextafter*(x1: Array; x2: float): Array {.canFail.} =
+  ## `nextafter` where one of the two is one number: `nextafter(x, inf)` is the next float up.
+  ##
+  ## ```nim
+  ## echo nextafter(asarray(@[1.0]), inf)
+  ## ```
+  ## ```text
+  ## [1.0000000000000002]
+  ## ```
+  result = nextafter(x1, beside(x1, x2))
+
+proc nextafter*(x1: Array; x2: int): Array {.canFail.} =
+  result = nextafter(x1, beside(x1, x2))
+
+proc nextafter*(x1: float; x2: Array): Array {.canFail.} =
+  result = nextafter(beside(x2, x1), x2)
+
+proc nextafter*(x1: int; x2: Array): Array {.canFail.} =
+  result = nextafter(beside(x2, x1), x2)
+
 # ---- In place
 
 proc sameKind(got, wanted: DType): bool =
@@ -416,6 +647,16 @@ proc sameKind(got, wanted: DType): bool =
   of dkUnsigned: result = kind(wanted) == dkSigned or kind(wanted) == dkUnsigned or kind(wanted) == dkFloat
   of dkFloat: result = kind(wanted) == dkFloat
   of dkComplex: result = false
+
+proc writeBack(what: string; x1, answer: Array) {.canFail.} =
+  ## Writes the answer of an operation over `x1`, when NumPy's rule allows it.
+  if not sameShape(shape(answer), shape(x1)):
+    fail(what & " in place: the answer has the shape " & shapeText(shape(answer)) &
+         ", which is not the shape " & shapeText(shape(x1)) & " of the array it is written into")
+  if not sameKind(dtype(answer), dtype(x1)):
+    fail(what & " in place would write " & name(dtype(answer)) & " into an array of " &
+         name(dtype(x1)) & ": convert the array first, with astype")
+  write(x1, astype(answer, dtype(x1), copy = false))
 
 proc inPlace*(op: BinaryOp; x1, x2: Array) {.canFail.} =
   ## `x1 = op(x1, x2)`, written into `x1`'s own numbers: what `+=` and the others are. Every
@@ -435,14 +676,7 @@ proc inPlace*(op: BinaryOp; x1, x2: Array) {.canFail.} =
   ## [1, 20, 30]
   ## true
   ## ```
-  let answer = apply(op, x1, x2)
-  if not sameShape(shape(answer), shape(x1)):
-    fail(name(op) & " in place: the answer has the shape " & shapeText(shape(answer)) &
-         ", which is not the shape " & shapeText(shape(x1)) & " of the array it is written into")
-  if not sameKind(dtype(answer), dtype(x1)):
-    fail(name(op) & " in place would write " & name(dtype(answer)) & " into an array of " &
-         name(dtype(x1)) & ": convert the array first, with astype")
-  write(x1, astype(answer, dtype(x1), copy = false))
+  writeBack(name(op), x1, apply(op, x1, x2))
 
 proc `+=`*(x1, x2: Array) {.canFail.} =
   ## Adds in place: `a += b` changes `a`'s numbers, so every array that shares them sees it
@@ -527,7 +761,7 @@ proc `/=`*(x1: Array; x2: int) {.canFail.} =
   inPlace(bDivide, x1, beside(x1, x2))
 
 proc `//=`*(x1, x2: Array) {.canFail.} =
-  ## Floor division in place, for an array of integers.
+  ## Floor division in place.
   ##
   ## ```nim
   ## let a = asarray(@[7, -7])
@@ -546,7 +780,7 @@ proc `//=`*(x1: Array; x2: int) {.canFail.} =
   inPlace(bFloorDivide, x1, beside(x1, x2))
 
 proc `%=`*(x1, x2: Array) {.canFail.} =
-  ## The remainder in place, for an array of integers.
+  ## The remainder in place.
   ##
   ## ```nim
   ## let a = asarray(@[7, -7])
@@ -563,3 +797,22 @@ proc `%=`*(x1: Array; x2: float) {.canFail.} =
 
 proc `%=`*(x1: Array; x2: int) {.canFail.} =
   inPlace(bRemainder, x1, beside(x1, x2))
+
+proc `^=`*(x1, x2: Array) {.canFail.} =
+  ## A power in place: Python writes `**=`.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1.0, 2.0, 3.0])
+  ## a ^= 2
+  ## echo a
+  ## ```
+  ## ```text
+  ## [1.0, 4.0, 9.0]
+  ## ```
+  inPlace(bPow, x1, x2)
+
+proc `^=`*(x1: Array; x2: float) {.canFail.} =
+  writeBack("pow", x1, x1 ^ x2)
+
+proc `^=`*(x1: Array; x2: int) {.canFail.} =
+  writeBack("pow", x1, x1 ^ x2)

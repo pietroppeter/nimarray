@@ -1,0 +1,1261 @@
+{
+ "about": "The referee's cases asked to one NumPy with fewer processor instructions, and on another C library; each row compares with the first machine. Written by machines.py.",
+ "numpy": "2.5.5",
+ "libc": "glibc 2.39",
+ "machines": [
+  "with AVX-512",
+  "no AVX-512",
+  "no AVX-512, no AVX2",
+  "musl instead of glibc"
+ ],
+ "rows": [
+  {
+   "function": "tan",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 1,
+   "max_ulp": 1
+  },
+  {
+   "function": "tan",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 31,
+   "max_ulp": 1
+  },
+  {
+   "function": "tan",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 1,
+   "max_ulp": 1
+  },
+  {
+   "function": "tan",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 31,
+   "max_ulp": 1
+  },
+  {
+   "function": "tan",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "tan",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "asin",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 2,
+   "max_ulp": 1
+  },
+  {
+   "function": "asin",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 11,
+   "max_ulp": 2
+  },
+  {
+   "function": "asin",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 2,
+   "max_ulp": 1
+  },
+  {
+   "function": "asin",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 11,
+   "max_ulp": 2
+  },
+  {
+   "function": "asin",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "asin",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "acos",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 6,
+   "max_ulp": 1
+  },
+  {
+   "function": "acos",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 18,
+   "max_ulp": 1
+  },
+  {
+   "function": "acos",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 6,
+   "max_ulp": 1
+  },
+  {
+   "function": "acos",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 18,
+   "max_ulp": 1
+  },
+  {
+   "function": "acos",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "acos",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atan",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atan",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 28,
+   "max_ulp": 1
+  },
+  {
+   "function": "atan",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atan",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 28,
+   "max_ulp": 1
+  },
+  {
+   "function": "atan",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atan",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sinh",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 15,
+   "max_ulp": 1
+  },
+  {
+   "function": "sinh",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 26,
+   "max_ulp": 1
+  },
+  {
+   "function": "sinh",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 15,
+   "max_ulp": 1
+  },
+  {
+   "function": "sinh",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 26,
+   "max_ulp": 1
+  },
+  {
+   "function": "sinh",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sinh",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "cosh",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 17,
+   "max_ulp": 1
+  },
+  {
+   "function": "cosh",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 46,
+   "max_ulp": 2
+  },
+  {
+   "function": "cosh",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 17,
+   "max_ulp": 1
+  },
+  {
+   "function": "cosh",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 46,
+   "max_ulp": 2
+  },
+  {
+   "function": "cosh",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "cosh",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "tanh",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "tanh",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "tanh",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 35,
+   "max_ulp": 2
+  },
+  {
+   "function": "tanh",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 39,
+   "max_ulp": 2
+  },
+  {
+   "function": "tanh",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "tanh",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "asinh",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 27,
+   "max_ulp": 1
+  },
+  {
+   "function": "asinh",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 20,
+   "max_ulp": 1
+  },
+  {
+   "function": "asinh",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 27,
+   "max_ulp": 1
+  },
+  {
+   "function": "asinh",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 20,
+   "max_ulp": 1
+  },
+  {
+   "function": "asinh",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "asinh",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "acosh",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 11,
+   "max_ulp": 1
+  },
+  {
+   "function": "acosh",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 4,
+   "max_ulp": 1
+  },
+  {
+   "function": "acosh",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 11,
+   "max_ulp": 1
+  },
+  {
+   "function": "acosh",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 4,
+   "max_ulp": 1
+  },
+  {
+   "function": "acosh",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "acosh",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atanh",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 16,
+   "max_ulp": 1
+  },
+  {
+   "function": "atanh",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 8,
+   "max_ulp": 1
+  },
+  {
+   "function": "atanh",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 16,
+   "max_ulp": 1
+  },
+  {
+   "function": "atanh",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 8,
+   "max_ulp": 1
+  },
+  {
+   "function": "atanh",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atanh",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "expm1",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 8,
+   "max_ulp": 1
+  },
+  {
+   "function": "expm1",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 21,
+   "max_ulp": 1
+  },
+  {
+   "function": "expm1",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 8,
+   "max_ulp": 1
+  },
+  {
+   "function": "expm1",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 21,
+   "max_ulp": 1
+  },
+  {
+   "function": "expm1",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "expm1",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log1p",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 4,
+   "max_ulp": 1
+  },
+  {
+   "function": "log1p",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 13,
+   "max_ulp": 1
+  },
+  {
+   "function": "log1p",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 4,
+   "max_ulp": 1
+  },
+  {
+   "function": "log1p",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 13,
+   "max_ulp": 1
+  },
+  {
+   "function": "log1p",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log1p",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log2",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log2",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 7,
+   "max_ulp": 1
+  },
+  {
+   "function": "log2",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log2",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 7,
+   "max_ulp": 1
+  },
+  {
+   "function": "log2",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log2",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log10",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 12,
+   "max_ulp": 1
+  },
+  {
+   "function": "log10",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 44,
+   "max_ulp": 2
+  },
+  {
+   "function": "log10",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 12,
+   "max_ulp": 1
+  },
+  {
+   "function": "log10",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 44,
+   "max_ulp": 2
+  },
+  {
+   "function": "log10",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "log10",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atan2",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 684,
+   "changed": 11,
+   "max_ulp": 1
+  },
+  {
+   "function": "atan2",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 781,
+   "changed": 168,
+   "max_ulp": 2
+  },
+  {
+   "function": "atan2",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 684,
+   "changed": 11,
+   "max_ulp": 1
+  },
+  {
+   "function": "atan2",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 781,
+   "changed": 168,
+   "max_ulp": 2
+  },
+  {
+   "function": "atan2",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "atan2",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "hypot",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "hypot",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "hypot",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "hypot",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "hypot",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 781,
+   "changed": 37,
+   "max_ulp": 1
+  },
+  {
+   "function": "hypot",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 684,
+   "changed": 23,
+   "max_ulp": 1
+  },
+  {
+   "function": "logaddexp",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "logaddexp",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "logaddexp",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "logaddexp",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "logaddexp",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 781,
+   "changed": 1,
+   "max_ulp": 1
+  },
+  {
+   "function": "logaddexp",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "pow",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 1171,
+   "changed": 13,
+   "max_ulp": 1
+  },
+  {
+   "function": "pow",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 931,
+   "changed": 30,
+   "max_ulp": 1
+  },
+  {
+   "function": "pow",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 1171,
+   "changed": 13,
+   "max_ulp": 1
+  },
+  {
+   "function": "pow",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 931,
+   "changed": 30,
+   "max_ulp": 1
+  },
+  {
+   "function": "pow",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 1171,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "pow",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 931,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sign",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sign",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sign",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sign",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sign",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "sign",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "square",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "square",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "square",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "square",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "square",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "square",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "reciprocal",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "reciprocal",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "reciprocal",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "reciprocal",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "reciprocal",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "reciprocal",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 137,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "copysign",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "copysign",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "copysign",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "copysign",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "copysign",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 781,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "copysign",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 684,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "nextafter",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 810,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "nextafter",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 783,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "nextafter",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 810,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "nextafter",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 783,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "nextafter",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 810,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "nextafter",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 783,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 896,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 799,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 896,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 799,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 896,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "floor_divide",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 799,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 799,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 896,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 799,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 896,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 799,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "remainder",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 896,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float64",
+   "machine": "no AVX-512",
+   "values": 2559,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float32",
+   "machine": "no AVX-512",
+   "values": 739,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float64",
+   "machine": "no AVX-512, no AVX2",
+   "values": 2559,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float32",
+   "machine": "no AVX-512, no AVX2",
+   "values": 739,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float64",
+   "machine": "musl instead of glibc",
+   "values": 2559,
+   "changed": 0,
+   "max_ulp": 0
+  },
+  {
+   "function": "divide",
+   "dtype": "float32",
+   "machine": "musl instead of glibc",
+   "values": 739,
+   "changed": 0,
+   "max_ulp": 0
+  }
+ ]
+}
