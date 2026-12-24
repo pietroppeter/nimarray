@@ -1,0 +1,18 @@
+# Nim 2, C
+bkCpu is cpu, indexed: true
+bkTape is tape, indexed: false
+bkTally is tally, indexed: true
+4.0 on bkTally
+t took 0 requests, t * 2 took 1, mean(t * 2) took 3
+# Nim 2, JavaScript
+bkCpu is cpu, indexed: true
+bkTape is tape, indexed: false
+bkTally is tally, indexed: true
+4.0 on bkTally
+t took 0 requests, t * 2 took 1, mean(t * 2) took 3
+# Nimony
+bkCpu is cpu, indexed: true
+bkTape is tape, indexed: false
+bkTally is tally, indexed: true
+4.0 on bkTally
+t took 0 requests, t * 2 took 1, mean(t * 2) took 3

@@ -1,0 +1,4 @@
+# seconds, one run each, 4 cores
+Nim 2, C: 6.026
+Nim 2, JavaScript: 5.139
+Nimony: 13.07

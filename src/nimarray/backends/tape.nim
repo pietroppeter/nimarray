@@ -10,7 +10,7 @@
 ## a backend that records would hand them to whatever computes for it. What the tape adds
 ## is what it knows before running: the dtype and the shape of every answer, worked out by
 ## the same rules (`shapes.nim`, `ops.nim`).
-import ../dtypes, ../values, ../scalars, ../ops, ../shapes
+import ../dtypes, ../values, ../scalars, ../ops, ../shapes, ../concepts
 import ../compat/failing
 import cpu
 include ../compat/canfail
@@ -61,6 +61,21 @@ proc append(steps: var seq[Step]; other: seq[Step]): int =
       k = k + 1
     steps.add s
   result = steps.len - 1
+
+const tapeCapabilities* = {capElementwise, capShaped, capReduced, capArranged, capMultiplied}
+  ## What the tape can do: everything but indexing and views, since its arrays are not
+  ## places in memory. `has(bkTape, capability)` reads it.
+
+proc emptyTapeArray*(): TapeArray =
+  ## An array with no item, to `load` values into.
+  ##
+  ## ```nim
+  ## echo shape(asarray(valuesOf(newSeq[float](0)), bkTape))
+  ## ```
+  ## ```text
+  ## @[0]
+  ## ```
+  result = TapeArray(steps: @[], dtype: dtFloat64, shape: @[0])
 
 proc dtype*(a: TapeArray): DType =
   ## The dtype the array will have, known without running the tape.
