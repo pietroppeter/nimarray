@@ -9,7 +9,7 @@
 ##
 ## The loops here choose what to do for every element (a `case` on the operation inside the
 ## loop). That is the slow way, and fine for a toy: the reference backend chooses once per
-## call (the post *One array type, many backends* measures the difference).
+## call (the post *One array, two backends* measures the difference).
 import std/math
 import dtypes, values, ops
 import compat/[failing, single]

@@ -32,7 +32,7 @@ nbMermaid """flowchart LR
 nbText: &"""
 ## The switches
 
-{data["switches"].len} today, and the library does not have an array yet. The list grows with
+{data["switches"].len} today. The list grows with
 the compatibility modules and the backends ([decision 0006](../decisions/)).
 """
 

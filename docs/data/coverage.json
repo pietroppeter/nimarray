@@ -13,8 +13,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "A value of the enum DType."
   },
   {
    "name": "device",
@@ -25,8 +25,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "As `backend(a)`: the backend is what the standard calls the device (decision 0015)."
   },
   {
    "name": "mT",
@@ -61,8 +61,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "A seq of the lengths."
   },
   {
    "name": "size",
@@ -493,8 +493,8 @@
    "signature": "(self: array, device: Device, /, *, stream: Optional[Union[int, Any]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "As `to(a, backend)`."
   },
   {
    "name": "e",
@@ -577,8 +577,8 @@
    "signature": "(obj: Union[array, bool, int, float, complex, NestedSequence, SupportsBufferProtocol], /, *, dtype: Optional[dtype]=None, device: Optional[device]=None, copy: Optional[bool]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "From a seq of floats, integers or bools, one dimension; the backend is the standard's device."
   },
   {
    "name": "empty",
@@ -757,8 +757,8 @@
    "signature": "(x: array, dtype: dtype, /, *, copy: bool=True, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "The conversions promotion needs, and between integers; a float to an integer is not here yet."
   },
   {
    "name": "can_cast",
@@ -817,8 +817,8 @@
    "signature": "(*arrays_and_dtypes: Union[array, int, float, complex, bool, dtype]) -> dtype",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "For two dtypes: every pair is NumPy's answer, except uint64 with a signed integer, refused (decision 0012)."
   },
   {
    "name": "abs",
@@ -829,8 +829,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "acos",
@@ -865,8 +865,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "asin",
@@ -1009,8 +1009,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "clip",
@@ -1057,8 +1057,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "cosh",
@@ -1081,8 +1081,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "equal",
@@ -1093,8 +1093,8 @@
    "signature": "(x1: Union[array, int, float, complex, bool], x2: Union[array, int, float, complex, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "exp",
@@ -1105,8 +1105,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "expm1",
@@ -1129,8 +1129,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "floor_divide",
@@ -1141,8 +1141,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "greater",
@@ -1237,8 +1237,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "less_equal",
@@ -1261,8 +1261,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "log1p",
@@ -1321,8 +1321,8 @@
    "signature": "(x1: Union[array, bool], x2: Union[array, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "logical_not",
@@ -1333,8 +1333,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "logical_or",
@@ -1345,8 +1345,8 @@
    "signature": "(x1: Union[array, bool], x2: Union[array, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "logical_xor",
@@ -1357,8 +1357,8 @@
    "signature": "(x1: Union[array, bool], x2: Union[array, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "maximum",
@@ -1393,8 +1393,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "negative",
@@ -1405,8 +1405,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "nextafter",
@@ -1489,8 +1489,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "round",
@@ -1537,8 +1537,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "sinh",
@@ -1573,8 +1573,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "subtract",
@@ -1585,8 +1585,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "tan",
@@ -1621,8 +1621,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On the two toy backends, with the referee's cases on the three targets; no broadcasting yet, and not every dtype the standard asks for."
   },
   {
    "name": "take",

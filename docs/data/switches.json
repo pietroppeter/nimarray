@@ -1,7 +1,7 @@
 {
   "switches": [
-    {"name": "nimony", "set": "by Nimony itself", "chooses": "What differs on Nimony: today only where `echo` is imported from (`std/syncio`).", "read": "`tests/all.nim`", "ci": "the job *nimony*"},
-    {"name": "js", "set": "by `nim js`", "chooses": "What JavaScript does another way than C (decision 0008). The target is the browser. Today: rounding to a float32 with `Math.fround`, which C does by itself.", "read": "`tools/candidates.nim`, the referee's kernels", "ci": "the job *nim*, with `nim js`"},
+    {"name": "nimony", "set": "by Nimony itself", "chooses": "What differs on Nimony: where `echo` and `quit` are imported from (`std/syncio`), and what a failure does: it stops the program there, and raises `ArrayError` on Nim 2 (decision 0019, proposed).", "read": "`src/nimarray/compat/failing.nim`, `tests/all.nim`, the tools that print", "ci": "the job *nimony*"},
+    {"name": "js", "set": "by `nim js`", "chooses": "What JavaScript does another way than C (decision 0008). The target is the browser. Today: rounding to a float32 with `Math.fround`, which C does by itself.", "read": "`src/nimarray/compat/single.nim`", "ci": "the job *nim*, with `nim js`"},
     {"name": "nodejs", "set": "`-d:nodejs`, on the command line", "chooses": "Not a target. Nim's own switch, used only by the tests: CI has no browser, so Node runs the JavaScript, and this lets the test program exit with an error there. The library never reads it.", "read": "Nim's standard library", "ci": "the job *nim*, with `nim js`"}
   ],
   "combinations": [

@@ -1,12 +1,15 @@
 # nimarray
 
-A generic array interface for [Nim](https://nim-lang.org) and a reference implementation. One
+An array for [Nim](https://nim-lang.org): one array type whose element type and backend are values, the functions of the Array API standard, and a reference implementation. One
 source compiles on Nim 2.4 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim
 compiler.
 
-**There is no array yet.** The repository holds the stage (the working rules, the checks on two
-compilers, the site) and the referee: NumPy's values in files, and the program that compares. The [roadmap](https://pietroppeter.github.io/nimarray/roadmap/) says
-what comes next.
+**There is a first array, on toy backends.** One array type, `Array`, carries its element type
+(its dtype) and its backend as values; the elementwise functions the referee has cases for run
+on two small backends and return NumPy's values on Nim, on Nimony and on JavaScript. They do not
+broadcast yet, and the reference CPU backend is the next step. The
+[roadmap](https://pietroppeter.github.io/nimarray/roadmap/) says what comes next, and the
+[reference](https://pietroppeter.github.io/nimarray/api/) what there is.
 
 nimarray is the first step of an experiment: how much of SciPy and scikit-learn can be written
 in Nim. It follows the [Array API standard](https://data-apis.org/array-api/latest/) for which

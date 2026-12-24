@@ -152,6 +152,69 @@
       "nimony": "Compiled it.",
       "do": "Do not rely on an underscore or a capital to tell two names apart.",
       "checked": "here, at the pin"
+    },
+    {
+      "id": "raises",
+      "area": "Errors",
+      "title": "Raising an error",
+      "nim2": "Any procedure may raise an exception (`raise newException(ValueError, \"...\")`), and a caller may catch it. Errors that can be caught inherit from `CatchableError`.",
+      "nimony": "A routine that raises must say so (`{.raises.}` for an `ErrorCode`, or `{.raises: T.}` for one `ref` type that inherits from `Exception`), and so must every caller up to the one that catches. There is no `CatchableError`. `{.raises: [A, B].}` does not compile.",
+      "do": "A failure of the library goes through `fail` in `src/nimarray/compat/failing.nim`: it raises `ArrayError` on Nim 2 and stops the program on Nimony (decision 0019, proposed). Offer a twin that answers instead of failing.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "quit",
+      "area": "Standard library",
+      "title": "Where `quit` is",
+      "nim2": "In `system`.",
+      "nimony": "In `std/syncio`, with `echo`.",
+      "do": "`when defined(nimony): import std/syncio`, in a compatibility module.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "template-names",
+      "area": "Templates",
+      "title": "What a template may name",
+      "nim2": "A template can use a variable of the place it is called from without receiving it, and can receive the name of a field (`a.field`, with `field` a parameter).",
+      "nimony": "The body is checked when the template is declared: a variable it does not receive is undeclared, and a parameter is not accepted as the name of a field.",
+      "do": "Pass a template everything it uses, and pass the field's value (`a.f64`), not its name.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "field-and-proc",
+      "area": "Templates",
+      "title": "A field and a procedure with the same name",
+      "nim2": "Inside a template, `T(dtype: a.dtype)` takes `dtype` for the procedure when one is in scope, and fails with a type mismatch.",
+      "nimony": "The same.",
+      "do": "Give a field another name than the procedure that reads it (`bk` and `backend`).",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "globals",
+      "area": "Globals",
+      "title": "A procedure that reads a global variable",
+      "nim2": "Accepts it.",
+      "nimony": "Rejects it: *unsynchronized access to global variable*. It wants a `.sync` routine, or `{.cast(assumeSync).}`.",
+      "do": "Pass the value as a parameter. A registry of backends kept in a global would have to answer this; the closed set of decision 0015 has no registry.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "variant-objects",
+      "area": "Types",
+      "title": "An object with a variant part (`case kind: K`)",
+      "nim2": "Compiles, on C and on JavaScript.",
+      "nimony": "Compiles. A constructor names the branch with a constant (`T(kind: kA, a: ...)`).",
+      "do": "Use it: the one array type is a variant over the backends, and a typed buffer is a variant over the dtypes.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+    },
+    {
+      "id": "js-object-copy",
+      "area": "JavaScript",
+      "title": "Returning an object inside another object",
+      "nim2": "On C the inner object is moved. On JavaScript the result is copied (`nimCopy`), with every seq inside it: an array held by value in a wrapper is copied at each operation.",
+      "nimony": "Moved, on C. Its JavaScript backend was not tried.",
+      "do": "Hold an array's numbers behind a `ref`, so a copy of the wrapper copies a reference. Measured in the post *One array, two backends*.",
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
     }
   ]
 }

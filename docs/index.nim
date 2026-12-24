@@ -10,7 +10,7 @@ let posts = devlogPosts()
 nbInit
 nb.doc.filename = docsDir / "index.html"
 nb.usePage(title = "nimarray", cadence = "kept up to date",
-           description = "nimarray: a generic array interface for Nim and Nimony, with a reference implementation.")
+           description = "nimarray: an array for Nim and Nimony, with the functions of the Array API standard and a reference implementation.")
 
 nbTitle "An array for scientific Nim", "nimarray: one array interface and a reference implementation, for two compilers", """
 nimarray is an array library for [Nim](https://nim-lang.org): an interface that many backends
@@ -22,8 +22,10 @@ of an experiment: how much of SciPy and scikit-learn can be written in Nim.
 nbText: &"""
 ## Where it stands
 
-There is no array yet. Version {nimarrayVersion} is the stage: the rules, the checks and this
-site. Each step below is a tile: grey when planned, purple while it is built, green when done.
+There is a first array, on two toy backends: one type that carries its dtype and its backend
+as values, and the elementwise functions the referee has cases for
+([One array, two backends](devlog/one-array-two-backends/)). Version {nimarrayVersion} is
+still mostly the stage: the rules, the checks and this site. Each step below is a tile: grey when planned, purple while it is built, green when done.
 """
 
 nbPipeline phases.pipeline("roadmap/")

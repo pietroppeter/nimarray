@@ -116,16 +116,18 @@
           "id": "concepts",
           "kind": "build",
           "title": "The concepts: what an array is, as capabilities",
-          "what": "The concepts a backend satisfies (elementwise, indexed), spelled out so that Nim and Nimony both accept them, with the dtypes and their promotion. The element type is a dtype value, not a generic parameter (decision 0011): the step measures how a backend chooses its loop from the dtype on both compilers.",
-          "done_when": "A toy backend satisfies the concepts on both compilers, and a function generic over them runs on it.",
+          "what": "One array type whose dtype and backend are values (decisions 0011 and 0015), the dtypes and their promotion (decision 0012), and the concepts as a check on backends inside the library (decision 0018, proposed): Stored, Elementwise, Indexed. Two toy backends, one that computes and one that records, a conformance test that runs the referee's cases on each, and the two measurements of decision 0016.",
+          "done_when": "Two toy backends satisfy the concepts on Nim, on Nimony and on JavaScript, the same functions run on both through one array type, both pass the conformance test, and the compile time and the cost of reaching a backend are measured.",
           "owner": "Design the array concepts",
-          "status": "started"
+          "status": "done",
+          "post": "one-array-two-backends",
+          "pr": "23"
         },
         {
           "id": "cpu-backend",
           "kind": "build",
           "title": "The reference CPU backend",
-          "what": "Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Buffers, strided views, broadcasting and type promotion, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds.",
+          "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
           "status": "planned"
         },

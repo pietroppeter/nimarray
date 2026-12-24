@@ -8,7 +8,7 @@
 ## that would be every function that touches an array. So on Nimony `fail` stops the program
 ## with the message, as an index out of range does. Every check has a twin that answers
 ## instead of failing (`promote` for `resultType`), for code that wants to ask first.
-## This is decision 0018, proposed: it is a choice for Pietro.
+## This is decision 0019, proposed: it is a choice for Pietro.
 
 const failuresCanBeCaught* = not defined(nimony)
   ## Whether a program can catch a failure of nimarray: true on Nim 2, false on Nimony, where
