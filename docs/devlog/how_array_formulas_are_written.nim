@@ -6,11 +6,11 @@ import ../blocks
 import nimarray
 import ../../tools/referee
 import ../../reference/formulas as formulaValues
-import ../../formulas/formulas
+import data/how_array_formulas_are_written/formulas_that_day
 
 nbInit
 nb.usePost()
-nb.builtWith("formulas/formulas.nim", "The formulas in nimarray: the file the user guide and the usage phase are meant to reuse.")
+nb.builtWith("formulas/formulas.nim", "The formulas in nimarray as they are today: the file the user guide and the usage phase are meant to reuse.")
 nb.builtWith("formulas/formulas.json", "The same formulas as NumPy writes them, with where each comes from.")
 nb.builtWith("tools/formulas.py", "Holds the formulas in NumPy, asks NumPy for their values and writes the two files above and reference/formulas.nim.")
 nb.builtWith("tests/test_formulas.nim", "Compares nimarray's formulas with NumPy's values on every backend; it runs on Nim, Nimony and JavaScript.")
@@ -20,12 +20,13 @@ nb.builtWith("tests/test_formulas.nim", "Compares nimarray's formulas with NumPy
 #   surface.json      how each library spells each thing (surface.py; typed by hand from sources)
 #   usage.json        what scikit-learn and SciPy write, counted with Python's parser (usage.py)
 #   tolerances.txt    how far nimarray's formulas are from NumPy's values, on the three targets
-# and two in the repository: formulas/formulas.json (NumPy's side) and formulas/formulas.nim.
+# and two in the repository: formulas/formulas.json (NumPy's side) and formulas/formulas.nim, whose copy of
+# that day is beside this post (formulas_that_day.nim): it is what the page shows and runs.
 let dataDir = docsDir / "devlog" / "data" / "how_array_formulas_are_written"
 let surface = parseFile(dataDir / "surface.json")
 let usage = parseFile(dataDir / "usage.json")
 let about = parseFile(repoDir / "formulas" / "formulas.json")
-let nimSource = readFile(repoDir / "formulas" / "formulas.nim")
+let nimSource = readFile(dataDir / "formulas_that_day.nim")
 
 func pct(part, whole: int): string = $int(round(100 * part / whole)) & "%"
 func thousands(n: int): string = ($n).insertSep(',')

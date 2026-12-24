@@ -1185,16 +1185,20 @@ proc all*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
 proc all*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rAll, x, axis, keepdims)
 
+proc countAlong(x: Array; axes: seq[int]): int {.canFail.} =
+  ## How many elements a reduction over the axes takes for each number it gives.
+  let marks = axesOf(axes, shape(x).len)
+  result = 1
+  var k = 0
+  while k < marks.len:
+    if marks[k]: result = result * shape(x)[k]
+    k = k + 1
+
 proc meanOf(x: Array; axes: seq[int]; keepdims: bool): Array {.canFail.} =
   ## The sum over the axes, divided by how many elements each sum added.
   var y = x
   if kind(dtype(x)) != dkFloat: y = astype(x, dtFloat64, copy = false)
-  let marks = axesOf(axes, shape(x).len)
-  var count = 1
-  var k = 0
-  while k < marks.len:
-    if marks[k]: count = count * shape(x)[k]
-    k = k + 1
+  let count = countAlong(x, axes)
   let total = reduce(rSum, y, axes, keepdims)
   result = divide(total, filled(dtype(y), @[], scalar(float(count)), backend(x)))
 
@@ -1218,6 +1222,62 @@ proc mean*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
 
 proc mean*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
   result = meanOf(x, axis, keepdims)
+
+proc varianceOf(x: Array; axes: seq[int]; correction: float; keepdims: bool): Array {.canFail.} =
+  ## The sum of the squares of what is left when the mean is taken away, divided by how many
+  ## elements there are less the correction (by zero when the correction is larger).
+  var y = x
+  if kind(dtype(x)) != dkFloat: y = astype(x, dtFloat64, copy = false)
+  let d = subtract(y, meanOf(y, axes, true))
+  let total = reduce(rSum, multiply(d, d), axes, keepdims)
+  var count = float(countAlong(x, axes)) - correction
+  if count < 0.0: count = 0.0
+  result = divide(total, filled(dtype(y), @[], scalar(count), backend(x)))
+
+proc variance*(x: Array; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  ## The variance of the elements: the mean of the squares of their distances from the mean,
+  ## for all of them or along the axis or the axes given. It is the standard's `var`, under
+  ## another name because `var` is a word of Nim's (decision 0045). Floats keep their dtype;
+  ## integers and bools give a `float64`, as in NumPy.
+  ##
+  ## The sum of the squares is divided by `n - correction`. The correction is 0 unless another
+  ## is given, as in the standard and in NumPy, which also calls it `ddof`; with 1 it is the
+  ## variance estimated from a sample, which is what pandas, R and Arraymancer give.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 6.0]])
+  ## echo variance(a), " ", variance(a, axis = 0), " ", variance(a, axis = 0, correction = 1.0)
+  ## ```
+  ## ```text
+  ## 3.5 [1.0, 4.0] [2.0, 8.0]
+  ## ```
+  result = varianceOf(x, everyAxis(x), correction, keepdims)
+
+proc variance*(x: Array; axis: int; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  result = varianceOf(x, @[axis], correction, keepdims)
+
+proc variance*(x: Array; axis: seq[int]; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  result = varianceOf(x, axis, correction, keepdims)
+
+proc std*(x: Array; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  ## The standard deviation of the elements: the square root of their `variance`, for all of
+  ## them or along the axis or the axes given. The standard's `std`. The correction is
+  ## `variance`'s: 0 unless another is given, 1 for the estimate from a sample.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 6.0]])
+  ## echo std(a, axis = 0), " ", std(asarray(@[2, 4, 4, 4, 5, 5, 7, 9]))
+  ## ```
+  ## ```text
+  ## [1.0, 2.0] 2.0
+  ## ```
+  result = sqrt(varianceOf(x, everyAxis(x), correction, keepdims))
+
+proc std*(x: Array; axis: int; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  result = sqrt(varianceOf(x, @[axis], correction, keepdims))
+
+proc std*(x: Array; axis: seq[int]; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  result = sqrt(varianceOf(x, axis, correction, keepdims))
 
 proc countNonzero*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## How many elements are not zero (or are true), as an `int64`: of all of them, or along
@@ -1418,6 +1478,72 @@ proc take*(x: Array; indices: seq[int]): Array {.canFail.} =
   result = take(reshape(x, @[-1]), asarray(valuesOf(indices), backend(x)), 0)
 
 # ---- Searching and sets
+
+proc firstOf(op: ReduceOp; x: Array; axis: int; keepdims: bool): Array {.canFail.} =
+  ## Where along an axis the largest (or the smallest) element is first met. It is written
+  ## with the requests there are: find the extreme, mark the elements equal to it, put its
+  ## place along the axis where there is a mark and a number past the end elsewhere, and
+  ## take the smallest.
+  let at = axisIndex(axis, shape(x).len)
+  let n = shape(x)[at]
+  if n == 0:
+    fail((if op == rMax: "argmax" else: "argmin") & " along an axis of length 0: there is no element")
+  var found = equal(x, reduce(op, x, @[at], true))
+  # when there is a NaN the extreme is NaN, which is equal to nothing: then the NaNs are marked
+  if kind(dtype(x)) == dkFloat: found = logicalOr(found, isnan(x))
+  var along = newSeq[int](shape(x).len - at)       # the places, 0 .. n - 1, along that axis
+  var k = 0
+  while k < along.len:
+    along[k] = (if k == 0: n else: 1)
+    k = k + 1
+  let places = reshape(arange(n, backend = backend(x)), along)
+  let past = filled(dtInt64, @[], scalar(n), backend(x))
+  result = reduce(rMin, select(found, places, past), @[at], keepdims)
+
+proc firstOfAll(op: ReduceOp; x: Array; keepdims: bool): Array {.canFail.} =
+  ## The same with the array read as one row; the answer has no axes, or as many as `x`.
+  result = firstOf(op, reshape(x, @[-1]), 0, false)
+  if keepdims:
+    var ones = newSeq[int](shape(x).len)
+    var k = 0
+    while k < ones.len:
+      ones[k] = 1
+      k = k + 1
+    result = reshape(result, ones)
+
+proc argmax*(x: Array; keepdims: bool = false): Array {.canFail.} =
+  ## Where the largest element is: its index along the axis given, or its place in the array
+  ## read as one row, as an `int64`. The standard's `argmax`. The first of several equal
+  ## elements; the first NaN, if there is one, as in NumPy. Fails when there is no element.
+  ##
+  ## ```nim
+  ## let p = asarray(@[@[0.1, 0.7, 0.2], @[0.5, 0.0, 0.5]])
+  ## echo argmax(p, axis = 1), " ", argmax(p), " ", argmax(p, axis = 0)
+  ## ```
+  ## ```text
+  ## [1, 0] 1 [1, 0, 1]
+  ## ```
+  result = firstOfAll(rMax, x, keepdims)
+
+proc argmax*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
+  result = firstOf(rMax, x, axis, keepdims)
+
+proc argmin*(x: Array; keepdims: bool = false): Array {.canFail.} =
+  ## Where the smallest element is: its index along the axis given, or its place in the array
+  ## read as one row, as an `int64`. The standard's `argmin`. The first of several equal
+  ## elements; the first NaN, if there is one, as in NumPy. Fails when there is no element.
+  ##
+  ## ```nim
+  ## let distances = asarray(@[@[2.0, 0.5, 3.0], @[1.0, 4.0, 1.0]])
+  ## echo argmin(distances, axis = 1), " ", argmin(distances)
+  ## ```
+  ## ```text
+  ## [1, 0] 1
+  ## ```
+  result = firstOfAll(rMin, x, keepdims)
+
+proc argmin*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
+  result = firstOf(rMin, x, axis, keepdims)
 
 proc searchsorted*(x1, x2: Array; side: string = "left"): Array {.canFail.} =
   ## For each element of `x2`, the index at which it would go into `x1`, which is sorted and

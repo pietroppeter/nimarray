@@ -1,11 +1,10 @@
 ## devlog: 24 Dec 2026 K | Operators and brackets | A formula now reads as it does on paper: operators with a number on either side, in-place ones, brackets as Nim writes them, on one new request to the backend. And how the matrix product came to be written `x ∙ w`.
 ## kind: build
-import std/[strutils, strformat, os, tables]
+import std/[strutils, strformat, os, json]
 import nimib
 import ../blocks
 import nimarray
-import ../../tools/[difftest, referee]
-import ../../reference/values/index
+import ../../tools/difftest
 import ../../reference/chains
 
 nbInit
@@ -26,25 +25,16 @@ let cpuTally = conformance(bkCpu, true)
 let tapeTally = conformance(bkTape, true)
 doAssert cpuTally.errors == 0 and tapeTally.errors == 0
 
-# the cases this step added, counted from the files
-var casesOf: Table[string, int]
-var numberCases = 0
-for item in referenceValues():
-  let file = parseReference(item[1])
-  casesOf[item[0]] = file.cases.len
-  for c in file.cases:
-    if c.label.startsWith("number/") and item[0] notin ["less_equal", "greater", "greater_equal", "not_equal"]:
-      inc numberCases
-let comparisonCases = casesOf["less_equal"] + casesOf["greater"] + casesOf["greater_equal"] + casesOf["not_equal"]
-let readCases = casesOf["getitem"]
-let writeCases = casesOf["setitem"] + casesOf["setitem_overlap"]
-let inPlaceCases = casesOf["iadd"] + casesOf["isub"] + casesOf["imul"] + casesOf["itruediv"] +
-                   casesOf["ifloordiv"] + casesOf["imod"]
+# the cases this step added, and all there were, that day (the referee has grown since)
+let counts = parseFile(here / "counts.json")
+let numberCases = counts["number"].getInt
+let comparisonCases = counts["comparisons"].getInt
+let readCases = counts["read"].getInt
+let writeCases = counts["write"].getInt
+let inPlaceCases = counts["in_place"].getInt
+let cpuCases = counts["cpu"].getInt
 let before = 4897                       # the post The first thirty functions
-var later = 0                           # the cases of later steps: the random numbers
-for name, n in casesOf:
-  if name.startsWith("random"): later += n
-let added = cpuTally.casesCompared - before - later
+let added = cpuCases - before
 doAssert added - numberCases - comparisonCases - readCases - writeCases - inPlaceCases == 10
 
 var chainCount = 0
@@ -85,8 +75,8 @@ the brackets Pietro chose this morning
 - **For a Python user, three things to watch**: a range includes its end (`a[0 .. 2]` is
   three items), the last item is `^1` and not `-1`, and the matrix product is `∙`, not `@`. The first is
   the only one that can go wrong silently.
-- **{added} new cases of the referee, all NumPy's values**: {cpuTally.casesCompared} cases
-  on the CPU backend, {cpuTally.values} values, no error, on the three targets. And NumPy's
+- **{added} new cases of the referee, all NumPy's values**: {cpuCases} cases
+  on the CPU backend, {counts["values"].getInt} values, no error, on the three targets. And NumPy's
   strides on {chainCount} chains of views, {bracketChains} of them through the brackets.
 - **Nimony's `macro` is not safe in a library yet**: two modules compiled at once read each
   other's answers. The brackets are a plugin there. It is the most useful
@@ -705,9 +695,9 @@ see that the cases can fail, an end was moved by one in `index`: 142 errors. It 
 back.
 
 On each of the three targets the conformance test prints the same line:
-{cpuTally.casesCompared} of {cpuTally.cases} cases on the CPU backend, {cpuTally.values}
-values, {cpuTally.errors} errors. The tape compares {tapeTally.casesCompared}: the
-{tapeTally.lacking} it does not are the cases that write.
+{cpuCases} of {cpuCases} cases on the CPU backend, {counts["values"].getInt}
+values, {cpuTally.errors} errors. The tape compares {counts["tape"].getInt}: the
+{counts["lacking"].getInt} it does not are the cases that write.
 
 ## For Pietro: decision 0029
 """
@@ -763,7 +753,7 @@ nbText: &"""
 - `compat/syntax.nim` and one plugin, for the brackets: the rule, in *For coding agents*, is that nothing a
   user calls is a `macro` on Nimony until the pin moves past this.
 - The coverage map has a row for every operator the library has, under its Nim spelling.
-- The referee has {cpuTally.casesCompared} cases for the library and the chains of views
+- The referee has {cpuCases} cases for the library and the chains of views
   are {chainCount}.
 - [Decision 0029](../../decisions/) is accepted: the dot, Python's `//` and `%`, one
   element as a view. *An open set of

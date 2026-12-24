@@ -55,7 +55,7 @@ proc main() {.canFail.} =
         assert waits(c.label)
         if first: waiting = waiting + 1
       first = false
-  assert written == 29 and waiting == 5 and notYet.len == waiting
+  assert written == 31 and waiting == 3 and notYet.len == waiting
 
 try: main()
 except ArrayError as e:
