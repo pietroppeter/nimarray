@@ -102,7 +102,8 @@
           "done_when": "The article answers each question with data kept beside it, says what is measured and what is inferred, and ends with what it changes for nimarray.",
           "owner": "Research where arrays are used",
           "status": "done",
-          "post": "where-arrays-are-used"
+          "post": "where-arrays-are-used",
+          "pr": "46"
         },
         {
           "id": "api-docs",
