@@ -338,8 +338,8 @@ bools into 0 and 1.
 
 **A mask between the brackets.** Rougier's version ends with
 `Z[1:-1,1:-1][birth | survive] = 1`: write a one wherever the mask is true. In nimarray an
-array between the brackets is not there yet (the step *Faster loops, and what is left* has
-it on its list). Writing the mask itself is shorter here, so nothing was lost.
+array between the brackets is not there yet (the step *An array between the brackets* of
+the [roadmap](../../roadmap/) will build it). Writing the mask itself is shorter here, so nothing was lost.
 
 **A border around an array.** `step` makes a board of zeros and writes the inside into it.
 That needs a backend whose arrays can be written to, and the tape backend, which records
@@ -428,15 +428,17 @@ Nothing changes in the library in this pull request: a side quest adds nothing t
 and a thread is working in the backends. What the game found is filed.
 
 1. **`where` takes a number**, as the standard says. Its row of the
-   [coverage map](../../coverage/) now says that it does not yet, and the step
-   [Faster loops, and what is left](../../roadmap/) has it.
+   [coverage map](../../coverage/) now says that it does not yet, and the step *The rest
+   of creation, manipulation, sets and searching* of the [roadmap](../../roadmap/) has it.
 2. **The tape copies the tape of an operand each time it is used.** An array used twice is
    recorded twice, and a loop that feeds an array back into itself grows the tape by a
    factor at each turn. A tape that is one list, where an array is a position, would not.
-   Filed in the same step, with the table above as its measurement. It matters past the
+   Filed in the step *No temporaries*, which already means to write to the tape, with the
+   table above as its measurement. It matters past the
    toy: a backend that records is the shape of a tracer or a GPU backend, and every
    simulation is a loop of this kind.
-3. **Bytes in a browser.** A number for the item that is already on the list:
+3. **Bytes in a browser.** A number for an item that is already on the list of the step
+   *Faster loops, and what is left*:
    {ns(libraryJs)} ns a cell for fourteen operations on `uint8`.
 4. **`roll`** is planned with the rest of the standard, and the game can wait for it: the
    border is a fine answer. When it lands, the round world is a second way to write the
