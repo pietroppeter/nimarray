@@ -59,7 +59,7 @@ proc prefixed(target, prefix: string): JsonNode =
   for key, value in m[target]["sizes"]:
     if key.startsWith(prefix & " "): result[key[prefix.len + 1 .. ^1]] = value
 proc half(row: JsonNode): int =
-  ## Hockney's n½: the time of an array of one item, over the time of one item more.
+  ## Where half of the time is arithmetic: the time of an array of one item, over the time of one item more.
   let start = num(row["1"])
   let each = (num(row["1000"]) - start) / 999.0
   int(round(start / each))
@@ -129,7 +129,7 @@ block:
     Library(name: "C++, `xarray`", row: m["cpp"]["xarray"]),
     Library(name: "**nimarray**", row: mine),
     Library(name: "NumPy", row: m["numpy"]["sizes"])]
-  var table = "| `a + b`, ns | 1 | 10 | 100 | 1000 | n½ |\n|---|---:|---:|---:|---:|---:|\n"
+  var table = "| `a + b`, ns | 1 | 10 | 100 | 1000 | half at |\n|---|---:|---:|---:|---:|---:|\n"
   for r in rows:
     table.add "| " & r.name
     for n in ["1", "10", "100", "1000"]: table.add " | " & ns(num(r.row[n]))
@@ -142,12 +142,10 @@ Read a row from the left. nimarray takes {ns(num(mine["1"]))} ns for **one** ite
 is to pay for. NumPy is the same, and higher; about {ns(op("numpy", "an empty call"))} ns of it is Python calling
 an empty function, which its timing cannot avoid.
 
-The last column is an old idea. Roger Hockney described the vector computers of the 1970s and
-1980s with two numbers: their speed on a vector without end, and **n½**, the length at which they
-reach half of that speed. Below n½ a machine spends most of its time getting ready. Here it is
-the time for one item divided by the time each further item adds: nimarray has to be given about
-{half(mine)} items before half of its time is arithmetic. (A low n½ is not a medal by itself.
-A library with slow loops has one too. Read it beside the times.)
+The last column, *half at*, is the length at which half of the time is arithmetic and the other
+half is getting ready: the time for one item divided by the time each further item adds.
+nimarray has to be given about {half(mine)} items to get there. (A low number is not a medal by
+itself. A library with slow loops has one too. Read it beside the times.)
 
 What the fast ones do differently is known **before the program runs**:
 
@@ -420,8 +418,6 @@ Two side quests are proposed:
 - NumPy 2.5.0's source: [`alloc.c`](https://github.com/numpy/numpy/blob/v2.5.0/numpy/_core/src/multiarray/alloc.c) for the drawer of small
   blocks, quoted, and [`ctors.c`](https://github.com/numpy/numpy/blob/v2.5.0/numpy/_core/src/multiarray/ctors.c), where the shape and the strides
   are asked for in one block.
-- Roger Hockney's n½: the [PARKBENCH report](https://netlib.org/benchmark/top500/reports/report94/benrep3/node14.html) on netlib, known only from
-  a search engine's summary, not read.
 - [Eigen](https://eigen.tuxfamily.org/) 5.0.1, [xtensor](https://github.com/xtensor-stack/xtensor) 0.28.0 and [Julia](https://julialang.org/) 1.13.4 were
   timed as packaged by [conda-forge](https://conda-forge.org/).
 - This repository: [What does `a + b * c` cost?](../what-does-a-plus-b-times-c-cost/) for the question, the clock and the chart;
