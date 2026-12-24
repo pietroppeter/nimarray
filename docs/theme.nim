@@ -261,7 +261,7 @@ pre:has(+ pre.nb-output) { border-radius: var(--sheet) var(--sheet) 0 0; }
 .md-table td { border-bottom: 1px solid var(--line); padding: .45rem .6rem .45rem 0; vertical-align: top; }
 .tabella { margin: 1.2rem 0 1.4rem; font-size: .9rem; line-height: 1.4; }
 .tabella .tb_title { font-family: var(--display); font-weight: 650; }
-.tabella td code { overflow-wrap: anywhere; }  /* long names in a cell wrap on a phone */
+.tabella td { overflow-wrap: anywhere; }  /* long names, paths and links in a cell wrap on a phone */
 
 /* figures: they take the page's colours, and switch with it */
 figure { margin: 1.4rem 0; }
