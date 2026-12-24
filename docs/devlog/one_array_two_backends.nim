@@ -52,6 +52,10 @@ var startedEntries = 0
 for f in parseFile(docsDir / "data" / "coverage.json")["functions"]:
   if f["status"].getStr == "started": inc startedEntries
 
+var elementwiseInStandard = 0
+for f in parseFile(docsDir / "data" / "coverage.json")["functions"]:
+  if f["section"].getStr == "Elementwise": inc elementwiseInStandard
+
 var refused = 0
 var ok = false
 for a in DType:
@@ -406,6 +410,108 @@ requirement is missing, which the page [Nim 2 and Nimony](../../two-compilers/) 
 that is why each concept is tested with a small type like this one
 (`tests/test_backends.nim`).
 """, nkDone, "Checked on both compilers")
+
+nbText: """
+### Where is the list of operations?
+
+Pietro's doubt, reading this (24 December): when the concept was going to be the interface,
+it was also *the list*, one place that said every operation an array has. With one `Array`
+type, where did that list go? It is a fair doubt, because the answer is that there are now
+three lists, each for a different reader.
+
+| the list of | lives in | read by | kept honest by |
+| --- | --- | --- | --- |
+| what a program may call | the procedures exported on `Array` (`functions.nim`, `backend.nim`) | you, on the [Reference](../../api/) | the build fails without a doc comment and an example; the [coverage map](../../coverage/) sets it against the standard |
+| the elementwise operations there are | two enums, and `supports` (`ops.nim`) | the functions and the backends | a `case` over an enum must name every value, or it does not compile |
+| what a backend must provide | the three concepts (`concepts.nim`) | `backend.nim` | the compiler |
+
+The second one is a list a program can read while it runs, which a concept never was:
+"""
+
+nbCode:
+  var unaryNames, binaryNames: seq[string]
+  for op in UnaryOp: unaryNames.add name(op)
+  for op in BinaryOp: binaryNames.add name(op)
+  echo unaryNames.join(" ")
+  echo binaryNames.join(" ")
+  echo "sqrt of an int32: ", supports(uSqrt, dtInt32), ", of a float32: ", supports(uSqrt, dtFloat32)
+
+nbText: """
+So "we have a list of ops too": yes, and it is data. `supports` is the part of it that says
+which dtypes an operation takes, in one place for every backend
+([`ops.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/ops.nim)):
+
+```nim
+proc supports*(op: UnaryOp; d: DType): bool =
+  case op
+  of uNegative, uAbs: result = isInteger(d) or isRealFloat(d)
+  of uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos: result = isRealFloat(d)
+  of uLogicalNot: result = d == dtBool
+```
+
+**What happens when a backend lacks something.** It depends on what it lacks.
+
+- *A procedure of a concept* (the tape with no `binary`): `backend.nim` does not compile. The
+  library cannot be built with half a backend.
+- *A whole capability* (the tape has no indexing): that is allowed, and said out loud. The
+  `case` in `backend.nim` has a branch that fails with a message, and `has` answers first.
+- *One operation of an enum* (a backend whose loop forgot `uCos`): if its `case` has no
+  `else`, it does not compile. The toy's kernels do have an `else` in places (an operation
+  that floats do not have answers 0 there, and `supports` refuses it first), so there the
+  net is the conformance test, which runs every operation on every backend against NumPy.
+  That is the weakest of the three checks, and a reason to write the reference backend's
+  loops without `else`.
+"""
+
+nbCode:
+  let onTape = asarray(@[1.0, 2.0], dtFloat64, bkTape)
+  echo "ask first: ", has(bkTape, capIndexed)
+  try:
+    discard item(onTape, @[0])
+  except ArrayError as e:
+    echo e.msg
+  try:
+    discard sqrt(asarray(@[1, 2], dtInt32))
+  except ArrayError as e:
+    echo e.msg
+
+nbText: &"""
+**What a new operation costs.** For an elementwise one, say `tan`: its cases from NumPy
+(`tools/reference.py`, first); a name in `UnaryOp`, with its line in `name` and in `supports`
+(`ops.nim`: the compiler points at both); one branch in the kernel (`kernels.nim`); and the
+function itself, two lines with its doc comment and example (`functions.nim`). The concepts,
+`backend.nim` and the tape do not change: the tape records any operation of the enum.
+
+For one that is not elementwise, say `sum` or `reshape`, there is nothing to hang it on yet.
+It needs a requirement in a concept (or a fourth concept, such as one for reductions), a
+procedure in each backend that has that capability, one more `case` in `backend.nim`, and the
+function. That is where the concepts grow, and it is the work of the steps that follow.
+
+**What was given up.** With the concept as the interface, a function of yours could say in
+its signature "I need only elementwise arrays", and the compiler would hold a backend to it.
+Now it takes an `Array`, and finds out when it runs, or asks `has`. That is the price decision
+0015 named. And the list of *everything* an array can do is no longer one type declaration:
+it is the Reference page. The standard itself is made that way: what it lists is a namespace
+of functions, and an array has few methods of its own.
+
+**The other way to keep one list.** Put every function in the concepts: `Elementwise` would
+have `add`, `subtract`, `sqrt` and the rest, 22 requirements today, instead of `unary` and
+`binary`. Then one declaration lists every operation, and a backend that lacks `cos` does not
+compile, with no `else` to hide behind. The cost: each backend writes 22 procedures (the
+tape, 22 that each record one step), `backend.nim` has 22 `case`s, and a new function touches
+the concept, every backend and `backend.nim`, instead of an enum and a kernel. The standard
+has {elementwiseInStandard} elementwise functions.
+"""
+
+nbNote("""
+Decision 0018 as proposed: one `Array` type; the concepts check the backends inside the
+library; elementwise operations are two enums; the user's list is the Reference.
+
+1. **Accept it as it is.**
+2. **Every function in the concepts**: one declaration lists them all and the compiler holds
+   each backend to each function, at the cost above.
+3. **Not yet**: something is still unclear.
+""", nkQuestion, "For Pietro: decision 0018")
 
 nbText: """
 ## Two toy backends
