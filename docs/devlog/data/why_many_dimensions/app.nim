@@ -128,7 +128,8 @@ proc mountSound(root: Element) =
     let take = Element(ev.target).attr("data-take")
     if take.len == 0: return
     app.take = Take(parseInt(take))
-    app.play(app.sound.takeOf(app.take))
+    try: app.play(app.sound.takeOf(app.take))
+    except CatchableError: discard   # a page that may not play sound still shows the part
     app.root.innerHTML = soundPanel(app.sound, app.take, true).cstring)
   root.innerHTML = soundPanel(app.sound, app.take).cstring
 
