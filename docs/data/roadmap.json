@@ -129,7 +129,8 @@
           "title": "The reference CPU backend",
           "what": "Replaces the toy backend that computes. Assignment shares, a copy is asked for, an array can be marked read-only (decision 0014). Typed buffers behind a ref (on JavaScript an array held by value is copied at every operation), a loop chosen from the dtype once per call, strided views, broadcasting, in plain Nim that also runs on the JavaScript backend; aligned buffers on native builds. The post One array, two backends measured why. Also from that post: reading one element should not build a whole Values (item), and Values could pack its numbers at their real width, as Burn's TensorData does. The side quest Pictures of an array left two things for this step: NumPy's rule for a reshape without a copy, ported and checked on 1096 chains (docs/devlog/data/pictures_of_an_array/reshape_rule.nim, numpy_cases.txt), and a choice to make and document, strides counted in items or in bytes. The side quest Why arrays? left two more: an array is made from a seq or a seq of seqs in one call, a row of another length is an error, and going back to a seq is one call too; and on JavaScript a seq[float] is an ordinary JavaScript array, not a typed one (one block was not faster there than a seq of seqs: docs/devlog/data/why_arrays/measured.json), so measure a typed array before choosing the buffer for the browser.",
           "done_when": "Views, broadcasting and promotion agree with NumPy on the referee's cases, on Nim, on Nimony and on JavaScript.",
-          "status": "planned"
+          "owner": "Build the reference CPU backend",
+          "status": "started"
         },
         {
           "id": "open-backends",
