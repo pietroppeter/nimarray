@@ -2,7 +2,7 @@
 
 Notes for coding agents (and people) changing this repository: an array library for Nim, one
 source for Nim 2.4 and Nimony, built one explained step at a time. This file holds the working
-rules. It is rendered on the site as *For coding agents*, so a change here is reviewed like any
+rules. It is rendered on the site as *For agents building nimarray*, so a change here is reviewed like any
 page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## The goal, and the reference
@@ -409,7 +409,7 @@ nbSave
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
 - A living page (home, roadmap, coverage map, reference, side quests, Nim 2 and Nimony, switches, decisions, this one)
-  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page.
+  is kept up to date and reads its data from `docs/data/`. A new living page gets a card on the home page, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
   `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files

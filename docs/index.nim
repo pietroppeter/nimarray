@@ -55,25 +55,32 @@ runs on both compilers.
 ## Where to go
 """
 
-nbCards "the pages of the site":
-  nbCard("Roadmap", "roadmap/", "kept up to date", nkInfo):
-    nbText "The phases, their steps, who is working on each and when each is done."
-  nbCard("Coverage map", "coverage/", "kept up to date", nkReference):
-    nbText "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."
+nbText: "### Use it"
+nbCards "the pages for using nimarray":
   nbCard("Reference", "api/", "kept up to date", nkNim):
     nbText "Every name nimarray exports, with its signature and a small example, read from the source."
-  nbCard("Side quests", "side-quests/", "kept up to date", nkInfo):
+  nbCard("Coverage map", "coverage/", "kept up to date", nkNim):
+    nbText "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."
+
+nbText: "### Follow the work"
+nbCards "the pages for following the work":
+  nbCard("Devlog", "devlog/", "dated posts", nkReference):
+    nbText "Every step, explained: research, the library itself, tooling and side quests."
+  nbCard("Roadmap", "roadmap/", "kept up to date", nkReference):
+    nbText "The phases, their steps, who is working on each and when each is done."
+  nbCard("Side quests", "side-quests/", "kept up to date", nkWarning):
     nbText "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."
-  nbCard("Nim 2 and Nimony", "two-compilers/", "kept up to date", nkNim):
-    nbText "What we found that differs between the two compilers, and what nimarray does about each."
-  nbCard("Switches", "switches/", "kept up to date", nkInfo):
-    nbText "The compile switches the library reads, and the combinations that are tested."
-  nbCard("Decisions", "decisions/", "kept up to date", nkInfo):
+
+nbText: "### How it is made"
+nbCards "the pages on how nimarray is made":
+  nbCard("Decisions", "decisions/", "kept up to date", nkDone):
     nbText "Every choice a later session could make another way, short and dated."
-  nbCard("Devlog", "devlog/", "dated posts", nkInfo):
-    nbText "Every step, explained: research, plans and the library itself."
-  nbCard("For coding agents", "agents/", "kept up to date", nkInfo):
-    nbText "The working rules of the repository, as the agents read them."
+  nbCard("Nim 2 and Nimony", "two-compilers/", "kept up to date", nkDone):
+    nbText "What we found that differs between the two compilers, and what nimarray does about each."
+  nbCard("Switches", "switches/", "kept up to date", nkDone):
+    nbText "The compile switches the library reads, and the combinations that are tested."
+  nbCard("For agents building nimarray", "agents/", "kept up to date", nkDone):
+    nbText "The working rules of the repository, as the coding agents that build the library read them. A guide for agents that use nimarray is on the roadmap."
 
 if posts.len > 0:
   nbText: "## Latest posts"
