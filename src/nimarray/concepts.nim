@@ -34,10 +34,12 @@ type
     proc select(c, a, b: Self): Self
 
   Indexed* = concept
-    ## A backend whose elements can be read and written one at a time, in place.
+    ## A backend whose elements can be read and written in place: one at a time, or a whole
+    ## array over another (`write`, what `a[1 .. 2] = b` and `a += b` ask for).
     ## It can also be marked read-only.
     proc item(a: Self; index: openArray[int]): Scalar
     proc setItem(a: var Self; index: openArray[int]; s: Scalar)
+    proc write(a: var Self; b: Self)
     proc writeable(a: Self): bool
     proc lock(a: var Self)
 

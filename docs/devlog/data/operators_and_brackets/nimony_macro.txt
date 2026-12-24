@@ -1,0 +1,25 @@
+# What Nimony at the pin did with the brackets while they were a `macro` there: two runs of
+# `sh tools/nimonytest.sh` on 24 December 2026, and the lines of Nimony's source that explain it.
+
+## Run 1: tests/test_operators.nim has no `0 .. 6` anywhere. tools/conformance.nim, compiled
+## at the same time, has `y[0 .. 6] = y[1 .. 7]`.
+[Assertion Failure] the range 0 .. 6 is out of bounds for an axis of length 2
+ERROR cpu setitem_overlap int32/8/0..6=1..7: the library failed: a shape (8) cannot be written into a shape ()
+
+## Run 2, from an empty nimcache
+vfs: open failed: nimcache/macro_ix_0_braj2yj591.in.nif
+test_operators.nim(58, 27) Trace: instantiation from here
+../src/nimarray/brackets.nim(277, 79) Error: macro plugin execution failed
+
+## src/nimony/macro_plugin.nim, runMacroPlugin: one input file and one output file per macro,
+## whichever module calls it. Modules are compiled several at once.
+  let stem = macroFileStem(macroSym)
+  let inputPath = workCache / stem & ".in.nif"
+  let outputPath = workCache / stem & ".out.nif"
+  writeFile(inputPath, toString(args))
+
+## src/nimony/semos.nim, runPlugin: a plugin's files carry a checksum of the input.
+  let basename = c.g.config.nifcachePath / splitFile(pluginExe).name & "_" &
+    computeChecksum(pluginInput) & checksumA
+  let inputFile = basename & ".in.nif"
+  let outputFile = basename & ".out.nif"

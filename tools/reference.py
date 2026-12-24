@@ -341,6 +341,7 @@ def build() -> Cases:
         c.add("sum", f"{dt}/3x4-axis1-keepdims", {"x": m, "=axis": 1, "=keepdims": True})
         c.add("sum", f"{dt}/3x4-axes", {"x": m, "=axis": (0, 1)})
     build_thirty(c)
+    build_operators(c)
     return c
 
 
@@ -698,6 +699,179 @@ def build_thirty(c: Cases):
                      "complex floating", "numeric"]:
             c.add_call("isdtype", f"{dt}/{kind.replace(' ', '-')}", {"x": np.empty(0, dtype=dt), "kind": kind.replace(" ", "-")},
                        np.array(np.isdtype(np.dtype(dt), kind)))
+
+
+# ---------------------------------------------------------------------------------------------
+# operators and brackets (the step Operators and brackets)
+
+# What goes between the brackets, written as nimarray writes it (decisions 0026 and 0027): a
+# whole number, `^1` from the end, a range that includes its end, `_` for a whole axis, a step
+# after a bar, `new` for a new axis. One line per shape of the array it is tried on.
+INDICES = {
+    (7,): ["0", "3", "^1", "^7", "0..6", "1..3", "2..2", "3..2", "0..^1", "1..^2", "^3..^1", "^7..0",
+           "_", "0..6|2", "1..^1|3", "_|2", "_|-1", "_|-3", "^1..0|-1", "5..1|-2", "6..6|-1", "2..3|-1",
+           "new", "_,new", "new,1..2", "7..6"],
+    (3, 4): ["1", "^1", "1,2", "^1,^1", "0..1", "0..1,1..2", "_,0", "0..^1,0", "1,_", "^1,1..^1",
+             "_|2,1..^1|2", "_|-1,_|-1", "2..0|-1,^1", "_,new", "new", "1,new", "_,new,0", "1..0", "_,3..2",
+             "0,0..^1|3", "_,_"],
+    (2, 3, 4): ["1", "1,2", "1,2,3", "_,_,0", "_,1", "^1,_,1..2", "0..0,_|2,^1", "_,new,_,0", "1,1..^1,_|-2",
+                "new,_,new", "_,^1..0|-1"],
+}
+
+
+def nim_index(spec: str, shape: tuple[int, ...]) -> tuple:
+    """The index NumPy takes for what nimarray writes: every number counted from the start and
+    inside the axis, so that NumPy's own rules for negative numbers and clipping play no part."""
+    out, axis = [], 0
+    for part in spec.split(","):
+        if part == "new":
+            out.append(None)
+            continue
+        n = shape[axis]
+        axis += 1
+        step = 1
+        if "|" in part:
+            part, text = part.split("|")
+            step = int(text)
+        place = lambda t: n - int(t[1:]) if t.startswith("^") else int(t)
+        if part == "_":
+            out.append(slice(None, None, step))
+        elif ".." in part:
+            first, last = (place(t) for t in part.split(".."))
+            if step > 0:
+                out.append(slice(first, last + 1, step) if last >= first else slice(0, 0))
+            else:
+                out.append(slice(first, last - 1 if last > 0 else None, step) if first >= last else slice(0, 0))
+        else:
+            out.append(place(part))
+    return tuple(out)
+
+
+INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
+           "ifloordiv": np.floor_divide, "imod": np.remainder}
+
+
+def build_operators(c: Cases):
+    # the comparisons that were missing: every pair of edges, NaN and the two zeros included
+    for dt in FLOATS:
+        e1, e2 = pairs(float_edges(dt))
+        for f in ["less_equal", "greater", "greater_equal", "not_equal"]:
+            c.add(f, f"{dt}/edges", {"x1": e1, "x2": e2})
+    for dt in INTS:
+        e1, e2 = pairs(int_edges(dt))
+        for f in ["less_equal", "greater", "greater_equal", "not_equal"]:
+            c.add(f, f"{dt}/edges", {"x1": e1, "x2": e2})
+    for dt in ["float64", "int8", "uint64"]:
+        for s1, s2 in BROADCASTS:
+            x1 = shaped(f"broadcast/{dt}/1/{s1}{s2}", dt, s1)
+            x2 = shaped(f"broadcast/{dt}/2/{s1}{s2}", dt, s2)
+            for f in ["less_equal", "greater", "greater_equal", "not_equal"]:
+                c.add(f, f"broadcast/{dt}/{shape_label(s1)}+{shape_label(s2)}", {"x1": x1, "x2": x2})
+    b1, b2 = pairs(np.array([False, True]))
+    for f in ["equal", "not_equal", "less", "less_equal", "greater", "greater_equal"]:
+        c.add(f, "bool/all", {"x1": b1, "x2": b2})
+    for a, b in [("int8", "float32"), ("uint8", "int64"), ("bool", "float64"), ("int16", "uint32")]:
+        for f in ["less_equal", "greater", "greater_equal", "not_equal", "equal", "less"]:
+            c.add(f, f"mixed/{a}+{b}", {"x1": mixed_values(f"cmp/{a}+{b}/1", a), "x2": mixed_values(f"cmp/{a}+{b}/2", b)})
+
+    # a number on either side: it takes the array's dtype, as a Python number does in NumPy 2
+    for dt in REAL:
+        x = shaped(f"number/{dt}", dt, (2, 3))
+        whole = [] if dt == "bool" else ["add", "subtract", "multiply"]
+        if dt in INTS or dt in ("int16", "uint16", "uint32"):
+            whole += ["floor_divide", "remainder"]
+        for f in whole:
+            c.add(f, f"number/{dt}/array-3", {"x1": x, "x2": 3})
+            c.add(f, f"number/{dt}/3-array", {"x1": 3, "x2": x + (1 if f in ("floor_divide", "remainder") else 0)})
+        if dt == "bool":
+            c.add("add", "number/bool/array-3", {"x1": x, "x2": 3})
+        for f in ["add", "subtract", "multiply"] + (["divide"] if dt.startswith("float") else []):
+            c.add(f, f"number/{dt}/array-0.3", {"x1": x, "x2": 0.3})
+            c.add(f, f"number/{dt}/0.3-array", {"x1": 0.3, "x2": x})
+        if dt.startswith("float"):
+            c.add("divide", f"number/{dt}/array-4", {"x1": x, "x2": 4})
+            c.add("add", f"number/{dt}/array-1e300", {"x1": x, "x2": 1e300})
+        for f in ["equal", "not_equal", "less", "less_equal", "greater", "greater_equal"]:
+            if dt != "bool":
+                c.add(f, f"number/{dt}/array-3", {"x1": x, "x2": 3})
+                c.add(f, f"number/{dt}/3-array", {"x1": 3, "x2": x})
+            c.add(f, f"number/{dt}/array-0.5", {"x1": x, "x2": 0.5})
+            c.add(f, f"number/{dt}/0.5-array", {"x1": 0.5, "x2": x})
+    for dt in ["int8", "uint8", "int16", "uint16"]:
+        x = shaped(f"number/{dt}", dt, (2, 3))
+        for f in ["equal", "less", "greater_equal"]:
+            # a whole number the dtype cannot hold: NumPy compares it all the same
+            c.add(f, f"number/{dt}/array-70000", {"x1": x, "x2": 70000})
+            c.add(f, f"number/{dt}/70000-array", {"x1": 70000, "x2": x})
+    for dt in ["int8", "int64", "float32"]:
+        x = shaped(f"number/{dt}", dt, (2, 3))
+        for f in ["add", "multiply", "less"]:
+            c.add(f, f"number/{dt}/array-minus2", {"x1": x, "x2": -2})
+
+    # the brackets, read
+    for dt in ["float64", "int16", "bool"]:
+        for shape, specs in INDICES.items():
+            x = shaped(f"getitem/{dt}/{shape}", dt, shape)
+            for spec in specs:
+                c.add_call("getitem", f"{dt}/{shape_label(shape)}/{spec}", {"x": x, "index": spec},
+                           x[nim_index(spec, shape)])
+
+    # the brackets, written: the array after `x[index] = value`
+    def written(x, spec, value):
+        out = x.copy()
+        out[nim_index(spec, x.shape)] = value
+        return out
+    for dt in ["float64", "int16", "uint8", "bool"]:
+        x = shaped(f"setitem/{dt}", dt, (3, 4))
+        row = shaped(f"setitem/{dt}/row", dt, (4,))
+        block = shaped(f"setitem/{dt}/block", dt, (2, 2))
+        column = shaped(f"setitem/{dt}/column", dt, (3, 1))
+        number = True if dt == "bool" else 7
+        for spec, value in [("1", row), ("^1", row), ("_", row), ("0..1,1..2", block), ("_|2,2..^1", block),
+                            ("_,1..2", column), ("_|-1", row), ("1,2", number), ("_,0", number),
+                            ("0..1", number), ("^1,_|2", number), ("_", number), ("1..0", number),
+                            ("_,^1", column[:, 0]), ("2..0|-1,0", column[:, 0])]:
+            label = "number" if not isinstance(value, np.ndarray) else shape_label(value.shape)
+            c.add_call("setitem", f"{dt}/3x4/{spec}={label}", {"x": x, "index": spec, "value": value},
+                       written(x, spec, value))
+    xf = shaped("setitem/float32", "float32", (3, 4))
+    c.add_call("setitem", "float32/3x4/1=0.3", {"x": xf, "index": "1", "value": 0.3}, written(xf, "1", 0.3))
+    c.add_call("setitem", "float32/3x4/_,0=int8", {"x": xf, "index": "_,0", "value": shaped("setitem/i8", "int8", (3,))},
+               written(xf, "_,0", shaped("setitem/i8", "int8", (3,))))
+    xi = shaped("setitem/int64", "int64", (3, 4))
+    c.add_call("setitem", "int64/3x4/1=uint8", {"x": xi, "index": "1", "value": shaped("setitem/u8", "uint8", (4,))},
+               written(xi, "1", shaped("setitem/u8", "uint8", (4,))))
+    # a part written with another part of the same array: NumPy reads it whole first
+    xo = np.arange(8, dtype="int32")
+    c.add_call("setitem_overlap", "int32/8/1..7=0..6", {"x": xo}, written(xo, "1..7", xo[0:7].copy()))
+    c.add_call("setitem_overlap", "int32/8/0..6=1..7", {"x": xo}, written(xo, "0..6", xo[1:8].copy()))
+
+    # in place: the left array after `x1 op= x2`. NumPy keeps its dtype and its shape.
+    def after(f, x1, view, x2):
+        base = x1.copy()
+        target = VIEWS[view](base)
+        with np.errstate(all="ignore"):
+            INPLACE[f](target, x2, out=target, casting="same_kind")
+        return target
+    for dt in ["float64", "float32", "int8", "int64", "uint8", "uint64"]:
+        x1 = shaped(f"inplace/{dt}/1", dt, (3, 4))
+        x2 = shaped(f"inplace/{dt}/2", dt, (3, 4))
+        row = shaped(f"inplace/{dt}/row", dt, (4,))
+        names = ["iadd", "isub", "imul"] + (["itruediv"] if dt.startswith("float") else ["ifloordiv", "imod"])
+        for f in names:
+            c.add_call(f, f"{dt}/3x4", {"x1": x1, "view": "whole", "x2": x2}, after(f, x1, "whole", x2))
+            c.add_call(f, f"{dt}/3x4-row", {"x1": x1, "view": "whole", "x2": row}, after(f, x1, "whole", row))
+            c.add_call(f, f"{dt}/3x4-number", {"x1": x1, "view": "whole", "x2": 3}, after(f, x1, "whole", 3))
+            c.add_call(f, f"{dt}/3x4-reversed", {"x1": x1, "view": "reversed", "x2": x2}, after(f, x1, "reversed", x2))
+            c.add_call(f, f"{dt}/3x4-every-second-number", {"x1": x1, "view": "every-second", "x2": 3},
+                       after(f, x1, "every-second", 3))
+        if dt.startswith("float"):
+            c.add_call("imul", f"{dt}/3x4-0.3", {"x1": x1, "view": "whole", "x2": 0.3}, after("imul", x1, "whole", 0.3))
+    # the dtypes NumPy lets an in-place answer be written back as (`same_kind`)
+    for a, b in [("int8", "int64"), ("int8", "uint8"), ("float32", "float64"), ("float32", "int64"),
+                 ("int64", "bool"), ("uint8", "uint64"), ("float64", "uint64"), ("int16", "uint32")]:
+        x1, x2 = mixed_values(f"inplace/{a}+{b}/1", a), mixed_values(f"inplace/{a}+{b}/2", b)
+        c.add_call("iadd", f"mixed/{a}+={b}", {"x1": x1, "view": "whole", "x2": x2}, after("iadd", x1, "whole", x2))
 
 
 # How far, in units in the last place, an implementation may be from the stored value

@@ -72,6 +72,7 @@ proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B {.canFail.} = binary(op,
 proc astypeOn[B: Elementwise](a: B; to: DType; copy: bool): B {.canFail.} = astype(a, to, copy)
 proc itemOn[B: Indexed](a: B; index: openArray[int]): Scalar {.canFail.} = item(a, index)
 proc setItemOn[B: Indexed](a: var B; index: openArray[int]; s: Scalar) {.canFail.} = setItem(a, index, s)
+proc writeOn[B: Indexed](a: var B; b: B) {.canFail.} = write(a, b)
 proc writeableOn[B: Indexed](a: B): bool = writeable(a)
 proc lockOn[B: Indexed](a: var B) = lock(a)
 proc stridesOn[B: Viewed](a: B): seq[int] = strides(a)
@@ -277,6 +278,27 @@ proc setItem*(a: var Array; index: openArray[int]; s: Scalar) {.canFail.} =
   ## ```
   case a.bk
   of bkCpu: setItemOn(a.cpu, index, s)
+  of bkTape: lacks(a.bk, "indexing: its arrays are not written to")
+
+proc write*(a, b: Array) {.canFail.} =
+  ## Writes the numbers of `b` over those of `a`, in place: every array that shares `a`'s
+  ## numbers sees them (NumPy's `a[...] = b`, or `np.copyto(a, b)`). `b` has `a`'s dtype, and
+  ## a shape that broadcasts to `a`'s. It is the one request behind `a[1 .. 2] = b` and
+  ## `a += b`. Fails on an array that is read-only, and on a backend that is not indexed.
+  ##
+  ## ```nim
+  ## let a = zeros(@[2, 3], dtInt64)
+  ## write(slice(a, 0, 1, 2), asarray(@[7, 8, 9]))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [[0, 0, 0], [7, 8, 9]]
+  ## ```
+  sameBackend("write", a, b)
+  case a.bk
+  of bkCpu:
+    var target = a.cpu
+    writeOn(target, b.cpu)
   of bkTape: lacks(a.bk, "indexing: its arrays are not written to")
 
 proc writeable*(a: Array): bool =

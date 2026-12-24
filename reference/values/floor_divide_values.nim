@@ -174,4 +174,84 @@ tol 0
 in x1 uint64 1,1 : 18446744073709551615
 in x2 uint64 1 : 18446744073709551615
 out uint64 1,1 : 1
+case number/int8/array-3
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 int 3
+out int8 2,3 : 42 -43 1 -25 -22 -26
+case number/int8/3-array
+tol 0
+arg x1 int 3
+in x2 int8 2,3 : -128 -127 5 -73 -65 -76
+out int8 2,3 : -1 -1 0 -1 -1 -1
+case number/int16/array-3
+tol 0
+in x1 int16 2,3 : 32767 -32768 91 17 -44 93
+arg x2 int 3
+out int16 2,3 : 10922 -10923 30 5 -15 31
+case number/int16/3-array
+tol 0
+arg x1 int 3
+in x2 int16 2,3 : -32768 -32767 92 18 -43 94
+out int16 2,3 : -1 -1 0 0 -1 0
+case number/int32/array-3
+tol 0
+in x1 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+arg x2 int 3
+out int32 2,3 : 715827882 -715827883 8 18 7 -29
+case number/int32/3-array
+tol 0
+arg x1 int 3
+in x2 int32 2,3 : -2147483648 -2147483647 25 56 23 -84
+out int32 2,3 : -1 -1 0 0 0 -1
+case number/int64/array-3
+tol 0
+in x1 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 int 3
+out int64 2,3 : 3074457345618258602 -3074457345618258603 -26 4 24 10
+case number/int64/3-array
+tol 0
+arg x1 int 3
+in x2 int64 2,3 : -9223372036854775808 -9223372036854775807 -76 13 74 32
+out int64 2,3 : -1 -1 -1 0 0 0
+case number/uint8/array-3
+tol 0
+in x1 uint8 2,3 : 255 0 93 45 10 28
+arg x2 int 3
+out uint8 2,3 : 85 0 31 15 3 9
+case number/uint8/3-array
+tol 0
+arg x1 int 3
+in x2 uint8 2,3 : 0 1 94 46 11 29
+out uint8 2,3 : 0 3 0 0 0 0
+case number/uint16/array-3
+tol 0
+in x1 uint16 2,3 : 65535 0 2 63 59 11
+arg x2 int 3
+out uint16 2,3 : 21845 0 0 21 19 3
+case number/uint16/3-array
+tol 0
+arg x1 int 3
+in x2 uint16 2,3 : 0 1 3 64 60 12
+out uint16 2,3 : 0 3 1 0 0 0
+case number/uint32/array-3
+tol 0
+in x1 uint32 2,3 : 4294967295 0 82 57 10 76
+arg x2 int 3
+out uint32 2,3 : 1431655765 0 27 19 3 25
+case number/uint32/3-array
+tol 0
+arg x1 int 3
+in x2 uint32 2,3 : 0 1 83 58 11 77
+out uint32 2,3 : 0 3 0 0 0 0
+case number/uint64/array-3
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+arg x2 int 3
+out uint64 2,3 : 6148914691236517205 0 7 12 31 8
+case number/uint64/3-array
+tol 0
+arg x1 int 3
+in x2 uint64 2,3 : 0 1 24 39 96 27
+out uint64 2,3 : 0 3 0 0 0 0
 """

@@ -574,4 +574,244 @@ tol 0
 in x1 int8 3,1 : 127 -128 8
 in x2 float32 4 : 3feb03dc 3f074c72 be0815ef 3f8334ed
 out float32 3,4 : 4300d608 42ff0e99 42fdbbf5 4300066a c2fc53f1 c2fef167 c3002205 c2fdf32c 411d607c 410874c7 40fbbf51 4110669e
+case number/bool/array-3
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 int 3
+out int64 2,3 : 3 3 4 3 4 3
+case number/bool/array-0.3
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 float 3fd3333333333333
+out float64 2,3 : 3fd3333333333333 3fd3333333333333 3ff4cccccccccccd 3fd3333333333333 3ff4cccccccccccd 3fd3333333333333
+case number/bool/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 bool 2,3 : 0 0 1 0 1 0
+out float64 2,3 : 3fd3333333333333 3fd3333333333333 3ff4cccccccccccd 3fd3333333333333 3ff4cccccccccccd 3fd3333333333333
+case number/int8/array-3
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 int 3
+out int8 2,3 : -126 -125 7 -71 -63 -74
+case number/int8/3-array
+tol 0
+arg x1 int 3
+in x2 int8 2,3 : 127 -128 4 -74 -66 -77
+out int8 2,3 : -126 -125 7 -71 -63 -74
+case number/int8/array-0.3
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 float 3fd3333333333333
+out float64 2,3 : 405fd33333333333 c05feccccccccccd 4011333333333333 c0526ccccccccccd c0506ccccccccccd c0532ccccccccccd
+case number/int8/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 int8 2,3 : 127 -128 4 -74 -66 -77
+out float64 2,3 : 405fd33333333333 c05feccccccccccd 4011333333333333 c0526ccccccccccd c0506ccccccccccd c0532ccccccccccd
+case number/int16/array-3
+tol 0
+in x1 int16 2,3 : 32767 -32768 91 17 -44 93
+arg x2 int 3
+out int16 2,3 : -32766 -32765 94 20 -41 96
+case number/int16/3-array
+tol 0
+arg x1 int 3
+in x2 int16 2,3 : 32767 -32768 91 17 -44 93
+out int16 2,3 : -32766 -32765 94 20 -41 96
+case number/int16/array-0.3
+tol 0
+in x1 int16 2,3 : 32767 -32768 91 17 -44 93
+arg x2 float 3fd3333333333333
+out float64 2,3 : 40dfffd333333333 c0dfffeccccccccd 4056d33333333333 40314ccccccccccd c045d9999999999a 4057533333333333
+case number/int16/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 int16 2,3 : 32767 -32768 91 17 -44 93
+out float64 2,3 : 40dfffd333333333 c0dfffeccccccccd 4056d33333333333 40314ccccccccccd c045d9999999999a 4057533333333333
+case number/int32/array-3
+tol 0
+in x1 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+arg x2 int 3
+out int32 2,3 : -2147483646 -2147483645 27 58 25 -82
+case number/int32/3-array
+tol 0
+arg x1 int 3
+in x2 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+out int32 2,3 : -2147483646 -2147483645 27 58 25 -82
+case number/int32/array-0.3
+tol 0
+in x1 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+arg x2 float 3fd3333333333333
+out float64 2,3 : 41dfffffffd33333 c1dfffffffeccccd 40384ccccccccccd 404ba66666666666 40364ccccccccccd c0552ccccccccccd
+case number/int32/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 int32 2,3 : 2147483647 -2147483648 24 55 22 -85
+out float64 2,3 : 41dfffffffd33333 c1dfffffffeccccd 40384ccccccccccd 404ba66666666666 40364ccccccccccd c0552ccccccccccd
+case number/int64/array-3
+tol 0
+in x1 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 int 3
+out int64 2,3 : -9223372036854775806 -9223372036854775805 -74 15 76 34
+case number/int64/3-array
+tol 0
+arg x1 int 3
+in x2 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+out int64 2,3 : -9223372036854775806 -9223372036854775805 -74 15 76 34
+case number/int64/array-0.3
+tol 0
+in x1 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 float 3fd3333333333333
+out float64 2,3 : 43e0000000000000 c3e0000000000000 c0532ccccccccccd 402899999999999a 4052533333333333 403f4ccccccccccd
+case number/int64/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+out float64 2,3 : 43e0000000000000 c3e0000000000000 c0532ccccccccccd 402899999999999a 4052533333333333 403f4ccccccccccd
+case number/uint8/array-3
+tol 0
+in x1 uint8 2,3 : 255 0 93 45 10 28
+arg x2 int 3
+out uint8 2,3 : 2 3 96 48 13 31
+case number/uint8/3-array
+tol 0
+arg x1 int 3
+in x2 uint8 2,3 : 255 0 93 45 10 28
+out uint8 2,3 : 2 3 96 48 13 31
+case number/uint8/array-0.3
+tol 0
+in x1 uint8 2,3 : 255 0 93 45 10 28
+arg x2 float 3fd3333333333333
+out float64 2,3 : 406fe9999999999a 3fd3333333333333 4057533333333333 4046a66666666666 402499999999999a 403c4ccccccccccd
+case number/uint8/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 uint8 2,3 : 255 0 93 45 10 28
+out float64 2,3 : 406fe9999999999a 3fd3333333333333 4057533333333333 4046a66666666666 402499999999999a 403c4ccccccccccd
+case number/uint16/array-3
+tol 0
+in x1 uint16 2,3 : 65535 0 2 63 59 11
+arg x2 int 3
+out uint16 2,3 : 2 3 5 66 62 14
+case number/uint16/3-array
+tol 0
+arg x1 int 3
+in x2 uint16 2,3 : 65535 0 2 63 59 11
+out uint16 2,3 : 2 3 5 66 62 14
+case number/uint16/array-0.3
+tol 0
+in x1 uint16 2,3 : 65535 0 2 63 59 11
+arg x2 float 3fd3333333333333
+out float64 2,3 : 40efffe99999999a 3fd3333333333333 4002666666666666 404fa66666666666 404da66666666666 402699999999999a
+case number/uint16/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 uint16 2,3 : 65535 0 2 63 59 11
+out float64 2,3 : 40efffe99999999a 3fd3333333333333 4002666666666666 404fa66666666666 404da66666666666 402699999999999a
+case number/uint32/array-3
+tol 0
+in x1 uint32 2,3 : 4294967295 0 82 57 10 76
+arg x2 int 3
+out uint32 2,3 : 2 3 85 60 13 79
+case number/uint32/3-array
+tol 0
+arg x1 int 3
+in x2 uint32 2,3 : 4294967295 0 82 57 10 76
+out uint32 2,3 : 2 3 85 60 13 79
+case number/uint32/array-0.3
+tol 0
+in x1 uint32 2,3 : 4294967295 0 82 57 10 76
+arg x2 float 3fd3333333333333
+out float64 2,3 : 41efffffffe9999a 3fd3333333333333 4054933333333333 404ca66666666666 402499999999999a 4053133333333333
+case number/uint32/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 uint32 2,3 : 4294967295 0 82 57 10 76
+out float64 2,3 : 41efffffffe9999a 3fd3333333333333 4054933333333333 404ca66666666666 402499999999999a 4053133333333333
+case number/uint64/array-3
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+arg x2 int 3
+out uint64 2,3 : 2 3 26 41 98 29
+case number/uint64/3-array
+tol 0
+arg x1 int 3
+in x2 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+out uint64 2,3 : 2 3 26 41 98 29
+case number/uint64/array-0.3
+tol 0
+in x1 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+arg x2 float 3fd3333333333333
+out float64 2,3 : 43f0000000000000 3fd3333333333333 40374ccccccccccd 4043266666666666 4057d33333333333 403a4ccccccccccd
+case number/uint64/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 uint64 2,3 : 18446744073709551615 0 23 38 95 26
+out float64 2,3 : 43f0000000000000 3fd3333333333333 40374ccccccccccd 4043266666666666 4057d33333333333 403a4ccccccccccd
+case number/float32/array-3
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 int 3
+out float32 2,3 : 3fcb0b91 409a0bdd 408a36cd 3f93cd0a 4088b0a8 3fcf76ab
+case number/float32/3-array
+tol 0
+arg x1 int 3
+in x2 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+out float32 2,3 : 3fcb0b91 409a0bdd 408a36cd 3f93cd0a 4088b0a8 3fcf76ab
+case number/float32/array-0.3
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 float 3fd3333333333333
+out float32 2,3 : bf8e8e08 40074aed 3fcf419c bfc5cc90 3fc92904 bf8a22ee
+case number/float32/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+out float32 2,3 : bf8e8e08 40074aed 3fcf419c bfc5cc90 3fc92904 bf8a22ee
+case number/float32/array-1e300
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 float 7e37e43c8800759c
+out float32 2,3 : 7f800000 7f800000 7f800000 7f800000 7f800000 7f800000
+case number/float64/array-3
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 int 3
+out float64 2,3 : 4001becae05675dd 401106d10964045c 4013689e56737a86 3ff9e2d317677b3c 4012300a2c040c21 4012a6f3a26f0b1f
+case number/float64/3-array
+tol 0
+arg x1 int 3
+in x2 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+out float64 2,3 : 4001becae05675dd 401106d10964045c 4013689e56737a86 3ff9e2d317677b3c 4012300a2c040c21 4012a6f3a26f0b1f
+case number/float64/array-0.3
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 float 3fd3333333333333
+out float64 2,3 : bfded675ca191de5 3ff8e810f25cde3f 400137a3134d5b71 bff150601bcbb7f7 3ffd8cf57cdcfd51 3fff689b5688f949
+case number/float64/0.3-array
+tol 0
+arg x1 float 3fd3333333333333
+in x2 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+out float64 2,3 : bfded675ca191de5 3ff8e810f25cde3f 400137a3134d5b71 bff150601bcbb7f7 3ffd8cf57cdcfd51 3fff689b5688f949
+case number/float64/array-1e300
+tol 0
+in x1 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 float 7e37e43c8800759c
+out float64 2,3 : 7e37e43c8800759c 7e37e43c8800759c 7e37e43c8800759c 7e37e43c8800759c 7e37e43c8800759c 7e37e43c8800759c
+case number/int8/array-minus2
+tol 0
+in x1 int8 2,3 : 127 -128 4 -74 -66 -77
+arg x2 int -2
+out int8 2,3 : 125 126 2 -76 -68 -79
+case number/int64/array-minus2
+tol 0
+in x1 int64 2,3 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 int -2
+out int64 2,3 : 9223372036854775805 9223372036854775806 -79 10 71 29
+case number/float32/array-minus2
+tol 0
+in x1 float32 2,3 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 int -2
+out float32 2,3 : c05a7a38 be3e8468 bf2e4996 c076197b bf3a7ac4 c05844aa
 """

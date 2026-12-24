@@ -146,7 +146,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   procedure.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
-  NumPy's shape, strides, offset and sharing for 1096 chains of views, and
+  NumPy's shape, strides, offset and sharing for 1720 chains of views, and
   `tests/test_views.nim` compares all of them. A new kind of view adds its operation to both.
 - One element is a `Scalar` (`src/nimarray/scalars.nim`; decision 0022), read and written
   with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is

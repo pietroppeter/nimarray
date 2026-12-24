@@ -90,39 +90,39 @@
   },
   {
    "name": "__abs__",
-   "nim": "__abs__",
+   "nim": "abs",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`abs(a)`: Nim has no operator for it, and Python's is the function too. Not every dtype yet (no complex), as for `abs`."
   },
   {
    "name": "__add__",
-   "nim": "__add__",
+   "nim": "+",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a + b`, with a number on either side: it takes the array's dtype, as a Python number does in NumPy. On both backends, with the referee's cases on the three targets. Not every dtype yet (no complex), as for `add`."
   },
   {
    "name": "__and__",
-   "nim": "__and__",
+   "nim": "and",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a and b` for arrays of bools (`logicalAnd`). The bitwise functions, for integers, are not here yet."
   },
   {
    "name": "__array_namespace__",
@@ -138,15 +138,15 @@
   },
   {
    "name": "__bool__",
-   "nim": "__bool__",
+   "nim": "toBool",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> bool",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`toBool(a)`, for an array of one element: `toBool(all(a == b))`."
   },
   {
    "name": "__complex__",
@@ -186,55 +186,55 @@
   },
   {
    "name": "__eq__",
-   "nim": "__eq__",
+   "nim": "==",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a == b` is an array of bools, with a number on either side. A whole number the dtype cannot hold still compares, as in NumPy. Not every dtype yet (no complex), as for `equal`."
   },
   {
    "name": "__float__",
-   "nim": "__float__",
+   "nim": "toFloat",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> float",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`toFloat(a)`, for an array of one element."
   },
   {
    "name": "__floordiv__",
-   "nim": "__floordiv__",
+   "nim": "//",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a // b`, spelled as in Python (Nim's `div` rounds towards zero), for integers, with a number on either side. Floats are not here yet, as for `floorDivide`."
   },
   {
    "name": "__ge__",
-   "nim": "__ge__",
+   "nim": "<=",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a >= b`: Nim reads it as `b <= a`, so it comes with `<=`. Not every dtype yet (no complex), as for `greaterEqual`."
   },
   {
    "name": "__getitem__",
-   "nim": "__getitem__",
+   "nim": "[]",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
@@ -242,19 +242,19 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "As `item(a, [i, j])` for one element (a `Scalar`, decision 0022) and `slice(a, axis, start, stop, step)` for a view along one axis. The brackets, an integer that drops an axis, an ellipsis and an array as index are not here yet."
+   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`. A view, on both backends, with the referee's cases on the three targets. An ellipsis and an array as index (of integers, or a mask) are not here yet: `take` and `where`."
   },
   {
    "name": "__gt__",
-   "nim": "__gt__",
+   "nim": "<",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a > b`: Nim reads it as `b < a`, so it comes with `<`. Not every dtype yet (no complex), as for `greater`."
   },
   {
    "name": "__index__",
@@ -270,39 +270,39 @@
   },
   {
    "name": "__int__",
-   "nim": "__int__",
+   "nim": "toInt",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> int",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`toInt(a)`, for an array of one element."
   },
   {
    "name": "__invert__",
-   "nim": "__invert__",
+   "nim": "not",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`not a` for an array of bools (`logicalNot`). The bitwise functions, for integers, are not here yet."
   },
   {
    "name": "__le__",
-   "nim": "__le__",
+   "nim": "<=",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a <= b`, with a number on either side. Not every dtype yet (no complex), as for `lessEqual`."
   },
   {
    "name": "__lshift__",
@@ -318,87 +318,87 @@
   },
   {
    "name": "__lt__",
-   "nim": "__lt__",
+   "nim": "<",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a < b`, with a number on either side. Not every dtype yet (no complex), as for `less`."
   },
   {
    "name": "__matmul__",
-   "nim": "__matmul__",
+   "nim": "@",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`x @ w`, spelled as in Python. Nim's `@` binds more loosely than every other operator, so beside another operator the product needs parentheses, `(x @ w) + b`, and a program that leaves them out does not compile (decision 0029, proposed)."
   },
   {
    "name": "__mod__",
-   "nim": "__mod__",
+   "nim": "%",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a % b`, spelled as in Python (Nim's `mod` has the sign of the dividend), for integers, with a number on either side. Floats are not here yet, as for `remainder`."
   },
   {
    "name": "__mul__",
-   "nim": "__mul__",
+   "nim": "*",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a * b`, element by element, with a number on either side. On both backends, with the referee's cases on the three targets. Not every dtype yet (no complex), as for `multiply`."
   },
   {
    "name": "__ne__",
-   "nim": "__ne__",
+   "nim": "==",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a != b`: Nim reads it as `not (a == b)`, so it comes with `==` and `not`. Not every dtype yet (no complex), as for `notEqual`."
   },
   {
    "name": "__neg__",
-   "nim": "__neg__",
+   "nim": "-",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`-a`. Not every dtype yet (no complex), as for `negative`."
   },
   {
    "name": "__or__",
-   "nim": "__or__",
+   "nim": "or",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a or b` for arrays of bools (`logicalOr`). The bitwise functions, for integers, are not here yet."
   },
   {
    "name": "__pos__",
@@ -422,7 +422,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "A power is not here yet: neither `pow` nor an operator (Nim's own spelling is `^`)."
   },
   {
    "name": "__rshift__",
@@ -438,7 +438,7 @@
   },
   {
    "name": "__setitem__",
-   "nim": "__setitem__",
+   "nim": "[]=",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
@@ -446,43 +446,43 @@
    "accuracy": "",
    "numpy": true,
    "status": "started",
-   "note": "As `setItem(a, [i, j], value)` for one element; writing a whole slice is not here yet."
+   "note": "`a[1, _] = x`, an array that broadcasts or one number, with the referee's cases on the three targets. On the CPU backend: the tape is not written to. An array as index is not here yet."
   },
   {
    "name": "__sub__",
-   "nim": "__sub__",
+   "nim": "-",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a - b`, with a number on either side. On both backends, with the referee's cases on the three targets. Not every dtype yet (no complex), as for `subtract`."
   },
   {
    "name": "__truediv__",
-   "nim": "__truediv__",
+   "nim": "/",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a / b` for floats, with a number on either side. An array of integers divided by another, which NumPy answers with `float64`, is not here yet, as for `divide`."
   },
   {
    "name": "__xor__",
-   "nim": "__xor__",
+   "nim": "xor",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, other: Union[int, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`a xor b` for arrays of bools (`logicalXor`). The bitwise functions, for integers, are not here yet."
   },
   {
    "name": "to_device",
@@ -1153,8 +1153,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`less`, the other way round. On both backends, with the referee's cases on the three targets; no complex yet."
   },
   {
    "name": "greater_equal",
@@ -1165,8 +1165,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`lessEqual`, the other way round. On both backends, with the referee's cases on the three targets; no complex yet."
   },
   {
    "name": "hypot",
@@ -1249,8 +1249,8 @@
    "signature": "(x1: Union[array, int, float], x2: Union[array, int, float], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "On both backends, with broadcasting, with the referee's cases on the three targets; no complex yet."
   },
   {
    "name": "log",
@@ -1429,8 +1429,8 @@
    "signature": "(x1: Union[array, int, float, complex, bool], x2: Union[array, int, float, complex, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`logicalNot` of `equal`. On both backends, with the referee's cases on the three targets; no complex yet."
   },
   {
    "name": "positive",

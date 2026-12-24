@@ -699,28 +699,40 @@ proc logic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
     pairs(w): o.b[k] = x.b[i] != y.b[j]
   of bLogicalOr, bMaximum:
     pairs(w): o.b[k] = x.b[i] or y.b[j]
+  of bEqual:
+    pairs(w): o.b[k] = x.b[i] == y.b[j]
+  of bLess:
+    pairs(w): o.b[k] = not x.b[i] and y.b[j]      # false is less than true
+  of bLessEqual:
+    pairs(w): o.b[k] = not x.b[i] or y.b[j]
   else: discard
 
 proc floatComparison(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   floatTrio(x, y, x):
     if op == bEqual:
       pairs(w): o.b[k] = xget(i) == yget(j)
-    else:
+    elif op == bLess:
       pairs(w): o.b[k] = xget(i) < yget(j)
+    else:
+      pairs(w): o.b[k] = xget(i) <= yget(j)
 
 proc signedComparison(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   signedTrio(x, y, x):
     if op == bEqual:
       pairs(w): o.b[k] = xget(i) == yget(j)
-    else:
+    elif op == bLess:
       pairs(w): o.b[k] = xget(i) < yget(j)
+    else:
+      pairs(w): o.b[k] = xget(i) <= yget(j)
 
 proc unsignedComparison(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   unsignedTrio(x, y, x):
     if op == bEqual:
       pairs(w): o.b[k] = xget(i) == yget(j)
-    else:
+    elif op == bLess:
       pairs(w): o.b[k] = xget(i) < yget(j)
+    else:
+      pairs(w): o.b[k] = xget(i) <= yget(j)
 
 proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   ## `op` on every pair of elements of two arrays of one dtype, into a new array. The shapes
@@ -1014,6 +1026,61 @@ proc sharesMemory*(a, b: CpuArray): bool =
   ## true false
   ## ```
   result = a.buf == b.buf
+
+proc write*(a: var CpuArray; b: CpuArray) {.canFail.} =
+  ## Writes the items of `b` over those of `a`, in place: every array that shares `a`'s numbers
+  ## sees them. `b` has `a`'s dtype and a shape that broadcasts to `a`'s; when the two share
+  ## numbers, `b` is read whole first. It is what `a[1 .. 2] = b` and `a += b` ask for. Fails
+  ## on an array that is read-only.
+  ##
+  ## ```nim
+  ## var a = zeros(@[2, 3], dtInt64, bkCpu)
+  ## var row = slice(a, 0, 1, 2)
+  ## write(row, asarray(@[7, 8, 9]))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [[0, 0, 0], [7, 8, 9]]
+  ## ```
+  if not writeable(a):
+    if a.readOnly: fail("this array is a broadcast view, which is read-only: write to a copy of it")
+    else: fail("this array is read-only: write to a copy of it")
+  if dtype(a) != dtype(b):
+    fail("writing " & name(dtype(b)) & " into an array of " & name(dtype(a)) & " without a conversion")
+  var source = b
+  if sharesMemory(a, b): source = copy(b)
+  var ok = false
+  let strides = broadcastStrides(source.shape, source.strides, a.shape, ok)
+  if not ok:
+    fail("a shape " & shapeText(source.shape) & " cannot be written into a shape " & shapeText(a.shape))
+  let o = a.buf
+  let x = source.buf
+  var w = emptyWalk()
+  walk2(w, a.shape, a.strides, a.offset, strides, source.offset)
+  case o.dtype
+  of dtBool:
+    pairs(w): o.b[i] = x.b[j]
+  of dtInt8:
+    pairs(w): o.i8[i] = x.i8[j]
+  of dtInt16:
+    pairs(w): o.i16[i] = x.i16[j]
+  of dtInt32:
+    pairs(w): o.i32[i] = x.i32[j]
+  of dtInt64:
+    pairs(w): o.i64[i] = x.i64[j]
+  of dtUint8:
+    pairs(w): o.u8[i] = x.u8[j]
+  of dtUint16:
+    pairs(w): o.u16[i] = x.u16[j]
+  of dtUint32:
+    pairs(w): o.u32[i] = x.u32[j]
+  of dtUint64:
+    pairs(w): o.u64[i] = x.u64[j]
+  of dtFloat32:
+    pairs(w): o.f32[i] = x.f32[j]
+  of dtFloat64:
+    pairs(w): o.f64[i] = x.f64[j]
+  of dtComplex64, dtComplex128: discard
 
 proc reshape*(a: CpuArray; shape: seq[int]; mode: CopyMode): CpuArray {.canFail.} =
   ## The same items in the same reading order, in another shape. A view when some strides can

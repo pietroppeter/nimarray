@@ -1,0 +1,148 @@
+## Operators and brackets: what the referee's values do not say. The dtype a number takes
+## beside an array, what the in-place operators and the writes through brackets share and
+## refuse, that a view through brackets copies nothing, what fails between the brackets, and
+## that the brackets are written the same on every backend. The values are the referee's
+## business (tests/test_referee.nim).
+import std/assertions
+import nimarray
+
+include nimarray/compat/canfail
+
+proc sameInts(a, b: seq[int]): bool =
+  result = a.len == b.len
+  if result:
+    var k = 0
+    while k < a.len:
+      if a[k] != b[k]: result = false
+      k = k + 1
+
+proc main() {.canFail.} =
+  for backend in Backend:
+    let small = asarray(@[1, 2, 3], dtInt8, backend)
+    let floats = asarray(@[0.5, 1.5], dtFloat32, backend)
+    let bools = asarray(@[true, false], backend)
+
+    # a number beside an array takes the array's dtype
+    assert dtype(small + 1) == dtInt8 and dtype(1 + small) == dtInt8 and backend(small + 1) == backend
+    assert dtype(small + 0.5) == dtFloat64 and dtype(0.5 * small) == dtFloat64
+    assert dtype(floats + 1) == dtFloat32 and dtype(floats * 0.5) == dtFloat32 and dtype(2.0 / floats) == dtFloat32
+    assert dtype(bools + 1) == dtInt64 and dtype(bools + 0.5) == dtFloat64
+    assert fails(small + 300) and fails(300 * small)             # 300 is not an int8
+    assert fails(asarray(@[1], dtUint8, backend) - (-1))         # nor -1 a uint8
+    assert fails(small / 2)                                      # integers divided: not here yet
+    assert sameInts(shape(small + 1), @[3]) and sameInts(shape(reshape(small, @[3, 1]) * small), @[3, 3])
+
+    # comparisons answer with bools, and a number too large for the dtype still compares
+    assert dtype(small == 2) == dtBool and dtype(small < small) == dtBool and dtype(1.5 >= small) == dtBool
+    assert sameInts(toInts(astype(small < 300, dtInt64)), @[1, 1, 1])
+    assert sameInts(toInts(astype(small != 2, dtInt64)), @[1, 0, 1])
+    assert sameInts(toInts(astype(small > 1 and small < 3, dtInt64)), @[0, 1, 0])
+    assert sameInts(toInts(astype(not (small > 1) or small == 3, dtInt64)), @[1, 0, 1])
+    assert sameInts(toInts(astype(bools xor bools, dtInt64)), @[0, 0])
+    assert fails(small and small)                                # logic is for bools
+    assert toBool(all(small == small)) and not toBool(any(small > 3))
+
+    # Python's floor division and remainder, not Nim's div and mod
+    assert sameInts(toInts(asarray(@[7, -7], backend = backend) // 2), @[3, -4])
+    assert sameInts(toInts(asarray(@[7, -7], backend = backend) % 3), @[1, 2])
+
+    # the matrix product, in parentheses beside another operator
+    let m = asarray(@[@[1, 2], @[3, 4]], backend = backend)
+    assert sameInts(toInts(m @ m), @[7, 10, 15, 22])
+    assert sameInts(toInts((m @ m) + 1), @[8, 11, 16, 23])
+    assert sameInts(toInts(m @ (m + 1)), @[10, 13, 22, 29])
+
+    # the brackets read the same on every backend
+    let a = reshape(arange(24, backend = backend), @[2, 3, 4])
+    assert backend(a[1]) == backend and sameInts(shape(a[1]), @[3, 4]) and sameInts(shape(a[1, 2]), @[4])
+    assert sameInts(shape(a[1, 2, 3]), @[]) and toInt(a[1, 2, 3]) == 23 and toFloat(a[^1, ^1, ^1]) == 23.0
+    assert sameInts(shape(a[_, 0 .. 1]), @[2, 2, 4]) and sameInts(shape(a[_, _, 1 .. ^1 | 2]), @[2, 3, 2])
+    assert sameInts(toInts(a[0, 0 .. 1, 1 .. 2]), @[1, 2, 5, 6])
+    assert sameInts(toInts(a[0, 0 ..< 2, 1 ..< 3]), @[1, 2, 5, 6])
+    assert sameInts(toInts(a[0, _, 0]), @[0, 4, 8]) and sameInts(toInts(a[0, 0 .. ^1, 0]), @[0, 4, 8])
+    assert sameInts(toInts(a[^1, ^1, ^1 .. 0 | -1]), @[23, 22, 21, 20])
+    assert sameInts(toInts(a[0, 0, 1 ..< ^1]), @[1, 2]) and sameInts(toInts(a[0, 0, (0 .. 3) | 3]), @[0, 3])
+    assert sameInts(shape(a[newaxis]), @[1, 2, 3, 4]) and sameInts(shape(a[_, newaxis, 0]), @[2, 1, 4])
+    assert sameInts(shape(a[1, 2 .. 1]), @[0, 4]) and sameInts(shape(a[0 ..< 0]), @[0, 3, 4])
+    assert sameInts(shape(a[0, 0, 0, newaxis, newaxis, newaxis]), @[1, 1, 1])
+    # what fails: a negative number, an index or a range out of the axis, too many indices
+    assert fails(a[-1]) and fails(a[2]) and fails(a[^3]) and fails(a[0, 3]) and fails(a[0, 0, 0, 0])
+    assert fails(a[0 .. 2]) and fails(a[0, 1 .. 3]) and fails(a[-1 .. 1]) and fails(a[0 .. -2])
+    assert fails(a[_ | 0]) and fails(index(a, [stepped(toIndex(1), 2)]))
+    assert fails(toFloat(a[0])) and fails(toInt(asarray(@[1.5], backend = backend)))
+
+  # on the CPU backend a view through brackets copies nothing, and shares
+  let a = reshape(arange(12), @[3, 4])
+  let column = a[_, 1]
+  assert sharesMemory(column, a) and sameInts(strides(column), @[4]) and offset(column) == 1
+  assert sameInts(strides(a[_ | -1, 1 .. ^1 | 2]), @[-4, 2]) and offset(a[_ | -1, 1 .. ^1 | 2]) == 9
+  assert sharesMemory(a[1, 2], a) and offset(a[^1, ^1]) == 11 and sharesMemory(a[newaxis, 0], a)
+
+  # writing through brackets changes the numbers every name sees
+  let b = a
+  a[0] = asarray(@[10, 20, 30, 40])
+  a[1 .. 2, ^1] = 7
+  a[^1, 0] = true
+  column[2] = 5                                   # the view writes into `a` too
+  assert sameInts(toInts(b), @[10, 20, 30, 40, 4, 5, 6, 7, 1, 5, 10, 7])
+  a[_, 0] = a[_, 1]                               # a part of the array into another part
+  a[0, 1 .. 3] = a[0, 0 .. 2]                     # that overlaps what it reads
+  assert sameInts(toInts(b[0]), @[20, 20, 20, 30]) and sameInts(toInts(b[_, 0]), @[20, 5, 5])
+  assert refuses((a[0] = asarray(@[1, 2, 3])))      # a shape that does not fit
+  assert refuses((a[0, 0] = 2.5))                   # a float into integers: NumPy would cut it
+  assert refuses((a[0] = asarray(@[1.5, 2.5, 3.5, 4.5])))
+  assert refuses((a[5] = 1)) and refuses((a[-1] = 1))
+  let narrow = zeros(3, dtInt8)
+  assert refuses((narrow[0] = 300))
+  narrow[_] = asarray(@[1, 2, 3])                 # int64 into int8: converted
+  assert dtype(narrow) == dtInt8 and sameInts(toInts(narrow), @[1, 2, 3])
+
+  # in place: the numbers change for every name, the dtype and the shape stay
+  let c = asarray(@[1, 2, 3], dtInt8)
+  let d = c
+  c += 1
+  c *= asarray(@[2, 2, 2], dtInt64)               # int64 written back as int8, as NumPy
+  c[1 .. 2] -= 1
+  assert sameInts(toInts(d), @[4, 5, 7]) and dtype(d) == dtInt8
+  c //= 2
+  c %= 2
+  assert sameInts(toInts(d), @[0, 0, 1])
+  assert refuses(c += 0.5) and refuses(c /= 2)    # a float cannot be written into integers
+  assert refuses(c += asarray(@[@[1, 2, 3], @[4, 5, 6]], dtInt8))   # nor a larger shape
+  assert refuses(c += 300)
+  let f = asarray(@[1.0, 2.0], dtFloat32)
+  f /= 4
+  f += asarray(@[1.0, 1.0])                       # float64 written back as float32
+  f -= asarray(@[1, 1])
+  assert dtype(f) == dtFloat32 and toFloat(f[0]) == 0.25 and toFloat(f[1]) == 0.5
+  let u = asarray(@[1, 2], dtUint8)
+  assert refuses(u += asarray(@[1, 1], dtInt8))   # uint8 + int8 is int16: not written into uint8
+
+  # a read-only array is not written, through any name, view or operator (decision 0020)
+  var locked = arange(4)
+  let view = locked[1 .. 2]
+  locked.writeable = false
+  assert refuses((locked[0] = 9)) and refuses((view[0] = 9)) and refuses(locked += 1) and refuses(view *= 2)
+  assert refuses((broadcastTo(arange(3), @[2, 3])[0] = 1))
+  assert sameInts(toInts(locked + 1), @[1, 2, 3, 4])
+
+  # a backend that records is read with brackets and operators, and not written
+  let t = asarray(@[1, 2, 3], dtInt64, bkTape)
+  assert backend((t + 1)[1 .. ^1]) == bkTape and sameInts(toInts((t + 1)[1 .. ^1] * 2), @[6, 8])
+  assert refuses(t += 1) and refuses((t[0] = 1))
+
+try:
+  main()
+except ArrayError as e:
+  assert false, e.msg
+
+# `x @ w + b` does not compile: Nim would read it as `x @ (w + b)`
+when not defined(nimony):
+  block:
+    let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
+    let w = asarray(@[1.0, 1.0])
+    assert compiles((x @ w) + 0.5) and compiles(x @ w)
+    assert not compiles(x @ w + 0.5) and not compiles(0.5 + x @ w) and not compiles(-x @ w)
+    assert not compiles(x @ w == w)
+    # a comparison of arrays is an array, not a bool, and a lone `_` is nothing outside brackets
+    assert not compiles((if x == x: 1 else: 2))

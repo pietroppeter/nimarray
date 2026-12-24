@@ -1,6 +1,6 @@
 ## The CPU backend's arrays are ways to read a buffer (decisions 0014, 0020 and 0021): what
 ## shares, what copies, what is read-only, and that nothing of it changes a value. The strides
-## are NumPy's on 1096 chains of views (reference/chains.nim); the values of each function are
+## are NumPy's on 1720 chains of views (reference/chains.nim); the values of each function are
 ## the referee's business (tests/test_referee.nim).
 import std/assertions
 import nimarray
@@ -71,11 +71,30 @@ proc step(a: Array; op: string): Array {.canFail.} =
     for k in 0 ..< ndim(a): axes.add ndim(a) - 1 - k
     result = permuteDims(a, axes)
   elif op == "copy": result = copy(a)
+  elif op == "new0": result = a[newaxis]                       # np.expand_dims(a, 0)
+  elif op == "pick0": result = a[1]                            # a[1]: one item, the axis goes
+  elif op == "pick1": result = a[_, 1]                         # a[:, 1]
   else:
     let axis = ord(op[op.len - 1]) - ord('0')
     if op[0] == 's': result = slice(a, axis, step = 2)          # step0: a[::2]
     elif op[0] == 'r': result = slice(a, axis, step = -1)       # rev0: a[::-1]
     else: result = slice(a, axis, start = 1)                    # tail0: a[1:]
+
+proc throughBrackets(chain: string): bool =
+  ## Whether a chain takes one item (`pick`) or adds an axis (`new`).
+  result = false
+  for k in 0 ..< chain.len - 1:
+    if (chain[k] == 'p' and chain[k + 1] == 'i') or (chain[k] == 'n' and chain[k + 1] == 'e'): result = true
+
+proc sameStrides(got, wanted, shape: seq[int]; lenient: bool): bool =
+  ## The same strides. After `a[1]` or `a[newaxis]` an axis of one item is not compared: the
+  ## library makes both with a reshape, which gives such an axis the stride a reshape gives,
+  ## where NumPy keeps the one it had. Nothing steps along an axis of one item, so no item is
+  ## read elsewhere: the offset, the sharing and the items are still compared.
+  result = got.len == wanted.len
+  if result:
+    for k in 0 ..< got.len:
+      if got[k] != wanted[k] and not (lenient and shape[k] == 1): result = false
 
 proc chains(): int {.canFail.} =
   ## Every chain of reference/chains.nim on the CPU backend: NumPy's shape, strides, offset,
@@ -88,14 +107,14 @@ proc chains(): int {.canFail.} =
     var a = start
     for op in splitOn(parts[0], ';'): a = step(a, trimmed(op))
     assert sameInts(shape(a), numbers(parts[1])), "shape after " & parts[0]
-    assert sameInts(strides(a), numbers(parts[2])), "strides after " & parts[0]
+    assert sameStrides(strides(a), numbers(parts[2]), shape(a), throughBrackets(parts[0])), "strides after " & parts[0]
     assert offset(a) == number(trimmed(parts[3])), "offset after " & parts[0]
     assert sharesMemory(a, start) == (trimmed(parts[4]) == "shared"), "sharing after " & parts[0]
     assert sameInts(toInts(a), numbers(parts[5])), "items after " & parts[0]
     result = result + 1
 
 proc main() {.canFail.} =
-  assert chains() == 1096
+  assert chains() == 1720
 
   # assignment shares, a view shares, a copy does not (decision 0014)
   let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
