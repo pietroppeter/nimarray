@@ -23,7 +23,7 @@ nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap ·
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
 verify, and it ships with a [devlog](../devlog/) post. The plan is revised after every step.
-Phases 0 and 1 have their steps. The phases after them are outlines: where the road goes.
+Phases 0 and 1 have their steps. The phases after them are outlines: where the road goes, and the steps that already wait there.
 """
 
 nbToc
@@ -58,14 +58,15 @@ for phase in phases & @[along]:
   if phase.id == along.id:
     nbText: &"## {phase.title}\n\n{phase.goal} The [side quests](../side-quests/) page has the guidelines.\n\n{phase.done} of {phase.steps.len} done.\n"
   elif phase.outline:
-    # a phase that is only an outline: its goal and what it leaves open, no table of steps
+    # a phase that is only an outline: its goal, what it leaves open, and the steps moved to it, if any
     var text = &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n"
     if phase.open.len > 0:
       text.add "Open:\n\n"
       for q in phase.open: text.add &"- {q}\n"
     nbText: text
-    nbNote("A goal and a milestone, no steps yet (Pietro agreed to the outlines on 24 December 2026). Its steps are written when the phase before it nears its end, and the outline itself is looked at again whenever the roadmap is.", nkInfo, "An outline")
-    continue
+    nbNote("A goal and a milestone (Pietro agreed to the outlines on 24 December 2026). Its steps are written when the phase before it nears its end, and the outline itself is looked at again whenever the roadmap is. A step listed here was planned earlier and moved to this phase: it waits for the phase to start.", nkInfo, "An outline")
+    if phase.steps.len == 0: continue
+    nbText: "Already planned for this phase:\n"
   else:
     nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
   block:

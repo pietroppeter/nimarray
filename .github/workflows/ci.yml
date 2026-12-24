@@ -142,6 +142,12 @@ jobs:
       - name: Links
         run: nim r -d:ssl tools/links.nim ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--external' || '' }}
 
+      # decision 0031: llms.txt and the Markdown and JSON it leads to are on the site, every link
+      # of theirs leads somewhere, none is too long for an agent to read whole, and every page
+      # is in llms.txt (about a second: one small program compiled, then a walk of docs/)
+      - name: The files for agents
+        run: nim r --hints:off tools/agentfiles.nim
+
       - name: No HTML, styles or colours in the pages
         run: nim r tools/drift.nim --fail --allow:docs/theme.nim --allow:docs/blocks.nim --allow:docs/review.nim docs/
 
@@ -151,10 +157,13 @@ jobs:
           (cd docs && find . -name '*.html' | tar -c -T - | tar -x -C ../_site)
           # the files every page shares: site.css (written by the build), the fonts, review.js
           cp -r docs/assets _site/assets
+          # the files for agents: llms.txt, the Reference in Markdown and JSON, the coverage map
+          cp docs/llms.txt _site/
+          (cd docs && find api coverage -type f \( -name '*.md' -o -name '*.json' \) | tar -c -T - | tar -x -C ../_site)
           # images that posts link to
           if [ -d docs/devlog/data ]; then (cd docs && find devlog/data -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.svg' -o -name '*.gif' -o -name '*.webp' \) | tar -c -T - | tar -x -C ../_site); fi
           touch _site/.nojekyll
-          find _site -name '*.html' | sort
+          find _site \( -name '*.html' -o -name '*.md' -o -name '*.json' -o -name '*.txt' \) | sort
           du -sh _site
 
       - uses: actions/upload-pages-artifact@v3

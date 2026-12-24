@@ -22,6 +22,35 @@ type
     ## A point where the library can prove something about itself: reached `after` a phase, by `proof`.
     id*, title*, after*, proof*: string
 
+  SitePage* = object
+    ## A living page of the site: one entry here gives it its card on the home page and its
+    ## line in `llms.txt`, so the two cannot disagree.
+    group*: string      ## the question a reader brings: Use it, Follow the work, How it is made
+    title*, href*, cadence*, what*: string
+    kind*: NoteKind     ## the colour of its card
+
+const sitePages* = [
+  SitePage(group: "Use it", title: "Reference", href: "api/", cadence: "kept up to date", kind: nkNim,
+           what: "Every name nimarray exports, with its signature and a small example, read from the source."),
+  SitePage(group: "Use it", title: "Coverage map", href: "coverage/", cadence: "kept up to date", kind: nkNim,
+           what: "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."),
+  SitePage(group: "Follow the work", title: "Devlog", href: "devlog/", cadence: "dated posts", kind: nkReference,
+           what: "Every step, explained: research, the library itself, tooling and side quests."),
+  SitePage(group: "Follow the work", title: "Roadmap", href: "roadmap/", cadence: "kept up to date", kind: nkReference,
+           what: "The phases, their steps, who is working on each and when each is done."),
+  SitePage(group: "Follow the work", title: "Side quests", href: "side-quests/", cadence: "kept up to date", kind: nkWarning,
+           what: "Playful and historical detours beside the roadmap: the guidelines, and the ones planned."),
+  SitePage(group: "How it is made", title: "Decisions", href: "decisions/", cadence: "kept up to date", kind: nkDone,
+           what: "Every choice a later session could make another way, short and dated."),
+  SitePage(group: "How it is made", title: "Nim 2 and Nimony", href: "two-compilers/", cadence: "kept up to date", kind: nkDone,
+           what: "What we found that differs between the two compilers, and what nimarray does about each."),
+  SitePage(group: "How it is made", title: "Switches", href: "switches/", cadence: "kept up to date", kind: nkDone,
+           what: "The compile switches the library reads, and the combinations that are tested."),
+  SitePage(group: "How it is made", title: "For agents building nimarray", href: "agents/", cadence: "kept up to date", kind: nkDone,
+           what: "The working rules of the repository, as the coding agents that build the library read them. A guide for agents that use nimarray is on the roadmap."),
+]
+  ## The living pages, in the order of the home page. A new living page adds its line here.
+
 const dataDir = docsDir / "data"
 
 proc toPhase(p: JsonNode): Phase =

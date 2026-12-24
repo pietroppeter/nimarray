@@ -1,0 +1,1098 @@
+{
+ "about": "How scikit-learn and SciPy write operators and brackets, counted from their source by usage.py.",
+ "scikit-learn": {
+  "files": 210,
+  "binary": {
+   "*": 1293,
+   "-": 1075,
+   "+": 1047,
+   "/": 636,
+   "**": 220,
+   "|": 214,
+   "@": 205,
+   "//": 50,
+   "%": 41,
+   "&": 15,
+   "^": 1
+  },
+  "in_place": {
+   "+=": 460,
+   "... onto a subscript": 149,
+   "-=": 149,
+   "*=": 144,
+   "/=": 129,
+   "**=": 31,
+   "&=": 4,
+   "|=": 3,
+   "//=": 1
+  },
+  "matmul": {
+   "alone, or already in parentheses": 145,
+   "beside another operator, no parentheses": 55,
+   "... of which beside -": 24,
+   "... of which beside +": 19,
+   "... of which with an operator as its own side": 7,
+   "in a chain of @ only": 5,
+   "... of which beside /": 4,
+   "... of which beside *": 1
+  },
+  "names": {
+   ".T": 489,
+   "dot(...)": 222,
+   "safe_sparse_dot(...)": 74,
+   "transpose(...)": 14,
+   "einsum(...)": 13,
+   "matmul(...)": 2,
+   "tensordot(...)": 2
+  },
+  "brackets": {
+   "subscripts": 6601,
+   "with several indices": 1354
+  },
+  "between_brackets": {
+   "a whole number": 2126,
+   "a whole axis, `:`": 953,
+   "a slice with a bound": 720,
+   "a string (a dict, not an array)": 438,
+   "an index counted from the end, `-1`": 211,
+   "a new axis, `np.newaxis`": 141,
+   "a comparison (a mask), `a[a > 0]`": 126,
+   "a slice bound counted from the end, `:-1`": 122,
+   "a step": 88,
+   "a new axis, `None`": 86,
+   "an ellipsis, `...`": 75,
+   "a negative step, `::-1`": 48
+  },
+  "examples": {
+   "a whole number": [
+    {
+     "file": "dummy.py",
+     "line": 200,
+     "code": "self.n_outputs_ = y.shape[1]"
+    },
+    {
+     "file": "dummy.py",
+     "line": 562,
+     "code": "self.n_outputs_ = y.shape[1]"
+    },
+    {
+     "file": "dummy.py",
+     "line": 240,
+     "code": "self.n_classes_ = self.n_classes_[0]"
+    },
+    {
+     "file": "dummy.py",
+     "line": 241,
+     "code": "self.classes_ = self.classes_[0]"
+    },
+    {
+     "file": "dummy.py",
+     "line": 242,
+     "code": "self.class_prior_ = self.class_prior_[0]"
+    },
+    {
+     "file": "dummy.py",
+     "line": 392,
+     "code": "P = P[0]"
+    }
+   ],
+   "a whole axis, `:`": [
+    {
+     "file": "dummy.py",
+     "line": 372,
+     "code": "out[:, ind] = 1.0"
+    },
+    {
+     "file": "dummy.py",
+     "line": 387,
+     "code": "out[:, ind] = 1.0"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 514,
+     "code": "self.var_[:, :] += self.epsilon_"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 481,
+     "code": "self.var_[:, :] -= self.epsilon_"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 510,
+     "code": "self.theta_[i, :] = new_theta"
+    },
+    {
+     "file": "naive_bayes.py",
+     "line": 511,
+     "code": "self.var_[i, :] = new_sigma"
+    }
+   ],
+   "a new axis, `None`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 128,
+     "code": "means /= cnt[:, None]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1805,
+     "code": "xb = X[:, None, :]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1806,
+     "code": "yb = Y[None, :, :]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 385,
+     "code": "XX = row_norms(X, squared=True)[:, None]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 609,
+     "code": "XX_chunk = row_norms(X_chunk, squared=True)[:, None]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 395,
+     "code": "YY = row_norms(Y, squared=True)[None, :]"
+    }
+   ],
+   "a comparison (a mask), `a[a > 0]`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 176,
+     "code": "Xg = X[y_encoded == idx, :]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 610,
+     "code": "std[std == 0] = 1.0"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 820,
+     "code": "prediction[prediction == 0.0] += smallest_normal"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 600,
+     "code": "Xg = X[y_encoded == idx]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1112,
+     "code": "X_class = X[y == class_label, :]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 122,
+     "code": "means[i, :] = xp.mean(X[y_encoded == i], axis=0)"
+    }
+   ],
+   "a slice with a bound": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 777,
+     "code": "return X_new[:, : self._max_components]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 558,
+     "code": "self.explained_variance_ratio_ = np.sort(evals / np.sum(evals))[::-1]["
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 620,
+     "code": "scalings = (Vt[:rank, :] / std).T / S[:rank]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 641,
+     "code": "self.scalings_ = scalings @ Vt.T[:, :rank]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1031,
+     "code": "scaling = scaling[np.argsort(scaling)[::-1]]  # sort eigenvalues"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 561,
+     "code": "evecs = evecs[:, np.argsort(evals)[::-1]]  # sort eigenvectors"
+    }
+   ],
+   "@ alone, or already in parentheses": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 603,
+     "code": "self.xbar_ = self.priors_ @ self.means_"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 641,
+     "code": "self.scalings_ = scalings @ Vt.T[:, :rank]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 642,
+     "code": "coef = (self.means_ - self.xbar_) @ self.scalings_"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 644,
+     "code": "self.coef_ = coef @ self.scalings_.T"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 645,
+     "code": "self.intercept_ -= self.xbar_ @ self.coef_.T"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 773,
+     "code": "X_new = (X - self.xbar_) @ self.scalings_"
+    }
+   ],
+   "a new axis, `np.newaxis`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 253,
+     "code": "log_likelihood = scores - scores.max(axis=1)[:, np.newaxis]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 255,
+     "code": "np.exp(log_likelihood).sum(axis=1)[:, np.newaxis]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 77,
+     "code": "s = sc.scale_[:, np.newaxis] * s * sc.scale_[np.newaxis, :]"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 77,
+     "code": "s = sc.scale_[:, np.newaxis] * s * sc.scale_[np.newaxis, :]"
+    },
+    {
+     "file": "calibration.py",
+     "line": 936,
+     "code": "denominator = np.sum(proba, axis=1)[:, np.newaxis]"
+    },
+    {
+     "file": "base.py",
+     "line": 872,
+     "code": "return data[row_ind[:, np.newaxis], col_ind]"
+    }
+   ],
+   "a step": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 558,
+     "code": "self.explained_variance_ratio_ = np.sort(evals / np.sum(evals))[::-1]["
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1031,
+     "code": "scaling = scaling[np.argsort(scaling)[::-1]]  # sort eigenvalues"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 561,
+     "code": "evecs = evecs[:, np.argsort(evals)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1030,
+     "code": "rotation = rotation[:, np.argsort(scaling)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "base.py",
+     "line": 478,
+     "code": "right_lim = re.match(regex, repr_[::-1]).end()"
+    },
+    {
+     "file": "base.py",
+     "line": 490,
+     "code": "right_lim = re.match(regex, repr_[::-1]).end()"
+    }
+   ],
+   "a negative step, `::-1`": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 558,
+     "code": "self.explained_variance_ratio_ = np.sort(evals / np.sum(evals))[::-1]["
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1031,
+     "code": "scaling = scaling[np.argsort(scaling)[::-1]]  # sort eigenvalues"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 561,
+     "code": "evecs = evecs[:, np.argsort(evals)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1030,
+     "code": "rotation = rotation[:, np.argsort(scaling)[::-1]]  # sort eigenvectors"
+    },
+    {
+     "file": "base.py",
+     "line": 478,
+     "code": "right_lim = re.match(regex, repr_[::-1]).end()"
+    },
+    {
+     "file": "base.py",
+     "line": 490,
+     "code": "right_lim = re.match(regex, repr_[::-1]).end()"
+    }
+   ],
+   "@ beside another operator, no parentheses": [
+    {
+     "file": "discriminant_analysis.py",
+     "line": 1055,
+     "code": "cov = scaling * Vt.T @ Vt"
+    },
+    {
+     "file": "calibration.py",
+     "line": 1030,
+     "code": "grad = np.asarray([-g @ F, -g.sum()])"
+    },
+    {
+     "file": "kernel_approximation.py",
+     "line": 1054,
+     "code": "self.normalization_ = U / xp.sqrt(S) @ V"
+    },
+    {
+     "file": "cross_decomposition/_pls.py",
+     "line": 477,
+     "code": "y_pred = X @ self.coef_.T + self.intercept_"
+    },
+    {
+     "file": "decomposition/_base.py",
+     "line": 100,
+     "code": "precision = components_ @ components_.T / self.noise_variance_"
+    },
+    {
+     "file": "decomposition/_base.py",
+     "line": 212,
+     "code": "return X @ scaled_components + self.mean_"
+    }
+   ],
+   "a slice bound counted from the end, `:-1`": [
+    {
+     "file": "calibration.py",
+     "line": 1472,
+     "code": "binids = np.searchsorted(bins[1:-1], y_prob)"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 369,
+     "code": "keep_data[1:-1] = np.logical_or("
+    },
+    {
+     "file": "isotonic.py",
+     "line": 370,
+     "code": "np.not_equal(y[1:-1], y[:-2]), np.not_equal(y[1:-1], y[2:])"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 370,
+     "code": "np.not_equal(y[1:-1], y[:-2]), np.not_equal(y[1:-1], y[2:])"
+    },
+    {
+     "file": "isotonic.py",
+     "line": 370,
+     "code": "np.not_equal(y[1:-1], y[:-2]), np.not_equal(y[1:-1], y[2:])"
+    },
+    {
+     "file": "pipeline.py",
+     "line": 305,
+     "code": "transformers = estimators[:-1]"
+    }
+   ],
+   "a string (a dict, not an array)": [
+    {
+     "file": "calibration.py",
+     "line": 514,
+     "code": "fit_kwargs[\"sample_weight\"] = sample_weight"
+    },
+    {
+     "file": "base.py",
+     "line": 1385,
+     "code": "global_skip_validation = get_config()[\"skip_parameter_validation\"]"
+    },
+    {
+     "file": "base.py",
+     "line": 369,
+     "code": "fitted_attr[\"...\"] = {"
+    },
+    {
+     "file": "conftest.py",
+     "line": 86,
+     "code": "dataset_fetchers[\"raccoon_face_fxt\"] = raccoon_face_or_skip"
+    },
+    {
+     "file": "conftest.py",
+     "line": 106,
+     "code": "kwargs[\"download_if_missing\"] = download_if_missing"
+    },
+    {
+     "file": "conftest.py",
+     "line": 481,
+     "code": "environ[\"SKLEARN_TESTS_USE_THREADING_BACKEND_WITH_HIGH_PARALLELISM\"] = \"1\""
+    }
+   ],
+   "an index counted from the end, `-1`": [
+    {
+     "file": "conftest.py",
+     "line": 151,
+     "code": "fetcher_function_name = item.name.split(\".\")[-1]"
+    },
+    {
+     "file": "pipeline.py",
+     "line": 306,
+     "code": "estimator = estimators[-1]"
+    },
+    {
+     "file": "pipeline.py",
+     "line": 1527,
+     "code": "final_name, final_est = self.steps[-1]"
+    },
+    {
+     "file": "pipeline.py",
+     "line": 394,
+     "code": "estimator = self.steps[-1][1]"
+    },
+    {
+     "file": "pipeline.py",
+     "line": 888,
+     "code": "return self.steps[-1][1].predict(Xt, **routed_params[self.steps[-1][0]].predict)"
+    },
+    {
+     "file": "pipeline.py",
+     "line": 968,
+     "code": "params_last_step = routed_params[self.steps[-1][0]]"
+    }
+   ],
+   "an ellipsis, `...`": [
+    {
+     "file": "ensemble/_forest.py",
+     "line": 540,
+     "code": "oob_pred[unsampled_indices, ...] += y_pred"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 554,
+     "code": "oob_pred[..., k] /= n_oob_pred[..., [k]]"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 554,
+     "code": "oob_pred[..., k] /= n_oob_pred[..., [k]]"
+    },
+    {
+     "file": "ensemble/_forest.py",
+     "line": 719,
+     "code": "y_pred = y_pred[..., np.newaxis]"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1936,
+     "code": "dist_matrix[slice_, ...] = dist_func(*args, **kwargs).T"
+    },
+    {
+     "file": "metrics/pairwise.py",
+     "line": 1092,
+     "code": "batch_X = X[i:i_end, ...]"
+    }
+   ],
+   "@ in a chain of @ only": [
+    {
+     "file": "decomposition/_base.py",
+     "line": 102,
+     "code": "precision = components_.T @ linalg_inv(precision) @ components_"
+    },
+    {
+     "file": "datasets/_samples_generator.py",
+     "line": 1839,
+     "code": "prec = d @ prec @ d"
+    },
+    {
+     "file": "cluster/_bicluster.py",
+     "line": 41,
+     "code": "an = r @ X @ c"
+    },
+    {
+     "file": "linear_model/_glm/_newton_solver.py",
+     "line": 900,
+     "code": "return self.coef_newton @ self.hessian @ self.coef_newton"
+    },
+    {
+     "file": "linear_model/_glm/_newton_solver.py",
+     "line": 1248,
+     "code": "d2 = self.coef_newton @ self.hessian @ self.coef_newton"
+    }
+   ]
+  },
+  "commit": "d7914e80432c3d0ae44911ab67b4aeb0e3c2d391"
+ },
+ "SciPy": {
+  "files": 319,
+  "binary": {
+   "*": 7681,
+   "+": 6561,
+   "-": 5272,
+   "/": 3908,
+   "**": 1666,
+   "&": 473,
+   "|": 445,
+   "//": 263,
+   "%": 235,
+   "@": 175,
+   "<<": 8,
+   "^": 5,
+   ">>": 1
+  },
+  "in_place": {
+   "+=": 805,
+   "*=": 243,
+   "... onto a subscript": 199,
+   "-=": 130,
+   "/=": 114,
+   "&=": 25,
+   "|=": 15,
+   "**=": 4,
+   "//=": 3,
+   ">>=": 2,
+   "^=": 1,
+   "<<=": 1
+  },
+  "matmul": {
+   "alone, or already in parentheses": 127,
+   "beside another operator, no parentheses": 40,
+   "... of which beside +": 16,
+   "... of which beside -": 15,
+   "in a chain of @ only": 8,
+   "... of which beside /": 3,
+   "... of which beside *": 3,
+   "... of which with an operator as its own side": 3
+  },
+  "names": {
+   "dot(...)": 483,
+   ".T": 431,
+   "transpose(...)": 60,
+   "vecdot(...)": 54,
+   "einsum(...)": 20,
+   "matmul(...)": 13,
+   ".mT": 10,
+   "tensordot(...)": 1
+  },
+  "brackets": {
+   "subscripts": 14516,
+   "with several indices": 3005
+  },
+  "between_brackets": {
+   "a whole number": 4096,
+   "a slice with a bound": 2209,
+   "a whole axis, `:`": 1183,
+   "a string (a dict, not an array)": 1068,
+   "an ellipsis, `...`": 786,
+   "an index counted from the end, `-1`": 724,
+   "a slice bound counted from the end, `:-1`": 481,
+   "a step": 215,
+   "a new axis, `None`": 198,
+   "a new axis, `np.newaxis`": 193,
+   "a negative step, `::-1`": 157,
+   "a comparison (a mask), `a[a > 0]`": 132
+  },
+  "examples": {
+   "a string (a dict, not an array)": [
+    {
+     "file": "conftest.py",
+     "line": 772,
+     "code": "default_dtype = info.default_dtypes()[\"real floating\"]"
+    },
+    {
+     "file": "conftest.py",
+     "line": 667,
+     "code": "skip_or_xfail: Literal['skip', 'xfail']) -> None:"
+    },
+    {
+     "file": "conftest.py",
+     "line": 184,
+     "code": "xdist_worker_count = int(os.environ['PYTEST_XDIST_WORKER_COUNT'])"
+    },
+    {
+     "file": "_lib/_util.py",
+     "line": 33,
+     "code": "HAS_ILP64 = CONFIG['Build Dependencies']['lapack']['has ilp64']"
+    },
+    {
+     "file": "_lib/_util.py",
+     "line": 32,
+     "code": "HAS_LP64 = not CONFIG['Build Dependencies']['blas']['cython blas ilp64']"
+    },
+    {
+     "file": "_lib/_util.py",
+     "line": 33,
+     "code": "HAS_ILP64 = CONFIG['Build Dependencies']['lapack']['has ilp64']"
+    }
+   ],
+   "a whole number": [
+    {
+     "file": "conftest.py",
+     "line": 661,
+     "code": "return {backend: backend_reasons[0]"
+    },
+    {
+     "file": "conftest.py",
+     "line": 382,
+     "code": "jax_device = jax.devices(SCIPY_DEVICE)[0]"
+    },
+    {
+     "file": "conftest.py",
+     "line": 620,
+     "code": "backend = marker.args[0]"
+    },
+    {
+     "file": "conftest.py",
+     "line": 163,
+     "code": "pytest.xfail(f'Fails on our 32-bit test platform(s): {mark.args[0]}')"
+    },
+    {
+     "file": "conftest.py",
+     "line": 635,
+     "code": "elif len(marker.args) == 2 and isinstance(marker.args[1], bool | type(None)):"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 938,
+     "code": "m = x0.shape[0]"
+    }
+   ],
+   "a whole axis, `:`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 478,
+     "code": "h = work.h[:, xp.newaxis]  # step size"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 441,
+     "code": "work = _RichResult(x=x, df=df, fs=f[:, xp.newaxis], error=xp.nan, h=h0,"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 534,
+     "code": "work_fc = (f[ic][:, :n_new], work.fs[ic], f[ic][:, -n_new:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 534,
+     "code": "work_fc = (f[ic][:, :n_new], work.fs[ic], f[ic][:, -n_new:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 498,
+     "code": "x_eval = xpx.at(x_eval)[ir].set(work.x[ir][:, xp.newaxis] + hr[ir])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 499,
+     "code": "x_eval = xpx.at(x_eval)[ic].set(work.x[ic][:, xp.newaxis] + hc[ic])"
+    }
+   ],
+   "a new axis, `np.newaxis`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 478,
+     "code": "h = work.h[:, xp.newaxis]  # step size"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 1145,
+     "code": "res_nit = xp.astype(res.nit[xp.newaxis, ...], xp.int64)  # appease torch"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 441,
+     "code": "work = _RichResult(x=x, df=df, fs=f[:, xp.newaxis], error=xp.nan, h=h0,"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 498,
+     "code": "x_eval = xpx.at(x_eval)[ir].set(work.x[ir][:, xp.newaxis] + hr[ir])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 499,
+     "code": "x_eval = xpx.at(x_eval)[ic].set(work.x[ic][:, xp.newaxis] + hc[ic])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 500,
+     "code": "x_eval = xpx.at(x_eval)[il].set(work.x[il][:, xp.newaxis] - hr[il])"
+    }
+   ],
+   "an ellipsis, `...`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 1145,
+     "code": "res_nit = xp.astype(res.nit[xp.newaxis, ...], xp.int64)  # appease torch"
+    },
+    {
+     "file": "_lib/_util.py",
+     "line": 1431,
+     "code": "def broadcastable(*shapes: tuple[int, ...]) -> bool:"
+    },
+    {
+     "file": "_lib/_util.py",
+     "line": 1397,
+     "code": "result = f(*((array[*index, ...] if array is not None else None)"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1283,
+     "code": "xl = x[..., 0:1]"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1284,
+     "code": "xr = x[..., -1:]"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1285,
+     "code": "left = y[..., 0:1] if left is None else left"
+    }
+   ],
+   "a comparison (a mask), `a[a > 0]`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 424,
+     "code": "h0 = xpx.at(h0)[h0 <= 0].set(xp.nan)"
+    },
+    {
+     "file": "_lib/_testutils.py",
+     "line": 453,
+     "code": "replacements[rng.random(len(replacements)) > 0.5] = 1"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1391,
+     "code": "zp = z[z.imag > 0]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 1392,
+     "code": "zn = z[z.imag < 0]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 154,
+     "code": "ep[xp.imag(ep) >= 0],"
+    },
+    {
+     "file": "signal/_ltisys.py",
+     "line": 2628,
+     "code": "for p in np.sort(poles[np.imag(poles) < 0]):"
+    }
+   ],
+   "a slice with a bound": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 534,
+     "code": "work_fc = (f[ic][:, :n_new], work.fs[ic], f[ic][:, -n_new:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 534,
+     "code": "work_fc = (f[ic][:, :n_new], work.fs[ic], f[ic][:, -n_new:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 539,
+     "code": "fc = (work_fc[:, :n], work_fc[:, n:n+1], work_fc[:, -n:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 539,
+     "code": "fc = (work_fc[:, :n], work_fc[:, n:n+1], work_fc[:, -n:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 539,
+     "code": "fc = (work_fc[:, :n], work_fc[:, n:n+1], work_fc[:, -n:])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 944,
+     "code": "new_shape = (m, m) + x0.shape[1:] + p"
+    }
+   ],
+   "@ beside another operator, no parentheses": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 556,
+     "code": "work.df = xpx.at(work.df)[ic].set(fc @ wc / work.h[ic])"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 557,
+     "code": "work.df = xpx.at(work.df)[io].set(fo @ wo / work.h[io])"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 215,
+     "code": "denominator = q_d.T.real @ q_d.real + q_d.T.imag @ q_d.imag  # always >= 0"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 215,
+     "code": "denominator = q_d.T.real @ q_d.real + q_d.T.imag @ q_d.imag  # always >= 0"
+    },
+    {
+     "file": "signal/_lti_conversion.py",
+     "line": 569,
+     "code": "bd = ms12 - ms13 + ms11 @ ms13"
+    },
+    {
+     "file": "signal/_lti_conversion.py",
+     "line": 571,
+     "code": "dd = d + c @ ms13"
+    }
+   ],
+   "an index counted from the end, `-1`": [
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 942,
+     "code": "p = () if x.ndim == x0.ndim else (x.shape[-1],)  # number of abscissae"
+    },
+    {
+     "file": "differentiate/_differentiate.py",
+     "line": 549,
+     "code": "work.fs = xp.zeros((ic.shape[0], work.fs.shape[-1] + 2*n_new),"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1273,
+     "code": "i = xp.clip(xpx.searchsorted(x, x1) - 1, 0, x.shape[-1]-2)"
+    },
+    {
+     "file": "_lib/_testutils.py",
+     "line": 198,
+     "code": "return dtype_list[-1]"
+    },
+    {
+     "file": "_lib/_elementwise_iterative_method.py",
+     "line": 301,
+     "code": "work.nfev += 1 if x.ndim == 1 else x.shape[-1]"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1102,
+     "code": "n = x.shape[-1]  # number of samples in signal"
+    }
+   ],
+   "a new axis, `None`": [
+    {
+     "file": "_lib/_array_api.py",
+     "line": 214,
+     "code": "def default_xp(xp: ModuleType) -> Generator[None, None, None]:"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1227,
+     "code": "def xp_device_type(a: Array) -> Literal[\"cpu\", \"cuda\", None]:"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1086,
+     "code": "padding: PAD_TYPE) -> Generator[np.ndarray, None, None]:"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 208,
+     "code": "lhs = x[:, None] ** powers[None, :]"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 208,
+     "code": "lhs = x[:, None] ** powers[None, :]"
+    },
+    {
+     "file": "signal/_signaltools.py",
+     "line": 2831,
+     "code": "residual: Literal['lowpass', 'all', None] = 'lowpass',"
+    }
+   ],
+   "a slice bound counted from the end, `:-1`": [
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1284,
+     "code": "xr = x[..., -1:]"
+    },
+    {
+     "file": "_lib/_array_api.py",
+     "line": 1286,
+     "code": "right = y[..., -1:] if right is None else right"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1262,
+     "code": "S_shape = x.shape[:-1] + S_shape_1d if x.ndim > 1 else S_shape_1d"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 1547,
+     "code": "x = np.zeros(S.shape[:-2] + (n_pts,),"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 966,
+     "code": "Pxy = np.reshape(Pxy, Pxy.shape[:-1])"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 2329,
+     "code": "result[..., 1:-1] *= 2"
+    }
+   ],
+   "a step": [
+    {
+     "file": "_lib/_testutils.py",
+     "line": 214,
+     "code": "args_array.append(self.arguments[arg_idx][0][::-1][::-1])"
+    },
+    {
+     "file": "_lib/_testutils.py",
+     "line": 214,
+     "code": "args_array.append(self.arguments[arg_idx][0][::-1][::-1])"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 778,
+     "code": "win[m::hop] /= a"
+    },
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 774,
+     "code": "a = np.linalg.norm(desired_win[m::hop])"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 67,
+     "code": "for i in filt[::-1]:"
+    },
+    {
+     "file": "signal/_upfirdn.py",
+     "line": 63,
+     "code": "h_full = h_full.reshape(-1, up).T[:, ::-1].ravel()"
+    }
+   ],
+   "a negative step, `::-1`": [
+    {
+     "file": "_lib/_testutils.py",
+     "line": 214,
+     "code": "args_array.append(self.arguments[arg_idx][0][::-1][::-1])"
+    },
+    {
+     "file": "_lib/_testutils.py",
+     "line": 214,
+     "code": "args_array.append(self.arguments[arg_idx][0][::-1][::-1])"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 67,
+     "code": "for i in filt[::-1]:"
+    },
+    {
+     "file": "signal/_upfirdn.py",
+     "line": 63,
+     "code": "h_full = h_full.reshape(-1, up).T[:, ::-1].ravel()"
+    },
+    {
+     "file": "signal/_max_len_seq.py",
+     "line": 114,
+     "code": "taps = np.unique(np.array(taps, taps_dtype))[::-1]"
+    },
+    {
+     "file": "signal/_filter_design.py",
+     "line": 730,
+     "code": "r_yu[n_fft - n_poles:][::-1])"
+    }
+   ],
+   "@ alone, or already in parentheses": [
+    {
+     "file": "signal/_short_time_fft.py",
+     "line": 214,
+     "code": "numerator = q_d.conjugate().T @ w_d"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 99,
+     "code": "x = vt.T @ sigma @ u.T @ b"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 271,
+     "code": "Y = weights_T @ y  # Eq. 7"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 272,
+     "code": "CC = weights_T @ (coswt * coswt)  # Eq. 13"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 274,
+     "code": "CS = weights_T @ (coswt * sinwt)  # Eq. 15"
+    },
+    {
+     "file": "signal/_spectral_py.py",
+     "line": 291,
+     "code": "YC = weights_y_T @ coswt_tau  # Eq. 11"
+    }
+   ],
+   "@ in a chain of @ only": [
+    {
+     "file": "signal/_polyutils.py",
+     "line": 99,
+     "code": "x = vt.T @ sigma @ u.T @ b"
+    },
+    {
+     "file": "signal/_polyutils.py",
+     "line": 99,
+     "code": "x = vt.T @ sigma @ u.T @ b"
+    },
+    {
+     "file": "interpolate/_bsplines.py",
+     "line": 2976,
+     "code": "omega = C.T @ R @ C"
+    },
+    {
+     "file": "interpolate/_regrid.py",
+     "line": 538,
+     "code": "zhat = _Ax @ C.T @ _Ay.T"
+    },
+    {
+     "file": "sparse/linalg/_matfuncs.py",
+     "line": 942,
+     "code": "return A @ tmp @ tmp"
+    },
+    {
+     "file": "integrate/_quadrature.py",
+     "line": 1061,
+     "code": "Cinv = 2*Cinv - Cinv @ C @ Cinv"
+    }
+   ]
+  },
+  "commit": "4164158619ac4514cef8d6a63367625d870ba4bd"
+ }
+}

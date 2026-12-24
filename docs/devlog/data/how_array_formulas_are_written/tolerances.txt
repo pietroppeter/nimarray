@@ -1,0 +1,99 @@
+# How far nimarray's formulas are from NumPy's values, in units in the last place: the largest
+# distance among a formula's numbers, on each target (0.0: the same bits). Written by
+#   nim r -d:showUlps tests/test_formulas.nim, nim js -d:nodejs -d:showUlps -r tests/test_formulas.nim,
+#   NIMONY_FLAGS=-d:showUlps sh tools/nimonytest.sh tests/test_formulas.nim
+# on 24 December 2026 (x86-64 Linux, NumPy 2.5.5). A case's tolerance is 4 where the formula has
+# a matrix product, an exp or a log, and 0 elsewhere.
+
+## Nim 2.4.4, C
+linear-predictor 2.0
+sigmoid 0.0
+log-loss 0.0
+logistic-gradient 1.0
+gradient-step 0.0
+least-squares-step 0.0
+mean-squared-error 0.0
+softmax 0.0
+logsumexp 0.0
+standardize 0.0
+min-max 0.0
+normalize-rows 0.0
+distances-expanded 2.0
+distances-broadcast 0.0
+rbf-kernel 0.0
+cosine-similarity 2.0
+covariance 2.0
+moving-average 0.0
+trapezoid 0.0
+central-difference 0.0
+relu 0.0
+hinge-loss 0.0
+clip-probabilities 0.0
+accuracy 0.0
+one-hot 0.0
+power-iteration 1.0
+conjugate-gradient-step 0.0
+reverse-and-last 0.0
+every-other-row 0.0
+
+## Nim 2.4.4, JavaScript (Node)
+linear-predictor 2.0
+sigmoid 1.0
+log-loss 0.0
+logistic-gradient 1.0
+gradient-step 0.0
+least-squares-step 0.0
+mean-squared-error 0.0
+softmax 0.0
+logsumexp 0.0
+standardize 0.0
+min-max 0.0
+normalize-rows 0.0
+distances-expanded 2.0
+distances-broadcast 0.0
+rbf-kernel 1.0
+cosine-similarity 2.0
+covariance 2.0
+moving-average 0.0
+trapezoid 0.0
+central-difference 0.0
+relu 0.0
+hinge-loss 0.0
+clip-probabilities 0.0
+accuracy 0.0
+one-hot 0.0
+power-iteration 1.0
+conjugate-gradient-step 0.0
+reverse-and-last 0.0
+every-other-row 0.0
+
+## Nimony
+linear-predictor 2.0
+sigmoid 1.0
+log-loss 0.0
+logistic-gradient 1.0
+gradient-step 0.0
+least-squares-step 0.0
+mean-squared-error 0.0
+softmax 0.0
+logsumexp 0.0
+standardize 0.0
+min-max 0.0
+normalize-rows 0.0
+distances-expanded 2.0
+distances-broadcast 0.0
+rbf-kernel 1.0
+cosine-similarity 2.0
+covariance 2.0
+moving-average 0.0
+trapezoid 0.0
+central-difference 0.0
+relu 0.0
+hinge-loss 0.0
+clip-probabilities 0.0
+accuracy 0.0
+one-hot 0.0
+power-iteration 1.0
+conjugate-gradient-step 0.0
+reverse-and-last 0.0
+every-other-row 0.0
