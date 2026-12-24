@@ -65,6 +65,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   milestone and a plan step when it ends. What the next phase does in detail is in the article
   of that plan step, which the post links and does not repeat (decision 0050). While a phase runs, a new step goes to the
   phase it belongs to, not to the one under way, unless the milestone needs it.
+- **No step collects leftovers.** What a step leaves undone is written into the step that will
+  build it, or becomes a step of its own with a *done when* (the look back at phase 1).
+- **When threads run at once, devlog letters and decision numbers are given with the task**, so
+  that two of them never take the same one. A gap in the numbers is fine.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
   articles, each from primary sources, each ending with what it changes for nimarray. They are
