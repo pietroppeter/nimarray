@@ -10,14 +10,19 @@ type
     id*, kind*, title*, what*, post*, pr*: string
     doneWhen*: string   ## the test the step must pass, or ""
     owner*: string      ## the thread that claimed the step, or ""
-    needs*: seq[string] ## a side quest: the steps of the phases it needs done first
+    needs*: seq[string] ## the steps of the phases that must be done first (a step's or a side quest's)
     next*: int          ## a side quest: its place in the short list of the next ones, or 0
     status*: Status
+  Stretch* = object
+    ## A part of a phase whose steps can run at the same time, with the side quests beside them.
+    title*, why*: string
+    steps*, side*: seq[string]  ## the ids
   Phase* = object
     id*, title*, goal*: string
     steps*: seq[Step]
     outline*: bool      ## a phase that is only a goal for now: proposed, with no steps yet
     open*: seq[string]  ## the questions an outline leaves open
+    order*: seq[Stretch]  ## the order of the work (`order` in roadmap.json), or none
   Milestone* = object
     ## A point where the library can prove something about itself: reached `after` a phase, by `proof`.
     id*, title*, after*, proof*: string
@@ -71,6 +76,9 @@ proc toPhase(p: JsonNode): Phase =
                           doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr,
                           next: s{"next"}.getInt)
     for n in s{"needs"}.getElems: result.steps[^1].needs.add n.getStr
+  for o in p{"order"}.getElems:
+    result.order.add Stretch(title: o["title"].getStr, why: o{"why"}.getStr,
+                             steps: o["steps"].to(seq[string]), side: o{"side"}.to(seq[string]))
 
 proc loadRoadmap*(): seq[Phase] =
   let j = parseFile(dataDir / "roadmap.json")
