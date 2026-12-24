@@ -48,15 +48,22 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   ten merged steps. Ask of every planned step, every outline of a later phase and the short
   list of side quests whether it is still worth doing, in the right place and the right size;
   change what is not, in a pull request that says what changed and why. A phase that has no steps yet
-  is an outline (a goal, a milestone, open questions): its steps are written by the milestone
-  step of the phase before it, at the latest. A change of the project's goal goes to Pietro first.
+  is an outline (a goal, a milestone, open questions): its steps are written by the plan
+  step that opens it, at the latest. A change of the project's goal goes to Pietro first.
+- **A phase opens with its plan step** (decision 0050; Pietro, 24 December 2026). The first
+  step of a phase is of kind `plan`, named after the phase (`plan-2`), and its article
+  discusses what the phase will do and why, before most of it is built. A phase is a mix of
+  research, side quests and build steps: a build step that has to choose (a syntax, a way to
+  store, what to borrow) has a research step before it, in its `needs`, and every stretch of
+  the work has a side quest beside it. The order is the phase's `order` in the roadmap; a step
+  added while the phase runs is added there too.
 - **A phase ends with its milestone step** (decision 0042; Pietro, 24 December 2026). The last step of a phase is of kind `plan` and is named
   after the milestone (`milestone-2`). Its post does three things: it shows the milestone
   reached, with the proof run on the page; it looks back at the phase (what went well, what
   was messy, and the changes to this file that follow, made in the same pull request); and it
-  looks again at the plan: the next phase gets its steps and its milestone (the one after
-  it too, when that is clear enough), and the split into phases is looked at as a whole
-  (decision 0043). While a phase runs, a new step goes to the
+  looks at the split into phases as a whole (decision 0043): the next phase has a goal, a
+  milestone and a plan step when it ends. What the next phase does in detail is in the article
+  of that plan step, which the post links and does not repeat (decision 0050). While a phase runs, a new step goes to the
   phase it belongs to, not to the one under way, unless the milestone needs it.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth

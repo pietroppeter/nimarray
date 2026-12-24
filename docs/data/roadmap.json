@@ -279,7 +279,7 @@
           "id": "milestone-2",
           "kind": "plan",
           "title": "Milestone M2, and a look back at phase 1",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan: the steps and the milestone of the next phase at least, and the split into phases as a whole (decision 0043). For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
           "done_when": "The steps random and open-backends are merged, the post is on the site with the proof run in it, and Pietro has read the retrospective and answered what it asks.",
           "status": "started",
           "owner": "Set up the nimarray stage"
@@ -294,7 +294,78 @@
         "Complex numbers on JavaScript have no native type: how much speed to give up there.",
         "Which of the standard's optional behaviours (boolean indexing, data-dependent shapes) every backend must have."
       ],
+      "order": [
+        {
+          "title": "Fill in the functions",
+          "steps": [
+            "plan-2",
+            "human-decisions",
+            "formula-gaps",
+            "elementwise-rest",
+            "casting-inspection",
+            "indexing-research"
+          ],
+          "side": [
+            "side-mandelbrot"
+          ],
+          "why": "Three build steps that touch different functions run at once. The research on indexing runs beside them, so that its answer is ready when they end."
+        },
+        {
+          "title": "Choose items",
+          "steps": [
+            "masks",
+            "shapes-sets",
+            "complex-research"
+          ],
+          "side": [
+            "side-missing-values"
+          ],
+          "why": "Indexing with an array has its research behind it. The rest of creation, sets and searching needs nothing new from a backend and runs beside it. The research on complex numbers prepares the next stretch."
+        },
+        {
+          "title": "Complex numbers",
+          "steps": [
+            "complex",
+            "speed-research"
+          ],
+          "side": [
+            "side-array-plugin",
+            "side-small-arrays"
+          ],
+          "why": "Complex numbers widen every kernel, so they come once and last among the functions, when all the kernels exist. The research on speed runs beside them, and the two side quests measure what the speed steps need to know."
+        },
+        {
+          "title": "Speed",
+          "steps": [
+            "no-temporaries",
+            "faster-loops"
+          ],
+          "side": [
+            "side-spectrogram"
+          ],
+          "why": "With every function in place, a kernel is made fast once. The spectrogram uses the new complex arrays and tries, as a toy, the Fourier transform of phase 3."
+        },
+        {
+          "title": "Close the phase",
+          "steps": [
+            "milestone-3"
+          ],
+          "side": [],
+          "why": "The milestone shown, a look back, and the split into phases."
+        }
+      ],
       "steps": [
+        {
+          "id": "plan-2",
+          "kind": "plan",
+          "title": "The plan for phase 2",
+          "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why, before most of it is built. The order of the steps, which research comes before which build step, which side quests run beside them, what can go wrong, and what waits for Pietro.",
+          "done_when": "The article ships, and the roadmap shows the order it argues for.",
+          "status": "done",
+          "owner": "Set up the nimarray stage",
+          "post": "the-plan-for-phase-2",
+          "pr": "99"
+        },
         {
           "id": "human-decisions",
           "kind": "tooling",
@@ -312,7 +383,8 @@
           "title": "What the formulas wait for",
           "what": "Found by the post How array formulas are written, which typed 34 real formulas (formulas/formulas.nim) and counted what scikit-learn and SciPy write. Small things that keep a formula from being typed as it is in NumPy: a standard deviation and a variance; `argmax` and `argmin`; a range that starts or ends with `_`, as Arraymancer's. A power and a mask between the brackets are in Faster loops, and what is left; a linear solve and a median come with later phases. The step Operators and brackets built three at once: `x.T`, a number in `maximum` and `minimum`, `asarray` of one number. Each one that lands removes a `# detour:` line or an entry of `notYet` in formulas/formulas.nim, and the test says the formula still has NumPy's values.",
           "done_when": "No formula takes a detour for something on this list, and predict-class and nearest-centre are written.",
-          "status": "planned"
+          "owner": "Fill the gaps formulas need",
+          "status": "started"
         },
         {
           "id": "elementwise-rest",
@@ -341,11 +413,31 @@
           "status": "planned"
         },
         {
+          "id": "indexing-research",
+          "kind": "research",
+          "title": "How arrays are indexed with arrays",
+          "what": "Research before the step An array between the brackets: how NumPy, the standard, Julia, R, MATLAB, xarray, PyTorch and JAX read and write with a mask, with arrays of integers and with an ellipsis; where NumPy's rules surprise people; what a backend that only records does when the answer's shape depends on the numbers; and the formulas typed each way. It ends with a proposed record.",
+          "done_when": "The post ships with its sources, and the step An array between the brackets says what it takes from it.",
+          "status": "started",
+          "owner": "Research indexing with masks"
+        },
+        {
           "id": "masks",
           "kind": "build",
           "title": "An array between the brackets",
           "what": "Indexing with an array: a mask of bools (`z[z < 0] = 0`, the formula relu-mask), an array of integers, the ellipsis, and taking one item without a reshape. The answer's shape depends on the numbers, which a backend that records cannot know: the step says what the tape does (the standard makes this behaviour optional) and carries the decision record, with the formulas of formulas/formulas.nim typed both ways first.",
           "done_when": "The formula relu-mask is written and has NumPy's values, the referee has cases for `getitem` and `setitem` with a mask and with integers, and `capabilities` tells the truth about each backend.",
+          "status": "planned",
+          "needs": [
+            "indexing-research"
+          ]
+        },
+        {
+          "id": "complex-research",
+          "kind": "research",
+          "title": "Complex numbers, for two compilers and a browser",
+          "what": "Research before the step Complex numbers. What the reference does where complex numbers are hard: multiplication and division near the largest float, infinities, the branch cuts and the signs of zero, from the standard, C99's Annex G and NumPy's source, with a small table of cases asked of NumPy. What Nim 2, Nimony and JavaScript give today, and what other array libraries that run in a browser store. Two ways to store a complex array (pairs side by side, two buffers) as toys, timed on the three targets. How a user types one.",
+          "done_when": "The post ships with its sources and measurements, and the step Complex numbers says how a complex array is stored and which cases the referee needs.",
           "status": "planned"
         },
         {
@@ -354,6 +446,19 @@
           "title": "Complex numbers",
           "what": "The dtypes `complex64` and `complex128` on the three targets, after The rest of the elementwise functions and Casting (it widens every kernel they add): promotion, the kernels with NumPy's values (branch cuts and signed zeros included), `conj`, `real`, `imag`, `__complex__`. Nim 2 and Nimony do not have the same complex type, so the type is a compatibility piece (decision 0006), and JavaScript has none: the step measures what a complex array costs there and says how it is stored.",
           "done_when": "The 56 rows of the coverage map that say started because complex is missing say done, and the conformance test runs complex cases on every backend and target.",
+          "status": "planned",
+          "needs": [
+            "complex-research",
+            "elementwise-rest",
+            "casting-inspection"
+          ]
+        },
+        {
+          "id": "speed-research",
+          "kind": "research",
+          "title": "How array libraries make a loop fast",
+          "what": "Research before the two steps about speed. How others avoid temporaries and join loops: NumPy's reuse of a temporary, numexpr's blocks, Eigen's expression templates, Julia's broadcast, the compilers behind JAX and PyTorch, Arraymancer's and Laser's loops. How each uses vector instructions and picks them at run time, and what of that reaches JavaScript or WebAssembly. Then which of these fits an array whose dtype and backend are values, on two compilers. The side quest What does `a + b * c` cost? has our own numbers; this step has everybody else's reasons.",
+          "done_when": "The post ships with its sources, and the steps No temporaries and Faster loops are rewritten with what it found: what to try, in which order, and what not to try.",
           "status": "planned"
         },
         {
@@ -362,7 +467,10 @@
           "title": "No temporaries",
           "what": "What the side quest What does `a + b * c` cost? measured, in its order of gain for the work (a million float64 on C: 3.5 ns an item in nimarray, 2.6 as two loops by hand with a temporary, 1.6 as one loop, 1.5 in NumPy): a request that writes its answer over one of its operands, used when an operand is a temporary of the same expression (1.8 ns by hand; seeing that it is one is the hard part: a plugin on the type on Nimony, the module that reads the text of the brackets on Nim 2); `+=` truly in place (today 4.7 ns, slower than the expression); writing to the tape, and for a backend that records, running the recorded operations 1024 items at a time (1.5 ns in a toy); one loop written at compile time last, since it gains nothing over the blocks. Nimony's `avoidtemps` cannot be put on `Array`: it starts from `var e = a`, which must copy, and an array shares. Found by the side quest Game of Life on an array: the tape copies the whole tape of an operand each time the operand is used, so an array used twice is recorded twice and a loop that feeds an array back into itself grows the tape by a factor at each turn (a glider on a board of 8 by 8: four generations without reading take two seconds, the fifth does not fit in memory). Keep one tape, where an array is a position.",
           "done_when": "`a + b * c` and `a += b` are measured again on the three targets, each item is done or has a number that says why not, and no formula changes its values.",
-          "status": "planned"
+          "status": "planned",
+          "needs": [
+            "speed-research"
+          ]
         },
         {
           "id": "faster-loops",
@@ -370,14 +478,18 @@
           "title": "Faster loops, and what is left",
           "what": "Speed only, each item with a measurement before and after, at two sizes (a handful of numbers and a million: numarray was fast on large arrays and lost SciPy over small ones, as How NumPy started tells), on sizes that are powers of two and on some that are not. From the steps The reference CPU backend and The first thirty functions: integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations); how fast sort (a merge sort), matmul (three loops) and the gathering of a sum are, never measured. From the side quest Are smaller strides faster?: an elementwise operation walks its answer row by row, so adding two transposed arrays reads both against the grain (4 times `a + a` at a side of 4000, 8 times at 1024, where NumPy takes the same time); a sum down the columns takes 3 times a sum along the rows; by columns a side of 1024 costs ten times a side of 1000. From the side quest What does `a + b * c` cost?: on JavaScript `result = newSeq[T](n)` copies the seq it has just made (19 places in the library's JavaScript; `newSeq(result, n)` does not), and in a browser about three fifths of `a + b * c` is the loop of an operation and one fifth the new arrays. Not diagnosed: why the expression costs more than twice one operation. What used to be listed here as missing is now in the other steps of this phase, and the temporaries are the step No temporaries. Measured by the side quest Game of Life on an array, for narrow integers: one generation, fourteen operations on uint8, takes 12 ns a cell on C (two loops by hand 6.5, NumPy 2.2) and 524 in a browser (the loops 33).",
           "done_when": "Each item is done or has a measurement that says why not, in a post, and the page of measurements the post leaves can be run again.",
-          "status": "planned"
+          "status": "planned",
+          "needs": [
+            "speed-research",
+            "complex"
+          ]
         },
         {
           "id": "milestone-3",
           "kind": "plan",
           "title": "Milestone M3, and a look back at phase 2",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan: the steps and the milestone of the next phase at least, and the split into phases as a whole (decision 0043). For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page.",
-          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the steps of phase 3 have been looked at again.",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page.",
+          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the split into phases has been looked at again.",
           "status": "planned"
         }
       ]
@@ -392,6 +504,14 @@
         "Fortran libraries store by columns, as the manual of 1956 said. The side quest The first arrays shows that Fortran's order of an array is nimarray's order of its transpose: can a matrix be handed to a borrowed routine as a transposed view, with no copy, and which routines need the copy anyway?"
       ],
       "steps": [
+        {
+          "id": "plan-3",
+          "kind": "plan",
+          "title": "The plan for phase 3",
+          "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before phase 2 was built, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one).",
+          "done_when": "The article ships, and the roadmap shows the order it argues for.",
+          "status": "planned"
+        },
         {
           "id": "borrowing",
           "kind": "research",
@@ -444,8 +564,8 @@
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at phase 3",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks again at the plan: the steps and the milestone of the next phase at least, and the split into phases as a whole (decision 0043). For phase 3 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
-          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the steps of phase 4 are written.",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 3 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
+          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and phase 4 has its goal, its milestone and its plan step.",
           "status": "planned"
         }
       ]
@@ -575,7 +695,7 @@
       },
       {
         "id": "side-three-arrays",
-        "next": 3,
+        "next": 5,
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
         "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason nimarray's concepts are split as they are.",
@@ -648,7 +768,8 @@
         "title": "A Mandelbrot set, broadcast",
         "what": "A playful side quest, once there is broadcasting: the Mandelbrot set computed without a loop over pixels, as NumPy tutorials do it, and what it costs.",
         "done_when": "The post ships and its code runs when the page is built.",
-        "status": "planned"
+        "owner": "Draw the Mandelbrot set with arrays",
+        "status": "started"
       },
       {
         "id": "side-abacus",
@@ -709,8 +830,9 @@
       },
       {
         "id": "side-named-axes",
-        "next": 2,
-        "needs": ["functions"],
+        "needs": [
+          "functions"
+        ],
         "kind": "side",
         "title": "Axes with names",
         "what": "Proposed by Why so many dimensions?, and given its task by Labels and chunks. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. A thin layer of names over the real Array: an object with an Array and a name for each axis, written only with the standard's functions (reductions along an axis, permute_dims, expand_dims, take, broadcasting), on the weather of Why so many dimensions?. What the standard did not give it is the finding. It can start when The first thirty functions is done, and it adds nothing to src/.",
@@ -719,6 +841,10 @@
       },
       {
         "id": "side-spectrogram",
+        "next": 4,
+        "needs": [
+          "complex"
+        ],
         "kind": "side",
         "title": "A sound as a picture",
         "what": "Proposed by Why so many dimensions?. The tune of that post as a spectrogram, an array of time by pitch, drawn on the page. It needs a Fourier transform, the first piece of SciPy this project would port: as a toy in the post's folder if the library has none yet.",
@@ -727,8 +853,10 @@
       },
       {
         "id": "side-photograph",
-        "next": 1,
-        "needs": ["cpu-backend", "functions"],
+        "needs": [
+          "cpu-backend",
+          "functions"
+        ],
         "kind": "side",
         "title": "A real photograph",
         "what": "Proposed by Why so many dimensions?. Once the CPU backend is there: a photograph of our own read into a nimarray array of bytes, shape (rows, columns, 3), then turned grey, blurred and searched for edges with what the library has, and what was missing written down.",
@@ -755,8 +883,10 @@
       },
       {
         "id": "side-matmul-tiles",
-        "next": 4,
-        "needs": ["cpu-backend", "functions"],
+        "needs": [
+          "cpu-backend",
+          "functions"
+        ],
         "kind": "side",
         "title": "A matrix product that fits the cache",
         "what": "Proposed by Are smaller strides faster?. The three loops of a matrix product read one of the two matrices by columns. Measure nimarray's `matmul` against the loops in another order and against multiplying in tiles that fit a cache, on sizes that are powers of two and on some that are not, and see how far three loops are from a tuned library. It gives the step Faster loops a number for matmul.",
@@ -782,6 +912,10 @@
       },
       {
         "id": "side-missing-values",
+        "next": 1,
+        "needs": [
+          "masks"
+        ],
         "kind": "side",
         "title": "Missing values: masks, NaN and sentinels",
         "what": "Proposed by How NumPy started. How arrays have said that a number is not there: Paul Dubois's masked arrays in Numeric and numarray, NaN, sentinels, and the missing-value types Travis Oliphant wished NumPy had. What each way costs, from the sources, with a toy of each.",
@@ -798,6 +932,7 @@
       },
       {
         "id": "side-array-plugin",
+        "next": 2,
         "kind": "side",
         "title": "A plugin that knows arrays",
         "what": "Proposed by What does `a + b * c` cost?. Nimony's `std/deps/avoidtemps` removes temporaries for a type that copies on assignment, and overwrites an operand of a type that shares. Rewrite it as a toy for a type that shares, as nimarray's Array does: the first operation of an expression makes the new array and the others write over it. On Nimony, with the toy vectors of that post, and a count of the temporaries it would save on the 34 formulas of How array formulas are written.",
@@ -814,7 +949,7 @@
       },
       {
         "id": "side-small-arrays",
-        "next": 5,
+        "next": 3,
         "needs": [
           "cpu-backend"
         ],
