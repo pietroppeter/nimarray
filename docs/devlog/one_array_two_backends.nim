@@ -11,6 +11,8 @@ import ../../reference/values/index
 
 nbInit
 nb.usePost()
+nb.builtWith("tools/conformance.nim")
+nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added `result_type` for every pair of dtypes and the mixed additions.")
 
 let here = docsDir / "devlog" / "data" / "one_array_two_backends"
 let measured = parseFile(here / "measurements.json")
@@ -511,6 +513,10 @@ library; elementwise operations are two enums; the user's list is the Reference.
 2. **Every function in the concepts**: one declaration lists them all and the compiler holds
    each backend to each function, at the cost above.
 3. **Not yet**: something is still unclear.
+
+**Pietro's answer** (24 December 2026): accepted. "I think I am ok with the decision", once
+it was clear why a type and not a concept: the backend is known only when the program runs,
+and a concept exists only when it is compiled. [Decision 0018](../../decisions/) records it.
 """, nkQuestion, "For Pietro: decision 0018")
 
 nbText: """
@@ -1179,9 +1185,9 @@ neither has the list of the section above, which exists only while compiling.
 - **There is an array.** [The reference](../../api/) lists what it has, each with an example
   that runs when the site is built, and the [coverage map](../../coverage/) shows {startedEntries}
   entries of the standard as started.
-- **[Decision 0018](../../decisions/) is proposed**: one array type over a closed set of
+- **[Decision 0018](../../decisions/) is accepted**: one array type over a closed set of
   backends, the concepts as a check on backends, the capabilities, `Values`. It is the shape
-  of the public interface, so it waits for Pietro.
+  of the public interface, so it waited for Pietro, who accepted it after reading the code.
 - **[Decision 0019](../../decisions/) is accepted**: a failure raises on both compilers, and
   `-d:nimarrayStop` makes it stop the program instead. Pietro's answer to the question above.
 - **The next step has three things to do that it did not know**: keep the numbers behind a

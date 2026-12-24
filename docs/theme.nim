@@ -347,6 +347,14 @@ body > footer a { color: var(--muted); }
 /* the notebook that made the page, folded at its foot */
 body > footer details.source { margin-top: .8rem; color: var(--ink); }
 body > footer details.source > summary { color: var(--muted); font-size: .86rem; }
+/* everything else a page was built with: one fold, a fold per file inside */
+body > footer details.built { margin-top: .8rem; color: var(--ink); }
+body > footer details.built > summary { color: var(--muted); font-size: .86rem; }
+body > footer details.source { margin-top: 0; border-top: 0; }
+details.built-file { margin: 0; border-top: 0; }
+details.built-file > summary { font: 500 .86rem var(--mono); min-height: 40px; }
+details.built-file > summary .lines { margin-left: auto; color: var(--muted); font-size: .8rem; }
+details.built-file > p, p.built-file { font-size: .86rem; overflow-wrap: anywhere; }
 
 @media (max-width: 480px) {
   body { font-size: 17px; padding: 0 .95rem 3rem; }
@@ -501,6 +509,15 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
   border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
+/* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */
+.arr .hdr rect { fill: var(--neutral-2); }
+.arr .ptr rect { fill: var(--primary-soft); }
+.arr .ptr text { fill: var(--primary-text); font-size: 13px; }
+.arr .dim { opacity: .38; }
+.arr .hit rect { stroke: var(--ink); stroke-width: 2; }
+.app-title { margin: 1.1rem 0 .35rem; font: 600 .95rem/1.3 var(--display); color: var(--ink); }
+.app-title span { margin-left: .4rem; font-weight: 500; font-size: .82rem; color: var(--neutral-8); }
+.app-buttons .app-on { color: var(--ink); background: var(--secondary-soft); border-color: var(--secondary); border-width: 2px; }
 """
   # the shades: the light half takes ink for its number, the dark half paper
   for i in 0 ..< arrayLevels:

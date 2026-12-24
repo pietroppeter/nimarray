@@ -1,7 +1,7 @@
 ---
 title: One array type over a closed set of backends; the concepts check the backends
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -12,7 +12,17 @@ Decision 0011 made the element type a value (the dtype), decision 0015 made the 
 too, chosen when the program runs, from a closed set, reached directly, in one module; and it
 left open "what becomes of the concepts (a way to check a backend inside the library, or
 nothing)" for the step *The concepts*. This record is that step's answer. It is the shape of the
-public interface, so it is proposed until Pietro decides.
+public interface, so it waited for Pietro.
+
+He read the code in the post and was not convinced at first (24 December 2026): "The concept
+gave you also an interface of all the operations allowed to be used, how does this work with
+the type? We have a list of ops too?" The answer is the post's section *Where is the list of
+operations?*: the procedures exported on `Array` (the Reference), the two enums of `ops.nim`
+with `supports`, and the concepts for the backends; and the other design, every function as a
+requirement of a concept, with its cost. He then asked why the design moved from concepts to a
+type (a concept exists only when compiling, so concepts as the interface put the backend in
+the type, which decision 0015 turned down), and answered: "Ah right it depends on the backend
+at runtime dependency. I think I am ok with the decision".
 
 The step built it with two small backends and ran it on Nim 2 (C and JavaScript) and on Nimony;
 the post [One array, two backends](../devlog/one-array-two-backends/) tells how.

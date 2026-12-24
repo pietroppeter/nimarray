@@ -1,0 +1,3 @@
+Nim 2.4.4, C | why arrays: ok
+Nim 2.4.4, JavaScript on Node | why arrays: ok
+Nimony 26f2211 | why arrays: ok

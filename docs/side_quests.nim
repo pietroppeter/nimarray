@@ -53,7 +53,9 @@ pull request.
 5. **Small.** One post, readable on a phone in ten to fifteen minutes. If it grows, it becomes a
    research step on the roadmap.
 6. **It runs.** In a playful quest, the code runs when the page is built, on Nim; and the same
-   code is checked on Nimony. What does not work is said, not hidden.
+   code is checked on Nimony. What does not work is said, not hidden. A timing is not taken
+   when the page is built: a script measures once and writes a file with the machine it ran
+   on, and the page reads the file, as [Why arrays?](../devlog/why-arrays/) does.
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder
