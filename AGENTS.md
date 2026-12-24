@@ -175,7 +175,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   `proposed` until then; once on `main` it is not rewritten, a new one supersedes it.
 - When Pietro decides something in a chat, the thread that hears it writes the record in its
   next pull request.
-- **A hard decision is made with a decision quiz** (decision 0011): one that is costly to
+- **A hard decision is made with a decision quiz** (decision 0013): one that is costly to
   reverse, such as the public interface, a dependency or what the reference is. A round gives
   Pietro one fact with enough context to judge it without having read the code, then asks what
   follows from it, one question at a time; at most three rounds; at least one fact cuts
