@@ -61,20 +61,24 @@ lifts the drawing out of the posts and into nimarray.
 ## What was found
 
 - **One call draws any array**: `draw(a)` gives SVG text, `drawText(a)` plain text for a
-  terminal. Both show the same three things: the memory, how the array steps through it,
-  and the array itself.
+  terminal. Both show the array as its shape says, under a line with its shape, its dtype
+  and its backend.
+- **The memory is a part you ask for.** `draw(a, memory = true)` adds the memory the array
+  reads and its strides as jumps. The first version of this step drew it always, because
+  the drawing came from a post about memory. Pietro's review asked what a drawing is for
+  most of the time, and the answer is looking at what an array holds.
 - **It runs where the library runs.** The same module draws on Nim 2, on Nimony and in the
   browser, and the three write the same drawing, character for character (the tests compare
   the text drawing letter by letter, and one SVG is {sizes["svg_length"]["c"].getInt}
   characters on all three). The figure you can press below is nimarray itself running in
   this page.
+- **A large array is drawn as its head and its tail**, as NumPy prints one, and you can
+  name slices to draw in between.
 - **A program that draws nothing pays nothing.** The module is not part of `import
   nimarray`: you add `import nimarray/draw`. A small program grows by about {kb(cGrowth)}
   on C and {kb(jsGrowth)} of JavaScript when it draws.
 - **The library needed one new function**: `memory(a)`, all the numbers an array reads
   from, also the ones a view steps over. Everything else a drawing needs was already public.
-- **A drawing explains itself**: words under it say which axis went where, what a tile in
-  dashes is, and what was left out when the array is too large to draw.
 - **A drawing saved to a file stands alone**, with its own colours for light and dark. On a
   site that has its own colours, such as this one, it takes them.
 - **The older posts draw with it.** *Pictures of an array*, *Why so many dimensions?* and
@@ -97,62 +101,123 @@ nbCode:
 
 nbText: """
 That text is a picture. Written to a file it opens in any browser; here it is in the page.
-Under every drawing of this post is the call that drew it; the names in it are the ones of
-the code above it.
+Under every drawing of this post is the code that drew it, as it is written in this page;
+the names in it are the ones of the code above it.
 """
 
-nbArray a, "`draw(a)`: twelve numbers, read as three rows of four."
+nbFigure "Twelve numbers, read as three rows of four.":
+  draw(a)
 
 nbText: """
 How to read it, from the top:
+
+1. **The header.** One line: the shape of the array, the type of its numbers (its dtype),
+   and where they live (its backend).
+2. **The arrows.** One for each of the two axes of the grid, with its name: axis 0 goes
+   down, axis 1 goes across.
+3. **The array.** A tile for each number, laid out as the shape says.
+
+A tile is shaded by its number, from the lightest for 0 (or for the lowest, when there are
+numbers under 0) to the strongest for the highest: in the dark mode of this site the
+strongest is the lightest blue. The shades let you see the pattern of the numbers before
+you read any of them.
+
+## What a drawing is for
+
+The first version of this step drew the memory on top of every array, because the drawing
+was born in a post that explains memory. Thinking of who will call `draw`, that is the
+rarest use. In order, from the most common:
+
+1. **Looking at data**: what is in this array? The grid, the shape and the dtype, and a
+   large array cut to what fits.
+2. **Explaining an operation**: indexing, broadcasting, a sum along an axis. Small arrays,
+   side by side, with some items marked.
+3. **Showing a picture or a field**: an axis spent on colour, axes with names.
+4. **Explaining memory and views**: the memory, the strides, the tiles a view steps over.
+
+So `draw(a)` serves the first, and each other part is one word more. Other array libraries
+point the same way. Few draw at all; where something was built, it is a summary line or a
+picture of the array, never its memory:
+
+| Library | What it shows |
+|---|---|
+| [Arraymancer](https://mratsim.github.io/Arraymancer/tuto.first_steps.html) | prints a first line with the type, the shape and the backend, then the numbers |
+| [Dask](https://docs.dask.org/en/stable/10-minutes-to-dask.html) | in a notebook, a small table (shape, dtype, size) beside an SVG of the array as a grid of its chunks; [`to_svg`](https://docs.dask.org/en/stable/generated/dask.array.Array.to_svg.html) gives that drawing |
+| [Lovely Tensors](https://pypi.org/project/lovely-tensors/) | an add-on for PyTorch: a one-line summary (shape, count, range, mean), and `.rgb`, `.chans` and `.plt` to see a tensor as an image, as channels, as a plot |
+
+The header of a drawing follows Arraymancer: the backend is always in it.
+
+## The parts you ask for
+
+**The memory.** `memory = true` draws, over the array, what the array reads from.
+"""
+
+nbFigure "The same array with its memory.":
+  draw(a, memory = true)
+
+nbText: """
+What it adds, from the top:
 
 1. **The memory.** Every number the array reads from, in one row, in the order the
    computer keeps them. The small number under a tile is its place in the row.
 2. **The jumps.** One arc for each axis, from the first tile: how far a step along that
    axis goes in memory. This is the **stride** of the axis. Here a step along axis 0, down a
-   column, jumps 4 tiles, and a step along axis 1, along a row, jumps 1.
-3. **The array.** The same numbers laid out as the shape says. Each axis has an arrow in
-   the colour of its jump, so you can follow one from the memory to the array.
-4. **The words.** Under the drawing, which axis goes down and which across.
+   column, jumps 4 tiles, and a step along axis 1, along a row, jumps 1. An arc has the
+   colour of its axis's arrow, so you can follow one from the memory to the array.
+3. **The strides and the start, in words**, under the memory they speak of.
 
-A tile is shaded by its number, from the lightest for 0 (or for the lowest, when there are
-numbers under 0) to the strongest for the highest: in the dark mode of this site the
-strongest is the lightest blue. The shades let you see *order*: in the array above they run
-the way the memory does.
+**The notes.** `notes = true` writes under the drawing which axis went where and, when
+there are tiles in dashes, what they are. They are off by default because the arrows
+already say it; a drawing that must be read without this page around it wants them.
+
+**A mark.** `mark` takes the items to mark, counted in reading order. `itemsReadBy(a, v)`
+lists the items of `a` that a view `v` of it reads, so a drawing can show which part of an
+array a view is.
 """
+
+nbCode:
+  let column = slice(a, 1, 1, 2)    # along axis 1: column 1 alone
+  echo column, "  ", itemsReadBy(a, column)
+
+nbFigure "Column 1 of `a`, marked in `a`.":
+  draw(a, mark = itemsReadBy(a, column))
 
 nbText: """
+Whatever `notes` says, two kinds of words are always written: what was left out of an
+array too large to draw, and a `legend` of your own.
+
 ## What draw returns, and what the page adds
 
-`draw(a)` returns one piece of text, an `<svg>` element, and **everything inside the
-picture is in it**: the tiles and also every word. Nothing in the picture is added
-afterwards by this site.
+`draw(a)` returns one piece of text, an SVG element, and **everything inside the picture
+is in it**: the tiles and also every word. Nothing in the picture is added afterwards by
+this site.
 
-| In the picture | Who writes it | Option that turns it off |
+| In the picture | Who writes it | Option |
 |---|---|---|
-| "memory: 12 items of int64", the row of tiles, the small place numbers | `draw` | `memory = false` |
-| the arcs with +1 and +4 | `draw` | `jumps = false` |
-| "the array: shape (3, 4), strides (4, 1), starts at item 0" | `draw` | `memory = false` |
-| the arrows "axis 0" and "axis 1" | `draw` | `arrows = false` |
-| the grid of tiles, and the number in each | `draw` | `numbers = false` leaves the shades |
-| "axis 0 goes down, axis 1 goes across" and the other lines under the grid | `draw` | `notes = false` |
-| the colours | `draw`, unless the page has them | `style = false` |
+| "shape (3, 4) of int64 on cpu" | `draw` | `header`, on |
+| the arrows "axis 0" and "axis 1" | `draw` | `arrows`, on |
+| the grid of tiles, and the number in each | `draw` | `numbers`, on; off leaves the shades |
+| "memory: 12 items", the row of tiles, the small place numbers, the arcs | `draw` | `memory`, off |
+| "strides (4, 1), starts at item 0" | `draw` | `memory`, off |
+| "axis 0 goes down, axis 1 goes across" under the grid | `draw` | `notes`, off |
+| the colours | `draw`, unless the page has them | `style`, on |
 
-A page of this site shows a drawing with the block `nbArray(a, caption, options)`. It calls
-`draw` and adds three things **around** the picture, none inside it:
+A page of this site shows a drawing with the block `nbFigure`. Its body is the code that
+draws, and it adds three things **around** the picture, none inside it:
 
 1. the frame;
-2. the grey line of code under the picture, which is the call as it is written in the page;
+2. the code under the picture, which is the body as it is written in the page;
 3. the caption under that, which is a sentence written by hand for this post.
 
-It also changes one option: `style = false`, because the site already has the colours in
-its stylesheet. That is the only difference between `nbArray a` and `draw(a)` written to a
-file, and the section [Colours](#colours) shows the other case.
+```nim
+nbFigure "Twelve numbers, read as three rows of four.":
+  draw(a)
+```
 
-With the three parts of the picture turned off, what is left is the array:
+It also swaps the colours: a drawing carries its own, and the page takes them away
+(`withoutStyle`) because the site has them in its stylesheet. The section
+[Colours](#colours) shows a drawing that keeps its own.
 """
-
-nbArray a, "The same array with the memory, the arrows and the words turned off. Frame, code line and this caption are the page's.", drawOptions(memory = false, arrows = false, notes = false)
 
 block:
   # the defaults, read from the library so that this table cannot fall behind
@@ -160,77 +225,83 @@ block:
   nbText: &"""
 ### The defaults
 
-`draw(a)` is `draw(a, drawOptions())`. These are the options and what they are when
-nothing is said, read from the library when this page was built:
+These are the options and what they are when nothing is said, read from the library when
+this page was built:
 
 | Option | Default | What it does |
 |---|---|---|
-| `memory` | {o.memory} | draws the memory row and the line with shape, strides and start |
-| `jumps` | {o.jumps} | draws an arc for each stride, when the memory fits one row of 12 |
+| `header` | {o.header} | writes the line with the shape, the dtype and the backend |
 | `arrows` | {o.arrows} | draws an arrow with the name of each of the last two axes |
 | `numbers` | {o.numbers} | writes a number in each tile wide enough for one |
-| `ghosts` | {o.ghosts} | draws in dashes a tile read again through a stride of 0 |
-| `notes` | {o.notes} | writes the words under the drawing |
+| `memory` | {o.memory} | draws the memory, its jumps, and the line with strides and start |
+| `notes` | {o.notes} | writes under the drawing which axis went where |
+| `mark` | none | the items to mark, counted in reading order |
+| `edge` | {o.edge} | steps drawn at each end of a long axis; 0 lets the drawing choose |
+| `legend` | empty | a line of your own under the drawing |
 | `style` | {o.style} | puts the colours, light and dark, inside the SVG |
-| `sel` | {o.sel} | marks one item, counted in reading order; -1 marks none |
+| `jumps` | {o.jumps} | with the memory: an arc for each stride, when the memory fits one row |
+| `ghosts` | {o.ghosts} | draws in dashes a tile read again through a stride of 0 |
+| `sel` | {o.sel} | one more item to mark; -1 marks none |
 | `tap` | {o.tap} | gives each tile its number, for a page that answers a press |
 | `look` | shades | shades by number; or grey levels, or a colour from three numbers |
-| `legend` | empty | a line of your own under the drawing |
-| `edge` | {o.edge} | steps drawn at each end of a long axis; 0 lets the drawing choose |
 | `axes` | empty | names for the axes; empty says "axis 0", "axis 1" |
 | `keep` | empty | the steps to draw of each axis; empty draws all that fit |
 | `maxMemory` | {o.maxMemory} | a longer memory is drawn as its head and its tail |
 | `maxTiles` | {o.maxTiles} | an array with more items is drawn as heads and tails |
 | `minTile` | {o.minTile} | grids side by side fold onto more lines until a tile is at least this wide |
 
-The first twelve are arguments of `drawOptions`; the last five are fields to set on what it
-returns, as the examples below do.
-
-`drawText(a)` has no options: it writes the memory with its `^` marks, the line with shape,
-strides and start, the line that says which axis goes where, and the array.
+The first nine are arguments of `draw` itself: `draw(a, memory = true, edge = 3)`. All of
+them are in `drawOptions`, whose first fourteen are its arguments and whose last five are
+fields to set on what it returns; `draw(a, options)` takes the whole, as the examples with
+named axes below do.
 """
 
 nbText: """
 ## Views, drawn
 
 An array of nimarray is a way to read some memory: a shape, strides, and where to start.
-A view is another way to read the same memory, and a drawing shows what changed.
+A view is another way to read the same memory, and a drawing with the memory shows what
+changed.
 """
 
 nbCode:
   let t = matrixTranspose(a)
   echo "shape ", shape(t), "  strides ", strides(t), "  shares a's memory: ", sharesMemory(t, a)
 
-nbArray t, "`matrixTranspose(a)`: the same memory, and the two jumps have swapped. The shades of the array now run down the columns."
+nbFigure "`matrixTranspose(a)`: the same memory, and the two jumps have swapped. The shades of the array now run down the columns.":
+  draw(t, memory = true)
 
 nbCode:
   let odd = slice(a, 1, 1, step = 2)   # along axis 1: from column 1, every second column
   echo odd
 
-nbArray odd, "`slice(a, 1, 1, step = 2)`: the array starts at item 1 and its step along a row jumps 2. The tiles in dashes are still in memory; this array steps over them."
+nbFigure "The array starts at item 1 and its step along a row jumps 2. The tiles in dashes are still in memory; this array steps over them.":
+  draw(odd, memory = true, notes = true)
 
 nbCode:
   let wide = broadcastTo(asarray(@[1, 2, 3]), @[3, 3])
   echo wide, "  strides ", strides(wide)
 
-nbArray wide, "`broadcastTo(asarray(@[1, 2, 3]), @[3, 3])`: three numbers in memory, nine in the array. The jump of axis 0 is a loop: a step down goes nowhere, so the rows in dashes are the first row, read again."
+nbFigure "Three numbers in memory, nine in the array. The jump of axis 0 is a loop: a step down goes nowhere, so the rows in dashes are the first row, read again.":
+  draw(wide, memory = true, notes = true)
 
 nbText: """
-A drawing can mark one item, in the array and in memory, to show where an index lands.
-`sel` is the item's number in reading order: the one at `[2, 1]` is the tenth, number 9.
+A mark is drawn in the array and in the memory, to show where an index lands. The item at
+`[2, 1]` is the tenth in reading order, number 9.
 """
 
-nbArray a, "`a[2, 1]` is at 0 + 2·4 + 1·1 = 9 in memory: the start, plus each index times its stride.", drawOptions(sel = 2 * 4 + 1)
+nbFigure "`a[2, 1]` is at 0 + 2·4 + 1·1 = 9 in memory: the start, plus each index times its stride.":
+  draw(a, memory = true, mark = @[2 * 4 + 1])
 
 nbText: """
 ## Try it
 
 This figure is not a recording. The script of this page is nimarray compiled to JavaScript
 with `nim js`: each button calls a function of the library on a real array, and the picture
-is drawn again by `draw`.
+is drawn again by `draw`, with the memory and the notes.
 """
 
-nbInteractive("library", draw(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), siteDrawing()), """
+nbInteractive("library", draw(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), memory = true, notes = true, style = false), """
 nimarray in this page. Press a button to call that function on `b`; tap a tile of the array
 to find it in memory; watch for the reshape that has to copy (try `matrixTranspose`, then a
 reshape).
@@ -239,50 +310,58 @@ reshape).
 nbText: """
 ## In a terminal
 
-A terminal has no pictures, so there is a text drawing with the same parts: the memory,
-with a `^` under each item the array reads, then the shape, the strides and the start, then
-the array.
+A terminal has no pictures, so there is a text drawing with the same parts and the same
+defaults: the header and the array; with `memory = true`, first the memory, with a `^`
+under each item the array reads, and the strides and the start.
 """
 
 nbCode:
   echo drawText(odd)
 
 nbCode:
+  echo drawText(odd, memory = true)
+
+nbCode:
   echo drawText(asarray(@[0.5, 1.25, -3.0, 1000.75]))
 
 nbText: """
-`echo a` is unchanged: it still prints the nested brackets, as NumPy does. `drawText` is
-for when you want to see *how* the array reads its memory.
+`echo a` is unchanged: it still prints the nested brackets, as NumPy does.
 
 ## Any number of axes
 
 A page has two directions and an array can have more. The rule is the one of
 [Why so many dimensions?](../why-many-dimensions/), which is the rule NumPy follows when it
 prints: the **last two** axes are a grid; the axis **before** them repeats the grid side by
-side; the one before that repeats the **line of grids**; and words under the drawing say
-which axis went where.
+side; the one before that repeats the **line of grids**. Each grid has over it the step it
+is.
 """
 
 nbCode:
   let three = reshape(a, @[2, 2, 3])
 
-nbArray three, "`reshape(a, @[2, 2, 3])`: three axes, three jumps. A step along axis 0 jumps 6 tiles, to the next grid."
+nbFigure "Three axes: a grid for each step of axis 0.":
+  draw(three)
+
+nbFigure "And with the memory, three jumps. A step along axis 0 jumps 6 tiles, to the next grid.":
+  draw(three, memory = true)
 
 nbText: """
 Axes can have names, so that a drawing speaks of days and hours and not of axis 0 and
-axis 2. The numbers here are floats, written short enough for a tile.
+axis 2. Names are one of the rarer options, set on what `drawOptions` returns. The numbers
+here are floats, written short enough for a tile.
 """
 
 nbCode:
   let warm = reshape(asarray(@[11.5, 12.0, 14.25, 13.0, 9.0, 9.5, 12.75, 11.0,
                                10.5, 11.0, 15.5, 14.0, 8.5, 9.0, 13.25, 12.0]), @[2, 2, 4])
-  var names = drawOptions(memory = false)
+  var names = drawOptions()
   names.axes = @[Axis(name: "days", one: "day", labels: @["Monday", "Tuesday"]),
                  Axis(name: "places", one: "place", labels: @[]),
                  Axis(name: "hours", one: "hour", labels: @[])]
   names.legend = "a number is a temperature, in degrees: the stronger the blue, the warmer"
 
-nbArray warm, "Temperatures of two days, in two places, at four hours: `memory = false` draws the array alone, and `axes` gives the axes their names.", names
+nbFigure "Temperatures of two days, in two places, at four hours.":
+  draw(warm, names)
 
 nbText: """
 An axis can also be spent on **colour**. When the last axis holds the red, green and blue
@@ -298,11 +377,12 @@ nbCode:
       pixels.add 200 - 35 * row      # green fades going down
       pixels.add 60 + 45 * row       # blue grows going down
   let picture = reshape(asarray(pixels, dtUint8), @[5, 8, 3])
-  var colour = drawOptions(memory = false, look = lkColour)
+  var colour = drawOptions(look = lkColour, notes = true)
   colour.axes = @[Axis(name: "rows", one: "row", labels: @[]), Axis(name: "columns", one: "column", labels: @[]),
                   Axis(name: "colours", one: "colour", labels: @[])]
 
-nbArray picture, "An array of shape (5, 8, 3) and dtype uint8: 120 numbers, 40 tiles.", colour
+nbFigure "An array of shape (5, 8, 3) and dtype uint8: 120 numbers, 40 tiles.":
+  draw(picture, colour)
 
 nbText: """
 With more than four axes to lay out, only the first step of the earliest ones is drawn, and
@@ -318,8 +398,7 @@ same in three steps.
 First, tiles get smaller, down to a size where a number no longer fits and only the shade
 is left. When even those do not fit, each axis that is too long is drawn as its **head**
 and its **tail**, with dots in the gap. The small numbers beside a gap say which steps
-stand on each side of it, and the last lines say what is drawn of how much. The memory is
-cut the same way.
+stand on each side of it, and the last lines say what is drawn of how much.
 """
 
 nbCode:
@@ -329,7 +408,8 @@ nbCode:
       rings.add (row * row + column * column) mod 97
   let large = reshape(asarray(rings), @[300, 200])
 
-nbArray large, "An array of 60,000 numbers, drawn with the defaults: the first and the last 24 rows and columns, as shades."
+nbFigure "An array of 60,000 numbers: the first and the last 24 rows and columns, as shades.":
+  draw(large)
 
 nbText: """
 To read the numbers, ask for fewer of them. `edge` is how many steps to draw at each end of
@@ -337,7 +417,8 @@ an axis (NumPy calls it `edgeitems`); an axis short enough to be drawn whole wit
 many is drawn whole.
 """
 
-nbArray large, "Three steps at each end of each axis: the four corners of the array, with their numbers.", drawOptions(edge = 3)
+nbFigure "Three steps at each end of each axis: the four corners of the array, with their numbers.":
+  draw(large, edge = 3)
 
 nbText: """
 And for a place in the middle, `keep` names the steps to draw, axis by axis. `headAndTail`
@@ -346,29 +427,32 @@ of steps in order will do, and an axis left out of `keep` is drawn as before.
 """
 
 nbCode:
-  var middle = drawOptions(memory = false)
+  var middle = drawOptions()
   middle.keep = @[headAndTail(300, 2, @[150, 151]),    # axis 0: two rows at each end, and rows 150 and 151
                   headAndTail(200, 3, @[100, 101])]   # axis 1: three columns at each end, and columns 100 and 101
   echo middle.keep[0]
 
-nbArray large, "Rows 150 and 151 and columns 100 and 101, between the head and the tail: nine pieces of one array.", middle
+nbFigure "Rows 150 and 151 and columns 100 and 101, between the head and the tail: nine pieces of one array.":
+  draw(large, middle)
 
 nbText: """
 The rule is the same for every axis, so it also holds when there are grids side by side:
-here the first two and the last two of ten grids, and of each grid its corners.
+here the first two and the last two of ten grids, and of each grid its corners. The memory
+is cut the same way.
 """
 
 nbCode:
   let deep = reshape(asarray(rings), @[10, 30, 200])
 
-nbArray deep, "Three axes, each drawn as its head and its tail.", drawOptions(edge = 2, memory = false)
+nbFigure "Three axes, each drawn as its head and its tail, and the head and the tail of the memory.":
+  draw(deep, edge = 2, memory = true)
 
 nbText: """
 The text drawing does it too, with `...`:
 """
 
 nbCode:
-  echo drawText(reshape(asarray(rings), @[300, 200]))
+  echo drawText(large)
 
 nbText: &"""
 ## How it is built
@@ -454,7 +538,7 @@ such as `--arr-shade` and `--arr-ax0`. Two ways to give them values:
   is in the colours of Tessere and follows the switch in the header.
 """
 
-nbSvg draw(odd), "The same view as above, drawn with the defaults: a drawing that stands alone, in its own colours. If your system is in dark mode it is dark, whatever this page wears.", "draw(odd)"
+nbSvg draw(odd, memory = true), "A drawing as `draw` returns it, with nothing taken away: it stands alone, in its own colours. If your system is in dark mode it is dark, whatever this page wears.", "draw(odd, memory = true)"
 
 nbText: &"""
 The limit is said in the module: the colours are CSS, read by a browser. A program that
@@ -490,8 +574,8 @@ first two still redraw in the browser, now through the library. [Why arrays?](..
 is not moved: it draws something else, the memory of a list as cells and pointers, and keeps
 its own code.
 
-A page of this site now draws an array with one block, `nbArray(a, caption)`, which also
-writes under the drawing the call that drew it.
+A page of this site now shows a drawing with the block `nbFigure`, with the code that drew
+it under it; `nbArray(a, caption)` is the short form, without the code.
 
 ## What was checked, and what was not
 
@@ -531,7 +615,7 @@ nbText: """
    function in the core, `memory`.
 2. **A backend with views must give its memory**: `memory` is a requirement of the concept
    `Viewed`. A new backend that has views writes it, or does not compile.
-3. **A new block for the pages**, `nbArray`, and the site's CSS for drawings is the
+3. **Two new blocks for the pages**, `nbFigure` and `nbArray`, and the site's CSS for drawings is the
    library's `drawCss()`: `docs/theme.nim` only maps its variables to the tokens.
 4. **The Reference check learned one thing**: an example may start with an `import` line
    for a module the entry point leaves out.

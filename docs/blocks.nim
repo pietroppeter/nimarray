@@ -12,6 +12,8 @@
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
 ##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
+## - `nbArray a, caption`: a nimarray array, drawn by the library
+## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
 ## - `status(s)`: a status as Markdown-safe text for a table cell
@@ -519,17 +521,20 @@ proc siteDrawing*(options = drawOptions()): DrawOptions =
   result = options
   result.style = false
 
-template nbArray*(a, tcaption, options: untyped) =
-  ## A nimarray array, drawn by the library (`draw` of `nimarray/draw`): its memory with the
-  ## strides as jumps, and the array that reads it, in the colours of the look. Under the
-  ## drawing, the call that drew it, as it is written in the page.
-  nb.addSvg(draw(a, siteDrawing(options)), tcaption, "draw(" & astToStr(a) & ", " & astToStr(options) & ")")
+template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
+  ## A nimarray array, drawn by the library (`draw` of `nimarray/draw`) in the colours of the
+  ## look, with a caption. For a page that is not about drawing; one that is uses `nbFigure`.
+  nb.addSvg(draw(a, siteDrawing(options)), tcaption)
 
-template nbArray*(a, tcaption: untyped) =
-  nb.addSvg(draw(a, siteDrawing()), tcaption, "draw(" & astToStr(a) & ")")
-
-template nbArray*(a: untyped) =
-  nb.addSvg(draw(a, siteDrawing()), "", "draw(" & astToStr(a) & ")")
+template nbFigure*(tcaption: string, body: untyped) =
+  ## A drawing with, under it, the code that drew it, as it is written in the page, and then
+  ## the caption. The code is Nim whose last line gives the SVG text of a drawing, such as
+  ## `draw(a, memory = true)`; the page takes the drawing's own colours away and gives it the
+  ## colours of the look (`withoutStyle`).
+  let figureCode = getCode(body)
+  let figureSvg: string = block:
+    body
+  nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
 
 template nbMermaid*(text: string, caption = "") =
   ## A diagram drawn by nimaki from Mermaid text when the page is built, in the colours of the

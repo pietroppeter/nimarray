@@ -73,7 +73,7 @@ proc render(e: Explorer) =
   if sharesMemory(a, e.history[0]): html.add "<span class=\"app-view\">a view of a's memory</span>"
   else: html.add "<span class=\"app-copy\">a copy: memory of its own</span>"
   html.add "</p>"
-  var o = drawOptions(style = false, sel = e.sel, tap = true)
+  var o = drawOptions(memory = true, notes = true, style = false, sel = e.sel, tap = true)
   html.add "<div class=\"app-drawing\">" & draw(a, o) & "</div>"
   if e.notes.len > 0:
     var note = e.notes[^1]

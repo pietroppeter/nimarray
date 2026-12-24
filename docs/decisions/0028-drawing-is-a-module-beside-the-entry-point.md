@@ -17,7 +17,7 @@ had to choose what the roadmap left open: where the function lives and what it i
 where a drawing gets its colours outside this site, whether there is a text drawing, and when
 a large array is cut.
 
-What was measured: a small program grows by about 52 KB in C and 104 KB in JavaScript when it
+What was measured: a small program grows by about 60 KB in C and 108 KB in JavaScript when it
 draws one array; one that does not import the module carries nothing of it.
 
 ## Decision
@@ -39,26 +39,37 @@ With it, the choices the step made, each small and easy to change:
 1. **Names**: `draw` for SVG, `drawText` for a terminal, `drawBeside` for arrays on one line
    with a sign between them (`a + b = c`), `drawOptions` for the options, `drawCss` for the
    rules a site takes.
-2. **What is drawn** is one record, `Strided` (the memory as one row, a shape, strides, an
+2. **What `draw(a)` shows** (Pietro's review, 24 December 2026: "do not be driven by our
+   initial use to explain arrays and their memory"): the array as its shape says, under a
+   header with its shape, its dtype and its backend, for looking at what an array holds.
+   Each other part is asked for and controls its own words: `memory = true` (the memory,
+   the jumps, the strides and the start), `notes = true` (which axis went where), `mark`
+   (items to mark; `itemsReadBy(a, v)` lists the ones a view reads). What was left out of
+   a large array and a `legend` are always written.
+3. **The common options are arguments of `draw`**: `draw(a, memory = true, edge = 3)`. The
+   rarer ones (names of axes, `keep`, the look) are fields of `drawOptions`, given whole.
+   `drawText` has the same defaults and takes `memory`.
+4. **What is drawn** is one record, `Strided` (the memory as one row, a shape, strides, an
    offset), so a page with a toy array of its own can use the same drawing. `strided(a)`
    makes it from an `Array`.
-3. **One new function in the core**: `memory(a)`, all the numbers an array reads from, also
+5. **One new function in the core**: `memory(a)`, all the numbers an array reads from, also
    the ones a view steps over, as a copy. A drawing cannot be made without it, and it is the
    only thing the drawing asked of a backend (a requirement of the concept `Viewed`).
-4. **Colours**: a drawing has classes and no colour of its own for the tiles. By default it
+6. **Colours**: a drawing has classes and no colour of its own for the tiles. By default it
    carries the CSS and a palette for light and dark (following the reader's system) and its
-   own paper, so a saved file stands alone in a browser. A site asks for `style = false`,
-   takes `drawCss()` once and sets a few CSS variables: this site does.
-5. **Any number of axes**: the last two are a grid, the one before repeats the grid side by
+   own paper, so a saved file stands alone in a browser. A site asks for `style = false`
+   (or takes the colours away from a drawing with `withoutStyle`), takes `drawCss()` once
+   and sets a few CSS variables: this site does.
+7. **Any number of axes**: the last two are a grid, the one before repeats the grid side by
    side, the one before that repeats the line of grids; of the axes before those only the
-   first step is drawn. Words under the drawing say which axis went where.
-6. **Large arrays**: an axis too long to draw is drawn as its head and its tail, with dots
+   first step is drawn.
+8. **Large arrays**: an axis too long to draw is drawn as its head and its tail, with dots
    in the gap and the numbers of the steps beside it, as NumPy prints one; so is the memory.
    By default a drawing holds at most 48 items of memory and 4096 tiles (`maxMemory`,
    `maxTiles`), 12 grids on a line and 6 lines. `edge` asks for so many steps at each end of
    every axis, `keep` names the steps of each axis (`headAndTail` writes the list, with
    steps in between), and the drawing says what it drew of how much.
-7. **A backend without views** (the tape) is drawn as the array alone, and the drawing says
+9. **A backend without views** (the tape) is drawn as the array alone, and the drawing says
    that the backend does not show how it keeps its numbers.
 8. `$` stays the nested brackets: it is not replaced by `drawText`.
 

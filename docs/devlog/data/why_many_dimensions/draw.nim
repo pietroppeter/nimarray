@@ -70,7 +70,7 @@ proc drawNd*(p: Picture): string =
   ## The one rule, which is now the library's (`draw` of `src/nimarray/draw.nim`, lifted from
   ## here): the picture is handed to it. With lkColour the last axis is not laid out: it is
   ## the colour of the tile.
-  var o = drawOptions(memory = false, style = false, sel = p.sel, arrows = false, tap = p.tap, look = p.look,
+  var o = drawOptions(memory = false, header = false, notes = true, style = false, sel = p.sel, arrows = false, tap = p.tap, look = p.look,
                       legend = p.legend)
   o.axes = p.axes
   o.tint = p.tint

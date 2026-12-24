@@ -155,15 +155,20 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - A test asserts that a statement fails with `refuses(statement)` (`fails` is for an
   expression).
 - **Drawing an array** is `src/nimarray/draw.nim` (decision 0028), a module the entry point
-  does not import: `draw(a)` gives SVG text, `drawText(a)` plain text. It works on a
-  `Strided` (the memory as one row, a shape, strides, an offset), so a post with a toy of its
-  own fills one and gets the same drawing. It writes its own digits for a float, so the three
-  targets draw the same text: keep it free of `$` on a float. A drawing has classes and no
-  colour for its tiles; `drawCss()` has the rules, on CSS variables, and `docs/theme.nim`
-  maps them to the tokens. A long axis is drawn as its head and its tail (`edge`), or as the
-  steps `keep` names. A page draws an array with `nbArray(a, caption, options)`, which also
-  shows under the drawing the call that drew it (`nbSvg` takes that code as a third
-  argument); a post keeps a drawing of its own only for what the library does not draw.
+  does not import: `draw(a)` gives SVG text, `drawText(a)` plain text. By default a drawing
+  is the array under a header (shape, dtype, backend): it is for looking at data. The memory
+  with its strides (`memory = true`), the words under the drawing (`notes = true`) and marks
+  (`mark`, `itemsReadBy`) are asked for; a long axis is drawn as its head and its tail
+  (`edge`), or as the steps `keep` names. The common options are arguments of `draw`, the
+  rarer ones fields of `drawOptions`. It works on a `Strided` (the memory as one row, a
+  shape, strides, an offset), so a post with a toy of its own fills one and gets the same
+  drawing. It writes its own digits for a float, so the three targets draw the same text:
+  keep it free of `$` on a float. A drawing has classes and no colour for its tiles;
+  `drawCss()` has the rules, on CSS variables, and `docs/theme.nim` maps them to the tokens.
+- A page shows a drawing with `nbFigure "caption": draw(a, memory = true)`: the picture, then
+  the code as it is written in the page, then the caption. `nbArray(a, caption)` is the short
+  form without the code, for a page that is not about drawing. A post keeps a drawing of its
+  own only for what the library does not draw.
 
 ## The API reference
 
@@ -382,7 +387,7 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbArray`, `nbMermaid`, `nbPipeline`, `status`, and
+  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`, and
   `nbInteractive` with `nbAppScript` for a figure that answers when pressed: its code is Nim,
   compiled with `nim js` when the page is built and inlined, never JavaScript written by hand. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,
@@ -396,7 +401,7 @@ nbSave
   struggle. Tables: a Markdown table for a few rows of text; tabelline (`tabella(rows): ...`
   with `optCssTheme()`, then `nbTable t`) for data. Diagrams: `nbMermaid(text, caption)`, Mermaid
   text drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the page is built, in
-  the colours of the look, with its text folded under it; `nbArray(a, caption)` for a
+  the colours of the look, with its text folded under it; `nbFigure` (or `nbArray(a, caption)`) for a
   nimarray array, drawn by the library; `nbSvg(svgText, caption)` for a drawing the page
   makes itself.
 - The look is Tessere, the tiles of a mosaic (`docs/theme.nim`; decision 0010), in two modes,

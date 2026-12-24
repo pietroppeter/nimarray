@@ -40,7 +40,7 @@ proc picture(view: Array; memory: seq[int]): string =
   ## standard way to draw an array* it is the library's own `draw`, which reads the memory
   ## from the array itself.
   doAssert toInts(asarray(memory(view))) == memory
-  draw(view, drawOptions(style = false))
+  draw(view, memory = true, notes = true, style = false)
 
 nbText: &"""
 The step [One array, two backends](../one-array-two-backends/) left nimarray with one array

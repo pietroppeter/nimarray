@@ -42,7 +42,7 @@ proc strided*(a: Toy): Strided =
 
 proc options(top: int; memory = true; sel = -1; jumps = true; ghosts = true): DrawOptions =
   ## The site has the colours (`style = false`), and a shade runs from 0 to the highest item.
-  result = drawOptions(memory = memory, style = false, sel = sel, jumps = jumps, ghosts = ghosts)
+  result = drawOptions(memory = memory, header = memory, notes = true, style = false, sel = sel, jumps = jumps, ghosts = ghosts)
   result.hi = float(top)
 
 proc drawArray*(a: Toy; sel = -1; jumps = true; ghosts = true): string =
