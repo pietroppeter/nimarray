@@ -20,8 +20,9 @@
 ##   rounds the same way, is the same to the bit: `randomSample`, `rand`, `uniform`,
 ##   `randint`, `permutation`, `shuffle`, `choice`;
 ## - `standardNormal`, `randn`, `normal` and `exponential` go through a logarithm, which
-##   the maths library of each target rounds in its own way: the same draws, within 2 units
-##   in the last place (decision 0009).
+##   the maths library of each target rounds in its own way: the same draws, and numbers
+##   within 4 units in the last place of NumPy's, 2 for `exponential` (decisions 0009 and
+##   0041). Compiled to C on the machine the values were stored on, they are the same bits.
 ##
 ## The numbers are made here, in plain Nim, and handed to the backend whole: a backend needs
 ## nothing new to hold random numbers.
@@ -336,7 +337,7 @@ proc uniform*(rng: RandomState; low: float = 0.0; high: float = 1.0): float {.ca
   ## echo rng.uniform(10.0, 20.0, 3)
   ## ```
   ## ```text
-  ## 0.09762700785464951
+  ## 0.0976270078546495
   ## [17.151893663724195, 16.02763376071644, 15.448831829968968]
   ## ```
   let range = high - low
@@ -364,17 +365,15 @@ proc standardNormal*(rng: RandomState): float =
   ## NumPy's `standard_normal`. Without a size, one float. NumPy's legacy way: a point drawn
   ## in a circle gives two numbers, and the second is kept for the next call, whatever is
   ## drawn in between. The same draws as NumPy; the numbers go through a logarithm, so they
-  ## are NumPy's within 2 units in the last place, not always to the bit.
+  ## are NumPy's to the bit where the program uses the same maths library as NumPy (C on
+  ## Linux), and within 4 units in the last place elsewhere.
   ##
   ## ```nim
   ## let rng = randomState(0)
-  ## let x = rng.standardNormal(1000)
-  ## echo round(rng.standardNormal() * 1000) / 1000
-  ## echo shape(x)
+  ## echo round(rng.standardNormal(3) * 1000.0) / 1000.0
   ## ```
   ## ```text
-  ## 0.556
-  ## @[1000]
+  ## [1.764, 0.4, 0.979]
   ## ```
   result = nextGauss(rng)
 
@@ -396,10 +395,10 @@ proc randn*(rng: RandomState): float =
   ##
   ## ```nim
   ## let rng = randomState(0)
-  ## echo shape(rng.randn(3, 2))
+  ## echo round(rng.randn(2, 2) * 1000.0) / 1000.0
   ## ```
   ## ```text
-  ## @[3, 2]
+  ## [[1.764, 0.4], [0.979, 2.241]]
   ## ```
   result = nextGauss(rng)
 
@@ -418,10 +417,10 @@ proc normal*(rng: RandomState; loc: float = 0.0; scale: float = 1.0): float {.ca
   ##
   ## ```nim
   ## let rng = randomState(0)
-  ## echo shape(rng.normal(170.0, 8.0, @[4])), " ", rng.normal(5.0, 0.0)
+  ## echo round(rng.normal(170.0, 8.0, 3) * 10.0) / 10.0, " ", rng.normal(5.0, 0.0)
   ## ```
   ## ```text
-  ## @[4] 5.0
+  ## [184.1, 173.2, 177.8] 5.0
   ## ```
   if scale < 0.0 or scale != scale: fail("normal with a deviation of " & $scale)
   result = loc + scale * nextGauss(rng)
@@ -446,10 +445,10 @@ proc exponential*(rng: RandomState; scale: float = 1.0): float {.canFail.} =
   ##
   ## ```nim
   ## let rng = randomState(0)
-  ## echo round(rng.exponential() * 1000) / 1000, " ", shape(rng.exponential(2.0, 5))
+  ## echo round(rng.exponential(2.0, 3) * 1000.0) / 1000.0
   ## ```
   ## ```text
-  ## 0.796 @[5]
+  ## [1.592, 2.512, 1.846]
   ## ```
   if scale < 0.0 or scale != scale: fail("exponential with a mean of " & $scale)
   result = scale * (-ln(1.0 - nextFloat(rng)))
@@ -540,8 +539,8 @@ proc randint*(rng: RandomState; low, high: int): int {.canFail.} =
   ## ```
   ## ```text
   ## [5, 0, 3, 3, 7, 9, 3, 5]
-  ## 3 87
-  ## [[false, true, false], [false, false, false]]
+  ## 3 36
+  ## [[true, true, true], [false, true, false]]
   ## ```
   let v = integers(rng, int64(low), int64(high), @[], dtInt64)
   result = int(v.i[0])
@@ -732,9 +731,9 @@ proc choice*(rng: RandomState; a: int; replace: bool = true): int {.canFail.} =
   ## ```
   ## ```text
   ## [5, 0, 3, 3, 7]
-  ## [9, 8, 7, 4, 2]
-  ## [0, 0, 0, 0, 0, 0, 1, 0]
-  ## [3.5, 1.5, 3.5, 2.5]
+  ## [1, 6, 8, 7, 0]
+  ## [0, 1, 0, 0, 1, 0, 0, 0]
+  ## [2.5, 3.5, 1.5, 3.5]
   ## ```
   result = chosen(rng, a, 1, replace, @[], false)[0]
 

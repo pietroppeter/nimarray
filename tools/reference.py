@@ -1057,8 +1057,11 @@ def build_random(c: Cases):
 # How far, in units in the last place, an implementation may be from the stored value
 # (decision 0009). Measured in the post *The referee*: NumPy itself moves by this much between
 # machines, and so do the maths libraries of C and of JavaScript.
+# A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
+# away the draw can be three (measured on 100,000 draws on each target, in the post *The same
+# random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
 TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4,
-             "standard_normal": 2, "normal": 2, "exponential": 2}
+             "standard_normal": 4, "normal": 4, "exponential": 2}
 
 
 # ---------------------------------------------------------------------------------------------
