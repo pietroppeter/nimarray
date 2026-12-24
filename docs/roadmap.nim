@@ -23,6 +23,8 @@ nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap ·
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
 verify, and it ships with a [devlog](../devlog/) post. The plan is revised after every step.
+Phases 0 and 1 have their steps. The phases after them are outlines: where the road goes, as
+a proposal.
 """
 
 nbToc
@@ -56,6 +58,15 @@ Each is reached at the end of a phase.
 for phase in phases & @[along]:
   if phase.id == along.id:
     nbText: &"## {phase.title}\n\n{phase.goal} The [side quests](../side-quests/) page has the guidelines.\n\n{phase.done} of {phase.steps.len} done.\n"
+  elif phase.outline:
+    # a phase that is only an outline: its goal and what it leaves open, no table of steps
+    var text = &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n"
+    if phase.open.len > 0:
+      text.add "Open:\n\n"
+      for q in phase.open: text.add &"- {q}\n"
+    nbText: text
+    nbNote("An outline, proposed on 24 December 2026: a goal and a milestone, no steps yet. Pietro can reorder it, change it or cut it. Its steps are written when the phase before it nears its end.", nkQuestion, "A proposal")
+    continue
   else:
     nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
   block:

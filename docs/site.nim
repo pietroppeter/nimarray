@@ -10,10 +10,14 @@ type
     id*, kind*, title*, what*, post*, pr*: string
     doneWhen*: string   ## the test the step must pass, or ""
     owner*: string      ## the thread that claimed the step, or ""
+    needs*: seq[string] ## a side quest: the steps of the phases it needs done first
+    next*: int          ## a side quest: its place in the short list of the next ones, or 0
     status*: Status
   Phase* = object
     id*, title*, goal*: string
     steps*: seq[Step]
+    outline*: bool      ## a phase that is only a goal for now: proposed, with no steps yet
+    open*: seq[string]  ## the questions an outline leaves open
   Milestone* = object
     ## A point where the library can prove something about itself: reached `after` a phase, by `proof`.
     id*, title*, after*, proof*: string
@@ -21,13 +25,17 @@ type
 const dataDir = docsDir / "data"
 
 proc toPhase(p: JsonNode): Phase =
-  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr)
+  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr,
+                 outline: p{"outline"}.getBool)
+  for q in p{"open"}.getElems: result.open.add q.getStr
   for s in p["steps"]:
     let kind = s{"kind"}.getStr("build")
     doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
     result.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
                           post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
-                          doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr)
+                          doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr,
+                          next: s{"next"}.getInt)
+    for n in s{"needs"}.getElems: result.steps[^1].needs.add n.getStr
 
 proc loadRoadmap*(): seq[Phase] =
   let j = parseFile(dataDir / "roadmap.json")
