@@ -360,12 +360,12 @@ block:
                    draw: draw, same: r["same_bits"].getInt, one: r["one_ulp"].getInt,
                    two: r["two_ulp"].getInt, more: r["more"].getInt)
   let t = tabella(rows, groupnameCol = "where", rownameCol = "draw"):
-    tabHeader &"How far from NumPy's, on {thousands(perDraw)} draws", "in units in the last place"
+    tabHeader &"How far from NumPy's, on {thousands(perDraw)} draws", "how many are the same, or 1, 2 or 3 units in the last place away"
     colsLabel:
-      same: "same bits"
-      one: "1 away"
-      two: "2 away"
-      more: "3 away"
+      same: "same"
+      one: "1"
+      two: "2"
+      more: "3"
     optCssTheme()
   nbTable t
 
@@ -381,7 +381,7 @@ What matters most is what cannot happen: the numbers can be a hair apart, and ne
 step. Which points are kept and which thrown away depends on `r2`, which is exact, and not
 on the logarithm. So the same words are used for the same draws everywhere.
 
-[Decision 0009](../../decisions/#0009) already lets `exp`, `log`, `sin` and `cos` be 2 units
+[Decision 0009](../../decisions/#0009-the-same-value-means-the-same-bits-except-where-numpy-itself-moves) already lets `exp`, `log`, `sin` and `cos` be 2 units
 away, for this reason. The referee's cases passed with 2; the measurement on more draws
 found the one that is 3 away. So the normal draws are allowed 4, and the measurement is
 kept beside this post (`normals.json`).
@@ -457,7 +457,7 @@ nothing: `jax.random.normal(key, (2, 3))`, with a key passed every time. NumPy's
 generator renamed its methods: `rng.standard_normal((2, 3))`, `rng.integers(0, 10, 5)`.
 Arraymancer has `randomNormalTensor(2, 3)`, on Nim's own generator.
 
-Two things here are choices, and both are in [decision 0041](../../decisions/#0041), which
+Two things here are choices, and both are in [decision 0041](../../decisions/#0041-random-numbers-are-numpy-s-legacy-ones-drawn-from-a-generator-the-program-makes), which
 is proposed. There is no generator hidden in the library: NumPy's `np.random.rand` draws
 from one that every part of a program shares, and that is how two tests come to depend on
 the order they run in. And the generator is a reference, as an array is: a procedure that
