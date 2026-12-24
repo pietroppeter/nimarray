@@ -1,0 +1,28 @@
+# What the referee printed on each target on 24 December 2026, for the step Random numbers:
+# nim r tools/difftest.nim, nim js -d:nodejs -r tools/difftest.nim, sh tools/nimonytest.sh tools/difftest.nim.
+# Only the lines about random numbers and the totals are kept.
+
+== nim
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu: 89 of 89 functions compared, 6417 of 6417 cases, 0 not yet, 0 need a capability it lacks, 99390 values, 0 errors
+conformance tape random_shuffle: 15 cases, nothing to compare yet
+conformance tape: 80 of 89 functions compared, 6187 of 6417 cases, 0 not yet, 230 need a capability it lacks, 96759 values, 0 errors
+
+== js
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu random_standard_normal: 97 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance cpu: 89 of 89 functions compared, 6372 of 6417 cases, 45 not yet, 0 need a capability it lacks, 98985 values, 0 errors
+conformance tape random_shuffle: 15 cases, nothing to compare yet
+conformance tape random_standard_normal: 97 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance tape: 80 of 89 functions compared, 6142 of 6417 cases, 45 not yet, 230 need a capability it lacks, 96354 values, 0 errors
+
+== nimony
+difftest: the self test passes
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu random_standard_normal: 102 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance cpu: 89 of 89 functions compared, 6417 of 6417 cases, 0 not yet, 0 need a capability it lacks, 99390 values, 0 errors
+conformance tape random_shuffle: 15 cases, nothing to compare yet
+conformance tape random_standard_normal: 102 values are not NumPy's bits, the farthest 2 ulp away (4 allowed)
+conformance tape: 80 of 89 functions compared, 6187 of 6417 cases, 0 not yet, 230 need a capability it lacks, 96759 values, 0 errors

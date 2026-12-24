@@ -41,7 +41,10 @@ let writeCases = casesOf["setitem"] + casesOf["setitem_overlap"]
 let inPlaceCases = casesOf["iadd"] + casesOf["isub"] + casesOf["imul"] + casesOf["itruediv"] +
                    casesOf["ifloordiv"] + casesOf["imod"]
 let before = 4897                       # the post The first thirty functions
-let added = cpuTally.casesCompared - before
+var later = 0                           # the cases of later steps: the random numbers
+for name, n in casesOf:
+  if name.startsWith("random"): later += n
+let added = cpuTally.casesCompared - before - later
 doAssert added - numberCases - comparisonCases - readCases - writeCases - inPlaceCases == 10
 
 var chainCount = 0

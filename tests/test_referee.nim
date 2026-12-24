@@ -9,13 +9,19 @@ let tally = difftest(true)
 assert tally.errors == 0
 # the promotion table, then every function that has values, on the CPU backend and on the
 # tape. Nothing waits for a candidate on the CPU backend; the tape lacks one capability, being
-# written to, so the 8 functions that write (the brackets written, the in-place operators)
-# and their 215 cases are compared on the CPU backend only. A backend the program was built
-# with (-d:nimarrayBackends=tally, which can do all the CPU backend can) is compared in full
+# written to, so the 9 functions that write (the brackets written, the in-place operators,
+# the shuffle) and their 230 cases are compared on the CPU backend only. A backend the program
+# was built with (-d:nimarrayBackends=tally, which can do all the CPU backend can) is compared
+# in full. Where an `int` has 32 bits (JavaScript), 45 cases that draw whole numbers from a
+# range it cannot hold are not yet answered, on each backend
 var added = 0
 for backend in Backend:
   if backend != bkCpu and backend != bkTape:
     assert has(backend, capIndexed)
     added = added + 1
-assert tally.compared == 1 + 80 + 72 + added * 80 and tally.withoutCandidate == 8 and tally.notYet == 0
-assert tally.casesCompared == 161 + 6020 + 5805 + added * 6020 and tally.lacking == 215 and tally.values > 167000
+var beyondInt = 0
+if int64(high(int)) < 4294967296'i64: beyondInt = 45
+assert tally.compared == 1 + 89 + 80 + added * 89 and tally.withoutCandidate == 9
+assert tally.notYet == beyondInt * (2 + added)
+assert tally.casesCompared == 161 + 6417 + 6187 + added * 6417 - beyondInt * (2 + added)
+assert tally.lacking == 230 and tally.values > 167000
