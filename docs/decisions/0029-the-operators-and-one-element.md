@@ -1,7 +1,7 @@
 ---
 title: The matrix product is `∙`, `//` and `%` are Python's, and one element is a view
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
@@ -11,9 +11,9 @@ The step *Operators and brackets* gives arrays their operators. Most of it needs
 `a + b` is `add(a, b)`, a number beside an array takes the dtype NumPy gives it, and the
 brackets were decided in records 0026 and 0027. Three things are choices about the public
 interface that a later session could make differently, so they are written here and wait for
-Pietro. The first was decided by him on 24 December 2026, after the step *How array formulas
-are written* had looked at what other libraries do and at what Nim offers; the other two are
-built as recommended, so that they can be tried.
+Pietro. He decided all three on 24 December 2026, after the step *How array formulas are
+written* had looked at what other libraries do and at what Nim offers: the first by choosing
+among the options for the product, the other two by accepting them as built.
 
 **1. The matrix product.** Python writes `x @ w`. Nim lets a library define `@` between two
 values, but gives an operator its strength by its first character, and `@` is the weakest
@@ -94,6 +94,9 @@ over nothing, and the general operation is `tensordot`.
    the numbers; `toFloat(a[1, 2])`, `toInt` and `toBool` give a Nim number, and
    `copy(a[1, 2])` an array of its own. This is where nimarray differs from NumPy on purpose
    (decision 0004 asks for a record): the values are the same, the sharing is not.
+
+**Points 2 and 3 were accepted by Pietro** the same day, as built: asked "Accept the other two
+points of 0029 as built, and merge?", he chose "Yes, accept both and merge".
 
 Also built, and following from records already accepted rather than new: `==` on two arrays
 is an array of bools, as in NumPy (so `if a == b` does not compile; `toBool(all(a == b))`

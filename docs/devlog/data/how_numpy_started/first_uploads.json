@@ -1,0 +1,86 @@
+{
+ "about": "The first upload to PyPI of each array library the post names, asked by first_uploads.py on 24 December 2026.",
+ "source": "https://pypi.org/pypi/<package>/json",
+ "packages": [
+  {
+   "package": "numpy",
+   "first_upload": "2006-12-02",
+   "version": "1.0"
+  },
+  {
+   "package": "Theano",
+   "first_upload": "2010-11-23",
+   "version": "0.3.0rc4"
+  },
+  {
+   "package": "numba",
+   "first_upload": "2012-08-15",
+   "version": "0.1"
+  },
+  {
+   "package": "dask",
+   "first_upload": "2015-01-29",
+   "version": "0.2.0"
+  },
+  {
+   "package": "autograd",
+   "first_upload": "2015-04-10",
+   "version": "1.0.1"
+  },
+  {
+   "package": "chainer",
+   "first_upload": "2015-06-05",
+   "version": "1.0.0"
+  },
+  {
+   "package": "tensorflow",
+   "first_upload": "2016-12-19",
+   "version": "0.12.0"
+  },
+  {
+   "package": "cupy",
+   "first_upload": "2017-02-21",
+   "version": "1.0.0a1"
+  },
+  {
+   "package": "sparse",
+   "first_upload": "2017-04-17",
+   "version": "0.0.1"
+  },
+  {
+   "package": "mxnet",
+   "first_upload": "2017-05-02",
+   "version": "0.9.5"
+  },
+  {
+   "package": "torch",
+   "first_upload": "2018-12-07",
+   "version": "1.0.0"
+  },
+  {
+   "package": "jax",
+   "first_upload": "2018-12-07",
+   "version": "0.0"
+  },
+  {
+   "package": "array-api-compat",
+   "first_upload": "2022-12-05",
+   "version": "1.0"
+  },
+  {
+   "package": "mlx",
+   "first_upload": "2023-12-05",
+   "version": "0.0.2"
+  },
+  {
+   "package": "array-api-strict",
+   "first_upload": "2024-01-24",
+   "version": "1.0"
+  },
+  {
+   "package": "ndonnx",
+   "first_upload": "2024-06-15",
+   "version": "0.4.0"
+  }
+ ]
+}
