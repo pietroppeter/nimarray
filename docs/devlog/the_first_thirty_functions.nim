@@ -565,9 +565,10 @@ done as in nim both syntax and semantics 1 .. 2 preferred over 1 ..< 3 (same mea
 both supported. ^1 instead of -1". So `..` includes its end, the end of an axis is `^1`, and
 a negative number is not an index. [Decision 0026](../../decisions/) is accepted with that
 meaning, and the try-out in the fold below was rewritten to it: `a[0 .. 1, 1 .. 2]` is the
-block above, `a[^1]` the last row, `a[0 .. ^1, 0]` a column. How a whole axis is written more
-briefly is still open: Arraymancer's `_` is turned into a value by a macro on its brackets,
-and the same idea runs on the three targets here (`underscore.nim`, in the fold). It is built in the step *Operators and brackets* of the
+block above, `a[^1]` the last row, `a[0 .. ^1, 0]` a column. A whole axis is an underscore,
+`a[_, 0]`, as in Arraymancer (his second answer, on a card, the same day: decision 0027);
+Arraymancer turns the `_` into a value with a macro on its brackets, and the same idea runs
+on the three targets here (`underscore.nim`, in the fold). It is built in the step *Operators and brackets* of the
 [roadmap](../../roadmap/).
 """, nkQuestion, "For Pietro: how indexing with brackets is written (decision 0026)")
 

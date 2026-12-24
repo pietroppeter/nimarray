@@ -48,8 +48,7 @@ both supported. ^1 instead of -1".
 - A step is written after a bar, as in Arraymancer: `a[0 .. 9 | 2]`.
 - **Open: how a whole axis is written**, Python's lone `:`. `a[0 .. ^1, 0]` is plain Nim and
   always works. Whether there is a shorter spelling beside it (Arraymancer's `_`, which takes
-  a macro on the brackets, or a word) is asked separately and recorded in the record that
-  follows this one.
+  a macro on the brackets, or a word) was asked separately: decision 0027.
 
 ## Consequences
 
