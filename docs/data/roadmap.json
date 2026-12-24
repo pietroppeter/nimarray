@@ -435,7 +435,8 @@
         "title": "How NumPy started, and the other Python arrays",
         "what": "A historical side quest: Numeric, Numarray, the split, and how Travis Oliphant merged them into NumPy, a story he has told many times, from his own tellings. Then a short history of the other Python backends the standard was written for: CuPy, PyTorch, JAX, Dask and the rest.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Tell how NumPy started",
+        "status": "started"
       },
       {
         "id": "side-life",
