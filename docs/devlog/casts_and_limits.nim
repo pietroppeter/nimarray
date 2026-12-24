@@ -135,7 +135,7 @@ first, because every comparison with a NaN is false.
 
 nbNote("""
 **Decision 0047: is the nearest integer the right answer, or should the cast fail?** The thread
-that built this chose the nearest one while you were away, and it is easy to change: two procedures
+that built this chose the nearest one, and it is easy to change: two procedures
 and a test. For it: one rule on every machine and target, and no other function fails on the
 numbers inside an array. Against it: a wrong scale passes in silence, where NumPy at least warns.
 """, nkQuestion, "For Pietro: a float that does not fit")
@@ -227,7 +227,8 @@ becomes text one way in C and another in JavaScript.
 The digits are the same in every row: each target looks for the fewest digits that read back as
 the same float, and there is one answer. They only disagree on when to use an exponent. So an
 array now takes the digits from the target and lays them out itself, as Nim on C does, and nothing
-changed for who does not run JavaScript.
+changed for programs that do not
+run on JavaScript.
 """
 
 nbCode:
@@ -249,11 +250,12 @@ nbCode:
   let info = arrayNamespaceInfo()
   echo info.defaultDevice, " ", info.devices, " ", info.defaultDtypes.realFloating
   echo info.dtypes("integral")
-  echo info.capabilities.booleanIndexing, " ", info.capabilities.dataDependentShapes
+  echo info.capabilities.dataDependentShapes
 
 nbText: """
-It answers for what is there: no array of bools between the brackets yet, no complex dtype. The
-steps that bring them change the answers.
+It answers for what is there. As this post is written an array of bools cannot go between the
+brackets, so `booleanIndexing` is false, and `dtypes()` has no complex dtype. The steps that
+bring them change the answers.
 
 Two small things came with it. The constant `e` is beside `pi`. A name of one letter handed to
 every program looks risky, but a program's own `e` wins where it is declared, so
