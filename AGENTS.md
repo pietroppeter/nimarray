@@ -162,7 +162,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
-  meanwhile. A source that stays unread is named in the post.
+  meanwhile. A source that stays unread is named in the post's sources.
+- **When Pietro gives new sources** (a host he allows, a paper, a link), rewrite the post as
+  if they had been read from the start: fold what they add or correct into the text. No note
+  in the post about what was blocked, allowed or read later (Pietro, 24 December 2026). This
+  is the one case where a dated post is rewritten.
 
 ## Layout
 
