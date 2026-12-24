@@ -84,7 +84,7 @@ lifts the drawing out of the posts and into nimarray.
 - **The older posts draw with it.** *Pictures of an array*, *Why so many dimensions?* and
   *The reference CPU backend* now call the library, so their figures and the library's
   cannot drift apart.
-- **One decision waits for Pietro**: where the drawing lives (decision 0028, at the end).
+- **One decision was Pietro's**: where the drawing lives (decision 0028, at the end).
 
 ## One call
 
@@ -593,7 +593,7 @@ it under it; `nbArray(a, caption)` is the short form, without the code.
 
 nbNote("""
 **Where should the drawing live?** The step built option A, and
-[decision 0028](../../decisions/) is proposed until Pietro says.
+[decision 0028](../../decisions/) was proposed until Pietro said.
 
 - **A. A module of nimarray that `import nimarray` leaves out** (recommended):
   `import nimarray/draw`. It is released, tested and documented with the library, so it
@@ -605,6 +605,10 @@ nbNote("""
 
 The record also lists the smaller choices (the names, the default colours, when an array is
 cut), each easy to change.
+
+**Pietro's answer**, 24 December 2026: A, "A module beside the entry point". The drawing
+stays in `src/nimarray/draw.nim`, reached with `import nimarray/draw`, and
+[decision 0028](../../decisions/) is accepted.
 """, nkQuestion, "For Pietro")
 
 nbText: """

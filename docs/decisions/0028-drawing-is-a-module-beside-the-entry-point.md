@@ -1,7 +1,7 @@
 ---
 title: Drawing an array is a module of the library that the entry point leaves out
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
 ---
 
