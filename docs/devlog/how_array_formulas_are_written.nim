@@ -237,14 +237,20 @@ see how Nim grouped them.
 """
 
 nbCode:
-  proc `@`(a, b: string): string = "(" & a & " @ " & b & ")"
-  proc `+`(a, b: string): string = "(" & a & " + " & b & ")"
-  proc `*@`(a, b: string): string = "(" & a & " *@ " & b & ")"
-  proc `%*%`(a, b: string): string = "(" & a & " %*% " & b & ")"
-  echo "x" @ "w" + "b"       # Nim adds first: not what the formula means
-  echo "x" *@ "w" + "b"      # starts with `*`: as strong as `*`
-  echo "x" %*% "w" + "b"     # starts with `%`: the same, and it is R's spelling
-  echo "a" @ "b" @ "c"       # a chain groups from the left, as in Python
+  proc show(a, op, b: string): string =
+    "(" & a & " " & op & " " & b & ")"
+  proc `@`(a, b: string): string = show(a, "@", b)
+  proc `+`(a, b: string): string = show(a, "+", b)
+  proc `*@`(a, b: string): string = show(a, "*@", b)
+  proc `%*%`(a, b: string): string = show(a, "%*%", b)
+  # Nim adds first: not what the formula means
+  echo "x" @ "w" + "b"
+  # an operator that starts with `*` is as strong as `*`
+  echo "x" *@ "w" + "b"
+  # one that starts with `%` too, and this is R's spelling
+  echo "x" %*% "w" + "b"
+  # a chain groups from the left, as in Python
+  echo "a" @ "b" @ "c"
 
 nbNote("""
 The step *Operators and brackets* (pull request 61) keeps `@` and makes the trap impossible:
@@ -540,7 +546,7 @@ nbText: &"""
   [manu](https://github.com/planetis-m/manu/blob/7da3cb3/manu/matrix.nim), by Antonis
   Geralis; [numericalnim](https://github.com/SciNim/numericalnim/blob/5156285/src/numericalnim/utils.nim), by Hugo Granström and SciNim.
 - Nim's manual, on [operator precedence](https://nim-lang.org/docs/manual.html#syntax-precedence).
-- [PEP 465](https://peps.python.org/pep-0465/), *A dedicated infix operator for matrix
+- [PEP 465](https://github.com/python/peps/blob/d4e9da7/peps/pep-0465.rst), *A dedicated infix operator for matrix
   multiplication*, by Nathaniel J. Smith.
 - The Array API standard 2025.12: [indexing](https://data-apis.org/array-api/2025.12/API_specification/indexing.html),
   the [array object](https://data-apis.org/array-api/2025.12/API_specification/array_object.html),
@@ -549,8 +555,8 @@ nbText: &"""
 - PyTorch's page on [tensor views](https://docs.pytorch.org/docs/2.16/tensor_view.html).
 - Julia's manual: [arrays](https://docs.julialang.org/en/v1/manual/arrays/) and
   [mathematical operations](https://docs.julialang.org/en/v1/manual/mathematical-operations/).
-- The [R language definition](https://cran.r-project.org/doc/manuals/r-release/R-lang.html), on operators and indexing.
-- ndarray's [guide for NumPy users](https://docs.rs/ndarray/latest/ndarray/doc/ndarray_for_numpy_users/index.html).
+- The [R language definition](https://github.com/wch/r-source/blob/f9af50d/doc/manual/R-lang.texi), on operators and indexing.
+- ndarray's [guide for NumPy users](https://github.com/rust-ndarray/ndarray/blob/53df84a/src/doc/ndarray_for_numpy_users/mod.rs), and its [operators](https://github.com/rust-ndarray/ndarray/blob/53df84a/src/impl_ops.rs).
 - [scikit-learn](https://github.com/scikit-learn/scikit-learn/tree/{about["scikit_learn_commit"].getStr}) and
   [SciPy](https://github.com/scipy/scipy/tree/{about["scipy_commit"].getStr}), at the commits the formulas link to.
 """
