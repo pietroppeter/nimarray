@@ -323,7 +323,7 @@
           "id": "shapes-sets",
           "kind": "build",
           "title": "The rest of creation, manipulation, sets and searching",
-          "what": "What is left where an array is made or rearranged: `eye`, `meshgrid`, `tril`, `triu`, `asarray` of everything the standard allows; `broadcastArrays`, `broadcastShapes`, `moveaxis`, `roll`, `tile`, `unstack`, a tuple of axes in `flip`, `prepend` and `append` in `diff`; `isin` and the three other `unique` functions; `takeAlongAxis`; `tensordot` and `vecdot`. Written from the requests a backend already answers wherever it can be (the rule of The first thirty functions). The doc comment of `uniqueValues` says that its sorted order is not NumPy's.",
+          "what": "What is left where an array is made or rearranged: `eye`, `meshgrid`, `tril`, `triu`, `asarray` of everything the standard allows; `broadcastArrays`, `broadcastShapes`, `moveaxis`, `roll`, `tile`, `unstack`, a tuple of axes in `flip`, `prepend` and `append` in `diff`; `isin` and the three other `unique` functions; `takeAlongAxis`; `tensordot` and `vecdot`. Written from the requests a backend already answers wherever it can be (the rule of The first thirty functions). The doc comment of `uniqueValues` says that its sorted order is not NumPy's. Found by the side quest Game of Life on an array: `where` with a number on either side, as the standard allows.",
           "done_when": "The rows of Creation, Manipulation, Sets, Searching, Indexing and Linear algebra outside the extensions say done, except the DLPack ones.",
           "status": "planned"
         },
@@ -347,7 +347,7 @@
           "id": "no-temporaries",
           "kind": "build",
           "title": "No temporaries",
-          "what": "What the side quest What does `a + b * c` cost? measured, in its order of gain for the work (a million float64 on C: 3.5 ns an item in nimarray, 2.6 as two loops by hand with a temporary, 1.6 as one loop, 1.5 in NumPy): a request that writes its answer over one of its operands, used when an operand is a temporary of the same expression (1.8 ns by hand; seeing that it is one is the hard part: a plugin on the type on Nimony, the module that reads the text of the brackets on Nim 2); `+=` truly in place (today 4.7 ns, slower than the expression); writing to the tape, and for a backend that records, running the recorded operations 1024 items at a time (1.5 ns in a toy); one loop written at compile time last, since it gains nothing over the blocks. Nimony's `avoidtemps` cannot be put on `Array`: it starts from `var e = a`, which must copy, and an array shares.",
+          "what": "What the side quest What does `a + b * c` cost? measured, in its order of gain for the work (a million float64 on C: 3.5 ns an item in nimarray, 2.6 as two loops by hand with a temporary, 1.6 as one loop, 1.5 in NumPy): a request that writes its answer over one of its operands, used when an operand is a temporary of the same expression (1.8 ns by hand; seeing that it is one is the hard part: a plugin on the type on Nimony, the module that reads the text of the brackets on Nim 2); `+=` truly in place (today 4.7 ns, slower than the expression); writing to the tape, and for a backend that records, running the recorded operations 1024 items at a time (1.5 ns in a toy); one loop written at compile time last, since it gains nothing over the blocks. Nimony's `avoidtemps` cannot be put on `Array`: it starts from `var e = a`, which must copy, and an array shares. Found by the side quest Game of Life on an array: the tape copies the whole tape of an operand each time the operand is used, so an array used twice is recorded twice and a loop that feeds an array back into itself grows the tape by a factor at each turn (a glider on a board of 8 by 8: four generations without reading take two seconds, the fifth does not fit in memory). Keep one tape, where an array is a position.",
           "done_when": "`a + b * c` and `a += b` are measured again on the three targets, each item is done or has a number that says why not, and no formula changes its values.",
           "status": "planned"
         },
@@ -355,7 +355,7 @@
           "id": "faster-loops",
           "kind": "build",
           "title": "Faster loops, and what is left",
-          "what": "Speed only, each item with a measurement before and after, at two sizes (a handful of numbers and a million: numarray was fast on large arrays and lost SciPy over small ones, as How NumPy started tells), on sizes that are powers of two and on some that are not. From the steps The reference CPU backend and The first thirty functions: integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations); how fast sort (a merge sort), matmul (three loops) and the gathering of a sum are, never measured. From the side quest Are smaller strides faster?: an elementwise operation walks its answer row by row, so adding two transposed arrays reads both against the grain (4 times `a + a` at a side of 4000, 8 times at 1024, where NumPy takes the same time); a sum down the columns takes 3 times a sum along the rows; by columns a side of 1024 costs ten times a side of 1000. From the side quest What does `a + b * c` cost?: on JavaScript `result = newSeq[T](n)` copies the seq it has just made (19 places in the library's JavaScript; `newSeq(result, n)` does not), and in a browser about three fifths of `a + b * c` is the loop of an operation and one fifth the new arrays. Not diagnosed: why the expression costs more than twice one operation. What used to be listed here as missing is now in the other steps of this phase, and the temporaries are the step No temporaries.",
+          "what": "Speed only, each item with a measurement before and after, at two sizes (a handful of numbers and a million: numarray was fast on large arrays and lost SciPy over small ones, as How NumPy started tells), on sizes that are powers of two and on some that are not. From the steps The reference CPU backend and The first thirty functions: integer kernels for narrow integers that do not go through 64 bits (on JavaScript adding int8 is slower than adding float64); taking the seq out of the buffer's variant before a loop (the CPU backend is 3 times a loop by hand on C, 1.3 with checks off); cheap small arrays (an array is four allocations); how fast sort (a merge sort), matmul (three loops) and the gathering of a sum are, never measured. From the side quest Are smaller strides faster?: an elementwise operation walks its answer row by row, so adding two transposed arrays reads both against the grain (4 times `a + a` at a side of 4000, 8 times at 1024, where NumPy takes the same time); a sum down the columns takes 3 times a sum along the rows; by columns a side of 1024 costs ten times a side of 1000. From the side quest What does `a + b * c` cost?: on JavaScript `result = newSeq[T](n)` copies the seq it has just made (19 places in the library's JavaScript; `newSeq(result, n)` does not), and in a browser about three fifths of `a + b * c` is the loop of an operation and one fifth the new arrays. Not diagnosed: why the expression costs more than twice one operation. What used to be listed here as missing is now in the other steps of this phase, and the temporaries are the step No temporaries. Measured by the side quest Game of Life on an array, for narrow integers: one generation, fourteen operations on uint8, takes 12 ns a cell on C (two loops by hand 6.5, NumPy 2.2) and 524 in a browser (the loops 33).",
           "done_when": "Each item is done or has a measurement that says why not, in a post, and the page of measurements the post leaves can be run again.",
           "status": "planned"
         },
@@ -562,7 +562,7 @@
       },
       {
         "id": "side-three-arrays",
-        "next": 4,
+        "next": 3,
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
         "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason nimarray's concepts are split as they are.",
@@ -618,14 +618,15 @@
       },
       {
         "id": "side-life",
-        "next": 2,
         "needs": ["operators-brackets"],
         "kind": "side",
         "title": "Game of Life on an array",
         "what": "A playful side quest, once there are views and elementwise functions: Conway's Game of Life in a few lines of nimarray, drawn on the page, on both compilers.",
         "done_when": "The post ships and its code runs when the page is built.",
         "owner": "Play Game of Life on an array",
-        "status": "started"
+        "status": "done",
+        "post": "game-of-life-on-an-array",
+        "pr": "90"
       },
       {
         "id": "side-mandelbrot",
@@ -695,7 +696,7 @@
       },
       {
         "id": "side-named-axes",
-        "next": 3,
+        "next": 2,
         "needs": ["functions"],
         "kind": "side",
         "title": "Axes with names",
@@ -741,7 +742,7 @@
       },
       {
         "id": "side-matmul-tiles",
-        "next": 5,
+        "next": 4,
         "needs": ["cpu-backend", "functions"],
         "kind": "side",
         "title": "A matrix product that fits the cache",
@@ -800,6 +801,7 @@
       },
       {
         "id": "side-small-arrays",
+        "next": 5,
         "needs": [
           "cpu-backend"
         ],
@@ -807,6 +809,25 @@
         "title": "The price of a small array",
         "what": "Proposed by What does `a + b * c` cost?. One operation on ten items costs about 140 ns in nimarray on C and ten times that in a browser, whatever it computes. Take an Array of ten items apart and time each piece: the four pieces of memory, the dtype, the shape, the choice of the backend. And how small an array of NumPy, of Julia and of C++ is. It gives the step Faster loops a list.",
         "done_when": "The post ships with its measurements and how they were made.",
+        "status": "planned"
+      },
+      {
+        "id": "side-apl-life",
+        "kind": "side",
+        "title": "Life in one line of APL",
+        "what": "Proposed by Game of Life on an array. The most famous line of APL is a Game of Life, by John Scholes. Take it apart symbol by symbol, from its sources, and write each piece with nimarray: it rotates the board where that post moves a window, so it needs `roll` (a toy in its folder if the library has none yet), and it says what an outer product of functions would be here.",
+        "done_when": "The post ships, with its sources, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-rule-110",
+        "needs": [
+          "functions"
+        ],
+        "kind": "side",
+        "title": "Rule 110, a row at a time",
+        "what": "Proposed by Game of Life on an array. The game in one dimension: a row of cells, and a rule that looks at a cell and its two neighbours. Three views of the row make a number from 0 to 7 for each cell, and `take` reads the next cell from a table of eight. All 256 rules from one line, each drawn as an array of generations by cells.",
+        "done_when": "The post ships and its code runs when the page is built.",
         "status": "planned"
       }
     ]

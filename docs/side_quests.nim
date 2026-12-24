@@ -65,6 +65,9 @@ pull request.
    A timing of something short reads the clock once for many runs, and takes a handful of
    items as well as a million: on ten items the clock, or the array itself, can be all that
    is timed ([What does `a + b * c` cost?](../devlog/what-does-a-plus-b-times-c-cost/)).
+   A quest whose code runs in a loop, each turn feeding the next, runs that loop on every
+   backend: the tape took a game no test had played, and could not finish it
+   ([Game of Life on an array](../devlog/game-of-life-on-an-array/)).
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder

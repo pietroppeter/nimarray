@@ -1,0 +1,11 @@
+{
+  "about": "Measured once by measure.sh on the machine named in `machine`. Nanoseconds per cell for one generation, the fastest of eleven rounds of at least 20 ms each. Times move from machine to machine: read the ratios.",
+  "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.10GHz, Linux x86_64, 24 December 2026",
+  "tools": "Nim 2.4.4 with gcc 13.3.0, Node v22.24.0, Chromium 159.0.8154.112",
+  "generation": [
+    {"target": "C", "sides": [{"side": 10, "nimarray": 80.50, "loops": 10.62}, {"side": 100, "nimarray": 11.42, "loops": 4.61}, {"side": 1000, "nimarray": 11.66, "loops": 6.53}, {"side": 1024, "nimarray": 12.68, "loops": 8.50}]},
+    {"target": "JavaScript, browser", "sides": [{"side": 10, "nimarray": 910.00, "loops": 37.04}, {"side": 100, "nimarray": 492.00, "loops": 27.20}, {"side": 1000, "nimarray": 524.40, "loops": 32.90}, {"side": 1024, "nimarray": 489.23, "loops": 28.61}]},
+    {"target": "NumPy 2.5.5", "sides": [{"side": 10, "numpy": 123.33, "alive_after": 22}, {"side": 100, "numpy": 2.34, "alive_after": 3363}, {"side": 1000, "numpy": 2.22, "alive_after": 341296}, {"side": 1024, "numpy": 2.02, "alive_after": 358997}]}
+  ],
+  "pentomino": {"side": 640, "generations": 1103, "alive": 116, "on_the_edge": 0, "seconds": 7.805}
+}

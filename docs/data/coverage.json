@@ -2018,7 +2018,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "On both backends, with the referee's cases on the three targets."
+   "note": "On both backends, with the referee's cases on the three targets. `x1` and `x2` are arrays: a number on either side, which the standard allows, is not here yet."
   },
   {
    "name": "isin",
