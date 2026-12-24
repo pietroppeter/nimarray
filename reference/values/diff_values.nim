@@ -274,4 +274,1263 @@ case float64/one
 tol 0
 in x float64 1 : 4004000000000000
 out float64 0 :
+case int8/3x4-axis0-n0-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 0
+in prepend int8 2,4 : 56 -41 -30 54 127 -128 35 -14
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis0-n0-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 0
+in append int8 1,4 : 93 -6 90 66
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis0-n0-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 0
+in prepend int8 2,4 : 56 -41 -30 54 127 -128 35 -14
+in append int8 1,4 : 93 -6 90 66
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis0-n1-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 1
+in prepend int8 2,4 : 56 -41 -30 54 127 -128 35 -14
+out int8 4,4 : 71 -87 65 -68 0 0 0 0 -71 87 -65 68 37 35 120 12
+case int8/3x4-axis0-n1-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 1
+in append int8 1,4 : 93 -6 90 66
+out int8 3,4 : -71 87 -65 68 37 35 120 12 0 0 0 0
+case int8/3x4-axis0-n1-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 1
+in prepend int8 2,4 : 56 -41 -30 54 127 -128 35 -14
+in append int8 1,4 : 93 -6 90 66
+out int8 5,4 : 71 -87 65 -68 0 0 0 0 -71 87 -65 68 37 35 120 12 0 0 0 0
+case int8/3x4-axis0-n2-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 2
+in prepend int8 2,4 : 56 -41 -30 54 127 -128 35 -14
+out int8 3,4 : -71 87 -65 68 -71 87 -65 68 108 -52 -71 -56
+case int8/3x4-axis0-n2-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 2
+in append int8 1,4 : 93 -6 90 66
+out int8 2,4 : 108 -52 -71 -56 -37 -35 -120 -12
+case int8/3x4-axis0-n2-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 0
+arg n int 2
+in prepend int8 2,4 : 56 -41 -30 54 127 -128 35 -14
+in append int8 1,4 : 93 -6 90 66
+out int8 4,4 : -71 87 -65 68 -71 87 -65 68 108 -52 -71 -56 -37 -35 -120 -12
+case int8/3x4-axis1-n0-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 0
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis1-n0-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 0
+in append int8 3,1 : 35 -30 90
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis1-n0-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 0
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+in append int8 3,1 : 35 -30 90
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis1-n1-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 1
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+out int8 3,5 : -1 0 1 -93 -49 97 0 -97 11 84 99 0 -99 96 -24
+case int8/3x4-axis1-n1-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 1
+in append int8 3,1 : 35 -30 90
+out int8 3,4 : 1 -93 -49 49 -97 11 84 -84 -99 96 -24 24
+case int8/3x4-axis1-n1-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 1
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+in append int8 3,1 : 35 -30 90
+out int8 3,6 : -1 0 1 -93 -49 49 97 0 -97 11 84 -84 99 0 -99 96 -24 24
+case int8/3x4-axis1-n2-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 2
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+out int8 3,4 : 1 1 -94 44 -97 -97 108 73 -99 -99 -61 -120
+case int8/3x4-axis1-n2-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 2
+in append int8 3,1 : 35 -30 90
+out int8 3,3 : -94 44 98 108 73 88 -61 -120 48
+case int8/3x4-axis1-n2-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int 1
+arg n int 2
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+in append int8 3,1 : 35 -30 90
+out int8 3,5 : 1 1 -94 44 98 -97 -97 108 73 88 -99 -99 -61 -120 48
+case int8/3x4-axis-1-n0-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 0
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis-1-n0-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 0
+in append int8 3,1 : 35 -30 90
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis-1-n0-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 0
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+in append int8 3,1 : 35 -30 90
+out int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+case int8/3x4-axis-1-n1-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 1
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+out int8 3,5 : -1 0 1 -93 -49 97 0 -97 11 84 99 0 -99 96 -24
+case int8/3x4-axis-1-n1-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 1
+in append int8 3,1 : 35 -30 90
+out int8 3,4 : 1 -93 -49 49 -97 11 84 -84 -99 96 -24 24
+case int8/3x4-axis-1-n1-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 1
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+in append int8 3,1 : 35 -30 90
+out int8 3,6 : -1 0 1 -93 -49 49 97 0 -97 11 84 -84 99 0 -99 96 -24 24
+case int8/3x4-axis-1-n2-prepend
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 2
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+out int8 3,4 : 1 1 -94 44 -97 -97 108 73 -99 -99 -61 -120
+case int8/3x4-axis-1-n2-append
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 2
+in append int8 3,1 : 35 -30 90
+out int8 3,3 : -94 44 98 108 73 88 -61 -120 48
+case int8/3x4-axis-1-n2-both
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+arg axis int -1
+arg n int 2
+in prepend int8 3,2 : -128 127 -41 56 -6 93
+in append int8 3,1 : 35 -30 90
+out int8 3,5 : 1 1 -94 44 98 -97 -97 108 73 88 -99 -99 -61 -120 48
+case int8/prepend-number
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+in prepend int8 - : 0
+out int8 3,4 : 127 1 -93 -49 56 -97 11 84 93 -99 96 -24
+case int8/append-number
+tol 0
+in x int8 3,4 : 127 -128 35 -14 56 -41 -30 54 93 -6 90 66
+in append int8 - : 1
+arg axis int 0
+out int8 3,4 : -71 87 -65 68 37 35 120 12 -92 7 -89 -65
+case int64/3x4-axis0-n0-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 0
+in prepend int64 2,4 : -5 74 -8 65 9223372036854775807 -9223372036854775808 -3 -99
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis0-n0-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 0
+in append int64 1,4 : 93 -14 -36 98
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis0-n0-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 0
+in prepend int64 2,4 : -5 74 -8 65 9223372036854775807 -9223372036854775808 -3 -99
+in append int64 1,4 : 93 -14 -36 98
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis0-n1-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 1
+in prepend int64 2,4 : -5 74 -8 65 9223372036854775807 -9223372036854775808 -3 -99
+out int64 4,4 : -9223372036854775804 9223372036854775734 5 -164 0 0 0 0 9223372036854775804 -9223372036854775734 -5 164 98 -88 -28 33
+case int64/3x4-axis0-n1-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 1
+in append int64 1,4 : 93 -14 -36 98
+out int64 3,4 : 9223372036854775804 -9223372036854775734 -5 164 98 -88 -28 33 0 0 0 0
+case int64/3x4-axis0-n1-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 1
+in prepend int64 2,4 : -5 74 -8 65 9223372036854775807 -9223372036854775808 -3 -99
+in append int64 1,4 : 93 -14 -36 98
+out int64 5,4 : -9223372036854775804 9223372036854775734 5 -164 0 0 0 0 9223372036854775804 -9223372036854775734 -5 164 98 -88 -28 33 0 0 0 0
+case int64/3x4-axis0-n2-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 2
+in prepend int64 2,4 : -5 74 -8 65 9223372036854775807 -9223372036854775808 -3 -99
+out int64 3,4 : 9223372036854775804 -9223372036854775734 -5 164 9223372036854775804 -9223372036854775734 -5 164 -9223372036854775706 9223372036854775646 -23 -131
+case int64/3x4-axis0-n2-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 2
+in append int64 1,4 : 93 -14 -36 98
+out int64 2,4 : -9223372036854775706 9223372036854775646 -23 -131 -98 88 28 -33
+case int64/3x4-axis0-n2-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 0
+arg n int 2
+in prepend int64 2,4 : -5 74 -8 65 9223372036854775807 -9223372036854775808 -3 -99
+in append int64 1,4 : 93 -14 -36 98
+out int64 4,4 : 9223372036854775804 -9223372036854775734 -5 164 9223372036854775804 -9223372036854775734 -5 164 -9223372036854775706 9223372036854775646 -23 -131 -98 88 28 -33
+case int64/3x4-axis1-n0-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 0
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis1-n0-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 0
+in append int64 3,1 : -3 -8 -36
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis1-n0-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 0
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+in append int64 3,1 : -3 -8 -36
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis1-n1-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 1
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+out int64 3,5 : -1 0 1 9223372036854775805 -96 -79 0 79 -82 73 107 0 -107 -22 134
+case int64/3x4-axis1-n1-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 1
+in append int64 3,1 : -3 -8 -36
+out int64 3,4 : 1 9223372036854775805 -96 96 79 -82 73 -73 -107 -22 134 -134
+case int64/3x4-axis1-n1-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 1
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+in append int64 3,1 : -3 -8 -36
+out int64 3,6 : -1 0 1 9223372036854775805 -96 96 -79 0 79 -82 73 -73 107 0 -107 -22 134 -134
+case int64/3x4-axis1-n2-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 2
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+out int64 3,4 : 1 1 9223372036854775804 9223372036854775715 79 79 -161 155 -107 -107 85 156
+case int64/3x4-axis1-n2-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 2
+in append int64 3,1 : -3 -8 -36
+out int64 3,3 : 9223372036854775804 9223372036854775715 192 -161 155 -146 85 156 -268
+case int64/3x4-axis1-n2-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int 1
+arg n int 2
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+in append int64 3,1 : -3 -8 -36
+out int64 3,5 : 1 1 9223372036854775804 9223372036854775715 192 79 79 -161 155 -146 -107 -107 85 156 -268
+case int64/3x4-axis-1-n0-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 0
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis-1-n0-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 0
+in append int64 3,1 : -3 -8 -36
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis-1-n0-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 0
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+in append int64 3,1 : -3 -8 -36
+out int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+case int64/3x4-axis-1-n1-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 1
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+out int64 3,5 : -1 0 1 9223372036854775805 -96 -79 0 79 -82 73 107 0 -107 -22 134
+case int64/3x4-axis-1-n1-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 1
+in append int64 3,1 : -3 -8 -36
+out int64 3,4 : 1 9223372036854775805 -96 96 79 -82 73 -73 -107 -22 134 -134
+case int64/3x4-axis-1-n1-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 1
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+in append int64 3,1 : -3 -8 -36
+out int64 3,6 : -1 0 1 9223372036854775805 -96 96 -79 0 79 -82 73 -73 107 0 -107 -22 134 -134
+case int64/3x4-axis-1-n2-prepend
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 2
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+out int64 3,4 : 1 1 9223372036854775804 9223372036854775715 79 79 -161 155 -107 -107 85 156
+case int64/3x4-axis-1-n2-append
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 2
+in append int64 3,1 : -3 -8 -36
+out int64 3,3 : 9223372036854775804 9223372036854775715 192 -161 155 -146 85 156 -268
+case int64/3x4-axis-1-n2-both
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+arg axis int -1
+arg n int 2
+in prepend int64 3,2 : -9223372036854775808 9223372036854775807 74 -5 -14 93
+in append int64 3,1 : -3 -8 -36
+out int64 3,5 : 1 1 9223372036854775804 9223372036854775715 192 79 79 -161 155 -146 -107 -107 85 156 -268
+case int64/prepend-number
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+in prepend int64 - : 0
+out int64 3,4 : 9223372036854775807 1 9223372036854775805 -96 -5 79 -82 73 93 -107 -22 134
+case int64/append-number
+tol 0
+in x int64 3,4 : 9223372036854775807 -9223372036854775808 -3 -99 -5 74 -8 65 93 -14 -36 98
+in append int64 - : 1
+arg axis int 0
+out int64 3,4 : 9223372036854775804 -9223372036854775734 -5 164 98 -88 -28 33 -92 15 37 -97
+case uint8/3x4-axis0-n0-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 0
+in prepend uint8 2,4 : 85 18 83 95 255 0 91 35
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis0-n0-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 0
+in append uint8 1,4 : 56 58 59 82
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis0-n0-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 0
+in prepend uint8 2,4 : 85 18 83 95 255 0 91 35
+in append uint8 1,4 : 56 58 59 82
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis0-n1-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 1
+in prepend uint8 2,4 : 85 18 83 95 255 0 91 35
+out uint8 4,4 : 170 238 8 196 0 0 0 0 86 18 248 60 227 40 232 243
+case uint8/3x4-axis0-n1-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 1
+in append uint8 1,4 : 56 58 59 82
+out uint8 3,4 : 86 18 248 60 227 40 232 243 0 0 0 0
+case uint8/3x4-axis0-n1-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 1
+in prepend uint8 2,4 : 85 18 83 95 255 0 91 35
+in append uint8 1,4 : 56 58 59 82
+out uint8 5,4 : 170 238 8 196 0 0 0 0 86 18 248 60 227 40 232 243 0 0 0 0
+case uint8/3x4-axis0-n2-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 2
+in prepend uint8 2,4 : 85 18 83 95 255 0 91 35
+out uint8 3,4 : 86 18 248 60 86 18 248 60 141 22 240 183
+case uint8/3x4-axis0-n2-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 2
+in append uint8 1,4 : 56 58 59 82
+out uint8 2,4 : 141 22 240 183 29 216 24 13
+case uint8/3x4-axis0-n2-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 0
+arg n int 2
+in prepend uint8 2,4 : 85 18 83 95 255 0 91 35
+in append uint8 1,4 : 56 58 59 82
+out uint8 4,4 : 86 18 248 60 86 18 248 60 141 22 240 183 29 216 24 13
+case uint8/3x4-axis1-n0-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 0
+in prepend uint8 3,2 : 0 255 18 85 58 56
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis1-n0-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 0
+in append uint8 3,1 : 91 83 59
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis1-n0-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 0
+in prepend uint8 3,2 : 0 255 18 85 58 56
+in append uint8 3,1 : 91 83 59
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis1-n1-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 1
+in prepend uint8 3,2 : 0 255 18 85 58 56
+out uint8 3,5 : 255 0 1 91 200 67 0 189 65 12 254 0 2 1 23
+case uint8/3x4-axis1-n1-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 1
+in append uint8 3,1 : 91 83 59
+out uint8 3,4 : 1 91 200 56 189 65 12 244 2 1 23 233
+case uint8/3x4-axis1-n1-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 1
+in prepend uint8 3,2 : 0 255 18 85 58 56
+in append uint8 3,1 : 91 83 59
+out uint8 3,6 : 255 0 1 91 200 56 67 0 189 65 12 244 254 0 2 1 23 233
+case uint8/3x4-axis1-n2-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 2
+in prepend uint8 3,2 : 0 255 18 85 58 56
+out uint8 3,4 : 1 1 90 109 189 189 132 203 2 2 255 22
+case uint8/3x4-axis1-n2-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 2
+in append uint8 3,1 : 91 83 59
+out uint8 3,3 : 90 109 112 132 203 232 255 22 210
+case uint8/3x4-axis1-n2-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int 1
+arg n int 2
+in prepend uint8 3,2 : 0 255 18 85 58 56
+in append uint8 3,1 : 91 83 59
+out uint8 3,5 : 1 1 90 109 112 189 189 132 203 232 2 2 255 22 210
+case uint8/3x4-axis-1-n0-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 0
+in prepend uint8 3,2 : 0 255 18 85 58 56
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis-1-n0-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 0
+in append uint8 3,1 : 91 83 59
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis-1-n0-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 0
+in prepend uint8 3,2 : 0 255 18 85 58 56
+in append uint8 3,1 : 91 83 59
+out uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+case uint8/3x4-axis-1-n1-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 1
+in prepend uint8 3,2 : 0 255 18 85 58 56
+out uint8 3,5 : 255 0 1 91 200 67 0 189 65 12 254 0 2 1 23
+case uint8/3x4-axis-1-n1-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 1
+in append uint8 3,1 : 91 83 59
+out uint8 3,4 : 1 91 200 56 189 65 12 244 2 1 23 233
+case uint8/3x4-axis-1-n1-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 1
+in prepend uint8 3,2 : 0 255 18 85 58 56
+in append uint8 3,1 : 91 83 59
+out uint8 3,6 : 255 0 1 91 200 56 67 0 189 65 12 244 254 0 2 1 23 233
+case uint8/3x4-axis-1-n2-prepend
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 2
+in prepend uint8 3,2 : 0 255 18 85 58 56
+out uint8 3,4 : 1 1 90 109 189 189 132 203 2 2 255 22
+case uint8/3x4-axis-1-n2-append
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 2
+in append uint8 3,1 : 91 83 59
+out uint8 3,3 : 90 109 112 132 203 232 255 22 210
+case uint8/3x4-axis-1-n2-both
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+arg axis int -1
+arg n int 2
+in prepend uint8 3,2 : 0 255 18 85 58 56
+in append uint8 3,1 : 91 83 59
+out uint8 3,5 : 1 1 90 109 112 189 189 132 203 232 2 2 255 22 210
+case uint8/prepend-number
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+in prepend uint8 - : 0
+out uint8 3,4 : 255 1 91 200 85 189 65 12 56 2 1 23
+case uint8/append-number
+tol 0
+in x uint8 3,4 : 255 0 91 35 85 18 83 95 56 58 59 82
+in append uint8 - : 1
+arg axis int 0
+out uint8 3,4 : 86 18 248 60 227 40 232 243 201 199 198 175
+case uint64/3x4-axis0-n0-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 0
+in prepend uint64 2,4 : 38 32 77 42 18446744073709551615 0 67 39
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis0-n0-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 0
+in append uint64 1,4 : 27 65 54 0
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis0-n0-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 0
+in prepend uint64 2,4 : 38 32 77 42 18446744073709551615 0 67 39
+in append uint64 1,4 : 27 65 54 0
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis0-n1-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 1
+in prepend uint64 2,4 : 38 32 77 42 18446744073709551615 0 67 39
+out uint64 4,4 : 18446744073709551577 18446744073709551584 18446744073709551606 18446744073709551613 0 0 0 0 39 32 10 3 18446744073709551605 33 18446744073709551593 18446744073709551574
+case uint64/3x4-axis0-n1-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 1
+in append uint64 1,4 : 27 65 54 0
+out uint64 3,4 : 39 32 10 3 18446744073709551605 33 18446744073709551593 18446744073709551574 0 0 0 0
+case uint64/3x4-axis0-n1-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 1
+in prepend uint64 2,4 : 38 32 77 42 18446744073709551615 0 67 39
+in append uint64 1,4 : 27 65 54 0
+out uint64 5,4 : 18446744073709551577 18446744073709551584 18446744073709551606 18446744073709551613 0 0 0 0 39 32 10 3 18446744073709551605 33 18446744073709551593 18446744073709551574 0 0 0 0
+case uint64/3x4-axis0-n2-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 2
+in prepend uint64 2,4 : 38 32 77 42 18446744073709551615 0 67 39
+out uint64 3,4 : 39 32 10 3 39 32 10 3 18446744073709551566 1 18446744073709551583 18446744073709551571
+case uint64/3x4-axis0-n2-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 2
+in append uint64 1,4 : 27 65 54 0
+out uint64 2,4 : 18446744073709551566 1 18446744073709551583 18446744073709551571 11 18446744073709551583 23 42
+case uint64/3x4-axis0-n2-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 0
+arg n int 2
+in prepend uint64 2,4 : 38 32 77 42 18446744073709551615 0 67 39
+in append uint64 1,4 : 27 65 54 0
+out uint64 4,4 : 39 32 10 3 39 32 10 3 18446744073709551566 1 18446744073709551583 18446744073709551571 11 18446744073709551583 23 42
+case uint64/3x4-axis1-n0-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 0
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis1-n0-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 0
+in append uint64 3,1 : 67 77 54
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis1-n0-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 0
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+in append uint64 3,1 : 67 77 54
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis1-n1-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 1
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+out uint64 3,5 : 18446744073709551615 0 1 67 18446744073709551588 6 0 18446744073709551610 45 18446744073709551581 18446744073709551578 0 38 18446744073709551605 18446744073709551562
+case uint64/3x4-axis1-n1-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 1
+in append uint64 3,1 : 67 77 54
+out uint64 3,4 : 1 67 18446744073709551588 28 18446744073709551610 45 18446744073709551581 35 38 18446744073709551605 18446744073709551562 54
+case uint64/3x4-axis1-n1-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 1
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+in append uint64 3,1 : 67 77 54
+out uint64 3,6 : 18446744073709551615 0 1 67 18446744073709551588 28 6 0 18446744073709551610 45 18446744073709551581 35 18446744073709551578 0 38 18446744073709551605 18446744073709551562 54
+case uint64/3x4-axis1-n2-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 2
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+out uint64 3,4 : 1 1 66 18446744073709551521 18446744073709551610 18446744073709551610 51 18446744073709551536 38 38 18446744073709551567 18446744073709551573
+case uint64/3x4-axis1-n2-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 2
+in append uint64 3,1 : 67 77 54
+out uint64 3,3 : 66 18446744073709551521 56 51 18446744073709551536 70 18446744073709551567 18446744073709551573 108
+case uint64/3x4-axis1-n2-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int 1
+arg n int 2
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+in append uint64 3,1 : 67 77 54
+out uint64 3,5 : 1 1 66 18446744073709551521 56 18446744073709551610 18446744073709551610 51 18446744073709551536 70 38 38 18446744073709551567 18446744073709551573 108
+case uint64/3x4-axis-1-n0-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 0
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis-1-n0-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 0
+in append uint64 3,1 : 67 77 54
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis-1-n0-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 0
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+in append uint64 3,1 : 67 77 54
+out uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+case uint64/3x4-axis-1-n1-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 1
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+out uint64 3,5 : 18446744073709551615 0 1 67 18446744073709551588 6 0 18446744073709551610 45 18446744073709551581 18446744073709551578 0 38 18446744073709551605 18446744073709551562
+case uint64/3x4-axis-1-n1-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 1
+in append uint64 3,1 : 67 77 54
+out uint64 3,4 : 1 67 18446744073709551588 28 18446744073709551610 45 18446744073709551581 35 38 18446744073709551605 18446744073709551562 54
+case uint64/3x4-axis-1-n1-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 1
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+in append uint64 3,1 : 67 77 54
+out uint64 3,6 : 18446744073709551615 0 1 67 18446744073709551588 28 6 0 18446744073709551610 45 18446744073709551581 35 18446744073709551578 0 38 18446744073709551605 18446744073709551562 54
+case uint64/3x4-axis-1-n2-prepend
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 2
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+out uint64 3,4 : 1 1 66 18446744073709551521 18446744073709551610 18446744073709551610 51 18446744073709551536 38 38 18446744073709551567 18446744073709551573
+case uint64/3x4-axis-1-n2-append
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 2
+in append uint64 3,1 : 67 77 54
+out uint64 3,3 : 66 18446744073709551521 56 51 18446744073709551536 70 18446744073709551567 18446744073709551573 108
+case uint64/3x4-axis-1-n2-both
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+arg axis int -1
+arg n int 2
+in prepend uint64 3,2 : 0 18446744073709551615 32 38 65 27
+in append uint64 3,1 : 67 77 54
+out uint64 3,5 : 1 1 66 18446744073709551521 56 18446744073709551610 18446744073709551610 51 18446744073709551536 70 38 38 18446744073709551567 18446744073709551573 108
+case uint64/prepend-number
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+in prepend uint64 - : 0
+out uint64 3,4 : 18446744073709551615 1 67 18446744073709551588 38 18446744073709551610 45 18446744073709551581 27 38 18446744073709551605 18446744073709551562
+case uint64/append-number
+tol 0
+in x uint64 3,4 : 18446744073709551615 0 67 39 38 32 77 42 27 65 54 0
+in append uint64 - : 1
+arg axis int 0
+out uint64 3,4 : 39 32 10 3 18446744073709551605 33 18446744073709551593 18446744073709551574 18446744073709551590 18446744073709551552 18446744073709551563 1
+case float32/3x4-axis0-n0-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 0
+in prepend float32 2,4 : bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis0-n0-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 0
+in append float32 1,4 : bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis0-n0-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 0
+in prepend float32 2,4 : bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2
+in append float32 1,4 : bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis0-n1-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 1
+in prepend float32 2,4 : bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2
+out float32 4,4 : 3fe79a2a bf9af684 3f92d360 bfcc0f24 00000000 00000000 00000000 00000000 bfe79a2a 3f9af684 bf92d360 3fcc0f24 3d3c11f3 bea2d8af 4010b502 40019fc3
+case float32/3x4-axis0-n1-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 1
+in append float32 1,4 : bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+out float32 3,4 : bfe79a2a 3f9af684 bf92d360 3fcc0f24 3d3c11f3 bea2d8af 4010b502 40019fc3 00000000 00000000 00000000 00000000
+case float32/3x4-axis0-n1-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 1
+in prepend float32 2,4 : bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2
+in append float32 1,4 : bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+out float32 5,4 : 3fe79a2a bf9af684 3f92d360 bfcc0f24 00000000 00000000 00000000 00000000 bfe79a2a 3f9af684 bf92d360 3fcc0f24 3d3c11f3 bea2d8af 4010b502 40019fc3 00000000 00000000 00000000 00000000
+case float32/3x4-axis0-n2-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 2
+in prepend float32 2,4 : bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2
+out float32 3,4 : bfe79a2a 3f9af684 bf92d360 3fcc0f24 bfe79a2a 3f9af684 bf92d360 3fcc0f24 3fed7aba bfc3acb0 405a1eb2 3edcc188
+case float32/3x4-axis0-n2-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 2
+in append float32 1,4 : bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+out float32 2,4 : 3fed7aba bfc3acb0 405a1eb2 3edcc188 bd3c11f3 3ea2d8af c010b502 c0019fc3
+case float32/3x4-axis0-n2-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 0
+arg n int 2
+in prepend float32 2,4 : bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2
+in append float32 1,4 : bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+out float32 4,4 : bfe79a2a 3f9af684 bf92d360 3fcc0f24 bfe79a2a 3f9af684 bf92d360 3fcc0f24 3fed7aba bfc3acb0 405a1eb2 3edcc188 bd3c11f3 3ea2d8af c010b502 c0019fc3
+case float32/3x4-axis1-n0-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 0
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis1-n0-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 0
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis1-n0-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 0
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis1-n1-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 1
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+out float32 3,5 : 4059ca76 00000000 c059ca76 3fd41fe4 bfea67c7 3ec410f4 00000000 bec410f4 bf335400 3f68f57a 3f3f35f1 00000000 bf3f35f1 3ff07630 3f2ca07c
+case float32/3x4-axis1-n1-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 1
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,4 : c059ca76 3fd41fe4 bfea67c7 3fea67c7 bec410f4 bf335400 3f68f57a bf68f57a bf3f35f1 3ff07630 3f2ca07c bf2ca07c
+case float32/3x4-axis1-n1-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 1
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,6 : 4059ca76 00000000 c059ca76 3fd41fe4 bfea67c7 3fea67c7 3ec410f4 00000000 bec410f4 bf335400 3f68f57a bf68f57a 3f3f35f1 00000000 bf3f35f1 3ff07630 3f2ca07c bf2ca07c
+case float32/3x4-axis1-n2-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 2
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+out float32 3,4 : c059ca76 c059ca76 40a1ed34 c05f43d6 bec410f4 bec410f4 bea2970c 3fce24bd bf3f35f1 bf3f35f1 40280894 bf9a25f2
+case float32/3x4-axis1-n2-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 2
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,3 : 40a1ed34 c05f43d6 406a67c7 bea2970c 3fce24bd bfe8f57a 40280894 bf9a25f2 bfaca07c
+case float32/3x4-axis1-n2-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int 1
+arg n int 2
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,5 : c059ca76 c059ca76 40a1ed34 c05f43d6 406a67c7 bec410f4 bec410f4 bea2970c 3fce24bd bfe8f57a bf3f35f1 bf3f35f1 40280894 bf9a25f2 bfaca07c
+case float32/3x4-axis-1-n0-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 0
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis-1-n0-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 0
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis-1-n0-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 0
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+case float32/3x4-axis-1-n1-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 1
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+out float32 3,5 : 4059ca76 00000000 c059ca76 3fd41fe4 bfea67c7 3ec410f4 00000000 bec410f4 bf335400 3f68f57a 3f3f35f1 00000000 bf3f35f1 3ff07630 3f2ca07c
+case float32/3x4-axis-1-n1-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 1
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,4 : c059ca76 3fd41fe4 bfea67c7 3fea67c7 bec410f4 bf335400 3f68f57a bf68f57a bf3f35f1 3ff07630 3f2ca07c bf2ca07c
+case float32/3x4-axis-1-n1-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 1
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,6 : 4059ca76 00000000 c059ca76 3fd41fe4 bfea67c7 3fea67c7 3ec410f4 00000000 bec410f4 bf335400 3f68f57a bf68f57a 3f3f35f1 00000000 bf3f35f1 3ff07630 3f2ca07c bf2ca07c
+case float32/3x4-axis-1-n2-prepend
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 2
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+out float32 3,4 : c059ca76 c059ca76 40a1ed34 c05f43d6 bec410f4 bec410f4 bea2970c 3fce24bd bf3f35f1 bf3f35f1 40280894 bf9a25f2
+case float32/3x4-axis-1-n2-append
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 2
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,3 : 40a1ed34 c05f43d6 406a67c7 bea2970c 3fce24bd bfe8f57a 40280894 bf9a25f2 bfaca07c
+case float32/3x4-axis-1-n2-both
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+arg axis int -1
+arg n int 2
+in prepend float32 3,2 : bfd8f4bf 3fdaa02c bef7f8ed bdcf9fe4 bf4d68ce bd632dd5
+in append float32 3,1 : bd1a9b58 bf97a83b 3f89c1c9
+out float32 3,5 : c059ca76 c059ca76 40a1ed34 c05f43d6 406a67c7 bec410f4 bec410f4 bea2970c 3fce24bd bfe8f57a bf3f35f1 bf3f35f1 40280894 bf9a25f2 bfaca07c
+case float32/prepend-number
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+in prepend float32 - : 00000000
+out float32 3,4 : 3fdaa02c c059ca76 3fd41fe4 bfea67c7 bdcf9fe4 bec410f4 bf335400 3f68f57a bd632dd5 bf3f35f1 3ff07630 3f2ca07c
+case float32/append-number
+tol 0
+in x float32 3,4 : 3fdaa02c bfd8f4bf bd1a9b58 bfef3ca2 bdcf9fe4 bef7f8ed bf97a83b be8cb5f9 bd632dd5 bf4d68ce 3f89c1c9 3fe01207
+in append float32 - : 3f800000
+arg axis int 0
+out float32 3,4 : bfe79a2a 3f9af684 bf92d360 3fcc0f24 3d3c11f3 bea2d8af 4010b502 40019fc3 3f87196f 3fe6b467 bd9c1c90 bf40240e
+case float64/3x4-axis0-n0-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 0
+in prepend float64 2,4 : bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis0-n0-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 0
+in append float64 1,4 : bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis0-n0-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 0
+in prepend float64 2,4 : bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110
+in append float64 1,4 : bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis0-n1-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 1
+in prepend float64 2,4 : bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110
+out float64 4,4 : 3ff6d4525f01c408 bfecbb962e49cdb0 bfe701cae07b8c3c 3fe1783448c9fe78 0000000000000000 0000000000000000 0000000000000000 0000000000000000 bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 bfeedf329535defc bfe259d56269cb90 bfd4bf843cf44088 3ff646c9d2edfbe8
+case float64/3x4-axis0-n1-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 1
+in append float64 1,4 : bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+out float64 3,4 : bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 bfeedf329535defc bfe259d56269cb90 bfd4bf843cf44088 3ff646c9d2edfbe8 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+case float64/3x4-axis0-n1-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 1
+in prepend float64 2,4 : bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110
+in append float64 1,4 : bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+out float64 5,4 : 3ff6d4525f01c408 bfecbb962e49cdb0 bfe701cae07b8c3c 3fe1783448c9fe78 0000000000000000 0000000000000000 0000000000000000 0000000000000000 bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 bfeedf329535defc bfe259d56269cb90 bfd4bf843cf44088 3ff646c9d2edfbe8 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+case float64/3x4-axis0-n2-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 2
+in prepend float64 2,4 : bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110
+out float64 3,4 : bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 3fdd92e4519b5228 bff78ab5c859cca0 bff0b0c67f7ad640 3fff02e3f752fb24
+case float64/3x4-axis0-n2-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 2
+in append float64 1,4 : bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+out float64 2,4 : 3fdd92e4519b5228 bff78ab5c859cca0 bff0b0c67f7ad640 3fff02e3f752fb24 3feedf329535defc 3fe259d56269cb90 3fd4bf843cf44088 bff646c9d2edfbe8
+case float64/3x4-axis0-n2-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 0
+arg n int 2
+in prepend float64 2,4 : bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110
+in append float64 1,4 : bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+out float64 4,4 : bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 3fdd92e4519b5228 bff78ab5c859cca0 bff0b0c67f7ad640 3fff02e3f752fb24 3feedf329535defc 3fe259d56269cb90 3fd4bf843cf44088 bff646c9d2edfbe8
+case float64/3x4-axis1-n0-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 0
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis1-n0-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 0
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis1-n0-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 0
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis1-n1-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 1
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+out float64 3,5 : 40056bd34fd85f8d 0000000000000000 c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 3fd69624a62850e8 0000000000000000 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 bfa3a4adfb7eaf80 0000000000000000 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4
+case float64/3x4-axis1-n1-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 1
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,4 : c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 bff0762db0ac8424 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 3fce368f1fb209b0 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4 bff7afd8fe34cad4
+case float64/3x4-axis1-n1-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 1
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,6 : 40056bd34fd85f8d 0000000000000000 c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 bff0762db0ac8424 3fd69624a62850e8 0000000000000000 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 3fce368f1fb209b0 bfa3a4adfb7eaf80 0000000000000000 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4 bff7afd8fe34cad4
+case float64/3x4-axis1-n2-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 2
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+out float64 3,4 : c0056bd34fd85f8d c0056bd34fd85f8d 400f6034cd985fa4 bfcb94aa569be050 bfd69624a62850e8 bfd69624a62850e8 3ff6b1667e22f3ae bff4d2af388f20aa 3fa3a4adfb7eaf80 3fa3a4adfb7eaf80 3ff46bc186b4bf9e 3fc537903d20add0
+case float64/3x4-axis1-n2-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 2
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,3 : 400f6034cd985fa4 bfcb94aa569be050 c000762db0ac8424 3ff6b1667e22f3ae bff4d2af388f20aa 3fde368f1fb209b0 3ff46bc186b4bf9e 3fc537903d20add0 c007afd8fe34cad4
+case float64/3x4-axis1-n2-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int 1
+arg n int 2
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,5 : c0056bd34fd85f8d c0056bd34fd85f8d 400f6034cd985fa4 bfcb94aa569be050 c000762db0ac8424 bfd69624a62850e8 bfd69624a62850e8 3ff6b1667e22f3ae bff4d2af388f20aa 3fde368f1fb209b0 3fa3a4adfb7eaf80 3fa3a4adfb7eaf80 3ff46bc186b4bf9e 3fc537903d20add0 c007afd8fe34cad4
+case float64/3x4-axis-1-n0-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 0
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis-1-n0-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 0
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis-1-n0-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 0
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+case float64/3x4-axis-1-n1-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 1
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+out float64 3,5 : 40056bd34fd85f8d 0000000000000000 c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 3fd69624a62850e8 0000000000000000 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 bfa3a4adfb7eaf80 0000000000000000 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4
+case float64/3x4-axis-1-n1-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 1
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,4 : c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 bff0762db0ac8424 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 3fce368f1fb209b0 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4 bff7afd8fe34cad4
+case float64/3x4-axis-1-n1-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 1
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,6 : 40056bd34fd85f8d 0000000000000000 c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 bff0762db0ac8424 3fd69624a62850e8 0000000000000000 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 3fce368f1fb209b0 bfa3a4adfb7eaf80 0000000000000000 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4 bff7afd8fe34cad4
+case float64/3x4-axis-1-n2-prepend
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 2
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+out float64 3,4 : c0056bd34fd85f8d c0056bd34fd85f8d 400f6034cd985fa4 bfcb94aa569be050 bfd69624a62850e8 bfd69624a62850e8 3ff6b1667e22f3ae bff4d2af388f20aa 3fa3a4adfb7eaf80 3fa3a4adfb7eaf80 3ff46bc186b4bf9e 3fc537903d20add0
+case float64/3x4-axis-1-n2-append
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 2
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,3 : 400f6034cd985fa4 bfcb94aa569be050 c000762db0ac8424 3ff6b1667e22f3ae bff4d2af388f20aa 3fde368f1fb209b0 3ff46bc186b4bf9e 3fc537903d20add0 c007afd8fe34cad4
+case float64/3x4-axis-1-n2-both
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+arg axis int -1
+arg n int 2
+in prepend float64 3,2 : bffc6a49fc789c0e 3fecdab946704618 bfec18fdcaa76a6c bfe0cdeb779341f8 bff7396996889afe bff7d68f0664907a
+in append float64 3,1 : bfe1030e01f137c0 3fc7faf37a2951f0 bfc18414ffbf2f20
+out float64 3,5 : c0056bd34fd85f8d c0056bd34fd85f8d 400f6034cd985fa4 bfcb94aa569be050 c000762db0ac8424 bfd69624a62850e8 bfd69624a62850e8 3ff6b1667e22f3ae bff4d2af388f20aa 3fde368f1fb209b0 3fa3a4adfb7eaf80 3fa3a4adfb7eaf80 3ff46bc186b4bf9e 3fc537903d20add0 c007afd8fe34cad4
+case float64/prepend-number
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+in prepend float64 - : 0000000000000000
+out float64 3,4 : 3fecdab946704618 c0056bd34fd85f8d 3ff3e8c2fb80002e 3ff0762db0ac8424 bfe0cdeb779341f8 bfd69624a62850e8 3ff10bdd5498df74 bfce368f1fb209b0 bff7d68f0664907a 3fa3a4adfb7eaf80 3ff508e6f690b51a 3ff7afd8fe34cad4
+case float64/append-number
+tol 0
+in x float64 3,4 : 3fecdab946704618 bffc6a49fc789c0e bfe1030e01f137c0 3fdfd29abecfa110 bfe0cdeb779341f8 bfec18fdcaa76a6c 3fc7faf37a2951f0 bfa8ee6e9622df00 bff7d68f0664907a bff7396996889afe bfc18414ffbf2f20 3ff57f565e3ce4f0
+in append float64 - : 3ff0000000000000
+arg axis int 0
+out float64 3,4 : bff6d4525f01c408 3fecbb962e49cdb0 3fe701cae07b8c3c bfe1783448c9fe78 bfeedf329535defc bfe259d56269cb90 bfd4bf843cf44088 3ff646c9d2edfbe8 4003eb478332483d 40039cb4cb444d7f 3ff230829ff7e5e4 bfd5fd5978f393c0
+case mixed/prepend-float
+tol 0
+in x int64 3 : 1 4 9
+in prepend float64 1 : 3fe0000000000000
+out float64 3 : 3fe0000000000000 4008000000000000 4014000000000000
 """

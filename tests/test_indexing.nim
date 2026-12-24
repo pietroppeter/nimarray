@@ -124,6 +124,10 @@ proc updating() {.canFail.} =
   assert refuses((m[m > 5][0] = 1)) and refuses(m[m > 5][0] += 1) and refuses(m[@[0, 1]][0, _] += 1)
   assert refuses(m[@[0, 1]].T += 1) and refuses((m[@[0, 1]].T[0] = 1)) and refuses(reshape(m[@[0]], @[2, 2]) += 1)
   assert refuses((m[@[0, 1]][@[0]] = 1)) and refuses(squeeze(m[@[0]], 0) += 1)
+  assert refuses(moveaxis(m[@[0, 1]], 0, 1) += 1) and refuses(asarray(m[@[0]]) += 1)
+  assert refuses(astype(m[@[0]], dtInt64, copy = false) += 1) and refuses(to(m[@[0]], bkCpu) += 1)
+  moveaxis(m, 0, 1)[0] += 1
+  asarray(m)[_, 0] -= 1
   # the dtype stays, as for a whole array
   assert refuses(a[a > 3] += 0.5) and refuses(a[a > 3] += asarray(@[1, 2])) and refuses(f[f > 0] += asarray(@[@[1.0, 1.0]]))
   # a copy with a name of its own is an array like any other

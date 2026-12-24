@@ -42,3 +42,22 @@ echo stack([top, bottom])
 let scores = asarray(@[30, 10, 20, 10])
 echo sort(scores), " ", argsort(scores)
 echo uniqueValues(scores), " ", take(scores, @[0, 2])
+
+# ---- choose
+let marks = asarray(@[@[4, 9, 6], @[8, 5, 7]])
+echo where(marks < 6, 0, marks)
+let best = argmax(marks, axis = 1, keepdims = true)
+echo best
+echo takeAlongAxis(marks, best, axis = 1)
+
+# ---- sets
+let votes = asarray(@[3, 1, 3, 2, 3, 1])
+let (options, counts) = uniqueCounts(votes)
+echo options, " ", counts
+echo isin(votes, asarray(@[1, 2]))
+
+# ---- move
+let week = arange(7)
+echo roll(week, 2), " ", roll(week, -1)
+echo tile(asarray(@[1, 0]), 3)
+echo diff(asarray(@[3, 4, 8, 9]), prepend = asarray(0))

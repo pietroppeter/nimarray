@@ -59,7 +59,8 @@ proc givesView(n: NifCursor): bool =
     let f = firstChild(c)
     result = isNamed(f, "T") or isNamed(f, "mT") or isNamed(f, "matrixTranspose") or
              isNamed(f, "permuteDims") or isNamed(f, "reshape") or isNamed(f, "slice") or
-             isNamed(f, "squeeze") or isNamed(f, "expandDims") or isNamed(f, "flip")
+             isNamed(f, "squeeze") or isNamed(f, "expandDims") or isNamed(f, "flip") or
+             isNamed(f, "moveaxis") or isNamed(f, "asarray") or isNamed(f, "astype") or isNamed(f, "to")
 
 proc addPlaced(t: var NifBuilder; n: NifCursor) =
   ## The array as it is written, with `placeToWrite` for every pair of brackets on the way to

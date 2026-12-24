@@ -14,10 +14,11 @@ import test_functions
 import test_operators
 import test_indexing
 import test_elementwise
+import test_shapes
 import test_referee
 import test_formulas
 import test_draw
 import test_open
 import test_random
 
-echo "ok: 16 test files"
+echo "ok: 17 test files"

@@ -51,7 +51,7 @@ echo table[@[2, 0]][_, @[3, 0]]
 let relu = copy(z)
 relu[relu < 0] = 0
 echo relu
-echo where(z < 0, zerosLike(z), z)
+echo where(z < 0, 0, z)
 
 # ---- update-mask
 let gains = copy(z)

@@ -142,10 +142,8 @@ proc predictClass*(P: Array): Array {.canFail.} =
   result = argmax(P, axis = 1)
 
 # formula: nearest-centre
-# detour: no power yet, so the square is a product
 proc nearestCentre*(X, C: Array): Array {.canFail.} =
-  let d = X[_, newaxis, _] - C[newaxis, _, _]
-  result = argmin(sum(d * d, axis = -1), axis = 1)
+  result = argmin(sum((X[_, newaxis, _] - C[newaxis, _, _]) ^ 2, axis = -1), axis = 1)
 
 # formula: power-iteration
 proc powerIteration*(A, v: Array): Array {.canFail.} =

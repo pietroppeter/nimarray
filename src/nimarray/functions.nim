@@ -967,6 +967,105 @@ proc asarray*(x: seq[seq[bool]]; backend: Backend = defaultBackend): Array {.can
   v.shape = @[x.len, width]
   result = asarray(v, backend)
 
+template oneLevelLess(x, tables, rows: untyped) =
+  ## The parts of `x` one after the other in `rows`, and in `tables` the length they all have.
+  if x.len > 0: tables = x[0].len
+  for part in x:
+    if part.len != tables:
+      fail("one part has " & $part.len & " rows and the first has " & $tables & ": an array is a rectangle")
+    for r in part: rows.add r
+
+proc stacked(flat: Array; first, second: int): Array {.canFail.} =
+  ## The first axis of `flat` in two: what `oneLevelLess` put together, apart again.
+  var target = @[first, second]
+  let s = shape(flat)
+  var k = 1
+  while k < s.len:
+    target.add s[k]
+    k = k + 1
+  result = reshape(flat, target)
+
+proc asarray*(x: seq[seq[seq[float]]]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+  ## The same for a deeper nesting, up to four levels: a seq of tables is an array with three
+  ## axes, and a seq of those has four. For more, `reshape` a flat one.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[@[1, 2], @[3, 4]], @[@[5, 6], @[7, 8]]])
+  ## echo shape(a), " ", a[1, 0]
+  ## ```
+  ## ```text
+  ## @[2, 2, 2] [5, 6]
+  ## ```
+  var rows: seq[seq[float]] = @[]
+  var tables = 0
+  oneLevelLess(x, tables, rows)
+  result = stacked(asarray(rows, dtype, backend), x.len, tables)
+
+proc asarray*(x: seq[seq[seq[int]]]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
+  var rows: seq[seq[int]] = @[]
+  var tables = 0
+  oneLevelLess(x, tables, rows)
+  result = stacked(asarray(rows, dtype, backend), x.len, tables)
+
+proc asarray*(x: seq[seq[seq[bool]]]; backend: Backend = defaultBackend): Array {.canFail.} =
+  var rows: seq[seq[bool]] = @[]
+  var tables = 0
+  oneLevelLess(x, tables, rows)
+  result = stacked(asarray(rows, backend), x.len, tables)
+
+proc asarray*(x: seq[seq[seq[seq[float]]]]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+  var rows: seq[seq[seq[float]]] = @[]
+  var tables = 0
+  oneLevelLess(x, tables, rows)
+  result = stacked(asarray(rows, dtype, backend), x.len, tables)
+
+proc asarray*(x: seq[seq[seq[seq[int]]]]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
+  var rows: seq[seq[seq[int]]] = @[]
+  var tables = 0
+  oneLevelLess(x, tables, rows)
+  result = stacked(asarray(rows, dtype, backend), x.len, tables)
+
+proc asarray*(x: seq[seq[seq[seq[bool]]]]; backend: Backend = defaultBackend): Array {.canFail.} =
+  var rows: seq[seq[seq[bool]]] = @[]
+  var tables = 0
+  oneLevelLess(x, tables, rows)
+  result = stacked(asarray(rows, backend), x.len, tables)
+
+proc apart(x: Array): Array {.canFail.} = result = copy(x)
+proc holdsDtype(x: Array; d: DType): bool = result = dtype(x) == d
+
+proc asarray*(x: Array): Array =
+  ## An array given to `asarray` is that array, not a copy: a procedure can call it on what
+  ## it is given. With a dtype it is converted when it has another one; with a backend it is
+  ## moved when it is on another one. `copy = true` always makes a new array, and
+  ## `copy = false` fails when one would be needed. (The numbers of a seq are always copied.)
+  ##
+  ## ```nim
+  ## let a = asarray(@[1, 2, 3])
+  ## echo sharesMemory(a, asarray(a)), " ", sharesMemory(a, asarray(a, copy = true))
+  ## echo asarray(a, dtFloat32), " ", fails(asarray(a, dtFloat32, copy = false))
+  ## ```
+  ## ```text
+  ## true false
+  ## [1.0, 2.0, 3.0] true
+  ## ```
+  result = x
+
+proc asarray*(x: Array; copy: bool): Array {.canFail.} =
+  result = x
+  if copy: result = apart(x)
+
+proc asarray*(x: Array; dtype: DType): Array {.canFail.} =
+  result = astype(x, dtype, copy = false)
+
+proc asarray*(x: Array; dtype: DType; copy: bool): Array {.canFail.} =
+  if not copy and not holdsDtype(x, dtype):
+    fail("asarray with copy = false: an array of another dtype than " & name(dtype) & " has to be copied")
+  result = astype(x, dtype, copy)
+
+proc asarray*(x: Array; backend: Backend): Array {.canFail.} =
+  result = to(x, backend)
+
 proc zeros*(shape: seq[int]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array of zeros of a shape: floats (`float64`) unless a dtype is given. The standard's
   ## `zeros`. For one axis, the length is enough: `zeros(3)`.
@@ -1197,6 +1296,102 @@ proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType
     of dkBool, dkComplex: discard
     k = k + 1
   result = asarray(v, backend)
+
+proc eye*(nRows: int; nCols: int = unset; k: int = 0; dtype: DType = dtFloat64;
+          backend: Backend = defaultBackend): Array {.canFail.} =
+  ## A table of zeros with ones on a diagonal: the identity matrix, when it is square. The
+  ## standard's `eye`. With `k` the diagonal is moved: up and to the right by `k`, down when it
+  ## is negative.
+  ##
+  ## ```nim
+  ## echo eye(3, dtype = dtInt64)
+  ## echo eye(2, 4, k = 1, dtype = dtInt64)
+  ## ```
+  ## ```text
+  ## [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  ## [[0, 1, 0, 0], [0, 0, 1, 0]]
+  ## ```
+  let columns = (if nCols == unset: nRows else: nCols)
+  if nRows < 0 or columns < 0: fail("eye of " & $nRows & " rows and " & $columns & " columns")
+  # row r has its one in the column r + k
+  let ones = reshape(arange(k, k + nRows, backend = backend), @[nRows, 1])
+  result = astype(equal(ones, arange(columns, backend = backend)), dtype)
+
+proc triangle(x: Array; k: int; lower: bool): Array {.canFail.} =
+  ## `x` where the column minus the row is at most `k` (or at least), and zeros elsewhere.
+  let s = shape(x)
+  if s.len < 2:
+    fail((if lower: "tril" else: "triu") & " of an array with " & $s.len & " axes: it takes at least two")
+  let on = backend(x)
+  let edge = reshape(arange(k, k + s[s.len - 2], backend = on), @[s[s.len - 2], 1])
+  let column = arange(s[s.len - 1], backend = on)
+  let keep = (if lower: lessEqual(column, edge) else: greaterEqual(column, edge))
+  result = select(keep, x, filled(dtype(x), @[], scalar(0), on))
+
+proc tril*(x: Array; k: int = 0): Array {.canFail.} =
+  ## The lower triangle: the elements on the diagonal and below it, and zeros above. The
+  ## standard's `tril`. With `k` the diagonal kept last is another one: `k = -1` leaves the
+  ## main one out. With more than two axes, each table of the last two.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6], @[7, 8, 9]])
+  ## echo tril(a), " ", tril(a, k = -1)
+  ## ```
+  ## ```text
+  ## [[1, 0, 0], [4, 5, 0], [7, 8, 9]] [[0, 0, 0], [4, 0, 0], [7, 8, 0]]
+  ## ```
+  result = triangle(x, k, true)
+
+proc triu*(x: Array; k: int = 0): Array {.canFail.} =
+  ## The upper triangle: the elements on the diagonal and above it, and zeros below. The
+  ## standard's `triu`. `k = 1` leaves the main diagonal out.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6], @[7, 8, 9]])
+  ## echo triu(a), " ", triu(a, k = 1)
+  ## ```
+  ## ```text
+  ## [[1, 2, 3], [0, 5, 6], [0, 0, 9]] [[0, 2, 3], [0, 0, 6], [0, 0, 0]]
+  ## ```
+  result = triangle(x, k, false)
+
+proc meshgrid*(arrays: openArray[Array]; indexing: string = "xy"): seq[Array] {.canFail.} =
+  ## The coordinates of every point of a grid, one array for each axis: the standard's
+  ## `meshgrid`. From the places along x and along y it gives the x and the y of each point.
+  ## With `"xy"` the first array runs along the columns, as x does in a picture; with `"ij"`
+  ## the first runs along the rows, as an index does. Each answer is a new array. A formula
+  ## often needs no grid: `x[newaxis, _]` and `y[_, newaxis]` broadcast, and hold less.
+  ##
+  ## ```nim
+  ## let grid = meshgrid([asarray(@[1, 2, 3]), asarray(@[10, 20])])
+  ## echo grid[0], " ", grid[1]
+  ## echo grid[0] + grid[1]
+  ## ```
+  ## ```text
+  ## [[1, 2, 3], [1, 2, 3]] [[10, 10, 10], [20, 20, 20]]
+  ## [[11, 12, 13], [21, 22, 23]]
+  ## ```
+  if indexing != "xy" and indexing != "ij":
+    fail("indexing is \"xy\" or \"ij\", not \"" & indexing & "\"")
+  let n = arrays.len
+  var full = newSeq[int](n)
+  var along = newSeq[int](n)               # the axis each array runs along
+  var k = 0
+  while k < n:
+    along[k] = k
+    if indexing == "xy" and n >= 2 and k < 2: along[k] = 1 - k
+    full[along[k]] = size(shape(arrays[k]))
+    k = k + 1
+  result = @[]
+  k = 0
+  while k < n:
+    var one = newSeq[int](n)
+    var a = 0
+    while a < n:
+      one[a] = (if a == along[k]: full[a] else: 1)
+      a = a + 1
+    result.add copy(broadcastTo(reshape(arrays[k], one), full))
+    k = k + 1
 
 # ---- Back to Nim
 
@@ -1445,17 +1640,17 @@ proc squeeze*(x: Array; axis: int): Array {.canFail.} =
   result = reshape(x, target)
 
 proc flip*(x: Array): Array {.canFail.} =
-  ## The array read backwards, along every axis, or along the one given: the standard's
-  ## `flip`. A view: the stride of the axis changes sign.
+  ## The array read backwards, along every axis, or along the one or the ones given: the
+  ## standard's `flip`. A view: the stride of the axis changes sign.
   ##
   ## ```nim
   ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
   ## echo flip(a)
-  ## echo flip(a, 1)
+  ## echo flip(a, 1), " ", flip(a, @[0, 1])
   ## ```
   ## ```text
   ## [[6, 5, 4], [3, 2, 1]]
-  ## [[3, 2, 1], [6, 5, 4]]
+  ## [[3, 2, 1], [6, 5, 4]] [[6, 5, 4], [3, 2, 1]]
   ## ```
   result = x
   var k = 0
@@ -1466,6 +1661,91 @@ proc flip*(x: Array): Array {.canFail.} =
 
 proc flip*(x: Array; axis: int): Array {.canFail.} =
   result = slice(x, axis, step = -1)
+
+proc flip*(x: Array; axis: seq[int]): Array {.canFail.} =
+  let marks = axesOf(axis, ndim(x))
+  result = x
+  var k = 0
+  while k < marks.len:
+    if marks[k]: result = slice(result, k, step = -1)
+    k = k + 1
+
+proc moveaxis*(x: Array; source, destination: seq[int]): Array {.canFail.} =
+  ## Some axes moved to other places, the others staying in their order: the standard's
+  ## `moveaxis`. A view. It says less than `permuteDims`, which names every axis: pictures kept
+  ## as (picture, row, column, colour) become (picture, colour, row, column) with
+  ## `moveaxis(x, 3, 1)`.
+  ##
+  ## ```nim
+  ## let x = zeros(@[10, 32, 48, 3])
+  ## echo shape(moveaxis(x, 3, 1)), " ", shape(moveaxis(x, @[0, 1], @[-1, -2]))
+  ## ```
+  ## ```text
+  ## @[10, 3, 32, 48] @[48, 3, 32, 10]
+  ## ```
+  if source.len != destination.len:
+    fail("moveaxis of " & $source.len & " axes to " & $destination.len & " places")
+  let n = ndim(x)
+  let moved = axesOf(source, n)
+  let taken = axesOf(destination, n)
+  var axes = newSeq[int](n)
+  var k = 0
+  while k < source.len:
+    axes[axisIndex(destination[k], n)] = axisIndex(source[k], n)
+    k = k + 1
+  var free = 0                             # the next place no axis was moved to
+  k = 0
+  while k < n:
+    if not moved[k]:
+      while taken[free]: free = free + 1
+      axes[free] = k
+      free = free + 1
+    k = k + 1
+  result = permuteDims(x, axes)
+
+proc moveaxis*(x: Array; source, destination: int): Array {.canFail.} =
+  result = moveaxis(x, @[source], @[destination])
+
+proc roll*(x: Array; shift, axis: int): Array {.canFail.} =
+  ## The elements moved along an axis, and those pushed out at one end back in at the other:
+  ## the standard's `roll`. A positive shift moves towards the end. Without an axis the array
+  ## is read as one row, moved, and given its shape again. With several axes each has its
+  ## shift, or one is for all. A new array: two slices, joined the other way round.
+  ##
+  ## ```nim
+  ## echo roll(arange(5), 1), " ", roll(arange(5), -2)
+  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## echo roll(a, 1, axis = 1), " ", roll(a, @[1, 1], axis = @[0, 1])
+  ## ```
+  ## ```text
+  ## [4, 0, 1, 2, 3] [2, 3, 4, 0, 1]
+  ## [[3, 1, 2], [6, 4, 5]] [[6, 4, 5], [3, 1, 2]]
+  ## ```
+  let at = axisIndex(axis, ndim(x))
+  let n = shape(x)[at]
+  if n == 0: result = copy(x)
+  else:
+    var s = shift mod n
+    if s < 0: s = s + n
+    # the third part is empty: it is there to say how `x` lies in memory when the other two
+    # are of one item, so that the answer lies the same way, as NumPy's does
+    result = join([slice(x, at, n - s), slice(x, at, 0, n - s), slice(x, at, 0, 0)], at)
+
+proc roll*(x: Array; shift: int): Array {.canFail.} =
+  result = reshape(roll(reshape(x, @[size(x)]), shift, 0), shape(x))
+
+proc roll*(x: Array; shift, axis: seq[int]): Array {.canFail.} =
+  if shift.len != axis.len and shift.len != 1:
+    fail("roll by " & $shift.len & " shifts along " & $axis.len & " axes")
+  if axis.len == 0: result = copy(x)
+  else: result = x
+  var k = 0
+  while k < axis.len:
+    result = roll(result, (if shift.len == 1: shift[0] else: shift[k]), axis[k])
+    k = k + 1
+
+proc roll*(x: Array; shift: int; axis: seq[int]): Array {.canFail.} =
+  result = roll(x, @[shift], axis)
 
 # ---- Reductions
 #
@@ -1869,6 +2149,41 @@ proc stack*(arrays: openArray[Array]; axis: int = 0): Array {.canFail.} =
     parts.add expandDims(a, at)
   result = concat(parts, at)
 
+proc anEnd(x, more: Array; axis: int): Array {.canFail.} =
+  ## What `diff` puts before or after `x`: an array with no axis stands for a whole edge.
+  result = more
+  if ndim(more) == 0:
+    var edge = shape(x)
+    edge[axisIndex(axis, edge.len)] = 1
+    result = broadcastTo(more, edge)
+
+proc diff*(x: Array; prepend: Array; axis: int = -1; n: int = 1): Array {.canFail.} =
+  ## `diff` with something put before the array (`prepend`), after it (`append`), or both,
+  ## before the differences are taken. With one number in front the answer is as long as the
+  ## array: `diff(cumulativeSum(x), prepend = asarray(0))` is `x` again. What is put there is
+  ## an array that `concat` could join along the axis, or an array with no axis, one number
+  ## for the whole edge. Give them by name.
+  ##
+  ## ```nim
+  ## let total = cumulativeSum(asarray(@[3, 1, 4, 1, 5]))
+  ## echo total, " ", diff(total, prepend = asarray(0))
+  ## echo diff(total, append = asarray(@[14, 20])), " ", diff(total, prepend = asarray(0), append = asarray(0))
+  ## ```
+  ## ```text
+  ## [3, 4, 8, 9, 14] [3, 1, 4, 1, 5]
+  ## [1, 4, 1, 5, 0, 6] [3, 1, 4, 1, 5, -14]
+  ## ```
+  if n == 0: result = x
+  else: result = diff(concat([anEnd(x, prepend, axis), x], axis), axis, n)
+
+proc diff*(x: Array; axis: int = -1; n: int = 1; append: Array): Array {.canFail.} =
+  if n == 0: result = x
+  else: result = diff(concat([x, anEnd(x, append, axis)], axis), axis, n)
+
+proc diff*(x: Array; prepend, append: Array; axis: int = -1; n: int = 1): Array {.canFail.} =
+  if n == 0: result = x
+  else: result = diff(concat([anEnd(x, prepend, axis), x, anEnd(x, append, axis)], axis), axis, n)
+
 proc repeatedIndices(counts: seq[int]; length: int): seq[int] {.canFail.} =
   ## Each index of an axis, as many times as its count; one count stands for all.
   if counts.len != length and counts.len != 1:
@@ -1913,6 +2228,81 @@ proc repeat*(x: Array; repeats: Array; axis: int): Array {.canFail.} =
 proc repeat*(x: Array; repeats: Array): Array {.canFail.} =
   result = repeat(reshape(x, @[-1]), repeats, 0)
 
+proc tile*(x: Array; repetitions: seq[int]): Array {.canFail.} =
+  ## The whole array repeated, like tiles on a floor: `repetitions` says how many times along
+  ## each axis, and one number is for the last axis. The standard's `tile`. An array with
+  ## fewer axes than numbers gets axes of length 1 in front, and the other way round the
+  ## missing numbers are 1. (`repeat` repeats each element instead.)
+  ##
+  ## ```nim
+  ## echo tile(asarray(@[1, 2]), 3), " ", repeat(asarray(@[1, 2]), 3)
+  ## echo tile(asarray(@[@[1, 0], @[0, 1]]), @[1, 2])
+  ## ```
+  ## ```text
+  ## [1, 2, 1, 2, 1, 2] [1, 1, 1, 2, 2, 2]
+  ## [[1, 0, 1, 0], [0, 1, 0, 1]]
+  ## ```
+  # Each axis of length n becomes two, 1 and n; the 1 is stretched to the repetitions, which
+  # costs nothing; reading the two as one axis again writes the tiles, in one pass.
+  let s = shape(x)
+  let n = max(s.len, repetitions.len)
+  var pairs: seq[int] = @[]
+  var stretched: seq[int] = @[]
+  var target: seq[int] = @[]
+  var k = 0
+  while k < n:
+    let length = (if k < n - s.len: 1 else: s[k - (n - s.len)])
+    let times = (if k < n - repetitions.len: 1 else: repetitions[k - (n - repetitions.len)])
+    if times < 0: fail("tile repeated " & $times & " times")
+    pairs.add 1
+    pairs.add length
+    stretched.add times
+    stretched.add length
+    target.add times * length
+    k = k + 1
+  result = reshape(broadcastTo(reshape(x, pairs), stretched), target, copy = true)
+
+proc tile*(x: Array; repetitions: int): Array {.canFail.} =
+  result = tile(x, @[repetitions])
+
+proc unstack*(x: Array; axis: int = 0): seq[Array] {.canFail.} =
+  ## The parts of an array along an axis, without that axis: the rows of a table, or its
+  ## columns with `axis = 1`. The standard's `unstack`; `stack` puts them together again. The
+  ## parts are views.
+  ##
+  ## ```nim
+  ## for row in unstack(asarray(@[@[1, 2], @[3, 4], @[5, 6]])): echo row
+  ## ```
+  ## ```text
+  ## [1, 2]
+  ## [3, 4]
+  ## [5, 6]
+  ## ```
+  let at = axisIndex(axis, ndim(x))
+  result = @[]
+  var k = 0
+  while k < shape(x)[at]:
+    result.add squeeze(slice(x, at, k, k + 1), at)
+    k = k + 1
+
+proc broadcastArrays*(arrays: openArray[Array]): seq[Array] {.canFail.} =
+  ## The arrays read in the one shape they broadcast to together: the standard's
+  ## `broadcast_arrays`. Views, and read-only, as `broadcastTo` gives. An operation on two
+  ## arrays does this by itself.
+  ##
+  ## ```nim
+  ## let both = broadcastArrays([asarray(@[1, 2, 3]), asarray(@[@[10], @[20]])])
+  ## echo both[0], " ", both[1]
+  ## ```
+  ## ```text
+  ## [[1, 2, 3], [1, 2, 3]] [[10, 10, 10], [20, 20, 20]]
+  ## ```
+  var shapes: seq[seq[int]] = @[]
+  for a in arrays: shapes.add shape(a)
+  let common = broadcastShapes(shapes)
+  result = @[]
+  for a in arrays: result.add broadcastTo(a, common)
+
 # ---- Indexing
 
 proc take*(x: Array; indices: seq[int]; axis: int): Array {.canFail.} =
@@ -1933,6 +2323,45 @@ proc take*(x: Array; indices: Array): Array {.canFail.} =
 
 proc take*(x: Array; indices: seq[int]): Array {.canFail.} =
   result = take(reshape(x, @[-1]), asarray(valuesOf(indices), backend(x)), 0)
+
+proc takeAlongAxis*(x, indices: Array; axis: int = -1): Array {.canFail.} =
+  ## The elements at the indices along an axis, where each row (or column) has indices of its
+  ## own: the standard's `take_along_axis`. It is how the answer of `argsort` or `argmax`,
+  ## kept with `keepdims`, is read back; `take` picks the same places in every row instead.
+  ## The indices are an array of integers with as many axes as `x`, and their other axes
+  ## broadcast with those of `x`. A negative index counts from the end.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[30, 10, 20], @[5, 6, 4]])
+  ## echo takeAlongAxis(a, argsort(a, axis = 1), axis = 1)
+  ## echo takeAlongAxis(a, argmax(a, axis = 1, keepdims = true), axis = 1)
+  ## ```
+  ## ```text
+  ## [[10, 20, 30], [4, 5, 6]]
+  ## [[30], [6]]
+  ## ```
+  let s = shape(x)
+  let at = axisIndex(axis, s.len)
+  if ndim(indices) != s.len:
+    fail("takeAlongAxis of an array with " & $s.len & " axes and indices with " & $ndim(indices) &
+         ": they must have as many")
+  let on = backend(x)
+  # The place of each element in `x` read as one row: a sum with one part for each axis, which
+  # broadcasts. Along the axis asked, the part is read from 0, 1, 2, ... at the indices, so
+  # that `take` counts the negative ones from the end and refuses those that are too large.
+  let steps = rowStrides(s)
+  var place = multiply(take(arange(s[at], backend = on), indices, 0), filled(dtInt64, @[], scalar(steps[at]), on))
+  var k = 0
+  while k < s.len:
+    if k != at:
+      var along = newSeq[int](s.len)
+      var a = 0
+      while a < along.len:
+        along[a] = (if a == k: s[k] else: 1)
+        a = a + 1
+      place = add(place, reshape(arange(0, s[k] * steps[k], max(steps[k], 1), backend = on), along))
+    k = k + 1
+  result = take(reshape(x, @[-1]), place, 0)
 
 # ---- Searching and sets
 
@@ -2070,10 +2499,21 @@ proc nonzero*(x: Array): seq[Array] {.canFail.} =
   result = @[]
   for list in at: result.add asarray(valuesOf(list), backend(x))
 
+proc differ(v: Values; a, b: int): bool {.canFail.} =
+  ## Whether two of the values differ. A NaN differs from everything.
+  result = true
+  case kind(v.dtype)
+  of dkFloat: result = v.f[a] != v.f[b]
+  of dkBool, dkSigned: result = v.i[a] != v.i[b]
+  of dkUnsigned: result = v.u[a] != v.u[b]
+  of dkComplex: fail("complex values are not here yet")
+
 proc uniqueValues*(x: Array): Array {.canFail.} =
   ## The different elements of the array, each once, sorted, with one axis: the standard's
   ## `unique_values` (NumPy's older name is `unique`). Every NaN stays, because a NaN is
-  ## equal to nothing, as the standard says. It is a sort, then a look at each element and
+  ## equal to nothing, as the standard says. The standard leaves the order open, and NumPy's
+  ## `unique_values` gives them in no order one can count on (its hash table's); here they are
+  ## always sorted, as `np.unique` gives them. It is a sort, then a look at each element and
   ## the one before it; how many are left depends on the numbers, so a backend that records
   ## has to run.
   ##
@@ -2089,16 +2529,98 @@ proc uniqueValues*(x: Array): Array {.canFail.} =
   let n = len(v)
   var k = 0
   while k < n:
-    var fresh = k == 0
-    if not fresh:
-      case kind(v.dtype)
-      of dkFloat: fresh = v.f[k] != v.f[k - 1]
-      of dkBool, dkSigned: fresh = v.i[k] != v.i[k - 1]
-      of dkUnsigned: fresh = v.u[k] != v.u[k - 1]
-      of dkComplex: fail("complex values are not here yet")
-    if fresh: keep.add k
+    if k == 0 or differ(v, k, k - 1): keep.add k
     k = k + 1
   result = take(ordered, asarray(valuesOf(keep), backend(x)), 0)
+
+proc uniqueAll*(x: Array): tuple[values, indices, inverseIndices, counts: Array] {.canFail.} =
+  ## The different elements, sorted, and where they are: the standard's `unique_all`. Four
+  ## arrays: the `values`; for each, the first of its `indices` in the array read as one row,
+  ## and how many there are of it (`counts`); and the `inverseIndices`, in the shape of `x`:
+  ## which value each element is, so that `take(values, inverseIndices, 0)` is `x` again. Each
+  ## NaN is a value of its own.
+  ##
+  ## ```nim
+  ## let u = uniqueAll(asarray(@[30, 10, 30, 20, 10, 30]))
+  ## echo u.values, " ", u.counts
+  ## echo u.indices, " ", u.inverseIndices
+  ## ```
+  ## ```text
+  ## [10, 20, 30] [2, 1, 3]
+  ## [1, 3, 0] [2, 0, 2, 1, 0, 2]
+  ## ```
+  let on = backend(x)
+  let v = values(reshape(x, @[-1]))
+  let flat = asarray(v, on)                 # read once: a backend that records runs here
+  let order = toInts(argsort(flat))         # stable: equal elements stay in reading order
+  var first: seq[int] = @[]
+  var counts: seq[int] = @[]
+  var inverse = newSeq[int](order.len)
+  var k = 0
+  while k < order.len:
+    if k == 0 or differ(v, order[k], order[k - 1]):
+      first.add order[k]
+      counts.add 0
+    counts[counts.len - 1] = counts[counts.len - 1] + 1
+    inverse[order[k]] = counts.len - 1
+    k = k + 1
+  let indices = asarray(valuesOf(first), on)
+  result = (values: take(flat, indices, 0), indices: indices,
+            inverseIndices: reshape(asarray(valuesOf(inverse), on), shape(x)),
+            counts: asarray(valuesOf(counts), on))
+
+proc uniqueCounts*(x: Array): tuple[values, counts: Array] {.canFail.} =
+  ## The different elements, sorted, and how many there are of each: the standard's
+  ## `unique_counts`.
+  ##
+  ## ```nim
+  ## let (letters, times) = uniqueCounts(asarray(@[3, 1, 3, 2, 1, 3]))
+  ## echo letters, " ", times
+  ## ```
+  ## ```text
+  ## [1, 2, 3] [2, 1, 3]
+  ## ```
+  let u = uniqueAll(x)
+  result = (values: u.values, counts: u.counts)
+
+proc uniqueInverse*(x: Array): tuple[values, inverseIndices: Array] {.canFail.} =
+  ## The different elements, sorted, and which of them each element of `x` is: the standard's
+  ## `unique_inverse`. It turns labels of any kind into 0, 1, 2, ..., as scikit-learn's
+  ## `LabelEncoder` does.
+  ##
+  ## ```nim
+  ## let u = uniqueInverse(asarray(@[50, 7, 50, 9]))
+  ## echo u.values, " ", u.inverseIndices, " ", take(u.values, u.inverseIndices, 0)
+  ## ```
+  ## ```text
+  ## [7, 9, 50] [2, 0, 2, 1] [50, 7, 50, 9]
+  ## ```
+  let u = uniqueAll(x)
+  result = (values: u.values, inverseIndices: u.inverseIndices)
+
+proc isin*(x1, x2: Array; invert: bool = false): Array {.canFail.} =
+  ## Whether each element of `x1` is one of the elements of `x2`: an array of bools in the
+  ## shape of `x1`. The standard's `isin`. With `invert`, whether it is none of them. A NaN is
+  ## never in: it is equal to nothing. `x2` is sorted, then each element is looked for in it.
+  ##
+  ## ```nim
+  ## let day = asarray(@[1, 6, 3, 7, 7])
+  ## echo isin(day, asarray(@[6, 7])), " ", isin(day, asarray(@[6, 7]), invert = true)
+  ## ```
+  ## ```text
+  ## [false, true, false, true, true] [true, false, true, false, false]
+  ## ```
+  let t = resultType(dtype(x1), dtype(x2))
+  let on = backend(x1)
+  if size(x2) == 0: result = filled(dtBool, shape(x1), scalar(invert), on)
+  else:
+    let a = astype(x1, t, copy = false)
+    let pool = sort(reshape(astype(x2, t, copy = false), @[-1]))
+    # where each would go among the sorted ones: if it is there at all, it is there
+    let last = filled(dtInt64, @[], scalar(size(x2) - 1), on)
+    let at = minimum(search(pool, a, false), last)
+    result = equal(take(pool, at, 0), a)
+    if invert: result = logicalNot(result)
 
 # ---- Linear algebra
 
@@ -2123,6 +2645,102 @@ proc matmul*(x1, x2: Array): Array {.canFail.} =
   else:
     let t = resultType(d1, d2)
     result = matrixProduct(astype(x1, t, copy = false), astype(x2, t, copy = false))
+
+proc contracted(x1, x2: Array; axes1, axes2: seq[int]): Array {.canFail.} =
+  ## The matrix product a tensordot is: the axes to sum over last in `x1` and first in `x2`,
+  ## then each array read as a table.
+  let s1 = shape(x1)
+  let s2 = shape(x2)
+  if axes1.len != axes2.len:
+    fail("tensordot over " & $axes1.len & " axes of the first array and " & $axes2.len & " of the second")
+  let summed1 = axesOf(axes1, s1.len)
+  let summed2 = axesOf(axes2, s2.len)
+  var order1: seq[int] = @[]
+  var order2: seq[int] = @[]
+  var answer: seq[int] = @[]
+  var (rows, middle, columns) = (1, 1, 1)
+  var k = 0
+  while k < s1.len:
+    if not summed1[k]:
+      order1.add k
+      answer.add s1[k]
+      rows = rows * s1[k]
+    k = k + 1
+  k = 0
+  while k < axes1.len:
+    let a = axisIndex(axes1[k], s1.len)
+    let b = axisIndex(axes2[k], s2.len)
+    if s1[a] != s2[b]:
+      fail("tensordot of the shapes " & shapeText(s1) & " and " & shapeText(s2) & ": axis " & $axes1[k] &
+           " of the first has length " & $s1[a] & " and axis " & $axes2[k] & " of the second " & $s2[b])
+    order1.add a
+    order2.add b
+    middle = middle * s1[a]
+    k = k + 1
+  k = 0
+  while k < s2.len:
+    if not summed2[k]:
+      order2.add k
+      answer.add s2[k]
+      columns = columns * s2[k]
+    k = k + 1
+  let left = reshape(permuteDims(x1, order1), @[rows, middle])
+  let right = reshape(permuteDims(x2, order2), @[middle, columns])
+  result = reshape(matmul(left, right), answer)
+
+proc tensordot*(x1, x2: Array; axes: int = 2): Array {.canFail.} =
+  ## The products of the elements of two arrays, summed over some axes of both: the standard's
+  ## `tensordot`. With a number, over the last axes of `x1` and the first of `x2`, so many of
+  ## each: 1 is the matrix product, 0 every element times every element. With two seqs, over
+  ## the axes they name, in pairs. The other axes of `x1` come first in the answer, then those
+  ## of `x2`. Floats as in `matmul`, which does the work.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## echo tensordot(a, a), " ", tensordot(a, a, axes = 1), " ", tensordot(asarray(@[1, 2]), asarray(@[3, 4]), axes = 0)
+  ## echo tensordot(a, a, axes = (@[0], @[0]))     # the columns with the columns
+  ## ```
+  ## ```text
+  ## 30 [[7, 10], [15, 22]] [[3, 4], [6, 8]]
+  ## [[10, 14], [14, 20]]
+  ## ```
+  let n = ndim(x1)
+  if axes < 0 or axes > n or axes > ndim(x2):
+    fail("tensordot over " & $axes & " axes of arrays with " & $n & " and " & $ndim(x2))
+  var last: seq[int] = @[]
+  var first: seq[int] = @[]
+  var k = 0
+  while k < axes:
+    last.add n - axes + k
+    first.add k
+    k = k + 1
+  result = contracted(x1, x2, last, first)
+
+proc tensordot*(x1, x2: Array; axes: (seq[int], seq[int])): Array {.canFail.} =
+  result = contracted(x1, x2, axes[0], axes[1])
+
+proc vecdot*(x1, x2: Array; axis: int = -1): Array {.canFail.} =
+  ## The dot product of the vectors along an axis of two arrays, whose other axes broadcast:
+  ## the standard's `vecdot`. For two tables it is a number for each pair of rows, where a
+  ## matrix product gives one for every row with every column. The dtype stays, as in
+  ## `matmul`: small integers wrap around.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
+  ## echo vecdot(a, a), " ", vecdot(a, asarray(@[1.0, 1.0])), " ", vecdot(a, a, axis = 0)
+  ## ```
+  ## ```text
+  ## [5.0, 25.0] [3.0, 7.0] [10.0, 20.0]
+  ## ```
+  let a = moveaxis(x1, axis, -1)
+  let b = moveaxis(x2, axis, -1)
+  let n = shape(a)[ndim(a) - 1]
+  if shape(b)[ndim(b) - 1] != n:
+    fail("vecdot of the shapes " & shapeText(shape(x1)) & " and " & shapeText(shape(x2)) &
+         ": along the axis their lengths must be the same")
+  # each vector of `x1` a table of one row, each of `x2` a table of one column
+  let product = matmul(expandDims(a, -2), expandDims(b, -1))
+  result = squeeze(squeeze(product, -1), -1)
 
 # ---- Data types
 

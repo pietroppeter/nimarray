@@ -3,8 +3,9 @@
 ## `plugins/leftside.nim` says the same for Nimony, and the two must agree.
 import std/macros
 
-const viewers = ["T", "mT", "matrixTranspose", "permuteDims", "reshape", "slice", "squeeze", "expandDims", "flip"]
-  ## The functions whose answer can be a view of their first argument: a write into it goes
+const viewers = ["T", "mT", "matrixTranspose", "permuteDims", "reshape", "slice", "squeeze", "expandDims", "flip",
+                 "moveaxis", "asarray", "astype", "to"]
+  ## The functions whose answer can be a view of their first argument, or the argument itself: a write into it goes
   ## through them, so what is under them is looked at too.
 
 const conversions = {nnkHiddenDeref, nnkHiddenAddr, nnkHiddenStdConv, nnkHiddenSubConv}

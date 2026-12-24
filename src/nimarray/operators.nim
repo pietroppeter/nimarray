@@ -637,6 +637,60 @@ proc nextafter*(x1: float; x2: Array): Array {.canFail.} =
 proc nextafter*(x1: int; x2: Array): Array {.canFail.} =
   result = nextafter(beside(x2, x1), x2)
 
+proc isin*(x1: Array; x2: int; invert: bool = false): Array {.canFail.} =
+  ## `isin` with a whole number on either side, as the standard allows: `isin(x, 3)` is
+  ## `x == 3`, and `isin(3, x)` is whether 3 is one of the elements, as an array with no axis.
+  ##
+  ## ```nim
+  ## let x = asarray(@[1, 3, 5])
+  ## echo isin(x, 3), " ", toBool(isin(3, x)), " ", toBool(isin(4, x))
+  ## ```
+  ## ```text
+  ## [false, true, false] true false
+  ## ```
+  result = isin(x1, beside(x1, x2, comparing = true), invert)
+
+proc isin*(x1: int; x2: Array; invert: bool = false): Array {.canFail.} =
+  result = isin(beside(x2, x1, comparing = true), x2, invert)
+
+proc where*(condition, x1: Array; x2: float): Array {.canFail.} =
+  ## `where` with a number on either side, or on both. Beside an array the number takes the
+  ## dtype it would take beside an operator; two numbers give what `full` would: floats
+  ## `float64`, whole numbers `int64`.
+  ##
+  ## ```nim
+  ## let x = asarray(@[-2.0, 3.0, -1.0])
+  ## echo where(x < 0, 0, x), " ", where(x < 0, -1, 1)
+  ## ```
+  ## ```text
+  ## [0.0, 3.0, 0.0] [-1, 1, -1]
+  ## ```
+  result = where(condition, x1, beside(x1, x2))
+
+proc where*(condition, x1: Array; x2: int): Array {.canFail.} =
+  result = where(condition, x1, beside(x1, x2))
+
+proc where*(condition, x1: Array; x2: bool): Array {.canFail.} =
+  result = where(condition, x1, asarray(x2, backend(x1)))
+
+proc where*(condition: Array; x1: float; x2: Array): Array {.canFail.} =
+  result = where(condition, beside(x2, x1), x2)
+
+proc where*(condition: Array; x1: int; x2: Array): Array {.canFail.} =
+  result = where(condition, beside(x2, x1), x2)
+
+proc where*(condition: Array; x1: bool; x2: Array): Array {.canFail.} =
+  result = where(condition, asarray(x1, backend(x2)), x2)
+
+proc where*(condition: Array; x1, x2: float): Array {.canFail.} =
+  result = where(condition, asarray(x1, backend = backend(condition)), asarray(x2, backend = backend(condition)))
+
+proc where*(condition: Array; x1, x2: int): Array {.canFail.} =
+  result = where(condition, asarray(x1, backend = backend(condition)), asarray(x2, backend = backend(condition)))
+
+proc where*(condition: Array; x1, x2: bool): Array {.canFail.} =
+  result = where(condition, asarray(x1, backend(condition)), asarray(x2, backend(condition)))
+
 # ---- In place
 
 proc sameKind(got, wanted: DType): bool =

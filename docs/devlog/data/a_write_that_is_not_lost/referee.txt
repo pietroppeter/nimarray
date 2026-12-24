@@ -1,11 +1,11 @@
 # What nim r tools/difftest.nim printed on the day of the post, without the lines on the last bits.
-# Before the step it had 9414 cases.
+# Before the step it had 11678 cases.
 difftest: the self test passes
 promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
-conformance cpu: 135 of 135 functions compared, 10640 of 10640 cases, 0 not yet, 0 need a capability it lacks, 164618 values, 0 errors
+conformance cpu: 153 of 153 functions compared, 12904 of 12904 cases, 0 not yet, 0 need a capability it lacks, 199474 values, 0 errors
 conformance tape ifloordiv: 22 cases, nothing to compare yet
 conformance tape imod: 22 cases, nothing to compare yet
 conformance tape itruediv: 10 cases, nothing to compare yet
 conformance tape random_shuffle: 15 cases, nothing to compare yet
 conformance tape setitem_overlap: 2 cases, nothing to compare yet
-conformance tape: 130 of 135 functions compared, 9442 of 10640 cases, 0 not yet, 1198 need a capability it lacks, 146489 values, 0 errors
+conformance tape: 148 of 153 functions compared, 11706 of 12904 cases, 0 not yet, 1198 need a capability it lacks, 181345 values, 0 errors

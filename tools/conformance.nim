@@ -545,6 +545,103 @@ proc spreadAndPlaces(c: RefCase; backend: Backend; y: var Array; ok: var bool): 
       elif axis.kind == "ints": y = std(x, axis.ints, correction, keep)
       else: y = std(x, correction, keep)
 
+proc shapesAndSets(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
+  ## The functions of the step Shapes, sets and searching. Where a function answers with
+  ## several arrays, `part` says which one the case holds.
+  let f = c.function
+  result = true
+  ok = true
+  var good = true
+  let part = arg(c, "part")
+  if f == "eye":
+    let d = dtypeNamed(arg(c, "dtype").str, good)
+    y = eye(arg(c, "n_rows").intValue, intOr(arg(c, "n_cols"), unset), arg(c, "k").intValue, d, backend)
+  elif f == "tril" or f == "triu":
+    let x = viewed(input(c, "x", backend, good), c)
+    let k = intOr(arg(c, "k"), 0)
+    y = (if f == "tril": tril(x, k) else: triu(x, k))
+  elif f == "meshgrid": y = meshgrid(several(c, backend, good), arg(c, "indexing").str)[part.intValue]
+  elif f == "asarray":
+    y = asarray(input(c, "x", backend, good), dtypeNamed(arg(c, "dtype").str, good))
+  elif f == "moveaxis":
+    let x = input(c, "x", backend, good)
+    let source = arg(c, "source")
+    let destination = arg(c, "destination")
+    if source.kind == "int": y = moveaxis(x, source.intValue, destination.intValue)
+    else: y = moveaxis(x, source.ints, destination.ints)
+  elif f == "flip" and arg(c, "axis").kind == "ints":
+    y = flip(input(c, "x", backend, good), arg(c, "axis").ints)
+  elif f == "roll":
+    let x = viewed(input(c, "x", backend, good), c)
+    let shift = arg(c, "shift")
+    let axis = arg(c, "axis")
+    if axis.kind == "none" or not hasArg(c, "axis"): y = roll(x, shift.intValue)
+    elif axis.kind == "int": y = roll(x, shift.intValue, axis.intValue)
+    elif shift.kind == "int": y = roll(x, shift.intValue, axis.ints)
+    else: y = roll(x, shift.ints, axis.ints)
+  elif f == "tile":
+    let x = viewed(input(c, "x", backend, good), c)
+    let times = arg(c, "repetitions")
+    y = (if times.kind == "int": tile(x, times.intValue) else: tile(x, times.ints))
+  elif f == "unstack": y = unstack(input(c, "x", backend, good), arg(c, "axis").intValue)[part.intValue]
+  elif f == "broadcast_arrays": y = broadcastArrays(several(c, backend, good))[part.intValue]
+  elif f == "broadcast_shapes":
+    var shapes: seq[seq[int]] = @[]
+    while hasArg(c, "shape" & $shapes.len): shapes.add arg(c, "shape" & $shapes.len).ints
+    y = asarray(broadcastShapes(shapes), backend = backend)
+  elif f == "diff" and (hasArg(c, "prepend") or hasArg(c, "append")):
+    let x = input(c, "x", backend, good)
+    let axis = intOr(arg(c, "axis"), -1)
+    let n = intOr(arg(c, "n"), 1)
+    if not hasArg(c, "append"): y = diff(x, prepend = input(c, "prepend", backend, good), axis = axis, n = n)
+    elif not hasArg(c, "prepend"): y = diff(x, append = input(c, "append", backend, good), axis = axis, n = n)
+    else: y = diff(x, input(c, "prepend", backend, good), input(c, "append", backend, good), axis, n)
+  elif f == "unique_all":
+    let u = uniqueAll(input(c, "x", backend, good))
+    if part.str == "values": y = u.values
+    elif part.str == "indices": y = u.indices
+    elif part.str == "inverse_indices": y = u.inverseIndices
+    else: y = u.counts
+  elif f == "unique_counts":
+    let u = uniqueCounts(input(c, "x", backend, good))
+    y = (if part.str == "values": u.values else: u.counts)
+  elif f == "unique_inverse":
+    let u = uniqueInverse(input(c, "x", backend, good))
+    y = (if part.str == "values": u.values else: u.inverseIndices)
+  elif f == "isin":
+    let invert = arg(c, "invert").boolValue
+    if arg(c, "x1").kind == "int": y = isin(arg(c, "x1").intValue, input(c, "x2", backend, good), invert)
+    elif arg(c, "x2").kind == "int": y = isin(input(c, "x1", backend, good), arg(c, "x2").intValue, invert)
+    else: y = isin(input(c, "x1", backend, good), input(c, "x2", backend, good), invert)
+  elif f == "where" and not (arg(c, "x1").kind == "array" and arg(c, "x2").kind == "array"):
+    let condition = input(c, "condition", backend, good)
+    let x1 = arg(c, "x1")
+    let x2 = arg(c, "x2")
+    if x1.kind == "array":
+      let x = input(c, "x1", backend, good)
+      if x2.kind == "int": y = where(condition, x, x2.intValue)
+      elif x2.kind == "float": y = where(condition, x, x2.floatValue)
+      else: y = where(condition, x, x2.boolValue)
+    elif x2.kind == "array":
+      let x = input(c, "x2", backend, good)
+      if x1.kind == "int": y = where(condition, x1.intValue, x)
+      elif x1.kind == "float": y = where(condition, x1.floatValue, x)
+      else: y = where(condition, x1.boolValue, x)
+    elif x1.kind == "int": y = where(condition, x1.intValue, x2.intValue)
+    elif x1.kind == "float": y = where(condition, x1.floatValue, x2.floatValue)
+    else: y = where(condition, x1.boolValue, x2.boolValue)
+  elif f == "take_along_axis":
+    y = takeAlongAxis(viewed(input(c, "x", backend, good), c), input(c, "indices", backend, good), intOr(arg(c, "axis"), -1))
+  elif f == "tensordot":
+    let x1 = input(c, "x1", backend, good)
+    let x2 = input(c, "x2", backend, good)
+    if hasArg(c, "axes1"): y = tensordot(x1, x2, (arg(c, "axes1").ints, arg(c, "axes2").ints))
+    else: y = tensordot(x1, x2, intOr(arg(c, "axes"), 2))
+  elif f == "vecdot":
+    y = vecdot(input(c, "x1", backend, good), input(c, "x2", backend, good), intOr(arg(c, "axis"), -1))
+  else: result = false
+  if not good: ok = false
+
 proc fitsInt(x: int64): bool = x >= int64(low(int)) and x <= int64(high(int))
 
 proc sizeOf(c: RefCase; whole: var bool): seq[int] =
@@ -679,6 +776,9 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     result = true
   elif aboutDtypes(c, backend, got, ok):
     result = ok
+  elif shapesAndSets(c, backend, answer, ok):
+    if ok: got = toRef(values(answer))
+    result = ok
   elif operators(c, backend, answer, ok, lacking):
     if lacking or not ok: return false
     got = toRef(values(answer))
@@ -705,9 +805,7 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     elif c.function == "flip":
       let axis = arg(c, "axis")
       if axis.kind == "none": y = flip(x)
-      elif axis.kind == "int": y = flip(x, axis.intValue)
-      else:
-        for a in axis.ints: y = flip(y, a)
+      else: y = flip(x, axis.intValue)
     else:
       y = slice(x, arg(c, "axis").intValue, intOr(arg(c, "start"), unset),
                 intOr(arg(c, "stop"), unset), intOr(arg(c, "step"), 1))
