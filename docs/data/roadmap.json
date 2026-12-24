@@ -326,7 +326,8 @@
           "title": "Casting, the limits of a dtype, and inspection",
           "what": "What a program asks about dtypes and about the library: `astype` from a float to an integer and the other casts not done, `canCast`, `finfo`, `iinfo`, `resultType` on everything the standard lists, the `dtype` argument of `sum` and `prod`, `__index__`, the constants `e` and `newaxis`, and the inspection names (`__array_namespace_info__` with `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets, with the digits `nimarray/draw` already writes (today a very small float reads `1e-7` on JavaScript and `0.0000001` elsewhere).",
           "done_when": "The rows of Data types, Inspection and Constants say done, and `$` of an array is the same text on Nim, Nimony and JavaScript in a test.",
-          "status": "planned"
+          "owner": "Build casts and dtype limits",
+          "status": "started"
         },
         {
           "id": "shapes-sets",
