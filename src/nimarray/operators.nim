@@ -14,11 +14,9 @@
 ##
 ## The spellings: `//` and `%` are Python's floor division and remainder; `!=`, `>` and `>=`
 ## come with `==`, `<` and `<=`, as for every type in Nim; the logic of bools is Nim's `not`,
-## `and`, `or`, `xor`; a power is not here yet. `@` is the matrix product, and it needs
-## parentheses: see its own entry.
+## `and`, `or`, `xor`; a power is not here yet. `∙` is the matrix product (decision 0029), as
+## strong as `*`; `matmul` is its ASCII spelling.
 import dtypes, values, scalars, ops, backend, functions
-import compat/syntax
-export syntax
 import compat/failing
 include compat/canfail
 
@@ -339,26 +337,29 @@ proc `xor`*(x1, x2: Array): Array {.canFail.} =
 
 # ---- The matrix product
 
-template `@`*(x1, x2: untyped): untyped =
-  ## `matmul`, as an operator, spelled as in Python: `x @ w`. Nim gives an operator its
-  ## strength by its first character, and `@` is the weakest of all: `x @ w + b` would mean
-  ## `x @ (w + b)`, which Python reads as `(x @ w) + b`. So beside another operator the
-  ## product must be in parentheses, and a program that leaves them out does not compile:
-  ## nothing is computed the wrong way silently.
+proc `∙`*(x1, x2: Array): Array {.canFail.} =
+  ## `matmul`, as an operator: `x ∙ w`, the dot of a formula on paper. The character is the
+  ## bullet operator, U+2219, one of the Unicode operators Nim has, and it is as strong as
+  ## `*`: `x ∙ w + b` multiplies first, as Python's `x @ w + b` does, and `a ∙ b ∙ c` is read
+  ## from the left. In ASCII the same product is `matmul(x, w)`, or `x.matmul(w)`. Python's
+  ## `@` is not used: in Nim it is the weakest operator there is, so `x @ w + b` would mean
+  ## `x @ (w + b)`, and it already means "make a seq" (`@[1, 2]`). The characters that look
+  ## like `∙` (the middle dot `·`, the dot operator `⋅`, the bullet `•`) are not operators in
+  ## Nim: `x · w` does not compile (the compiler says it cannot call `x`).
   ##
   ## ```nim
   ## let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
   ## let w = asarray(@[1.0, 1.0])
-  ## echo x @ w
-  ## echo (x @ w) + 0.5
-  ## echo compiles(x @ w + 0.5)
+  ## echo x ∙ w
+  ## echo x ∙ w + 0.5
+  ## echo x.T ∙ x ∙ w, " ", x.matmul(w)
   ## ```
   ## ```text
   ## [3.0, 7.0]
   ## [3.5, 7.5]
-  ## false
+  ## [24.0, 34.0] [3.0, 7.0]
   ## ```
-  matrixProductOf(x1, x2)
+  result = matmul(x1, x2)
 
 # ---- A number in a function of two arrays
 

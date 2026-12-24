@@ -13,7 +13,7 @@ include nimarray/compat/canfail
 
 proc predict(x, w, b: Array): Array {.canFail.} =
   ## the chance that each row is of the bigger kind
-  1 / (1 + exp(-((x @ w) + b)))
+  1 / (1 + exp(-(x ∙ w + b)))
 
 proc main() {.canFail.} =
   # petal length and width in cm; the last six are the bigger kind
@@ -25,7 +25,7 @@ proc main() {.canFail.} =
   let b = zeros(@[])
   for step in 1 .. 200:
     let error = predict(flowers, w, b) - kind          # one number per flower
-    let slope = (matrixTranspose(flowers) @ error) / 12
+    let slope = flowers.T ∙ error / 12
     w -= 0.5 * slope                                   # in place: w keeps its numbers' home
     b -= 0.5 * mean(error)
 

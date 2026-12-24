@@ -330,7 +330,7 @@
   },
   {
    "name": "__matmul__",
-   "nim": "@",
+   "nim": "∙",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
@@ -338,7 +338,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`x @ w`, spelled as in Python. Nim's `@` binds more loosely than every other operator, so beside another operator the product needs parentheses, `(x @ w) + b`, and a program that leaves them out does not compile (decision 0029, proposed)."
+   "note": "`x ∙ w`: the bullet operator, U+2219, one of Nim's Unicode operators, as strong as `*`, so `x ∙ w + b` multiplies first, as Python's `x @ w + b`. In ASCII: `matmul(x, w)` or `x.matmul(w)`. Python's `@` is not used: in Nim it is the weakest operator and already makes a seq (decision 0029)."
   },
   {
    "name": "__mod__",

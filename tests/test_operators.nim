@@ -48,11 +48,16 @@ proc main() {.canFail.} =
 
     # the matrix product, in parentheses beside another operator
     let m = asarray(@[@[1, 2], @[3, 4]], backend = backend)
-    assert sameInts(toInts(m @ m), @[7, 10, 15, 22])
-    assert sameInts(toInts((m @ m) + 1), @[8, 11, 16, 23])
-    assert sameInts(toInts(m @ (m + 1)), @[10, 13, 22, 29])
-    assert sameInts(toInts(m @ m @ m), @[37, 54, 81, 118])        # a chain, from the left
-    assert sameInts(toInts(m.T @ m), @[10, 14, 14, 20]) and sameInts(toInts(m.T.T), @[1, 2, 3, 4])
+    assert sameInts(toInts(m ∙ m), @[7, 10, 15, 22])
+    assert sameInts(toInts(m ∙ m + 1), @[8, 11, 16, 23])
+    assert sameInts(toInts(m ∙ (m + 1)), @[10, 13, 22, 29])
+    assert sameInts(toInts(m ∙ m ∙ m), @[37, 54, 81, 118])        # a chain, from the left
+    # as strong as `*`: the product first, on either side of a sum, of a comparison, after a minus
+    assert sameInts(toInts(1 + m ∙ m), @[8, 11, 16, 23]) and sameInts(toInts(m ∙ m + m ∙ m), @[14, 20, 30, 44])
+    assert sameInts(toInts(astype(m ∙ m == m ∙ m, dtInt64)), @[1, 1, 1, 1])
+    assert sameInts(toInts(-m ∙ m), @[-7, -10, -15, -22]) and sameInts(toInts(2 * m ∙ m), @[14, 20, 30, 44])
+    assert sameInts(toInts(m.matmul(m)), @[7, 10, 15, 22])
+    assert sameInts(toInts(m.T ∙ m), @[10, 14, 14, 20]) and sameInts(toInts(m.T.T), @[1, 2, 3, 4])
     assert sameInts(toInts(m.mT), @[1, 3, 2, 4]) and fails(small.T) and sharesMemory(m.T, m) == (backend == bkCpu)
     # a number where a function takes an array
     assert sameInts(toInts(maximum(m, 3)), @[3, 3, 3, 4]) and sameInts(toInts(minimum(2, m)), @[1, 2, 2, 2])
@@ -60,7 +65,7 @@ proc main() {.canFail.} =
     assert fails(maximum(small, 300))
     assert sameInts(shape(asarray(0.5, backend = backend)), @[]) and dtype(asarray(3, backend = backend)) == dtInt64
     assert toBool(asarray(true, backend)) and toFloat(asarray(0.5, dtFloat32, backend)) == 0.5
-    assert sameInts(toInts((m @ m @ m) - 1), @[36, 53, 80, 117])
+    assert sameInts(toInts((m ∙ m ∙ m) - 1), @[36, 53, 80, 117])
 
     # the brackets read the same on every backend
     let a = reshape(arange(24, backend = backend), @[2, 3, 4])
@@ -146,14 +151,11 @@ try:
 except ArrayError as e:
   assert false, e.msg
 
-# `x @ w + b` does not compile: Nim would read it as `x @ (w + b)`
+# what must not compile
 when not defined(nimony):
   block:
     let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
-    let w = asarray(@[1.0, 1.0])
-    assert compiles((x @ w) + 0.5) and compiles(x @ w)
-    assert not compiles(x @ w + 0.5) and not compiles(0.5 + x @ w) and not compiles(-x @ w)
-    assert not compiles(x @ w == w)
-    assert compiles(x @ x @ w) and not compiles(x @ x + x @ w)
+    # the characters that look like the matrix product are not operators
+    assert not compiles(x · x) and not compiles(x ⋅ x) and not compiles(x • x)
     # a comparison of arrays is an array, not a bool, and a lone `_` is nothing outside brackets
     assert not compiles((if x == x: 1 else: 2))

@@ -165,8 +165,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   is `add(a, b)`, and it adds nothing but the spelling. A number on either side becomes an
   array with no axes of the dtype NumPy gives it (`beside`): the array's own, `float64` for a
   float beside integers, `int64` for an integer beside bools. `//` and `%` are Python's;
-  `!=`, `>`, `>=` come from `==`, `<`, `<=`, as for every type in Nim. `@` needs parentheses
-  beside another operator and does not compile without (decision 0029). A new function of
+  `!=`, `>`, `>=` come from `==`, `<`, `<=`, as for every type in Nim. The matrix product is `∙`
+  (U+2219, as strong as `*`), with `matmul` as its ASCII spelling; `@` is not defined on
+  arrays (decision 0029). A new function of
   two arrays gets its operator there, with its five forms. A function of two arrays that
   has no operator (`maximum`, `minimum`) takes a number on either side there too. `x.T` and
   `x.mT` are `matrixTranspose` (`T` for two axes only, as the standard says).
@@ -324,7 +325,7 @@ src/nimarray/           the library; version.nim has the version
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it: read and written
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim
-  compat/plugins/       Nimony's plugins for syntax.nim: index.nim, product.nim
+  compat/plugins/       Nimony's plugin for syntax.nim: index.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 reference/PIN           what nimarray is measured against

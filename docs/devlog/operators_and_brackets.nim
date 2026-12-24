@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 K | Operators and brackets | A formula now reads as it does on paper: operators with a number on either side, in-place ones, and brackets as Nim writes them, on one new request to the backend. And why `x @ w + b` does not compile.
+## devlog: 24 Dec 2026 K | Operators and brackets | A formula now reads as it does on paper: operators with a number on either side, in-place ones, brackets as Nim writes them, on one new request to the backend. And how the matrix product came to be written `x ∙ w`.
 ## kind: build
 import std/[strutils, strformat, os, tables]
 import nimib
@@ -13,7 +13,7 @@ nb.usePost()
 nb.builtWith("src/nimarray/operators.nim", "The operators, whole, as they are today (the post quotes them as they were on 24 December 2026).")
 nb.builtWith("src/nimarray/brackets.nim", "The brackets, whole.")
 nb.builtWith("src/nimarray/compat/syntax.nim", "What looks at a program's text: a macro on Nim 2, a plugin on Nimony.")
-nb.builtWith("src/nimarray/compat/plugins", "Nimony's two plugins.")
+nb.builtWith("src/nimarray/compat/plugins", "Nimony's plugin for the brackets.")
 nb.builtWith("tests/test_operators.nim", "What the referee's values do not say: dtypes, sharing, what fails.")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added the cases of the operators and of the brackets.")
 nb.builtWith("tools/chains.py", "Asks NumPy for the strides of chains of views: this step added one item and a new axis.")
@@ -60,35 +60,37 @@ for line in regression:
 nbText: &"""
 [The first thirty functions](../the-first-thirty-functions/) ended with a logistic regression
 that learned and read badly: `divide(one, add(one, exp(negative(add(matmul(x, w), b)))))`.
-This step makes it read as its formula, `1 / (1 + exp(-((x @ w) + b)))`, and gives arrays
+This step makes it read as its formula, `1 / (1 + exp(-(x ∙ w + b)))`, and gives arrays
 the brackets Pietro chose this morning
 ([decisions 0026 and 0027](../../decisions/)): Nim's own, in syntax and in meaning.
 
 ## The findings, first
 
 - **A formula reads as on paper**, on Nim 2, on Nimony and on JavaScript: `+ - * /`, `//`
-  and `%`, the six comparisons, `not and or xor`, `@`, each with a number on either side
+  and `%`, the six comparisons, `not and or xor`, `∙`, each with a number on either side
   where it makes sense; `+=` and its like; `a[1, 0 .. 2]`, `a[^1]`, `a[_, 0]`, read and
   written.
 - **The backends did not learn the operators or the brackets.** An operator is a function
   under another name; the brackets are `slice`, `squeeze` and `expandDims`. One request was
   added, `write` (one array's numbers over another's), and it is the whole of `a[...] = x`
   and of `a += b`.
-- **`x @ w + b` does not compile.** In Nim `@` is weaker than `+`, so the line would mean
-  `x @ (w + b)` and compute something else without a word. nimarray refuses it when the
-  program is compiled and shows the parentheses: `(x @ w) + b`.
+- **The matrix product is `∙`**: `x ∙ w + b`. Python's `@` is the weakest operator in Nim,
+  so `x @ w + b` would mean `x @ (w + b)` and compute something else without a word. The
+  first version refused that line when compiled; then Pietro chose the dot, a Unicode
+  operator as strong as `*`, with `matmul` as the ASCII way. The whole story is
+  [below](#the-matrix-product-from-at-to-a-dot).
 - **For a Python user, three things to watch**: a range includes its end (`a[0 .. 2]` is
-  three items), the last item is `^1` and not `-1`, and `@` takes parentheses. The first is
+  three items), the last item is `^1` and not `-1`, and the matrix product is `∙`, not `@`. The first is
   the only one that can go wrong silently.
 - **{added} new cases of the referee, all NumPy's values**: {cpuTally.casesCompared} cases
   on the CPU backend, {cpuTally.values} values, no error, on the three targets. And NumPy's
   strides on {chainCount} chains of views, {bracketChains} of them through the brackets.
 - **Nimony's `macro` is not safe in a library yet**: two modules compiled at once read each
-  other's answers. The brackets and `@` are a plugin there. It is the most useful
+  other's answers. The brackets are a plugin there. It is the most useful
   thing this step found for whoever builds on Nimony.
-- **Three choices wait for Pietro** ([decision 0029](../../decisions/), proposed): `@` with
-  parentheses, `//` and `%` as Python spells them, and one element that is a view. They are
-  at the [end](#for-pietro-decision-0029).
+- **Three choices about the interface** are in [decision 0029](../../decisions/): the
+  matrix product, which Pietro decided; `//` and `%` as Python spells them; and one element
+  that is a view. They are at the [end](#for-pietro-decision-0029).
 
 ## The regression, as its formula
 
@@ -103,13 +105,13 @@ nbCode:
 
   proc predict(x, w, b: Array): Array =
     ## the chance that each row is of the bigger kind
-    1 / (1 + exp(-((x @ w) + b)))
+    1 / (1 + exp(-(x ∙ w + b)))
 
   let w = zeros(2)
   let b = zeros(@[])
   for step in 1 .. 200:
     let error = predict(flowers, w, b) - kind          # one number per flower
-    let slope = (matrixTranspose(flowers) @ error) / 12
+    let slope = flowers.T ∙ error / 12
     w -= 0.5 * slope                                   # in place
     b -= 0.5 * mean(error)
 
@@ -124,7 +126,7 @@ Line by line against the old one:
 
 | Before | Now |
 |---|---|
-| `divide(one, add(one, exp(negative(add(matmul(x, w), b)))))` | `1 / (1 + exp(-((x @ w) + b)))` |
+| `divide(one, add(one, exp(negative(add(matmul(x, w), b)))))` | `1 / (1 + exp(-(x ∙ w + b)))` |
 | `subtract(predict(flowers, w, b), kind)` | `predict(flowers, w, b) - kind` |
 | `w = subtract(w, multiply(rate, slope))` | `w -= 0.5 * slope` |
 | `less(full(@[], 0.5), chance)` | `chance > 0.5` |
@@ -208,10 +210,10 @@ axes only; `x.mT` swaps the last two of any array).
 
 nbCode:
   let z = asarray(@[@[-1.5, 2.0], @[0.5, -3.0]])
-  echo maximum(z, 0), " ", z.T, " ", z.T @ z
+  echo maximum(z, 0), " ", z.T, " ", z.T ∙ z
 
 nbText: """
-## `@`, and why it asks for parentheses
+## The matrix product, from at to a dot
 
 Python's `x @ w + b` multiplies the matrices first, then adds. Nim decides which operator
 goes first by the operator's first character, and `@` is the weakest there is: weaker than
@@ -234,45 +236,63 @@ nbMermaid("""flowchart TD
 
 nbText: """
 With broadcasting, `x @ (w + b)` usually has a shape that works. The regression would run,
-and learn something else. A library cannot change the strength of an operator, but it can
-look at how it was written. `@` hands its two sides, as text not yet computed, to
-`matrixProductOf`, which refuses a side that is itself an operator without parentheses:
+and learn something else.
+
+**The first version kept `@` and made that line an error.** A library cannot change the
+strength of an operator, but it can look at how it was written: `@` handed its two sides,
+as text not yet computed, to a macro (a plugin on Nimony) that refused a side that was
+itself an operator without parentheses. `(x @ w) + b` compiled, `x @ w + b` did not, with a
+message that showed the parentheses. It worked on the three targets, and it is what the
+first preview of this post showed.
+
+**Then Pietro asked what other libraries do**, which had not been looked at, and the step
+*How array formulas are written* went and read them. Two traditions: `*` is the matrix
+product and the elementwise one is marked (MATLAB, Julia, and in Nim Arraymancer's `*.` and
+neo's `|*|`), or `*` is elementwise and the product is spelled apart (NumPy and the standard
+with `@`, R with `%*%`, Rust's ndarray with `.dot`). It also counted: about a quarter of the
+`@` in scikit-learn stand beside another operator without parentheses, and each of those
+lines would have needed them here.
+
+Pietro's first thought was `*` for the product. Python tried that:
+[PEP 465](https://peps.python.org/pep-0465/) tells how NumPy had two types, one where `*`
+was elementwise and one where it was the matrix product, and how code that mixed them
+"may crash or return incorrect results"; `@` was added so that `*` could mean one thing.
+Here the cost would be the same in small: a line copied from NumPy, `a * b`, would compile
+and mean something else. He kept `*` elementwise, and was convinced by neither `@` ("the @
+has special meaning in Nim for sequences": `@[1, 2]` makes a seq) nor an ASCII spelling as
+strong as `*`, such as `*@`. He asked about Nim's Unicode operators.
+
+Nim has twenty of them as strong as `*`. `⊗` is, in mathematics, another operation (it sums
+over nothing: two vectors of 3 and 4 give a 3 by 4 table), and is best kept for it. `∙` is
+the dot of a formula on paper. **Pietro chose `∙`, with `matmul` as the ASCII way**: "picked
+dot symbol since now with AI the cost of Unicode operator is zero and it helps
+readability". So the product is now the simplest operator of the module, and the macro and
+its plugin are gone:
 
 ```nim
-template `@`*(x1, x2: untyped): untyped =
-  matrixProductOf(x1, x2)
+proc `∙`*(x1, x2: Array): Array {.canFail.} =
+  result = matmul(x1, x2)
 ```
-
-```nim
-macro matrixProductOf*(x1, x2: untyped): untyped =
-  # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
-  let chain = x1.kind == nnkInfix and x1[0].eqIdent("@")
-  if (x1.kind == nnkInfix and not chain) or x1.kind == nnkPrefix or x2.kind == nnkInfix:
-    error("`@` binds more loosely than every other operator in Nim: `x @ w + b` would be " &
-          "`x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
-  result = newCall(ident"matmul", x1, x2)
-```
-
-A parenthesised side arrives as a node of kind `nnkPar`, so `(x @ w) + b` and `x @ (w + b)`
-pass, each meaning what it says. A chain, `a @ b @ c`, passes too: Nim reads it from the
-left, as Python does. It runs here:
 """
 
 nbCode:
   let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
   let v = asarray(@[1.0, 1.0])
-  echo x @ v, " ", (x @ v) + 0.5, " ", x @ (v + 0.5)
-  echo x @ x @ v
-  echo compiles(x @ v + 0.5), " ", compiles(0.5 + x @ v), " ", compiles(-x @ v), " ", compiles(x @ v == v)
+  echo x ∙ v, " ", x ∙ v + 0.5, " ", 0.5 + x ∙ v, " ", x ∙ (v + 0.5)
+  echo x ∙ x ∙ v, " ", x.T ∙ x ∙ v, " ", x.matmul(v)
+
+nbNote("""
+- **`@` between two arrays does not compile**, so a line pasted from NumPy cannot run with
+  another meaning: it has to be retyped with `∙` or `matmul`.
+- **The character is the bullet operator, U+2219.** No keyboard has it: an editor's
+  shortcut, a paste, or an AI types it. Three characters look like it and are not operators
+  in Nim: the middle dot `·`, the dot operator `⋅` (Julia's) and the bullet `•`. With one of
+  them the program does not compile, and the compiler's message is unhelpful (it says it
+  cannot call `x`).
+- **`x.matmul(w)` is always there**, and needs no rule about what goes first.
+""", nkWarning, "Coming from Python: the matrix product")
 
 nbText: """
-And this is what a program that forgets them is told:
-
-```text
-Error: `@` binds more loosely than every other operator in Nim: `x @ w + b` would be
-`x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`
-```
-
 ## Comparisons, and one new operation
 
 `equal` and `less` were there. `greater` is `less` with its sides swapped, and `notEqual` is
@@ -605,7 +625,7 @@ operations to the chains, one item (`a[1]`, `a[_, 1]`) and a new axis, which too
 """.replace("{chainCount}", $chainCount)
 
 nbNote("""
-The brackets and `@` were first written as macros on both compilers, and the tests passed on
+The brackets, and `@` while it lasted, were first written as macros on both compilers, and the tests passed on
 Nimony. Then, with more tests, one run in two failed there with errors that made no sense:
 `the range 0 .. 6 is out of bounds for an axis of length 2`, in a file where no `0 .. 6` is
 written. Another file, compiled at the same moment, has `y[0 .. 6]`.
@@ -618,43 +638,40 @@ expansion, without a word, or an `open failed`. The lines of Nimony's source are
 `nimony_macro.txt`, in the fold.
 
 Nimony's own mechanism, the plugin, names its files by a checksum of their content and has
-no such trouble. So on Nimony `ix` and `matrixProductOf` are plugins: each a program of
-forty lines that reads the syntax tree and writes another. The library declares both, in
-the one module where a compiler switch is allowed:
+no such trouble. So on Nimony `ix`, which reads an index between the brackets, is a plugin:
+a program that reads the syntax tree and writes another. The library declares it in the one
+module where a compiler switch is allowed:
 
 ```nim
 when defined(nimony):
   template ix*(i: untyped): untyped {.plugin: "plugins/index".}
-
-  template matrixProductOf*(x1, x2: untyped): untyped {.plugin: "plugins/product".}
 ```
 
-and this is the plugin behind `@`, to compare with the macro above:
+and this is the end of the plugin, to compare with the macro above (the whole of it is in
+the fold):
 
 ```nim
+  elif isRange(n):
+    t.withTree CallX, info:
+      t.addIdent "toIndex"
+      addRange(t, child(n, 0), child(n, 1), child(n, 2), info)
+  elif n.exprKind == ParX and count(n) == 1:
+    convert(t, child(n, 0))
+  else:
+    t.withTree CallX, info:
+      t.addIdent "toIndex"
+      var whole = n
+      t.takeTree whole
+
 proc transform(input: NifCursor): NifBuilder =
-  var x1 = callArgs(input)
-  var x2 = x1
-  var at = 0
-  for c in input.children:
-    if at == 2: x2 = c       # the wrapper is (stmts name x1 x2)
-    at = at + 1
-  # a chain, `a @ b @ c`, is `(a @ b) @ c` in Nim as in Python: the left side may be a product
-  var chain = false
-  if x1.exprKind == InfixX:
-    var first = 0
-    for c in x1.children:
-      if first == 0: chain = eqIdent(c, "@")
-      first = first + 1
-  if (x1.exprKind == InfixX and not chain) or x1.exprKind == PrefixX or x2.exprKind == InfixX:
-    return errorTree("`@` binds more loosely than every other operator in Nim: `x @ w + b` " &
-      "would be `x @ (w + b)`. Put the product in parentheses: `(x @ w) + b`", x1)
   result = createTree()
-  result.withTree CallX, input.info:
-    result.addIdent "matmul"
-    result.takeTree x1
-    result.takeTree x2
+  convert(result, callArgs(input))
+
+saveTree transform(loadPluginInput())
 ```
+
+`@` had a macro and a plugin of the same kind. The dot needs neither: an operator that is
+as strong as it should be is a plain procedure.
 
 Also found, each a row of the page [Nim 2 and Nimony](../../two-compilers/): a macro's body
 is compiled alone on Nimony and does not see its module's procedures; `0 ..< ^1` leaves the
@@ -694,14 +711,13 @@ values, {cpuTally.errors} errors. The tape compares {tapeTally.casesCompared}: t
 
 nbNote("""
 Three choices about the public interface were made to build this, and are yours. The record
-is [decision 0029](../../decisions/), **proposed**. Each is built as recommended, so you can
-try it on this page; each can be changed in an hour.
+is [decision 0029](../../decisions/).
 
-1. **`@` asks for parentheses beside another operator** (recommended, built).
-   `(x @ w) + b` compiles, `x @ w + b` does not; a chain, `a @ b @ c`, compiles. The other ways: `@` with Nim's strength and
-   a warning in the docs (wrong answers without a word); another spelling as strong as `*`,
-   such as `*@` (it needs no parentheses, because an operator that starts with `*` is as
-   strong as `*`; unknown to everyone), which could also stand beside `@`; no operator, `matmul` only.
+1. **The matrix product.** Built first: `@`, refused beside another operator without
+   parentheses. **Pietro's answer**, 24 December 2026: `∙`, with `matmul` as the ASCII way;
+   `*` stays elementwise; `@` is not defined on arrays. "picked dot symbol since now with AI
+   the cost of Unicode operator is zero and it helps readability". Carried out in this pull
+   request: [the section above](#the-matrix-product-from-at-to-a-dot) and the record.
 2. **`//` and `%` as Python spells them** (recommended, built). `div` and `mod` are not
    defined on arrays. The other way: `div` and `mod` with NumPy's meaning, which is not
    their meaning on Nim's own numbers (`-7 div 2` is -3, NumPy's is -4).
@@ -712,11 +728,10 @@ try it on this page; each can be changed in an hour.
    written `let old = a[0]; a[0] = a[1]; a[1] = old` does not swap (`old` follows `a[0]`);
    it needs `copy(a[0])`.
 
-What other libraries do was read after these were built, when Pietro asked; the table is in
-the record. In short: Arraymancer and neo give `*` to the matrix product and mark the
-elementwise one (`*.`, `|*|`), the standard and NumPy do the opposite and nimarray follows
-the standard; every library keeps its own language's remainder; and on one element the
-standard itself asks for an array with no axes, NumPy's number being the exception.
+What other libraries do on the other two was read after these were built, when Pietro
+asked; the table is in the record. Every library keeps its own language's remainder under
+its own language's spelling; and on one element the standard itself asks for an array with
+no axes, NumPy's number being the exception.
 """, nkQuestion, "For Pietro: the operators' spellings, and one element (decision 0029)")
 
 nbText: &"""
@@ -740,12 +755,13 @@ nbText: &"""
   page [Reference](../../api/) has every operator with an example, run in CI.
 - One request more for a backend that is indexed: `write`. One operation more:
   `bLessEqual`. Nothing else in a backend changed.
-- `compat/syntax.nim` and two plugins: the rule, in *For coding agents*, is that nothing a
+- `compat/syntax.nim` and one plugin, for the brackets: the rule, in *For coding agents*, is that nothing a
   user calls is a `macro` on Nimony until the pin moves past this.
 - The coverage map has a row for every operator the library has, under its Nim spelling.
 - The referee has {cpuTally.casesCompared} cases for the library and the chains of views
   are {chainCount}.
-- [Decision 0029](../../decisions/) is proposed and waits for Pietro. *An open set of
+- [Decision 0029](../../decisions/): the matrix product is decided; its other two points
+  wait for Pietro's word. *An open set of
   backends* can start: its list of requests is the one of the last post, plus `write`.
 
 ## Sources
