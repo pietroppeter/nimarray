@@ -312,7 +312,8 @@
           "title": "What the formulas wait for",
           "what": "Found by the post How array formulas are written, which typed 34 real formulas (formulas/formulas.nim) and counted what scikit-learn and SciPy write. Small things that keep a formula from being typed as it is in NumPy: a standard deviation and a variance; `argmax` and `argmin`; a range that starts or ends with `_`, as Arraymancer's. A power and a mask between the brackets are in Faster loops, and what is left; a linear solve and a median come with later phases. The step Operators and brackets built three at once: `x.T`, a number in `maximum` and `minimum`, `asarray` of one number. Each one that lands removes a `# detour:` line or an entry of `notYet` in formulas/formulas.nim, and the test says the formula still has NumPy's values.",
           "done_when": "No formula takes a detour for something on this list, and predict-class and nearest-centre are written.",
-          "status": "planned"
+          "owner": "Fill the gaps formulas need",
+          "status": "started"
         },
         {
           "id": "elementwise-rest",
