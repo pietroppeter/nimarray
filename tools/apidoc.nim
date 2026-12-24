@@ -100,24 +100,47 @@ func reexportsOf(lines: seq[string], module: string, imports: seq[string]): seq[
 
 proc kindName(k: string): string = k.replace("sk", "").toLowerAscii
 
-proc jsondoc(module: string): JsonNode =
-  let src = root / "src" / module & ".nim"
-  let cache = root / "nimcache" / "apidoc"
-  # a module's JSON also depends on the modules it imports: key on the whole of src/
-  var h: Hash = 0
+let cacheDir = root / "nimcache" / "apidoc"
+
+proc sourceHash(): string =
+  ## A module's JSON also depends on the modules it imports: the key is the whole of src/.
+  var files: seq[string]
   for f in walkDirRec(root / "src"):
-    if f.endsWith(".nim"): h = h !& hash(readFile(f))
-  let key = cache / module.replace("/", "_") & "-" & $(!$h).uint64 & ".json"
-  if not fileExists(key):
-    createDir(cache)
-    let tmp = cache / "out"
-    let (output, code) = execCmdEx("nim jsondoc --hints:off --warnings:off --outdir:" & quoteShell(tmp) &
-                                   " " & quoteShell(src), workingDir = root)
-    let made = tmp / module.lastPathPart & ".json"
-    if not fileExists(made):
-      quit "nim jsondoc failed on " & src & " (" & $code & "):\n" & output
-    moveFile(made, key)
-  parseJson(readFile(key))
+    if f.endsWith(".nim"): files.add f
+  files.sort()
+  var h: Hash = 0
+  for f in files: h = h !& hash(readFile(f))
+  $(!$h).uint64
+
+proc cacheFile(module, key: string): string =
+  cacheDir / module.replace("/", "_") & "-" & key & ".json"
+
+proc jsondocCommand(module: string): string =
+  # each module writes to a folder of its own, so several can run at once
+  "nim jsondoc --hints:off --warnings:off --outdir:" & quoteShell(cacheDir / "out" / module.replace("/", "_")) &
+    " " & quoteShell(root / "src" / module & ".nim")
+
+proc fetchJsondoc(modules: seq[string], key: string) =
+  ## Runs `nim jsondoc` on the modules that are not in the cache, as many at once as the
+  ## machine has cores: one compilation per module is most of what this tool costs.
+  var missing: seq[string]
+  for m in modules:
+    if not fileExists(cacheFile(m, key)): missing.add m
+  if missing.len == 0: return
+  createDir(cacheDir)
+  discard execProcesses(missing.mapIt("cd " & quoteShell(root) & " && " & jsondocCommand(it) & " > /dev/null 2>&1"),
+                        {poEvalCommand}, n = osproc.countProcessors())
+  for m in missing:
+    let made = cacheDir / "out" / m.replace("/", "_") / m.lastPathPart & ".json"
+    if fileExists(made): moveFile(made, cacheFile(m, key))
+    else:
+      # run it again alone, to show what the compiler said
+      let (output, code) = execCmdEx(jsondocCommand(m), workingDir = root)
+      quit "nim jsondoc failed on src/" & m & ".nim (" & $code & "):\n" & output
+
+proc jsondoc(module: string, key = sourceHash()): JsonNode =
+  fetchJsondoc(@[module], key)
+  parseJson(readFile(cacheFile(module, key)))
 
 func docBlock(lines: seq[string], start: int): string =
   ## The `##` lines after line `start` (0-based): the doc comment of the declaration there. It
@@ -224,7 +247,9 @@ proc apiModule*(module: string): ApiModule =
       result.symbols[k].examples = examplesOf(result.symbols[k].doc)
 
 proc apiReference*(): seq[ApiModule] =
-  for m in modules(): result.add apiModule(m)
+  let all = modules()
+  fetchJsondoc(all, sourceHash())
+  for m in all: result.add apiModule(m)
 
 
 # ------------------------------------------------------------------------------------ the check
