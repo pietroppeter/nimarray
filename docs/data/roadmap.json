@@ -481,6 +481,7 @@
           "done_when": "The post ships with its sources, and the steps No temporaries and Faster loops are rewritten with what it found: what to try, in which order, and what not to try.",
           "status": "done",
           "post": "how-array-loops-get-fast",
+          "pr": "116",
           "owner": "Research how array loops get fast"
         },
         {
