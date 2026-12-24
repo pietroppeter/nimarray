@@ -8,7 +8,7 @@
 ## ways (`syntax.nim`): a macro on Nim 2, a plugin on Nimony, `plugins/update.nim`. On Nimony
 ## a plugin has to be the operator itself, and it is not told its own name: the last
 ## parameter, which a program leaves out, tells it which operation it is.
-import ../ops, ../backend, ../operators
+import ../ops, ../backend, ../operators, ../complexnumbers
 when not defined(nimony):
   import std/macros
   import leftside
@@ -17,15 +17,19 @@ when defined(nimony):
   template `+=`*(x1: Array; x2: Array; op: BinaryOp = bAdd): untyped {.plugin: "plugins/update".}
   template `+=`*(x1: Array; x2: float; op: BinaryOp = bAdd): untyped {.plugin: "plugins/update".}
   template `+=`*(x1: Array; x2: int; op: BinaryOp = bAdd): untyped {.plugin: "plugins/update".}
+  template `+=`*(x1: Array; x2: Complex[float]; op: BinaryOp = bAdd): untyped {.plugin: "plugins/update".}
   template `-=`*(x1: Array; x2: Array; op: BinaryOp = bSubtract): untyped {.plugin: "plugins/update".}
   template `-=`*(x1: Array; x2: float; op: BinaryOp = bSubtract): untyped {.plugin: "plugins/update".}
   template `-=`*(x1: Array; x2: int; op: BinaryOp = bSubtract): untyped {.plugin: "plugins/update".}
+  template `-=`*(x1: Array; x2: Complex[float]; op: BinaryOp = bSubtract): untyped {.plugin: "plugins/update".}
   template `*=`*(x1: Array; x2: Array; op: BinaryOp = bMultiply): untyped {.plugin: "plugins/update".}
   template `*=`*(x1: Array; x2: float; op: BinaryOp = bMultiply): untyped {.plugin: "plugins/update".}
   template `*=`*(x1: Array; x2: int; op: BinaryOp = bMultiply): untyped {.plugin: "plugins/update".}
+  template `*=`*(x1: Array; x2: Complex[float]; op: BinaryOp = bMultiply): untyped {.plugin: "plugins/update".}
   template `/=`*(x1: Array; x2: Array; op: BinaryOp = bDivide): untyped {.plugin: "plugins/update".}
   template `/=`*(x1: Array; x2: float; op: BinaryOp = bDivide): untyped {.plugin: "plugins/update".}
   template `/=`*(x1: Array; x2: int; op: BinaryOp = bDivide): untyped {.plugin: "plugins/update".}
+  template `/=`*(x1: Array; x2: Complex[float]; op: BinaryOp = bDivide): untyped {.plugin: "plugins/update".}
   template `//=`*(x1: Array; x2: Array; op: BinaryOp = bFloorDivide): untyped {.plugin: "plugins/update".}
   template `//=`*(x1: Array; x2: float; op: BinaryOp = bFloorDivide): untyped {.plugin: "plugins/update".}
   template `//=`*(x1: Array; x2: int; op: BinaryOp = bFloorDivide): untyped {.plugin: "plugins/update".}
@@ -35,6 +39,7 @@ when defined(nimony):
   template `^=`*(x1: Array; x2: Array; op: BinaryOp = bPow): untyped {.plugin: "plugins/update".}
   template `^=`*(x1: Array; x2: float; op: BinaryOp = bPow): untyped {.plugin: "plugins/update".}
   template `^=`*(x1: Array; x2: int; op: BinaryOp = bPow): untyped {.plugin: "plugins/update".}
+  template `^=`*(x1: Array; x2: Complex[float]; op: BinaryOp = bPow): untyped {.plugin: "plugins/update".}
 
 else:
   macro updating(x1, x2: typed; op: static BinaryOp): untyped =
@@ -70,6 +75,7 @@ else:
 
   template `+=`*(x1: Array; x2: float) = updating(x1, x2, bAdd)
   template `+=`*(x1: Array; x2: int) = updating(x1, x2, bAdd)
+  template `+=`*(x1: Array; x2: Complex[float]) = updating(x1, x2, bAdd)
 
   template `-=`*(x1, x2: Array) =
     ## Subtracts in place.
@@ -86,6 +92,7 @@ else:
 
   template `-=`*(x1: Array; x2: float) = updating(x1, x2, bSubtract)
   template `-=`*(x1: Array; x2: int) = updating(x1, x2, bSubtract)
+  template `-=`*(x1: Array; x2: Complex[float]) = updating(x1, x2, bSubtract)
 
   template `*=`*(x1, x2: Array) =
     ## Multiplies in place, element by element.
@@ -102,6 +109,7 @@ else:
 
   template `*=`*(x1: Array; x2: float) = updating(x1, x2, bMultiply)
   template `*=`*(x1: Array; x2: int) = updating(x1, x2, bMultiply)
+  template `*=`*(x1: Array; x2: Complex[float]) = updating(x1, x2, bMultiply)
 
   template `/=`*(x1, x2: Array) =
     ## Divides in place, for an array of floats.
@@ -118,6 +126,7 @@ else:
 
   template `/=`*(x1: Array; x2: float) = updating(x1, x2, bDivide)
   template `/=`*(x1: Array; x2: int) = updating(x1, x2, bDivide)
+  template `/=`*(x1: Array; x2: Complex[float]) = updating(x1, x2, bDivide)
 
   template `//=`*(x1, x2: Array) =
     ## Floor division in place.
@@ -166,3 +175,4 @@ else:
 
   template `^=`*(x1: Array; x2: float) = updating(x1, x2, bPow)
   template `^=`*(x1: Array; x2: int) = updating(x1, x2, bPow)
+  template `^=`*(x1: Array; x2: Complex[float]) = updating(x1, x2, bPow)

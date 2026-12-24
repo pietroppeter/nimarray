@@ -452,4 +452,16 @@ tol 0
 in x float64 4,5 : 3fea3acf5bc5d53c bfca713914fc3c60 bfc58a3b90e558f0 bffc8d9e088ebf84 bff573d7193d450c 3fed7e1aab7501d8 bfd557d74f5fdf88 bfe107394c901f50 bfdd6bb19e096f38 bff170bc6a71d73c 3ff519f63b14c762 3ff38a115e8a38fa 3ff185e58f0fb5e0 bff8bf859192f61c bfdd8bcae258f8f8 bfe6243158f128dc 3ff2bb7381fb9338 bff19c85beb08806 3ffa7802ac2de0a2 bff598225d244052
 in indices int64 4 : 19 0 7 -1
 out float64 4 : bff598225d244052 3fea3acf5bc5d53c bfe107394c901f50 bff598225d244052
+case complex128/3x4-axis-1
+tol 0
+in x complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+in indices int64 3 : 2 0 -1
+arg axis int 1
+out complex128 3,3 : 3fe5b803f8d8817c bffa80de59fcb540 bff439a4e199abe6 bfceecfc02d08ee0 bffec34a412bab28 bfe2c67cc57f5e20 3fd36238b7a70a50 bfea7bff18446804 3fff0380d523151a bfe8fcddeab5069c 3ff7e137e58624d4 3fff4fec2a19619c bfee4bceb7a2aa0c bfccf34b8bc0cb30 bfff971de15a2810 bff1ac7825631ea0 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+case complex64/3x4-axis-1
+tol 0
+in x complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+in indices int64 3 : 2 0 -1
+arg axis int 1
+out complex64 3,3 : 3f13ea0a 3f4effdd bd6fe614 bfe8fa4f bffe0346 bf459c5a bfdc2314 bfc148e0 3ff3f099 bcc0bb5e bf619fc7 3ea32246 3efeba2a 3e5bba0c 3eb4b6ca bee408f0 bec92707 bd5d5990
 """

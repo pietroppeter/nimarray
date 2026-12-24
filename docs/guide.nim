@@ -589,10 +589,48 @@ example "dtypes/into"
 
 say """
 The dtypes are the standard's: `bool`, signed and unsigned integers of 8, 16, 32 and 64 bits,
-and floats of 32 and 64. In Nim each is a value named `dt` and its name.
+floats of 32 and 64, and complex numbers made of two of either float. In Nim each is a value named `dt` and its name.
 """
 
 example "dtypes/names"
+
+say """
+## Complex numbers
+
+A complex number is a pair of floats, and signals, waves and circles are written with it. The
+imaginary unit is `1'j`, where Python has `1j`:
+"""
+
+example "complex/make"
+
+say """
+`abs` is the distance from zero, a real number. The dtype is `complex128`, two `float64`; with
+`dtComplex64` an array keeps two `float32`. `exp` of an imaginary number turns round a circle.
+Here are the four points a quarter of a turn apart:
+"""
+
+example "complex/wave"
+
+say """
+`real(z)` and `imag(z)`, or `z.real` and `z.imag`, are views: a write goes into `z`. `conj` changes
+the sign of the imaginary part, and `complex` makes an array from its two parts:
+"""
+
+example "complex/parts"
+
+say """
+A number read out of the array is a `Complex[float]`, the type of Nim's `std/complex`, with the
+fields `re` and `im`:
+"""
+
+example "complex/number"
+
+say """
+Complex numbers have no order, so what needs one fails, and so does a cast to a real dtype, which
+would drop half of every number. Say which real number is meant, `real(z)` or `abs(z)`:
+"""
+
+example "complex/refuse"
 
 say """
 ## When something fails
@@ -786,6 +824,19 @@ and `xor`, and shifts with `shl` and `shr`. Arrays do the same. Python's `~`, `&
 NumPy lets a bool meet an integer there, counting true as 1. The operators refuse it, because
 it is almost always that pair of parentheses forgotten; `bitwiseAnd` allows it, as NumPy does.
 
+### An imaginary number is `2'j`
+
+Python's `2j` is not a number in Nim. Nim lets a library add an ending to a number after a quote,
+as in `2'u8`, so `1 + 2'j` is the nearest there is to Python's `1 + 2j`. The letter is Python's `j`
+and not `i`, which is what a loop counts with. `complex(re, im)` makes one from two floats, and an
+array from two arrays.
+
+NumPy sorts complex numbers by their real parts, then by their imaginary ones. The standard leaves
+the order undefined, and a comparison that looks sensible and is not is hard to find, so `z < w`,
+`max(z)` and `sort(z)` fail. The unique values of a complex array fail too, for they are found by sorting
+([decision 0052](../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views), taken
+while Pietro was away and open to his review).
+
 ### One element is a view
 
 `a[1, 2]` gives an array with no axes that shares the numbers, where NumPy hands back a
@@ -852,6 +903,11 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `rng.random_sample((2, 3))` | `rng.randomSample(@[2, 3])` |
 | `np.random.rand(3)`, a hidden generator | make one: `randomState(seed).rand(3)` |
 | `np.uint8` | `dtUint8` |
+| `1 + 2j`, `np.exp(-2j * np.pi * t)` | `1 + 2'j`, `exp(-2'j * pi * t)` |
+| `z.real`, `z.imag += 1`, `z.conj()` | the same (`conj(z)` too) |
+| `re + 1j * im` | `complex(re, im)`, which keeps infinities and signed zeros |
+| `z.astype(float)` warns and drops a part | fails: write `real(z)` |
+| `np.sort(z)`, `z.max()`, `z < w` | fail: sort `abs(z)` or `real(z)` |
 | `x = a[1, 2]` is a number | a view: `toFloat(a[1, 2])` is the number |
 | `if (a == b).all():` | `if toBool(all(a == b)):` |
 | `uint64` with `int64` gives a float | fails: convert one of them |
@@ -865,7 +921,7 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 say """
 - A median.
 - Linear algebra beyond the matrix product (`linalg.solve` and the rest).
-- Complex numbers.
+- Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
   95 in 100 of scikit-learn's.

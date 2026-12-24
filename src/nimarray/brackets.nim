@@ -22,7 +22,7 @@
 ## The brackets are templates, one form for each number of indices, up to six. Each index goes
 ## through `ix` (`compat/syntax.nim`), which looks at it before its type is known: that is
 ## what lets `_` be written.
-import dtypes, values, scalars, shapes, backend, functions
+import dtypes, values, scalars, complexnumbers, shapes, backend, functions
 import compat/syntax
 export syntax
 import compat/failing
@@ -538,7 +538,7 @@ proc assign*(a: Array; indices: openArray[Index]; value: Array) {.canFail.} =
   if kind(dtype(value)) == dkFloat and (kind(dtype(a)) == dkSigned or kind(dtype(a)) == dkUnsigned):
     fail("writing " & name(dtype(value)) & " into an array of " & name(dtype(a)) &
          " would lose the fractions: convert the value first, with astype")
-  let given = astype(value, dtype(a), copy = false)
+  let given = astype(value, dtype(a), copy = false)      # complex into real fails here
   if picksItems(indices): writePicked(picked(a, indices), given)
   else: write(index(a, indices), given)
 
@@ -567,6 +567,9 @@ proc assign*(a: Array; indices: openArray[Index]; value: float) {.canFail.} =
   assign(a, indices, single(scalar(value), a))
 
 proc assign*(a: Array; indices: openArray[Index]; value: int) {.canFail.} =
+  assign(a, indices, single(scalar(value), a))
+
+proc assign*(a: Array; indices: openArray[Index]; value: Complex[float]) {.canFail.} =
   assign(a, indices, single(scalar(value), a))
 
 proc assign*(a: Array; indices: openArray[Index]; value: bool) {.canFail.} =

@@ -1,0 +1,9 @@
+{
+  "about": "Measured once by measure.sh on the machine named in `machine`. Nanoseconds a point for a picture of 50 turns, or an item for one operation on 120,000 numbers; the fastest of five rounds of at least 20 ms. `differ` counts the points whose count is not that of two real arrays: abs rounds. Read the ratios.",
+  "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.60GHz, Linux x86_64, 24 December 2026",
+  "ways": [
+    {"target": "C", "pictures": [{"rows": 90, "columns": 120, "differ": 0, "two_reals": 730.42, "one_complex": 812.05, "living": 964.48}, {"rows": 300, "columns": 400, "differ": 0, "two_reals": 1000.82, "one_complex": 984.39, "living": 1013.83}], "operations": {"real add": 1.17, "add": 2.60, "real multiply": 1.16, "multiply": 2.10, "divide": 3.60, "abs": 7.36, "real exp": 6.29, "exp": 23.75, "sqrt": 22.09, "real sum": 0.34, "sum": 2.76}},
+    {"target": "JavaScript, browser", "pictures": [{"rows": 90, "columns": 120, "differ": 0, "two_reals": 8277.78, "one_complex": 5620.37, "living": 6972.22}, {"rows": 300, "columns": 400, "differ": 0, "two_reals": 9382.50, "one_complex": 6249.17, "living": 7008.33}], "operations": {"real add": 11.28, "add": 25.60, "real multiply": 11.61, "multiply": 17.58, "divide": 288.33, "abs": 26.79, "real exp": 26.31, "exp": 347.50, "sqrt": 305.00, "real sum": 2.19, "sum": 17.08}},
+    {"target": "NumPy 2.5.5", "pictures": [{"rows": 90, "columns": 120, "differ": 0, "two_reals": 334.58, "one_complex": 248.26, "living": 150.44}, {"rows": 300, "columns": 400, "differ": 0, "two_reals": 435.56, "one_complex": 244.24, "living": 145.56}], "operations": {"real add": 0.77, "add": 1.54, "real multiply": 0.76, "multiply": 1.07, "divide": 2.83, "abs": 1.67, "real exp": 1.13, "exp": 17.93, "sqrt": 16.34, "real sum": 0.26, "sum": 0.53}}
+  ]
+}

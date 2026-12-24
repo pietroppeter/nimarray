@@ -1,0 +1,5 @@
+# What tools/difftest.nim said on the day of the post, with the cases of tools/reference_complex.py.
+# Before the step the CPU backend answered 12904 cases
+promotion: 161 pairs of dtypes as NumPy's result_type, 8 refused, 0 errors
+conformance cpu: 158 of 158 functions compared, 14067 of 14067 cases, 0 not yet, 0 need a capability it lacks, 244586 values, 0 errors
+conformance tape: 153 of 158 functions compared, 12771 of 14067 cases, 0 not yet, 1296 need a capability it lacks, 224233 values, 0 errors

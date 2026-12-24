@@ -9,7 +9,7 @@
 ## On Nim 2 it is empty. A compatibility module (decision 0006).
 when defined(nimony):
   import std/syncio
-  import ../dtypes, ../backend, ../scalars, ../limits
+  import ../dtypes, ../backend, ../scalars, ../complexnumbers, ../limits
 
   proc write*(f: File; a: Array) =
     ## Writes the array as `$a` gives it, so `echo a` works.
@@ -18,6 +18,20 @@ when defined(nimony):
   proc write*(f: File; s: Scalar) =
     ## Writes one element as `$s` gives it.
     write(f, $s)
+
+  proc write*(f: File; z: Complex[float]) =
+    ## Writes a complex number as `$z` gives it.
+    write(f, $z)
+
+  proc write*(f: File; s: seq[Complex[float]]) =
+    ## Writes a list of complex numbers as Nim 2 does: `@[1.0+2.0j, 3.0+0.0j]`.
+    write(f, "@[")
+    var k = 0
+    while k < s.len:
+      if k > 0: write(f, ", ")
+      write(f, $s[k])
+      k = k + 1
+    write(f, "]")
 
   proc write*(f: File; s: seq[int]) =
     ## Writes a list of whole numbers, such as a shape, as `$s` gives it.

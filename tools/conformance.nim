@@ -30,6 +30,8 @@ proc toValues(a: RefArray; ok: var bool): Values =
 proc toRef(v: Values): RefArray =
   result = RefArray(dtype: name(v.dtype), shape: v.shape, f: v.f, i: v.i, u: v.u)
 
+proc number(a: RefArg): Complex[float] = complex(a.floatValue, a.imagValue)
+
 proc unaryNamed(function: string; ok: var bool): UnaryOp =
   result = uNegative
   ok = false
@@ -219,6 +221,17 @@ template byName(f: string; a, b: untyped; y: var Array; known: var bool) =
   elif f == "nextafter": y = nextafter(a, b)
   else: known = false
 
+template besideComplex(f: string; a, b: untyped; y: var Array; known: var bool) =
+  ## The operators there are between an array and a complex number.
+  if f == "add": y = a + b
+  elif f == "subtract": y = a - b
+  elif f == "multiply": y = a * b
+  elif f == "divide": y = a / b
+  elif f == "pow": y = a ^ b
+  elif f == "equal": y = a == b
+  elif f == "not_equal": y = not (a == b)
+  else: known = false
+
 template bitsByName(f: string; a, b: untyped; y: var Array; known: var bool) =
   ## The same for the operators of bits, which take whole numbers and no float.
   if f == "bitwise_and": y = a and b
@@ -270,6 +283,7 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
     if value.kind == "int": assign(y, at, value.intValue)
     elif value.kind == "float": assign(y, at, value.floatValue)
     elif value.kind == "bool": assign(y, at, value.boolValue)
+    elif value.kind == "complex": assign(y, at, number(value))
     else: assign(y, at, input(c, "value", backend, good))
   elif f == "setitem_overlap":
     y = input(c, "x", backend, good)
@@ -291,6 +305,13 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
     let x2 = arg(c, "x2")
     if x2.kind == "int": inPlaceByName(f, y, x2.intValue, known)
     elif x2.kind == "float": inPlaceByName(f, y, x2.floatValue, known)
+    elif x2.kind == "complex":
+      let z = number(x2)
+      if f == "iadd": y += z
+      elif f == "isub": y -= z
+      elif f == "imul": y *= z
+      elif f == "itruediv": y /= z
+      else: known = false
     else: inPlaceByName(f, y, input(c, "x2", backend, good), known)
   elif c.args.len == 2 and hasArg(c, "x1") and hasArg(c, "x2"):
     let x1 = arg(c, "x1")
@@ -302,6 +323,10 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
     elif x1.kind == "array" and x2.kind == "int": byName(f, input(c, "x1", backend, good), x2.intValue, y, known)
     elif x1.kind == "array" and x2.kind == "float": byName(f, input(c, "x1", backend, good), x2.floatValue, y, known)
     elif x1.kind == "int" and x2.kind == "array": byName(f, x1.intValue, input(c, "x2", backend, good), y, known)
+    elif x1.kind == "array" and x2.kind == "complex":
+      besideComplex(f, input(c, "x1", backend, good), number(x2), y, known)
+    elif x1.kind == "complex" and x2.kind == "array":
+      besideComplex(f, number(x1), input(c, "x2", backend, good), y, known)
     elif x1.kind == "float" and x2.kind == "array": byName(f, x1.floatValue, input(c, "x2", backend, good), y, known)
     elif f == "not_equal" or f == "greater" or f == "greater_equal" or f == "less_equal":
       byName(f, input(c, "x1", backend, good), input(c, "x2", backend, good), y, known)
@@ -341,6 +366,7 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
       let d = dtypeNamed(arg(c, "dtype").str, good)
       let shape = arg(c, "shape").ints
       if value.kind == "float": y = full(shape, value.floatValue, d, backend)
+      elif value.kind == "complex": y = full(shape, number(value), d, backend)
       elif value.kind == "int": y = full(shape, value.intValue, d, backend)
       else: y = full(shape, value.boolValue, d, backend)
     else:
@@ -446,7 +472,7 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
 
 proc aboutDtypes(c: RefCase; backend: Backend; got: var RefArray; ok: var bool): bool {.canFail.} =
   ## The cases of the step Casting, the limits of a dtype, and inspection. Most ask about a dtype,
-  ## the complex ones too, which no array holds yet: so the answer is written into `got` here.
+  ## or answer with one: so the answer is written into `got` here.
   ## True when the case is one of them; `ok` then says whether its arguments were understood.
   let f = c.function
   result = true
@@ -497,6 +523,7 @@ proc aboutDtypes(c: RefCase; backend: Backend; got: var RefArray; ok: var bool):
     got.shape = @[0]
     if number.kind == "int": got.dtype = name(resultType(d, number.intValue))
     elif number.kind == "float": got.dtype = name(resultType(d, number.floatValue))
+    elif number.kind == "complex": got.dtype = name(resultType(d, number(number)))
     else: got.dtype = name(resultType(d, number.boolValue))
   elif f == "default_dtypes":
     let all = arrayNamespaceInfo().defaultDtypes(backend)
@@ -759,6 +786,25 @@ proc randoms(c: RefCase; backend: Backend; y: var Array; ok, notYet, lacking: va
   else: result = false
   if not good: ok = false
 
+proc ofParts(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
+  ## The functions of the step Complex numbers.
+  let f = c.function
+  result = true
+  ok = true
+  if f == "complex": y = complex(input(c, "re", backend, ok), input(c, "im", backend, ok))
+  elif f == "conj": y = conj(input(c, "x", backend, ok))
+  elif f == "real": y = real(input(c, "x", backend, ok))
+  elif f == "imag": y = imag(input(c, "x", backend, ok))
+  elif f == "sum_tiled":
+    # a long array, written short in the file
+    let row = input(c, "x", backend, ok)
+    let long = tile(row, @[arg(c, "times").intValue])
+    let view = arg(c, "view").str
+    if view == "whole": y = sum(long)
+    elif view == "reversed": y = sum(flip(long))
+    else: y = sum(slice(reshape(long, @[-1, size(row)]), 1, step = 2).T)
+  else: result = false
+
 proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
   ## arguments it does not read yet); `notYet` when it has the function and not for this dtype;
@@ -790,6 +836,9 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     if not ok: return false
     got = toRef(values(answer))
     result = true
+  elif ofParts(c, backend, answer, ok):
+    if ok: got = toRef(values(answer))
+    result = ok
   elif views:
     if not has(backend, capShaped):
       lacking = true

@@ -1,7 +1,7 @@
 ## What a program asks about a dtype and about the library: the limits of a dtype (`finfo`,
 ## `iinfo`), `canCast` and `resultType` with an array or a plain number standing for a dtype, and
 ## the standard's inspection functions, on `arrayNamespaceInfo()`.
-import dtypes, values, scalars, backend, functions
+import dtypes, values, scalars, complexnumbers, backend, functions
 import compat/[failing, floattext]
 include compat/canfail
 
@@ -62,7 +62,7 @@ proc iinfo*(dtype: DType): IntInfo {.canFail.} =
   ## ```
   if not isInteger(dtype): fail("iinfo of " & name(dtype) & ": it is for integers, and finfo for floats")
   let n = bits(dtype)
-  var lo = Scalar(dtype: dtype, f: 0.0, i: 0'i64, u: 0'u64)
+  var lo = Scalar(dtype: dtype, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
   var hi = lo
   if kind(dtype) == dkSigned:
     hi.i = (if n == 64: high(int64) else: (1'i64 shl (n - 1)) - 1'i64)
@@ -140,6 +140,9 @@ proc resultType*(arrays: openArray[Array]): DType {.canFail.} =
 proc resultType*(a: DType; number: float): DType =
   result = (if kind(a) == dkFloat or kind(a) == dkComplex: a else: dtFloat64)
 
+proc resultType*(a: DType; number: Complex[float]): DType =
+  result = (if isComplex(a): a else: complexDType(a))
+
 proc resultType*(a: DType; number: int): DType =
   result = (if a == dtBool: dtInt64 else: a)
 
@@ -147,6 +150,9 @@ proc resultType*(a: DType; number: bool): DType =
   result = a
 
 proc resultType*(a: Array; number: float): DType =
+  result = resultType(dtype(a), number)
+
+proc resultType*(a: Array; number: Complex[float]): DType =
   result = resultType(dtype(a), number)
 
 proc resultType*(a: Array; number: int): DType =
@@ -245,19 +251,18 @@ proc defaultDtypes*(info: NamespaceInfo; device: Backend = defaultBackend): Defa
 
 proc dtypes*(info: NamespaceInfo; device: Backend = defaultBackend): seq[DType] =
   ## The dtypes an array can hold: the standard's `dtypes`. All of them, or those of a kind or of
-  ## several, named as for `isdtype`. The complex ones are not among them: no backend holds them
-  ## yet. (Python gives a dictionary by name; `name(d)` is the name.)
+  ## several, named as for `isdtype`. (Python gives a dictionary by name; `name(d)` is the name.)
   ##
   ## ```nim
   ## let info = arrayNamespaceInfo()
   ## echo info.dtypes.len, " ", info.dtypes("real floating"), " ", info.dtypes(["bool", "signed integer"]).len
   ## ```
   ## ```text
-  ## 11 @[dtFloat32, dtFloat64] 5
+  ## 13 @[dtFloat32, dtFloat64] 5
   ## ```
   result = @[]
   for d in DType:
-    if kind(d) != dkComplex: result.add d
+    result.add d
 
 proc dtypes*(info: NamespaceInfo; kinds: openArray[string]; device: Backend = defaultBackend): seq[DType] {.canFail.} =
   result = @[]

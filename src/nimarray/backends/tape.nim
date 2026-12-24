@@ -200,7 +200,7 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   ## [-1.0, -2.0]
   ## ```
   refuseStale(a)
-  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  if not supports(op, a.dtype): fail(refusal(name(op), a.dtype))
   result = a
   var s = leafStep(emptyValues(a.dtype, @[0]))
   s.kind = skUnary
@@ -209,6 +209,8 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   result.steps.add s
   ownNumbers(result)
   result.dtype = resultDType(op, a.dtype)
+  # on the CPU backend the parts of a complex number are read where they are
+  if op == uReal or op == uImag: partOf(result, a)
 
 proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on two arrays: the second tape is copied after the first.
@@ -225,7 +227,7 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   # what the kernels would refuse when the tape runs is refused when it is recorded
   if a.dtype != b.dtype:
     fail(name(op) & " of " & name(a.dtype) & " and " & name(b.dtype) & " without promotion")
-  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  if not supports(op, a.dtype): fail(refusal(name(op), a.dtype))
   let shape = broadcastShapes(a.shape, b.shape)
   result = a
   # the second tape is copied after the first, and its positions move by the first's length
@@ -266,6 +268,8 @@ proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   refuseStale(a)
   if a.dtype == to:
     return (if copy: copy(a) else: a)
+  let refused = castRefusal(a.dtype, to)
+  if refused.len > 0: fail(refused)
   result = a
   var s = leafStep(emptyValues(a.dtype, @[0]))
   s.kind = skCast
@@ -344,7 +348,7 @@ proc reduce*(op: ReduceOp; a: TapeArray; axes: seq[int]; keepdims: bool): TapeAr
   ## ```text
   ## @[2] [4, 6]
   ## ```
-  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  if not supports(op, a.dtype): fail(refusal(name(op), a.dtype))
   let shape = reducedShape(a.shape, axesOf(axes, a.shape.len), keepdims)
   if (op == rMax or op == rMin) and size(a.shape) == 0 and size(shape) > 0:
     fail(name(op) & " of no item: an empty array has no largest and no smallest")
@@ -360,7 +364,7 @@ proc scan*(op: ReduceOp; a: TapeArray; axis: int): TapeArray {.canFail.} =
   ## [1, 3, 6]
   ## ```
   if op != rSum and op != rProd: fail("a running " & name(op) & " is not here")
-  if not supports(op, a.dtype): fail(name(op) & " is not here for " & name(a.dtype))
+  if not supports(op, a.dtype): fail(refusal(name(op), a.dtype))
   if a.shape.len == 0: fail("a running " & name(op) & " of an array with no axis")
   discard axisIndex(axis, a.shape.len)
   result = record(cScan, @[a], @[axis], false, op, resultDType(op, a.dtype), a.shape)
@@ -406,6 +410,7 @@ proc sort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} =
   ## [1, 2, 3]
   ## ```
   if a.shape.len == 0: fail("a sort of an array with no axis")
+  if isComplex(a.dtype): fail(refusal("sort", a.dtype))
   discard axisIndex(axis, a.shape.len)
   result = record(cSort, @[a], @[axis], descending, rSum, a.dtype, a.shape)
 
@@ -419,6 +424,7 @@ proc argsort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} 
   ## [1, 2, 0]
   ## ```
   if a.shape.len == 0: fail("a sort of an array with no axis")
+  if isComplex(a.dtype): fail(refusal("argsort", a.dtype))
   discard axisIndex(axis, a.shape.len)
   result = record(cArgsort, @[a], @[axis], descending, rSum, dtInt64, a.shape)
 
@@ -434,6 +440,7 @@ proc search*(a, probes: TapeArray; right: bool): TapeArray {.canFail.} =
   if a.shape.len != 1: fail("searchsorted in an array with " & $a.shape.len & " axes: it takes one")
   if a.dtype != probes.dtype:
     fail("searchsorted of " & name(a.dtype) & " and " & name(probes.dtype) & " without promotion")
+  if isComplex(a.dtype): fail(refusal("searchsorted", a.dtype))
   result = record(cSearch, @[a, probes], @[], right, rSum, dtInt64, probes.shape)
 
 proc matrixProduct*(a, b: TapeArray): TapeArray {.canFail.} =

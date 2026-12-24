@@ -260,7 +260,9 @@ func isInternal*(m: ApiModule): bool =
   ## Whether the module is not for a program: its doc comment starts with `Internal:`. Such a
   ## module is left out of the Reference. What a program may use of it is exported again, by
   ## name, by a module that is in the Reference, and documented there (`adopt`).
-  m.doc.startsWith("Internal:")
+  for line in m.doc.splitLines:
+    if line.startsWith("port-") or line.strip.len == 0: continue      # where the code comes from
+    return line.startsWith("Internal:")
 
 proc adopt(m: var ApiModule, internal: seq[ApiModule]) =
   ## A line `export module.Name` that names an internal module makes `Name` a name of this

@@ -3,8 +3,9 @@
 ## scalar holds no seq at all, so reading an element in a loop allocates nothing.
 ##
 ## The number is held wide, in the field of its family: `f` for a float dtype, `i` for a
-## signed integer and for a bool (0 or 1), `u` for an unsigned integer.
-import dtypes
+## signed integer and for a bool (0 or 1), `u` for an unsigned integer. A complex number has its
+## real part in `f` and its imaginary part in `im`.
+import dtypes, ops, complexnumbers
 import compat/[failing, floattext]
 include compat/canfail
 
@@ -13,12 +14,13 @@ type
     ## One number and its dtype.
     dtype*: DType
     f*: float
+    im*: float
     i*: int64
     u*: uint64
 
 proc scalar*(x: float; dtype: DType = dtFloat64): Scalar =
   ## A scalar from a Nim number: a float (`float64` unless a dtype is given), an integer
-  ## (`int64`) or a bool.
+  ## (`int64`), a bool or a complex number (`complex128`).
   ##
   ## ```nim
   ## echo scalar(1.5), " ", scalar(3), " ", scalar(true)
@@ -28,10 +30,10 @@ proc scalar*(x: float; dtype: DType = dtFloat64): Scalar =
   ## 1.5 3 true
   ## dtUint8
   ## ```
-  result = Scalar(dtype: dtype, f: x, i: 0'i64, u: 0'u64)
+  result = Scalar(dtype: dtype, f: x, im: 0.0, i: 0'i64, u: 0'u64)
 
 proc scalar*(x: int; dtype: DType = dtInt64): Scalar =
-  result = Scalar(dtype: dtype, f: 0.0, i: 0'i64, u: 0'u64)
+  result = Scalar(dtype: dtype, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
   case kind(dtype)
   of dkUnsigned: result.u = uint64(x)
   of dkFloat, dkComplex: result.f = float(x)
@@ -39,10 +41,13 @@ proc scalar*(x: int; dtype: DType = dtInt64): Scalar =
   of dkSigned: result.i = int64(x)
 
 proc scalar*(x: bool): Scalar =
-  result = Scalar(dtype: dtBool, f: 0.0, i: (if x: 1'i64 else: 0'i64), u: 0'u64)
+  result = Scalar(dtype: dtBool, f: 0.0, im: 0.0, i: (if x: 1'i64 else: 0'i64), u: 0'u64)
 
-proc toFloat*(s: Scalar): float =
-  ## The scalar as a Nim `float`, whatever its dtype.
+proc scalar*(x: Complex[float]; dtype: DType = dtComplex128): Scalar =
+  result = Scalar(dtype: dtype, f: x.re, im: x.im, i: 0'i64, u: 0'u64)
+
+proc toFloat*(s: Scalar): float {.canFail.} =
+  ## The scalar as a Nim `float`. Fails for a complex number, which is two: `toComplex` reads it.
   ##
   ## ```nim
   ## echo toFloat(scalar(3)), " ", toFloat(scalar(true))
@@ -50,10 +55,24 @@ proc toFloat*(s: Scalar): float =
   ## ```text
   ## 3.0 1.0
   ## ```
+  result = 0.0
   case kind(s.dtype)
-  of dkFloat, dkComplex: result = s.f
+  of dkFloat: result = s.f
   of dkBool, dkSigned: result = float(s.i)
   of dkUnsigned: result = float(s.u)
+  of dkComplex: fail(castRefusal(s.dtype, dtFloat64))
+
+proc toComplex*(s: Scalar): Complex[float] {.canFail.} =
+  ## The scalar as a complex number, whatever its dtype.
+  ##
+  ## ```nim
+  ## echo toComplex(scalar(1 + 2'j)), " ", toComplex(scalar(3))
+  ## ```
+  ## ```text
+  ## 1.0+2.0j 3.0+0.0j
+  ## ```
+  if isComplex(s.dtype): result = complex(s.f, s.im)
+  else: result = complex(toFloat(s), 0.0)
 
 proc toInt*(s: Scalar): int {.canFail.} =
   ## The scalar as a Nim `int`. Fails for a float that is not a whole number, and for a number
@@ -67,7 +86,8 @@ proc toInt*(s: Scalar): int {.canFail.} =
   ## ```
   result = 0
   case kind(s.dtype)
-  of dkFloat, dkComplex:
+  of dkComplex: fail(castRefusal(s.dtype, dtInt64))
+  of dkFloat:
     if s.f != s.f or s.f - s.f != 0.0 or s.f >= 9.0e15 or s.f <= -9.0e15:
       fail(floatText(s.f) & " is not a number an int holds")
     result = int(s.f)
@@ -89,7 +109,8 @@ proc toBool*(s: Scalar): bool =
   ## true false
   ## ```
   case kind(s.dtype)
-  of dkFloat, dkComplex: result = s.f != 0.0
+  of dkFloat: result = s.f != 0.0
+  of dkComplex: result = s.f != 0.0 or s.im != 0.0
   of dkBool, dkSigned: result = s.i != 0'i64
   of dkUnsigned: result = s.u != 0'u64
 
@@ -107,7 +128,7 @@ proc `$`*(s: Scalar): string =
   of dkBool: result = (if s.i != 0'i64: "true" else: "false")
   of dkSigned: result = $s.i
   of dkUnsigned: result = $s.u
-  of dkComplex: result = "?"
+  of dkComplex: result = $complex(s.f, s.im)
 
 proc signedRange(bits: int; lo, hi: var int64) =
   hi = high(int64)
@@ -141,10 +162,11 @@ proc fit*(s: Scalar; to: DType): Scalar {.canFail.} =
   ## dtFloat32 3.0
   ## true true
   ## ```
-  result = Scalar(dtype: to, f: 0.0, i: 0'i64, u: 0'u64)
+  result = Scalar(dtype: to, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
   if s.dtype == to: return s
   let from0 = kind(s.dtype)
-  if from0 == dkComplex or kind(to) == dkComplex: fail("complex values are not here yet")
+  let refused = castRefusal(s.dtype, to)
+  if refused.len > 0: fail(refused)
   case kind(to)
   of dkFloat: result.f = toFloat(s)
   of dkBool: result.i = (if toBool(s): 1'i64 else: 0'i64)
@@ -168,4 +190,8 @@ proc fit*(s: Scalar; to: DType): Scalar {.canFail.} =
     else:
       if s.i < 0'i64 or uint64(s.i) > hi: fail($s.i & " does not fit " & name(to))
       result.u = uint64(s.i)
-  of dkComplex: discard
+  of dkComplex:
+    if from0 == dkComplex:
+      result.f = s.f
+      result.im = s.im
+    else: result.f = toFloat(s)

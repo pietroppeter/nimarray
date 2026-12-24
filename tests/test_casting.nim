@@ -25,13 +25,14 @@ proc casts() {.canFail.} =
       assert large == "[" & (if source == dtFloat64: "10000000000000000000, " else: "9999999980506447872, ") & top
       # as a bool, everything that is not zero is true, a NaN too
       assert toInt(sum(astype(y, dtBool))) == 14
-  assert fails(astype(x, dtComplex64))
   # what canCast calls safe comes back the same
   for a in arrayNamespaceInfo().dtypes:
     for b in arrayNamespaceInfo().dtypes:
       if canCast(a, b):
         let y = astype(asarray(@[0, 1, 1, 0]), a)
-        assert toBool(all(astype(astype(y, b), a) == y))
+        var there = astype(y, b)
+        if isComplex(b) and not isComplex(a): there = real(there)     # the way back is asked for (decision 0052)
+        assert toBool(all(astype(there, a) == y))
 
 proc limits() {.canFail.} =
   # the limits are what the numbers of the library do
@@ -82,7 +83,7 @@ proc inspection() {.canFail.} =
   assert info.defaultDevice == backend(zeros(1)) and info.devices.len == ord(high(Backend)) + 1
   let d = info.defaultDtypes
   assert dtype(zeros(1)) == d.realFloating and dtype(asarray(@[1])) == d.integral and dtype(argsort(zeros(2))) == d.indexing
-  assert info.dtypes.len == 11 and info.dtypes("complex floating").len == 0 and fails(info.dtypes("number"))
+  assert info.dtypes.len == 13 and info.dtypes("complex floating").len == 2 and fails(info.dtypes("number"))
   # every dtype it lists can be held, and no other
   for t in DType:
     var listed = false
