@@ -32,10 +32,16 @@ assert strip.shape == @[8, 12, 3] and strip.sharesMemory(film)
 assert batch().shape == @[4, 8, 10, 12, 3] and batch().size == 11520
 assert batch().pick(0, 3).pick(0, 0).values == film.pick(0, 7).values   # the last clip runs backwards
 
-let valley = weather()
-assert valley.shape == @[4, 3, 5, 6]
-for moment in 0 .. 3: assert valley.at(@[moment, 0, houseRow, houseCol]) == notebookDay[moment]
-assert valley.at(@[1, 2, 0, 0]) == 9 - 12 - 2
+let air = room()
+assert air.shape == @[4, 3, 5, 8]
+for i in 0 ..< 3 * 5 * 8:                                       # at the start the room is cold,
+  let v = air.buffer.items[i]                                   # but for the heater and the window
+  assert v == coldRoom or v == heater or v == window
+for moment in 0 .. 3:
+  for slice in 0 .. 2: assert air.at(@[moment, slice, 4, 0]) == heater
+  assert air.at(@[moment, 0, 1, 7]) == window and air.at(@[moment, 0, 2, 7]) == window
+assert air.at(@[3, 1, 0, 3]) > air.at(@[3, 1, 4, 3])            # in the end the ceiling is warmer than the floor
+assert air.at(@[3, 0, 3, 6]) < air.at(@[3, 2, 3, 6])            # and it is colder by the window than on the far side
 
 let sound = tune()
 assert sound.shape == @[16000, 2]

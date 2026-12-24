@@ -42,7 +42,7 @@ proc answer(file, question: string): string =
 
 let colour = picture()
 let film = clipScene()
-let valley = weatherScene()
+let air = roomScene()
 let sound = tune()
 let photo = 3000 * 4000 * 3
 let second = 30 * 1080 * 1920 * 3
@@ -63,8 +63,8 @@ nbNote(&"""
 - **More of the same kind makes an axis longer, a new kind of step makes a new axis.**
   Transparency is a fourth number beside red, green and blue: the axis of the colours goes
   from 3 to 4, and the picture still has three axes.
-- **Sound is two axes**, samples by channels, and **weather is four here**: moments by
-  heights by a map. Real data sets go on from there in the same way.
+- **Sound is two axes**, samples by channels, and **the air of a room is four here**:
+  moments by slices by heights by places. The weather of the Earth is the same array, larger.
 - **A page has two directions, so a drawing has to spend the other axes on something else**:
   grids side by side, lines of grids, colour, time, a loudspeaker. One rule of
   {part("draw.nim", "proc drawNd").splitLines.len} lines draws every figure of this post.
@@ -88,8 +88,8 @@ three-dimensional array is "like a set of tables, perhaps stacked as though they
 printed on separate pages". Who needs a stack of tables, or a stack of stacks?
 
 This post answers with four things that everybody knows: a picture, a short film, a sound
-and the weather. In each, the numbers are the thing itself: how bright a point is, where
-the cone of a loudspeaker is, how warm the air is.
+and the air of a heated room, which is the weather in small. In each, the numbers are the thing itself: how bright a point is, where
+the cone of a loudspeaker is, how warm the air is at one point.
 
 One word first. The same guide warns that *dimension* is used for two things: an array
 that holds three points of a four-dimensional space "has only two axes". So this post says
@@ -103,7 +103,7 @@ picture is a table: ten rows of twelve numbers here. Each tile below is one numb
 is painted as bright as the number says.
 """
 
-nbSvg drawNd(sheetPicture(shGrey, tap = false)), "A grey picture, shape (10, 12): 120 numbers, each the brightness of one point. Something sits in the middle. What is it?"
+nbSvg drawNd(sheetPicture(shGrey, tap = false)), "A grey picture, shape (10, 12): 120 numbers, each the brightness of one point. Something sits in the middle. What is it? It is hard to tell, on purpose: the next section answers."
 
 nbText: """
 There is a bright dot near the top, a dark line near the bottom, and in the middle a patch
@@ -336,63 +336,83 @@ compiler:
 A song is the same array, longer: three minutes on a compact disc, at 44100 samples a
 second in two channels, are {thousands(song)} numbers.
 
-## The weather: a map, through a day, at three heights
+## The weather in a room: four axes
 
-The notebook of [Why arrays?](../why-arrays/) had four readings a day: morning, noon,
-evening, night. It was kept in one place. But the weather is not in one place. Imagine the
-valley around the house, cut into a map of five rows, north to south, by six columns, west
-to east. A thermometer in each square: that is a table. Read all of them four times a day:
-a third axis. And the air is colder higher up, about six degrees for each kilometre, so
-measure also one and two kilometres above each square: a fourth.
+The notebook of [Why arrays?](../why-arrays/) had the temperature of one place. But air is
+not in one place, and it moves. The oldest picture of why is a room in winter, with a heater
+by one wall and a cold window in the wall across. The air at the heater warms, and warm air
+is lighter, so it rises. It runs along the ceiling, cools at the window, sinks, and comes
+back along the floor to be warmed again. The air goes round: a *convection cell*.
 
-The valley is invented and so are its numbers, by a rule of a few lines. On the ground, at
-the house, they are the notebook's first day.
+In 1735 George Hadley saw the Earth as such a room: the equator is the heater, the poles are
+the window, and the wind that comes back along the ground is the trade wind
+([Hadley cell](https://en.wikipedia.org/wiki/Hadley_cell)). The real Earth turns, so its
+cell ends a third of the way to the pole, but the idea is his.
+
+To write down the air of the room, put a thermometer at every point of a grid: five heights,
+from the ceiling to the floor, by eight places across, from the heater's wall to the
+window's wall. That is a table, and it is the room seen from the side. The window does not
+span the wall, so do it in three slices of the room: by the window, mid room, the far side.
+A third axis. And read all of them again as the room warms: a fourth.
 """
 
-nbSvg drawShape(valley.a.shape, valley.axes, "temperatures"), "The shape of one day in the valley."
-
-nbInteractive("valley", slicerPanel(valley, everything), """
-One day in the valley, in degrees Celsius: the stronger the blue, the warmer. The lake is in the two
-columns on the right, the hill in the top left corner. Choose a moment and a height to read
-the numbers of one map.""")
-
-nbText: """
-Three things to try:
-
-1. **A map.** Choose *noon* and *the ground*: `valley[1, 0, :, :]`, a table with its
-   numbers. The lake is cooler than the land at noon. Step to *night*: now it is warmer.
-2. **The house, through the day and up.** Put the moments and the heights back to all, and
-   choose row 2 and column 1. What is left is a small table, moments by heights. Its first
-   column is the notebook: 4, 9, 7, 2.
-3. **One square of air through the day.** Choose also *2 km up*: four numbers.
-
-For a page without JavaScript, the first two:
-"""
-
-nbSvg drawNd(valley.picture(@[1, 0, all, all])), "`valley[1, 0, :, :]`, shape (5, 6): noon, on the ground."
-nbSvg drawNd(valley.picture(@[all, all, houseRow, houseCol])), "`valley[:, :, 2, 1]`, shape (4, 3): the air above the house. Moments go down, heights go across."
+nbSvg drawShape(air.a.shape, air.axes, "temperatures"), "The shape of the air of the room."
 
 nbText: &"""
-An axis can also be folded away instead of stepped along. The mean of the four moments is
-the mean temperature of the day, in every square and at every height. It is the same
-operation that made the grey picture out of the colour one, along another axis:
+The numbers come from a rule of a few lines, run when the page is built. It is a toy, not
+physics: the room starts at {coldRoom} degrees, the heater holds {heater}, the window {window}, and at each step
+the air is carried round the loop and mixes a little with what is next to it.
+
+{code("scenes.nim", "proc step")}
+"""
+
+nbInteractive("room", slicerPanel(air, everything), """
+The air of a room after the heater is turned on, in degrees Celsius: the stronger the blue,
+the warmer. Each grid is the room seen from the side: the heater is at the bottom left, the
+window on the right wall. Choose a moment and a slice to read the numbers.""")
+
+nbText: """
+Four things to try:
+
+1. **The cell.** Choose *after 16 steps* and *by the window*: `room[2, 0, :, :]`, a table
+   with its numbers. Follow them round: warm up the left wall, cooling along the ceiling,
+   coldest at the window, and cool along the floor back to the heater.
+2. **The room warming.** Keep the slice and step through the moments with **+**.
+3. **The floor, through time.** Put the moments back to all and choose the height *floor*.
+   What is left is moments by places: at the start a cold floor with one hot corner, and
+   then the cold of the window arriving along it.
+4. **Away from the window.** All moments again, and step through the slices: on the far
+   side there is no window, and no cold corner.
+
+For a page without JavaScript, the first and the third:
+"""
+
+nbSvg drawNd(air.picture(@[2, 0, all, all])), "`room[2, 0, :, :]`, shape (5, 8): after 16 steps, by the window. The warm air has reached the window along the ceiling."
+nbSvg drawNd(air.picture(@[all, 0, 4, all])), "`room[:, 0, 4, :]`, shape (4, 8): the air at the floor, by the window. Moments go down."
+
+nbText: &"""
+An axis can also be folded away instead of stepped along. The mean of the three slices is
+the room as someone standing at the end of it would feel it: one table for each moment. It
+is the same operation that made the grey picture out of the colour one, along another axis:
 
 {code("nd.nim", "proc sumAxis")}
 """
 
 nbCode:
-  let dayMean = valley.a.meanAxis(0)      # valley.sum(axis=0) // 4
-  echo "the day:  shape ", valley.a.shape
-  echo "its mean: shape ", dayMean.shape
-  echo "at the house, on the ground: ", dayMean.at(@[0, houseRow, houseCol])
+  let acrossSlices = air.a.meanAxis(1)      # room.sum(axis=1) // 3
+  echo "the room: shape ", air.a.shape
+  echo "its mean: shape ", acrossSlices.shape
+  echo "after 64 steps, at the ceiling, place 4: ", acrossSlices.at(@[3, 0, 4])
 
-nbSvg drawNd(Picture(a: valley.a.meanAxis(0).pick(0, 0), axes: valley.axes[2 .. 3], look: lkShade, lo: valley.lo, hi: valley.hi, legend: valley.legend, sel: -1)),
-  "`(valley.sum(axis=0) // 4)[0]`: the mean of the day on the ground. The lake and the land are closer than at any one moment."
+nbSvg drawNd(Picture(a: air.a.meanAxis(1).pick(0, 3), axes: air.axes[2 .. 3], look: lkShade, lo: air.lo, hi: air.hi, legend: air.legend, sel: -1)),
+  "`(room.sum(axis=1) // 3)[3]`: the mean of the three slices after 64 steps. Warm above, cool below, coldest under the window."
 
 nbText: """
-Real weather data goes on in the same way: more days, more quantities than temperature,
-several forecasts that started a little differently. With so many axes, remembering which
-number means which axis becomes the hard part. [xarray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html),
+Real weather data is this array, larger: the places are latitudes and longitudes, the
+heights go up through the atmosphere, the moments are hours. Then it goes on in the same
+way: more quantities than temperature, several forecasts that started a little differently.
+With so many axes, remembering which number means which axis becomes the hard part.
+[xarray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html),
 the library that people who study the climate use on top of NumPy, exists for that: it
 gives the axes names, so that one writes `x.sum('time')`, and "you don't need to keep track
 of the order of an array's dimensions". The figures of this post do the same: every axis
@@ -529,10 +549,12 @@ Three side quests this one proposes, added to the list as planned:
 - PyTorch, [`torch.nn.Conv2d`](https://docs.pytorch.org/docs/stable/generated/torch.nn.Conv2d.html):
   the shape `(N, C, H, W)`, read in [its source](https://github.com/pytorch/pytorch/blob/main/torch/nn/modules/conv.py).
 - xarray, [Overview: Why xarray?](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html).
-- The ladybird, the leaf, the tune and the valley were made for this post, by the code in
+- Wikipedia, [Hadley cell](https://en.wikipedia.org/wiki/Hadley_cell), for George Hadley's
+  idea of 1735 and where the real cell ends. His paper was not read.
+- The ladybird, the leaf, the tune and the room were made for this post, by the code in
   [`docs/devlog/data/why_many_dimensions/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/why_many_dimensions).
-  The six degrees for each kilometre are a round number for how the air cools with height;
-  no source was read for it.
+  The room with a heater and a window, as a way into the weather, was Pietro's idea. Its
+  numbers come from a toy rule and were not compared with a real room.
 """
 
 nbAppScript "data/why_many_dimensions/app.nim"

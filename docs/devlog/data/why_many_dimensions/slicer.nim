@@ -67,18 +67,19 @@ proc clipScene*(): Scene =
         axes: @[numbered("frames", "frame"), numbered("rows", "row"), numbered("columns", "column"),
                 Axis(name: "colours", one: "colour", labels: @["red", "green", "blue"])])
 
-proc weatherScene*(): Scene =
-  let w = weather()
-  var lo = w.buffer.items[0]
+proc roomScene*(): Scene =
+  let air = room()
+  var lo = air.buffer.items[0]
   var hi = lo
-  for i in 0 ..< w.buffer.items.len:
-    lo = min(lo, w.buffer.items[i])
-    hi = max(hi, w.buffer.items[i])
-  Scene(name: "valley", a: w, colour: false, lo: lo, hi: hi,
-        legend: "degrees Celsius: the stronger the blue, the warmer",
+  for i in 0 ..< air.buffer.items.len:
+    lo = min(lo, air.buffer.items[i])
+    hi = max(hi, air.buffer.items[i])
+  Scene(name: "room", a: air, colour: false, lo: lo, hi: hi,
+        legend: "degrees Celsius: the stronger the blue, the warmer\nheater: bottom left. window: right wall, in the first slice",
         axes: @[Axis(name: "moments", one: "moment", labels: @moments),
+                Axis(name: "slices", one: "slice", labels: @slices),
                 Axis(name: "heights", one: "height", labels: @heights),
-                numbered("rows", "row"), numbered("columns", "column")])
+                numbered("places", "place")])
 
 proc pictureAxes*(): seq[Axis] =
   @[numbered("rows", "row"), numbered("columns", "column"),

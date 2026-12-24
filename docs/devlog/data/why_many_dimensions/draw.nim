@@ -26,7 +26,7 @@ type
     tint*: int            ## with lkGrey: -1 grey, 0 red, 1 green, 2 blue, 3 alpha
     tintByGrid*: bool     ## with lkGrey and three axes: the grids are the colours, in order
     lo*, hi*: int         ## with lkShade: the lowest and the highest of the whole array
-    legend*: string       ## what a shade or a number means, written under the drawing
+    legend*: string       ## what a shade or a number means, written under the drawing, a line or more
     sel*: int             ## a tile to mark, counted in reading order, or -1
     tap*: bool            ## tiles carry `data-i`, to be pressed
 
@@ -161,7 +161,13 @@ proc drawNd*(p: Picture): string =
   if g >= 4: notes.add "a grid for each " & p.axes[g - 3].one & ", a line of grids for each " & p.axes[g - 4].one
   elif g == 3: notes.add "a grid for each " & p.axes[g - 3].one
   if pixel: notes.add "a tile is a pixel: its " & $p.a.shape[n - 1] & " " & p.axes[n - 1].name & " are mixed"
-  if p.legend.len > 0: notes.add p.legend
+  var line = ""
+  for c in p.legend:                       # a legend may have several lines
+    if c == '\n':
+      notes.add line
+      line = ""
+    else: line.add c
+  if line.len > 0: notes.add line
   for note in notes:
     d.text(margin, d.height + 11, note)
     d.height += 14
