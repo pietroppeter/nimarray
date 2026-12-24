@@ -29,14 +29,30 @@ type
     of bkTape: tape: TapeArray
 
 const defaultBackend* = bkToy
+  ## The backend of an array that does not ask for one.
 
 proc name*(b: Backend): string =
+  ## The name of a backend, for messages.
+  ##
+  ## ```nim
+  ## echo name(bkTape)
+  ## ```
+  ## ```text
+  ## tape
+  ## ```
   case b
   of bkToy: result = "toy"
   of bkTape: result = "tape"
 
 proc has*(b: Backend; c: Capability): bool =
-  ## Whether the backend has the capability. It says what the `case`s below do.
+  ## Whether the backend has the capability: ask before a call that would fail.
+  ##
+  ## ```nim
+  ## echo has(bkToy, capIndexed), " ", has(bkTape, capIndexed)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
   case b
   of bkToy: result = true
   of bkTape: result = c == capElementwise
@@ -54,20 +70,57 @@ proc astypeOn[B: Elementwise](a: B; to: DType): B = astype(a, to)
 proc itemOn[B: Indexed](a: B; index: seq[int]): Values = item(a, index)
 proc setItemOn[B: Indexed](a: var B; index: seq[int]; v: Values) = setItem(a, index, v)
 
-proc backend*(a: Array): Backend = a.bk
+proc backend*(a: Array): Backend =
+  ## The backend that holds the array's numbers.
+  ##
+  ## ```nim
+  ## echo backend(asarray(@[1.0, 2.0]))
+  ## ```
+  ## ```text
+  ## bkToy
+  ## ```
+  result = a.bk
 
 proc dtype*(a: Array): DType =
+  ## What the array holds: the standard's `dtype` attribute.
+  ##
+  ## ```nim
+  ## echo dtype(asarray(@[1.0, 2.0]))
+  ## echo dtype(asarray(@[1, 2], dtInt8))
+  ## ```
+  ## ```text
+  ## dtFloat64
+  ## dtInt8
+  ## ```
   case a.bk
   of bkToy: result = dtypeOn(a.toy)
   of bkTape: result = dtypeOn(a.tape)
 
 proc shape*(a: Array): seq[int] =
+  ## The length of each axis: the standard's `shape` attribute.
+  ##
+  ## ```nim
+  ## echo shape(asarray(@[1.0, 2.0, 3.0]))
+  ## ```
+  ## ```text
+  ## @[3]
+  ## ```
   case a.bk
   of bkToy: result = shapeOn(a.toy)
   of bkTape: result = shapeOn(a.tape)
 
 proc asarray*(v: Values; backend: Backend = defaultBackend): Array =
-  ## An array that holds the values, on a backend.
+  ## An array that holds the values, on a backend. The backend is what the standard calls the
+  ## device.
+  ##
+  ## ```nim
+  ## echo asarray(valuesOf(@[1.0, 2.5]))
+  ## echo backend(asarray(valuesOf(@[1, 2]), bkTape))
+  ## ```
+  ## ```text
+  ## [1.0, 2.5]
+  ## bkTape
+  ## ```
   case backend
   of bkToy:
     result = Array(bk: bkToy, toy: default(ToyArray))
@@ -78,6 +131,14 @@ proc asarray*(v: Values; backend: Backend = defaultBackend): Array =
 
 proc values*(a: Array): Values =
   ## The numbers of the array, out of its backend.
+  ##
+  ## ```nim
+  ## let v = values(asarray(@[1.0, 2.5]))
+  ## echo v.dtype, " ", v.shape, " ", v.f
+  ## ```
+  ## ```text
+  ## dtFloat64 @[2] @[1.0, 2.5]
+  ## ```
   case a.bk
   of bkToy: result = valuesOn(a.toy)
   of bkTape: result = valuesOn(a.tape)
@@ -88,36 +149,95 @@ proc sameBackend(what: string; a, b: Array) =
          ": move one of them first")
 
 proc unary*(op: UnaryOp; a: Array): Array =
+  ## `op` on every element, on the array's backend.
+  ##
+  ## ```nim
+  ## echo unary(uAbs, asarray(@[-1.5, 2.0]))
+  ## ```
+  ## ```text
+  ## [1.5, 2.0]
+  ## ```
   case a.bk
   of bkToy: result = Array(bk: bkToy, toy: unaryOn(op, a.toy))
   of bkTape: result = Array(bk: bkTape, tape: unaryOn(op, a.tape))
 
 proc binary*(op: BinaryOp; a, b: Array): Array =
-  ## `op` on two arrays of one dtype, one shape and one backend.
+  ## `op` on two arrays of one dtype, one shape and one backend. It does not promote:
+  ## `apply` does, and the functions of the standard are written with `apply`.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1.0, 2.0])
+  ## echo binary(bLess, a, a + a)
+  ## ```
+  ## ```text
+  ## [true, true]
+  ## ```
   sameBackend(name(op), a, b)
   case a.bk
   of bkToy: result = Array(bk: bkToy, toy: binaryOn(op, a.toy, b.toy))
   of bkTape: result = Array(bk: bkTape, tape: binaryOn(op, a.tape, b.tape))
 
 proc astype*(a: Array; to: DType): Array =
-  ## The array with its elements converted to another dtype.
+  ## The array with its elements converted to another dtype: the standard's `astype`.
+  ##
+  ## ```nim
+  ## echo astype(asarray(@[1, 2], dtInt8), dtFloat32)
+  ## ```
+  ## ```text
+  ## [1.0, 2.0]
+  ## ```
   case a.bk
   of bkToy: result = Array(bk: bkToy, toy: astypeOn(a.toy, to))
   of bkTape: result = Array(bk: bkTape, tape: astypeOn(a.tape, to))
 
 proc item*(a: Array; index: seq[int]): Values =
   ## One element. Fails on a backend that is not indexed.
+  ##
+  ## ```nim
+  ## echo item(asarray(@[5, 6, 7]), @[1])
+  ## ```
+  ## ```text
+  ## 6
+  ## ```
   case a.bk
   of bkToy: result = itemOn(a.toy, index)
   of bkTape: fail("the backend tape has no indexing: read its values first")
 
 proc setItem*(a: var Array; index: seq[int]; v: Values) =
   ## Writes one element, in place. Fails on a backend that is not indexed.
+  ##
+  ## ```nim
+  ## var a = asarray(@[5, 6, 7])
+  ## setItem(a, @[1], item(a, @[0]))
+  ## echo a
+  ## ```
+  ## ```text
+  ## [5, 5, 7]
+  ## ```
   case a.bk
   of bkToy: setItemOn(a.toy, index, v)
   of bkTape: fail("the backend tape has no indexing: its arrays are not written to")
 
 proc to*(a: Array; backend: Backend): Array =
   ## The same numbers on another backend (a copy), or the array itself when it is there.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1.0, 2.0])
+  ## echo backend(to(a, bkTape)), " ", to(a, bkTape)
+  ## ```
+  ## ```text
+  ## bkTape [1.0, 2.0]
+  ## ```
   if a.bk == backend: result = a
   else: result = asarray(values(a), backend)
+
+proc `$`*(a: Array): string =
+  ## The array's numbers as text: nested brackets, one level per axis.
+  ##
+  ## ```nim
+  ## echo asarray(@[1.0, 2.5])
+  ## ```
+  ## ```text
+  ## [1.0, 2.5]
+  ## ```
+  result = $values(a)

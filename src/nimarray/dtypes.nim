@@ -9,6 +9,7 @@ import compat/failing
 
 type
   DType* = enum
+    ## What an array holds: the dtypes of the standard. A value, read when the program runs.
     dtBool, dtInt8, dtInt16, dtInt32, dtInt64, dtUint8, dtUint16, dtUint32, dtUint64,
     dtFloat32, dtFloat64, dtComplex64, dtComplex128
 
@@ -18,6 +19,13 @@ type
 
 proc name*(d: DType): string =
   ## The standard's name of the dtype.
+  ##
+  ## ```nim
+  ## echo name(dtFloat32)
+  ## ```
+  ## ```text
+  ## float32
+  ## ```
   case d
   of dtBool: result = "bool"
   of dtInt8: result = "int8"
@@ -35,6 +43,17 @@ proc name*(d: DType): string =
 
 proc dtypeNamed*(s: string; ok: var bool): DType =
   ## The dtype with the standard's name `s`. `ok` is false when there is none.
+  ##
+  ## ```nim
+  ## var ok = false
+  ## echo dtypeNamed("int16", ok), " ", ok
+  ## discard dtypeNamed("float16", ok)
+  ## echo ok
+  ## ```
+  ## ```text
+  ## dtInt16 true
+  ## false
+  ## ```
   result = dtBool
   ok = false
   for d in DType:
@@ -43,6 +62,14 @@ proc dtypeNamed*(s: string; ok: var bool): DType =
       ok = true
 
 proc kind*(d: DType): DKind =
+  ## The family of the dtype.
+  ##
+  ## ```nim
+  ## echo kind(dtUint8), " ", kind(dtFloat64)
+  ## ```
+  ## ```text
+  ## dkUnsigned dkFloat
+  ## ```
   case d
   of dtBool: result = dkBool
   of dtInt8, dtInt16, dtInt32, dtInt64: result = dkSigned
@@ -52,6 +79,13 @@ proc kind*(d: DType): DKind =
 
 proc bits*(d: DType): int =
   ## The size of one element, in bits. A complex number is two floats.
+  ##
+  ## ```nim
+  ## echo bits(dtInt16), " ", bits(dtComplex128)
+  ## ```
+  ## ```text
+  ## 16 128
+  ## ```
   case d
   of dtBool, dtInt8, dtUint8: result = 8
   of dtInt16, dtUint16: result = 16
@@ -59,9 +93,38 @@ proc bits*(d: DType): int =
   of dtInt64, dtUint64, dtFloat64, dtComplex64: result = 64
   of dtComplex128: result = 128
 
-proc isInteger*(d: DType): bool = kind(d) == dkSigned or kind(d) == dkUnsigned
-proc isNumeric*(d: DType): bool = kind(d) != dkBool
-proc isRealFloat*(d: DType): bool = kind(d) == dkFloat
+proc isInteger*(d: DType): bool =
+  ## Whether the dtype is an integer, signed or unsigned.
+  ##
+  ## ```nim
+  ## echo isInteger(dtUint8), " ", isInteger(dtBool)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = kind(d) == dkSigned or kind(d) == dkUnsigned
+
+proc isNumeric*(d: DType): bool =
+  ## Whether the dtype is a number: every dtype but bool.
+  ##
+  ## ```nim
+  ## echo isNumeric(dtComplex64), " ", isNumeric(dtBool)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = kind(d) != dkBool
+
+proc isRealFloat*(d: DType): bool =
+  ## Whether the dtype is `float32` or `float64`.
+  ##
+  ## ```nim
+  ## echo isRealFloat(dtFloat32), " ", isRealFloat(dtComplex64)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = kind(d) == dkFloat
 
 proc signedOf(bits: int): DType =
   if bits <= 8: result = dtInt8
@@ -87,7 +150,19 @@ proc floatBitsFor(d: DType): int =
 
 proc promote*(a, b: DType; ok: var bool): DType =
   ## What an array of `a` and an array of `b` become. `ok` is false for the one refusal:
-  ## `uint64` with a signed integer, which no integer type holds (decision 0012).
+  ## `uint64` with a signed integer, which no integer type holds (decision 0012). It is
+  ## `resultType` for code that wants to ask before it fails.
+  ##
+  ## ```nim
+  ## var ok = false
+  ## echo promote(dtUint8, dtInt8, ok), " ", ok
+  ## discard promote(dtUint64, dtInt8, ok)
+  ## echo ok
+  ## ```
+  ## ```text
+  ## dtInt16 true
+  ## false
+  ## ```
   ok = true
   result = a
   let ka = kind(a)
@@ -113,7 +188,17 @@ proc promote*(a, b: DType; ok: var bool): DType =
 
 proc resultType*(a, b: DType): DType =
   ## The standard's `result_type` for two dtypes. Fails for `uint64` with a signed integer:
-  ## write the conversion out (`astype`) to say which one is meant.
+  ## write the conversion out (`astype`) to say which one is meant. NumPy answers `float64`
+  ## there; everywhere else the answer is NumPy's.
+  ##
+  ## ```nim
+  ## echo resultType(dtInt8, dtInt32)
+  ## echo resultType(dtInt32, dtFloat32)
+  ## ```
+  ## ```text
+  ## dtInt32
+  ## dtFloat64
+  ## ```
   var ok = false
   result = promote(a, b, ok)
   if not ok:

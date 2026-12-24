@@ -6,14 +6,23 @@ import dtypes
 
 type
   UnaryOp* = enum
+    ## The elementwise functions of one array.
     uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot
 
   BinaryOp* = enum
+    ## The elementwise functions of two arrays.
     bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess,
     bLogicalAnd, bLogicalOr, bLogicalXor
 
 proc name*(op: UnaryOp): string =
-  ## The standard's name of the function.
+  ## The standard's name of the function an operation is.
+  ##
+  ## ```nim
+  ## echo name(uLogicalNot), " ", name(bFloorDivide)
+  ## ```
+  ## ```text
+  ## logical_not floor_divide
+  ## ```
   case op
   of uNegative: result = "negative"
   of uAbs: result = "abs"
@@ -42,13 +51,41 @@ proc name*(op: BinaryOp): string =
   of bLogicalOr: result = "logical_or"
   of bLogicalXor: result = "logical_xor"
 
-proc isComparison*(op: BinaryOp): bool = op == bEqual or op == bLess
-proc isLogical*(op: BinaryOp): bool = op == bLogicalAnd or op == bLogicalOr or op == bLogicalXor
+proc isComparison*(op: BinaryOp): bool =
+  ## Whether the operation compares: its answer is an array of bools.
+  ##
+  ## ```nim
+  ## echo isComparison(bLess), " ", isComparison(bAdd)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = op == bEqual or op == bLess
+
+proc isLogical*(op: BinaryOp): bool =
+  ## Whether the operation is one of logic: it takes bools.
+  ##
+  ## ```nim
+  ## echo isLogical(bLogicalXor), " ", isLogical(bEqual)
+  ## ```
+  ## ```text
+  ## true false
+  ## ```
+  result = op == bLogicalAnd or op == bLogicalOr or op == bLogicalXor
 
 proc supports*(op: UnaryOp; d: DType): bool =
   ## Whether nimarray has `op` for the dtype today. It grows towards the standard's rule; what
   ## is false here and true in the standard is not written yet (complex numbers, the rounding
-  ## functions on integers).
+  ## functions on integers). For two arrays, the dtype is the one after promotion.
+  ##
+  ## ```nim
+  ## echo supports(uSqrt, dtFloat32), " ", supports(uSqrt, dtInt32)
+  ## echo supports(bFloorDivide, dtInt8), " ", supports(bLogicalAnd, dtInt8)
+  ## ```
+  ## ```text
+  ## true false
+  ## true false
+  ## ```
   case op
   of uNegative, uAbs: result = isInteger(d) or isRealFloat(d)
   of uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos: result = isRealFloat(d)
@@ -64,5 +101,12 @@ proc supports*(op: BinaryOp; d: DType): bool =
 
 proc resultDType*(op: BinaryOp; d: DType): DType =
   ## The dtype of the answer for two arrays of dtype `d`: a bool for a comparison.
+  ##
+  ## ```nim
+  ## echo resultDType(bAdd, dtInt8), " ", resultDType(bLess, dtInt8)
+  ## ```
+  ## ```text
+  ## dtInt8 dtBool
+  ## ```
   if isComparison(op): result = dtBool
   else: result = d

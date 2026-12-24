@@ -7,5 +7,12 @@ when defined(js):
 
 proc toSingle*(x: float): float =
   ## `x` rounded to the nearest float32, as a float64 of the same value.
+  ##
+  ## ```nim
+  ## echo toSingle(0.1)
+  ## ```
+  ## ```text
+  ## 0.10000000149011612
+  ## ```
   when defined(js): result = fround(x)
   else: result = float(float32(x))

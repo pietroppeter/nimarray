@@ -124,7 +124,8 @@ func docBlock(lines: seq[string], start: int): string =
   ## skips the rest of the declaration (a signature can take several lines) up to the first `##`.
   var i = start
   var found: seq[string]
-  while i < lines.len and i < start + 12:
+  # the comment starts within 12 lines of the declaration, and is as long as it is
+  while i < lines.len and (found.len > 0 or i < start + 12):
     let s = lines[i].strip
     if s.startsWith("##"):
       found.add s

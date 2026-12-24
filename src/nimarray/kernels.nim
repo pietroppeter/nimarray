@@ -119,6 +119,13 @@ proc truth(b: bool): int64 = (if b: 1'i64 else: 0'i64)
 
 proc unaryValues*(op: UnaryOp; x: Values): Values =
   ## `op` on every element of `x`.
+  ##
+  ## ```nim
+  ## echo values(apply(uNegative, asarray(@[1, -2], dtInt8)))
+  ## ```
+  ## ```text
+  ## [-1, 2]
+  ## ```
   if not supports(op, x.dtype):
     fail(name(op) & " is not here for " & name(x.dtype))
   result = emptyValues(x.dtype, x.shape)
@@ -148,6 +155,13 @@ proc unaryValues*(op: UnaryOp; x: Values): Values =
 proc binaryValues*(op: BinaryOp; x, y: Values): Values =
   ## `op` on every pair of elements. The two have the same dtype and the same shape: who calls
   ## has promoted them. (Broadcasting comes with the reference backend.)
+  ##
+  ## ```nim
+  ## echo values(binary(bAdd, asarray(@[127], dtInt8), asarray(@[1], dtInt8)))
+  ## ```
+  ## ```text
+  ## [-128]
+  ## ```
   if x.dtype != y.dtype:
     fail(name(op) & " of " & name(x.dtype) & " and " & name(y.dtype) & " without promotion")
   if not sameShape(x.shape, y.shape):
@@ -192,6 +206,13 @@ proc castValues*(x: Values; to: DType): Values =
   ## The elements of `x` as dtype `to`: the conversions promotion needs (a bool or an integer
   ## to a wider integer or to a float, a float32 to a float64), and between integers, which
   ## wrap around. A float to an integer is not here yet.
+  ##
+  ## ```nim
+  ## echo values(astype(asarray(@[-1, 2], dtInt8), dtUint8))
+  ## ```
+  ## ```text
+  ## [255, 2]
+  ## ```
   if x.dtype == to: return x
   result = emptyValues(to, x.shape)
   let nbits = bits(to)
