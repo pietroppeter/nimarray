@@ -426,7 +426,8 @@
         "title": "The first arrays: Fortran, APL, and where the ideas come from",
         "what": "A historical side quest: where arrays in programming come from. Fortran's DIMENSION (1957), Iverson's notation and APL, and which of today's words (shape, rank, axis, broadcast) were coined when and by whom.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Tell the history of the first arrays",
+        "status": "started"
       },
       {
         "id": "side-numeric-to-numpy",
