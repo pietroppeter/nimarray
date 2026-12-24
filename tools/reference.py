@@ -353,6 +353,7 @@ def build() -> Cases:
         c.add("sum", f"{dt}/3x4-axes", {"x": m, "=axis": (0, 1)})
     build_thirty(c)
     build_operators(c)
+    build_formula_gaps(c)
     build_random(c)
     build_casting(c)
     return c
@@ -819,10 +820,12 @@ def build_thirty(c: Cases):
 INDICES = {
     (7,): ["0", "3", "^1", "^7", "0..6", "1..3", "2..2", "3..2", "0..^1", "1..^2", "^3..^1", "^7..0",
            "_", "0..6|2", "1..^1|3", "_|2", "_|-1", "_|-3", "^1..0|-1", "5..1|-2", "6..6|-1", "2..3|-1",
-           "new", "_,new", "new,1..2", "7..6"],
+           "new", "_,new", "new,1..2", "7..6",
+           "2.._", "0.._", "^2.._", "7.._", "_..2", "_..^2", "_..^1", "_..-1", "_.._", "1.._|2", "_..5|3",
+           "_.._|-1", "_..3|-1", "4.._|-1", "^3.._|-2", "_..^2|-1"],
     (3, 4): ["1", "^1", "1,2", "^1,^1", "0..1", "0..1,1..2", "_,0", "0..^1,0", "1,_", "^1,1..^1",
              "_|2,1..^1|2", "_|-1,_|-1", "2..0|-1,^1", "_,new", "new", "1,new", "_,new,0", "1..0", "_,3..2",
-             "0,0..^1|3", "_,_"],
+             "0,0..^1|3", "_,_", "1.._", "_,_..1", "_..^2,2.._", "_..1,_", "1.._|-1,_..^2|2"],
     (2, 3, 4): ["1", "1,2", "1,2,3", "_,_,0", "_,1", "^1,_,1..2", "0..0,_|2,^1", "_,new,_,0", "1,1..^1,_|-2",
                 "new,_,new", "_,^1..0|-1"],
 }
@@ -846,7 +849,11 @@ def nim_index(spec: str, shape: tuple[int, ...]) -> tuple:
         if part == "_":
             out.append(slice(None, None, step))
         elif ".." in part:
-            first, last = (place(t) for t in part.split(".."))
+            # an end left open with `_` is where the walk starts or stops: the other way round
+            # when the step is negative
+            a, b = part.split("..")
+            first = place(a) if a != "_" else (0 if step > 0 else n - 1)
+            last = place(b) if b != "_" else (n - 1 if step > 0 else 0)
             if step > 0:
                 out.append(slice(first, last + 1, step) if last >= first else slice(0, 0))
             else:
@@ -854,6 +861,63 @@ def nim_index(spec: str, shape: tuple[int, ...]) -> tuple:
         else:
             out.append(place(part))
     return tuple(out)
+
+
+def build_formula_gaps(c: Cases):
+    """What the formulas waited for (the step What the formulas wait for): the variance and the
+    standard deviation, and where the largest and the smallest element are."""
+    for f in ["var", "std"]:
+        for dt in ["float32", "float64", "int8", "int64", "uint8", "uint64", "bool"]:
+            for n in [0, 1, 2, 9, 100, 1000]:
+                x = mixed_values(f"{f}/{dt}/n{n}", dt, max(n, 2))[:n]
+                c.add(f, f"{dt}/n{n}", {"x": x})
+                c.add(f, f"{dt}/n{n}-correction1", {"x": x, "=correction": 1})
+            c.add(f, f"{dt}/special", {"x": special_values(dt)})
+            for shape, axes in [((3, 4), [None, 0, 1, -1, (0, 1)]),
+                                ((2, 3, 4), [None, 0, 1, 2, (0, 2), (1, 2), ()]),
+                                ((3, 1), [None, 0, 1]), ((2, 0, 3), [0, 1]), ((), [None])]:
+                x = shaped(f"{f}/{dt}/{shape}", dt, shape)
+                for axis in axes:
+                    c.add(f, f"{dt}/{shape_label(shape)}-{axis_label(axis)}", {"x": x, "=axis": axis})
+            c.add(f, f"{dt}/2x3x4-axis1-keepdims", {"x": shaped(f"{f}/{dt}/k", dt, (2, 3, 4)), "=axis": 1, "=keepdims": True})
+            c.add(f, f"{dt}/2x3x4-all-keepdims", {"x": shaped(f"{f}/{dt}/k", dt, (2, 3, 4)), "=keepdims": True})
+            c.add(f, f"{dt}/3x4-axis0-correction1", {"x": shaped(f"{f}/{dt}/c", dt, (3, 4)), "=axis": 0, "=correction": 1})
+            c.add(f, f"{dt}/3x4-axis1-correction1.5", {"x": shaped(f"{f}/{dt}/c", dt, (3, 4)), "=axis": 1, "=correction": 1.5})
+            c.add(f, f"{dt}/3x4-axis0-correction5", {"x": shaped(f"{f}/{dt}/c", dt, (3, 4)), "=axis": 0, "=correction": 5})
+        for dt in FLOATS:
+            big = uniform(rng(f"{f}/{dt}/big"), (3, 9, 20)).astype(dt)
+            for view, make in VIEWS.items():
+                for axis in [None, 0, 1, 2, (0, 2)]:
+                    c.add_call(f, f"{dt}/3x9x20-{view}-{axis_label(axis)}", {"x": big, "view": view, "axis": axis},
+                               getattr(np, f)(make(big), axis=axis))
+            # numbers close together and far from zero: the mean is taken away before the squares
+            c.add(f, f"{dt}/far-from-zero", {"x": (uniform(rng(f"{f}/{dt}/far"), 50) + 1e6).astype(dt)})
+    for f in ["argmax", "argmin"]:
+        for dt in REAL:
+            for n in [1, 2, 9, 100]:
+                c.add(f, f"{dt}/n{n}", {"x": mixed_values(f"{f}/{dt}/n{n}", dt, max(n, 2))[:n]})
+            c.add(f, f"{dt}/special", {"x": special_values(dt)})
+            c.add(f, f"{dt}/all-equal", {"x": np.ones(5, dtype=dt)})
+            for shape, axes in [((3, 4), [None, 0, 1, -1]), ((2, 3, 4), [None, 0, 1, 2]), ((3, 1), [None, 0, 1]),
+                                ((2, 0, 3), [0, 2]), ((), [None])]:
+                x = shaped(f"{f}/{dt}/{shape}", dt, shape)
+                for axis in axes:
+                    c.add(f, f"{dt}/{shape_label(shape)}-{axis_label(axis)}", {"x": x, "=axis": axis})
+            x = shaped(f"{f}/{dt}/k", dt, (2, 3, 4))
+            c.add(f, f"{dt}/2x3x4-axis1-keepdims", {"x": x, "=axis": 1, "=keepdims": True})
+            c.add(f, f"{dt}/2x3x4-all-keepdims", {"x": x, "=keepdims": True})
+            for view, make in VIEWS.items():
+                for axis in [None, 0]:
+                    c.add_call(f, f"{dt}/2x3x4-{view}-{axis_label(axis)}", {"x": x, "view": view, "axis": axis},
+                               getattr(np, f)(make(x), axis=axis))
+        for dt in FLOATS:
+            # the first of equals, the two zeros being equal, and the first NaN before any number
+            c.add(f, f"{dt}/zeros-both", {"x": np.array([-0.0, 0.0, -0.0], dtype=dt)})
+            c.add(f, f"{dt}/infinities", {"x": np.array([math.inf, -math.inf, math.inf, -math.inf], dtype=dt)})
+            c.add(f, f"{dt}/two-nans", {"x": np.array([1.0, math.inf, math.nan, -math.inf, math.nan], dtype=dt)})
+            m = np.array([[1.0, math.nan, 3.0], [math.nan, 2.0, 3.0], [0.0, 5.0, 3.0]], dtype=dt)
+            for axis in [None, 0, 1]:
+                c.add(f, f"{dt}/nans-{axis_label(axis)}", {"x": m, "=axis": axis})
 
 
 INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
@@ -945,7 +1009,8 @@ def build_operators(c: Cases):
         for spec, value in [("1", row), ("^1", row), ("_", row), ("0..1,1..2", block), ("_|2,2..^1", block),
                             ("_,1..2", column), ("_|-1", row), ("1,2", number), ("_,0", number),
                             ("0..1", number), ("^1,_|2", number), ("_", number), ("1..0", number),
-                            ("_,^1", column[:, 0]), ("2..0|-1,0", column[:, 0])]:
+                            ("_,^1", column[:, 0]), ("2..0|-1,0", column[:, 0]),
+                            ("1.._,_..1", block), ("_..^2", number), ("_..0|-1,3", column[:, 0])]:
             label = "number" if not isinstance(value, np.ndarray) else shape_label(value.shape)
             c.add_call("setitem", f"{dt}/3x4/{spec}={label}", {"x": x, "index": spec, "value": value},
                        written(x, spec, value))

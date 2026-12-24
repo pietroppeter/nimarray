@@ -26,13 +26,15 @@ Nim 2.4 or later and on Nimony, and runs on Nim's JavaScript backend.
 const toKnow = """
 - A program starts with `import nimarray`: it exports everything a user needs.
 - Names are the standard's, in camelCase: `unique_values` is `uniqueValues`.
+  One is not: `var` is a word of Nim's, so it is `variance`.
 - NumPy says the values: where nimarray and NumPy disagree, nimarray is wrong.
 - An operator is a function under another name: `a + b` is `add(a, b)`. `*` multiplies element
   by element; the matrix product is `a ∙ b` (U+2219) or `matmul(a, b)`. `//` and `%` round
   down, as Python's.
 - `astype` never fails on a number: a float loses its fraction, and one the integer cannot hold
   becomes the nearest it can (300.0 as `uint8` is 255; a NaN is 0). Integers wrap around.
-- The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis.
+- The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis
+  or an end left open (`a[1.._]`).
   What they give is a view, one element included.
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
   goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide

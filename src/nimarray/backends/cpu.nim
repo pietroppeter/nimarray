@@ -75,6 +75,90 @@ proc newBuffer(dtype: DType; n: int): Buffer {.canFail.} =
 proc fresh(buf: Buffer; shape: seq[int]): CpuArray =
   result = CpuArray(buf: buf, shape: shape, strides: rowStrides(shape), offset: 0, readOnly: false)
 
+# ---- The order a fresh answer lies in memory
+#
+# An elementwise operation can put its answer in memory in any order of the axes, and NumPy
+# keeps the order its arguments have: the sum of two transposed arrays is a transposed array.
+# So the loop reads its arguments straight through, and a sum of the answer adds in the order
+# NumPy adds in, which is seen in the last bits of a variance.
+
+proc swaps(outer, inner: int; strides: openArray[seq[int]]): int =
+  ## NumPy's rule for two axes, one outside the other: 1 when the outer one goes inside, since
+  ## it has the smaller stride, -1 when it stays, 0 when no array says (a stride of 0). When
+  ## two arrays disagree it stays.
+  result = 0
+  var a = 0
+  while a < strides.len:
+    let so = abs(strides[a][outer])
+    let si = abs(strides[a][inner])
+    if so != 0 and si != 0:
+      if si <= so: result = -1
+      elif result == 0: result = 1
+    a = a + 1
+
+proc memoryOrder(shape: seq[int]; strides: openArray[seq[int]]): seq[int] =
+  ## The axes from the largest stride to the smallest, for arrays read in one shape: the order
+  ## of the loop, and of the answer. Empty when it is the reading order, the usual case.
+  result = @[]
+  let n = shape.len
+  var moves = false
+  var outer = 0
+  while outer < n - 1 and not moves:
+    if shape[outer] != 1:
+      var inner = outer + 1
+      while inner < n:
+        if shape[inner] != 1 and swaps(outer, inner, strides) == 1: moves = true
+        inner = inner + 1
+    outer = outer + 1
+  if not moves: return
+  # innermost first: an axis moves inwards past every axis with a larger stride
+  var order = newSeq[int](n)
+  var k = 0
+  while k < n:
+    order[k] = n - 1 - k
+    k = k + 1
+  k = 1
+  while k < n:
+    let axis = order[k]
+    var place = k
+    var at = k - 1
+    while at >= 0:
+      let other = order[at]
+      if shape[axis] != 1 and shape[other] != 1:
+        let s = swaps(axis, other, strides)
+        if s == -1: break
+        if s == 1: place = at
+      at = at - 1
+    var m = k
+    while m > place:
+      order[m] = order[m - 1]
+      m = m - 1
+    order[place] = axis
+    k = k + 1
+  k = n - 1
+  while k >= 0:
+    result.add order[k]
+    k = k - 1
+
+proc reordered(s, order: seq[int]): seq[int] =
+  ## A shape or strides with the axes in another order; as they are when the order is empty.
+  if order.len == 0: return s
+  result = newSeq[int](s.len)
+  var k = 0
+  while k < order.len:
+    result[k] = s[order[k]]
+    k = k + 1
+
+proc fresh(buf: Buffer; shape, order: seq[int]): CpuArray =
+  ## A buffer filled in the given order of the axes, as an array of that shape.
+  result = fresh(buf, shape)
+  if order.len > 0:
+    let steps = rowStrides(reordered(shape, order))
+    var k = 0
+    while k < order.len:
+      result.strides[order[k]] = steps[k]
+      k = k + 1
+
 # ---- Walking the items
 
 proc walk2(result: var Walk; shape, xs: seq[int]; xo: int; ys: seq[int]; yo: int) =
@@ -108,6 +192,10 @@ proc walk2(result: var Walk; shape, xs: seq[int]; xo: int; ys: seq[int]; yo: int
 
 proc walk1(result: var Walk; a: CpuArray) =
   walk2(result, a.shape, a.strides, a.offset, a.strides, a.offset)
+
+proc walkInOrder(result: var Walk; a: CpuArray; order: seq[int]) =
+  let strides = reordered(a.strides, order)
+  walk2(result, reordered(a.shape, order), strides, a.offset, strides, a.offset)
 
 proc emptyWalk(): Walk =
   result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: 0, j: 0, n: 1, si: 0, sj: 0,
@@ -648,7 +736,8 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   let x = a.buf
   let o = newBuffer(resultDType(op, x.dtype), size(a.shape))
   var w = emptyWalk()
-  walk1(w, a)
+  let order = memoryOrder(a.shape, [a.strides])
+  walkInOrder(w, a, order)
   if op == uIsnan or op == uIsfinite:
     if kind(x.dtype) == dkFloat: floatQuestion(op, w, x, o)
     elif op == uIsfinite:                      # a whole number is finite, and never a NaN
@@ -656,7 +745,7 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
       while k < o.b.len:
         o.b[k] = true
         k = k + 1
-    return fresh(o, a.shape)
+    return fresh(o, a.shape, order)
   case kind(x.dtype)
   of dkFloat:
     floatTrio(x, x, o):
@@ -673,7 +762,7 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   of dkBool:
     pairs(w): o.b[k] = not x.b[i]
   of dkComplex: discard
-  result = fresh(o, a.shape)
+  result = fresh(o, a.shape, order)
 
 # One procedure per family, so that each stays small: a JavaScript engine does not optimise a
 # function of thousands of lines, and one procedure with every loop of `binary` was ten times
@@ -757,15 +846,17 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   var w = emptyWalk()
   if sameShape(a.shape, b.shape):
     # the usual case: nothing to stretch
-    walk2(w, a.shape, a.strides, a.offset, b.strides, b.offset)
-    result = fresh(newBuffer(resultDType(op, x.dtype), size(a.shape)), a.shape)
+    let order = memoryOrder(a.shape, [a.strides, b.strides])
+    walk2(w, reordered(a.shape, order), reordered(a.strides, order), a.offset, reordered(b.strides, order), b.offset)
+    result = fresh(newBuffer(resultDType(op, x.dtype), size(a.shape)), a.shape, order)
   else:
     let shape = broadcastShapes(a.shape, b.shape)
     var ok = false
     let xs = broadcastStrides(a.shape, a.strides, shape, ok)
     let ys = broadcastStrides(b.shape, b.strides, shape, ok)
-    walk2(w, shape, xs, a.offset, ys, b.offset)
-    result = fresh(newBuffer(resultDType(op, x.dtype), size(shape)), shape)
+    let order = memoryOrder(shape, [xs, ys])
+    walk2(w, reordered(shape, order), reordered(xs, order), a.offset, reordered(ys, order), b.offset)
+    result = fresh(newBuffer(resultDType(op, x.dtype), size(shape)), shape, order)
   let o = result.buf
   case kind(x.dtype)
   of dkFloat:
@@ -872,7 +963,8 @@ proc astype*(a: CpuArray; to: DType; copy: bool): CpuArray {.canFail.} =
   let x = a.buf
   let o = newBuffer(to, size(a.shape))
   var w = emptyWalk()
-  walk1(w, a)
+  let order = memoryOrder(a.shape, [a.strides])
+  walkInOrder(w, a, order)
   case from0
   of dkFloat:
     case kind(to)
@@ -897,7 +989,7 @@ proc astype*(a: CpuArray; to: DType; copy: bool): CpuArray {.canFail.} =
     of dkFloat: unsignedToFloat(w, x, o)
     of dkComplex: discard
   of dkComplex: discard
-  result = fresh(o, a.shape)
+  result = fresh(o, a.shape, order)
 
 # ---- Indexed
 
@@ -1259,7 +1351,7 @@ proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
 proc select*(c, a, b: CpuArray): CpuArray {.canFail.} =
   ## For each item, the one of `a` where `c` is true and the one of `b` where it is false:
   ## what `where` asks for. `c` holds bools, `a` and `b` have one dtype, and the three shapes
-  ## broadcast. The condition is first read into one block in the shape of the answer, so that
+  ## broadcast. The condition is first read into one block, in the order of the answer, so that
   ## the loop walks two arrays, as every other loop here.
   ##
   ## ```nim
@@ -1275,17 +1367,19 @@ proc select*(c, a, b: CpuArray): CpuArray {.canFail.} =
   let shape = broadcastShapes(broadcastShapes(c.shape, a.shape), b.shape)
   var ok = false
   let cs = broadcastStrides(c.shape, c.strides, shape, ok)
-  let cond = copy(CpuArray(buf: c.buf, shape: shape, strides: cs, offset: c.offset, readOnly: true)).buf
   let xs = broadcastStrides(a.shape, a.strides, shape, ok)
   let ys = broadcastStrides(b.shape, b.strides, shape, ok)
+  let order = memoryOrder(shape, [cs, xs, ys])
+  let inOrder = reordered(shape, order)
+  let cond = copy(CpuArray(buf: c.buf, shape: inOrder, strides: reordered(cs, order), offset: c.offset, readOnly: true)).buf
   var w = emptyWalk()
-  walk2(w, shape, xs, a.offset, ys, b.offset)
+  walk2(w, inOrder, reordered(xs, order), a.offset, reordered(ys, order), b.offset)
   let x = a.buf
   let y = b.buf
   let o = newBuffer(x.dtype, size(shape))
   choosing(x, y, o):
     pairs(w): choose(k, cond.b[k], i, j)
-  result = fresh(o, shape)
+  result = fresh(o, shape, order)
 
 # ---- Reduced
 #
@@ -1309,22 +1403,20 @@ type
     core: seq[int]
     rows, rowStep, chunk: int
 
-proc foldPlan(w: var Walk; a: CpuArray; reduced: seq[bool]; gather: bool; g: var Gather) =
+proc foldPlan(w: var Walk; a: CpuArray; reduced: seq[bool]; gather: bool; g: var Gather; os: var seq[int]) =
   ## The walk of a reduction: `i` is the position in the array's buffer and `j` in the answer,
-  ## which is one block with the axes that are kept, in their order. A run whose step in the
+  ## which is one block with the axes that are kept, in the order they have in the array's
+  ## memory: `os` gets the answer's stride along each axis of the array. A run whose step in the
   ## answer (`sj`) is 0 is folded into one item. With `gather`, when folded runs make a row,
   ## the walk stops once per group of rows and `g` says where their items are from there.
   let n = a.shape.len
   g = Gather(core: @[], rows: 1, rowStep: 0, chunk: 1)
-  var os = newSeq[int](n)                  # the answer's stride along each axis of the array
+  os = newSeq[int](n)
   var strides = a.strides
-  var step = 1
-  var k = n - 1
-  while k >= 0:
+  var k = 0
+  while k < n:
     if a.shape[k] == 1: strides[k] = 0     # an axis of one item steps nowhere
-    elif not reduced[k]: os[k] = step
-    if not reduced[k]: step = step * a.shape[k]
-    k = k - 1
+    k = k + 1
   # the order of the axes, innermost first: the reading order, then (NumPy's rule) an axis
   # moves inwards past every axis with a larger stride
   var order = newSeq[int](n)
@@ -1350,6 +1442,14 @@ proc foldPlan(w: var Walk; a: CpuArray; reduced: seq[bool]; gather: bool; g: var
       m = m - 1
     order[place] = axis
     outer = outer + 1
+  var step = 1
+  k = 0
+  while k < n:
+    let axis = order[k]
+    if not reduced[axis] and a.shape[axis] != 1:
+      os[axis] = step
+      step = step * a.shape[axis]
+    k = k + 1
   # neighbours that continue each other, in the array and in the answer, become one run
   var lens: seq[int] = @[]
   var sis: seq[int] = @[]
@@ -1595,7 +1695,8 @@ proc reduce*(op: ReduceOp; a: CpuArray; axes: seq[int]; keepdims: bool): CpuArra
   var v = emptyValues(resultDType(op, x.dtype), shape)
   var w = emptyWalk()
   var g = Gather(core: @[], rows: 1, rowStep: 0, chunk: 1)
-  if size(a.shape) > 0: foldPlan(w, a, reduced, op == rSum and kind(x.dtype) == dkFloat, g)
+  var steps: seq[int] = @[]                # the answer's strides, along the axes of `a`
+  if size(a.shape) > 0: foldPlan(w, a, reduced, op == rSum and kind(x.dtype) == dkFloat, g, steps)
   let truth = op == rAny or op == rAll
   let start = (if op == rProd or op == rAll: 1 else: 0)
   if truth: v.i = filledInts(n, int64(start))
@@ -1622,6 +1723,12 @@ proc reduce*(op: ReduceOp; a: CpuArray; axes: seq[int]; keepdims: bool): CpuArra
   of dkComplex: discard
   result = emptyCpuArray()
   load(result, v)
+  var kept = 0
+  var k = 0
+  while k < steps.len:
+    if not reduced[k]: result.strides[kept] = steps[k]
+    if keepdims or not reduced[k]: kept = kept + 1
+    k = k + 1
 
 proc axisLast(n, axis: int): seq[int] =
   ## The permutation that moves an axis to the end, the others keeping their order.

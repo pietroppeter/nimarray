@@ -90,10 +90,17 @@ OPERATORS = {
 }
 
 
+# The one function of the standard whose name is a word of Nim's (decision 0045).
+RENAMED = {"var": "variance"}
+
+
 def nim_name(name: str) -> str:
-    """The standard's snake_case in camelCase; a double-underscore method keeps its name."""
+    """The standard's snake_case in camelCase, or the name it has instead; a double-underscore method
+    keeps its name."""
     if name.startswith("__"):
         return OPERATORS.get(name, name)
+    if name in RENAMED:
+        return RENAMED[name]
     head, *rest = name.split("_")
     return head + "".join(w.capitalize() for w in rest)
 
@@ -167,7 +174,7 @@ def main() -> int:
         "numpy": np.__version__,
         "functions": functions,
     }
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
     missing = [f for f in functions if (f["section"], f["name"]) not in kept]
     gone = [k for k in kept if k not in {(f["section"], f["name"]) for f in functions}]
     if check:

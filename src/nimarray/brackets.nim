@@ -5,6 +5,8 @@
 ##   Python's `a[0:1]` is one row. `a[0 ..< 2]` leaves the end out and is the same two rows.
 ## - `^1` is the last item, `^2` the one before. A negative number is not an index.
 ## - `_` is a whole axis: `a[_, 0]` is a column. `a[0 .. ^1, 0]` is the same in plain Nim.
+## - `_` is also an end left open: `a[2 .. _]` is from row 2 on, `a[_ .. 2]` up to row 2,
+##   included (`a[_ ..< 2]` leaves it out).
 ## - A step comes after a bar: `a[0 .. 5 | 2]`, `a[_ | 2]`, and backwards `a[^1 .. 0 | -1]`.
 ## - `newaxis` adds an axis of length 1.
 ## - An index out of the axis fails, as on a `seq`: nothing is clipped as Python clips a slice.
@@ -30,15 +32,17 @@ type
   Index* = object
     ## One index between the brackets, as a value: what `ix` makes of `1`, `^1`, `0 .. 2`,
     ## `_` or `newaxis`. `first` and `last` are both included, as in Nim; each may count from
-    ## the end (`^`).
+    ## the end (`^`). An end written `_` is open: it is where the walk along the axis starts
+    ## or stops, which `index` finds from the length and the sign of the step.
     kind*: IndexKind
     first*, last*, step*: int
     firstFromEnd*, lastFromEnd*: bool
+    firstOpen*, lastOpen*: bool
 
 const
-  wholeAxis* = Index(kind: ikWhole, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false)
+  wholeAxis* = Index(kind: ikWhole, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false)
     ## A whole axis, as an index: what `_` between the brackets stands for.
-  newaxis* = Index(kind: ikNewAxis, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false)
+  newaxis* = Index(kind: ikNewAxis, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false)
     ## A new axis of length 1, as an index: `a[newaxis]` is `expandDims(a, 0)`, and
     ## `a[_, newaxis]` turns a list into a column. NumPy's `np.newaxis`.
 
@@ -57,22 +61,22 @@ proc toIndex*(i: int): Index =
   ## [4, 5, 6]
   ## true 2
   ## ```
-  result = Index(kind: ikOne, first: i, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false)
+  result = Index(kind: ikOne, first: i, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false)
 
 proc toIndex*(i: BackwardsIndex): Index =
-  result = Index(kind: ikOne, first: int(i), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false)
+  result = Index(kind: ikOne, first: int(i), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: false)
 
 proc toIndex*(s: HSlice[int, int]): Index =
-  result = Index(kind: ikRange, first: s.a, last: s.b, step: 1, firstFromEnd: false, lastFromEnd: false)
+  result = Index(kind: ikRange, first: s.a, last: s.b, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false)
 
 proc toIndex*(s: HSlice[int, BackwardsIndex]): Index =
-  result = Index(kind: ikRange, first: s.a, last: int(s.b), step: 1, firstFromEnd: false, lastFromEnd: true)
+  result = Index(kind: ikRange, first: s.a, last: int(s.b), step: 1, firstFromEnd: false, lastFromEnd: true, firstOpen: false, lastOpen: false)
 
 proc toIndex*(s: HSlice[BackwardsIndex, BackwardsIndex]): Index =
-  result = Index(kind: ikRange, first: int(s.a), last: int(s.b), step: 1, firstFromEnd: true, lastFromEnd: true)
+  result = Index(kind: ikRange, first: int(s.a), last: int(s.b), step: 1, firstFromEnd: true, lastFromEnd: true, firstOpen: false, lastOpen: false)
 
 proc toIndex*(s: HSlice[BackwardsIndex, int]): Index =
-  result = Index(kind: ikRange, first: int(s.a), last: s.b, step: 1, firstFromEnd: true, lastFromEnd: false)
+  result = Index(kind: ikRange, first: int(s.a), last: s.b, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: false)
 
 proc toIndex*(i: Index): Index =
   result = i
@@ -109,6 +113,43 @@ proc before*(last: int): int =
 
 proc before*(last: BackwardsIndex): BackwardsIndex =
   result = BackwardsIndex(int(last) + 1)
+
+proc startingAt*(first: int): Index =
+  ## A range with no end written, from `first` to the end of the axis: what `a[2 .. _]` is.
+  ## With a negative step the walk goes down, and ends at the first item.
+  ##
+  ## ```nim
+  ## let a = arange(6)
+  ## echo index(a, [startingAt(2)]), " ", a[2 .. _], " ", a[^2 .. _]
+  ## echo a[1 .. _ | 2], " ", a[2 .. _ | -1]
+  ## ```
+  ## ```text
+  ## [2, 3, 4, 5] [2, 3, 4, 5] [4, 5]
+  ## [1, 3, 5] [2, 1, 0]
+  ## ```
+  result = Index(kind: ikRange, first: first, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: true)
+
+proc startingAt*(first: BackwardsIndex): Index =
+  result = Index(kind: ikRange, first: int(first), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: true)
+
+proc upTo*(last: int): Index =
+  ## A range with no start written, from the start of the axis up to `last`, included: what
+  ## `a[_ .. 2]` is. `a[_ ..< 2]` leaves the end out: it is `upTo(before(2))`. With a negative
+  ## step the walk goes down, and starts at the last item.
+  ##
+  ## ```nim
+  ## let a = arange(6)
+  ## echo index(a, [upTo(2)]), " ", a[_ .. 2], " ", a[_ ..< 2], " ", a[_ .. ^2]
+  ## echo a[_ .. 4 | 2], " ", a[_ .. 3 | -1]
+  ## ```
+  ## ```text
+  ## [0, 1, 2] [0, 1, 2] [0, 1] [0, 1, 2, 3, 4]
+  ## [0, 2, 4] [5, 4, 3]
+  ## ```
+  result = Index(kind: ikRange, first: 0, last: last, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: true, lastOpen: false)
+
+proc upTo*(last: BackwardsIndex): Index =
+  result = Index(kind: ikRange, first: 0, last: int(last), step: 1, firstFromEnd: false, lastFromEnd: true, firstOpen: true, lastOpen: false)
 
 proc stepped*(i: Index; step: int): Index {.canFail.} =
   ## The range or whole axis `i`, taking one item every `step`: what the bar is,
@@ -172,10 +213,13 @@ proc index*(a: Array; indices: openArray[Index]): Array {.canFail.} =
       # `0 ..< 0` is `0 .. -1`: an empty range, as on a seq. Any other negative number fails
       if i.first < 0 or i.last < -1 or (i.lastFromEnd and i.last < 0):
         fail("a negative number is not an index between the brackets. The last item is ^1")
-      let first = if i.firstFromEnd: n - i.first else: i.first
-      let last = if i.lastFromEnd: n - i.last else: i.last
-      let text = (if i.firstFromEnd: "^" else: "") & $i.first & " .. " &
-                 (if i.lastFromEnd: "^" else: "") & $i.last
+      var first = if i.firstFromEnd: n - i.first else: i.first
+      var last = if i.lastFromEnd: n - i.last else: i.last
+      # an open end is where the walk starts or stops: the other way round when it goes down
+      if i.firstOpen: first = (if i.step > 0: 0 else: n - 1)
+      if i.lastOpen: last = (if i.step > 0: n - 1 else: 0)
+      let text = (if i.firstOpen: "_" elif i.firstFromEnd: "^" & $i.first else: $i.first) & " .. " &
+                 (if i.lastOpen: "_" elif i.lastFromEnd: "^" & $i.last else: $i.last)
       if i.step > 0:
         # first, first + step, ... up to last; `2 .. 1` is empty, as on a seq
         if first < 0 or first > n or last < -1 or last >= n:
@@ -233,18 +277,19 @@ proc assign*(a: Array; indices: openArray[Index]; value: bool) {.canFail.} =
 template `[]`*(a: Array; i: untyped): Array =
   ## The brackets, as Nim writes them (decisions 0026 and 0027). A whole number takes one item
   ## and its axis goes; `..` is a range **with its end**; `^1` is the last; `_` is a whole
-  ## axis; a step comes after a bar; `newaxis` adds an axis. The answer is a view: it shares
+  ## axis, or the end of a range left open (`1 .. _`); a step comes after a bar; `newaxis` adds an axis. The answer is a view: it shares
   ## the numbers. Up to six indices; `index` takes any number.
   ##
   ## **Coming from Python**: `a[0 .. 2]` is three rows, where `a[0:2]` is two (write
   ## `a[0 ..< 2]` for those); the last row is `a[^1]`, and `a[-1]` fails; `a[:, 0]` is
-  ## `a[_, 0]`; a range that runs past the end fails, where Python's slice stops quietly.
+  ## `a[_, 0]` and `a[1:]` is `a[1 .. _]`; a range that runs past the end fails, where Python's slice stops quietly.
   ##
   ## ```nim
   ## let a = reshape(arange(12), @[3, 4])
   ## echo a[1], " ", a[1, 2], " ", a[^1, ^1]
   ## echo a[0 .. 1, 1 .. 2], " ", a[0 ..< 2, 1 ..< 3]
   ## echo a[_, 0], " ", a[0 .. ^1, 0]
+  ## echo a[1 .. _, 0], " ", a[_ ..< 2, 0]
   ## echo a[_ | 2, 1 .. ^1 | 2]
   ## echo shape(a[_, newaxis]), " ", fails(a[-1]), " ", fails(a[0 .. 3])
   ## ```
@@ -252,6 +297,7 @@ template `[]`*(a: Array; i: untyped): Array =
   ## [4, 5, 6, 7] 6 11
   ## [[1, 2], [5, 6]] [[1, 2], [5, 6]]
   ## [0, 4, 8] [0, 4, 8]
+  ## [4, 8] [0, 4]
   ## [[1, 3], [9, 11]]
   ## @[3, 1, 4] true true
   ## ```
