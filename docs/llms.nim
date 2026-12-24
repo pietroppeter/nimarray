@@ -27,6 +27,11 @@ const toKnow = """
 - A program starts with `import nimarray`: it exports everything a user needs.
 - Names are the standard's, in camelCase: `unique_values` is `uniqueValues`.
 - NumPy says the values: where nimarray and NumPy disagree, nimarray is wrong.
+- An operator is a function under another name: `a + b` is `add(a, b)`. `*` multiplies element
+  by element; the matrix product is `a ∙ b` (U+2219) or `matmul(a, b)`. `//` and `%` round
+  down, as Python's.
+- The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis.
+  What they give is a view, one element included.
 - The Reference is made from the source and its examples are run on every push: trust it over
   what you remember of NumPy or of other Nim libraries.
 """

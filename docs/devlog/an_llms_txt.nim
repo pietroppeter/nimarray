@@ -133,7 +133,7 @@ from the place that already has it.
 | the modules and what each is | the source, by `tools/apidoc.nim` |
 | the living pages | `sitePages` in `docs/site.nim` |
 | the posts | the first two lines of each post |
-| the summary and four things to know first | written by hand, in `docs/llms.nim` |
+| the summary and the things to know first | written by hand, in `docs/llms.nim` |
 
 Two pieces of this are new.
 
@@ -164,10 +164,12 @@ integers are added as `int64`, so the sum does not wrap around.""")
   echo fileName("nimarray/backends/cpu")
 
 nbText: """
-What is still written by hand is short: the summary and four lines an agent should know
+What is still written by hand is short: the summary and a few lines an agent should know
 before it writes a program. They are in `docs/llms.nim`, and the rule for them is now in
 AGENTS.md: a pull request that changes the public interface reads them and changes what is no
-longer true. The next such pull request is the one for operators and brackets.
+longer true. The rule was needed before this was merged: the step *Operators and brackets*
+landed while this post was being written, and the lines on operators and on brackets were
+added here by hand.
 
 ## The check
 
@@ -278,8 +280,7 @@ has nothing to do with links, so it is a tool of its own.
    date as the library moves (Pietro, 24 December 2026) and how, and what the check fails on.
 3. **The home page's cards and `llms.txt` share one list**, `sitePages`.
 4. **For the steps that follow.** The user guide becomes the first link of `llms.txt` and gets
-   a Markdown twin. The step for operators and brackets changes the four lines to know first.
-   The doc comment of `uniqueValues` should say its order is not NumPy's (noted on the roadmap).
+   a Markdown twin. The doc comment of `uniqueValues` should say its order is not NumPy's (noted on the roadmap).
 5. **Nothing in `src/`.**
 
 ## Sources
