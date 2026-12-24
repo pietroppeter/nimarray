@@ -1,0 +1,28 @@
+{
+ "about": "Sizes of the sketches written by sketch.py, in characters, from the source at 912cc33.",
+ "names": 258,
+ "examples": 230,
+ "api_md_chars": 112004,
+ "api_index_chars": 18315,
+ "api_md_modules": {
+  "nimarray/backend": 12898,
+  "nimarray/backends/cpu": 12012,
+  "nimarray/backends/tape": 6458,
+  "nimarray/compat/failing": 2336,
+  "nimarray/compat/single": 769,
+  "nimarray/concepts": 3799,
+  "nimarray/dtypes": 3092,
+  "nimarray/functions": 30646,
+  "nimarray/kernels": 6764,
+  "nimarray/ops": 2638,
+  "nimarray/reshaping": 976,
+  "nimarray/scalars": 2269,
+  "nimarray/shapes": 5425,
+  "nimarray/values": 3186,
+  "nimarray/version": 253
+ },
+ "api_json_chars": 203694,
+ "llms_txt_chars": 4924,
+ "llms_txt_links": 22,
+ "posts": 15
+}

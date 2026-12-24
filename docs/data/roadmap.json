@@ -230,13 +230,40 @@
           "what": "A research article Pietro asked for (24 December 2026): a standard setup for the agents that read the site, such as an llms.txt. What llms.txt is and who reads it; what Posit's Great Docs does for agents and for human readers that this site lacks; what other documentation tools do; what the site gives an agent today, measured. It ends with options, a recommendation and the roadmap steps that would build them. Research and a plan: it builds nothing on the site.",
           "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, says how they fit with the user guide and the guide for agents, and adds the steps that would build them to the roadmap.",
           "owner": "Research docs for agents",
-          "status": "started"
+          "status": "done",
+          "post": "docs-for-agents",
+          "pr": "65"
+        },
+        {
+          "id": "llms-txt",
+          "kind": "tooling",
+          "title": "An llms.txt, and the Reference in Markdown",
+          "what": "Proposed by Docs that agents can read (option B; decision 0031, which waits for Pietro). The site serves an llms.txt at its root, in the format of the proposal's version 2.1, written at build time from data the site already has; the Reference as Markdown (an index of one line per name and a file per module) and as JSON, from tools/apidoc.nim, as tabelline does; every page names the llms.txt in its head, and its Markdown twin where it has one. A file meant for an agent is read whole in one fetch: the Reference as one file is already too long for the tool the post tried.",
+          "done_when": "The files are on the site, CI checks that every link of llms.txt leads somewhere and that no file for agents is longer than the limit, and an agent given only the address of llms.txt answers three questions about the API, the last name of the Reference among them. The change to CI comes with what it costs.",
+          "status": "planned"
+        },
+        {
+          "id": "site-search",
+          "kind": "tooling",
+          "title": "Search on the site",
+          "what": "Proposed by Docs that agents can read: what a Great Docs site gives a person and ours lacks. A reader finds a name of the Reference, a decision or a post by typing. The index is made when the site is built and is a local asset, and the code that searches is Nim compiled by nim js, as the interactive figures are.",
+          "done_when": "Every page has the search, it finds a name of the Reference and a word of a post, it works at 390px in both modes, and no asset is remote.",
+          "status": "planned"
+        },
+        {
+          "id": "markdown-pages",
+          "needs": ["llms-txt", "user-guide"],
+          "kind": "tooling",
+          "title": "Pages in Markdown, with a button to copy them",
+          "what": "Proposed by Docs that agents can read (option C, for the living pages; decision 0031, which waits for Pietro). The user guide and the other living pages are also served as Markdown, each named in the head of its page and linked from llms.txt, with a button on the page to copy it, as Great Docs, ExDoc and pkgdown do. Each block of docs/blocks.nim says how it is written in Markdown. The dated posts stay as they are.",
+          "done_when": "The living pages have a Markdown twin that reads well without the page, the button copies it, and a new block cannot be added without its Markdown.",
+          "status": "planned"
         },
         {
           "id": "agents-guide",
           "kind": "tooling",
           "title": "A guide for agents that use nimarray",
-          "what": "A living page for a coding agent asked to write a program with nimarray, as the page For agents building nimarray is for one changing the library: how to add it to a project, the few idioms to follow, the traps agents meet, and where the Reference and the user guide answer the rest. It holds what those pages do not say and copies neither. A step down the road (Pietro, 24 December 2026): it comes after the user guide, when there is enough to use.",
+          "what": "A living page for a coding agent asked to write a program with nimarray, as the page For agents building nimarray is for one changing the library: how to add it to a project, the few idioms to follow, the traps agents meet, and where the Reference and the user guide answer the rest. It holds what those pages do not say and copies neither. Proposed by Docs that agents can read (decision 0031, which waits for Pietro): it is written as a skill, skills/nimarray/SKILL.md; the page is that file rendered, as For agents building nimarray is AGENTS.md rendered, the same file installs in an agent (the repository as a plugin, as tabelline), and a rule enters it with a case that fails without it. A step down the road (Pietro, 24 December 2026): it comes after the user guide, when there is enough to use.",
           "done_when": "The page builds, its examples run in CI, an agent that has only the page writes a small program that compiles on Nim and on Nimony, and the page has its card on the home page under Use it.",
           "status": "planned"
         },

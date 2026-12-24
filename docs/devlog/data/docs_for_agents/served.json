@@ -1,0 +1,33 @@
+{
+ "about": "Sizes in bytes of what two sites built with Great Docs serve to agents, fetched by served.py on 24 December 2026.",
+ "sites": {
+  "Great Docs": {
+   "url": "https://posit-dev.github.io/great-docs/",
+   "llms.txt": 11500,
+   "llms-full.txt": 1117191,
+   "skill.md": 12563,
+   ".well-known/agent-skills/index.json": 3528,
+   "objects.inv": 2930,
+   "llms_links": 81,
+   "llms_links_md": 79,
+   "skills": 5
+  },
+  "Great Tables": {
+   "url": "https://posit-dev.github.io/great-tables/",
+   "llms.txt": 43427,
+   "llms-full.txt": 1834407,
+   "skill.md": 13917,
+   ".well-known/agent-skills/index.json": 1976,
+   "objects.inv": 5112,
+   "llms_links": 280,
+   "llms_links_md": 280,
+   "skills": 3
+  }
+ },
+ "page": {
+  "url": "https://posit-dev.github.io/great-docs/user-guide/llms-txt.html",
+  "html": 134317,
+  "markdown": 11066,
+  "names_its_markdown": true
+ }
+}
