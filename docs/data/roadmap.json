@@ -174,7 +174,7 @@
           "id": "functions",
           "kind": "build",
           "title": "The first thirty functions",
-          "what": "The functions of the standard that a logistic regression needs: creation, elementwise maths, reductions, a matrix product, indexing.",
+          "what": "The first functions are picked by use (Pietro, 24 December 2026): the names most libraries call, in the standard's spelling, taken in order from the ranking of the post Where arrays are used (docs/devlog/data/where_arrays_are_used/survey.json). It starts with creation (asarray, zeros, empty, arange, ones, full, linspace), the reductions (any, all, sum, mean, max, min), where, concat, isnan and the types. What a logistic regression needs and the ranking puts lower (a matrix product, indexing) is added, because milestone M2 depends on it.",
           "done_when": "Each is done in the coverage map: NumPy's values on both compilers.",
           "status": "planned"
         },
