@@ -11,7 +11,7 @@
       "id": "M2",
       "title": "An array for logistic regression",
       "after": "1",
-      "proof": "The functions a logistic regression needs return NumPy's values on Nim and on Nimony, and the random numbers are NumPy's Mersenne Twister bit for bit."
+      "proof": "The functions a logistic regression needs return NumPy's values on Nim, on Nimony and on JavaScript, and a seed gives NumPy's random numbers: the same bits on the three targets for uniform floats, whole numbers, shuffles and choices; for normal and exponential draws the same bits compiled to C on Linux, and within 3 units in the last place in JavaScript and on Nimony (100,000 draws of each)."
     },
     {
       "id": "M3",
@@ -282,9 +282,11 @@
           "kind": "plan",
           "title": "Milestone M2, and a look back at phase 1",
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
-          "done_when": "The steps random and open-backends are merged, the post is on the site with the proof run in it, and Pietro has read the retrospective and answered what it asks.",
-          "status": "started",
-          "owner": "Set up the nimarray stage"
+          "done_when": "The steps random and open-backends are merged, and the post is on the site with the proof run in it. Pietro handed over the evening's decisions, so he reads the retrospective, and the question it asks, after it ships.",
+          "status": "done",
+          "owner": "Set up the nimarray stage",
+          "post": "milestone-two",
+          "pr": "102"
         }
       ]
     },
@@ -591,8 +593,7 @@
       "outline": true,
       "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
-        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
-        "Whether the set of backends opens here or earlier: the step open-backends is in phase 1. The Arraymancer bridge and the C ABI it stands on are steps of this phase (Pietro, 24 December 2026)."
+        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim."
       ],
       "steps": [
         {
