@@ -14,6 +14,7 @@
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
 ## - `nbArray a, caption`: a nimarray array, drawn by the library
 ## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
+## - `nbShown code, printed`: Nim code and what it prints, run elsewhere (the user guide's examples)
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
 ## - `status(s)`: a status as Markdown-safe text for a table cell
@@ -535,6 +536,24 @@ template nbFigure*(tcaption: string, body: untyped) =
   let figureSvg: string = block:
     body
   nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
+
+newNbBlock(NbShown):
+  code: string
+  printed: string
+  toHtml:
+    "<pre><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>" &
+      (if blk.printed.len > 0: "<pre class=\"nb-output\">" & esc(blk.printed) & "</pre>" else: "")
+
+template nbShown*(tcode, tprinted: string) =
+  ## Nim code and what it prints, for code that was run somewhere else than in the page: the
+  ## examples of the user guide, which `tools/guide.nim` runs on the three targets. It looks
+  ## as `nbCode` does.
+  nb.add newNbShown(code = tcode.strip, printed = tprinted.strip(leading = false))
+
+template nbAppScriptJs*(tjs: string) =
+  ## The script of an interactive figure, as JavaScript that was already compiled from Nim
+  ## (`nbAppScript` compiles a file beside the notebook).
+  nb.add newNbAppScript(js = tjs)
 
 template nbMermaid*(text: string, caption = "") =
   ## A diagram drawn by nimaki from Mermaid text when the page is built, in the colours of the

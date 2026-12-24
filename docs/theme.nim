@@ -521,6 +521,14 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-legend { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; line-height: 1.4; }
 .app-legend li { display: flex; gap: .6rem; align-items: flex-start; }
 .app-legend svg { flex: none; }
+/* the examples of the user guide, run in the reader's browser: one line each */
+.guide-run { gap: .2rem; }
+.guide-run li { display: block; padding: .1rem .6rem; border-left: 3px solid var(--line); font-size: .84rem; }
+.guide-run li.same { border-color: var(--success); }
+.guide-run li.differs { border-color: var(--warning); background: var(--warning-soft); }
+.guide-run li b { font-family: var(--mono); font-weight: 600; }
+.guide-run li pre { display: none; margin: .3rem 0; padding: .4rem .6rem; font: 400 12.5px/1.5 var(--mono); }
+.guide-run li.differs pre { display: block; }
 .app-steps { margin: .4rem 0 .5rem; padding-left: 1.3rem; font-size: .92rem; line-height: 1.45; }
 .app-steps li { margin: .2rem 0; }
 .arr .hit rect { stroke: var(--ink); stroke-width: 2; }

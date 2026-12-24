@@ -30,6 +30,8 @@ type
     kind*: NoteKind     ## the colour of its card
 
 const sitePages* = [
+  SitePage(group: "Use it", title: "User guide", href: "guide/", cadence: "kept up to date", kind: nkNim,
+           what: "Where to start: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is. Its examples run on Nim 2, on JavaScript and on Nimony."),
   SitePage(group: "Use it", title: "Reference", href: "api/", cadence: "kept up to date", kind: nkNim,
            what: "Every name nimarray exports, with its signature and a small example, read from the source."),
   SitePage(group: "Use it", title: "Coverage map", href: "coverage/", cadence: "kept up to date", kind: nkNim,
