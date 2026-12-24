@@ -1,0 +1,199 @@
+## NumPy's values for `imul`: written by tools/reference.py, do not edit.
+## The text is read by tools/referee.nim; the page The referee explains the format.
+const imulCases* = """
+nimarray-reference 1
+numpy 2.5.5
+function imul
+case float64/3x4
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str whole
+in x2 float64 3,4 : bfe455afc506df6c bff5209776b86a2e 3ffa5d4f740babce bff1d66514004f34 bfcd375572316570 bfca9a0b5352a150 bffaf5303a14bbe0 3ff142a9ec166fcc bff899d01cbf4cb8 3ffa11a2a51c30d6 bffa401784601dda bffcc09db61151e0
+out float64 3,4 : 3fc23c209ac77e0c bff506bb8ab56b67 4008a2cbdd557136 bffcbdccd8007d3e bfda0a2fef7ec4c0 bfafee95ab766db1 c00012daad27fa15 bff92c007f34a866 c002e998a4e24adf bffbf2580e60a1a8 c00280ddd386ece4 3fc740a3ff8ee7c9
+case float64/3x4-row
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str whole
+in x2 float64 4 : bff3215f3125c90e bfeb3730b1d3ed08 3ffda9d7cebd4742 3fe137613460ebb4
+out float64 3,4 : 3fd127a67ee81894 bfeb15e11aa40ce7 400bb7f52ff17705 3febbd9487e86f83 c0010cef15c8d272 bfd0559bef0d60dc 4001afda01a5a31b bfe91b8bb4ffef18 bffd69f24d7c3f20 3fed2d0b3d3bace8 4004e8c1dc64a47a bfabd8a0cf0a70f6
+case float64/3x4-number
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str whole
+arg x2 int 3
+out float64 3,4 : bfe5858c02258fac 4007e29ff6f53fa0 40166d2c3962b3dc 401355e4666337dc 401564079f6db8ad 3feccf157eb64c08 400c9ec1b92deb92 c0118014e0315e68 401273594dc828ec c009ba8ef827b174 4010eaca4907e5ea bfd368beb5cbfb78
+case float64/3x4-reversed
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str reversed
+in x2 float64 3,4 : bfe455afc506df6c bff5209776b86a2e 3ffa5d4f740babce bff1d66514004f34 bfcd375572316570 bfca9a0b5352a150 bffaf5303a14bbe0 3ff142a9ec166fcc bff899d01cbf4cb8 3ffa11a2a51c30d6 bffa401784601dda bffcc09db61151e0
+out float64 3,4 : bfef43fed0a5c798 3ff6a62d8ccc108c 400295764af473d4 3fbcd9d2f1d49203 bfda0a2fef7ec4c0 bfafee95ab766db1 c00012daad27fa15 bff92c007f34a866 3fd60f79fde2ab59 3ff9f1ba5ae27a5e c008877e586b44de c0072a0dff364634
+case float64/3x4-every-second-number
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str every-second
+arg x2 int 3
+out float64 2,4 : bfe5858c02258fac 4007e29ff6f53fa0 40166d2c3962b3dc 401355e4666337dc 401273594dc828ec c009ba8ef827b174 4010eaca4907e5ea bfd368beb5cbfb78
+case float64/3x4-0.3
+tol 0
+in x1 float64 3,4 : bfccb21002dcbf90 3fefd8d54946ff80 3ffde6e5a1d8efd0 3ff9c7db332ef526 3ffc855f7f3cf63c 3fd334b8ff2432b0 3ff31481261e9d0c bff755712aec7de0 3ff899cc67b58be6 bff12709fac520f8 3ff68e630c0a87e2 bfb9e0fe47baa4a0
+arg view str whole
+arg x2 float 3fd3333333333333
+out float64 3,4 : bfb137a334ead956 3fd31bb32bf76619 3fe1f0f02de88fe3 3fdeefd3d705262d 3fe11cd2e5f1608a 3fb70c11322b7006 3fd6e567c757efa8 bfdc002166b563d9 3fdd855bafa6a7e0 bfd4953f2cec8df6 3fdb1143a80ca30f bf9f0dfdefacc58c
+case float32/3x4
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str whole
+in x2 float32 3,4 : 3e97140f bf8c23cc 3f7123a6 bf2f7e12 3fb9f63f bfcf93d4 3e709ec7 bc061f38 3f3f9305 3f3c8eb2 bfff14f5 3fbb596f
+out float32 3,4 : 3ca8b0e1 be323486 bf260a5b 3f855982 c02e353a 4036edb6 3e1213ce bbdbaf13 3f984138 beefba36 bf018b0b bf93b7f8
+case float32/3x4-row
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str whole
+in x2 float32 4 : 3f51176e 3fb81f22 3f025f8e 3fa90ab6
+out float32 3,4 : 3d69779b 3e6a222a beb38a97 c00072b5 bfc3e027 c022420b 3e9e4bb7 3f8a70b8 3fa62d3b bf6a167c 3e046b81 bf8548a6
+case float32/3x4-number
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str whole
+arg x2 int 3
+out float32 3,4 : 3e566218 3ef426dc c004346e c091e49f c0b3dd47 c0a9336b 3fe91f0f 401d3e0c 409897d5 bff41aae 3f43039e c01762b1
+case float32/3x4-reversed
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str reversed
+in x2 float32 3,4 : 3e97140f bf8c23cc 3f7123a6 bf2f7e12 3fb9f63f bfcf93d4 3e709ec7 bc061f38 3f3f9305 3f3c8eb2 bfff14f5 3fbb596f
+out float32 3,4 : 3ef02409 3f322ba2 3e74ecbf 3f0a5eb0 c02e353a 4036edb6 3e1213ce bbdbaf13 3d55e869 3defc62c 3fafa410 c00e5bf5
+case float32/3x4-every-second-number
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str every-second
+arg x2 int 3
+out float32 2,4 : 3e566218 3ef426dc c004346e c091e49f 409897d5 bff41aae 3f43039e c01762b1
+case float32/3x4-0.3
+tol 0
+in x1 float32 3,4 : 3d8eec10 3e22c493 bf3045e8 bfc28629 bfefd1b4 bfe199e4 3f1b6a0a 3f51a810 3fcb751c bf22bc74 3e820269 bf49d8ec
+arg view str whole
+arg x2 float 3fd3333333333333
+out float32 3,4 : 3cab81ad 3d43524b be538717 bee96dcb bf0fe439 bf075c56 3e3a7f40 3e7b967a 3ef42622 be43488c 3d9c02e5 be723782
+case int8/3x4
+tol 0
+in x1 int8 3,4 : 127 -128 37 65 -96 90 66 -74 -85 46 82 -32
+arg view str whole
+in x2 int8 3,4 : 127 -128 13 -2 -27 87 84 80 92 82 -81 -61
+out int8 3,4 : 1 0 -31 126 32 -106 -88 -32 116 -68 14 -96
+case int8/3x4-row
+tol 0
+in x1 int8 3,4 : 127 -128 37 65 -96 90 66 -74 -85 46 82 -32
+arg view str whole
+in x2 int8 4 : 127 -128 -8 -61
+out int8 3,4 : 1 0 -40 -125 96 0 -16 -94 -43 0 112 -96
+case int8/3x4-number
+tol 0
+in x1 int8 3,4 : 127 -128 37 65 -96 90 66 -74 -85 46 82 -32
+arg view str whole
+arg x2 int 3
+out int8 3,4 : 125 -128 111 -61 -32 14 -58 34 1 -118 -10 -96
+case int8/3x4-reversed
+tol 0
+in x1 int8 3,4 : 127 -128 37 65 -96 90 66 -74 -85 46 82 -32
+arg view str reversed
+in x2 int8 3,4 : 127 -128 13 -2 -27 87 84 80 92 82 -81 -61
+out int8 3,4 : -43 0 42 64 32 -106 -88 -32 -92 0 75 -125
+case int8/3x4-every-second-number
+tol 0
+in x1 int8 3,4 : 127 -128 37 65 -96 90 66 -74 -85 46 82 -32
+arg view str every-second
+arg x2 int 3
+out int8 2,4 : 125 -128 111 -61 1 -118 -10 -96
+case int64/3x4
+tol 0
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 91 8 69 31 77 -26 -67 41 48 90
+arg view str whole
+in x2 int64 3,4 : 9223372036854775807 -9223372036854775808 -11 40 -16 46 -84 68 39 5 -55 -70
+out int64 3,4 : 1 0 -1001 320 -1104 1426 -6468 -1768 -2613 205 -2640 -6300
+case int64/3x4-row
+tol 0
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 91 8 69 31 77 -26 -67 41 48 90
+arg view str whole
+in x2 int64 4 : 9223372036854775807 -9223372036854775808 93 63
+out int64 3,4 : 1 0 8463 504 9223372036854775739 -9223372036854775808 7161 -1638 -9223372036854775741 -9223372036854775808 4464 5670
+case int64/3x4-number
+tol 0
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 91 8 69 31 77 -26 -67 41 48 90
+arg view str whole
+arg x2 int 3
+out int64 3,4 : 9223372036854775805 -9223372036854775808 273 24 207 93 231 -78 -201 123 144 270
+case int64/3x4-reversed
+tol 0
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 91 8 69 31 77 -26 -67 41 48 90
+arg view str reversed
+in x2 int64 3,4 : 9223372036854775807 -9223372036854775808 -11 40 -16 46 -84 68 39 5 -55 -70
+out int64 3,4 : -9223372036854775741 -9223372036854775808 -528 3600 -1104 1426 -6468 -1768 9223372036854775769 -9223372036854775808 -5005 -560
+case int64/3x4-every-second-number
+tol 0
+in x1 int64 3,4 : 9223372036854775807 -9223372036854775808 91 8 69 31 77 -26 -67 41 48 90
+arg view str every-second
+arg x2 int 3
+out int64 2,4 : 9223372036854775805 -9223372036854775808 273 24 -201 123 144 270
+case uint8/3x4
+tol 0
+in x1 uint8 3,4 : 255 0 73 35 51 78 53 67 31 80 53 61
+arg view str whole
+in x2 uint8 3,4 : 255 0 28 9 69 63 93 32 66 11 65 28
+out uint8 3,4 : 1 0 252 59 191 50 65 96 254 112 117 172
+case uint8/3x4-row
+tol 0
+in x1 uint8 3,4 : 255 0 73 35 51 78 53 67 31 80 53 61
+arg view str whole
+in x2 uint8 4 : 255 0 79 5
+out uint8 3,4 : 1 0 135 175 205 0 91 79 225 0 91 49
+case uint8/3x4-number
+tol 0
+in x1 uint8 3,4 : 255 0 73 35 51 78 53 67 31 80 53 61
+arg view str whole
+arg x2 int 3
+out uint8 3,4 : 253 0 219 105 153 234 159 201 93 240 159 183
+case uint8/3x4-reversed
+tol 0
+in x1 uint8 3,4 : 255 0 73 35 51 78 53 67 31 80 53 61
+arg view str reversed
+in x2 uint8 3,4 : 255 0 28 9 69 63 93 32 66 11 65 28
+out uint8 3,4 : 225 0 204 37 191 50 65 96 190 0 137 212
+case uint8/3x4-every-second-number
+tol 0
+in x1 uint8 3,4 : 255 0 73 35 51 78 53 67 31 80 53 61
+arg view str every-second
+arg x2 int 3
+out uint8 2,4 : 253 0 219 105 93 240 159 183
+case uint64/3x4
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 68 13 3 41 66 69 73 30 78 76
+arg view str whole
+in x2 uint64 3,4 : 18446744073709551615 0 10 47 77 83 69 2 0 20 99 11
+out uint64 3,4 : 1 0 680 611 231 3403 4554 138 0 600 7722 836
+case uint64/3x4-row
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 68 13 3 41 66 69 73 30 78 76
+arg view str whole
+in x2 uint64 4 : 18446744073709551615 0 32 94
+out uint64 3,4 : 1 0 2176 1222 18446744073709551613 0 2112 6486 18446744073709551543 0 2496 7144
+case uint64/3x4-number
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 68 13 3 41 66 69 73 30 78 76
+arg view str whole
+arg x2 int 3
+out uint64 3,4 : 18446744073709551613 0 204 39 9 123 198 207 219 90 234 228
+case uint64/3x4-reversed
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 68 13 3 41 66 69 73 30 78 76
+arg view str reversed
+in x2 uint64 3,4 : 18446744073709551615 0 10 47 77 83 69 2 0 20 99 11
+out uint64 3,4 : 18446744073709551543 0 780 3572 231 3403 4554 138 0 0 6732 143
+case uint64/3x4-every-second-number
+tol 0
+in x1 uint64 3,4 : 18446744073709551615 0 68 13 3 41 66 69 73 30 78 76
+arg view str every-second
+arg x2 int 3
+out uint64 2,4 : 18446744073709551613 0 204 39 219 90 234 228
+"""

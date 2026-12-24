@@ -103,7 +103,11 @@ for s in sections:
     if f["accuracy"].getStr == "exact": cell.add " · exact"
     if f["kind"].getStr != "function": cell.add " · " & f["kind"].getStr
     if f["note"].getStr.len > 0: cell.add "<br>" & f["note"].getStr
-    let n = if f["kind"].getStr == "function": cases.getOrDefault(name) else: 0
+    # the brackets have cases under the names the referee gives them
+    let n = if f["kind"].getStr == "function": cases.getOrDefault(name)
+            elif name == "__getitem__": cases.getOrDefault("getitem")
+            elif name == "__setitem__": cases.getOrDefault("setitem") + cases.getOrDefault("setitem_overlap")
+            else: 0
     rows.add Row(name: cell, cases: (if n > 0: $n else: ""), status: status(toStatus(f["status"].getStr)))
   let t = tabella(rows):
     colsLabel {"name": "in nimarray"}

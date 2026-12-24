@@ -3,8 +3,8 @@
     {
       "name": "nimony",
       "set": "by Nimony itself",
-      "chooses": "What differs on Nimony: where `echo` and `quit` are imported from (`std/syncio`), and how an error is declared: `ArrayError` is a `ref object of Exception` there, and `{.canFail.}` is `raises: ArrayError` (decision 0019).",
-      "read": "`src/nimarray/compat/failing.nim`, `src/nimarray/compat/canfail.nim`, `tests/all.nim`, the tools that print",
+      "chooses": "What differs on Nimony: where `echo` and `quit` are imported from (`std/syncio`), and how an error is declared: `ArrayError` is a `ref object of Exception` there, and `{.canFail.}` is `raises: ArrayError` (decision 0019). And how the brackets look at a program's text: a plugin there, a macro on Nim 2 (the page Nim 2 and Nimony).",
+      "read": "`src/nimarray/compat/failing.nim`, `src/nimarray/compat/canfail.nim`, `src/nimarray/compat/syntax.nim`, `tests/all.nim`, the tools that print",
       "ci": "the job *nimony*"
     },
     {

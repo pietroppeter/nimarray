@@ -235,6 +235,9 @@ proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
   of bLogicalXor: result = a != b
   of bMaximum: result = a or b
   of bMinimum: result = a and b
+  of bEqual: result = a == b
+  of bLess: result = not a and b          # false is less than true
+  of bLessEqual: result = not a or b
   else: result = false
 
 proc signedToUnsigned*(v: int64; bits: int): uint64 {.inline.} =
@@ -374,6 +377,7 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
     while k < x.f.len:
       if op == bEqual: result.i.add truth(x.f[k] == y.f[k])
       elif op == bLess: result.i.add truth(x.f[k] < y.f[k])
+      elif op == bLessEqual: result.i.add truth(x.f[k] <= y.f[k])
       else:
         let v = binaryFloat(op, x.f[k], y.f[k])
         result.f.add (if single: toSingle(v) else: v)
@@ -382,12 +386,14 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
     while k < x.i.len:
       if op == bEqual: result.i.add truth(x.i[k] == y.i[k])
       elif op == bLess: result.i.add truth(x.i[k] < y.i[k])
+      elif op == bLessEqual: result.i.add truth(x.i[k] <= y.i[k])
       else: result.i.add binarySigned(op, x.i[k], y.i[k], nbits)
       k = k + 1
   of dkUnsigned:
     while k < x.u.len:
       if op == bEqual: result.i.add truth(x.u[k] == y.u[k])
       elif op == bLess: result.i.add truth(x.u[k] < y.u[k])
+      elif op == bLessEqual: result.i.add truth(x.u[k] <= y.u[k])
       else: result.u.add binaryUnsigned(op, x.u[k], y.u[k], nbits)
       k = k + 1
   of dkBool:

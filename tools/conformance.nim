@@ -118,6 +118,139 @@ proc reduction(c: RefCase; x: Array; ok: var bool): Array {.canFail.} =
     elif f == "count_nonzero": result = countNonzero(x, keep)
     else: ok = false
 
+# ---- operators and brackets (the step Operators and brackets)
+
+proc wholeNumber(s: string; first, last: int): int =
+  ## The integer written in `s[first .. last]`, with an optional minus.
+  result = 0
+  var k = first
+  var negative = false
+  if k <= last and s[k] == '-':
+    negative = true
+    k = k + 1
+  while k <= last:
+    result = result * 10 + (ord(s[k]) - ord('0'))
+    k = k + 1
+  if negative: result = -result
+
+proc find(s: string; c: char; first, last: int): int =
+  result = -1
+  var k = first
+  while k <= last:
+    if s[k] == c and result < 0: result = k
+    k = k + 1
+
+proc oneIndex(s: string; first, last: int): Index {.canFail.} =
+  ## One index as tools/reference.py writes it: `3`, `^1`, `0..^1`, `_`, `new`, and a step
+  ## after a bar. The same values the brackets make of what a program writes.
+  var stop = last
+  var step = 1
+  let bar = find(s, '|', first, last)
+  if bar >= 0:
+    step = wholeNumber(s, bar + 1, last)
+    stop = bar - 1
+  if s[first] == 'n': return newaxis
+  if s[first] == '_': result = wholeAxis
+  else:
+    let dots = find(s, '.', first, stop)
+    if dots < 0:
+      if s[first] == '^': result = toIndex(BackwardsIndex(wholeNumber(s, first + 1, stop)))
+      else: result = toIndex(wholeNumber(s, first, stop))
+    else:
+      let b = dots + 2
+      let aEnd = s[first] == '^'
+      let bEnd = s[b] == '^'
+      let x = wholeNumber(s, (if aEnd: first + 1 else: first), dots - 1)
+      let y = wholeNumber(s, (if bEnd: b + 1 else: b), stop)
+      if aEnd and bEnd: result = toIndex(BackwardsIndex(x) .. BackwardsIndex(y))
+      elif aEnd: result = toIndex(BackwardsIndex(x) .. y)
+      elif bEnd: result = toIndex(x .. BackwardsIndex(y))
+      else: result = toIndex(x .. y)
+  if bar >= 0: result = stepped(result, step)
+
+proc indices(spec: string): seq[Index] {.canFail.} =
+  result = @[]
+  var first = 0
+  var k = 0
+  while k <= spec.len:
+    if k == spec.len or spec[k] == ',':
+      result.add oneIndex(spec, first, k - 1)
+      first = k + 1
+    k = k + 1
+
+template byName(f: string; a, b: untyped; y: var Array; known: var bool) =
+  ## The operator a function of two arguments is, on an array and a number or two arrays.
+  if f == "add": y = a + b
+  elif f == "subtract": y = a - b
+  elif f == "multiply": y = a * b
+  elif f == "divide": y = a / b
+  elif f == "floor_divide": y = a // b
+  elif f == "remainder": y = a % b
+  elif f == "equal": y = a == b
+  elif f == "not_equal": y = a != b
+  elif f == "less": y = a < b
+  elif f == "less_equal": y = a <= b
+  elif f == "greater": y = a > b
+  elif f == "greater_equal": y = a >= b
+  elif f == "maximum": y = maximum(a, b)
+  elif f == "minimum": y = minimum(a, b)
+  else: known = false
+
+template inPlaceByName(f: string; a, b: untyped; known: var bool) =
+  if f == "iadd": a += b
+  elif f == "isub": a -= b
+  elif f == "imul": a *= b
+  elif f == "itruediv": a /= b
+  elif f == "ifloordiv": a //= b
+  elif f == "imod": a %= b
+  else: known = false
+
+proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool): bool {.canFail.} =
+  ## The cases of the step Operators and brackets: a number beside an array, the comparisons,
+  ## the brackets read and written, the in-place operators. True when the case is one of
+  ## them; `ok` then says whether its arguments were understood.
+  let f = c.function
+  result = true
+  ok = true
+  var good = true
+  var known = true
+  let writes = f == "setitem" or f == "setitem_overlap" or (f.len > 1 and f[0] == 'i' and hasArg(c, "view"))
+  if writes and not has(backend, capIndexed):
+    lacking = true
+    return true
+  if f == "getitem":
+    y = index(input(c, "x", backend, good), indices(arg(c, "index").str))
+  elif f == "setitem":
+    y = input(c, "x", backend, good)
+    let at = indices(arg(c, "index").str)
+    let value = arg(c, "value")
+    if value.kind == "int": assign(y, at, value.intValue)
+    elif value.kind == "float": assign(y, at, value.floatValue)
+    elif value.kind == "bool": assign(y, at, value.boolValue)
+    else: assign(y, at, input(c, "value", backend, good))
+  elif f == "setitem_overlap":
+    y = input(c, "x", backend, good)
+    if c.label == "int32/8/1..7=0..6": y[1 .. 7] = y[0 .. 6]
+    else: y[0 .. 6] = y[1 .. 7]
+  elif writes:
+    y = viewed(input(c, "x1", backend, good), c)
+    let x2 = arg(c, "x2")
+    if x2.kind == "int": inPlaceByName(f, y, x2.intValue, known)
+    elif x2.kind == "float": inPlaceByName(f, y, x2.floatValue, known)
+    else: inPlaceByName(f, y, input(c, "x2", backend, good), known)
+  elif c.args.len == 2 and hasArg(c, "x1") and hasArg(c, "x2"):
+    let x1 = arg(c, "x1")
+    let x2 = arg(c, "x2")
+    if x1.kind == "array" and x2.kind == "int": byName(f, input(c, "x1", backend, good), x2.intValue, y, known)
+    elif x1.kind == "array" and x2.kind == "float": byName(f, input(c, "x1", backend, good), x2.floatValue, y, known)
+    elif x1.kind == "int" and x2.kind == "array": byName(f, x1.intValue, input(c, "x2", backend, good), y, known)
+    elif x1.kind == "float" and x2.kind == "array": byName(f, x1.floatValue, input(c, "x2", backend, good), y, known)
+    elif f == "not_equal" or f == "greater" or f == "greater_equal" or f == "less_equal":
+      byName(f, input(c, "x1", backend, good), input(c, "x2", backend, good), y, known)
+    else: result = false
+  else: result = false
+  if not good or not known: ok = false
+
 proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
   ## The functions of the step The first thirty functions. True when the function is one of
   ## them; `ok` then says whether the arguments were understood.
@@ -261,7 +394,11 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
   let views = c.function == "reshape" or c.function == "permute_dims" or c.function == "flip" or
               c.function == "matrix_transpose" or c.function == "broadcast_to" or c.function == "slice"
   var answer = asarray(valuesOf(@[false]), backend)
-  if thirty(c, backend, answer, ok):
+  if operators(c, backend, answer, ok, lacking):
+    if lacking or not ok: return false
+    got = toRef(values(answer))
+    result = true
+  elif thirty(c, backend, answer, ok):
     if not ok: return false
     got = toRef(values(answer))
     result = true
