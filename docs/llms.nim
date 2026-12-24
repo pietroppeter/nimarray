@@ -49,6 +49,9 @@ const toKnow = """
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
   goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide
   has the program).
+- Complex numbers: `1 + 2'j` (Python's `1 + 2j`), `complex(re, im)` for numbers and for arrays;
+  `z.real` and `z.imag` are views and can be written. `<`, `max`, `sort`, `uniqueValues` and
+  `astype` to a real dtype fail on them: say `abs(z)` or `real(z)`.
 - Random numbers are NumPy's legacy ones: `let rng = randomState(42)`, then `rng.randn(2, 3)`,
   `rng.randint(0, 10, 5)`, `rng.permutation(8)`, `rng.choice(10, 3, replace = false)`: the
   same seed gives NumPy's `RandomState` numbers. There is no hidden global generator.

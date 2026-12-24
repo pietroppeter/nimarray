@@ -97,8 +97,8 @@
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`abs(a)`: Nim has no operator for it, and Python's is the function too. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`abs(a)`: Nim has no operator for it, and Python's is the function too."
   },
   {
    "name": "__add__",
@@ -109,8 +109,8 @@
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "`a + b`, with a number on either side: it takes the array's dtype, as a Python number does in NumPy. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a + b`, with a number on either side: it takes the array's dtype, as a Python number does in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "__and__",
@@ -150,15 +150,15 @@
   },
   {
    "name": "__complex__",
-   "nim": "__complex__",
+   "nim": "toComplex",
    "section": "The array object",
    "extension": "",
    "kind": "operator",
    "signature": "(self: array, /) -> complex",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "As `toComplex(a)`: a `Complex[float]`, the type of Nim's `std/complex`. `1 + 2'j` is one."
   },
   {
    "name": "__dlpack__",
@@ -193,8 +193,8 @@
    "signature": "(self: array, other: Union[int, float, complex, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a == b` is an array of bools, with a number on either side. A whole number the dtype cannot hold still compares, as in NumPy. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a == b` is an array of bools, with a number on either side. A whole number the dtype cannot hold still compares, as in NumPy."
   },
   {
    "name": "__float__",
@@ -361,8 +361,8 @@
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "`a * b`, element by element, with a number on either side. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a * b`, element by element, with a number on either side. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "__ne__",
@@ -373,8 +373,8 @@
    "signature": "(self: array, other: Union[int, float, complex, bool, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a != b`: Nim reads it as `not (a == b)`, so it comes with `==` and `not`. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a != b`: Nim reads it as `not (a == b)`, so it comes with `==` and `not`."
   },
   {
    "name": "__neg__",
@@ -385,8 +385,8 @@
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`-a`. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`-a`."
   },
   {
    "name": "__or__",
@@ -409,8 +409,8 @@
    "signature": "(self: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`+a`, a copy. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`+a`, a copy."
   },
   {
    "name": "__pow__",
@@ -421,8 +421,8 @@
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`a ^ b`, Nim's operator for a power, with a number on either side. A minus in front goes first: `-a ^ 2` is `(-a) ^ 2`, where Python's `-a ** 2` is `-(a ** 2)` (decision 0046). Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a ^ b`, Nim's operator for a power, with a number on either side. A minus in front goes first: `-a ^ 2` is `(-a) ^ 2`, where Python's `-a ** 2` is `-(a ** 2)` (decision 0046)."
   },
   {
    "name": "__rshift__",
@@ -457,8 +457,8 @@
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "`a - b`, with a number on either side. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a - b`, with a number on either side. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "__truediv__",
@@ -469,8 +469,8 @@
    "signature": "(self: array, other: Union[int, float, complex, array], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "`a / b`, with a number on either side; integers give `float64`. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`a / b`, with a number on either side; integers give `float64`."
   },
   {
    "name": "__xor__",
@@ -757,8 +757,8 @@
    "signature": "(x: array, dtype: dtype, /, *, copy: bool=True, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Every real dtype to every other, with NumPy's values. A float an integer cannot hold becomes the nearest it can, where NumPy's answer moves (decision 0047). `copy = false` returns the same array when the dtype is the same. Complex dtypes come with the step Complex numbers."
+   "status": "done",
+   "note": "Every dtype to every other, with NumPy's values. A float an integer cannot hold becomes the nearest it can, where NumPy's answer moves (decision 0047). `copy = false` returns the same array when the dtype is the same. A complex array becomes a real one only through `real(z)`, `imag(z)` or `abs(z)`: the cast fails (decision 0052)."
   },
   {
    "name": "can_cast",
@@ -817,8 +817,8 @@
    "signature": "(*arrays_and_dtypes: Union[array, int, float, complex, bool, dtype]) -> dtype",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Of two dtypes, arrays or a number, or of a list: NumPy's answer, except uint64 with a signed integer and no float, refused (decision 0012). A complex number as an argument comes with the step Complex numbers."
+   "status": "done",
+   "note": "Of two dtypes, arrays or a number, or of a list: NumPy's answer, except uint64 with a signed integer and no float, refused (decision 0012)."
   },
   {
    "name": "abs",
@@ -829,8 +829,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "acos",
@@ -841,8 +841,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "acosh",
@@ -853,8 +853,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "add",
@@ -865,8 +865,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "asin",
@@ -877,8 +877,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "asinh",
@@ -889,8 +889,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "atan",
@@ -901,8 +901,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "atan2",
@@ -925,8 +925,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "bitwise_and",
@@ -1033,8 +1033,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Of a real array, the array. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "copysign",
@@ -1057,8 +1057,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "cosh",
@@ -1069,8 +1069,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "divide",
@@ -1081,8 +1081,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "Two arrays of integers, or of bools, give `float64`. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "Two arrays of integers, or of bools, give `float64`. On both backends, with the referee's cases on the three targets. Complex numbers by Smith's method, as in NumPy, to the bit."
   },
   {
    "name": "equal",
@@ -1093,8 +1093,8 @@
    "signature": "(x1: Union[array, int, float, complex, bool], x2: Union[array, int, float, complex, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "exp",
@@ -1105,8 +1105,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "expm1",
@@ -1117,8 +1117,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "floor",
@@ -1189,8 +1189,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view: `z.imag += 1` changes `z`. Of a real array, zeros that cannot be written, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "isfinite",
@@ -1201,8 +1201,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "isinf",
@@ -1213,8 +1213,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "isnan",
@@ -1225,8 +1225,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "less",
@@ -1261,8 +1261,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "log1p",
@@ -1273,8 +1273,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. For complex numbers it is `log(1 + z)`, as in NumPy, and like NumPy's it loses digits where that is near 0."
   },
   {
    "name": "log2",
@@ -1285,8 +1285,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "log10",
@@ -1297,8 +1297,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "logaddexp",
@@ -1393,8 +1393,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Complex numbers by the textbook formula, which is NumPy's answer without fused instructions."
   },
   {
    "name": "negative",
@@ -1405,8 +1405,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "nextafter",
@@ -1429,8 +1429,8 @@
    "signature": "(x1: Union[array, int, float, complex, bool], x2: Union[array, int, float, complex, bool], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`logicalNot` of `equal`. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`logicalNot` of `equal`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "positive",
@@ -1441,8 +1441,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "pow",
@@ -1453,8 +1453,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Between integers it wraps, and a negative exponent is an error, as in NumPy. On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "Between integers it wraps, and a negative exponent is an error, as in NumPy. On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex power that is not a whole number is within 12 epsilons of its modulus (NumPy moves by 9)."
   },
   {
    "name": "real",
@@ -1465,8 +1465,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view: `z.real += 1` changes `z`. Of a real array, the array. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "reciprocal",
@@ -1477,8 +1477,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "`1 / x`. Floats only, as the standard says: NumPy also answers for integers, with 0. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`1 / x`. Floats only, as the standard says: NumPy also answers for integers, with 0. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "remainder",
@@ -1501,8 +1501,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Half to even, as NumPy and Python. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "Half to even, as NumPy and Python. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "sign",
@@ -1513,8 +1513,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "signbit",
@@ -1537,8 +1537,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "sinh",
@@ -1549,8 +1549,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "square",
@@ -1561,8 +1561,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`x * x`. On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "`x * x`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "sqrt",
@@ -1573,8 +1573,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. A complex number is within 4 epsilons of its modulus (NumPy moves by 3)."
   },
   {
    "name": "subtract",
@@ -1585,8 +1585,8 @@
    "signature": "(x1: Union[array, int, float, complex], x2: Union[array, int, float, complex], /) -> array",
    "accuracy": "exact",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "tan",
@@ -1597,8 +1597,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 6 epsilons of its modulus."
   },
   {
    "name": "tanh",
@@ -1609,8 +1609,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. Done for the real dtypes; complex numbers come with their own step."
+   "status": "done",
+   "note": "On both backends, with the referee's cases on the three targets. Within 2 units in the last place of NumPy, which moves as much between machines. A complex number is within 6 epsilons of its modulus."
   },
   {
    "name": "trunc",
@@ -1706,7 +1706,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`arrayNamespaceInfo().dtypes`, of all kinds or of the ones named: a list, where Python has a dictionary. The complex dtypes join it when arrays hold them."
+   "note": "`arrayNamespaceInfo().dtypes`, of all kinds or of the ones named: a list, where Python has a dictionary."
   },
   {
    "name": "devices",
@@ -2114,7 +2114,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
+   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit."
   },
   {
    "name": "cumulative_sum",
@@ -2126,7 +2126,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
+   "note": "With `includeInitial`. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit."
   },
   {
    "name": "max",
@@ -2174,7 +2174,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Every axis, one, or several; `keepdims`. Small integers give an int64 or a uint64. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
+   "note": "Every axis, one, or several; `keepdims`. Small integers give an int64 or a uint64. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit."
   },
   {
    "name": "std",
@@ -2198,7 +2198,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "Every axis, one, or several; `keepdims`. Floats are added in NumPy's order (in pairs, and through its buffer of 8192 items for a view), so the bits are NumPy's. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit. No complex yet."
+   "note": "Every axis, one, or several; `keepdims`. Floats are added in NumPy's order (in pairs, and through its buffer of 8192 items for a view), so the bits are NumPy's. On both backends, with the referee's cases on the three targets. `dtype` casts the numbers first; an array of more than 8192 floats summed along one axis of several with another `dtype` may differ from NumPy in the last bit."
   },
   {
    "name": "var",

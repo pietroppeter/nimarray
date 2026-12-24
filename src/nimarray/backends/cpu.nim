@@ -962,12 +962,10 @@ proc complexFunction(op: UnaryOp; w: var Walk; x, o: Buffer) =
       let z = unaryComplex(op, xnum(i), narrow)
       onum(k, z)
 
-proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.}
-
 proc unaryOfComplex(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
+  ## `unary` on complex numbers, but for what treats the two parts alike.
   if op == uReal: return part(a, 0)
   if op == uImag: return part(a, 1)
-  if op == uNegative or op == uRound: return fromPairs(unary(op, asPairs(a)))
   let o = newBuffer(resultDType(op, a.dt), size(a.shape))
   var w = emptyWalk()
   let order = memoryOrder(a.shape, [a.strides])
@@ -993,7 +991,9 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   # a plus in front changes nothing, and neither does rounding a whole number: a copy
   if op == uPositive or (isInteger(x.dtype) and (op == uFloor or op == uCeil or op == uTrunc or op == uRound)):
     return copyInOrder(a)
-  if isComplex(a.dt): return unaryOfComplex(op, a)
+  if isComplex(a.dt):
+    if op == uNegative or op == uRound: return fromPairs(unary(op, asPairs(a)))
+    return unaryOfComplex(op, a)
   let o = newBuffer(resultDType(op, x.dtype), size(a.shape))
   var w = emptyWalk()
   let order = memoryOrder(a.shape, [a.strides])

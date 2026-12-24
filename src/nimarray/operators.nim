@@ -860,6 +860,14 @@ proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: Complex[
 # ---- Parts of complex numbers
 
 proc complex*(re: Array; im: float): Array {.canFail.} =
+  ## The complex numbers with these parts, one of them the same number for all.
+  ##
+  ## ```nim
+  ## echo complex(asarray(@[1.0, 2.0]), 1)
+  ## ```
+  ## ```text
+  ## [1.0+1.0j, 2.0+1.0j]
+  ## ```
   result = complex(re, beside(re, im))
 
 proc complex*(re: Array; im: int): Array {.canFail.} =
