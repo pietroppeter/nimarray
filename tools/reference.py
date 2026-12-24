@@ -342,6 +342,7 @@ def build() -> Cases:
         c.add("sum", f"{dt}/3x4-axes", {"x": m, "=axis": (0, 1)})
     build_thirty(c)
     build_operators(c)
+    build_random(c)
     return c
 
 
@@ -880,10 +881,184 @@ def build_operators(c: Cases):
         c.add_call("iadd", f"mixed/{a}+={b}", {"x1": x1, "view": "whole", "x2": x2}, after("iadd", x1, "whole", x2))
 
 
+# ---------------------------------------------------------------------------------------------
+# random numbers: NumPy's legacy generator, RandomState (the step Random numbers)
+
+# What a case does to the generator before the call it records: `name:n`, joined by commas.
+# The answer of a call depends on everything drawn since the seed, and a normal draw keeps
+# its second number for the next call, so calls are checked one after another too.
+def random_before(r: np.random.RandomState, script: str):
+    for step in script.split(","):
+        name, n = step.split(":")
+        n = int(n)
+        if name == "random_sample": r.random_sample(n)
+        elif name == "standard_normal": r.standard_normal(n)
+        elif name == "one_normal":
+            for _ in range(n): r.standard_normal()
+        elif name == "randint": r.randint(0, 100, n)
+        elif name == "bytes8": r.randint(0, 200, n, dtype="uint8")
+        elif name == "shuffle": r.shuffle(np.arange(n))
+        else: raise SystemExit(f"ERROR no step {name}")
+
+
+def seed_label(seed) -> str:
+    return str(seed) if isinstance(seed, int) else "array" + str(len(seed))
+
+
+def build_random(c: Cases):
+    def record(method: str, label: str, seed, args: dict, call, before: str = "", tol: int = 0):
+        r = np.random.RandomState(seed)
+        if before: random_before(r, before)
+        out = np.asarray(call(r))
+        seed_value = np.uint32(seed) if isinstance(seed, int) else np.array(seed, dtype=np.int64)
+        lines = [f"case {seed_label(seed)}/{label}" + (f"/after-{before}" if before else ""), f"tol {tol}",
+                 argument_text("seed", seed_value)]
+        if before: lines.append(argument_text("before", before))
+        lines += [argument_text(k, v) for k, v in args.items()]
+        lines.append(f"out {array_text(out)}")
+        c.by_function.setdefault("random_" + method if method != "random_sample" else method, []).extend(lines)
+
+    seeds = [0, 1, 42, 12345, 2**31 - 1, 2**31, 2**32 - 1, [1, 2, 3], [0], list(range(700))]
+    small = [0, 42, [1, 2, 3]]
+    T = TOLERANCE
+
+    # ---- the stream itself: floats in [0, 1), two 32-bit words each. 1500 of them need the
+    # state to be remade four times (it holds 624 words)
+    for seed in seeds:
+        record("random_sample", "one", seed, {"size": None}, lambda r: r.random_sample())
+        record("random_sample", "5", seed, {"size": (5,)}, lambda r: r.random_sample(5))
+        record("random_sample", "2x3", seed, {"size": (2, 3)}, lambda r: r.random_sample((2, 3)))
+    for seed in small:
+        record("random_sample", "1500", seed, {"size": (1500,)}, lambda r: r.random_sample(1500))
+        record("random_sample", "empty", seed, {"size": (0,)}, lambda r: r.random_sample(0))
+        record("random_sample", "4", seed, {"size": (4,)}, lambda r: r.random_sample(4),
+               before="random_sample:311,randint:7,shuffle:10")
+
+    # ---- uniform: low + (high - low) * a float of the stream
+    for seed in small:
+        for low, high in [(0.0, 1.0), (-1.0, 1.0), (2.5, 2.75), (5.0, -5.0), (1e10, 1e12), (3.0, 3.0)]:
+            record("uniform", f"{low}..{high}/6", seed, {"low": low, "high": high, "size": (6,)},
+                   lambda r: r.uniform(low, high, 6))
+        record("uniform", "one", seed, {"low": -2.0, "high": 3.0, "size": None}, lambda r: r.uniform(-2.0, 3.0))
+        record("uniform", "2x2x2", seed, {"low": 0.0, "high": 10.0, "size": (2, 2, 2)},
+               lambda r: r.uniform(0.0, 10.0, (2, 2, 2)))
+
+    # ---- integers. NumPy draws them by rejection under a mask, from 32-bit words, from
+    # pieces of a word for the small dtypes, from two words when the range needs more than 32 bits
+    ranges = {
+        "int64": [(0, 10), (0, 1), (-5, 5), (0, 2**31), (0, 2**32), (0, 2**32 + 1), (-2**62, 2**62),
+                  (0, 1000003), (-2**63, 2**63 - 1), (2**40, 2**40 + 3), (7, 8), (0, 2**32 - 1)],
+        "int32": [(0, 10), (-2**31, 2**31), (-7, 100), (0, 2**31), (5, 6)],
+        "int16": [(0, 10), (-2**15, 2**15), (-300, 300), (0, 2**15)],
+        "int8": [(0, 10), (-128, 128), (-3, 4), (0, 127)],
+        "uint8": [(0, 10), (0, 256), (0, 200), (250, 256)],
+        "uint16": [(0, 10), (0, 2**16), (0, 50000)],
+        "uint32": [(0, 10), (0, 2**32), (0, 3000000000), (2**31, 2**32)],
+        "uint64": [(0, 10), (0, 2**33), (0, 2**63 - 1), (2**62, 2**62 + 5)],
+        "bool": [(0, 2), (0, 1), (1, 2)],
+    }
+    for seed in small:
+        for dt, pairs_ in ranges.items():
+            for low, high in pairs_:
+                args = {"low": np.int64(low), "high": np.int64(high) if high < 2**63 else np.uint64(high)}
+                record("randint", f"{dt}/{low}..{high}/9", seed, {**args, "size": (9,), "dtype": dt},
+                       lambda r: r.randint(low, high, 9, dtype=dt))
+            low, high = pairs_[0]
+            args = {"low": np.int64(low), "high": np.int64(high)}
+            record("randint", f"{dt}/{low}..{high}/one", seed, {**args, "size": None, "dtype": dt},
+                   lambda r: r.randint(low, high, dtype=dt))
+            record("randint", f"{dt}/{low}..{high}/3x4", seed, {**args, "size": (3, 4), "dtype": dt},
+                   lambda r: r.randint(low, high, (3, 4), dtype=dt))
+    record("randint", "int64/0..10/700", 42, {"low": np.int64(0), "high": np.int64(10), "size": (700,), "dtype": "int64"},
+           lambda r: r.randint(0, 10, 700))
+    record("randint", "uint8/0..200/50", 42, {"low": np.int64(0), "high": np.int64(200), "size": (50,), "dtype": "uint8"},
+           lambda r: r.randint(0, 200, 50, dtype="uint8"), before="bytes8:3,random_sample:1")
+
+    # ---- permutations and shuffles: one walk from the last place down, each step swaps with
+    # a place drawn at or before it
+    for seed in small:
+        for n in [0, 1, 2, 10, 100, 1000]:
+            record("permutation", f"n{n}", seed, {"n": n}, lambda r: r.permutation(n))
+        x = np.arange(12, dtype=np.float64).reshape(4, 3) * 1.5
+        record("permutation", "rows-4x3", seed, {"x": x}, lambda r: r.permutation(x))
+        x3 = np.arange(24, dtype=np.int32).reshape(3, 4, 2)
+        record("permutation", "blocks-3x4x2", seed, {"x": x3}, lambda r: r.permutation(x3))
+        y = np.array([True, False, True, True, False])
+        record("permutation", "bools-5", seed, {"x": y}, lambda r: r.permutation(y))
+
+        def shuffled(a):
+            def call(r):
+                b = a.copy()
+                r.shuffle(b)
+                return b
+            return call
+        record("shuffle", "10", seed, {"x": np.arange(10)}, shuffled(np.arange(10)))
+        record("shuffle", "rows-4x3", seed, {"x": x}, shuffled(x))
+        record("shuffle", "blocks-3x4x2", seed, {"x": x3}, shuffled(x3))
+        record("shuffle", "one", seed, {"x": np.array([7.0])}, shuffled(np.array([7.0])))
+        record("shuffle", "10", seed, {"x": np.arange(10)}, shuffled(np.arange(10)), before="shuffle:10,one_normal:1")
+
+    # ---- choice: with replacement it is randint, or a search in the running total of p;
+    # without, a permutation's head, or draws repeated until enough differ
+    p5 = np.array([0.1, 0.2, 0.3, 0.15, 0.25])
+    p3 = np.array([0.5, 0.0, 0.5])
+    letters = np.array([10.5, 20.5, 30.5, 40.5, 50.5])
+    for seed in small:
+        record("choice", "n10/6", seed, {"a": 10, "size": (6,), "replace": True}, lambda r: r.choice(10, 6))
+        record("choice", "n10/one", seed, {"a": 10, "size": None, "replace": True}, lambda r: r.choice(10))
+        record("choice", "n10/2x3", seed, {"a": 10, "size": (2, 3), "replace": True}, lambda r: r.choice(10, (2, 3)))
+        record("choice", "n10/6/apart", seed, {"a": 10, "size": (6,), "replace": False},
+               lambda r: r.choice(10, 6, replace=False))
+        record("choice", "n10/10/apart", seed, {"a": 10, "size": (10,), "replace": False},
+               lambda r: r.choice(10, 10, replace=False))
+        record("choice", "n10/one/apart", seed, {"a": 10, "size": None, "replace": False},
+               lambda r: r.choice(10, replace=False))
+        record("choice", "n5/p/8", seed, {"a": 5, "size": (8,), "replace": True, "p": p5},
+               lambda r: r.choice(5, 8, p=p5))
+        record("choice", "n5/p/one", seed, {"a": 5, "size": None, "replace": True, "p": p5},
+               lambda r: r.choice(5, p=p5))
+        record("choice", "n3/p-with-zero/8", seed, {"a": 3, "size": (8,), "replace": True, "p": p3},
+               lambda r: r.choice(3, 8, p=p3))
+        record("choice", "n5/p/4/apart", seed, {"a": 5, "size": (4,), "replace": False, "p": p5},
+               lambda r: r.choice(5, 4, replace=False, p=p5))
+        record("choice", "n5/p/5/apart", seed, {"a": 5, "size": (5,), "replace": False, "p": p5},
+               lambda r: r.choice(5, 5, replace=False, p=p5))
+        record("choice", "x5/4", seed, {"x": letters, "size": (4,), "replace": True}, lambda r: r.choice(letters, 4))
+        record("choice", "x5/one", seed, {"x": letters, "size": None, "replace": True}, lambda r: r.choice(letters))
+        record("choice", "x5/3/apart", seed, {"x": letters, "size": (3,), "replace": False},
+               lambda r: r.choice(letters, 3, replace=False))
+        record("choice", "x5/p/2x2", seed, {"x": letters, "size": (2, 2), "replace": True, "p": p5},
+               lambda r: r.choice(letters, (2, 2), p=p5))
+
+    # ---- normal draws. The stream decides which pairs are kept; the numbers go through a
+    # logarithm, which no standard defines to the last bit (decision 0009)
+    for seed in seeds:
+        record("standard_normal", "one", seed, {"size": None}, lambda r: r.standard_normal(), tol=T["standard_normal"])
+        record("standard_normal", "5", seed, {"size": (5,)}, lambda r: r.standard_normal(5), tol=T["standard_normal"])
+    for seed in small:
+        record("standard_normal", "2x3", seed, {"size": (2, 3)}, lambda r: r.standard_normal((2, 3)), tol=T["standard_normal"])
+        record("standard_normal", "1000", seed, {"size": (1000,)}, lambda r: r.standard_normal(1000), tol=T["standard_normal"])
+        # an odd number of draws leaves one kept; other draws do not throw it away
+        record("standard_normal", "4", seed, {"size": (4,)}, lambda r: r.standard_normal(4), tol=T["standard_normal"],
+               before="standard_normal:3,random_sample:2,randint:3")
+        record("standard_normal", "3", seed, {"size": (3,)}, lambda r: r.standard_normal(3), tol=T["standard_normal"],
+               before="one_normal:5,shuffle:6")
+        for loc, scale in [(0.0, 1.0), (10.0, 0.5), (-3.0, 100.0), (2.0, 0.0)]:
+            record("normal", f"{loc}+{scale}/6", seed, {"loc": loc, "scale": scale, "size": (6,)},
+                   lambda r: r.normal(loc, scale, 6), tol=T["normal"])
+        record("normal", "one", seed, {"loc": 1.0, "scale": 2.0, "size": None}, lambda r: r.normal(1.0, 2.0), tol=T["normal"])
+        record("normal", "2x2", seed, {"loc": 1.0, "scale": 2.0, "size": (2, 2)}, lambda r: r.normal(1.0, 2.0, (2, 2)), tol=T["normal"])
+        for scale in [1.0, 0.25, 30.0]:
+            record("exponential", f"{scale}/6", seed, {"scale": scale, "size": (6,)},
+                   lambda r: r.exponential(scale, 6), tol=T["exponential"])
+        record("exponential", "one", seed, {"scale": 1.0, "size": None}, lambda r: r.exponential(), tol=T["exponential"])
+
+
 # How far, in units in the last place, an implementation may be from the stored value
 # (decision 0009). Measured in the post *The referee*: NumPy itself moves by this much between
 # machines, and so do the maths libraries of C and of JavaScript.
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4}
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4,
+             "standard_normal": 2, "normal": 2, "exponential": 2}
 
 
 # ---------------------------------------------------------------------------------------------

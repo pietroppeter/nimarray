@@ -1,0 +1,117 @@
+{
+ "about": "Calls of RandomState's methods written in scikit-learn 1.10.0, by count_draws.py",
+ "source": "scikit_learn-1.10.0.tar.gz from pypi.org",
+ "files": 652,
+ "rows": [
+  {
+   "method": "randn",
+   "library": 19,
+   "tests": 515
+  },
+  {
+   "method": "rand",
+   "library": 8,
+   "tests": 372
+  },
+  {
+   "method": "randint",
+   "library": 55,
+   "tests": 297
+  },
+  {
+   "method": "uniform",
+   "library": 82,
+   "tests": 151
+  },
+  {
+   "method": "random_sample",
+   "library": 1,
+   "tests": 225
+  },
+  {
+   "method": "normal",
+   "library": 54,
+   "tests": 141
+  },
+  {
+   "method": "choice",
+   "library": 22,
+   "tests": 55
+  },
+  {
+   "method": "permutation",
+   "library": 25,
+   "tests": 33
+  },
+  {
+   "method": "standard_normal",
+   "library": 26,
+   "tests": 31
+  },
+  {
+   "method": "multivariate_normal",
+   "library": 17,
+   "tests": 14
+  },
+  {
+   "method": "shuffle",
+   "library": 10,
+   "tests": 16
+  },
+  {
+   "method": "random",
+   "library": 0,
+   "tests": 21
+  },
+  {
+   "method": "binomial",
+   "library": 3,
+   "tests": 11
+  },
+  {
+   "method": "seed",
+   "library": 11,
+   "tests": 1
+  },
+  {
+   "method": "poisson",
+   "library": 2,
+   "tests": 9
+  },
+  {
+   "method": "multinomial",
+   "library": 6,
+   "tests": 1
+  },
+  {
+   "method": "exponential",
+   "library": 0,
+   "tests": 6
+  },
+  {
+   "method": "lognormal",
+   "library": 0,
+   "tests": 6
+  },
+  {
+   "method": "gamma",
+   "library": 1,
+   "tests": 3
+  },
+  {
+   "method": "chisquare",
+   "library": 0,
+   "tests": 2
+  },
+  {
+   "method": "dirichlet",
+   "library": 0,
+   "tests": 2
+  },
+  {
+   "method": "geometric",
+   "library": 0,
+   "tests": 1
+  }
+ ]
+}
