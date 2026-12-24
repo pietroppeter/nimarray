@@ -495,19 +495,23 @@ template nbFold*(tlabel: string, body: untyped) =
 newNbBlock(NbSvg):
   svg: string
   caption: string
+  code: string
   toHtml:
     &"""<figure class="diagram">{blk.svg}""" &
+      (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
+       else: "") &
       (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
 
-proc addSvg*(nb: var Nb, svg: string, caption = "") =
+proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
   doAssert svg.strip.startsWith("<svg"), "nbSvg: the text must be one <svg> element"
   doAssert "<script" notin svg.toLowerAscii, "nbSvg: no scripts in a drawing"
-  nb.add newNbSvg(svg = svg.strip, caption = caption)
+  nb.add newNbSvg(svg = svg.strip, caption = caption, code = code.strip)
 
-template nbSvg*(tsvg: string, tcaption = "") =
+template nbSvg*(tsvg: string, tcaption = "", tcode = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
-  nb.addSvg(tsvg, tcaption)
+  ## `tcode` is the Nim that drew it, shown under the drawing.
+  nb.addSvg(tsvg, tcaption, tcode)
 
 proc siteDrawing*(options = drawOptions()): DrawOptions =
   ## The options of a drawing of an array on this site: the pages have the colours, so the
@@ -515,10 +519,17 @@ proc siteDrawing*(options = drawOptions()): DrawOptions =
   result = options
   result.style = false
 
-template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
+template nbArray*(a, tcaption, options: untyped) =
   ## A nimarray array, drawn by the library (`draw` of `nimarray/draw`): its memory with the
-  ## strides as jumps, and the array that reads it, in the colours of the look.
-  nb.addSvg(draw(a, siteDrawing(options)), tcaption)
+  ## strides as jumps, and the array that reads it, in the colours of the look. Under the
+  ## drawing, the call that drew it, as it is written in the page.
+  nb.addSvg(draw(a, siteDrawing(options)), tcaption, "draw(" & astToStr(a) & ", " & astToStr(options) & ")")
+
+template nbArray*(a, tcaption: untyped) =
+  nb.addSvg(draw(a, siteDrawing()), tcaption, "draw(" & astToStr(a) & ")")
+
+template nbArray*(a: untyped) =
+  nb.addSvg(draw(a, siteDrawing()), "", "draw(" & astToStr(a) & ")")
 
 template nbMermaid*(text: string, caption = "") =
   ## A diagram drawn by nimaki from Mermaid text when the page is built, in the colours of the

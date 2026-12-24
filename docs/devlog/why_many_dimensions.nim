@@ -437,9 +437,9 @@ block:
   # the rule moved to the library with the step A standard way to draw an array
   let lines = readFile(docsDir.parentDir / "src" / "nimarray" / "draw.nim").splitLines
   var first = 0
-  while not lines[first].contains("let ordinal = "): inc first
+  while not lines[first].contains("for jr in 0 ..< p.rs.len:"): inc first
   var last = first
-  while not lines[last].contains("let y = top + onLine * lineH"): inc last
+  while not lines[last].contains("let y = gy + ys[jr]"): inc last
   nbText: "```nim\n" & lines[first .. last].join("\n").dedent & "\n```\n"
 
 nbText: """

@@ -140,8 +140,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   own fills one and gets the same drawing. It writes its own digits for a float, so the three
   targets draw the same text: keep it free of `$` on a float. A drawing has classes and no
   colour for its tiles; `drawCss()` has the rules, on CSS variables, and `docs/theme.nim`
-  maps them to the tokens. A page draws an array with `nbArray(a, caption, options)`; a post
-  keeps a drawing of its own only for what the library does not draw.
+  maps them to the tokens. A long axis is drawn as its head and its tail (`edge`), or as the
+  steps `keep` names. A page draws an array with `nbArray(a, caption, options)`, which also
+  shows under the drawing the call that drew it (`nbSvg` takes that code as a third
+  argument); a post keeps a drawing of its own only for what the library does not draw.
 
 ## The API reference
 

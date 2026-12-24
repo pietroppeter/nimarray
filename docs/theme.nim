@@ -269,6 +269,7 @@ figure { margin: 1.4rem 0; }
 figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-top: .6rem; }
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
+figure.diagram pre.drawn { margin: .8rem 0 0; }
 /* a diagram drawn by nimaki (nbMermaid): its --pele-* variables read the tokens of the look */
 .pele {
   --pele-bg: var(--surface); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--neutral-7);

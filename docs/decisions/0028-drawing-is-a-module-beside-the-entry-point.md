@@ -17,7 +17,7 @@ had to choose what the roadmap left open: where the function lives and what it i
 where a drawing gets its colours outside this site, whether there is a text drawing, and when
 a large array is cut.
 
-What was measured: a small program grows by about 48 KB in C and 87 KB in JavaScript when it
+What was measured: a small program grows by about 52 KB in C and 104 KB in JavaScript when it
 draws one array; one that does not import the module carries nothing of it.
 
 ## Decision
@@ -52,8 +52,12 @@ With it, the choices the step made, each small and easy to change:
 5. **Any number of axes**: the last two are a grid, the one before repeats the grid side by
    side, the one before that repeats the line of grids; of the axes before those only the
    first step is drawn. Words under the drawing say which axis went where.
-6. **Cuts**: at most 48 items of memory, 96 rows and columns, 12 grids on a line, 6 lines,
-   and 4096 tiles in all (`maxTiles`, `maxMemory`); the drawing says what it left out.
+6. **Large arrays**: an axis too long to draw is drawn as its head and its tail, with dots
+   in the gap and the numbers of the steps beside it, as NumPy prints one; so is the memory.
+   By default a drawing holds at most 48 items of memory and 4096 tiles (`maxMemory`,
+   `maxTiles`), 12 grids on a line and 6 lines. `edge` asks for so many steps at each end of
+   every axis, `keep` names the steps of each axis (`headAndTail` writes the list, with
+   steps in between), and the drawing says what it drew of how much.
 7. **A backend without views** (the tape) is drawn as the array alone, and the drawing says
    that the backend does not show how it keeps its numbers.
 8. `$` stays the nested brackets: it is not replaced by `drawText`.

@@ -97,6 +97,8 @@ nbCode:
 
 nbText: """
 That text is a picture. Written to a file it opens in any browser; here it is in the page.
+Under every drawing of this post is the call that drew it; the names in it are the ones of
+the code above it.
 """
 
 nbArray a, "`draw(a)`: twelve numbers, read as three rows of four."
@@ -143,11 +145,9 @@ nbCode:
 nbArray wide, "`broadcastTo(asarray(@[1, 2, 3]), @[3, 3])`: three numbers in memory, nine in the array. The jump of axis 0 is a loop: a step down goes nowhere, so the rows in dashes are the first row, read again."
 
 nbText: """
-A drawing can mark one item, in the array and in memory, to show where an index lands:
+A drawing can mark one item, in the array and in memory, to show where an index lands.
+`sel` is the item's number in reading order: the one at `[2, 1]` is the tenth, number 9.
 """
-
-nbCode:
-  let marked = draw(a, drawOptions(sel = 2 * 4 + 1))   # the item at [2, 1], counted in reading order
 
 nbArray a, "`a[2, 1]` is at 0 + 2·4 + 1·1 = 9 in memory: the start, plus each index times its stride.", drawOptions(sel = 2 * 4 + 1)
 
@@ -235,9 +235,20 @@ nbArray picture, "An array of shape (5, 8, 3) and dtype uint8: 120 numbers, 40 t
 
 nbText: """
 With more than four axes to lay out, only the first step of the earliest ones is drawn, and
-the drawing says so. And a large array is **cut**: tiles get smaller until they are too
-small to see, then only the first rows, columns and items of memory are drawn, and the words
-say how many of how many.
+the drawing says so.
+
+## Large arrays: the head, the tail, and slices in between
+
+An array of sixty thousand numbers does not fit a page, and most of the time one does not
+need all of it: one wants to see how it starts, how it ends, and perhaps a place in the
+middle. NumPy prints a large array that way, with `...` where it skips. A drawing does the
+same in three steps.
+
+First, tiles get smaller, down to a size where a number no longer fits and only the shade
+is left. When even those do not fit, each axis that is too long is drawn as its **head**
+and its **tail**, with dots in the gap. The small numbers beside a gap say which steps
+stand on each side of it, and the last lines say what is drawn of how much. The memory is
+cut the same way.
 """
 
 nbCode:
@@ -247,7 +258,46 @@ nbCode:
       rings.add (row * row + column * column) mod 97
   let large = reshape(asarray(rings), @[300, 200])
 
-nbArray large, "An array of 60,000 numbers, drawn with the defaults. No number fits a tile this small, so only the shades are left; the last three lines say what is missing."
+nbArray large, "An array of 60,000 numbers, drawn with the defaults: the first and the last 24 rows and columns, as shades."
+
+nbText: """
+To read the numbers, ask for fewer of them. `edge` is how many steps to draw at each end of
+an axis (NumPy calls it `edgeitems`); an axis short enough to be drawn whole with that
+many is drawn whole.
+"""
+
+nbArray large, "Three steps at each end of each axis: the four corners of the array, with their numbers.", drawOptions(edge = 3)
+
+nbText: """
+And for a place in the middle, `keep` names the steps to draw, axis by axis. `headAndTail`
+writes the list: the first and the last so many, and the steps named in between. Any list
+of steps in order will do, and an axis left out of `keep` is drawn as before.
+"""
+
+nbCode:
+  var middle = drawOptions(memory = false)
+  middle.keep = @[headAndTail(300, 2, @[150, 151]),    # axis 0: two rows at each end, and rows 150 and 151
+                  headAndTail(200, 3, @[100, 101])]   # axis 1: three columns at each end, and columns 100 and 101
+  echo middle.keep[0]
+
+nbArray large, "Rows 150 and 151 and columns 100 and 101, between the head and the tail: nine pieces of one array.", middle
+
+nbText: """
+The rule is the same for every axis, so it also holds when there are grids side by side:
+here the first two and the last two of ten grids, and of each grid its corners.
+"""
+
+nbCode:
+  let deep = reshape(asarray(rings), @[10, 30, 200])
+
+nbArray deep, "Three axes, each drawn as its head and its tail.", drawOptions(edge = 2, memory = false)
+
+nbText: """
+The text drawing does it too, with `...`:
+"""
+
+nbCode:
+  echo drawText(reshape(asarray(rings), @[300, 200]))
 
 nbText: &"""
 ## How it is built
@@ -297,7 +347,14 @@ times its stride:
 
 {code("draw.nim", "proc position(")}
 
-{between("draw.nim", "let where = position(s, index)", "let y = top + onLine * lineH")}
+{between("draw.nim", "for jr in 0 ..< p.rs.len:", "let y = gy + ys[jr]")}
+
+`p.cs`, `p.rs`, `p.gs` and `p.ls` are the steps that are drawn of the columns, the rows, the
+grids and the lines: all of them, or the head and the tail, or the ones `keep` names. `xs`
+and `ys` are where each of them starts on the page, a tile after the one before, or a tile
+and a gap where steps were skipped:
+
+{code("draw.nim", "proc headAndTail*", "proc chosen(", "proc places(")}
 
 `ordinal` is the item's number in reading order: it is what `sel` marks and what a tile
 carries as `data-i` when a page wants to answer a tap. A tile is a ghost when one of its
@@ -326,7 +383,7 @@ such as `--arr-shade` and `--arr-ax0`. Two ways to give them values:
   is in the colours of Tessere and follows the switch in the header.
 """
 
-nbSvg draw(odd), "The same view as above, drawn with the defaults: a drawing that stands alone, in its own colours. If your system is in dark mode it is dark, whatever this page wears."
+nbSvg draw(odd), "The same view as above, drawn with the defaults: a drawing that stands alone, in its own colours. If your system is in dark mode it is dark, whatever this page wears.", "draw(odd)"
 
 nbText: &"""
 The limit is said in the module: the colours are CSS, read by a browser. A program that
@@ -344,7 +401,7 @@ reads SVG without CSS variables draws the tiles black. That was not tried beyond
 Most of what is added is not the drawing code: it is the part of the backend that hands out
 the memory of any dtype, which the small program did not use before. A program that does not
 write `import nimarray/draw` has none of it. How long a drawing takes was not measured: the
-arrays one draws are small, and the largest in this post is cut to about four thousand tiles.
+arrays one draws are small, and the largest in this post is drawn as about two thousand tiles.
 
 ## The older posts
 
@@ -362,14 +419,16 @@ first two still redraw in the browser, now through the library. [Why arrays?](..
 is not moved: it draws something else, the memory of a list as cells and pointers, and keeps
 its own code.
 
-A page of this site now draws an array with one block, `nbArray(a, caption)`.
+A page of this site now draws an array with one block, `nbArray(a, caption)`, which also
+writes under the drawing the call that drew it.
 
 ## What was checked, and what was not
 
 - The tests (`tests/test_draw.nim`) run on Nim 2, on Nimony (both ways a failure can be
   handled) and on JavaScript: what a drawing knows of a view, the text drawing letter by
   letter for integers, floats, bools, three axes and the tape, and the SVG by what it holds
-  (tiles, tiles in dashes, jumps, ghosts, marks, words, cuts, a pixel, an empty array).
+  (tiles, tiles in dashes, jumps, ghosts, marks, words, a pixel, an empty array, and for a
+  large one the head, the tail and the steps kept in between).
 - The Reference has every function of the module with an example that runs.
 - The three older posts were rebuilt and their figures looked at, at the width of a phone.
 - **Not checked**: complex dtypes (the library has no complex values yet, and a drawing of

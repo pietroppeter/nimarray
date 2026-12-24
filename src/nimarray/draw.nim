@@ -11,8 +11,9 @@
 ##
 ## One rule lays out any number of axes: the last two are a grid, the axis before them repeats
 ## the grid side by side, the one before that repeats the line of grids; of the axes before
-## those only the first step is drawn, and the drawing says so. A large array is cut, and the
-## drawing says that too.
+## those only the first step is drawn, and the drawing says so. A long axis is drawn as its
+## head and its tail, with dots where steps are skipped and the number of the steps beside
+## the gap; `keep` chooses other steps to draw between them, and `edge` how many at each end.
 ##
 ## A drawing names no colour for its tiles: it has classes, and `drawCss` has their rules,
 ## written on a few CSS variables (`--arr-ink`, `--arr-shade`, ...). With `style = true`
@@ -30,6 +31,7 @@ const
   perRow = 12       # tiles of memory in a row
   margin = 4
   gap = 8           # between two grids
+  gapWidth = 14     # where steps of an axis are skipped
   levels = 12       # shades a number can take: `t0` .. `t11`
   drawingWidth* = perRow * pitch + 2 * margin
     ## The width of a drawing, in the units of its `viewBox`: it fits a phone.
@@ -77,6 +79,8 @@ type
     minTile*: int         ## grids fold onto more lines until a tile is at least this wide
     maxTiles*: int        ## an array with more items than this is cut
     maxMemory*: int       ## a memory with more items than this is cut
+    edge*: int            ## when over 0: an axis longer than twice this shows this many steps at each end
+    keep*: seq[seq[int]]  ## for each axis, the steps to draw, in order (`headAndTail` makes one); empty: all that fit
 
   Drawing = object
     parts: string
@@ -87,17 +91,18 @@ type
     g: int                          # axes that are laid out (all, or all but the colour)
     first: int                      # the first axis that is laid out: n > 4 leaves some out
     cols, rows, grids, lines: int   # what the array has
-    dc, dr, dg, dl: int             # what is drawn
+    cs, rs, gs, ls: seq[int]        # the steps of each that are drawn
     perLine: int                    # grids on a line
     t, inner: int                   # a tile: its pitch and its side
     numbers: bool
 
 proc drawOptions*(memory = true; numbers = true; style = true; sel = -1; jumps = true; ghosts = true;
                   arrows = true; notes = true; tap = false; look = lkShade;
-                  legend = ""): DrawOptions =
+                  legend = ""; edge = 0): DrawOptions =
   ## The options of a drawing, with their defaults; the rarer ones are fields to set
-  ## afterwards (`axes`, `tint`, `lo` and `hi`, `maxTiles`). `numbers = false` leaves the
-  ## numbers out of the tiles.
+  ## afterwards (`axes`, `keep`, `tint`, `lo` and `hi`, `maxTiles`). `numbers = false` leaves
+  ## the numbers out of the tiles; `edge = 3` draws a long axis as NumPy prints it, three
+  ## steps at each end.
   ##
   ## ```nim
   ## import nimarray/draw
@@ -111,7 +116,7 @@ proc drawOptions*(memory = true; numbers = true; style = true; sel = -1; jumps =
   result = DrawOptions(memory: memory, jumps: jumps, ghosts: ghosts, arrows: arrows, numbers: numbers, notes: notes,
     style: style, sel: sel, tap: tap, axes: @[], look: look, tint: -1, tintByGrid: false,
     lo: 0.0, hi: 0.0, legend: legend, minTile: (if numbers: 20 else: 5), maxTiles: 4096,
-    maxMemory: 48)
+    maxMemory: 48, edge: edge, keep: @[])
 
 # ---- The array as a drawing sees it
 
@@ -313,6 +318,77 @@ proc goes(o: DrawOptions; k: int; where: string): string =
   if k < o.axes.len and o.axes[k].name.len > 0: o.axes[k].name & " go " & where
   else: "axis " & $k & " goes " & where
 
+# ---- Which steps of a long axis are drawn
+
+proc headAndTail*(n, edge: int; between: seq[int] = @[]): seq[int] =
+  ## Which steps of an axis of `n` to draw: the first `edge`, the last `edge`, and the ones
+  ## named `between` them, in order. For the `keep` of the options: a drawing leaves a gap
+  ## with dots wherever two steps it draws are not neighbours.
+  ##
+  ## ```nim
+  ## import nimarray/draw
+  ## echo headAndTail(100, 2), " ", headAndTail(100, 2, @[50, 51])
+  ## ```
+  ## ```text
+  ## @[0, 1, 98, 99] @[0, 1, 50, 51, 98, 99]
+  ## ```
+  result = @[]
+  for k in 0 ..< n:
+    var wanted = k < edge or k >= n - edge
+    if not wanted:
+      for b in between:
+        if b == k: wanted = true
+    if wanted: result.add k
+
+proc chosen(o: DrawOptions; axis, n, budget: int): seq[int] =
+  ## The steps of an axis that are drawn: the ones the options keep; else, when the axis is
+  ## longer than what fits, its head and its tail.
+  result = @[]
+  if axis >= 0 and axis < o.keep.len and o.keep[axis].len > 0:
+    for k in o.keep[axis]:
+      if k >= 0 and k < n and (result.len == 0 or k > result[result.len - 1]): result.add k
+  if result.len == 0:
+    if o.edge > 0 and n > 2 * o.edge: result = headAndTail(n, o.edge)
+    elif budget >= n: result = headAndTail(n, n)
+    else:
+      let head = (budget + 1) div 2
+      for k in 0 ..< head: result.add k
+      for k in n - (budget - head) ..< n: result.add k
+
+proc gaps(steps: seq[int]): int =
+  ## How many times the steps that are drawn skip some.
+  result = 0
+  for j in 1 ..< steps.len:
+    if steps[j] != steps[j - 1] + 1: result = result + 1
+
+proc places(steps: seq[int]; t: int): seq[int] =
+  ## Where each drawn step starts, in units from the first: a tile each, and a gap at a skip.
+  result = newSeq[int](steps.len)
+  var at = 0
+  for j in 0 ..< steps.len:
+    if j > 0 and steps[j] != steps[j - 1] + 1: at = at + gapWidth
+    result[j] = at
+    at = at + t
+
+proc runsText(steps: seq[int]): string =
+  ## The steps as words: "0 to 2 and 197 to 199".
+  result = ""
+  var j = 0
+  var parts: seq[string] = @[]
+  while j < steps.len:
+    var last = j
+    while last + 1 < steps.len and steps[last + 1] == steps[last] + 1: last = last + 1
+    if last == j: parts.add $steps[j]
+    else: parts.add $steps[j] & " to " & $steps[last]
+    j = last + 1
+  for k in 0 ..< parts.len:
+    if k > 0: result.add (if k == parts.len - 1: " and " else: ", ")
+    result.add parts[k]
+
+proc edgeOfRun(steps: seq[int]; j: int): bool =
+  ## Whether the drawn step `j` is the first or the last of a run of neighbours.
+  result = j == 0 or j == steps.len - 1 or steps[j] != steps[j - 1] + 1 or steps[j + 1] != steps[j] + 1
+
 # ---- The memory
 
 proc drawMemory(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; notes: var seq[string]) =
@@ -351,7 +427,13 @@ proc drawMemory(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; notes
         $(x2 + nudge) & " " & $(base - 1) & " L" & $(x2 + nudge + 3) & " " & $(base - 6) & " Z\"/>"
       d.text((x1 + x2) div 2 + nudge, base - rise - 3, signed(stride), "jumplab " & class, "middle")
     if any: d.height += 42
-  let shown = min(n, o.maxMemory)
+  # a long memory is its head and its tail, whole rows of each
+  var shown: seq[int] = @[]
+  if n <= o.maxMemory:
+    for k in 0 ..< n: shown.add k
+  else:
+    let half = max(perRow, o.maxMemory div 2 div perRow * perRow)
+    shown = headAndTail(n, half)
   var selAt = -1
   if o.sel >= 0 and o.sel < size(s.shape):
     # the place in memory of the marked item
@@ -364,18 +446,23 @@ proc drawMemory(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; notes
       k = k - 1
     selAt = position(s, index)
   var stepped = false
-  for p in 0 ..< shown:
-    let x = margin + (p mod perRow) * pitch
-    let y = d.height + (p div perRow) * (pitch + 12)
+  var y = d.height
+  for j in 0 ..< shown.len:
+    let p = shown[j]
+    if j > 0 and p != shown[j - 1] + 1:
+      d.text(margin + perRow * pitch div 2, y + 12, "⋮", "skip", "middle")
+      y = y + 18
+    let x = margin + (j mod perRow) * pitch
     var class = "idle"
     if used[p]: class = "tile t" & $level(number(s.memory, p), lo, hi)
     else: stepped = true
     if p == selAt: class.add " sel"
     d.tile(x, y, pitch - 2, label(s.memory, p), class)
     d.text(x + (pitch - 2) div 2, y + pitch + 7, $p, "pos", "middle")
-  d.height += ((shown + perRow - 1) div perRow) * (pitch + 12)
+    if j mod perRow == perRow - 1 or j == shown.len - 1: y = y + pitch + 12
+  d.height = y
   if stepped: notes.add "memory: a tile in dashes is one the array steps over"
-  if shown < n: notes.add "memory: the first " & $shown & " of " & $n & " items are drawn"
+  if shown.len < n: notes.add "memory: items " & runsText(shown) & " of " & $n & " are drawn"
 
 # ---- The array
 
@@ -385,30 +472,36 @@ proc plan(s: Strided; o: DrawOptions; avail: int): Plan =
   var g = if pixel: n - 1 else: n
   let last = g                       # one past the last axis laid out
   if g > 4: g = 4
-  result = Plan(g: g, first: last - g, cols: 1, rows: 1, grids: 1, lines: 1, dc: 1, dr: 1, dg: 1, dl: 1,
-                perLine: 1, t: pitch, inner: pitch - 2, numbers: false)
+  result = Plan(g: g, first: last - g, cols: 1, rows: 1, grids: 1, lines: 1, cs: @[0], rs: @[0], gs: @[0],
+                ls: @[0], perLine: 1, t: pitch, inner: pitch - 2, numbers: false)
   if g >= 1: result.cols = s.shape[last - 1]
   if g >= 2: result.rows = s.shape[last - 2]
   if g >= 3: result.grids = s.shape[last - 3]
   if g >= 4: result.lines = s.shape[last - 4]
-  result.dc = min(result.cols, 96)
-  result.dr = min(result.rows, 96)
-  result.dg = min(result.grids, 12)
-  result.dl = min(result.lines, 6)
-  while result.dc * result.dr * result.dg * result.dl > o.maxTiles:
+  # how many steps of each axis fit, when the options do not say which to keep
+  var dc = min(result.cols, 96)
+  var dr = min(result.rows, 96)
+  var dg = min(result.grids, 12)
+  var dl = min(result.lines, 6)
+  while dc * dr * dg * dl > o.maxTiles:
     # too many tiles: the longest of what is drawn is halved
-    if result.dg > 2 and result.dg >= result.dl: result.dg = (result.dg + 1) div 2
-    elif result.dl > 2: result.dl = (result.dl + 1) div 2
-    elif result.dr >= result.dc: result.dr = (result.dr + 1) div 2
-    else: result.dc = (result.dc + 1) div 2
-  result.perLine = result.dg
-  let cols = max(result.dc, 1)
-  var t = min(pitch, (avail - (result.perLine - 1) * gap) div (result.perLine * cols))
+    if dg > 2 and dg >= dl: dg = (dg + 1) div 2
+    elif dl > 2: dl = (dl + 1) div 2
+    elif dr >= dc: dr = (dr + 1) div 2
+    else: dc = (dc + 1) div 2
+  result.cs = chosen(o, last - 1, result.cols, dc)
+  result.rs = chosen(o, last - 2, result.rows, dr)
+  result.gs = chosen(o, last - 3, result.grids, dg)
+  result.ls = chosen(o, last - 4, result.lines, dl)
+  result.perLine = result.gs.len
+  let cols = max(result.cs.len, 1)
+  let lost = gaps(result.cs) * gapWidth + (if result.rs.len < result.rows: 20 else: 0)   # the gaps, and the row numbers
+  var t = min(pitch, (avail - (result.perLine - 1) * gap - result.perLine * lost) div (max(result.perLine, 1) * cols))
   if g == 3:
     # three axes: the grids fold onto more lines until a tile is wide enough
     while t < min(o.minTile, pitch) and result.perLine > 1:
       result.perLine = (result.perLine + 1) div 2
-      t = min(pitch, (avail - (result.perLine - 1) * gap) div (result.perLine * cols))
+      t = min(pitch, (avail - (result.perLine - 1) * gap - result.perLine * lost) div (result.perLine * cols))
   if t < 2: t = 2
   result.t = t
   result.inner = if t >= 20: t - 2 elif t >= 8: t - 1 else: t   # small tiles touch: a picture stays whole
@@ -427,25 +520,29 @@ proc drawGrid(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; x0, ava
   let axGrids = p.first + g - 3
   let axLines = p.first + g - 4
   let pixel = o.look == lkColour and n >= 1 and s.shape[n - 1] >= 3
-  let gridW = p.dc * p.t
-  let gridH = p.dr * p.t
+  let xs = places(p.cs, p.t)
+  let ys = places(p.rs, p.t)
+  let colsCut = p.cs.len < p.cols
+  let rowsCut = p.rs.len < p.rows
+  let gridW = p.cs.len * p.t + gaps(p.cs) * gapWidth + (if rowsCut: 20 else: 0)
+  let gridH = p.rs.len * p.t + gaps(p.rs) * gapWidth + (if colsCut: 10 else: 0)
   let across = p.perLine * gridW + (p.perLine - 1) * gap
   var left = x0 + padLeft
   if centre and avail - padLeft > across: left = left + (avail - padLeft - across) div 2
   let padTop = if arrows and g >= 1: 16 else: 0
   let caption = if g >= 3: 13 else: 0
   let heading = if g >= 4: 15 else: 0
-  let gridLines = if g == 3: (p.dg + p.perLine - 1) div p.perLine else: p.dl
+  let gridLines = if g == 3: (p.gs.len + p.perLine - 1) div p.perLine else: p.ls.len
   let lineH = heading + caption + gridH + 8
   let top = d.height + padTop
   # the last two axes, as arrows in the colours of their jumps, on the first grid
-  if arrows and g >= 1 and p.dc > 0:
+  if arrows and g >= 1 and p.cs.len > 0:
     let class = "ax" & $(axCols mod 3)
     let y = top - 7                    # over the names of the grids, when there are any
     let reach = min(gridW - 2, 40)
     d.arrow(left, y, left + reach, y, class)
     d.text(left + reach + 4, y + 4, axisName(o, axCols), "axlab " & class)
-  if arrows and g >= 2 and p.dr > 0:
+  if arrows and g >= 2 and p.rs.len > 0:
     let class = "ax" & $(axRows mod 3)
     let y = top + heading + caption
     let reach = min(gridH - 2, 40)
@@ -455,23 +552,43 @@ proc drawGrid(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; x0, ava
   # the names: a heading over each line of grids, a caption over each grid
   for line in 0 ..< gridLines:
     let y = top + line * lineH
-    if g >= 4: d.text(left, y + 11, stepName(o, axLines, line), "cap line" & (if arrows: " ax" & $(axLines mod 3) else: ""))
+    if g >= 4: d.text(left, y + 11, stepName(o, axLines, p.ls[line]), "cap line" & (if arrows: " ax" & $(axLines mod 3) else: ""))
     if g >= 3:
       for k in 0 ..< p.perLine:
         let which = if g == 3: line * p.perLine + k else: k
-        if which < p.dg:
+        if which < p.gs.len:
           # a name that is wider than its grid gives way to the number of the step
-          var name = stepName(o, axGrids, which)
-          if name.len * 5 > gridW + gap - 2: name = $which
+          var name = stepName(o, axGrids, p.gs[which])
+          if name.len * 5 > gridW + gap - 2: name = $p.gs[which]
           d.text(left + k * (gridW + gap), y + heading + 10, name, "cap" & (if arrows: " ax" & $(axGrids mod 3) else: ""))
   # the tiles, in reading order
   let m = count(s.memory)
   var index = newSeq[int](n)
   var ghostly = false
-  for line in 0 ..< p.dl:
-    for grid in 0 ..< p.dg:
-      for row in 0 ..< p.dr:
-        for col in 0 ..< p.dc:
+  let tilesW = gridW - (if rowsCut: 20 else: 0)
+  let tilesH = gridH - (if colsCut: 10 else: 0)
+  for jl in 0 ..< p.ls.len:
+    for jg in 0 ..< p.gs.len:
+      let onLine = if g == 3: jg div p.perLine else: jl
+      let gx = left + (if g == 3: jg mod p.perLine else: jg) * (gridW + gap)
+      let gy = top + onLine * lineH + heading + caption
+      # where steps are skipped: dots in the gap, and the number of the steps beside it
+      for j in 0 ..< p.cs.len:
+        if j > 0 and p.cs[j] != p.cs[j - 1] + 1:
+          d.text(gx + xs[j] - gapWidth div 2, gy + tilesH div 2 + 4, "⋯", "skip", "middle")
+        if colsCut and edgeOfRun(p.cs, j):
+          d.text(gx + xs[j] + p.inner div 2, gy + tilesH + 8, $p.cs[j], "pos", "middle")
+      for j in 0 ..< p.rs.len:
+        if j > 0 and p.rs[j] != p.rs[j - 1] + 1:
+          d.text(gx + tilesW div 2, gy + ys[j] - gapWidth div 2 + 4, "⋮", "skip", "middle")
+        if rowsCut and edgeOfRun(p.rs, j):
+          d.text(gx + tilesW + 3, gy + ys[j] + p.inner div 2 + 3, $p.rs[j], "pos")
+      for jr in 0 ..< p.rs.len:
+        for jc in 0 ..< p.cs.len:
+          let line = p.ls[jl]
+          let grid = p.gs[jg]
+          let row = p.rs[jr]
+          let col = p.cs[jc]
           if g >= 1: index[axCols] = col
           if g >= 2: index[axRows] = row
           if g >= 3: index[axGrids] = grid
@@ -479,9 +596,8 @@ proc drawGrid(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; x0, ava
           let where = position(s, index)
           if where < 0 or where >= m: continue
           let ordinal = ((line * p.grids + grid) * p.rows + row) * p.cols + col
-          let onLine = if g == 3: grid div p.perLine else: line
-          let x = left + (if g == 3: grid mod p.perLine else: grid) * (gridW + gap) + col * p.t
-          let y = top + onLine * lineH + heading + caption + row * p.t
+          let x = gx + xs[jc]
+          let y = gy + ys[jr]
           let tap = if o.tap: " data-i=\"" & $ordinal & "\"" else: ""
           let box = " x=\"" & $x & "\" y=\"" & $y & "\" width=\"" & $p.inner & "\" height=\"" & $p.inner & "\""
           var ghost = false
@@ -526,10 +642,10 @@ proc drawGrid(d: var Drawing; s: Strided; o: DrawOptions; lo, hi: float; x0, ava
   if pixel: notes.add "a tile is a pixel: its " & $s.shape[n - 1] & " " & axisName(o, n - 1) & " are mixed"
   for k in 0 ..< p.first:
     if s.shape[k] > 1: notes.add axisName(o, k) & ": only the first of " & $s.shape[k] & " is drawn"
-  if p.dl < p.lines: notes.add axisName(o, axLines) & ": the first " & $p.dl & " of " & $p.lines & " are drawn"
-  if p.dg < p.grids: notes.add axisName(o, axGrids) & ": the first " & $p.dg & " of " & $p.grids & " are drawn"
-  if p.dr < p.rows: notes.add axisName(o, axRows) & ": the first " & $p.dr & " of " & $p.rows & " are drawn"
-  if p.dc < p.cols: notes.add axisName(o, axCols) & ": the first " & $p.dc & " of " & $p.cols & " are drawn"
+  if p.ls.len < p.lines: notes.add axisName(o, axLines) & ": " & runsText(p.ls) & " of " & $p.lines & " are drawn"
+  if p.gs.len < p.grids: notes.add axisName(o, axGrids) & ": " & runsText(p.gs) & " of " & $p.grids & " are drawn"
+  if rowsCut: notes.add axisName(o, axRows) & ": " & runsText(p.rs) & " of " & $p.rows & " are drawn"
+  if colsCut: notes.add axisName(o, axCols) & ": " & runsText(p.cs) & " of " & $p.cols & " are drawn"
   if ghostly: notes.add "a tile in dashes is a ghost: it is not in memory, a stride of 0 reads its neighbour again"
 
 proc addLines(notes: var seq[string]; s: string) =
@@ -584,6 +700,7 @@ proc drawCss*(): string =
 .arr text.sm { font-size: 7.5px; }
 .arr .lab { font: 500 10.5px var(--arr-sans, system-ui, sans-serif); fill: var(--arr-muted); }
 .arr .pos { font-size: 8px; fill: var(--arr-muted); }
+.arr text.skip { font-size: 13px; fill: var(--arr-muted); }
 .arr .tile rect { stroke: var(--arr-line); stroke-width: .6; }
 .arr .idle rect { fill: none; stroke: var(--arr-faint); stroke-dasharray: 2 2.5; }
 .arr .idle text { fill: var(--arr-faint); }
@@ -745,10 +862,17 @@ proc padded(s: string; w: int): string =
   for k in s.len ..< w: result.add " "
   result.add s
 
+proc textSteps(n, fit: int): seq[int] =
+  ## The steps of an axis that a text drawing writes: all, or the head and the tail, leaving
+  ## one place for the dots.
+  if n <= fit: result = headAndTail(n, n)
+  else: result = chosen(drawOptions(), -1, n, max(1, fit - 1))
+
 proc drawText*(s: Strided): string =
   ## An array as plain text, for a terminal: the memory in one row with a `^` under each item
   ## the array reads, then the shape, the strides and the offset, then the array itself.
-  ## Long rows are cut with `...`.
+  ## Of a row or a column too long to fit, the head and the tail are written, with `...`
+  ## between them.
   ##
   ## ```nim
   ## import nimarray/draw
@@ -776,10 +900,13 @@ proc drawText*(s: Strided): string =
     result.add "memory: " & $m & (if m == 1: " item" else: " items") & " of " & name(s.memory.dtype) &
       " (^ marks the ones the array reads)\n"
     var marks = ""
-    for k in 0 ..< min(m, fit):
-      result.add padded(label(s.memory, k), w)
-      marks.add padded((if used[k]: "^" else: ""), w)
-    if m > fit: result.add " ..."
+    let ms = textSteps(m, fit)
+    for j in 0 ..< ms.len:
+      if j > 0 and ms[j] != ms[j - 1] + 1:
+        result.add padded("...", w)
+        marks.add padded("", w)
+      result.add padded(label(s.memory, ms[j]), w)
+      marks.add padded((if used[ms[j]]: "^" else: ""), w)
     while marks.len > 0 and marks[marks.len - 1] == ' ': marks.setLen(marks.len - 1)
     result.add "\n" & marks & "\n"
     result.add "shape " & tupleText(s.shape) & ", strides " & tupleText(s.strides) & ", starts at item " &
@@ -793,6 +920,8 @@ proc drawText*(s: Strided): string =
   let rows = if n >= 2: s.shape[n - 2] else: 1
   var outer = 1
   for k in 0 ..< n - 2: outer = outer * s.shape[k]
+  let cs = textSteps(cols, fit)
+  let rs = textSteps(rows, 20)
   var index = newSeq[int](n)
   var lines = 0
   for b in 0 ..< outer:
@@ -806,13 +935,16 @@ proc drawText*(s: Strided): string =
         where.add "axis " & $k & ": " & $index[k]
       result.add where & "\n"
       lines = lines + 1
-    for r in 0 ..< rows:
-      if n >= 2: index[n - 2] = r
-      for c in 0 ..< min(cols, fit):
-        if n >= 1: index[n - 1] = c
+    for jr in 0 ..< rs.len:
+      if jr > 0 and rs[jr] != rs[jr - 1] + 1:
+        result.add padded("...", w) & "\n"
+        lines = lines + 1
+      if n >= 2: index[n - 2] = rs[jr]
+      for jc in 0 ..< cs.len:
+        if jc > 0 and cs[jc] != cs[jc - 1] + 1: result.add padded("...", w)
+        if n >= 1: index[n - 1] = cs[jc]
         let p = position(s, index)
         result.add padded((if p >= 0 and p < m: label(s.memory, p) else: "?"), w)
-      if cols > fit: result.add " ..."
       result.add "\n"
       lines = lines + 1
     var k = n - 3

@@ -106,9 +106,30 @@ proc run() {.canFail.} =
   assert has(draw(a, named), "rows go down, columns go across")
   # a large array is cut, and the drawing says so
   let large = draw(reshape(asarray(newSeq[int](300 * 200)), @[300, 200]))
-  assert has(large, "memory: the first 48 of 60000 items are drawn")
-  assert has(large, "axis 0: the first ") and has(large, "axis 1: the first ")
-  assert occurrences(large, "<g class=\"tile t") <= 4096 + 48
+  assert has(large, "memory: items 0 to 23 and 59976 to 59999 of 60000 are drawn")
+  assert has(large, "axis 0: 0 to 23 and 276 to 299 of 300 are drawn")
+  assert has(large, "axis 1: 0 to 23 and 176 to 199 of 200 are drawn")
+  assert occurrences(large, "<g class=\"tile t") == 48 * 48 + 48
+  assert occurrences(large, "class=\"skip\"") >= 3     # dots where the memory, the rows and the columns are cut
+  # the head and the tail of each axis, as many steps as asked
+  let big = reshape(asarray(newSeq[int](300 * 200)), @[300, 200])
+  let edges = draw(big, drawOptions(memory = false, edge = 3))
+  assert occurrences(edges, "<g class=\"tile t") == 6 * 6
+  assert has(edges, "axis 0: 0 to 2 and 297 to 299 of 300 are drawn")
+  # and chosen steps in between
+  assert headAndTail(10, 2) == @[0, 1, 8, 9] and headAndTail(10, 2, @[5]) == @[0, 1, 5, 8, 9]
+  assert headAndTail(3, 2) == @[0, 1, 2]
+  var between = drawOptions(memory = false)
+  between.keep = @[headAndTail(300, 2, @[150, 151]), headAndTail(200, 3)]
+  let kept = draw(big, between)
+  assert occurrences(kept, "<g class=\"tile t") == 6 * 6
+  assert has(kept, "axis 0: 0 to 1, 150 to 151 and 298 to 299 of 300 are drawn")
+  # an axis that fits is drawn whole whatever the edge
+  assert not has(draw(a, drawOptions(edge = 2, memory = false)), "are drawn")
+  assert has(draw(a, drawOptions(edge = 1, memory = false)), "axis 1: 0 and 3 of 4 are drawn")
+  # as text: the head and the tail, with dots between
+  let words = drawText(big)
+  assert has(words, "...") and occurrences(words, "\n") < 30
   # a pixel: the last axis is the colour of a tile
   var colour = drawOptions(memory = false, look = lkColour)
   let pixels = draw(asarray(@[255, 0, 0, 0, 0, 255], dtUint8).reshape(@[1, 2, 3]), colour)
