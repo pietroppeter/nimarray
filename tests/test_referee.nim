@@ -11,4 +11,4 @@ assert tally.errors == 0
 # written to, so the 8 functions that write (the brackets written, the in-place operators)
 # and their 215 cases are compared on the CPU backend only
 assert tally.compared == 1 + 80 + 72 and tally.withoutCandidate == 8 and tally.notYet == 0
-assert tally.casesCompared == 161 + 5940 + 5725 and tally.lacking == 215 and tally.values > 167000
+assert tally.casesCompared == 161 + 6020 + 5805 and tally.lacking == 215 and tally.values > 167000

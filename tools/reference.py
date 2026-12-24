@@ -791,6 +791,12 @@ def build_operators(c: Cases):
         if dt.startswith("float"):
             c.add("divide", f"number/{dt}/array-4", {"x1": x, "x2": 4})
             c.add("add", f"number/{dt}/array-1e300", {"x1": x, "x2": 1e300})
+        if dt != "bool":
+            for f in ["maximum", "minimum"]:
+                c.add(f, f"number/{dt}/array-3", {"x1": x, "x2": 3})
+                c.add(f, f"number/{dt}/3-array", {"x1": 3, "x2": x})
+                c.add(f, f"number/{dt}/array-0.5", {"x1": x, "x2": 0.5})
+                c.add(f, f"number/{dt}/0.5-array", {"x1": 0.5, "x2": x})
         for f in ["equal", "not_equal", "less", "less_equal", "greater", "greater_equal"]:
             if dt != "bool":
                 c.add(f, f"number/{dt}/array-3", {"x1": x, "x2": 3})

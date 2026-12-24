@@ -52,6 +52,14 @@ proc main() {.canFail.} =
     assert sameInts(toInts((m @ m) + 1), @[8, 11, 16, 23])
     assert sameInts(toInts(m @ (m + 1)), @[10, 13, 22, 29])
     assert sameInts(toInts(m @ m @ m), @[37, 54, 81, 118])        # a chain, from the left
+    assert sameInts(toInts(m.T @ m), @[10, 14, 14, 20]) and sameInts(toInts(m.T.T), @[1, 2, 3, 4])
+    assert sameInts(toInts(m.mT), @[1, 3, 2, 4]) and fails(small.T) and sharesMemory(m.T, m) == (backend == bkCpu)
+    # a number where a function takes an array
+    assert sameInts(toInts(maximum(m, 3)), @[3, 3, 3, 4]) and sameInts(toInts(minimum(2, m)), @[1, 2, 2, 2])
+    assert dtype(maximum(small, 2)) == dtInt8 and dtype(maximum(small, 0.5)) == dtFloat64
+    assert fails(maximum(small, 300))
+    assert sameInts(shape(asarray(0.5, backend = backend)), @[]) and dtype(asarray(3, backend = backend)) == dtInt64
+    assert toBool(asarray(true, backend)) and toFloat(asarray(0.5, dtFloat32, backend)) == 0.5
     assert sameInts(toInts((m @ m @ m) - 1), @[36, 53, 80, 117])
 
     # the brackets read the same on every backend

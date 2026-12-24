@@ -37,8 +37,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`x.mT`: `matrixTranspose` written after the array."
   },
   {
    "name": "ndim",
@@ -85,8 +85,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`x.T`, for an array of two axes only, as the standard says; NumPy reverses every axis of a taller array. It is `matrixTranspose`, whose values the referee checks."
   },
   {
    "name": "__abs__",

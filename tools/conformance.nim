@@ -192,6 +192,8 @@ template byName(f: string; a, b: untyped; y: var Array; known: var bool) =
   elif f == "less_equal": y = a <= b
   elif f == "greater": y = a > b
   elif f == "greater_equal": y = a >= b
+  elif f == "maximum": y = maximum(a, b)
+  elif f == "minimum": y = minimum(a, b)
   else: known = false
 
 template inPlaceByName(f: string; a, b: untyped; known: var bool) =

@@ -495,6 +495,25 @@ proc asarray*(x: seq[int]; dtype: DType = dtInt64; backend: Backend = defaultBac
 proc asarray*(x: seq[bool]; backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(valuesOf(x), backend)
 
+proc asarray*(x: float; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+  ## One number as an array with no axes: of a float (`float64` unless a dtype is given), of a
+  ## whole number (`int64`) or of a bool. It is `full(@[], x)`. An operator and the functions
+  ## of two arrays take the number itself: `a + 0.5`, `maximum(a, 0)`.
+  ##
+  ## ```nim
+  ## echo asarray(0.5), " ", shape(asarray(0.5)), " ", dtype(asarray(3)), " ", asarray(true)
+  ## ```
+  ## ```text
+  ## 0.5 @[] int64 true
+  ## ```
+  result = filled(dtype, @[], scalar(x), backend)
+
+proc asarray*(x: int; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @[], scalar(x), backend)
+
+proc asarray*(x: bool; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtBool, @[], scalar(x), backend)
+
 proc rowsLength(count, first, this: int) {.canFail.} =
   if this != first:
     fail("row " & $count & " has " & $this & " items and the first row has " & $first &
@@ -942,6 +961,34 @@ proc matrixTranspose*(x: Array): Array {.canFail.} =
   axes[n - 1] = n - 2
   axes[n - 2] = n - 1
   result = permuteDims(x, axes)
+
+proc mT*(x: Array): Array {.canFail.} =
+  ## `matrixTranspose(x)`, written after the array as the standard's attribute `mT`: the last
+  ## two axes swapped. A view.
+  ##
+  ## ```nim
+  ## echo asarray(@[@[1, 2, 3], @[4, 5, 6]]).mT
+  ## ```
+  ## ```text
+  ## [[1, 4], [2, 5], [3, 6]]
+  ## ```
+  result = matrixTranspose(x)
+
+proc T*(x: Array): Array {.canFail.} =
+  ## The transpose of a table, written after the array as in NumPy: `x.T`. A view. The
+  ## standard's attribute `T`, which is for arrays of two axes only: any other number fails
+  ## (NumPy reverses all the axes instead; `mT` and `permuteDims` say which axes are meant).
+  ##
+  ## ```nim
+  ## let x = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## echo x.T, " ", x.T @ x.T.T, " ", fails(asarray(@[1, 2]).T)
+  ## ```
+  ## ```text
+  ## [[1, 4], [2, 5], [3, 6]] [[17, 22, 27], [22, 29, 36], [27, 36, 45]] true
+  ## ```
+  if ndim(x) != 2:
+    fail("T of an array with " & $ndim(x) & " axes: it is for a table, two axes; use mT or permuteDims")
+  result = matrixTranspose(x)
 
 proc expandDims*(x: Array; axis: int = 0): Array {.canFail.} =
   ## The array with one more axis, of length 1, at the position given: the standard's

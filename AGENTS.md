@@ -160,7 +160,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   float beside integers, `int64` for an integer beside bools. `//` and `%` are Python's;
   `!=`, `>`, `>=` come from `==`, `<`, `<=`, as for every type in Nim. `@` needs parentheses
   beside another operator and does not compile without (decision 0029). A new function of
-  two arrays gets its operator there, with its five forms.
+  two arrays gets its operator there, with its five forms. A function of two arrays that
+  has no operator (`maximum`, `minimum`) takes a number on either side there too. `x.T` and
+  `x.mT` are `matrixTranspose` (`T` for two axes only, as the standard says).
 - **The in-place operators and the writes through brackets are one request, `write`.**
   `a += b` computes `a + b`, checks NumPy's rule for writing it back (`sameKind`) and writes
   it over `a`; `a[1, _] = x` writes over the view the brackets read. Both take a plain

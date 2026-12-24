@@ -199,6 +199,18 @@ here: there is no `pow` yet.
 """, nkNim, "The spellings")
 
 nbText: """
+The step *How array formulas are written* then wrote real formulas against this branch and
+found three things missing, added here: a function of two arrays that has no operator takes
+a number as well (`maximum(z, 0)`, a neural network's ReLU), one number becomes an array
+with `asarray(0.5)`, and a transpose is short, `x.T`, as the standard's attribute (for two
+axes only; `x.mT` swaps the last two of any array).
+"""
+
+nbCode:
+  let z = asarray(@[@[-1.5, 2.0], @[0.5, -3.0]])
+  echo maximum(z, 0), " ", z.T, " ", z.T @ z
+
+nbText: """
 ## `@`, and why it asks for parentheses
 
 Python's `x @ w + b` multiplies the matrices first, then adds. Nim decides which operator
