@@ -618,7 +618,7 @@ The exception is the variance. The standard and NumPy call it `var`, and `var` i
 Nim's: `var(x)` does not compile. It is `variance`, as in Nim's own `std/stats` and in
 Arraymancer. What it computes is the standard's: the squares are divided by how many items
 there are, where Arraymancer divides by one less. Write `correction = 1` for that
-([decision 0045](../decisions/#0045-the-standard-s-var-is-called-variance)).
+([decision 0045](../decisions/#0045-the-standard-s-var-is-called-variance-and-a-range-may-leave-an-end-open)).
 
 ## Coming from NumPy
 

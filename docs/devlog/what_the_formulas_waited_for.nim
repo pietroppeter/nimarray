@@ -220,8 +220,8 @@ nbFigure "`t + t`, where `t` is a table of two rows and three columns, transpose
   draw(t + t, memory = true)
 
 nbText: """
-NumPy's documentation of a ufunc's `order` argument calls this `'K'`, "as close to the order the
-inputs appear in memory as possible". It is the default. The rule, for two axes one outside the
+NumPy's documentation of a ufunc's `order` argument calls this `'K'`: "match the element
+ordering of the inputs as closely as possible". It is the default. The rule, for two axes one outside the
 other: the outer one goes inside when its stride is smaller; an array that is stretched along an
 axis says nothing; and when two arrays disagree, rows win. In the CPU backend:
 
