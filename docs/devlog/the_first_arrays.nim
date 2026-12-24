@@ -61,6 +61,9 @@ nbNote(&"""
   view.
 - **By 1967 both orders of storage had their names**: "columnwise" in the Fortran manual,
   "row major order" in the paper on APL\360.
+- **Broadcasting came to Python from Livermore, in the autumn of 1995.** Paul Dubois wrote
+  "Scalars broadcast" about his language Basis on 19 October, and three weeks later passed on
+  David Munro's rule from Yorick: an axis of length one matches any length.
 """, nkInfo, "What this post found")
 
 nbText: """
@@ -488,8 +491,46 @@ scientific computing such as Basis, Yorick, R, and APL, as well as commercial la
 environments like IDL and MATLAB".
 
 **Broadcasting** is the one word of this post that neither Fortran nor Iverson has. APL's
-rule of 1967 stretches a scalar. The rule we use, in which an axis of length one is repeated
-to match, is in [Yorick's manual]({src("yorick")}), by David Munro, with the word:
+rule of 1967 stretches a scalar, without a name for it. The name, and the rule we use today,
+can be followed week by week in the [archive of Python's matrix list]({src("matrixsig1995oct")}),
+where the first array for Python was designed in the autumn of 1995. Both came from two
+languages made at Lawrence Livermore National Laboratory: Basis, of Paul Dubois, and Yorick,
+of David Munro.
+
+On 19 October 1995 Dubois introduced himself to the list with the array rules of Basis, "an
+array Fortran" that he had run for ten years, and used the word as one that needs no
+explaining:
+"""
+
+nbNote("""
+"They consist of a single block of storage with auxillary "shape" information. They can be
+up to seven dimensional (the Fortran limit) [...] Scalars broadcast but we have an explicit
+function for "dup'ing" something to make it match something higher dimensional, rather than
+do this automagically".
+""", nkReference, "Paul Dubois to the matrix list, 19 October 1995")
+
+nbText: &"""
+That is APL's rule of 1967 with a name, and Fortran's limit of seven beside it. On
+[10 November]({src("matrixsig1995nov")}), after a tutorial on the new matrix object for
+twenty people at Livermore, Dubois forwarded a suggestion from Munro, the author of Yorick:
+"""
+
+nbNote("""
+"In order for this to work, you need to broaden the definition of when two arrays are
+conformable; instead of requiring an exact match for the shape of the largest common cells
+of the two operands, you need to treat 1-length dimensions as "wildcards" matching any
+length. [...] Ordinary scalar broadcasting is just a specific case of this general
+conformability rule."
+""", nkReference, "David Munro, forwarded by Paul Dubois, 10 November 1995")
+
+nbText: &"""
+The same day Chris Chase answered that he had already tried it on Konrad Hinsen's prototype
+of the array, and gave the rule its name on the list: "Yorick calls this broadcasting
+because the lower ranked cell is "broadcasted" or replicated along the missing higher
+dimensions. Yorick extends this one step further. Yorick will broadcast along any size 1
+dimension". Three days later Hugunin dated the paper quoted above, with "Experimenting with
+Yorick style indexing" in its list of work under way, and Dubois, Chase and Hinsen among the
+people it thanks. [Yorick's manual]({src("yorick")}) still says it in the same words:
 """
 
 nbNote("""
@@ -501,9 +542,8 @@ dimension it doesn't have. This repitition is called "broadcasting"."
 """, nkReference, "Yorick's manual, section 2.6, Broadcasting and conformability")
 
 nbText: """
-*Conformable* is Fortran 90's word, and the unit-length rule is NumPy's rule. Hugunin's paper
-of 1995 names Yorick twice, once among the languages he used and once in his list of work
-under way: "Experimenting with Yorick style indexing". The rule of the unit length runs in nimarray as it is:
+*Conformable* is Fortran 90's word, the wildcard of length one is NumPy's rule to this day,
+and a scalar is its simplest case, as Munro wrote. The rule of the unit length runs in nimarray as it is:
 """
 
 nbCode:
@@ -516,11 +556,11 @@ nbMermaid """flowchart TD
   F[Fortran, 1956] --> M[MATLAB]
   M --> N[Python's array, 1995]
   I[APL, 1962 to 1967] --> N
-  Y[Yorick] --> N
+  Y[Basis and Yorick] --> N
   N --> NP[NumPy, 2005]
   NP --> S[Array API standard]
   S --> NA[nimarray]
-""", "Who the first Python array listened to, by its author's own list and words: MATLAB and Yorick are on his list, and APL is in his vocabulary. Fortran 90 is not drawn: it shares its words with APL, and no document read for this post says who took them from whom."
+""", "Who the first Python array listened to, by its author's own list and words and by the list where it was designed: MATLAB, Basis and Yorick are on his list, APL is in his vocabulary, and broadcasting came from Basis and Yorick. Fortran 90 is not drawn: it shares its words with APL, and no document read for this post says who took them from whom."
 
 nbText: """
 ## What was checked, and what was not
@@ -538,10 +578,10 @@ nbNote("""
 """, nkDone, "Checked")
 
 nbNote(&"""
-- **Who wrote *broadcasting* first.** Yorick's manual has the word and the rule, and Hugunin
-  knew Yorick in 1995, but the page of the manual that was read was last changed in 2005. The
-  manual of Numeric and the 1995 messages of Python's matrix list, where the word may appear
-  earlier, were not read.
+- **Who said *broadcast* first at Livermore.** In October 1995 Dubois uses the word for
+  Basis as one already in use, and Chase says that Yorick calls it so. The manuals of Basis
+  and of Yorick of those years were not read, so which of the two had it first, and whether
+  either took it from somewhere else, is open.
 - **Whether Fortran 90's committee took *rank* and *shape* from APL.** The words are the same
   and APL had them first. The standard does not say, and the committee's own papers were not
   read.
@@ -612,6 +652,10 @@ nbText: """
 - Jim Hugunin,
   [The Python Matrix Object: Extending Python for Numerical Computation](https://github.com/python/historic-python-materials/blob/master/conferences/1995-12/papers/hugunin.html),
   Python Workshop, December 1995.
+- The archive of Python's matrix list, [October 1995](https://mail.python.org/pipermail/matrix-sig/1995-October.txt)
+  and [November 1995](https://mail.python.org/pipermail/matrix-sig/1995-November.txt): Paul
+  Dubois, "a few thoughts", 19 October; David Munro's suggestion, forwarded by Dubois, and
+  Chris Chase, "Yorick, Python and Array.py", both 10 November.
 - David H. Munro, [Yorick's manual, 2.6 Broadcasting and conformability](https://yorick.sourceforge.net/manual/yorick_50.php).
 - Charles R. Harris and others, [Array programming with NumPy](https://arxiv.org/abs/2006.10256), Nature, 2020.
 """
