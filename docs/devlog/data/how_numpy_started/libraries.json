@@ -1,0 +1,75 @@
+{
+ "about": "The other Python arrays of the post How NumPy started: who made each, the year its own paper gives for its start or its release, what it does that NumPy does not, and what it says of NumPy, in its authors' words. Read on 24 December 2026.",
+ "libraries": [
+  {
+   "name": "Theano",
+   "year": "2008",
+   "who": "Université de Montréal (MILA)",
+   "different": "A formula is written first, as a graph of symbols, and compiled to C or to a GPU before any number exists.",
+   "numpy": "\"Theano's API mimics NumPy\"",
+   "read_in": "Theano Development Team, 2016: developed \"since 2008\"",
+   "source": "https://arxiv.org/abs/1605.02688",
+   "kind": "graph"
+  },
+  {
+   "name": "Dask",
+   "year": "2015",
+   "who": "Matthew Rocklin, at Continuum Analytics",
+   "different": "One big array is many NumPy arrays, the chunks, and a list of tasks on them: it can be bigger than memory and use every core.",
+   "numpy": "\"a parallel and out-of-core NumPy clone\"",
+   "read_in": "Rocklin, SciPy 2015",
+   "source": "https://proceedings.scipy.org/articles/Majora-7b98e3ed-013",
+   "kind": "chunks"
+  },
+  {
+   "name": "Chainer, then CuPy",
+   "year": "2015",
+   "who": "Preferred Networks",
+   "different": "CuPy is NumPy's array on a GPU. It was the back of Chainer, a deep learning library, and left it in June 2017.",
+   "numpy": "\"highly compatible with that of NumPy; in most cases, it can be used as a drop-in replacement\"",
+   "read_in": "Tokui et al., 2019",
+   "source": "https://arxiv.org/abs/1908.00213",
+   "kind": "gpu"
+  },
+  {
+   "name": "TensorFlow",
+   "year": "2015",
+   "who": "Google",
+   "different": "A computation is a graph of operations, placed on phones, GPUs or many machines.",
+   "numpy": "Its names are its own: `reduce_mean`, not `mean`",
+   "read_in": "Abadi et al., 2016: released \"in November, 2015\"",
+   "source": "https://arxiv.org/abs/1603.04467",
+   "kind": "graph"
+  },
+  {
+   "name": "MXNet",
+   "year": "2015",
+   "who": "Chen et al., then Apache",
+   "different": "Two ways in one library: arrays that compute when asked (`NDArray`) and graphs declared first (`Symbol`).",
+   "numpy": "It names NumPy as the example of the first way",
+   "read_in": "Chen et al., 2015",
+   "source": "https://arxiv.org/abs/1512.01274",
+   "kind": "graph"
+  },
+  {
+   "name": "PyTorch",
+   "year": "2017",
+   "who": "Adam Paszke, Sam Gross, Soumith Chintala and others, most at Facebook AI Research; after Torch7, in Lua",
+   "different": "A tensor on a CPU or a GPU that remembers the operations done on it, so that a derivative can be asked afterwards.",
+   "numpy": "`torch.from_numpy()` and `.numpy()` pass the same memory back and forth",
+   "read_in": "Paszke et al., 2019: released in \"January 2017\"",
+   "source": "https://arxiv.org/abs/1912.01703",
+   "kind": "gpu"
+  },
+  {
+   "name": "JAX",
+   "year": "2018",
+   "who": "Roy Frostig, Matthew Johnson and Chris Leary, at Google",
+   "different": "A function written with NumPy's names is run once with tracers in place of arrays: what it did is recorded and compiled.",
+   "numpy": "\"JAX also has Numpy's numerical functions among its primitives\"",
+   "read_in": "Frostig, Johnson and Leary, SysML 2018",
+   "source": "https://mlsys.org/Conferences/doc/2018/146.pdf",
+   "kind": "tracer"
+  }
+ ]
+}

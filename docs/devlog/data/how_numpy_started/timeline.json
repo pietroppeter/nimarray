@@ -1,0 +1,167 @@
+{
+ "about": "The dated facts of the post How NumPy started, each with the source it was read from on 24 December 2026. `lane` says which library an event belongs to in the drawing; `after` are the events after NumPy 1.0.",
+ "events": [
+  {
+   "date": "1994",
+   "label": "1994",
+   "lane": "numeric",
+   "short": "Jim Fulton's matrix object",
+   "what": "Jim Fulton releases a matrix object for Python, the design Numeric starts from",
+   "read_in": "Oliphant, Guide to NumPy, Origins of NumPy",
+   "source": "https://github.com/numpy/numpy/blob/pre-removal-numpybook/doc/numpybook/numpybook.lyx"
+  },
+  {
+   "date": "1995-08-18",
+   "label": "Aug 1995",
+   "lane": "numeric",
+   "short": "Jim Hugunin's proposal",
+   "what": "Jim Hugunin posts The Matrix Object Proposal (very long), and the Matrix-SIG mailing list starts",
+   "read_in": "the message itself",
+   "source": "https://mail.python.org/pipermail/matrix-sig/1995-August/000002.html"
+  },
+  {
+   "date": "1995-11-13",
+   "label": "Nov 1995",
+   "lane": "numeric",
+   "short": "Numeric, second alpha",
+   "what": "Hugunin's paper for the December 1995 Python Workshop: the object is in its second alpha release",
+   "read_in": "the paper itself",
+   "source": "https://legacy.python.org/workshops/1995-12/papers/hugunin.html"
+  },
+  {
+   "date": "1998",
+   "label": "1998",
+   "lane": "numeric",
+   "short": "Travis Oliphant finds Numeric",
+   "what": "Travis Oliphant, a graduate student at the Mayo Clinic, finds Python and Numeric; the Space Telescope Science Institute starts using Python",
+   "read_in": "Oliphant, Guide to NumPy; Harris et al. 2020",
+   "source": "https://github.com/numpy/numpy/blob/pre-removal-numpybook/doc/numpybook/numpybook.lyx"
+  },
+  {
+   "date": "2000-01",
+   "label": "Jan 2000",
+   "lane": "numeric",
+   "short": "Paul Dubois leads Numeric",
+   "what": "Paul Dubois, at Lawrence Livermore, is head of the Numeric developers until April 2003 and takes the code to SourceForge",
+   "read_in": "the file DEVELOPERS of Numeric 24.2",
+   "source": "https://sourceforge.net/projects/numpy/files/Old%20Numeric/24.2/"
+  },
+  {
+   "date": "2000",
+   "label": "2000",
+   "lane": "numarray",
+   "short": "numarray is begun",
+   "what": "The Space Telescope Science Institute begins numarray: a prototype by Perry Greenfield, written almost entirely by Todd Miller",
+   "read_in": "Harris et al. 2020, acknowledgements",
+   "source": "https://arxiv.org/abs/2006.10256"
+  },
+  {
+   "date": "2001",
+   "label": "2001",
+   "lane": "numeric",
+   "short": "SciPy, built on Numeric",
+   "what": "Eric Jones, Travis Oliphant and Pearu Peterson join their modules: SciPy, on Numeric's array",
+   "read_in": "Oliphant, Guide to NumPy",
+   "source": "https://github.com/numpy/numpy/blob/pre-removal-numpybook/doc/numpybook/numpybook.lyx"
+  },
+  {
+   "date": "2001-11-12",
+   "label": "Nov 2001",
+   "lane": "numarray",
+   "short": "numarray's design overview",
+   "what": "Perry Greenfield sends the design overview of numarray to the Numeric developers' list",
+   "read_in": "the file Doc/Design.txt of numarray 1.5.2",
+   "source": "https://sourceforge.net/projects/numpy/files/Old%20Numarray/1.5.2/"
+  },
+  {
+   "date": "2003-05",
+   "label": "May 2003",
+   "lane": "numeric",
+   "short": "Todd Miller leads both",
+   "what": "Todd Miller, lead developer of numarray, is also the second head of the Numeric developers",
+   "read_in": "the file DEVELOPERS of Numeric 24.2",
+   "source": "https://sourceforge.net/projects/numpy/files/Old%20Numeric/24.2/"
+  },
+  {
+   "date": "2005-02-03",
+   "label": "Feb 2005",
+   "lane": "numpy",
+   "short": "Numeric3 is announced",
+   "what": "Oliphant announces Numeric3 on the mailing list: all the important new features of numarray, at Numeric's speed",
+   "read_in": "the message itself",
+   "source": "https://mail.python.org/pipermail/numpy-discussion/2005-February/003958.html"
+  },
+  {
+   "date": "2005-09-14",
+   "label": "Sep 2005",
+   "lane": "numpy",
+   "short": "It becomes scipy core",
+   "what": "The first commits of the new array in the history NumPy's repository keeps; the package is called scipy core",
+   "read_in": "commits.json, counted from NumPy's repository",
+   "source": "https://github.com/numpy/numpy"
+  },
+  {
+   "date": "2005-11-13",
+   "label": "Nov 2005",
+   "lane": "numeric",
+   "short": "Numeric 24.2, the last",
+   "what": "The last release of Numeric",
+   "read_in": "the date of the files on SourceForge",
+   "source": "https://sourceforge.net/projects/numpy/files/Old%20Numeric/24.2/"
+  },
+  {
+   "date": "2006-01-05",
+   "label": "Jan 2006",
+   "lane": "numpy",
+   "short": "It is renamed NumPy",
+   "what": "The package is renamed from scipy core to NumPy, and 0.9.2 is tagged",
+   "read_in": "the commits of 4 and 5 January 2006 and the tag v0.9.2",
+   "source": "https://github.com/numpy/numpy/tree/v0.9.2"
+  },
+  {
+   "date": "2006-08-24",
+   "label": "Aug 2006",
+   "lane": "numarray",
+   "short": "numarray 1.5.2, the last",
+   "what": "The last release of numarray",
+   "read_in": "the date of the files on SourceForge",
+   "source": "https://sourceforge.net/projects/numpy/files/Old%20Numarray/1.5.2/"
+  },
+  {
+   "date": "2006-10-25",
+   "label": "Oct 2006",
+   "lane": "numpy",
+   "short": "NumPy 1.0",
+   "what": "NumPy 1.0 is tagged",
+   "read_in": "the tag v1.0",
+   "source": "https://github.com/numpy/numpy/releases/tag/v1.0"
+  }
+ ],
+ "after": [
+  {
+   "date": "2006-08-28",
+   "what": "PEP 3118: Oliphant and Carl Banks propose a way for any Python object to share a block of memory with its shape and strides. It is in Python 3.0",
+   "source": "https://peps.python.org/pep-3118/"
+  },
+  {
+   "date": "2012-12-16",
+   "what": "Oliphant steps down as \"head steward\" of NumPy and leaves it to the community",
+   "source": "https://technicaldiscovery.blogspot.com/2012/12/passing-torch-of-numpy-and-moving-on-to.html"
+  },
+  {
+   "date": "2014-02-20",
+   "what": "PEP 465, by Nathaniel Smith: Python gets `@` for the matrix product, in Python 3.5",
+   "source": "https://peps.python.org/pep-0465/"
+  },
+  {
+   "date": "2018-05-29",
+   "what": "NEP 18: a NumPy function called on another library's array can hand the call to that library",
+   "source": "https://numpy.org/neps/nep-0018-array-function-protocol.html"
+  },
+  {
+   "date": "2020-08-17",
+   "what": "The Consortium for Python Data API Standards is announced",
+   "source": "https://data-apis.org/blog/announcing_the_consortium/"
+  }
+ ]
+}
