@@ -1,12 +1,17 @@
 ## The benchmark, docs/benchmark/index.html: how long nimarray takes beside NumPy, and how that is measured. Kept
-## up to date: the numbers are the last run of tools/bench/run.py (docs/data/bench.json), and every significant
+## up to date: the numbers are the last run of tools/bench/run.py on each machine (docs/data/bench/), and every significant
 ## update is published with a post of kind `performance` (AGENTS.md, The benchmark).
-import std/[json, math, os, sets, strformat, strutils, times]
+import std/[algorithm, json, math, os, sequtils, sets, strformat, strutils, times]
 import nimib
 import tabelline, tabelline/nimib
 import blocks, benchmarks
 
-let run = readBench(docsDir / "data" / "bench.json")
+let run = readBench(docsDir / "data" / "bench" / "cloud.json")   # the machine the page tells in detail
+let others = block:   # the last run of every other machine, by its label
+  var found: seq[Bench]
+  for path in sorted(toSeq(walkFiles(docsDir / "data" / "bench" / "*.json"))):
+    if path.extractFilename != "cloud.json": found.add readBench(path)
+  found
 let about = run.data
 const million = 1_000_000
 
@@ -86,10 +91,52 @@ block:
   nbTable t
 
 nbText: &"""
-The machine: {about["cpu"].getStr}, a virtual machine with {about["cores"].getInt} cores. Nim {about["nim"].getStr} and gcc {about["gcc"].getStr}, Nimony at
+The machine: {about["cpu"].getStr}, a virtual machine with {about["cores"].getInt} cores. Nim {about["nim"].getStr} and {about["cc"].getStr}, Nimony at
 `{about["nimony"].getStr}`, Node {about["node"].getStr}; NumPy {about["numpy"].getStr} from pip on Python {about["python"].getStr}, one thread. nimarray at commit
 `{about["commit"].getStr}`.
+"""
 
+if others.len > 0:
+  nbText: """
+## On other machines
+
+The nanoseconds of two machines say which machine is faster. The time beside NumPy's says how nimarray does on each, since both ran there in the same
+hour. nimarray on Nim 2: operations faster than NumPy, even, slower, and the typical time.
+"""
+  block:
+    type Row = object
+      machine, ten, thousand, million: string
+    var rows: seq[Row]
+    for b in @[run] & others:
+      proc cell(n: int): string = &"{b.count(n, vFaster)} · {b.count(n, vEven)} · {b.count(n, vSlower)}<br>× {short(b.typical(n))}"
+      rows.add Row(machine: b.label, ten: cell(10), thousand: cell(1000), million: cell(million))
+    let t = tabella(rows, rownameCol = "machine"):
+      colsLabel {"ten": "10", "thousand": "1,000", "million": "a million"}
+      fmtMarkdown "ten"
+      fmtMarkdown "thousand"
+      fmtMarkdown "million"
+      optCssTheme()
+    nbTable t
+  for b in others:
+    nbText: &"""
+**{b.label}**: {b.data["cpu"].getStr}, {b.data["cores"].getInt} cores; Nim {b.data["nim"].getStr} and {b.data["cc"].getStr}; NumPy {b.data["numpy"].getStr}, which multiplies matrices
+with {b.data["blas"].getStr}. Run of {b.data["date"].getStr}, nimarray at commit `{b.data["commit"].getStr}`. The operations whose place beside NumPy differs most from the cloud's, at a million items:
+"""
+    type Row = object
+      name, here, there: string
+    var apart: seq[tuple[by: float, row: Row]]
+    for r in run.ratios(million):
+      if not b.has("nim", r.group, r.name, million): continue
+      let there = b.ratio(r.group, r.name, million)
+      apart.add (abs(ln(there / r.ratio)), Row(name: &"`{r.name}`", here: words(r.ratio), there: words(there)))
+    apart.sort(proc (x, y: auto): int = cmp(y.by, x.by))
+    let t = tabella(apart[0 ..< min(12, apart.len)].mapIt(it.row)):
+      colsLabel {"name": "nimarray on Nim 2 is", "here": run.label, "there": b.label}
+      fmtMarkdown "name"
+      optCssTheme()
+    nbTable t
+
+nbText: &"""
 ## Why these sizes
 
 An array of `float64` takes 8 bytes an item. A processor keeps what it used last in small fast memories, the *caches*: on this machine {size(caches[0])} for the
@@ -231,13 +278,14 @@ The choices are in [decision 0080](../decisions/).
 
 ## Run it yourself
 
-On a quiet machine, with Nim, Nimony, Node and [uv](https://docs.astral.sh/uv/):
+On a quiet machine, Linux or a Mac, with Node and [uv](https://docs.astral.sh/uv/); the first line installs Nim and Nimony. Each machine has a name and a file of its own, so a run on one never
+overwrites another's:
 """
 nbText: """
 ```sh
 sh tools/setup.sh
-python3 tools/bench/run.py                                            # half an hour, writes docs/data/bench.json
-python3 tools/bench/run.py --passes 1 --groups sorting --out s.json   # a part, in a minute or two
+python3 tools/bench/run.py --check       # a minute: does it build here, and are the answers NumPy's?
+python3 tools/bench/run.py --label mac   # half an hour, writes docs/data/bench/mac.json
 ```
 
 It does not run on every change to the library: the numbers of shared machines move too much to compare.

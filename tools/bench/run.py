@@ -1,18 +1,21 @@
-"""Takes the timings of the page Benchmark and writes docs/data/bench.json.
+"""Takes the timings of the page Benchmark and writes docs/data/bench/<label>.json, a file for each machine.
 
-    python3 tools/bench/run.py [--passes 5] [--rounds 3] [--sizes 10,1000,1000000] [--groups a,b] [--out FILE] [--no-build]
+    python3 tools/bench/run.py --check              # a minute: does all of it build, run and answer as NumPy does here?
+    python3 tools/bench/run.py --label mac          # the whole run, about half an hour: docs/data/bench/mac.json
+    ... [--passes 5] [--rounds 3] [--sizes 10,1000,1000000] [--groups a,b] [--without nimony] [--out FILE] [--no-build]
 
 It builds tools/bench/bench.nim with Nim 2, with Nimony and for JavaScript, makes a Python with the pinned NumPy, and
 runs them one after the other, never two at once: for each size and group every program takes its turn, and the whole
 is repeated `--passes` times, so that a slow minute of the machine is nobody's. The fastest round of all counts. It
-stops when nimarray and NumPy give different answers. Run it by hand on a quiet machine: about half an hour. Needs
-Nim, Nimony, Node and uv. Not run in CI."""
+stops when nimarray and NumPy give different answers. Run it by hand on a quiet machine, a laptop on its charger.
+Linux or macOS; needs Nim, Nimony, Node and uv. Not run in CI."""
 import argparse
 import datetime
 import json
 import os
 import pathlib
 import platform
+import shutil
 import statistics
 import subprocess
 import sys
@@ -24,15 +27,30 @@ options.add_argument("--passes", type=int, default=5)
 options.add_argument("--rounds", type=int, default=3)
 options.add_argument("--sizes", default="10,1000,1000000")
 options.add_argument("--groups", default="")
-options.add_argument("--out", default=str(root / "docs" / "data" / "bench.json"))
+options.add_argument("--label", default="", help="the name of the machine: cloud, mac")
+options.add_argument("--out", default="")
+options.add_argument("--without", default="", help="programs to leave out: nimony, js")
+options.add_argument("--check", action="store_true", help="one short pass at the small sizes, nothing written")
 options.add_argument("--no-build", action="store_true")
 asked = options.parse_args()
+if asked.check:
+    asked.passes, asked.rounds, asked.sizes = 1, 1, "10,1000"
+elif not asked.label and not asked.out:
+    options.error("name the machine with --label (cloud, mac), or try it first with --check")
+out = pathlib.Path(asked.out) if asked.out else root / "docs" / "data" / "bench" / f"{asked.label}.json"
+left_out = [name for name in asked.without.split(",") if name]
+if set(left_out) - {"nimony", "js"}:
+    options.error("--without takes nimony and js: the page needs Nim 2 and NumPy")
+mac = platform.system() == "Darwin"
+intel = platform.machine() in ("x86_64", "AMD64")
 
 pin = dict(line.strip().split("=", 1) for line in open(root / "reference" / "PIN") if "=" in line and line[0] != "#")
 groups = ["elementwise", "comparisons", "reductions", "picking", "sorting", "making", "dtypes", "views", "formulas"]
 turns = [(int(n), group) for n in asked.sizes.split(",") for group in groups]
 turns += [(side, "product") for side in (10, 100, 400)] + [(1, "calls")]
 turns += [(n, "curves") for n in (10, 1000, 10_000, 1_000_000, 10_000_000)]
+if asked.check:
+    turns = [turn for turn in turns if turn[0] <= 1000 and turn != (400, "product")]
 if asked.groups:
     turns = [turn for turn in turns if turn[1] in asked.groups.split(",")]
 
@@ -42,23 +60,34 @@ def text(*command):
 
 
 work.mkdir(parents=True, exist_ok=True)
-os.environ["PATH"] = os.path.expanduser("~/.local/nimony/bin") + ":" + os.environ["PATH"]
+nimony_home = os.environ.get("NIMONY_HOME", os.path.expanduser("~/.local/nimony"))
+os.environ["PATH"] = ":".join([nimony_home + "/bin", os.environ["PATH"], os.path.expanduser("~/.local/nim/bin")])
+missing = [tool for tool in ("nim", "nimony", "node", "uv") if not shutil.which(tool) and tool.replace("node", "js") not in left_out]
+if missing:
+    sys.exit(f"not found: {', '.join(missing)}. `sh tools/setup.sh` installs Nim and Nimony; Node and uv are yours to install")
+if mac:
+    subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])  # a Mac left alone goes to sleep
+    if "Battery Power" in text("pmset", "-g", "batt"):
+        print("on battery, where a Mac may run slower: plug it in for a run to keep", file=sys.stderr)
 if not asked.no_build:
     plain = ["--hints:off", "--warnings:off", "-d:release"]
     source = "tools/bench/bench.nim"
     builds = [["nim", "c", *plain, f"--nimcache:{work}/c", f"-o:{work}/nim", source],
               ["nim", "js", *plain, "-d:nodejs", f"--nimcache:{work}/js", f"-o:{work}/bench.js", source],
               ["nimony", "c", "-d:release", "--path:src", f"-o:{work}/nimony", source],
-              ["uv", "venv", "--quiet", "--clear", str(work / "python")]]
+              ["uv", "venv", "--quiet", "--clear", "--python", "3.13", str(work / "python")]]
+    builds = [b for b in builds if not (b[0] == "nimony" and "nimony" in left_out or b[1] == "js" and "js" in left_out)]
     for one in [subprocess.Popen(b, cwd=root, stdout=subprocess.DEVNULL) for b in builds]:
         if one.wait() != 0:
             sys.exit("a build failed: " + " ".join(one.args))
     text("uv", "pip", "install", "--quiet", "--python", str(work / "python"), "numpy==" + pin["NUMPY"])
 python = [str(work / "python" / "bin" / "python"), "tools/bench/bench.py"]
-one = {"OPENBLAS_NUM_THREADS": "1"}
+# pip's NumPy multiplies with OpenBLAS, and on a recent macOS with Apple's Accelerate: each has its own word for one thread
+one = {"OPENBLAS_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
 # NumPy looks at the processor when it starts, and has a loop for each family of vector instructions. Two of its
 # programs are told to leave the newer ones out: `numpy avx2` those with 512 bits, `numpy sse` every one a
-# processor of 2009 lacks, which is about what a C compiler uses for nimarray when it is told nothing.
+# processor of 2009 lacks, which is about what a C compiler uses for nimarray when it is told nothing. These are names
+# of Intel's and AMD's processors: elsewhere, as on Apple's, the two are not run.
 new, newer = "X86_V4 AVX512_ICL AVX512_SPR", "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
 programs = {
     "nim": ([str(work / "nim")], {}),
@@ -69,6 +98,10 @@ programs = {
     "numpy avx2": (python, one | {"NPY_DISABLE_CPU_FEATURES": new, "OPENBLAS_CORETYPE": "Haswell"}),
     "numpy sse": (python, one | {"NPY_DISABLE_CPU_FEATURES": newer, "OPENBLAS_CORETYPE": "Nehalem"}),
 }
+if not intel:
+    del programs["numpy avx2"], programs["numpy sse"]
+for name in left_out:
+    del programs[name]
 
 
 def takes_part(program, n, group):
@@ -97,7 +130,7 @@ for again in range(asked.passes):
                 times[name].setdefault(group, {}).setdefault(case, {}).setdefault(str(n), []).append(float(each))
                 answers.setdefault(case, {})[name] = answer
         for case, given in answers.items():
-            if len({"nim", "nimony", "js", "numpy"} - given.keys()) > 0:
+            if ({"nim", "nimony", "js", "numpy"} & programs.keys()) - given.keys():
                 wrong.append(f"{group} {case}: not every program has it")
             right = given.get("numpy", "-")
             # a sum of a million answers, each right to its last bits; float32 has half the digits
@@ -109,6 +142,10 @@ for again in range(asked.passes):
             sys.exit("\n".join(wrong))
         print(f"pass {again + 1}: {n} {group}", file=sys.stderr, flush=True)
 
+if asked.check:
+    print(f"all of it runs here, and every answer is NumPy's: {', '.join(programs)}")
+    sys.exit()
+
 spread = {}
 for name, its in times.items():
     ratios = sorted(max(p) / min(p) for cases in its.values() for sizes in cases.values() for p in sizes.values())
@@ -116,38 +153,63 @@ for name, its in times.items():
         spread[name] = [round(statistics.median(ratios), 3), round(ratios[int(len(ratios) * 0.9)], 3)]
 
 
+def sysctl(name):
+    """What macOS says of itself; empty when it has no such name (the caches of an Intel Mac have others)."""
+    return subprocess.run(["sysctl", "-n", name], capture_output=True, text=True).stdout.strip()
+
+
 def cache(level, kind=("Data", "Unified")):
+    if mac:  # the fast cores of an Apple processor are its perflevel0; their second cache is shared by a few of them
+        name = {1: "l1dcachesize", 2: "l2cachesize", 3: "l3cachesize"}[level]
+        size = sysctl("hw.perflevel0." + name) or sysctl("hw." + name)
+        return f"{int(size) // 1024}K" if size and size != "0" else ""
     for index in pathlib.Path("/sys/devices/system/cpu/cpu0/cache").glob("index*"):
         if (index / "level").read_text().strip() == str(level) and (index / "type").read_text().strip() in kind:
             return (index / "size").read_text().strip()
     return ""
 
 
+def processor():
+    if mac:
+        return sysctl("machdep.cpu.brand_string")
+    return next((line.split(":")[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")), "")
+
+
+def compiler():
+    """The C compiler Nim calls: gcc on Linux, Apple's clang on a Mac."""
+    if mac:
+        return text("clang", "--version").splitlines()[0].split(" (")[0].replace("Apple clang version", "Apple clang")
+    return "gcc " + text("gcc", "-dumpfullversion")
+
+
 def digits(x):
     return float(f"{x:.4g}")
 
 
-cpu = next((line.split(":")[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")), "")
+blas = "import numpy; print(numpy.show_config(mode='dicts')['Build Dependencies']['blas']['name'])"
 found = {
     "about": "Written by tools/bench/run.py, shown by the page Benchmark. times: program, group, case, size, and the "
     "nanoseconds an item of the fastest round. In the group product the size is a side and an item one "
     "multiplication and one addition; in calls an item is a call. spread: how far apart the passes are, the slowest "
     "over the fastest, for the median case and for the one at nine tenths.",
-    "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+    "label": asked.label, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
     "commit": text("git", "log", "-1", "--format=%h", "--", "src"),
-    "cpu": cpu, "cores": os.cpu_count(), "system": f"{platform.system()} {platform.machine()}",
+    "cpu": processor(), "cores": os.cpu_count(), "system": f"{platform.system()} {platform.machine()}",
     "caches": [cache(1), cache(2), cache(3)],
-    "nim": pin["NIM"], "nimony": text("git", "-C", os.path.expanduser("~/.local/nimony"), "rev-parse", "HEAD")[:7], "numpy": pin["NUMPY"], "gcc": text("gcc", "-dumpfullversion"),
-    "node": text("node", "--version")[1:], "python": text(python[0], "--version").split()[1],
+    "nim": text("nim", "--version").split()[3],
+    "nimony": "" if "nimony" in left_out else text("git", "-C", nimony_home, "rev-parse", "HEAD")[:7],
+    "cc": compiler(), "numpy": pin["NUMPY"], "blas": text(python[0], "-c", blas),
+    "node": "" if "js" in left_out else text("node", "--version")[1:], "python": text(python[0], "--version").split()[1],
     "passes": asked.passes, "rounds": asked.rounds, "spread": spread,
     "times": {name: {group: {case: {n: digits(min(p)) for n, p in sizes.items()} for case, sizes in cases.items()}
                      for group, cases in its.items()} for name, its in times.items()},
 }
-with open(asked.out, "w") as out:
+out.parent.mkdir(parents=True, exist_ok=True)
+with open(out, "w") as file:
     lines = [f" {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in found.items() if k != "times"]
     lines.append(' "times": {\n' + ",\n".join(
         f"  {json.dumps(name)}: {{\n" + ",\n".join(
             f"   {json.dumps(group)}: {json.dumps(cases, separators=(',', ':'))}" for group, cases in its.items()) + "}"
         for name, its in found["times"].items()) + "}")
-    out.write("{\n" + ",\n".join(lines) + "\n}\n")
-print(f"{asked.out}: {sum(len(c) for c in times['nim'].values())} cases")
+    file.write("{\n" + ",\n".join(lines) + "\n}\n")
+print(f"{out}: {sum(len(c) for c in times['nim'].values())} cases")

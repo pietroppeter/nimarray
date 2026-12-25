@@ -1,6 +1,6 @@
 ## A run of the benchmark (`tools/bench/run.py`), read for the page *Benchmark* and for the posts about it: the
 ## times, how nimarray's compare with NumPy's, and the two drawings. The page reads the last run
-## (`docs/data/bench.json`); a post reads the copy of the run it tells, in its own data folder, so its numbers stay.
+## (`docs/data/bench/`, a file for each machine); a post reads the copy of the run it tells, in its own data folder, so its numbers stay.
 import std/[json, math, strformat, strutils, algorithm]
 
 type
@@ -16,6 +16,8 @@ const
   even* = 1.25   ## within this factor, in either direction, two times count as the same
 
 proc readBench*(path: string): Bench = Bench(data: parseFile(path))
+
+proc label*(b: Bench): string = b.data["label"].getStr   ## the name of its machine
 
 proc has*(b: Bench; program, group, name: string; size: int): bool =
   b.data["times"]{program, group, name, $size} != nil
