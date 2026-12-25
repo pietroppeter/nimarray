@@ -241,6 +241,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+- **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
+  product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
+- **To see where a program's time goes**, build it with the backend that holds a stopwatch,
+  `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says

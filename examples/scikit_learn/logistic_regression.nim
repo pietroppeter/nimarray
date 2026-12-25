@@ -49,10 +49,11 @@ proc lossAndSlope(X, Y, w: Array; s: LogisticRegression): (float, Array) {.canFa
   let coef = w[_, 0 ..< d]
   var z = X ∙ coef.T
   if s.fitIntercept: z = z + w[_, d]
+  # the logarithm for the loss and the probabilities for the slope, from the same exponentials
   let two = shape(Y)[1] == 1
-  let surprise = if two: logaddexp(0.0, z) - Y * z
-                 else: logsumexp(z, axis = 1, keepdims = true) - sum(Y * z, axis = 1, keepdims = true)
-  let off = (if two: expit(z) else: softmax(z, axis = 1)) - Y
+  let (total, chances) = if two: logaddexpAndExpit(z) else: logsumexpAndSoftmax(z, axis = 1)
+  let surprise = total - (if two: Y * z else: sum(Y * z, axis = 1, keepdims = true))
+  let off = chances - Y
   let value = sum(surprise) / n + s.alpha / (2.0 * n) * sum(coef * coef)
   var slopes = (off.T ∙ X + s.alpha * coef) / n
   if s.fitIntercept:
