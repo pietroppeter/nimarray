@@ -1,10 +1,8 @@
 ---
 title: A fit is compared twice, with the original's walk and with the lowest point
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: how we work
-look: The number 1e-6 for "the same coefficients as scikit-learn". The other way: compare only the predictions, or the loss, which would accept almost any optimiser.
 ---
 
 ## Context
@@ -29,6 +27,9 @@ SciPy's choices takes SciPy's steps: with nimarray, on three targets, it ends wi
   answers keep it. This check needs nobody's walk, and holds for any optimiser.
 - **A fit that ran out of steps is compared by neither.** The test asks that both ran out.
 - The loss and its gradient at a given point are compared before any fit, since a mistake there shows best without a walk.
+
+**Pietro's answer**, 25 December 2026, asked whether within 1e-6 of scikit-learn's coefficients is the right line for "the same fit": "yes to same fit".
+The form of the optimiser and the check against the lowest point were chosen by the agents.
 
 ## Consequences
 
