@@ -812,8 +812,9 @@
           "what": "The awkward lines the usage phase met, all in the first minutes of a program (the post Milestone M4 has the list, each tried again there). `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`, while `stack([a, b])` takes plain brackets; `reshape(a, [2, 2])` does not compile either, and wants `@[2, 2]`. `asarray(x, bkTape)` does not compile, because the second place is the dtype, and the message lists every other way to call it. A new array for a program that runs on any backend is told where it lives each time (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend. A function of the user's wants an array where a plain number would do: `asarray(0.0)` is float64, also beside float32. An argument that may be left out has no value to stand for it: examples/scipy/elementwise.nim uses a NaN with no axes. A program that compiles on Nimony both ways includes a file of `compat/`, a folder no user should have to open. First read how the libraries a user comes from spell each, then type the lines of examples/ with each proposal: they change what a user types, so the record waits for Pietro, and they are cheaper to change before many programs depend on version 0.1.",
           "done_when": "Each of the six has an answer in a record Pietro has accepted, the examples and the guide are typed the new way, and the post shows the lines before and after.",
           "owner": "Smooth the first lines users type",
-          "status": "started",
-          "post": "the-first-lines"
+          "status": "done",
+          "post": "the-first-lines",
+          "pr": "219"
         },
         {
           "id": "every-number",

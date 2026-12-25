@@ -1,7 +1,7 @@
 ---
 title: The first lines a user types
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
 touches: what a user types
 look: "`like = x` gives a new array the dtype and the backend of `x`. NumPy's `like=` gives only the library, and leaves the dtype at float64. The other way is another word, or a `like` that means the backend alone."
@@ -22,6 +22,8 @@ while few programs exist. The post *The first lines a user types* shows each bef
 5. **An argument that may be left out has no value of ours.** One such argument is a second overload, as `diff` has. For several, Nim has `Option` (not for arrays on Nimony at the pin), or the program picks a value, as the example `elementwise.nim` does.
 6. **A program for Nimony includes nothing of ours.** `{.raises: ArrayError.}` on a procedure is enough on both compilers, also with `-d:nimarrayStop`. The examples are written so.
 7. **A list takes the dtype it is asked for, or fails.** `asarray([1, 2], dtFloat32)` works, and did not. `asarray([1, 300], dtInt8)` fails, as in NumPy 2 and as one number did; it wrapped around to 44.
+
+Pietro accepted it as built on 25 December 2026, the option recommended to him, among `like` for the backend alone, another word, and brackets without `like`.
 
 ## Consequences
 

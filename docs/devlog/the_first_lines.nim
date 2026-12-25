@@ -154,6 +154,8 @@ var w = lbfgs(zeros(k * p, like = rows), ...)               # after
 nbNote("""
 `like` as *the dtype and the backend*, although NumPy's `like=` leaves the dtype alone? A NumPy user who knows it may expect `float64`. We recommend it: the word already means this in
 `zerosLike`, and few people know NumPy's. The other ways are another word for it, or `like` for the backend alone.
+
+**Pietro's answer**, 25 December 2026: as built. [Decision 0094](../../decisions/#0094-the-first-lines-a-user-types) is accepted, and [the user guide](../../guide/) says how to use it.
 """, nkQuestion, "For Pietro")
 
 nbText: """
@@ -222,7 +224,7 @@ It is on the page [Upstream debt](../../upstream/), with a program of six lines 
 ## What this changes for nimarray
 
 - The [user guide](../../guide/), the Reference, the formulas and the examples are typed the new way.
-- [Decision 0094](../../decisions/#0094-the-first-lines-a-user-types) has the seven answers, and is proposed until Pietro says yes.
+- [Decision 0094](../../decisions/#0094-the-first-lines-a-user-types) has the seven answers.
 - A new function that takes a list takes it in plain brackets, and one that makes an array from nothing has a `like`. Both are in the notes for agents.
 
 ## Sources
