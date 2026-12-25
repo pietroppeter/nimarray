@@ -89,6 +89,10 @@ That split is the trick. Whoever makes one job fast, the product, makes the whol
 Two things stand out. Whoever wants speed for everybody **ships the library inside**. And whoever asks the user to install one meets people for whom it does not load: Arraymancer's [issue 422](https://github.com/mratsim/Arraymancer/issues/422) has some
 of the stories, on Windows above all.
 
+faer is the one that borrows nothing and is still fast. In [its own benchmarks](https://faer.veganb.tw/benchmarks/minipc/), on one thread, its eigenvectors of a symmetric table and its LU run level with OpenBLAS from 64 columns to 4,096. It gets there
+with kernels written for each processor's registers, which is the part OpenBLAS has too. The same plots have nalgebra, a Rust library whose decompositions have no such kernels: at 1,024 columns it does under a third of OpenBLAS's work in the same time for eigenvectors,
+and about a fifth for LU. Below 32 columns it is level with the others or ahead. That is the place we are in.
+
 ## How large are the tables?
 
 The [plan](../the-plan-for-linear-algebra/) said to ask this first. scikit-learn has a gallery of {nExamples} examples, from a line through ten points to maps of faces. We ran them all, with NumPy's and SciPy's functions replaced by ones that also write down the size of the table they are given.
@@ -111,7 +115,7 @@ nbText: &"""
 """
 
 nbNote(&"""
-Examples are made to run quickly, so they are smaller than real work. {noData} of the {nExamples} stopped because their data could not be downloaded from here, and among them are the faces and the handwritten digits, which are wide tables. Products are not counted, nor what
+Examples are made to run quickly, so they are smaller than real work. {noData} of the {nExamples} stopped when they fetched their data, and are not counted. Products are not counted, nor what
 scikit-learn's compiled code asks of BLAS directly. So: many programs live at the small end, and this does not say that none needs the large one.
 """, nkWarning, "What this count does not see")
 
@@ -169,8 +173,12 @@ block:
 
 The first version runs on any processor. The other two ask the processor for registers that hold four or eight numbers. At 1,000 columns the new order takes {ms(eighOf(2, 1000))} ms where the old one took {ms(eighOf(0, 1000))}, and OpenBLAS {ms(blas("openblas", "eigh", 1000))}.
 
-The idea of the third point is not ours to claim. Van Zee, van de Geijn and Quintana-Ortí wrote in 2014 that the old walk can keep up with the newer methods if its turns are done in an order the memory likes ([their paper](https://doi.org/10.1145/2535371)). They also
-join several turns into one step, which we did not do. The walk is still more than half of our time, so that is where the next gain is.
+The idea of the third point is not ours to claim. Van Zee, van de Geijn and Quintana-Ortí wrote in 2014 that the old walk can keep up with the newer methods if its turns are done in an order the memory likes ([their paper](https://doi.org/10.1145/2535371)). They keep
+32 sweeps of turns and apply them to 512 columns at a time, and they also join turns two by two in each direction, so that the numbers stay in the registers from one turn to the next: that alone made their loop over 60% faster. We did not join turns. The walk is still more
+than half of our time, so that is where the next gain is.
+
+They also say why to stay with the old walk. The newer methods "took many years to tweak and perfect" and "require an expert to maintain", where this one is the EISPACK routine of the 1960s with its turns in another order, and gives the
+same numbers. What it reaches, by their own account, is "merely competitive with, not faster than" the newer ones, and only when every vector is wanted, as here.
 
 Here it is at work, on this page, with a table of 60 columns:
 """
@@ -259,8 +267,8 @@ nbText: &"""
   Sizes of the downloads: [scipy-openblas64](https://pypi.org/project/scipy-openblas64/) and [mkl](https://pypi.org/project/mkl/) on PyPI.
 - [Pyodide's recipes](https://github.com/pyodide/pyodide-recipes/tree/main/packages) for NumPy, SciPy and OpenBLAS in a browser.
 - Julia: [libblastrampoline](https://github.com/JuliaLinearAlgebra/libblastrampoline), whose README lists the libraries it can switch between.
-- Rust: [faer](https://github.com/sarah-quinones/faer-rs). Its lines were counted in the source; its own benchmarks were not read.
-- Field Van Zee, Robert van de Geijn and Gregorio Quintana-Ortí, [Restructuring the tridiagonal and bidiagonal QR algorithms for performance](https://doi.org/10.1145/2535371), 2014. Read in its abstract only.
+- Rust: [faer](https://github.com/sarah-quinones/faer-rs), by sarah quiñones. Its lines were counted in the source. Its [benchmarks on an AMD Ryzen 7](https://faer.veganb.tw/benchmarks/minipc/) (22 September 2025) are plots without numbers: the ratios here were read off the `f64`, one thread plots for the self-adjoint eigenvalues and for LU with partial pivoting.
+- Field Van Zee, Robert van de Geijn and Gregorio Quintana-Ortí, [Restructuring the tridiagonal and bidiagonal QR algorithms for performance](https://doi.org/10.1145/2535371), ACM Transactions on Mathematical Software 40 (3), 2014, read in the [authors' copy](https://repositori.uji.es/handle/10234/123806) at Universitat Jaume I. The quotations are from its conclusions; the sizes from section 9.3, the 60% from section 9.2.
 - Licences: OpenBLAS, BLIS, LAPACK and PocketFFT are BSD; faer is MIT; Arraymancer is Apache 2.0.
 - That BLAS began as a list of names, and that LAPACK is arranged around products, is general knowledge, not checked here.
 """

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy==2.5.5", "scipy==1.18.1", "scikit-learn==1.10.0", "matplotlib", "pandas", "pyarrow", "polars", "scikit-image", "seaborn", "plotly", "rich", "pooch", "jinja2"]
+# dependencies = ["numpy==2.5.5", "scipy==1.18.1", "scikit-learn==1.10.0", "matplotlib", "pandas", "pyarrow", "polars", "scikit-image", "seaborn", "plotly", "rich", "pooch", "jinja2", "pytest"]
 # ///
 """Runs one example of scikit-learn's gallery, with NumPy's and SciPy's linear algebra replaced by the same functions that also
 write down the shape they were given and the time they took. Adds a line of JSON to the file $TELL. Run by gallery.py, with the
@@ -28,6 +28,14 @@ def watch(f, name):
 for module, names in NAMES.items():
     for name in names:
         if hasattr(module, name): setattr(module, name, watch(getattr(module, name), name))
+# OpenML gives the address of a table without its www, and both names serve the same file: ask the one with
+import urllib.request, sklearn.datasets._openml as openml
+plain_open = urllib.request.urlopen
+def with_www(request, *rest, **named):
+    if not isinstance(request, str) and request.full_url.startswith("https://openml.org/"):
+        request.full_url = request.full_url.replace("//openml.org/", "//www.openml.org/")
+    return plain_open(request, *rest, **named)
+openml.urlopen = with_www
 path = sys.argv[1]; start = time.perf_counter(); error = ""
 def tell():
     open(os.environ["TELL"], "a").write(json.dumps({"example": path.split("examples/")[1], "seconds": time.perf_counter() - start, "error": error,
