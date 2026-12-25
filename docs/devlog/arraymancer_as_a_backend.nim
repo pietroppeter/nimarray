@@ -36,6 +36,8 @@ nbNote(&"""
   share their numbers in both directions, with no copy.
 - **The matrix product is the gain.** At side 400 it is {gain("matmul(s, r)")} times faster than our own loops for `float64` and {gain("float32: matmul(f, f)")} times for `float32`. On four
   cores it is {gain("matmul(s, r)", program = "arraymancer threads")} and {gain("float32: matmul(f, f)", program = "arraymancer threads")} times.
+  Most of the `float32` gain was a fault of ours: later the same day [our loops were mended](../the-slow-loops/), and Arraymancer's product is now 1.5 times faster there, not
+  tens of times. This post keeps the times of its own run; the page [Benchmark](../../benchmark/) has the latest.
 - **On one thread the rest is often slower.** Of {run.ratios(million).len} operations on a million items, {counts(million, "arraymancer")} than the CPU backend; the typical one
   takes {typical(million, "arraymancer")} times as long. On ten items it is {typical(10, "arraymancer")} times.
 - **Four cores turn that around on large arrays**: {counts(million, "arraymancer threads")}, and the typical one takes {typical(million, "arraymancer threads")} times the time. On small ones they cost: {typical(10, "arraymancer threads")} times on ten items.
@@ -190,9 +192,9 @@ The four cores are beside NumPy on one core, so they say what a user gains by bu
 - **A product in two float types.** In one program Arraymancer's product compiles for `float64` or for `float32`, not for both: Nim 2.4.5 says *cannot bind another '=destroy' to: Tiles*.
 - **Build by itself.** The vector instructions need flags for the C compiler. They are in Arraymancer's own `nim.cfg`, which a program that uses Arraymancer does not read, so
   `tools/arraymancer.sh` repeats them.
-- **Be fast on an Apple processor.** The times above are from an Intel machine, with Linux and gcc. On an M3 Pro every answer is NumPy's too, but the `float64` product at side 400
-  is 2.6 times slower than our CPU backend's, because Arraymancer takes in its fast kernels only on Intel and AMD. The `float32` product is 3.6 times faster there. The page
-  [Benchmark](../../benchmark/) follows both machines.
+- **Be fast on an Apple processor.** The times above are from an Intel machine, with Linux and gcc. On an M3 Pro every answer is NumPy's too, but Arraymancer's `float64` product at
+  side 400 was 2.6 times slower than our CPU backend's, because it takes in its fast kernels only on Intel and AMD. So on other processors the backend now uses nimarray's own
+  product. The page [Benchmark](../../benchmark/) follows both machines.
 
 ## Does it fit in a 0.1?
 

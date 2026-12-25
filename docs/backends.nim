@@ -234,10 +234,9 @@ let u = asTensor(own(a.T, ArraymancerArray), float64)   # and a tensor on the ar
 
 What to know before choosing it:
 
-- On an Intel or AMD processor its matrix product is much faster than `bkCpu`'s, above all for `float32`, and `-d:openmp` spreads it over the cores. The post
-  [Arraymancer as a backend](../devlog/arraymancer-as-a-backend/) has the times.
-- On an Apple processor (an M3 Pro) its `float64` product is 2.6 times slower than `bkCpu`'s at side 400, and the `float32` one 3.6 times faster: Arraymancer has no
-  vector code for ARM. Apple's own C compiler has no OpenMP either.
+- On an Intel or AMD processor its matrix product is faster than `bkCpu`'s: about 3 times for `float64` and 1.5 times for `float32`, at side 400 on one thread. `-d:openmp` spreads it over
+  the cores. The page [Benchmark](../benchmark/) has the times.
+- On another processor, such as Apple's, Arraymancer has no fast code for the product, and the backend uses nimarray's own. Apple's C compiler has no OpenMP either.
 - `-d:openmp` needs `-d:danger`: with Nim's checks on, the C that Arraymancer gives does not compile.
 - A tensor has at most 6 axes. `-d:LASER_MAXRANK=8` allows more.
 - It does not run on Nimony or in a browser, because Arraymancer does not.
