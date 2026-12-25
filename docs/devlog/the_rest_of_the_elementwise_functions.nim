@@ -399,7 +399,8 @@ still *proposed*, and each is a few lines to change.
 
 1. **`-x ^ 2` is `(-x) ^ 2`**, as Nim reads it, with warnings in the documentation. The other
    way is to refuse it when the program is compiled, as JavaScript does; it costs a macro that
-   looks at the program's text.
+   looks at the program's text. **Pietro's answer**, 25 December 2026: it is normal to him, "no refusal"
+   ([decision 0046](../../decisions/)).
 2. **`and`, `or`, `xor` refuse a bool beside an integer**, where NumPy goes on.
 3. **`sqrt`, `exp` and the others refuse whole numbers.** The standard allows it. NumPy turns
    them into floats, of 16, 32 or 64 bits depending on the integer. Giving `float64` always

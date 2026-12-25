@@ -59,8 +59,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   counts belongs to a step: seven names of the core belonged to none in phase 2. The order is the phase's `order` in the roadmap; a step
   added while the phase runs is added there too.
 - **A phase ends with its milestone step** (decision 0042; Pietro, 24 December 2026). The last step of a phase is of kind `plan` and is named
-  after the milestone (`milestone-2`). Its post does three things: it shows the milestone
-  reached, with the proof run on the page; it looks back at the phase (what went well, what
+  after the milestone (`milestone-2`). Its post does four things: it shows the milestone
+  reached, with the proof run on the page; it lists what the phase built, its steps and its side quests, each side
+  quest with its link and a line on what it found; it looks back at the phase (what went well, what
   was messy, and the changes to this file that follow, made in the same pull request); and it
   looks at the split into phases as a whole (decision 0043): the next phase has a goal, a
   milestone and a plan step when it ends. The look back has a short section on

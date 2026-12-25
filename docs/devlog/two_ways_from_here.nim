@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 R | Two ways from here | Build linear algebra next, or first use the library on a piece of scikit-learn and a piece of SciPy? Both orders, what each one delays, and what we would do.
+## devlog: 25 Dec 2026 R | Two ways from here | Linear algebra next, or first use the library on scikit-learn and SciPy? Both orders, Pietro's choice to use it first, and the plan that follows.
 ## kind: plan
 import std/[strutils, strformat, json, os, tables]
 import nimib
@@ -23,8 +23,8 @@ finished:
 - **Use it**: write a logistic regression in scikit-learn's style and a piece of SciPy with the library,
   compare their answers, and list what was missing or wrong.
 
-**We would use it first.** This is a proposal. The roadmap keeps its order until Pietro chooses, and no step
-of either phase starts before that.
+**We use it first.** We proposed it here with both orders side by side, and Pietro chose it on 25 December
+([decision 0066](../../decisions/)). What the choice stood on comes first below, then [the plan](#the-plan).
 
 ## The two orders
 """
@@ -87,11 +87,11 @@ Three things follow:
 - **Nine names of the standard get nearly all of its calls**, the first nine of the list. `cross`, `eig`, `matrixPower` or
   twelve of the fourteen Fourier functions are never called.
 - **Ten names it calls are not in the standard**: a triangular system, a system from a Cholesky factor, a few
-  eigenvectors of a large matrix. Phase 3 as it is written would not build them.
+  eigenvectors of a large matrix. The steps on the roadmap would not build them.
 - **After the norm, the SVD and the eigenvectors of a symmetric matrix are called most**, and they are the hardest to write
   well. Solving a system, where one would start, is called less.
 
-So the order of phase 3 should change, whichever way we go. Using the library first would tell us more of this kind.
+So the order of the steps of linear algebra should change, whichever way we go. Using the library first would tell us more of this kind.
 
 ## Can it be used today?
 
@@ -142,48 +142,102 @@ a loop that does not guess. `exp` and the matrix product are the real candidates
 of vector functions, the other from a BLAS. The complex modulus needs a slower path only where the numbers are
 extreme.
 
-The choice of a BLAS is the hard one, since it is the first package the library would depend on. In way 1 it is made now, on
-these numbers. In way 2 it is made with the profile of a real fit beside them. In both it is made with Pietro, as a
+The choice of a BLAS is the hard one, since it is the first package the library would depend on. In way 1 it would be made now, on
+these numbers. In way 2 it is made later, with the profile of a real fit beside them. It is made with Pietro, as a
 [decision quiz](../../decisions/).
 
-## If we use it first
+## The plan
+"""
 
-| Step | Kind | What it leaves |
-| --- | --- | --- |
-| The plan, and which piece of SciPy | plan | An article with two or three candidates, and what each would test |
-| Fits to compare with | tooling | scikit-learn's and SciPy's answers in files, as NumPy's are now |
-| How optimisers stop | research | What L-BFGS does, and why two correct ones end at different digits |
-| An optimiser | build | L-BFGS on arrays, compared on a few functions with known lowest points |
-| A logistic regression | build | A fit with scikit-learn's coefficients, on Nim, Nimony and in a browser |
-| A piece of SciPy | build | One function with SciPy's values |
-| What was missing | plan | The milestone post: the list of gaps, each a step of a later phase |
+# the steps and their order as they were when the phase opened, so that the post does not move with the roadmap
+let plan = parseFile(here / "plan.json")
+var titles: Table[string, string]
+var kinds: Table[string, string]
+for s in plan["steps"]:
+  titles[s["id"].getStr] = s["title"].getStr
+  kinds[s["id"].getStr] = s["kind"].getStr
 
-The side quests that fit beside them: *Proofs that run*, and a new one, *Watch a regression learn*, in the reader's browser. The code stays beside the library, not in it.
+nbText: """
+Four stretches. The steps of a stretch run at the same time, and the side quests run beside them.
+"""
 
-## If linear algebra comes first
+block:
+  var table = "| Stretch | Steps | Beside them |\n| --- | --- | --- |\n"
+  for i, stretch in plan["order"].getElems:
+    var steps, quests: seq[string]
+    for id in stretch["steps"]: steps.add titles[id.getStr] & " (" & kinds[id.getStr] & ")"
+    for id in stretch["side"]: quests.add titles[id.getStr]
+    table.add "| **" & $(i + 1) & ". " & stretch["title"].getStr & "** | " & steps.join("; ") & " | " &
+      quests.join("; ") & " |\n"
+  nbText: table
 
-The steps are on the roadmap. Two things would change after the count above:
+nbText: """
+### Stretch 1: Know what to compare with
 
-- `svd` and `eigh` move before `solve` and `inv`, which are called less.
-- A triangular solve and a least squares join the list, outside the standard, because more
+- **How an optimiser walks, and when it stops.** Two correct optimisers end at different digits, because each stops when it
+  is near enough. Before we write one we need to know how near scikit-learn asks for, how much SciPy's own answer moves, and
+  which form of L-BFGS to write: SciPy's, with its small Cholesky, or the textbook's.
+- **Which piece of SciPy.** Two or three candidates, each tried as a formula first: a distribution with the gamma function under it, an
+  integration, and one the research finds. `scipy.signal` was a candidate, and needs `fft`, so it waits.
+- **Answers to compare with.** What NumPy's files do for one function, for a whole fit: scikit-learn and SciPy run once, their answers
+  are kept in files, and a test reads them on every compiler. This step also decides where the examples live. They
+  are not part of the library.
+
+None of the three waits for another. Neither do the two side quests: *Proofs that run*, and *Watch a regression learn*, where the
+reader puts points on the page and sees the line move. That one needs only what is there today.
+
+### Stretch 2: Build the two pieces
+
+The optimiser and the piece of SciPy share nothing but the way to compare, so they are built side by side. The optimiser is tried first
+on functions whose lowest point is known.
+
+### Stretch 3: A fit, and what it costs
+
+The **logistic regression**, with scikit-learn's coefficients on Nim, on Nimony and in JavaScript. Then a **profile**: the same fit beside
+scikit-learn's, from a hundred rows to a hundred thousand, and where the time goes. It says which of the slow things above a real program feels.
+
+### Stretch 4: Close the phase
+
+Every step ends its post with what the library lacked or made awkward. The milestone post gathers those lists, and each item gets a step on the
+roadmap or a reason to leave it. That list is what the phase is for.
+
+### What can go wrong
+
+- **The fit agrees only roughly, and we call it done.** So the research measures how close is close before anything is built.
+- **We mend the library while we use it.** A bug is fixed at once. Something missing is written down, and mended at once only if the step cannot go on.
+- **The piece of SciPy is too easy.** One that only adds and multiplies would teach nothing the formulas have not.
+
+## Linear algebra, when it comes
+
+Its steps stay on the roadmap, and are planned again when this phase ends. The count above already asks for two changes:
+
+- `svd` and `eigh` before `solve` and `inv`, which are called less.
+- A triangular solve and a least squares, outside the standard, because more
   is built on them than on `cross` or `eig`.
+
+The phases keep their numbers, so this one is phase 4 and comes before phase 3: older pages already call them so.
 """
 
 nbNote("""
-1. **Use it first.** We recommend this. The library meets the code it is for while everything in it is still
-   easy to change, the choices of the last night included, and linear algebra is then built for what was called.
-2. **Linear algebra first**, as the roadmap says. The right one if the extensions of the standard should be complete before anyone uses them, or if
-   PCA and least squares are what we want to show first.
+1. **Use it first.** What we recommended: the library meets the code it is for while everything in it is still
+   easy to change, and linear algebra is then built for what was called.
+2. **Linear algebra first**, as the roadmap said: right if the extensions of the standard should be complete before anyone uses them.
 
-Whatever the answer, it moves two phases and drops nothing. When it comes, the chosen phase opens with its first step, and this note
-records what was chosen.
+**Pietro's answer**, 25 December 2026: "using". It is [decision 0066](../../decisions/), and the
+[roadmap](../../roadmap/) has the new order.
 """, nkQuestion, "For Pietro: which way?")
+
+nbNote("""
+- **Which piece of SciPy** he would like to see first. The research will try two or three and recommend one.
+- **What to borrow** for speed, when the profile is there.
+""", nkQuestion, "Still for Pietro, later")
 
 nbText: """
 ## What this changes for nimarray
 
-- Nothing in the order yet. The [roadmap](../../roadmap/) names the question where the two phases are.
-- The steps of phase 3 have a new fact to start from: which decompositions scikit-learn calls, and how often.
+- The usage phase comes next and has its steps, their order and its side quests on the [roadmap](../../roadmap/).
+- What to borrow waits for the profile of a real fit.
+- The steps of linear algebra have a new fact to start from: which decompositions scikit-learn calls, and how often.
 
 ## Sources
 

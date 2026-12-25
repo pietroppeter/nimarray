@@ -822,8 +822,8 @@ it should be. (In Python `^` is the exclusive or, which here is `xor`.)
 It has one trap. Nim gives the minus to the number next to it, before any operator between
 two values, so `-x ^ 2` is `(-x) ^ 2`, on arrays and on Nim's own numbers alike. A bell curve
 copied from Python, `exp(-x ** 2)`, becomes `exp(-(x ^ 2))`
-([decision 0046](../decisions/#0046-a-power-is-and-bits-are-nim-s-words), taken while Pietro was
-away and open to his review).
+([decision 0046](../decisions/#0046-a-power-is-and-bits-are-nim-s-words); Pietro
+finds that reading, and the parentheses, normal).
 
 ### Bits are Nim's words
 
