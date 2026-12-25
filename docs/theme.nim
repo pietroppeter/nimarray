@@ -593,6 +593,17 @@ svg.snow { display: block; width: 100%; max-width: 560px; height: auto; margin: 
 figure.maths { margin: 1.2rem 0; }
 .maths-tex { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; font-size: .95em; }
 .maths-tex .katex-display { margin: 0; }
+/* a small floor drawn tile by tile, as hexagons or as the array it is kept in (the same post) */
+svg.floor { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.floor .tile polygon { fill: var(--paper); stroke: var(--neutral-5); stroke-width: 1; }
+.floor .tile text { fill: var(--ink); font: 500 10px var(--mono); }
+.floor .tile-near polygon { fill: var(--secondary-soft); stroke: var(--secondary); }
+.floor .tile-ice polygon { fill: var(--secondary); stroke: var(--secondary); }
+.floor .tile-ice text { fill: var(--paper); font-weight: 600; }
+.floor .tile-ghost polygon { stroke-dasharray: 3 2; }
+.floor .floor-title { fill: var(--ink); font: 600 12px var(--display); }
+.app[data-app="floor"] .tile { cursor: pointer; }
+.floor-switch { justify-content: center; }
 .app-sky { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
