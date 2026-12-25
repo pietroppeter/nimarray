@@ -719,7 +719,9 @@ nbSave
   light and dark, from six colour tokens per mode: paper (marble), ink (basalt), primary
   (porphyry purple: the reference, and what is being built now), secondary (blue glass:
   nimarray, Nim, links), warning (gold leaf, never text), success (malachite: done). Corners
-  and dots are square. Check a new block in both modes and at 390px wide.
+  and dots are square. A photograph takes its greys from `--photo-dark` and `--photo-light`,
+  the same in both modes, so that light stays light. Check a new block in both modes and at
+  390px wide.
 - The post *The look, iterated* shows the four looks Tessere was chosen among, from its own
   data (`docs/devlog/data/the_look_iterated/looks.json`), with the blocks `nbLooks`,
   `nbLookSpecimen` and `nbFontSample`; the typefaces of the other three (`postFaces` in

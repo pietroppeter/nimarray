@@ -1,0 +1,11 @@
+{
+  "about": "Measured once by measure.sh on the machine named in `machine`. Nanoseconds a missing pixel for one turn, the fastest of eleven rounds of at least 20 ms each. Times move from machine to machine: read the ratios. `widths` are counts, the same on every machine.",
+  "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.30GHz, Linux x86_64, 25 December 2026",
+  "tools": "Nim 2.4.4 with gcc 13.3.0, Chromium 159.0.8154.112",
+  "ways": [
+    {"target": "nimarray, C", "rows": [{"side": 100, "missing": 317, "settle": 92.08, "whole": 182.55, "close": 266.44, "loops": 3.52, "pairs": 13.71, "take": 3.22}, {"side": 1000, "missing": 31417, "settle": 44.90, "whole": 286.34, "close": 429.49, "loops": 3.35, "pairs": 6.48, "take": 2.16}]},
+    {"target": "nimarray, JavaScript, browser", "rows": [{"side": 100, "missing": 317, "settle": 888.61, "whole": 1261.83, "close": 2511.53, "loops": 19.66, "pairs": 121.80, "take": 31.39}, {"side": 1000, "missing": 31417, "settle": 646.15, "whole": 2979.28, "close": 3892.80, "loops": 18.46, "pairs": 85.54, "take": 22.85}]},
+    {"target": "NumPy 2.5.5", "rows": [{"side": 100, "missing": 317, "settle": 47.23, "whole": 293.64, "close": 343.07}, {"side": 1000, "missing": 31417, "settle": 20.97, "whole": 396.16, "close": 439.26}]}
+  ],
+  "widths": [{"side": 5, "turns": 36, "theory": 36, "greys_off_when_slow": 3.0}, {"side": 10, "turns": 123, "theory": 124, "greys_off_when_slow": 11.4}, {"side": 20, "turns": 453, "theory": 454, "greys_off_when_slow": 43.8}, {"side": 40, "turns": 1731, "theory": 1732, "greys_off_when_slow": 212.7}, {"side": 80, "turns": 6763, "theory": 6764, "greys_off_when_slow": 255.0}]
+}
