@@ -521,7 +521,7 @@
           "id": "milestone-3",
           "kind": "plan",
           "title": "Milestone M3, and a look back at phase 2",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page.",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page. Speed left over, for the look back to place: a read at pairs of positions (`p[rows, columns]`) takes three times a `take` on C and nearly four in a browser, 86 ns an item there (the side quest Heal a picture).",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the split into phases has been looked at again.",
           "status": "planned"
         }
@@ -565,7 +565,7 @@
           "id": "linalg-solve",
           "kind": "build",
           "title": "Solving a linear system",
-          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step What to borrow decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster.",
+          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step What to borrow decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way).",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
           "status": "planned"
         },
@@ -1012,7 +1012,25 @@
         "what": "Proposed by A number that is not there. Punch holes in a picture and fill each with the mean of the neighbours that are there, again and again, until the holes close: masks, slices or roll, and a sum that skips. A button in the page makes a hole and watches it heal.",
         "done_when": "The post ships, the healing runs in the page, and it says what it taught nimarray.",
         "owner": "Heal a picture with missing pixels",
-        "status": "started"
+        "status": "done",
+        "post": "heal-a-picture"
+      },
+      {
+        "id": "side-seamless-paste",
+        "needs": ["masks"],
+        "kind": "side",
+        "title": "Paste without a seam",
+        "what": "Proposed by Heal a picture. Cut a piece out of one picture and paste it in another, keeping the differences between its pixels and letting its edge take the greys of the new place: the same turns as the healing, with one term more. The paper to read is Perez, Gangnet and Blake, Poisson image editing (2003).",
+        "done_when": "The post ships, a piece can be pasted by a tap in the page, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-settle-faster",
+        "kind": "side",
+        "title": "Settle faster",
+        "what": "Proposed by Heal a picture. A hole twice as wide takes four times the turns to settle. Race the famous ways to do better on the holes of that post: two colours of pixels in turn, a step further than the mean says, and healing a small copy of the picture first. When the step Solving a linear system is done, race it too.",
+        "done_when": "The post ships with a count of turns and a time for each way, and it says what it taught nimarray.",
+        "status": "planned"
       },
       {
         "id": "side-nan",
@@ -1117,6 +1135,7 @@
         "needs": [
           "functions"
         ],
+        "next": 6,
         "kind": "side",
         "title": "Rule 110, a row at a time",
         "what": "Proposed by Game of Life on an array. The game in one dimension: a row of cells, and a rule that looks at a cell and its two neighbours. Three views of the row make a number from 0 to 7 for each cell, and `take` reads the next cell from a table of eight. All 256 rules from one line, each drawn as an array of generations by cells.",

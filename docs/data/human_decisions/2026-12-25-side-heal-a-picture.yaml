@@ -1,0 +1,26 @@
+# Choices the agents made in the side quest `side-heal-a-picture`, while Pietro was away (weight
+# `handed`, until he reviews them).
+- at: 2026-12-25 02:20
+  phase: 2
+  about: side quests
+  context: "The quest needs a picture to damage: a photograph, or one drawn by the page."
+  decision: "A bay with a lighthouse, drawn with nimarray: the truth is known, so the healing can be measured, and nobody's rights are involved. A real photograph stays a quest of its own."
+  kind: design
+  weight: handed
+  toward: play
+- at: 2026-12-25 02:20
+  phase: 2
+  about: site
+  context: "A picture drawn in the ink of the page turns into its negative when the page is dark."
+  decision: "Two colours of the look are kept for pictures, the same in both modes: light stays light."
+  kind: design
+  weight: handed
+  toward: show
+- at: 2026-12-25 02:20
+  phase: 2
+  about: side quests
+  context: "The finished quest left a place free on the short list."
+  decision: "Rule 110, a row at a time, takes it."
+  kind: steer
+  weight: handed
+  toward: play

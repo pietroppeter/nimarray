@@ -1,0 +1,3 @@
+Nim 2.4.4, C | heal: ok (3 masks against the loops, bit for bit; 28 equations; the tape; a slope; the range)
+Nim 2.4.4, JavaScript on Node | heal: ok (3 masks against the loops, bit for bit; 28 equations; the tape; a slope; the range)
+Nimony 26f2211 | heal: ok (3 masks against the loops, bit for bit; 28 equations; the tape; a slope; the range)

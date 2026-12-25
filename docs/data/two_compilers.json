@@ -620,6 +620,15 @@
       "nimony": "Fills with zeros: `cast[int16](-1'i8)` is 255.",
       "do": "Convert (`int16(x)`) to a wider type, and `cast` only to one as wide or narrower.",
       "checked": "here, at the pin, in the step Faster loops (25 December 2026)"
+    },
+    {
+      "id": "proc-inside-a-proc",
+      "area": "Syntax",
+      "title": "A procedure inside another that reads its variables",
+      "nim2": "Compiles: the inner procedure becomes a closure by itself.",
+      "nimony": "An error: `cannot access local variable row from another routine; mark the proc with .closure`.",
+      "do": "Move it out, and give it what it reads as arguments; or mark it `{.closure.}` (not tried here).",
+      "checked": "here, at the pin, in the side quest Heal a picture (25 December 2026)"
     }
   ]
 }
