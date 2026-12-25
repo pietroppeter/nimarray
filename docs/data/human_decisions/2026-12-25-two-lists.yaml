@@ -18,3 +18,12 @@
   toward: simple
   record: "0048"
   source: PXiq8bjCyPFatu4cyLcuio
+- at: 2026-12-25 07:12
+  phase: 3
+  about: brackets
+  context: "Nim cannot assign to `P.pointsAt(rows, cols)`. The agents built `setPointsAt` and `setBlockAt`, after `setItem`, and recommended them."
+  decision: "Yes: two lists are written with a call."
+  kind: design
+  weight: ok
+  record: "0076"
+  source: Wh7a1SbCA7gkYUvcKxEptj
