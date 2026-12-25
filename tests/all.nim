@@ -21,5 +21,6 @@ import test_draw
 import test_open
 import test_random
 import test_reuse
+import test_tape
 
-echo "ok: 18 test files"
+echo "ok: 19 test files"
