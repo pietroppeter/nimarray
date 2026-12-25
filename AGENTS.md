@@ -423,7 +423,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `where`, and a mask is for work that must not be done. Its cases are calls with settings in `elementwise_cases` of `tools/fits.py`.
 - `examples/scipy/optimize.nim` is L-BFGS, with SciPy's names and defaults. It never calls the function: `lbfgs(x0)`, then
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
-  no finite number (decision 0075, proposed). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
+  no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
   `fitOf` in `tests/answers.nim` fits a regression with scikit-learn's settings.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
