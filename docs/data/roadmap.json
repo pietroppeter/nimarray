@@ -637,7 +637,9 @@
           "what": "L-BFGS on arrays, in the form the research chose (How an optimiser stops; decision 0069, proposed): the textbook's two loops over the last ten steps, with SciPy's own search and stopping rules, no bounds, asked where to look and told what is there. A first draft is docs/devlog/data/how_an_optimiser_stops/walk.nim and search.nim. Beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). It lives in examples/scipy/ (decision 0067, proposed). reference/scipy/optimize.nim has three such functions with SciPy's own walk, and reference/scikit_learn/logistic_regression.nim the lowest point of nine regressions. From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "owner": "Build the optimiser for a fit",
-          "status": "started"
+          "status": "done",
+          "post": "an-optimiser-beside-scipys",
+          "pr": "170"
         },
         {
           "id": "scipy-function",
@@ -661,7 +663,7 @@
           ],
           "kind": "build",
           "title": "A logistic regression, in scikit-learn's style",
-          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. It lives in examples/scikit_learn/. Its answers are in reference/scikit_learn/logistic_regression.nim: start from `lossAt` and `slopeAt`, which need no optimiser (tests/test_fits.nim has the formula). `expit` and `logsumexp`, with their hard cases, are in reference/scipy/special.nim. scikit-learn 1.10 calls the penalty `alpha`; `C` is on its way out. From the side quest Watch a line learn: the textbook loss, `y * log(p) + (1 - y) * log(1 - p)`, gave NaN in an ordinary fit once a point was very far from the line; `mean(logaddexp(0.0, z) - y * z)` does not. And when a line can part the classes there is no lowest place without a penalty: such points test nothing without one.",
+          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. It lives in examples/scikit_learn/. Its answers are in reference/scikit_learn/logistic_regression.nim: start from `lossAt` and `slopeAt`, which need no optimiser (tests/test_fits.nim has the formula). `expit` and `logsumexp`, with their hard cases, are in reference/scipy/special.nim. scikit-learn 1.10 calls the penalty `alpha`; `C` is on its way out. The optimiser is examples/scipy/optimize.nim, and `fitOf` in tests/answers.nim calls it with scikit-learn's settings on all nine cases. From the side quest Watch a line learn: the textbook loss, `y * log(p) + (1 - y) * log(1 - p)`, gave NaN in an ordinary fit once a point was very far from the line; `mean(logaddexp(0.0, z) - y * z)` does not. And when a line can part the classes there is no lowest place without a penalty: such points test nothing without one.",
           "done_when": "As many steps as scikit-learn and coefficients within 1e-6 of the largest for the fits that arrive within its 100 steps, and no further from the lowest point than the slope and the reach allow (decision 0069, proposed), on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -771,7 +773,8 @@
       "outline": true,
       "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
-        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim."
+        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
+        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it."
       ],
       "steps": [
         {

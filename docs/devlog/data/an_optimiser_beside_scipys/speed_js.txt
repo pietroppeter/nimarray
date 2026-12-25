@@ -1,0 +1,3 @@
+coefficients | 4 | 39.1
+coefficients | 650 | 176.3
+coefficients | 100000 | 30788.4

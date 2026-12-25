@@ -107,8 +107,9 @@ SciPy (https://github.com/scipy/scipy) and xsf (https://github.com/scipy/xsf), B
 
 SciPy (https://github.com/scipy/scipy), BSD-3-Clause
 
+  examples/scipy/search.nim
   docs/devlog/data/how_an_optimiser_stops/search.nim
-    is a port of a part of scipy/optimize/src/lbfgsb.c: the search along a direction, dcsrch and dcstep,
+    are ports of a part of scipy/optimize/src/lbfgsb.c: the search along a direction, dcsrch and dcstep,
     which SciPy translated to C from L-BFGS-B 3.0, and L-BFGS-B took from MINPACK-2 (Jorge J. Moré and
     David J. Thuente; Argonne National Laboratory and University of Minnesota).
     L-BFGS-B is by Ciyou Zhu, Richard Byrd, Jorge Nocedal and Jose Luis Morales, under the same license.

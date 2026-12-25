@@ -1,0 +1,12 @@
+coefficients | 4 | 16.9
+coefficients | 650 | 36.5
+coefficients | 100000 | 4288.0
+cpu | 10 | 52.1
+records | 10 | 1638.2
+records, read | 10 | 568.9
+cpu | 20 | 57.4
+records | 20 | 4760.6
+records, read | 20 | 1992.4
+cpu | 40 | 59.9
+records | 40 | 11985.9
+records, read | 40 | 6506.9
