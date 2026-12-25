@@ -7,8 +7,9 @@ name: CI
 # The jobs run side by side:
 # - nim: the tests on the Nim of reference/PIN, built for C and for JavaScript.
 # - nimony: the tests on the Nimony of reference/PIN, built from source (about six minutes) and
-#   kept in a cache, so only a new pin builds it again. Two machines share the work, because the
-#   same tests are compiled four times: `library` as it is, `variants` with what a program can add.
+#   kept in a cache, so only a new pin builds it again.
+# - each of the two on two machines, because the same tests are compiled again and again:
+#   `library` as it is, `variants` with what a program can add.
 # - pages: builds and checks the site. Deploy waits for this job only.
 on:
   push:
@@ -30,6 +31,10 @@ env:
 
 jobs:
   nim:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [library, variants]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +60,7 @@ jobs:
       # decision 0008: the reference implementation also runs on Nim's JavaScript backend (Node
       # is on the runner). The two builds run at once, each in a cache folder of its own
       - name: Tests on Nim and on JavaScript
+        if: matrix.part == 'library'
         run: |
           nim js -d:nodejs --nimcache:nimcache/js -r tests/all.nim > js.log 2>&1 & js=$!
           nim r tests/all.nim
@@ -64,11 +70,13 @@ jobs:
       # every exported name has a doc comment, every function an example that prints what it
       # says (decision 0017)
       - name: The API reference
+        if: matrix.part == 'library'
         run: nim r --hints:off tools/apidoc.nim --check
 
       # decision 0037: a program adds a backend when it is built. The same tests, and so the
       # conformance test, with the backend of tests/outside beside the library's own
       - name: Tests with a backend from outside, on Nim and on JavaScript
+        if: matrix.part == 'variants'
         run: |
           outside="--path:tests/outside -d:nimarrayBackends=tally"
           nim js -d:nodejs --nimcache:nimcache/js-outside $outside -r tests/all.nim > js.log 2>&1 & js=$!
@@ -79,6 +87,7 @@ jobs:
       # every example of the user guide prints what the page shows (guide/*.txt), built for C
       # and for JavaScript; the job nimony runs the same on Nimony
       - name: The user guide's examples, on Nim and on JavaScript
+        if: matrix.part == 'variants'
         run: nim r --hints:off tools/guide.nim --target:nim --target:js
 
   nimony:
@@ -180,8 +189,11 @@ jobs:
           key: apidoc-${{ env.NIM_VERSION }}-${{ hashFiles('src/**/*.nim') }}
 
       # compiled and run as two steps, so the timings show which of the two is slow
+      # Without stack traces the pages build in two thirds of the time (128 s became 78 s where it was
+      # measured), and compile as fast. A page that fails still says which line; for the calls that
+      # led there, build it locally: nim r docs/all.nim
       - name: Compile the pages
-        run: nim c -d:nimibQuiet docs/all.nim
+        run: nim c -d:nimibQuiet --stackTrace:off --lineTrace:off docs/all.nim
 
       - name: Build the pages
         run: docs/all
