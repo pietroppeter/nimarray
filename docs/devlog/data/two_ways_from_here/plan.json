@@ -4,7 +4,7 @@
   {
    "title": "Know what to compare with",
    "steps": [
-    "plan-4",
+    "plan-3",
     "optimiser-research",
     "scipy-piece",
     "fits-reference"
@@ -42,7 +42,7 @@
   {
    "title": "Close the phase",
    "steps": [
-    "milestone-5"
+    "milestone-4"
    ],
    "side": [],
    "why": "The proof, the list of what was missing, and the look back."
@@ -50,7 +50,7 @@
  ],
  "steps": [
   {
-   "id": "plan-4",
+   "id": "plan-3",
    "kind": "plan",
    "title": "The plan: use the library first",
    "needs": []
@@ -108,9 +108,9 @@
    ]
   },
   {
-   "id": "milestone-5",
+   "id": "milestone-4",
    "kind": "plan",
-   "title": "Milestone M5, and a look back at the usage phase",
+   "title": "Milestone M4, and a look back at the usage phase",
    "needs": []
   },
   {
