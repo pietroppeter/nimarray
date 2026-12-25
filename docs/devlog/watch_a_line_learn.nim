@@ -65,7 +65,7 @@ less, and does that again. Here it is, with nimarray doing the arithmetic in you
 
 nbInteractive("learn", firstPanel(), """
 **Press learn, then tap the board while it learns.** The black line is where the regression cannot say. Beyond the dotted
-lines it is sure at nine in ten, and the tiles are as strong as it is sure. Try *a street*, and *a ring* with *let it bend*.
+lines it is sure at nine in ten, and the tiles are as strong as it is sure. Try *street*, and *ring* with *bend*.
 """)
 
 let street = apart()
@@ -145,7 +145,7 @@ block:
       list.add ((if step == 0: "at the start" else: &"after {thousands(step)} steps"), belief(w, straight) & cloudDots)
     discard learn(X, y, w, 1.0)
   nbSvg(boards(list, "Four boards: the line at the start, after 5, 20 and 1,000 steps"),
-    "**The line finds its place.** From a line that leans the wrong way to one that has the best of it. After 20 steps it hardly turns any more, and grows surer instead: the dotted lines come closer.")
+    "**The line finds its place.** From a line that leans the wrong way to one that has the best of it. The first steps are the big ones. After 20 the line has turned past level, and the last quarter of the way takes hundreds: near the bottom the ground is nearly flat, so the steps get short.")
 
 let sureW = asarray(mixedStraight)
 let rested = learnFrom(X, y, 10.0, 100_000)
@@ -177,7 +177,7 @@ The slope says which way, not how far. Try the three buttons:
 | length of a step | steps until it rests |
 |---:|---:|
 | 0.1, *small steps* | {thousands(small.steps)} |
-| 1, *good steps* | {thousands(good.steps)} |
+| 1, *good* | {thousands(good.steps)} |
 | 10 | {thousands(large.steps)} |
 | 20, *too big* | never |
 

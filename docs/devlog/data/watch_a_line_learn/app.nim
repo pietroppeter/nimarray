@@ -108,7 +108,7 @@ proc choose*(e: var Learner; what: string) {.raises: ArrayError.} =
   of "disc": e.brush = 1
   of "mixed": e.put(mixed(), "Two clouds that overlap. No line gets every point right.")
   of "apart": e.put(apart(), "Two clouds with a street between them. Watch the dashed lines after every point is right.")
-  of "ring": e.put(ring(), "Discs inside, squares around. Learn with a straight line first, then let it bend.")
+  of "ring": e.put(ring(), "Discs inside, squares around. Learn with a straight line first, then press bend.")
   of "clear": e.put(Points(xy: zeros(@[0, 2]), kind: zeros(0)), "An empty board. Choose a square or a disc and tap.")
   of "bend":
     let moved = e.steps > 0      # it was learning: go on with the other line
@@ -139,9 +139,9 @@ proc buttons*(e: Learner): string =
   proc row(inside: string): string = "<div class=\"app-buttons\">" & inside & "</div>"
   row(button("learn", if e.playing: "◼ stop" else: "▶ learn", e.playing) & button("one", "one step") & button("forget", "forget")) &
     row(button("square", "■ add squares", e.brush == 0) & button("disc", "● add discs", e.brush == 1)) &
-    row(button("mixed", "overlapping") & button("apart", "a street") & button("ring", "a ring") & button("clear", "clear")) &
-    row(button("bend", if e.shape == curved: "it can bend" else: "let it bend", e.shape == curved) &
-        button("rate0", "small steps", e.rate == rates[0]) & button("rate1", "good steps", e.rate == rates[1]) &
+    row(button("mixed", "mixed") & button("apart", "street") & button("ring", "ring") & button("clear", "clear") &
+        button("bend", "bend", e.shape == curved)) &
+    row(button("rate0", "small steps", e.rate == rates[0]) & button("rate1", "good", e.rate == rates[1]) &
         button("rate2", "too big", e.rate == rates[2]))
 
 func note*(e: Learner): string = e.note
