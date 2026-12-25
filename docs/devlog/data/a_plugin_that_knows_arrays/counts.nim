@@ -9,7 +9,7 @@ import nimarray/backends/cpu
 import referee
 import formulas_values
 import formulas
-when defined(joined): import onepass
+when defined(counted): import nimarray/onepass
 when defined(nimony): import std/syncio
 include nimarray/compat/canfail
 
@@ -34,14 +34,14 @@ proc main() {.canFail.} =
       x.add asarray(v, bkCpu)
     var known = false
     let before = arraysMade
-    when defined(joined):
+    when defined(counted):
       let loops = joinedLoops
       let steps = stepByStep
       whyNot = ""
       sizes = ""
     let got = compute(c.label, x, known)
     if known:
-      when defined(joined):
+      when defined(counted):
         echo c.label, " ", arraysMade - before, " ", joinedLoops - loops, " ", stepByStep - steps, " ", bitsOf(values(got)), " ", sizes, "- ", whyNot
       else:
         echo c.label, " ", arraysMade - before, " 0 0 ", bitsOf(values(got))

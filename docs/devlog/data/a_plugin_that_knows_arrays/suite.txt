@@ -1,0 +1,2 @@
+# tests/all.nim by Nimony, on the library with the plugin on by default. By measure.sh.
+ok: 23 test files

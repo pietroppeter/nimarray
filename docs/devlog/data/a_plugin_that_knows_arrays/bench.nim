@@ -1,11 +1,7 @@
-## Times five expressions on nimarray's own `Array`, for the post *A plugin that knows arrays*. Built
-## with -d:joined, on Nimony, the plugin turns each into one loop; built without, they run as they do
-## for everybody. Prints one line of JSON, nanoseconds an item.
+## Times six expressions on nimarray's own `Array`, for the post *A plugin that knows arrays*. Built
+## by Nimony on the copy of the library with the plugin, those that fit run as one loop. Prints one line of JSON, nanoseconds an item.
 import timing        # the clock of the post *How array loops get fast*
 import nimarray
-when defined(joined):
-  import onepass
-  oneLoop()
 when defined(nimony): import std/syncio
 include nimarray/compat/canfail
 
@@ -19,6 +15,7 @@ proc twelve(a, b: Array): Array {.canFail.} =
   (((((a * b + a) * b + a) * b + a) * b + a) * b + a) * b + a
 proc sigmoid(z: Array): Array {.canFail.} = 1 / (1 + exp(-z))
 proc centred(x, m, s: Array): Array {.canFail.} = (x - m) / s
+proc step(w, rate, g: Array): Array {.canFail.} = w - rate * g
 proc one(a, b: Array): Array {.canFail.} = a + b
 
 proc byHand(a, b, c: seq[float]; z: var seq[float]) =
@@ -34,6 +31,7 @@ proc run() {.canFail.} =
     let a = numbers(n, 1.0)
     let b = numbers(n, 0.5)
     let c = numbers(n, 0.25)
+    let rate = mean(c)
     let table = reshape(numbers(n, 1.0), @[-1, 10])
     let means = mean(table, axis = 0)
     let spread = std(table, axis = 0) + 1.0
@@ -46,6 +44,7 @@ proc run() {.canFail.} =
     put "two", two(a, b, c)
     put "twelve", twelve(a, b)
     put "sigmoid", sigmoid(a)
+    put "step", step(a, rate, b)
     put "centred", centred(table, means, spread)
     var x, y, w, z: seq[float]
     x = values(a).f
