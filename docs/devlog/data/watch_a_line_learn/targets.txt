@@ -1,0 +1,3 @@
+Nim 2.4.4, C | learn: ok (NumPy's points; the slope; 100 steps against the loops and on the tape; scikit-learn's two lines)
+Nim 2.4.4, JavaScript on Node | learn: ok (NumPy's points; the slope; 100 steps against the loops and on the tape; scikit-learn's two lines)
+Nimony 26f2211 | learn: ok (NumPy's points; the slope; 100 steps against the loops and on the tape; scikit-learn's two lines)
