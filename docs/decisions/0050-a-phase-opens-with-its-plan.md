@@ -37,5 +37,5 @@ decision yourself. I will review tomorrow"). These are not in his words:
   possible is known.
 - When a phase closes, the next one has a goal, a milestone and a plan step; its other steps
   may still be missing.
-- Phase 3 already has its steps, written before phase 2 was built. Its plan step (`plan-3`)
+- Linear algebra already has its steps, written before phase 2 was built. Its plan step (`plan-4`)
   asks of each whether it still holds.

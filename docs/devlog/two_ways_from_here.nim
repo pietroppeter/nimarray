@@ -215,7 +215,7 @@ Its steps stay on the roadmap, and are planned again when this phase ends. The c
 - A triangular solve and a least squares, outside the standard, because more
   is built on them than on `cross` or `eig`.
 
-The phases keep their numbers, so this one is phase 4 and comes before phase 3: older pages already call them so.
+The numbers follow the order: this phase is phase 3 and ends with milestone M4, and linear algebra is phase 4 and ends with M5.
 """
 
 nbNote("""
