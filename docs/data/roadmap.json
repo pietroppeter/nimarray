@@ -1062,7 +1062,7 @@
         "owner": "Try a plugin that sees whole expressions",
         "status": "done",
         "post": "a-plugin-that-knows-arrays",
-        "pr": "PRNUM"
+        "pr": "130"
       },
       {
         "id": "side-new-memory",
