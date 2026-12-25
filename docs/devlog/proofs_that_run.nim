@@ -6,6 +6,11 @@ import tabelline, tabelline/nimib
 import ../blocks
 import nimarray
 import data/proofs_that_run/[chains, check, slopes, pictures]
+from data/proofs_that_run/proofs import nil
+
+# The library has had an `outer` of its own since 25 December 2026, for two rows. This post means the one of
+# proofs.nim, APL's, for arrays of any shape: a name declared here goes before both.
+proc outer(a, b: Array): Array {.raises: ArrayError.} = proofs.outer(a, b)
 
 nbInit
 nb.usePost()

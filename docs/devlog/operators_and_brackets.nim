@@ -40,7 +40,7 @@ doAssert added - numberCases - comparisonCases - readCases - writeCases - inPlac
 var chainCount = 0
 var bracketChains = 0
 for line in viewChains.splitLines:
-  if line.count('|') == 5:
+  if line.count('|') == 5 and "diag" notin line.split('|')[0]:   # the chains this post had: diagonals came later
     inc chainCount
     if "pick" in line.split('|')[0] or "new0" in line.split('|')[0]: inc bracketChains
 doAssert chainCount == 1720
