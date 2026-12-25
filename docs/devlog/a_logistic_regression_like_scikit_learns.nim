@@ -258,7 +258,8 @@ They go on the list of the [step that closes this phase](../../roadmap/), which 
 - scikit-learn 1.10.0: [`_logistic.py`](https://github.com/scikit-learn/scikit-learn/blob/1.10.0/sklearn/linear_model/_logistic.py) for what a fit does, and
   [`_base.py`](https://github.com/scikit-learn/scikit-learn/blob/1.10.0/sklearn/linear_model/_base.py) for how it answers.
 - SciPy 1.18.1, [`scipy.special`](https://docs.scipy.org/doc/scipy-1.18.1/reference/special.html), for the four functions.
-- E. Alpaydin and C. Kaynak, *Optical Recognition of Handwritten Digits*, UCI Machine Learning Repository, 1998; the 1797 pictures are the copy that
+- E. Alpaydin and C. Kaynak, [*Optical Recognition of Handwritten Digits*](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), UCI Machine Learning Repository, 1998, under the licence
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Here each picture is written as a line of letters. The 1797 pictures are the copy that
   [comes with scikit-learn](https://github.com/scikit-learn/scikit-learn/blob/1.10.0/sklearn/datasets/descr/digits.rst), whose description says that 43 people wrote the digits, and that these are by 13 of them.
 - The earlier posts [Two answers for every fit](../two-answers-for-every-fit/), [How an optimiser stops](../how-an-optimiser-stops/) and [An optimiser beside SciPy's](../an-optimiser-beside-scipys/).
 """
