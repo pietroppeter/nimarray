@@ -239,7 +239,7 @@ succeed" and "the output would be garbage". His example, a function that is NaN 
 {othersTable()}
 
 On SciPy's tracker, [issue 5161](https://github.com/scipy/scipy/issues/5161) of 2015 was about a success reported for NaN, and a [change of 2019](https://github.com/scipy/scipy/pull/10756) repaired that. It does not mention infinity. The question of 2016 is
-[issue 6264](https://github.com/scipy/scipy/issues/6264), still open. We found no issue there about infinity and this method, though our search was not exhaustive. Two other projects met it this year and wrote it down on their own side, [paramrf](https://github.com/gvcallen/paramrf/issues/352) and
+[issue 6264](https://github.com/scipy/scipy/issues/6264), still open. We found no issue there about infinity and this method, though our search was not exhaustive. Two other projects met it and wrote it down on their own side, [paramrf](https://github.com/gvcallen/paramrf/issues/352) and
 [pyhs3](https://github.com/scipp-atlas/pyhs3/issues/441).
 
 Ours has a rule for it, in the search:
