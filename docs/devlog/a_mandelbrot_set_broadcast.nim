@@ -218,9 +218,13 @@ block:
     "**The set appears by losing points.** Purple: the points still within 2 after that many turns. After one turn they are a disc wider than the picture, because `z` is `c` itself; each turn cuts a finer edge. Grey: the points that left, darker the longer they stayed.")
 
 nbText: """
-The first published picture of the set was made of characters. Robert Brooks and Peter
-Matelski drew it in 1978, in a paper on a different subject, two years before Benoit
-Mandelbrot's better pictures at IBM. Ours has a star where a point stayed 50 turns. A character is twice
+The first published picture of the set was made of characters. It is the last page of a paper on
+groups by Robert Brooks and Peter Matelski, from a conference of 1978: 31 rows of asterisks, with the
+caption "The set of C's such that f(z) = z² + C has a stable periodic orbit". Those are the points whose
+turns settle into a cycle, and at the size of a character they make nearly the same shape as the points that
+stay. Benoit Mandelbrot's finer pictures, at IBM, are of 1980.
+
+Ours has a star where a point stayed 50 turns. A character is twice
 as tall as it is wide, so the brackets take every second row, `0 .. ^1|2`:
 """
 
@@ -403,7 +407,6 @@ targets, as NumPy's do.
   points need more turns. It was the picture, not the power of two.
 - Not checked: that memory is the reason an operation costs more on large pictures; how
   much of the time in a browser is new arrays. nimarray was not timed on Nimony.
-- The paper of Brooks and Matelski was not read, only what Wikipedia says of it.
 
 ## What this taught nimarray
 
@@ -440,8 +443,13 @@ Three side quests are proposed:
 - Nicolas P. Rougier, [*From Python to NumPy*](https://www.labri.fr/perso/nrougier/from-python-to-numpy/)
   (2017), the section *Temporal vectorization*: the mask, and Dan Goodman's version that keeps
   only the points that have not left.
-- Wikipedia, [*Mandelbrot set*](https://en.wikipedia.org/wiki/Mandelbrot_set), for the history: the
-  picture of 1978 by Robert W. Brooks and Peter Matelski, and Benoit Mandelbrot's work at IBM in 1980.
+- Robert Brooks and J. Peter Matelski, [*The Dynamics of 2-Generator Subgroups of PSL(2, C)*](https://abel.math.harvard.edu/archive/118r_spring_05/docs/brooksmatelski.pdf),
+  in *Riemann Surfaces and Related Topics: Proceedings of the 1978 Stony Brook Conference*, Princeton
+  University Press, 1981, pages 65 to 71: the picture of asterisks is figure 2.
+- Robert Munafo, [*Brooks and Matelski*](https://mrob.com/pub/muency/brooksandmatelski.html), in his
+  encyclopedia of the Mandelbrot set, for that picture being the first published.
+- Wikipedia, [*Mandelbrot set*](https://en.wikipedia.org/wiki/Mandelbrot_set), for Benoit Mandelbrot's
+  work at IBM in 1980.
 - The Array API standard, [*Indexing*](https://data-apis.org/array-api/latest/API_specification/indexing.html),
   for what a boolean array between the brackets must do.
 - {numpyName} was asked directly for its counts and timings (`numpy_mandelbrot.py`).

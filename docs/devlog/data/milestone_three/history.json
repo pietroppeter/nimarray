@@ -1,0 +1,355 @@
+{
+ "about": "Phase 2 as git has it: its steps when it opened and when it ended, and every merge between. Written by history.py.",
+ "at_the_start": [
+  "plan-2",
+  "human-decisions",
+  "formula-gaps",
+  "elementwise-rest",
+  "casting-inspection",
+  "shapes-sets",
+  "indexing-research",
+  "masks",
+  "complex-research",
+  "complex",
+  "speed-research",
+  "no-temporaries",
+  "faster-loops",
+  "milestone-3"
+ ],
+ "at_the_end": [
+  "plan-2",
+  "human-decisions",
+  "formula-gaps",
+  "elementwise-rest",
+  "casting-inspection",
+  "shapes-sets",
+  "indexing-research",
+  "masks",
+  "complex-research",
+  "complex",
+  "speed-research",
+  "no-temporaries",
+  "faster-loops",
+  "milestone-3"
+ ],
+ "merges": [
+  {
+   "when": "2026-12-24T22:32:07+00:00",
+   "title": "The plan for phase 2: an article, an order, and research before the hard choices",
+   "pr": 99,
+   "claim": false,
+   "files": 10
+  },
+  {
+   "when": "2026-12-24T22:33:17+00:00",
+   "title": "Roadmap: claim the side quest A Mandelbrot set, broadcast",
+   "pr": 100,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T22:37:27+00:00",
+   "title": "Random numbers: NumPy's RandomState, from the same seed",
+   "pr": 94,
+   "claim": false,
+   "files": 35
+  },
+  {
+   "when": "2026-12-24T22:43:18+00:00",
+   "title": "What the formulas waited for: variance, std, argmax, argmin, open ranges",
+   "pr": 101,
+   "claim": false,
+   "files": 43
+  },
+  {
+   "when": "2026-12-24T22:44:58+00:00",
+   "title": "Milestone M2, and a look back at phase 1",
+   "pr": 102,
+   "claim": false,
+   "files": 5
+  },
+  {
+   "when": "2026-12-24T22:49:48+00:00",
+   "title": "An array between the brackets: research, and decision 0048 proposed",
+   "pr": 103,
+   "claim": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-24T22:54:16+00:00",
+   "title": "Roadmap: claim the step Complex numbers, for two compilers and a browser",
+   "pr": 107,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T22:54:44+00:00",
+   "title": "The rest of the elementwise functions",
+   "pr": 104,
+   "claim": false,
+   "files": 75
+  },
+  {
+   "when": "2026-12-24T22:59:13+00:00",
+   "title": "Roadmap: claim the step The rest of creation, manipulation, sets and searching",
+   "pr": 108,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T22:59:29+00:00",
+   "title": "Side quest: a Mandelbrot set, broadcast",
+   "pr": 105,
+   "claim": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-24T23:01:27+00:00",
+   "title": "Roadmap: claim the step An array between the brackets",
+   "pr": 109,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:05:07+00:00",
+   "title": "Casts, the limits of a dtype, inspection, and one text for a float",
+   "pr": 106,
+   "claim": false,
+   "files": 47
+  },
+  {
+   "when": "2026-12-24T23:11:38+00:00",
+   "title": "Roadmap: claim the step How array libraries make a loop fast",
+   "pr": 111,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:12:37+00:00",
+   "title": "Complex numbers: research, and decision 0052 proposed",
+   "pr": 110,
+   "claim": false,
+   "files": 26
+  },
+  {
+   "when": "2026-12-24T23:14:00+00:00",
+   "title": "Roadmap: claim the side quest The price of a small array",
+   "pr": 112,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:18:59+00:00",
+   "title": "Shapes, sets and searching: seventeen functions, their cases, the guide, the post and decision 0051",
+   "pr": 113,
+   "claim": false,
+   "files": 48
+  },
+  {
+   "when": "2026-12-24T23:22:28+00:00",
+   "title": "Roadmap: claim the step Complex numbers",
+   "pr": 114,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:27:17+00:00",
+   "title": "Masks and positions between the brackets, and a write that is not lost",
+   "pr": 115,
+   "claim": false,
+   "files": 57
+  },
+  {
+   "when": "2026-12-24T23:31:59+00:00",
+   "title": "How array loops get fast: research, and decision 0054 proposed",
+   "pr": 116,
+   "claim": false,
+   "files": 19
+  },
+  {
+   "when": "2026-12-24T23:38:31+00:00",
+   "title": "Roadmap: claim the side quest Missing values",
+   "pr": 117,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:41:48+00:00",
+   "title": "Side quest: the price of a small array",
+   "pr": 118,
+   "claim": false,
+   "files": 14
+  },
+  {
+   "when": "2026-12-24T23:44:44+00:00",
+   "title": "Roadmap: claim the step No temporaries",
+   "pr": 119,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:48:58+00:00",
+   "title": "The price of a small array: explain the half column from our own numbers",
+   "pr": 120,
+   "claim": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:52:33+00:00",
+   "title": "Side quest: a number that is not there",
+   "pr": 121,
+   "claim": false,
+   "files": 19
+  },
+  {
+   "when": "2026-12-24T23:53:44+00:00",
+   "title": "Roadmap: claim the side quest Iverson's examples",
+   "pr": 122,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-24T23:59:26+00:00",
+   "title": "Complex numbers: complex64 and complex128 on the three targets",
+   "pr": 123,
+   "claim": false,
+   "files": 132
+  },
+  {
+   "when": "2026-12-25T00:03:19+00:00",
+   "title": "Side quest: Iverson's examples, run again",
+   "pr": 124,
+   "claim": false,
+   "files": 16
+  },
+  {
+   "when": "2026-12-25T00:09:48+00:00",
+   "title": "Roadmap: claim the side quest A sound as a picture",
+   "pr": 125,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T00:20:26+00:00",
+   "title": "Side quest: a sound as a picture",
+   "pr": 126,
+   "claim": false,
+   "files": 24
+  },
+  {
+   "when": "2026-12-25T00:44:19+00:00",
+   "title": "No temporaries: write over an operand nobody can name, += in place, one tape in blocks",
+   "pr": 127,
+   "claim": false,
+   "files": 32
+  },
+  {
+   "when": "2026-12-25T00:56:00+00:00",
+   "title": "Roadmap: claim the side quest A plugin that knows arrays",
+   "pr": 129,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T00:56:57+00:00",
+   "title": "Roadmap: claim Faster loops",
+   "pr": 128,
+   "claim": true,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T01:11:51+00:00",
+   "title": "Side quest: a plugin that knows arrays",
+   "pr": 130,
+   "claim": false,
+   "files": 29
+  },
+  {
+   "when": "2026-12-25T01:47:06+00:00",
+   "title": "Every loop over plain rows: masks, folds, sorting, small arrays",
+   "pr": 131,
+   "claim": false,
+   "files": 36
+  }
+ ],
+ "steps": [
+  {
+   "id": "plan-2",
+   "started": "",
+   "done": "2026-12-24T22:32:07+00:00"
+  },
+  {
+   "id": "human-decisions",
+   "started": "2026-12-24T19:57:13+00:00",
+   "done": "2026-12-24T22:23:44+00:00"
+  },
+  {
+   "id": "formula-gaps",
+   "started": "2026-12-24T22:29:43+00:00",
+   "done": "2026-12-24T22:43:18+00:00"
+  },
+  {
+   "id": "elementwise-rest",
+   "started": "2026-12-24T22:28:08+00:00",
+   "done": "2026-12-24T22:54:44+00:00"
+  },
+  {
+   "id": "casting-inspection",
+   "started": "2026-12-24T22:29:25+00:00",
+   "done": "2026-12-24T23:05:07+00:00"
+  },
+  {
+   "id": "shapes-sets",
+   "started": "2026-12-24T22:59:13+00:00",
+   "done": "2026-12-24T23:18:59+00:00"
+  },
+  {
+   "id": "indexing-research",
+   "started": "2026-12-24T22:32:07+00:00",
+   "done": "2026-12-24T22:49:48+00:00"
+  },
+  {
+   "id": "masks",
+   "started": "2026-12-24T23:01:27+00:00",
+   "done": "2026-12-24T23:27:17+00:00"
+  },
+  {
+   "id": "complex-research",
+   "started": "2026-12-24T22:54:16+00:00",
+   "done": "2026-12-24T23:12:37+00:00"
+  },
+  {
+   "id": "complex",
+   "started": "2026-12-24T23:22:28+00:00",
+   "done": "2026-12-24T23:59:26+00:00"
+  },
+  {
+   "id": "speed-research",
+   "started": "2026-12-24T23:11:38+00:00",
+   "done": "2026-12-24T23:31:59+00:00"
+  },
+  {
+   "id": "no-temporaries",
+   "started": "2026-12-24T23:44:44+00:00",
+   "done": "2026-12-25T00:44:19+00:00"
+  },
+  {
+   "id": "faster-loops",
+   "started": "2026-12-25T00:56:57+00:00",
+   "done": "2026-12-25T01:47:06+00:00"
+  }
+ ],
+ "core_done_before": 54,
+ "that_day": {
+  "core": 187,
+  "core_done": 183,
+  "handed": 26,
+  "proposed": 16,
+  "not_done": [
+   "__array_namespace__",
+   "__dlpack__",
+   "__dlpack_device__",
+   "from_dlpack"
+  ]
+ }
+}

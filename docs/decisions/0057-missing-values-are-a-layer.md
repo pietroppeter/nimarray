@@ -3,6 +3,8 @@ title: Missing values are a layer on top of Array; in an array of floats, NaN st
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what a user types
+look: An array has no missing values: among floats a NaN stands for one. The other way: a mask inside every array, which NumPy tried and took out.
 ---
 
 ## Context

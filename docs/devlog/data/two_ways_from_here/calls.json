@@ -1,0 +1,192 @@
+{
+ "about": "The linear algebra and the Fourier transforms scikit-learn's own Python calls, written by calls.py.",
+ "commit": "d7914e80432c3d0ae44911ab67b4aeb0e3c2d391",
+ "files": 280,
+ "files_that_call": 44,
+ "calls": {
+  "scipy.linalg": {
+   "svd": 15,
+   "norm": 12,
+   "eigh": 11,
+   "pinvh": 11,
+   "solve": 6,
+   "solve_triangular": 5,
+   "cho_solve": 5,
+   "pinv": 4,
+   "inv": 4,
+   "qr": 4,
+   "cholesky": 4,
+   "get_blas_funcs": 4,
+   "lstsq": 3,
+   "LinAlgError": 3,
+   "svdvals": 2
+  },
+  "numpy.linalg": {
+   "norm": 11,
+   "multi_dot": 10,
+   "svd": 3,
+   "inv": 1,
+   "pinv": 1
+  },
+  "scipy.fft": {
+   "fft": 1,
+   "ifft": 1
+  },
+  "xp.linalg": {
+   "svd": 5,
+   "eigh": 3,
+   "trace": 3,
+   "diagonal": 3,
+   "outer": 2,
+   "pinv": 2,
+   "solve": 2,
+   "svdvals": 1,
+   "eigvalsh": 1,
+   "cholesky": 1,
+   "slogdet": 1
+  },
+  "scipy.sparse.linalg": {
+   "eigsh": 5,
+   "LinearOperator": 5,
+   "svds": 3,
+   "lobpcg": 2,
+   "lsqr": 2,
+   "cg": 1,
+   "aslinearoperator": 1
+  }
+ },
+ "modules": {
+  "LinAlgError": [
+   ".",
+   "cluster"
+  ],
+  "LinearOperator": [
+   "linear_model",
+   "utils"
+  ],
+  "aslinearoperator": [
+   "linear_model"
+  ],
+  "cg": [
+   "utils"
+  ],
+  "cho_solve": [
+   "gaussian_process"
+  ],
+  "cholesky": [
+   "gaussian_process",
+   "utils"
+  ],
+  "diagonal": [
+   "metrics",
+   "mixture",
+   "utils"
+  ],
+  "eigh": [
+   ".",
+   "decomposition",
+   "linear_model",
+   "manifold"
+  ],
+  "eigsh": [
+   "cluster",
+   "decomposition",
+   "manifold"
+  ],
+  "eigvalsh": [
+   "mixture"
+  ],
+  "fft": [
+   "."
+  ],
+  "get_blas_funcs": [
+   "linear_model"
+  ],
+  "ifft": [
+   "."
+  ],
+  "inv": [
+   "covariance",
+   "decomposition",
+   "metrics"
+  ],
+  "lobpcg": [
+   "manifold"
+  ],
+  "lsqr": [
+   "linear_model"
+  ],
+  "lstsq": [
+   ".",
+   "linear_model"
+  ],
+  "multi_dot": [
+   "decomposition",
+   "linear_model"
+  ],
+  "norm": [
+   "cluster",
+   "decomposition",
+   "feature_selection",
+   "impute",
+   "linear_model",
+   "manifold"
+  ],
+  "outer": [
+   "metrics",
+   "mixture"
+  ],
+  "pinv": [
+   ".",
+   "covariance",
+   "cross_decomposition",
+   "decomposition",
+   "linear_model"
+  ],
+  "pinvh": [
+   "covariance",
+   "linear_model"
+  ],
+  "qr": [
+   "cluster",
+   "datasets",
+   "manifold"
+  ],
+  "slogdet": [
+   "utils"
+  ],
+  "solve": [
+   "decomposition",
+   "gaussian_process",
+   "linear_model",
+   "manifold",
+   "utils"
+  ],
+  "solve_triangular": [
+   "gaussian_process",
+   "linear_model",
+   "utils"
+  ],
+  "svd": [
+   ".",
+   "cluster",
+   "cross_decomposition",
+   "datasets",
+   "decomposition",
+   "linear_model",
+   "manifold",
+   "utils"
+  ],
+  "svds": [
+   "cluster",
+   "decomposition"
+  ],
+  "svdvals": [
+   "covariance"
+  ],
+  "trace": [
+   "covariance",
+   "metrics"
+  ]
+ }
+}

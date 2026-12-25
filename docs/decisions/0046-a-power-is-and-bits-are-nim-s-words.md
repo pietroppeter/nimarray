@@ -3,6 +3,8 @@ title: A power is `^`, and bits are Nim's words
 domain: The design of the library
 status: proposed
 date: 2026-12-24
+touches: what a user types
+look: `-x ^ 2` means `(-x) ^ 2`, as Nim reads it, where Python gives `-(x ** 2)`. **Should it be refused when the program is compiled, asking for parentheses?** The author of *Heal a picture* typed it right after reading this rule, and got a wrong picture and no error.
 ---
 
 ## Context

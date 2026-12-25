@@ -3,6 +3,8 @@ title: One check for a whole walk, and a mask where positions go
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what a user types
+look: Two names that are not in the standard: `pick(a, axis, at)` and `takeWhere(a, mask, axis)`. The other way: keep them inside, since `a[1]` and `a[mask]` do the same.
 ---
 
 ## Context

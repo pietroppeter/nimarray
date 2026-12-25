@@ -44,25 +44,36 @@ jobs:
           [ "$pinned" = "$NIM_VERSION" ] || { echo "::error::reference/PIN says Nim $pinned, this workflow uses $NIM_VERSION"; exit 1; }
           nim -v | head -1 | grep -F "$pinned"
 
-      - name: Tests on Nim
-        run: nim r tests/all.nim
+      # what `nim jsondoc` says of each module, kept until a file of src/ changes (the names in
+      # there hold a hash of the sources, so an old entry is never read). The job pages shares it
+      - uses: actions/cache@v4
+        with:
+          path: nimcache/apidoc
+          key: apidoc-${{ env.NIM_VERSION }}-${{ hashFiles('src/**/*.nim') }}
+
+      # decision 0008: the reference implementation also runs on Nim's JavaScript backend (Node
+      # is on the runner). The two builds run at once, each in a cache folder of its own
+      - name: Tests on Nim and on JavaScript
+        run: |
+          nim js -d:nodejs --nimcache:nimcache/js -r tests/all.nim > js.log 2>&1 & js=$!
+          nim r tests/all.nim
+          wait $js || { cat js.log; exit 1; }
+          cat js.log
 
       # every exported name has a doc comment, every function an example that prints what it
       # says (decision 0017)
       - name: The API reference
         run: nim r --hints:off tools/apidoc.nim --check
 
-      # decision 0008: the reference implementation also runs on Nim's JavaScript backend
-      # (Node is on the runner)
-      - name: Tests on JavaScript
-        run: nim js -d:nodejs -r tests/all.nim
-
       # decision 0037: a program adds a backend when it is built. The same tests, and so the
       # conformance test, with the backend of tests/outside beside the library's own
       - name: Tests with a backend from outside, on Nim and on JavaScript
         run: |
-          nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim
-          nim js -d:nodejs --path:tests/outside -d:nimarrayBackends=tally -r tests/all.nim
+          outside="--path:tests/outside -d:nimarrayBackends=tally"
+          nim js -d:nodejs --nimcache:nimcache/js-outside $outside -r tests/all.nim > js.log 2>&1 & js=$!
+          nim r $outside tests/all.nim
+          wait $js || { cat js.log; exit 1; }
+          cat js.log
 
       # every example of the user guide prints what the page shows (guide/*.txt), built for C
       # and for JavaScript; the job nimony runs the same on Nimony
@@ -147,6 +158,12 @@ jobs:
           path: ~/.cache/nim
           key: nimcache-pages-${{ env.NIM_VERSION }}-${{ hashFiles('src/**/*.nim', 'docs/**/*.nim', 'tools/*.nim', '*.nims', 'nim.cfg', 'deps.lock') }}
           restore-keys: nimcache-pages-${{ env.NIM_VERSION }}-
+
+      # the Reference is made from what `nim jsondoc` says: the same cache as in the job nim
+      - uses: actions/cache@v4
+        with:
+          path: nimcache/apidoc
+          key: apidoc-${{ env.NIM_VERSION }}-${{ hashFiles('src/**/*.nim') }}
 
       # compiled and run as two steps, so the timings show which of the two is slow
       - name: Compile the pages

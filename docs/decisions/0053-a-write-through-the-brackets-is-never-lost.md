@@ -3,6 +3,8 @@ title: A write through the brackets changes the array or fails
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what a user types
+look: One hole is left: `f(a[mask]) += 1`, with a function of the user's own, is lost and nothing says so. The other way: copy NumPy, where more such lines are lost.
 ---
 
 ## Context

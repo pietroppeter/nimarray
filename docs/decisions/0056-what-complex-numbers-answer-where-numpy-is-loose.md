@@ -3,6 +3,8 @@ title: The smaller answers of complex numbers
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what a user types
+look: `uniqueValues` and `isin` fail on complex numbers, though the standard gives them to complex numbers too. The other way: answer, in an order that means nothing.
 ---
 
 ## Context

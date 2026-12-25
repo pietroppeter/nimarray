@@ -3,6 +3,8 @@ title: No plugin reads a program's formulas
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what stays inside
+look: The library never rewrites a program's formulas. The other way: one loop for a whole formula, six times faster on a long one, and on one compiler only.
 ---
 
 ## Context

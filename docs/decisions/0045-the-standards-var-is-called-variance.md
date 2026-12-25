@@ -3,6 +3,8 @@ title: The standard's var is called variance, and a range may leave an end open
 domain: The design of the library
 status: proposed
 date: 2026-12-24
+touches: what a user types
+look: `variance`, because `var` is a word of Nim's, and `a[1 .. _]` for "to the end". The other way for the first: the standard's name, which a program would have to type between backquotes.
 ---
 
 ## Context

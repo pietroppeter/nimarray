@@ -294,10 +294,7 @@
       "id": "2",
       "title": "The whole standard",
       "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1. Then speed, measured. DLPack (three rows) needs memory that JavaScript does not have and waits for the C ABI in the backends phase.",
-      "open": [
-        "Complex numbers on JavaScript have no native type: how much speed to give up there.",
-        "Which of the standard's optional behaviours (boolean indexing, data-dependent shapes) every backend must have."
-      ],
+      "open": ["One name of the core is missing, `__array_namespace__`: decision 0063 proposes to leave it out."],
       "order": [
         {
           "title": "Fill in the functions",
@@ -523,7 +520,10 @@
           "title": "Milestone M3, and a look back at phase 2",
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page. Speed left over, for the look back to place: a read at pairs of positions (`p[rows, columns]`) takes three times a `take` on C and nearly four in a browser, 86 ns an item there (the side quest Heal a picture).",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the split into phases has been looked at again.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "done",
+          "post": "milestone-three",
+          "pr": "136"
         }
       ]
     },
@@ -532,7 +532,7 @@
       "title": "Linear algebra and Fourier transforms",
       "goal": "The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
       "open": [
-        "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
+        "For Pietro: this phase next, or the usage phase first? The article Two ways from here shows both orders.", "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
         "How far the plain versions go: a decomposition that is correct and slow, or only what scikit-learn's first estimators call.",
         "Fortran libraries store by columns, as the manual of 1956 said. The side quest The first arrays shows that Fortran's order of an array is nimarray's order of its transpose: can a matrix be handed to a borrowed routine as a transposed view, with no copy, and which routines need the copy anyway?"
       ],
@@ -541,9 +541,11 @@
           "id": "plan-3",
           "kind": "plan",
           "title": "The plan for phase 3",
-          "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before phase 2 was built, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one).",
+          "what": "Its article is written as a proposal: Two ways from here shows this phase first, or the usage phase first, and what each delays. When Pietro has chosen, the phase that comes next gets its order, and this step (or its twin in the other phase) puts the steps in it. The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before phase 2 was built, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started",
+          "post": "two-ways-from-here"
         },
         {
           "id": "borrowing",
@@ -730,7 +732,7 @@
       },
       {
         "id": "side-three-arrays",
-        "next": 5,
+        "next": 2,
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
         "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason nimarray's concepts are split as they are.",
@@ -770,8 +772,11 @@
       },
       {
         "id": "side-proofs-that-run",
-        "next": 3,
-        "needs": ["operators-brackets", "random"],
+        "next": 1,
+        "needs": [
+          "operators-brackets",
+          "random"
+        ],
         "kind": "side",
         "title": "Proofs that run",
         "what": "Proposed by Iverson's examples, run again. Section 4 of the Turing lecture of 1979 proves identities (dualities, the associativity of the matrix product, products of polynomials) as chains of lines that can each be run. Run every step on random arrays: a kind of test nimarray does not have, which needs no answers from NumPy, and where floats break an identity that holds on paper.",
@@ -982,13 +987,14 @@
       },
       {
         "id": "side-matmul-tiles",
+        "next": 5,
         "needs": [
           "cpu-backend",
           "functions"
         ],
         "kind": "side",
         "title": "A matrix product that fits the cache",
-        "what": "Proposed by Are smaller strides faster?. The three loops of a matrix product read one of the two matrices by columns. Measure nimarray's `matmul` against the loops in another order and against multiplying in tiles that fit a cache, on sizes that are powers of two and on some that are not, and see how far three loops are from a tuned library. It gives the step Faster loops a number for matmul.",
+        "what": "Proposed by Are smaller strides faster?. The three loops of a matrix product read one of the two matrices by columns. Measure nimarray's `matmul` against the loops in another order and against multiplying in tiles that fit a cache, on sizes that are powers of two and on some that are not, and see how far three loops are from a tuned library. The step Faster loops made the product six times faster and left it 15 times slower than NumPy's at 400 by 400; this says how much of that plain Nim can still take.",
         "done_when": "The post ships with its measurements and how they were made.",
         "status": "planned"
       },
@@ -1078,7 +1084,7 @@
       },
       {
         "id": "side-one-loop-browser",
-        "next": 7,
+        "next": 3,
         "kind": "side",
         "title": "One loop in a browser",
         "what": "Proposed by A plugin that knows arrays. Nobody counts the owners of an array in JavaScript, so there every operation still makes a new one. A macro of Nim 2 can read a whole expression, as the Nimony plugin of that post does: write over what an operator has just made, then join the operations in one loop, and measure both in a browser, on ten items and on a million. Its counts on the formulas are in that post: 24 expressions, 9 of one shape and of float64, 7 more if a number inside an array is read once.",
@@ -1087,6 +1093,7 @@
       },
       {
         "id": "side-formula-slope",
+        "next": 4,
         "kind": "side",
         "title": "A formula that knows its slope",
         "what": "Proposed by A plugin that knows arrays. A program that reads a formula can also write its derivative: a macro, or a plugin on Nimony, that takes a loss and writes its gradient, checked against `logistic-gradient` of the collection of formulas and against small differences. What it needs to know about shapes is the finding.",
@@ -1160,6 +1167,14 @@
         "title": "Rule 110, a row at a time",
         "what": "Proposed by Game of Life on an array. The game in one dimension: a row of cells, and a rule that looks at a cell and its two neighbours. Three views of the row make a number from 0 to 7 for each cell, and `take` reads the next cell from a table of eight. All 256 rules from one line, each drawn as an array of generations by cells.",
         "done_when": "The post ships and its code runs when the page is built.",
+        "status": "planned"
+      },
+      {
+        "id": "side-watch-it-learn",
+        "kind": "side",
+        "title": "Watch a regression learn",
+        "what": "Proposed by Two ways from here. A logistic regression on points the reader puts on the page with a finger: the line moves while it learns, one step of gradient descent at a time, with nimarray compiled for the browser. A small first look at the usage phase.",
+        "done_when": "The post ships, the regression runs in the page, and it says what it taught nimarray.",
         "status": "planned"
       },
       {
