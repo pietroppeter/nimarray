@@ -1,0 +1,15 @@
+{
+  "about": "The array features of Fortran 90 beside the Fortran that Burroughs made for its Scientific Processor (BSP) in the late 1970s. `bsp` is as its document prints it, from the text layer of the scan (the list V is V1 there); `f90` is the same statement by the rules of N692.",
+  "rows": [
+    {"idea": "columns 1 and 3", "bsp": "A (*, 1:3:2)", "f90": "A (:, 1:3:2)"},
+    {"idea": "chosen rows and columns", "bsp": "A (U, V)", "f90": "A (U, V)"},
+    {"idea": "two arrays of one shape are", "bsp": "congruent", "f90": "conformable"},
+    {"idea": "a function of each item is", "bsp": "elemental", "f90": "elemental"},
+    {"idea": "assign under a mask", "bsp": "WHERE (C .NE. 0) A = B / C", "f90": "WHERE (C .NE. 0) A = B / C"},
+    {"idea": "and otherwise", "bsp": "OTHERWISE", "f90": "ELSEWHERE"},
+    {"idea": "gather under a mask", "bsp": "PACK WHERE (A .GE. B) V = C", "f90": "V = PACK (C, A .GE. B)"},
+    {"idea": "the largest number", "bsp": "MAXVAL (A)", "f90": "MAXVAL (A)"},
+    {"idea": "matrix product", "bsp": "MMULT (A, B)", "f90": "MATMUL (A, B)"},
+    {"idea": "a name for a diagonal, with no copy", "bsp": "ARRAY DIAG (I = 1:100) = A (I, I)", "f90": ""}
+  ]
+}
