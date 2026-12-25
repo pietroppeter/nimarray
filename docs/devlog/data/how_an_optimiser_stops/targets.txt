@@ -1,0 +1,3 @@
+Nim 2.4.4, C | walk: ok, 37 steps in the valley, at most 1.9845225462944427e-10 from SciPy's; the fits at most 7.247535904753022e-13 from scikit-learn's
+Nim 2.4.4, JavaScript on Node | walk: ok, 37 steps in the valley, at most 1.9845225462944427e-10 from SciPy's; the fits at most 2.1174173525650986e-12 from scikit-learn's
+Nimony 26f2211 | walk: ok, 37 steps in the valley, at most 1.9845225462944427e-10 from SciPy's; the fits at most 2.1174173525650986e-12 from scikit-learn's

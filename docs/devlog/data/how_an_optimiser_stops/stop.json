@@ -1,0 +1,3029 @@
+{
+ "about": "Written by stop.py: where L-BFGS stops on nine logistic regressions.",
+ "rows": [
+  {
+   "id": "small",
+   "about": "200 rows, 5 columns",
+   "rows": 200,
+   "coefficients": 6,
+   "C": 1.0,
+   "largest": 1.3946464163077343,
+   "reach": 25.40686962689151,
+   "lowest_loss": 0.5732471427485168,
+   "sklearn": {
+    "steps": 6,
+    "slope": 1.3386707726346057e-05,
+    "above": 3.7641214589712035e-09,
+    "off": 0.00021322877399858168,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "apart": 2.498001805406602e-16
+    },
+    "1e-08": {
+     "steps": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "apart": 2.220446049250313e-16
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "slope": 0.0018605705359746412,
+      "above": 5.576343483160162e-05,
+      "off": 0.026142759043864896
+     },
+     "loops": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.026142759043864785,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.026142759043864785,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "slope": 0.0018605705359746412,
+      "above": 5.576343483160162e-05,
+      "off": 0.026142759043864896
+     },
+     "loops": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.026142759043864785,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.026142759043864785,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "slope": 1.3386707726351262e-05,
+      "above": 3.7641214589712035e-09,
+      "off": 0.00021322877399858168
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00021322877399835964,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00021322877399835964,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "slope": 1.3386707726351262e-05,
+      "above": 3.7641214589712035e-09,
+      "off": 0.00021322877399858168
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00021322877399835964,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00021322877399835964,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "slope": 2.2361238860048316e-07,
+      "above": 3.418376692820857e-13,
+      "off": 2.1508641389010586e-06
+     },
+     "loops": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 2.1508641389010586e-06,
+      "from_scipy": 8.326672684688674e-17,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 2.1508641389010586e-06,
+      "from_scipy": 8.326672684688674e-17
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "slope": 2.2361238860048316e-07,
+      "above": 3.418376692820857e-13,
+      "off": 2.1508641389010586e-06
+     },
+     "loops": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 2.1508641389010586e-06,
+      "from_scipy": 8.326672684688674e-17,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 2.1508641389010586e-06,
+      "from_scipy": 8.326672684688674e-17
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "slope": 6.357633649568817e-09,
+      "above": 5.551115123125783e-16,
+      "off": 9.496291522977313e-08
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 9.496291522977313e-08,
+      "from_scipy": 7.632783294297951e-17,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 9.496291522977313e-08,
+      "from_scipy": 7.632783294297951e-17
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "slope": 6.357633649568817e-09,
+      "above": 5.551115123125783e-16,
+      "off": 9.496291522977313e-08
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 9.496291522977313e-08,
+      "from_scipy": 7.632783294297951e-17,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 9.496291522977313e-08,
+      "from_scipy": 7.632783294297951e-17
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 11,
+      "calls": 12,
+      "why": "loss",
+      "slope": 8.932127966952697e-10,
+      "above": 0.0,
+      "off": 1.3743716862984427e-08
+     },
+     "loops": {
+      "steps": 11,
+      "calls": 12,
+      "why": "loss",
+      "off": 1.3743716862984427e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 11,
+      "calls": 12,
+      "why": "loss",
+      "off": 1.3743716862984427e-08,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 12,
+      "calls": 13,
+      "why": "slope",
+      "slope": 8.82874784564891e-11,
+      "above": 0.0,
+      "off": 1.0658455831656253e-09
+     },
+     "loops": {
+      "steps": 12,
+      "calls": 13,
+      "why": "slope",
+      "off": 1.065845388876596e-09,
+      "from_scipy": 1.942890293094024e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 12,
+      "calls": 13,
+      "why": "slope",
+      "off": 1.065845388876596e-09,
+      "from_scipy": 1.942890293094024e-16
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 11,
+      "calls": 12,
+      "why": "loss",
+      "slope": 8.932127966952697e-10,
+      "above": 0.0,
+      "off": 1.3743716862984427e-08
+     },
+     "loops": {
+      "steps": 11,
+      "calls": 12,
+      "why": "loss",
+      "off": 1.3743716862984427e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 11,
+      "calls": 12,
+      "why": "loss",
+      "off": 1.3743716862984427e-08,
+      "from_scipy": 2.220446049250313e-16
+     }
+    }
+   ]
+  },
+  {
+   "id": "small, weak penalty",
+   "about": "the same, C = 10000",
+   "rows": 200,
+   "coefficients": 6,
+   "C": 10000.0,
+   "largest": 1.5495501415165063,
+   "reach": 32.106909622751225,
+   "lowest_loss": 0.5630105385329172,
+   "sklearn": {
+    "steps": 6,
+    "slope": 1.6018745147105174e-05,
+    "above": 3.944052084925431e-09,
+    "off": 0.00031322522166114656,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "apart": 1.1102230246251565e-16
+    },
+    "1e-08": {
+     "steps": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "apart": 2.220446049250313e-16
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "slope": 0.0020547980494240708,
+      "above": 9.805825735698104e-05,
+      "off": 0.03608851643590413
+     },
+     "loops": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.03608851643590402,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.03608851643590402,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "slope": 0.0020547980494240708,
+      "above": 9.805825735698104e-05,
+      "off": 0.03608851643590413
+     },
+     "loops": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.03608851643590402,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.220446049250313e-16
+     },
+     "halving": {
+      "steps": 3,
+      "calls": 4,
+      "why": "slope",
+      "off": 0.03608851643590402,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "slope": 1.601874514710669e-05,
+      "above": 3.944052084925431e-09,
+      "off": 0.00031322522166114656
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00031322522166114656,
+      "from_scipy": 1.1102230246251565e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00031322522166114656,
+      "from_scipy": 1.1102230246251565e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "slope": 1.601874514710669e-05,
+      "above": 3.944052084925431e-09,
+      "off": 0.00031322522166114656
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00031322522166114656,
+      "from_scipy": 1.1102230246251565e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.00031322522166114656,
+      "from_scipy": 1.1102230246251565e-16
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "slope": 1.9376689142092118e-07,
+      "above": 1.6198153929281034e-13,
+      "off": 1.2612365987151345e-06
+     },
+     "loops": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 1.2612365987151345e-06,
+      "from_scipy": 4.440892098500626e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 1.2612365987151345e-06,
+      "from_scipy": 4.440892098500626e-16
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "slope": 1.9376689142092118e-07,
+      "above": 1.6198153929281034e-13,
+      "off": 1.2612365987151345e-06
+     },
+     "loops": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 1.2612365987151345e-06,
+      "from_scipy": 4.440892098500626e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 8,
+      "calls": 9,
+      "why": "slope",
+      "off": 1.2612365987151345e-06,
+      "from_scipy": 4.440892098500626e-16
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "slope": 1.9432700292670857e-09,
+      "above": 2.220446049250313e-16,
+      "off": 3.768232104117957e-08
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "slope": 1.9432700292670857e-09,
+      "above": 2.220446049250313e-16,
+      "off": 3.768232104117957e-08
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "loss",
+      "slope": 1.9432700292670857e-09,
+      "above": 2.220446049250313e-16,
+      "off": 3.768232104117957e-08
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "loss",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "loss",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 12,
+      "calls": 32,
+      "why": "loss",
+      "slope": 6.186732862123456e-10,
+      "above": 0.0,
+      "off": 5.306093120330084e-09
+     },
+     "loops": {
+      "steps": 13,
+      "calls": 35,
+      "why": "slope",
+      "off": 9.704583111506265e-12,
+      "from_scipy": 5.307948081068048e-09,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 17,
+      "calls": 40,
+      "why": "slope",
+      "off": 6.540421536608762e-10,
+      "from_scipy": 4.652050966669208e-09
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "loss",
+      "slope": 1.9432700292670857e-09,
+      "above": 2.220446049250313e-16,
+      "off": 3.768232104117957e-08
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "loss",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 4.996003610813204e-16
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "loss",
+      "off": 3.768232104117957e-08,
+      "from_scipy": 2.220446049250313e-16
+     }
+    }
+   ]
+  },
+  {
+   "id": "small, unscaled",
+   "about": "the same, columns from 1 to 10000",
+   "rows": 200,
+   "coefficients": 6,
+   "C": 1.0,
+   "largest": 0.4915310675647855,
+   "reach": 15.993299659533974,
+   "lowest_loss": 0.5637226266541904,
+   "sklearn": {
+    "steps": 100,
+    "slope": 0.2374404938348679,
+    "above": 2.1799862803817405e-07,
+    "off": 0.0016161853457526915,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      100,
+      100,
+      100,
+      100
+     ],
+     "apart": 4.122165749853579e-07
+    },
+    "1e-08": {
+     "steps": [
+      110,
+      110,
+      110,
+      110
+     ],
+     "apart": 5.745894871012069e-10
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 107,
+      "calls": 123,
+      "why": "slope",
+      "slope": 0.0023760333419460713,
+      "above": 9.689693492020979e-12,
+      "off": 9.771067578050955e-06
+     },
+     "loops": {
+      "steps": 107,
+      "calls": 123,
+      "why": "slope",
+      "off": 9.780480799197958e-06,
+      "from_scipy": 9.41322114700327e-09,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 104,
+      "calls": 143,
+      "why": "slope",
+      "off": 2.2445720069925242e-05,
+      "from_scipy": 3.22167876479762e-05
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 107,
+      "calls": 123,
+      "why": "slope",
+      "slope": 0.0023760333419460713,
+      "above": 9.689693492020979e-12,
+      "off": 9.771067578050955e-06
+     },
+     "loops": {
+      "steps": 107,
+      "calls": 123,
+      "why": "slope",
+      "off": 9.780480799197958e-06,
+      "from_scipy": 9.41322114700327e-09,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 104,
+      "calls": 143,
+      "why": "slope",
+      "off": 2.2445720069925242e-05,
+      "from_scipy": 3.22167876479762e-05
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 108,
+      "calls": 124,
+      "why": "slope",
+      "slope": 3.73252922184646e-05,
+      "above": 6.050715484207103e-14,
+      "off": 6.598667945540017e-07
+     },
+     "loops": {
+      "steps": 108,
+      "calls": 124,
+      "why": "slope",
+      "off": 6.604350051159371e-07,
+      "from_scipy": 6.500731619674127e-10,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 110,
+      "calls": 151,
+      "why": "slope",
+      "off": 1.2402266718675907e-07,
+      "from_scipy": 6.259843394057496e-07
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 108,
+      "calls": 124,
+      "why": "slope",
+      "slope": 3.73252922184646e-05,
+      "above": 6.050715484207103e-14,
+      "off": 6.598667945540017e-07
+     },
+     "loops": {
+      "steps": 108,
+      "calls": 124,
+      "why": "slope",
+      "off": 6.604350051159371e-07,
+      "from_scipy": 6.500731619674127e-10,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 110,
+      "calls": 151,
+      "why": "slope",
+      "off": 1.2402266718675907e-07,
+      "from_scipy": 6.259843394057496e-07
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "off": 2.9795773647792092e-08,
+      "from_scipy": 2.832767909133338e-10,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 110,
+      "calls": 151,
+      "why": "loss",
+      "off": 1.2402266718675907e-07,
+      "from_scipy": 1.2345677080638495e-07
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 119,
+      "calls": 139,
+      "why": "slope",
+      "off": 7.495098158164914e-09,
+      "from_scipy": 3.059644668179651e-08,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 112,
+      "calls": 153,
+      "why": "slope",
+      "off": 5.337168990722681e-10,
+      "from_scipy": 2.9728595279943093e-08
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "off": 2.9795773647792092e-08,
+      "from_scipy": 2.832767909133338e-10,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 110,
+      "calls": 151,
+      "why": "loss",
+      "off": 1.2402266718675907e-07,
+      "from_scipy": 1.2345677080638495e-07
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 121,
+      "calls": 141,
+      "why": "slope",
+      "off": 2.5890388181330597e-11,
+      "from_scipy": 2.9730103712211076e-08,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 80368,
+      "why": "steps",
+      "off": 9.046324751034625e-10,
+      "from_scipy": 2.9732477424548875e-08
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "off": 2.9795773647792092e-08,
+      "from_scipy": 2.832767909133338e-10,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 110,
+      "calls": 151,
+      "why": "loss",
+      "off": 1.2402266718675907e-07,
+      "from_scipy": 1.2345677080638495e-07
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 125,
+      "calls": 156,
+      "why": "slope",
+      "off": 2.9703399028607747e-14,
+      "from_scipy": 2.972788393229564e-08,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 80368,
+      "why": "steps",
+      "off": 9.046324751034625e-10,
+      "from_scipy": 2.9732477424548875e-08
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "slope": 1.3429603685263765e-05,
+      "above": 2.7755575615628914e-15,
+      "off": 2.972789194753125e-08
+     },
+     "loops": {
+      "steps": 110,
+      "calls": 127,
+      "why": "loss",
+      "off": 2.9795773647792092e-08,
+      "from_scipy": 2.832767909133338e-10,
+      "worst_on_path": 1.322316287868941e-06
+     },
+     "halving": {
+      "steps": 110,
+      "calls": 151,
+      "why": "loss",
+      "off": 1.2402266718675907e-07,
+      "from_scipy": 1.2345677080638495e-07
+     }
+    }
+   ]
+  },
+  {
+   "id": "small, twin columns",
+   "about": "two columns nearly the same, C = 10000",
+   "rows": 200,
+   "coefficients": 6,
+   "C": 10000.0,
+   "largest": 70.06274959783035,
+   "reach": 316973.3099655805,
+   "lowest_loss": 0.48833152039907585,
+   "sklearn": {
+    "steps": 24,
+    "slope": 3.82841142697584e-05,
+    "above": 3.2236250946393596e-08,
+    "off": 0.010264530300676082,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      24,
+      24,
+      24,
+      24
+     ],
+     "apart": 5.826450433232822e-13
+    },
+    "1e-08": {
+     "steps": [
+      29,
+      29,
+      29,
+      29
+     ],
+     "apart": 1.0942358130705543e-12
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "slope": 0.004047126507539895,
+      "above": 0.015903243429446323,
+      "off": 69.72427571115264
+     },
+     "loops": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 69.72427571115264,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 4.440892098500626e-16
+     },
+     "halving": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 69.72427571115264,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "slope": 0.004047126507539895,
+      "above": 0.015903243429446323,
+      "off": 69.72427571115264
+     },
+     "loops": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 69.72427571115264,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 4.440892098500626e-16
+     },
+     "halving": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 69.72427571115264,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 24,
+      "calls": 26,
+      "why": "slope",
+      "slope": 3.828411426938987e-05,
+      "above": 3.223625077986014e-08,
+      "off": 0.010264530300661871
+     },
+     "loops": {
+      "steps": 24,
+      "calls": 26,
+      "why": "slope",
+      "off": 0.010264530300676082,
+      "from_scipy": 1.4210854715202004e-14,
+      "worst_on_path": 6.750155989720952e-12
+     },
+     "halving": {
+      "steps": 24,
+      "calls": 28,
+      "why": "slope",
+      "off": 0.0028106955830344907,
+      "from_scipy": 0.013075225883696362
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 24,
+      "calls": 26,
+      "why": "slope",
+      "slope": 3.828411426938987e-05,
+      "above": 3.223625077986014e-08,
+      "off": 0.010264530300661871
+     },
+     "loops": {
+      "steps": 24,
+      "calls": 26,
+      "why": "slope",
+      "off": 0.010264530300676082,
+      "from_scipy": 1.4210854715202004e-14,
+      "worst_on_path": 6.750155989720952e-12
+     },
+     "halving": {
+      "steps": 24,
+      "calls": 28,
+      "why": "slope",
+      "off": 0.0028106955830344907,
+      "from_scipy": 0.013075225883696362
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 26,
+      "calls": 29,
+      "why": "slope",
+      "slope": 2.7544290992671805e-07,
+      "above": 1.1519674103510624e-12,
+      "off": 0.00024752216599326776
+     },
+     "loops": {
+      "steps": 26,
+      "calls": 29,
+      "why": "slope",
+      "off": 0.00024752216643380426,
+      "from_scipy": 4.405364961712621e-13,
+      "worst_on_path": 2.724220848904224e-11
+     },
+     "halving": {
+      "steps": 26,
+      "calls": 30,
+      "why": "slope",
+      "off": 0.0002386019316406654,
+      "from_scipy": 0.00048612409763393316
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 26,
+      "calls": 29,
+      "why": "slope",
+      "slope": 2.7544290992671805e-07,
+      "above": 1.1519674103510624e-12,
+      "off": 0.00024752216599326776
+     },
+     "loops": {
+      "steps": 26,
+      "calls": 29,
+      "why": "slope",
+      "off": 0.00024752216643380426,
+      "from_scipy": 4.405364961712621e-13,
+      "worst_on_path": 2.724220848904224e-11
+     },
+     "halving": {
+      "steps": 26,
+      "calls": 30,
+      "why": "slope",
+      "off": 0.0002386019316406654,
+      "from_scipy": 0.00048612409763393316
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 29,
+      "calls": 32,
+      "why": "slope",
+      "slope": 2.300493076871048e-09,
+      "above": -5.551115123125783e-17,
+      "off": 5.723945855004575e-07
+     },
+     "loops": {
+      "steps": 29,
+      "calls": 32,
+      "why": "slope",
+      "off": 5.723949976152443e-07,
+      "from_scipy": 4.121147867408581e-13,
+      "worst_on_path": 2.724220848904224e-11
+     },
+     "halving": {
+      "steps": 28,
+      "calls": 32,
+      "why": "slope",
+      "off": 2.253554287616477e-06,
+      "from_scipy": 1.6811597021160196e-06
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 29,
+      "calls": 32,
+      "why": "slope",
+      "slope": 2.300493076871048e-09,
+      "above": -5.551115123125783e-17,
+      "off": 5.723945855004575e-07
+     },
+     "loops": {
+      "steps": 29,
+      "calls": 32,
+      "why": "slope",
+      "off": 5.723949976152443e-07,
+      "from_scipy": 4.121147867408581e-13,
+      "worst_on_path": 2.724220848904224e-11
+     },
+     "halving": {
+      "steps": 28,
+      "calls": 32,
+      "why": "slope",
+      "off": 2.253554287616477e-06,
+      "from_scipy": 1.6811597021160196e-06
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 29,
+      "calls": 32,
+      "why": "loss",
+      "slope": 2.300493076871048e-09,
+      "above": -5.551115123125783e-17,
+      "off": 5.723945855004575e-07
+     },
+     "loops": {
+      "steps": 29,
+      "calls": 32,
+      "why": "loss",
+      "off": 5.723949976152443e-07,
+      "from_scipy": 4.121147867408581e-13,
+      "worst_on_path": 2.724220848904224e-11
+     },
+     "halving": {
+      "steps": 28,
+      "calls": 32,
+      "why": "loss",
+      "off": 2.253554287616477e-06,
+      "from_scipy": 1.6811597021160196e-06
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 32,
+      "calls": 85,
+      "why": "loss",
+      "slope": 2.283868440946923e-09,
+      "above": -1.6653345369377348e-16,
+      "off": 5.689753828017063e-07
+     },
+     "loops": {
+      "steps": 33,
+      "calls": 37,
+      "why": "slope",
+      "off": 2.0957697362267158e-08,
+      "from_scipy": 5.899330801639735e-07,
+      "worst_on_path": 6.353487549404235e-07
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 94994,
+      "why": "steps",
+      "off": 1.0627994151343745e-06,
+      "from_scipy": 4.984019028597686e-07
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 29,
+      "calls": 32,
+      "why": "loss",
+      "slope": 2.300493076871048e-09,
+      "above": -5.551115123125783e-17,
+      "off": 5.723945855004575e-07
+     },
+     "loops": {
+      "steps": 29,
+      "calls": 32,
+      "why": "loss",
+      "off": 5.723949976152443e-07,
+      "from_scipy": 4.121147867408581e-13,
+      "worst_on_path": 2.724220848904224e-11
+     },
+     "halving": {
+      "steps": 28,
+      "calls": 32,
+      "why": "loss",
+      "off": 2.253554287616477e-06,
+      "from_scipy": 1.6811597021160196e-06
+     }
+    }
+   ]
+  },
+  {
+   "id": "three classes",
+   "about": "300 rows, 4 columns, 3 classes",
+   "rows": 300,
+   "coefficients": 15,
+   "C": 1.0,
+   "largest": 1.8974270019781665,
+   "reach": 328.68157002979274,
+   "lowest_loss": 0.6539321534885318,
+   "sklearn": {
+    "steps": 10,
+    "slope": 4.49506612153696e-05,
+    "above": 1.0281345008689158e-07,
+    "off": 0.0013678331626750394,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "apart": 1.1657341758564144e-15
+    },
+    "1e-08": {
+     "steps": [
+      17,
+      17,
+      17,
+      17
+     ],
+     "apart": 3.0531133177191805e-16
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "slope": 0.0054613725044327065,
+      "above": 0.0005714364209903344,
+      "off": 0.10583246990461108
+     },
+     "loops": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 0.1058324699046113,
+      "from_scipy": 4.440892098500626e-16,
+      "worst_on_path": 6.661338147750939e-16
+     },
+     "halving": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 0.1058324699046113,
+      "from_scipy": 4.440892098500626e-16
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "slope": 0.0054613725044327065,
+      "above": 0.0005714364209903344,
+      "off": 0.10583246990461108
+     },
+     "loops": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 0.1058324699046113,
+      "from_scipy": 4.440892098500626e-16,
+      "worst_on_path": 6.661338147750939e-16
+     },
+     "halving": {
+      "steps": 4,
+      "calls": 5,
+      "why": "slope",
+      "off": 0.1058324699046113,
+      "from_scipy": 4.440892098500626e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "slope": 4.4950661215380715e-05,
+      "above": 1.0281345019791388e-07,
+      "off": 0.0013678331626757055
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 0.0013678331626741512,
+      "from_scipy": 2.0539125955565396e-15,
+      "worst_on_path": 2.0539125955565396e-15
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 0.0013678331626741512,
+      "from_scipy": 2.0539125955565396e-15
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "slope": 4.4950661215380715e-05,
+      "above": 1.0281345019791388e-07,
+      "off": 0.0013678331626757055
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 0.0013678331626741512,
+      "from_scipy": 2.0539125955565396e-15,
+      "worst_on_path": 2.0539125955565396e-15
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 11,
+      "why": "slope",
+      "off": 0.0013678331626741512,
+      "from_scipy": 2.0539125955565396e-15
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 13,
+      "calls": 14,
+      "why": "slope",
+      "slope": 4.0637457229819596e-07,
+      "above": 6.303846333821639e-12,
+      "off": 1.0502763476316905e-05
+     },
+     "loops": {
+      "steps": 13,
+      "calls": 14,
+      "why": "slope",
+      "off": 1.0502763476316905e-05,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.0539125955565396e-15
+     },
+     "halving": {
+      "steps": 13,
+      "calls": 14,
+      "why": "slope",
+      "off": 1.0502763476316905e-05,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 13,
+      "calls": 14,
+      "why": "slope",
+      "slope": 4.0637457229819596e-07,
+      "above": 6.303846333821639e-12,
+      "off": 1.0502763476316905e-05
+     },
+     "loops": {
+      "steps": 13,
+      "calls": 14,
+      "why": "slope",
+      "off": 1.0502763476316905e-05,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 2.0539125955565396e-15
+     },
+     "halving": {
+      "steps": 13,
+      "calls": 14,
+      "why": "slope",
+      "off": 1.0502763476316905e-05,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 17,
+      "calls": 18,
+      "why": "slope",
+      "slope": 3.9422755821524186e-09,
+      "above": 2.220446049250313e-16,
+      "off": 2.1728410054406276e-08
+     },
+     "loops": {
+      "steps": 17,
+      "calls": 18,
+      "why": "slope",
+      "off": 2.172840983236167e-08,
+      "from_scipy": 3.3306690738754696e-16,
+      "worst_on_path": 2.0539125955565396e-15
+     },
+     "halving": {
+      "steps": 17,
+      "calls": 18,
+      "why": "slope",
+      "off": 2.172840983236167e-08,
+      "from_scipy": 3.3306690738754696e-16
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 17,
+      "calls": 18,
+      "why": "slope",
+      "slope": 3.9422755821524186e-09,
+      "above": 2.220446049250313e-16,
+      "off": 2.1728410054406276e-08
+     },
+     "loops": {
+      "steps": 17,
+      "calls": 18,
+      "why": "slope",
+      "off": 2.172840983236167e-08,
+      "from_scipy": 3.3306690738754696e-16,
+      "worst_on_path": 2.0539125955565396e-15
+     },
+     "halving": {
+      "steps": 17,
+      "calls": 18,
+      "why": "slope",
+      "off": 2.172840983236167e-08,
+      "from_scipy": 3.3306690738754696e-16
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 18,
+      "calls": 20,
+      "why": "loss",
+      "slope": 1.7043139273996422e-10,
+      "above": 1.1102230246251565e-16,
+      "off": 2.33231532334845e-09
+     },
+     "loops": {
+      "steps": 18,
+      "calls": 20,
+      "why": "loss",
+      "off": 8.617791491389291e-09,
+      "from_scipy": 8.457778893911083e-09,
+      "worst_on_path": 8.457778366555146e-09
+     },
+     "halving": {
+      "steps": 18,
+      "calls": 20,
+      "why": "loss",
+      "off": 2.186211083530804e-09,
+      "from_scipy": 7.667176893377814e-10
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 19,
+      "calls": 21,
+      "why": "slope",
+      "slope": 6.344788149731384e-11,
+      "above": 0.0,
+      "off": 9.246274835464797e-10
+     },
+     "loops": {
+      "steps": 19,
+      "calls": 21,
+      "why": "slope",
+      "off": 9.246274280353284e-10,
+      "from_scipy": 2.3592239273284576e-16,
+      "worst_on_path": 8.457778366555146e-09
+     },
+     "halving": {
+      "steps": 19,
+      "calls": 21,
+      "why": "slope",
+      "off": 9.24627317013026e-10,
+      "from_scipy": 2.220446049250313e-16
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 18,
+      "calls": 20,
+      "why": "loss",
+      "slope": 1.7043139273996422e-10,
+      "above": 1.1102230246251565e-16,
+      "off": 2.33231532334845e-09
+     },
+     "loops": {
+      "steps": 18,
+      "calls": 20,
+      "why": "loss",
+      "off": 8.617791491389291e-09,
+      "from_scipy": 8.457778893911083e-09,
+      "worst_on_path": 8.457778366555146e-09
+     },
+     "halving": {
+      "steps": 18,
+      "calls": 20,
+      "why": "loss",
+      "off": 2.186211083530804e-09,
+      "from_scipy": 7.667176893377814e-10
+     }
+    }
+   ]
+  },
+  {
+   "id": "larger",
+   "about": "5000 rows, 50 columns",
+   "rows": 5000,
+   "coefficients": 51,
+   "C": 1.0,
+   "largest": 1.895496532084385,
+   "reach": 347.94835229711657,
+   "lowest_loss": 0.26886641020291235,
+   "sklearn": {
+    "steps": 10,
+    "slope": 4.039110783658978e-05,
+    "above": 1.7338125213317568e-08,
+    "off": 0.00044545688750858745,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "apart": 2.220446049250313e-16
+    },
+    "1e-08": {
+     "steps": [
+      14,
+      14,
+      14,
+      14
+     ],
+     "apart": 2.220446049250313e-16
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "slope": 0.0016764477444098118,
+      "above": 0.0007815574503721723,
+      "off": 0.1540427025287488
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.15404270252874813,
+      "from_scipy": 6.661338147750939e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.15404270252874813,
+      "from_scipy": 6.661338147750939e-16
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "slope": 0.0016764477444098118,
+      "above": 0.0007815574503721723,
+      "off": 0.1540427025287488
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.15404270252874813,
+      "from_scipy": 6.661338147750939e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 7,
+      "why": "slope",
+      "off": 0.15404270252874813,
+      "from_scipy": 6.661338147750939e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 10,
+      "calls": 12,
+      "why": "slope",
+      "slope": 4.039110783659152e-05,
+      "above": 1.7338125157806417e-08,
+      "off": 0.00044545688750856664
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 12,
+      "why": "slope",
+      "off": 0.00044545688750860133,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 12,
+      "why": "slope",
+      "off": 0.000443134005745079,
+      "from_scipy": 9.33145337955743e-06
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 10,
+      "calls": 12,
+      "why": "slope",
+      "slope": 4.039110783659152e-05,
+      "above": 1.7338125157806417e-08,
+      "off": 0.00044545688750856664
+     },
+     "loops": {
+      "steps": 10,
+      "calls": 12,
+      "why": "slope",
+      "off": 0.00044545688750860133,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 10,
+      "calls": 12,
+      "why": "slope",
+      "off": 0.000443134005745079,
+      "from_scipy": 9.33145337955743e-06
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 12,
+      "calls": 14,
+      "why": "slope",
+      "slope": 6.277258490930762e-07,
+      "above": 3.9092395986983774e-11,
+      "off": 2.0917962934887836e-05
+     },
+     "loops": {
+      "steps": 12,
+      "calls": 14,
+      "why": "slope",
+      "off": 2.091796293491559e-05,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 12,
+      "calls": 14,
+      "why": "slope",
+      "off": 1.8326246322871877e-05,
+      "from_scipy": 5.133031650395026e-06
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 12,
+      "calls": 14,
+      "why": "slope",
+      "slope": 6.277258490930762e-07,
+      "above": 3.9092395986983774e-11,
+      "off": 2.0917962934887836e-05
+     },
+     "loops": {
+      "steps": 12,
+      "calls": 14,
+      "why": "slope",
+      "off": 2.091796293491559e-05,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 12,
+      "calls": 14,
+      "why": "slope",
+      "off": 1.8326246322871877e-05,
+      "from_scipy": 5.133031650395026e-06
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 14,
+      "calls": 16,
+      "why": "slope",
+      "slope": 7.3129986786400975e-09,
+      "above": 1.1435297153639112e-14,
+      "off": 2.429233446731699e-07
+     },
+     "loops": {
+      "steps": 14,
+      "calls": 16,
+      "why": "slope",
+      "off": 2.429233446731699e-07,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 14,
+      "calls": 16,
+      "why": "slope",
+      "off": 2.2120712557906815e-07,
+      "from_scipy": 7.96182714757343e-08
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 14,
+      "calls": 16,
+      "why": "slope",
+      "slope": 7.3129986786400975e-09,
+      "above": 1.1435297153639112e-14,
+      "off": 2.429233446731699e-07
+     },
+     "loops": {
+      "steps": 14,
+      "calls": 16,
+      "why": "slope",
+      "off": 2.429233446731699e-07,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 14,
+      "calls": 16,
+      "why": "slope",
+      "off": 2.2120712557906815e-07,
+      "from_scipy": 7.96182714757343e-08
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 15,
+      "calls": 17,
+      "why": "loss",
+      "slope": 1.4849401819391934e-09,
+      "above": 2.220446049250313e-16,
+      "off": 5.450337314382315e-08
+     },
+     "loops": {
+      "steps": 15,
+      "calls": 17,
+      "why": "loss",
+      "off": 5.4503373032800846e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 15,
+      "calls": 17,
+      "why": "loss",
+      "off": 4.2116414573846635e-08,
+      "from_scipy": 1.4240059353909373e-08
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 17,
+      "calls": 19,
+      "why": "slope",
+      "slope": 1.7818474614631624e-11,
+      "above": -5.551115123125783e-17,
+      "off": 7.040965175806289e-10
+     },
+     "loops": {
+      "steps": 17,
+      "calls": 19,
+      "why": "slope",
+      "off": 7.040965730917802e-10,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 17,
+      "calls": 19,
+      "why": "slope",
+      "off": 6.84306152595824e-10,
+      "from_scipy": 7.463085704983996e-10
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 15,
+      "calls": 17,
+      "why": "loss",
+      "slope": 1.4849401819391934e-09,
+      "above": 2.220446049250313e-16,
+      "off": 5.450337314382315e-08
+     },
+     "loops": {
+      "steps": 15,
+      "calls": 17,
+      "why": "loss",
+      "off": 5.4503373032800846e-08,
+      "from_scipy": 2.220446049250313e-16,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 15,
+      "calls": 17,
+      "why": "loss",
+      "off": 4.2116414573846635e-08,
+      "from_scipy": 1.4240059353909373e-08
+     }
+    }
+   ]
+  },
+  {
+   "id": "breast cancer, scaled",
+   "about": "569 rows, 30 columns",
+   "rows": 569,
+   "coefficients": 31,
+   "C": 1.0,
+   "largest": 1.314607634444085,
+   "reach": 1140.549186629158,
+   "lowest_loss": 0.06636018622473809,
+   "sklearn": {
+    "steps": 19,
+    "slope": 7.766164172904721e-05,
+    "above": 2.2321892179516523e-06,
+    "off": 0.01603582242576604,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      19,
+      19,
+      19,
+      19
+     ],
+     "apart": 9.992007221626409e-15
+    },
+    "1e-08": {
+     "steps": [
+      48,
+      48,
+      48,
+      48
+     ],
+     "apart": 3.3711700098137953e-11
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 5,
+      "calls": 6,
+      "why": "slope",
+      "slope": 0.006669709773831565,
+      "above": 0.012559791663439221,
+      "off": 0.7436872592386412
+     },
+     "loops": {
+      "steps": 5,
+      "calls": 6,
+      "why": "slope",
+      "off": 0.7436872592386412,
+      "from_scipy": 4.440892098500626e-16,
+      "worst_on_path": 4.440892098500626e-16
+     },
+     "halving": {
+      "steps": 5,
+      "calls": 6,
+      "why": "slope",
+      "off": 0.7436872592386412,
+      "from_scipy": 4.440892098500626e-16
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 5,
+      "calls": 6,
+      "why": "slope",
+      "slope": 0.006669709773831565,
+      "above": 0.012559791663439221,
+      "off": 0.7436872592386412
+     },
+     "loops": {
+      "steps": 5,
+      "calls": 6,
+      "why": "slope",
+      "off": 0.7436872592386412,
+      "from_scipy": 4.440892098500626e-16,
+      "worst_on_path": 4.440892098500626e-16
+     },
+     "halving": {
+      "steps": 5,
+      "calls": 6,
+      "why": "slope",
+      "off": 0.7436872592386412,
+      "from_scipy": 4.440892098500626e-16
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 19,
+      "calls": 20,
+      "why": "slope",
+      "slope": 7.766164172923022e-05,
+      "above": 2.2321892179377745e-06,
+      "off": 0.01603582242576826
+     },
+     "loops": {
+      "steps": 19,
+      "calls": 20,
+      "why": "slope",
+      "off": 0.016035822425768037,
+      "from_scipy": 5.88418203051333e-15,
+      "worst_on_path": 9.547918011776346e-15
+     },
+     "halving": {
+      "steps": 19,
+      "calls": 20,
+      "why": "slope",
+      "off": 0.016035822425768037,
+      "from_scipy": 5.88418203051333e-15
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 19,
+      "calls": 20,
+      "why": "slope",
+      "slope": 7.766164172923022e-05,
+      "above": 2.2321892179377745e-06,
+      "off": 0.01603582242576826
+     },
+     "loops": {
+      "steps": 19,
+      "calls": 20,
+      "why": "slope",
+      "off": 0.016035822425768037,
+      "from_scipy": 5.88418203051333e-15,
+      "worst_on_path": 9.547918011776346e-15
+     },
+     "halving": {
+      "steps": 19,
+      "calls": 20,
+      "why": "slope",
+      "off": 0.016035822425768037,
+      "from_scipy": 5.88418203051333e-15
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 33,
+      "calls": 38,
+      "why": "slope",
+      "slope": 6.971141783025246e-07,
+      "above": 2.5379053025798015e-10,
+      "off": 0.00014499874460846465
+     },
+     "loops": {
+      "steps": 33,
+      "calls": 38,
+      "why": "slope",
+      "off": 0.0001449987446042458,
+      "from_scipy": 6.5503158452884236e-15,
+      "worst_on_path": 1.0158540675320182e-12
+     },
+     "halving": {
+      "steps": 34,
+      "calls": 37,
+      "why": "slope",
+      "off": 0.00012472618239322612,
+      "from_scipy": 6.97201281556481e-05
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 33,
+      "calls": 38,
+      "why": "slope",
+      "slope": 6.971141783025246e-07,
+      "above": 2.5379053025798015e-10,
+      "off": 0.00014499874460846465
+     },
+     "loops": {
+      "steps": 33,
+      "calls": 38,
+      "why": "slope",
+      "off": 0.0001449987446042458,
+      "from_scipy": 6.5503158452884236e-15,
+      "worst_on_path": 1.0158540675320182e-12
+     },
+     "halving": {
+      "steps": 34,
+      "calls": 37,
+      "why": "slope",
+      "off": 0.00012472618239322612,
+      "from_scipy": 6.97201281556481e-05
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 48,
+      "calls": 54,
+      "why": "slope",
+      "slope": 6.444634484544746e-09,
+      "above": 2.002564780667626e-14,
+      "off": 1.3833540617717193e-06
+     },
+     "loops": {
+      "steps": 48,
+      "calls": 54,
+      "why": "slope",
+      "off": 1.3833540007372085e-06,
+      "from_scipy": 2.899680495715984e-12,
+      "worst_on_path": 2.899680495715984e-12
+     },
+     "halving": {
+      "steps": 49,
+      "calls": 52,
+      "why": "slope",
+      "off": 2.152005347159133e-06,
+      "from_scipy": 1.2991192237521432e-06
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 48,
+      "calls": 54,
+      "why": "slope",
+      "slope": 6.444634484544746e-09,
+      "above": 2.002564780667626e-14,
+      "off": 1.3833540617717193e-06
+     },
+     "loops": {
+      "steps": 48,
+      "calls": 54,
+      "why": "slope",
+      "off": 1.3833540007372085e-06,
+      "from_scipy": 2.899680495715984e-12,
+      "worst_on_path": 2.899680495715984e-12
+     },
+     "halving": {
+      "steps": 49,
+      "calls": 52,
+      "why": "slope",
+      "off": 2.152005347159133e-06,
+      "from_scipy": 1.2991192237521432e-06
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 49,
+      "calls": 55,
+      "why": "loss",
+      "slope": 1.0738568518295962e-08,
+      "above": 1.6361911825413245e-14,
+      "off": 1.1275779188280456e-06
+     },
+     "loops": {
+      "steps": 49,
+      "calls": 55,
+      "why": "loss",
+      "off": 1.1275791808185577e-06,
+      "from_scipy": 2.9376223675825486e-12,
+      "worst_on_path": 2.9376223675825486e-12
+     },
+     "halving": {
+      "steps": 50,
+      "calls": 53,
+      "why": "loss",
+      "off": 1.4888022393164373e-06,
+      "from_scipy": 9.372850323652315e-07
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 62,
+      "calls": 96,
+      "why": "loss",
+      "slope": 1.3793769631283842e-10,
+      "above": -2.7755575615628914e-17,
+      "off": 3.97897220661878e-08
+     },
+     "loops": {
+      "steps": 63,
+      "calls": 140,
+      "why": "stuck",
+      "off": 3.2514250840711464e-08,
+      "from_scipy": 8.205909063363492e-09,
+      "worst_on_path": 8.20590895234119e-09
+     },
+     "halving": {
+      "steps": 65,
+      "calls": 70,
+      "why": "slope",
+      "off": 1.5938380719773045e-08,
+      "from_scipy": 2.5469858000448653e-08
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 49,
+      "calls": 55,
+      "why": "loss",
+      "slope": 1.0738568518295962e-08,
+      "above": 1.6361911825413245e-14,
+      "off": 1.1275779188280456e-06
+     },
+     "loops": {
+      "steps": 49,
+      "calls": 55,
+      "why": "loss",
+      "off": 1.1275791808185577e-06,
+      "from_scipy": 2.9376223675825486e-12,
+      "worst_on_path": 2.9376223675825486e-12
+     },
+     "halving": {
+      "steps": 50,
+      "calls": 53,
+      "why": "loss",
+      "off": 1.4888022393164373e-06,
+      "from_scipy": 9.372850323652315e-07
+     }
+    }
+   ]
+  },
+  {
+   "id": "breast cancer, raw",
+   "about": "the same, as measured",
+   "rows": 569,
+   "coefficients": 31,
+   "C": 1.0,
+   "largest": 28.088997621918047,
+   "reach": 58421.85312289266,
+   "lowest_loss": 0.09454237474601626,
+   "sklearn": {
+    "steps": 100,
+    "slope": 0.060085572869296215,
+    "above": 0.028827510306326687,
+    "off": 27.914197872384655,
+    "other_predictions": 18
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      100,
+      100,
+      100,
+      100
+     ],
+     "apart": 0.019833484005725988
+    },
+    "1e-08": {
+     "steps": [
+      3000,
+      3000,
+      3000,
+      3000
+     ],
+     "apart": 1.5478345643863314
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 136,
+      "calls": 168,
+      "why": "slope",
+      "slope": 0.007268356898571282,
+      "above": 0.010873036968347335,
+      "off": 27.730630673257227
+     },
+     "loops": {
+      "steps": 142,
+      "calls": 172,
+      "why": "slope",
+      "off": 27.73175369844826,
+      "from_scipy": 0.005238886097278489,
+      "worst_on_path": 0.6988007634022895
+     },
+     "halving": {
+      "steps": 162,
+      "calls": 224,
+      "why": "slope",
+      "off": 27.729982336880024,
+      "from_scipy": 0.005494548796747933
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 136,
+      "calls": 168,
+      "why": "slope",
+      "slope": 0.007268356898571282,
+      "above": 0.010873036968347335,
+      "off": 27.730630673257227
+     },
+     "loops": {
+      "steps": 142,
+      "calls": 172,
+      "why": "slope",
+      "off": 27.73175369844826,
+      "from_scipy": 0.005238886097278489,
+      "worst_on_path": 0.6988007634022895
+     },
+     "halving": {
+      "steps": 162,
+      "calls": 224,
+      "why": "slope",
+      "off": 27.729982336880024,
+      "from_scipy": 0.005494548796747933
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 2524,
+      "calls": 3012,
+      "why": "slope",
+      "slope": 7.188799531827153e-05,
+      "above": 1.38786521103329e-06,
+      "off": 0.2781411250660362
+     },
+     "loops": {
+      "steps": 2345,
+      "calls": 2815,
+      "why": "slope",
+      "off": 0.025685336778676078,
+      "from_scipy": 0.25245578828736015,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.1460741144731088
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 2524,
+      "calls": 3012,
+      "why": "slope",
+      "slope": 7.188799531827153e-05,
+      "above": 1.38786521103329e-06,
+      "off": 0.2781411250660362
+     },
+     "loops": {
+      "steps": 2345,
+      "calls": 2815,
+      "why": "slope",
+      "off": 0.025685336778676078,
+      "from_scipy": 0.25245578828736015,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.1460741144731088
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 3000,
+      "calls": 3591,
+      "why": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "slope": 0.0006898020974935813,
+      "above": 7.243672038720339e-07,
+      "off": 0.21753072602016915
+     },
+     "loops": {
+      "steps": 3000,
+      "calls": 3598,
+      "why": "steps",
+      "off": 0.0023378876427876862,
+      "from_scipy": 0.21986861366295685,
+      "worst_on_path": 16.318827271910802
+     },
+     "halving": {
+      "steps": 3000,
+      "calls": 4650,
+      "why": "steps",
+      "off": 0.13206701059292741,
+      "from_scipy": 0.08546371542724174
+     }
+    }
+   ]
+  },
+  {
+   "id": "digits",
+   "about": "1797 rows, 64 columns, 10 classes",
+   "rows": 1797,
+   "coefficients": 650,
+   "C": 1.0,
+   "largest": 3.6923828107735757,
+   "reach": 45400.972981831714,
+   "lowest_loss": 0.1995264038586319,
+   "sklearn": {
+    "steps": 77,
+    "slope": 9.070680676006394e-05,
+    "above": 3.629381957753752e-05,
+    "off": 0.23725169900088078,
+    "other_predictions": 0
+   },
+   "machines": {
+    "0.0001": {
+     "steps": [
+      77,
+      77,
+      77,
+      77
+     ],
+     "apart": 7.179259853273834e-09
+    },
+    "1e-08": {
+     "steps": [
+      300,
+      297,
+      304,
+      312
+     ],
+     "apart": 7.540784870130324e-05
+    }
+   },
+   "tols": [
+    {
+     "tol": 0.01,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 6,
+      "calls": 8,
+      "why": "slope",
+      "slope": 0.008750813120303997,
+      "above": 0.12690797796008585,
+      "off": 3.6240516636266045
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 8,
+      "why": "slope",
+      "off": 3.6240516636266045,
+      "from_scipy": 1.1102230246251565e-15,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 8,
+      "why": "slope",
+      "off": 3.618184796015438,
+      "from_scipy": 0.03402116659234811
+     }
+    },
+    {
+     "tol": 0.01,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 6,
+      "calls": 8,
+      "why": "slope",
+      "slope": 0.008750813120303997,
+      "above": 0.12690797796008585,
+      "off": 3.6240516636266045
+     },
+     "loops": {
+      "steps": 6,
+      "calls": 8,
+      "why": "slope",
+      "off": 3.6240516636266045,
+      "from_scipy": 1.1102230246251565e-15,
+      "worst_on_path": 1.3322676295501878e-15
+     },
+     "halving": {
+      "steps": 6,
+      "calls": 8,
+      "why": "slope",
+      "off": 3.618184796015438,
+      "from_scipy": 0.03402116659234811
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 77,
+      "calls": 82,
+      "why": "slope",
+      "slope": 9.070677671976508e-05,
+      "above": 3.6293817224780645e-05,
+      "off": 0.2372516944951732
+     },
+     "loops": {
+      "steps": 77,
+      "calls": 82,
+      "why": "slope",
+      "off": 0.23725169511545613,
+      "from_scipy": 1.218301903804786e-09,
+      "worst_on_path": 1.218298795180317e-09
+     },
+     "halving": {
+      "steps": 84,
+      "calls": 96,
+      "why": "slope",
+      "off": 0.2934248668096345,
+      "from_scipy": 0.07143602773094004
+     }
+    },
+    {
+     "tol": 0.0001,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 77,
+      "calls": 82,
+      "why": "slope",
+      "slope": 9.070677671976508e-05,
+      "above": 3.6293817224780645e-05,
+      "off": 0.2372516944951732
+     },
+     "loops": {
+      "steps": 77,
+      "calls": 82,
+      "why": "slope",
+      "off": 0.23725169511545613,
+      "from_scipy": 1.218301903804786e-09,
+      "worst_on_path": 1.218298795180317e-09
+     },
+     "halving": {
+      "steps": 84,
+      "calls": 96,
+      "why": "slope",
+      "off": 0.2934248668096345,
+      "from_scipy": 0.07143602773094004
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 186,
+      "calls": 198,
+      "why": "slope",
+      "slope": 8.964068711902085e-07,
+      "above": 4.964817668096089e-09,
+      "off": 0.003355608704336153
+     },
+     "loops": {
+      "steps": 182,
+      "calls": 192,
+      "why": "slope",
+      "off": 0.0037631254493948312,
+      "from_scipy": 0.0009214464504119224,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 201,
+      "calls": 220,
+      "why": "slope",
+      "off": 0.004269439083669885,
+      "from_scipy": 0.002606466354850401
+     }
+    },
+    {
+     "tol": 1e-06,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 186,
+      "calls": 198,
+      "why": "slope",
+      "slope": 8.964068711902085e-07,
+      "above": 4.964817668096089e-09,
+      "off": 0.003355608704336153
+     },
+     "loops": {
+      "steps": 182,
+      "calls": 192,
+      "why": "slope",
+      "off": 0.0037631254493948312,
+      "from_scipy": 0.0009214464504119224,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 201,
+      "calls": 220,
+      "why": "slope",
+      "off": 0.004269439083669885,
+      "from_scipy": 0.002606466354850401
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 299,
+      "calls": 318,
+      "why": "slope",
+      "slope": 9.958536870027616e-09,
+      "above": 6.770972671432673e-13,
+      "off": 3.609005127286639e-05
+     },
+     "loops": {
+      "steps": 309,
+      "calls": 330,
+      "why": "slope",
+      "off": 4.540678596571244e-05,
+      "from_scipy": 2.691709657054453e-05,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 310,
+      "calls": 337,
+      "why": "slope",
+      "off": 8.77502015146943e-05,
+      "from_scipy": 5.655269239435157e-05
+     }
+    },
+    {
+     "tol": 1e-08,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 299,
+      "calls": 318,
+      "why": "slope",
+      "slope": 9.958536870027616e-09,
+      "above": 6.770972671432673e-13,
+      "off": 3.609005127286639e-05
+     },
+     "loops": {
+      "steps": 309,
+      "calls": 330,
+      "why": "slope",
+      "off": 4.540678596571244e-05,
+      "from_scipy": 2.691709657054453e-05,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 310,
+      "calls": 337,
+      "why": "slope",
+      "off": 8.77502015146943e-05,
+      "from_scipy": 5.655269239435157e-05
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 310,
+      "calls": 331,
+      "why": "loss",
+      "slope": 8.913110183795082e-09,
+      "above": 2.328692794151266e-13,
+      "off": 3.0167796378604986e-05
+     },
+     "loops": {
+      "steps": 315,
+      "calls": 336,
+      "why": "loss",
+      "off": 3.63227435678569e-05,
+      "from_scipy": 1.7404001666498914e-05,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 324,
+      "calls": 352,
+      "why": "loss",
+      "off": 4.5760097919181494e-05,
+      "from_scipy": 3.748136848669148e-05
+     }
+    },
+    {
+     "tol": 1e-10,
+     "rule": "slope only",
+     "scipy": {
+      "steps": 404,
+      "calls": 433,
+      "why": "loss",
+      "slope": 4.6238413893136086e-10,
+      "above": 3.0531133177191805e-16,
+      "off": 1.2280929422309877e-06
+     },
+     "loops": {
+      "steps": 416,
+      "calls": 552,
+      "why": "slope",
+      "off": 5.387518857118004e-07,
+      "from_scipy": 7.885110289151953e-07,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 446,
+      "calls": 610,
+      "why": "slope",
+      "off": 3.331644007315384e-07,
+      "from_scipy": 1.5388715869368852e-06
+     }
+    },
+    {
+     "tol": 0.0,
+     "rule": "as scikit-learn",
+     "scipy": {
+      "steps": 310,
+      "calls": 331,
+      "why": "loss",
+      "slope": 8.913110183795082e-09,
+      "above": 2.328692794151266e-13,
+      "off": 3.0167796378604986e-05
+     },
+     "loops": {
+      "steps": 315,
+      "calls": 336,
+      "why": "loss",
+      "off": 3.63227435678569e-05,
+      "from_scipy": 1.7404001666498914e-05,
+      "worst_on_path": 0.003414833242669335
+     },
+     "halving": {
+      "steps": 324,
+      "calls": 352,
+      "why": "loss",
+      "off": 4.5760097919181494e-05,
+      "from_scipy": 3.748136848669148e-05
+     }
+    }
+   ]
+  }
+ ]
+}

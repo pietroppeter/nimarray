@@ -601,8 +601,9 @@
           "title": "How an optimiser walks, and when it stops",
           "what": "scikit-learn's logistic regression calls SciPy's L-BFGS-B. From the sources of both and from the papers: what L-BFGS remembers, how it chooses the length of a step, when it stops, and what scikit-learn asks of it. SciPy's version, in C, uses a Cholesky decomposition and triangular solves on small matrices; the textbook form without bounds should need only products of vectors: check it, and say which one we write. Two correct optimisers stop at different digits: measure how far SciPy's own answer moves with the machine and the tolerance, and say how a fit is compared.",
           "done_when": "The post ships with its sources, says which form the step An optimiser writes, and how close a fit must be to scikit-learn's, with the measurement.",
-          "status": "started",
-          "owner": "Research how an optimiser stops"
+          "status": "done",
+          "owner": "Research how an optimiser stops",
+          "post": "how-an-optimiser-stops"
         },
         {
           "id": "scipy-piece",
@@ -632,7 +633,7 @@
           ],
           "kind": "build",
           "title": "An optimiser",
-          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression.",
+          "what": "L-BFGS on arrays, in the form the research chose (How an optimiser stops; decision 0069, proposed): the textbook's two loops over the last ten steps, with SciPy's own search and stopping rules, no bounds, asked where to look and told what is there. A first draft is docs/devlog/data/how_an_optimiser_stops/walk.nim and search.nim. Beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -656,7 +657,7 @@
           "kind": "build",
           "title": "A logistic regression, in scikit-learn's style",
           "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding.",
-          "done_when": "scikit-learn's coefficients as close as the research says, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
+          "done_when": "As many steps as scikit-learn and coefficients within 1e-6 of the largest for the fits that arrive within its 100 steps, and no further from the lowest point than the slope and the reach allow (decision 0069, proposed), on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
         {
