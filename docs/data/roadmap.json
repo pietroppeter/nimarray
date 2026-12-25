@@ -602,7 +602,8 @@
           "title": "How an optimiser walks, and when it stops",
           "what": "scikit-learn's logistic regression calls SciPy's L-BFGS-B. From the sources of both and from the papers: what L-BFGS remembers, how it chooses the length of a step, when it stops, and what scikit-learn asks of it. SciPy's version, in C, uses a Cholesky decomposition and triangular solves on small matrices; the textbook form without bounds should need only products of vectors: check it, and say which one we write. Two correct optimisers stop at different digits: measure how far SciPy's own answer moves with the machine and the tolerance, and say how a fit is compared.",
           "done_when": "The post ships with its sources, says which form the step An optimiser writes, and how close a fit must be to scikit-learn's, with the measurement.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Research how an optimiser stops"
         },
         {
           "id": "scipy-piece",
@@ -619,7 +620,8 @@
           "title": "Answers of scikit-learn and SciPy to compare with",
           "what": "The referee's way, for whole programs: scikit-learn and SciPy at a pinned version fit and compute on small data, and their answers are kept in files that CI reads without running Python. The data (made from a seed, with nothing downloaded), the coefficients, the loss and the number of steps of a logistic regression with a few settings, and a place for the piece of SciPy. It also decides where the examples live, beside src/ and never imported by it, and writes the record.",
           "done_when": "The files are written by a script, a test reads them on the three targets, the pin shows both versions, and the record says where the examples live.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Keep scikit-learn and SciPy answers"
         },
         {
           "id": "optimiser",
