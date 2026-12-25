@@ -4,11 +4,20 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
-## 0.1.2 (not released)
+## 0.1.2 (25 December 2026)
+
+A second backend that computes, for a program that asks for it. Nothing that a program types has changed, and no answer
+has: a program written for 0.1.0 needs no edit.
+
+**Measured against:** the Array API standard 2025.12 and NumPy 2.5.5. **Compiles on:** Nim 2.4 or later, for C
+and for a web page (`nim js`), and Nimony at commit `c50870a` (25 December 2026).
 
 - **Arraymancer as a backend**, for a program that has it: arrays whose numbers are Arraymancer's tensors, shared without a copy
   in both directions, and its matrix product (`import nimarray/backends/arraymancer`; the page *Backends*; decision 0084). Nim 2 on C only.
   nimarray itself still depends on nothing.
+- **What it is fast at is the matrix product.** At side 400, on an Intel machine and one thread, it takes a third of the CPU backend's time for
+  `float64` and a thirty-fourth for `float32`. Most other functions are even or slower (the post *Arraymancer as a backend*). ARM and macOS
+  were not tried.
 
 ## 0.1.1 (25 December 2026)
 
