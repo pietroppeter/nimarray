@@ -33,7 +33,7 @@ proc coefficientsPicture*(coef: seq[seq[float]]): string =
   var parts = ""
   for c, row in coef:
     let (x, y) = (7.0 + float(c mod 5) * step, 18.0 + float(c div 5) * (step + 12.0))
-    parts.add text(x + side / 2, y - 5.0, "axlab m3", "middle", $c) & squares(x, y, row, largest, "--primary", "--secondary")
+    parts.add text(x + side / 2, y - 5.0, "lab", "middle", $c) & squares(x, y, row, largest, "--primary", "--secondary")
   let y = 18.0 + 2 * (step + 12.0)
   parts.add "<rect fill=\"var(--primary)\" x=\"7\" y=\"" & n(y - 8) & "\" width=\"9\" height=\"9\"/>" & text(20.0, y, "lab", "start", "ink here: more likely") &
     "<rect fill=\"var(--secondary)\" x=\"165\" y=\"" & n(y - 8) & "\" width=\"9\" height=\"9\"/>" & text(178.0, y, "lab", "start", "ink here: less likely")
@@ -44,7 +44,7 @@ proc rowsPicture*(rows: seq[tuple[title: string; pixels: seq[seq[float]]]]; labe
   var parts = ""
   var y = 18.0
   for row in rows:
-    parts.add text(7.0, y - 5.0, "axlab m3", "start", row.title)
+    parts.add text(7.0, y - 5.0, "lab", "start", row.title)
     for i, p in row.pixels: parts.add squares(7.0 + float(i) * step, y, p, 1.0, "--ink", "--ink")
     y += side + 28.0
   picture(y - 20.0, label, parts)
