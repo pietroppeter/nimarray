@@ -611,7 +611,8 @@
           "title": "Which piece of SciPy",
           "what": "Two or three candidates, each tried as a formula typed with nimarray before one is chosen: a distribution of scipy.stats with the functions of scipy.special it stands on (the gamma function, which Iverson's examples needed too), an integration from scipy.integrate, and one more the research finds. scipy.signal needs `fft`, so it waits for linear algebra and Fourier transforms. What each would test of the array, how large it is, its licence, and where the formulas that skip a missing number belong (decision 0057, proposed).",
           "done_when": "The post ships with the candidates tried on the three targets, a recommendation, and the choice.",
-          "status": "planned"
+          "owner": "Choose a first piece of SciPy",
+          "status": "started"
         },
         {
           "id": "fits-reference",
@@ -910,7 +911,6 @@
       },
       {
         "id": "side-proofs-that-run",
-        "next": 1,
         "needs": [
           "operators-brackets",
           "random"
@@ -919,7 +919,8 @@
         "title": "Proofs that run",
         "what": "Proposed by Iverson's examples, run again. Section 4 of the Turing lecture of 1979 proves identities (dualities, the associativity of the matrix product, products of polynomials) as chains of lines that can each be run. Run every step on random arrays: a kind of test nimarray does not have, which needs no answers from NumPy, and where floats break an identity that holds on paper.",
         "done_when": "The post ships, its code runs when the page is built, and it says whether such tests belong in the library's own.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Run Iverson's proofs on random arrays"
       },
       {
         "id": "side-graphs-in-a-matrix",
@@ -1308,12 +1309,12 @@
       },
       {
         "id": "side-watch-it-learn",
-        "next": 2,
         "kind": "side",
         "title": "Watch a regression learn",
         "what": "Proposed by Two ways from here. A logistic regression on points the reader puts on the page with a finger: the line moves while it learns, one step of gradient descent at a time, with nimarray compiled for the browser. A small first look at the usage phase.",
         "done_when": "The post ships, the regression runs in the page, and it says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Watch a line learn from points",
+        "status": "started"
       },
       {
         "id": "side-buddhabrot",
