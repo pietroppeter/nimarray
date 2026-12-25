@@ -42,7 +42,11 @@ proc arrays() {.canFail.} =
     let (a, b) = (0.1 + 0.7'j, 1.3 - 2.9'j)
     let (one, two) = (asarray(@[a], backend = backend), asarray(@[b], backend = backend))
     assert toComplexes(one * two)[0] == a * b and toComplexes(one / two)[0] == a / b and toComplexes(exp(one))[0] == exp(a)
-    assert toFloats(abs(one))[0] == abs(a)
+    when defined(nimony) and defined(nimarrayLibrary):
+      # the library was built by Nim 2, with C's `hypot`; the number alone gets Nimony's own (the page Nim 2 and Nimony)
+      assert abs(toFloats(abs(one))[0] - abs(a)) <= 1e-15
+    else:
+      assert toFloats(abs(one))[0] == abs(a)
 
 proc refused() {.canFail.} =
   for backend in Backend:

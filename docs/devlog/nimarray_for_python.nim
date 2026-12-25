@@ -375,6 +375,8 @@ What a release must say on its first line: it is an experiment, it is slower tha
 
 nbNote """
 **The order of the C ABI step**: may it move from phase 5 to right after phase 3? The Python package would come sooner, and linear algebra a little later.
+
+**Pietro's answer**, 25 December 2026: yes, next, with a performance article on build times as its post. It is carried out in [What a first build costs](../what-a-first-build-costs/).
 """, nkQuestion, "For Pietro"
 
 nbText: """

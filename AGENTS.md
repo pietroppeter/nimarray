@@ -125,6 +125,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The same value is the same bits, the sign of a zero included. A case may carry a tolerance
   in units in the last place (`tol`) only for a function whose NumPy value moves between
   machines, with the measurement kept in the repository (decision 0009).
+- **A decomposition has more than one right answer** (decision 0092): its vectors are never compared with NumPy's digits. `judge(c, parts)` in
+  `tools/decompositions.nim` asks what it must satisfy (the parts give the table back, right angles, the order of the values), in roundings, with one limit for every table. The tables are in
+  `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
+  divides its table by a power of two before it squares anything, and looks for a NaN first.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -223,12 +227,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
   runs that do not follow each other in memory are gathered 8192 items at a time. Changing
   that order changes the last bits of a sum; the referee's cases on views catch it.
-- **The CPU backend** (`src/nimarray/backends/cpu.nim`): an array is a way to read a buffer.
-  The buffer is a `seq` of the dtype's own type behind a `ref`; the array is a shape, strides
+- **The CPU backend** (`src/nimarray/backends/cpu.nim`, with its loops in the files of `backends/cpu/`, a family each): an array is a way to read a buffer.
+  The buffer holds numbers of the dtype's own type behind a `ref` (`Numbers`, in `compat/numbers.nim`: a `seq` on JavaScript, a piece of memory on C, which may be lent by somebody else); the array is a shape, strides
   and an offset, **counted in items** (decision 0021), and is never changed once made: a view
   is a new one on the same buffer. `b = a` and every view share the numbers (decision 0014);
   `copy` does not. `a.writeable = false` marks the buffer read-only, for good (decision 0020).
-- **A loop is chosen once per call, and runs over plain rows.** In `cpu.nim` a loop is written once and
+- **A loop is chosen once per call, and runs over plain rows.** In the files of `cpu/` a loop is written once and
   compiled once per dtype and per operation, by templates. `floatTrio`/`signedTrio`/`unsignedTrio`/`complexTrio`
   take the rows of the buffers (`rowOf`, `rowToWrite` of `compat/rows.nim`, never an `openArray`, which is slow on
   JavaScript) and name how an item is read: `xget(i)` wide, `xown(i)` at its own width. `perFloatArithmetic`
@@ -242,9 +246,17 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
     `plain` (`plain.nim`); integers wrap around with `compat/wrapping.nim`. `supports` says for which dtypes it is,
     `operandDType` what its arguments become first (integers that are divided become `float64`), and a maths function
     that a target lacks or answers differently goes in `compat/maths.nim`.
+  - **Keep the loops in several files** (the post *What a first build costs*): Nim gives the C compiler a file for each module, and one core works on each. In one file
+    a first `-d:release` build took 50 seconds, and in nine it takes 15. When one of them takes much longer than the others, split it. What a file hands to another
+    is a procedure that is not generic: a generic one is compiled in the file that calls it.
   - Keep each procedure that holds loops small (one family): a JavaScript engine does not optimise a function of thousands
     of lines. A template may not use a name another template injects (Nimony checks it when declared): write the loop
     in a procedure.
+- **The CPU backend is also a library with a C interface** (decisions 0003 and 0087): `nim r tools/library.nim` builds it from `src/nimarray/capi.nim`, and
+  a program built with `-d:nimarrayLibrary=<the file>` gets `backends/linked.nim` in place of `cpu.nim`. So import `nimarray/compat/cpubackend`, which chooses, never `backends/cpu`.
+  - A new request, or another signature, is written in `capi.nim`, in `nimarray.h` and in `linked.nim` too. The enums that cross the line (`DType`, the operations, `CopyMode`, `Place`)
+    only grow at their end; then `nim r tools/library.nim --header`. Anything else that changes raises `nimarrayAbi` (`version.nim`).
+  - No exception leaves `capi.nim`, and no call works outside its `turn`. Run `sh tools/librarytest.sh` after a change to it: a C program, and the suite on Nim and on Nimony.
 - **New memory is not zeros.** `newBuffer(dtype, n)` gives numbers the caller must write, every one; ask for
   `zeros = true` when some stay as they are.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
@@ -627,7 +639,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py`, `uv run tools/decompositions.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -651,7 +663,7 @@ src/nimarray/           the library; version.nim has the version
   concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied, Masked
   backend.nim           every request to a backend under its name, documented; exports Backend and Array
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
-  backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks)
+  backends/             cpu.nim (the reference implementation; its loops in cpu/, a file per family), linked.nim (the same names, from the library), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks)
   kernels.nim           each operation on one number, with NumPy's answers
   plain.nim             the cheapest operations and the sum in pairs, over plain rows, at a dtype's own width
   complexkernels.nim    the same for complex numbers (ported)
@@ -666,13 +678,15 @@ src/nimarray/           the library; version.nim has the version
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
-                        rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
+                        rows.nim (a row of numbers a loop walks without checks, and new memory), numbers.nim (what holds a buffer's numbers, or borrows them), cpubackend.nim (the CPU backend, from source or from the library), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
+  capi.nim, nimarray.h  the CPU backend for C: the functions, and what each does
   compat/lastnames.nim   Nimony only: overloads nobody can call, so that a list in brackets stands beside a named argument
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
+tests/library/          a C program that uses the library
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
@@ -681,6 +695,7 @@ reference/orders.nim    the order NumPy's answers lie in memory (written by tool
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
 reference/scipy/        SciPy's answers, the same way
+reference/decompositions/ tables that break a solver, with one right answer each (written by tools/decompositions.py)
 reference/differences/  where Nim 2 and Nimony differ: a small program each, with what both compilers answered
 examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
@@ -692,6 +707,10 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   orders.py             asks NumPy and writes reference/orders.nim (uv)
   formulas.py           the formulas in NumPy: asks for their values, writes reference/formulas.nim and formulas/formulas.json (uv)
   fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
+  library.nim           builds the static library; checks that nimarray.h agrees with it
+  librarytest.sh        uses the library from C, Nim and Nimony
+  decompositions.py     asks NumPy for the decompositions of hard tables, writes reference/decompositions/ (uv)
+  decompositions.nim    judges a decomposition by what it must satisfy, on the three targets
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
   differences.nim       asks both compilers the programs of reference/differences/ again, and says what changed

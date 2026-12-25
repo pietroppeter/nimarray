@@ -14,7 +14,7 @@ import ../reference/formulas as values
 import ../tools/referee
 when defined(nimony):
   import std/syncio
-when defined(nimony) and defined(nimarrayCountLoops):
+when defined(nimony) and defined(nimarrayCountLoops) and not defined(nimarrayLibrary):
   from nimarray/compat/onepass import joinedLoops, stepByStep
 
 include nimarray/compat/canfail
@@ -59,7 +59,7 @@ proc main() {.canFail.} =
       assert same(joined, expected)
       compared = compared + 1
   assert compared >= 55
-  when defined(nimony) and defined(nimarrayCountLoops):
+  when defined(nimony) and defined(nimarrayCountLoops) and not defined(nimarrayLibrary):
     echo "one loop: ", joinedLoops, " formulas, step by step: ", stepByStep
     assert joinedLoops >= 50
 

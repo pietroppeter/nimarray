@@ -1,0 +1,35 @@
+# The CPU backend as a static library.
+- at: 2026-12-25 15:13
+  phase: 4
+  about: backends
+  context: "A release had only source. nanuq gives static libraries with each release, and a first build of nimarray took most of a minute."
+  decision: "Look at nimarray as a static library, at a performance article about compile times, and at giving libraries with a release."
+  kind: start
+  weight: own
+  toward: wider
+  source: JbnxUp5ywcN6uv5auceaZe
+- at: 2026-12-25 16:22
+  phase: 4
+  about: roadmap
+  context: "The C interface was planned for phase 5. The post on Python asked whether it may come right after phase 3, and the agents recommended it."
+  decision: "Yes, next, and its post is the performance article on build times."
+  kind: steer
+  weight: ok
+  source: Wv2b1RRkRmthRAtFnXAws3
+- at: 2026-12-25 17:04
+  phase: 4
+  about: scope
+  context: "The first static library worked. The agents asked whether to offer ready-made ones to download with a release, once the C interface is stable."
+  decision: "Yes."
+  kind: steer
+  weight: ok
+  source: 4fUCZUxubDCrJGJcYVbx7k
+- at: 2026-12-25 17:58
+  phase: 4
+  about: backends
+  context: "The C interface was built and measured. Decision 0003 has the library as the default, but nobody has a library to download yet, and a first build from source went from 41 to 16 seconds."
+  decision: "The C interface is accepted, and a program is built from source unless it asks for the library."
+  kind: design
+  weight: ok
+  record: "0087"
+  source: EMwPbs7gfBP1UjqBDyPRP1
