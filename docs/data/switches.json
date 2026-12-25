@@ -34,6 +34,13 @@
       "chooses": "The backends the program adds to the library's own (decision 0037). Each name is a backend the program has on its path, exported by its module `nimarray_backends`; a macro writes the enum `Backend`, the type `Array` and a branch per backend from the list. Without it, the backends are `cpu` and `tape`.",
       "read": "`src/nimarray/compat/backends.nim`, `src/nimarray/dispatch.nim`",
       "ci": "the jobs *nim* and *nimony*, one more run of the tests with the backend of `tests/outside`"
+    },
+    {
+      "name": "nimarrayCountLoops",
+      "set": "`-d:nimarrayCountLoops`, by the tests",
+      "chooses": "On Nimony, whether the formulas of a module that says `oneLoop()` (decision 0062) are counted: how many ran as one loop, and how many step by step. A plugin that stopped joining would still give the right answers, and nobody would notice.",
+      "read": "`src/nimarray/compat/onepass.nim`, `tests/test_one_loop.nim`",
+      "ci": "the job *nimony*, in the run of the tests with `oneLoop()` in every one"
     }
   ],
   "combinations": [

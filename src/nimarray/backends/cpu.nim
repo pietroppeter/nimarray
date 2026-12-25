@@ -3865,3 +3865,36 @@ proc matrixProduct*(a, b: CpuArray): CpuArray {.canFail.} =
     of dtFloat64: multiplied(p, x.f64, y.f64, o.f64, 0'f64)
     of dtComplex64, dtComplex128: discard
   result = freshAs(o, a.dt, shape)
+
+# ---- One loop for a whole expression
+#
+# What the loops of `oneLoop()` ask of an array (`compat/onepass.nim`, decision 0062). On Nimony only, and
+# not for a program: they give away the address of the numbers.
+
+when defined(nimony):
+  proc holdsFloat64*(a: CpuArray): bool {.inline.} = a.dt == dtFloat64
+    ## Whether the items are `float64`.
+  proc isOneNumber*(a: CpuArray): bool {.inline.} = a.shape.len == 0
+    ## Whether the array has no axes.
+  proc haveOneShape*(a, b: CpuArray): bool = a == b or sameShape(a.shape, b.shape)
+    ## Whether the two arrays have the same shape.
+  proc itemsOf*(a: CpuArray): int = size(a.shape)
+    ## How many items the array has.
+
+  proc liesInOneBlock*(a: CpuArray): bool =
+    ## Whether the numbers are one after the other in reading order, inside their buffer.
+    var step = 1
+    var k = a.shape.len - 1
+    while k >= 0:
+      if a.strides[k] != step: return false
+      step = step * a.shape[k]
+      k = k - 1
+    result = step > 0 and a.offset + step <= a.buf.f64.len
+
+  proc numbersOf*(a: CpuArray): Row[float64] =
+    ## The address of the first number.
+    result = cast[Row[float64]](addr a.buf.f64[a.offset])
+
+  proc newLike*(a: CpuArray): CpuArray {.canFail.} =
+    ## A new array of the shape of `a`, for the loop to fill, every item.
+    result = fresh(newBuffer(dtFloat64, size(a.shape)), a.shape)

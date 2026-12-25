@@ -563,6 +563,7 @@
         {
           "title": "A fit, and what it costs",
           "steps": [
+            "one-loop",
             "logistic-regression",
             "profile-a-fit"
           ],
@@ -667,6 +668,17 @@
           "done_when": "As many steps as scikit-learn and coefficients within 1e-6 of the largest for the fits that arrive within its 100 steps, and no further from the lowest point than the slope and the reach allow (decision 0069), on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "owner": "Build a logistic regression like scikit-learn's",
           "status": "started"
+        },
+        {
+          "id": "one-loop",
+          "kind": "build",
+          "title": "One loop for a formula, on Nimony",
+          "what": "A plugin turns a whole formula into one loop, in a module that says `oneLoop()` (decision 0062). Experimental: `float64`, one shape, one block of memory. Broadcasting and `float32` wait for a program that needs them; Where a fit spends its time says which.",
+          "done_when": "A module can ask for it, no bit of an answer changes on the formulas and in the library's own tests, and the user guide says how.",
+          "status": "done",
+          "owner": "Try a plugin that sees whole expressions",
+          "post": "a-plugin-that-knows-arrays",
+          "pr": "178"
         },
         {
           "id": "profile-a-fit",

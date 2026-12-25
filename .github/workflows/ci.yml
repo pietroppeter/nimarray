@@ -122,6 +122,10 @@ jobs:
       - name: Tests on Nimony, with a backend from outside
         run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
 
+      # decision 0062: `oneLoop()` changes no bit of an answer. Every test asks for it here
+      - name: Tests on Nimony, with one loop per formula
+        run: sh tools/onelooptest.sh
+
       - name: The user guide's examples, on Nimony
         run: nim r --hints:off tools/guide.nim --target:nimony
 

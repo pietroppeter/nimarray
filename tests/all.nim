@@ -29,5 +29,6 @@ import test_reuse
 import test_tape
 import test_pieces
 import test_identities
+import test_one_loop
 
-echo "ok: 26 test files"
+echo "ok: 27 test files"
