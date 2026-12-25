@@ -81,7 +81,7 @@ The console's processor computes with `float32`, numbers of about seven digits. 
 instructions in `float32` and {millions("float64")} million in `float64`.
 
 So the crystal here is grown in `float32`. Is it still the same one? A tile turns to ice when it reaches 1, and a small error could make it do so a step earlier, change its neighbours, and grow another crystal. We asked NumPy to grow six names in both dtypes. For each name, the two have the same number of steps and
-of tiles of ice; only the sum of all the water differs, after the sixth digit. nimarray agrees with NumPy in both, to the last bit. The page checks two names now, as it is built:
+of tiles of ice; only the sum of all the water differs, after the sixth digit. nimarray agrees with NumPy in both, to the last bit. The page checks two of the names now, in both dtypes, as it is built:
 """
 
 nbCode:
@@ -96,7 +96,8 @@ nbText: """
 
 The crank says how many degrees it has moved since the last time, and six degrees are a step. If the hand is quicker than the processor, the steps wait their turn. With the crank folded in, the crystal grows by itself.
 
-CONSOLE_RESULT
+The whole program, nimarray included, is a file of 231 KB as a Mac made it with Nim 2.4.2 and the SDK's own C compiler. The Simulator opens it without an error. How long a step takes on a real console is not known yet: the program writes it on the screen, under the
+number of steps.
 
 ### Put it on yours
 

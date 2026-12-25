@@ -16,6 +16,7 @@ proc millions(run: JsonNode): string = formatFloat(run["instructions"].getFloat 
 proc megabytes(run: JsonNode): string = formatFloat(run["memory"].getFloat / 1e6, ffDecimal, 2) & " MB"
 let slower = int(round(wide["instructions"].getFloat / narrow["instructions"].getFloat))
 let saved = int(round(100 * (1 - measured["sizes"]["float32"]["program"].getFloat / measured["sizes"]["all"]["program"].getFloat)))
+let ice = insertSep($int(narrow["ice"].getFloat), ',')
 doAssert narrow["ice"] == wide["ice"] and narrow["steps"] == wide["steps"]
 
 nbNote(&"""
@@ -28,7 +29,7 @@ nbNote(&"""
 
 nbText: &"""
 Should nimarray keep small devices in mind? Pietro asked it with an idea about our own backends: they need no packages and stay minimal, but fast enough, and the interface leads to more powerful ones. Whether a small device fits
-that idea is a question of size. So this step measured it, on the processor of a small device that he has: a [Playdate](https://play.date), a game console with a crank. The snowflake that grows on it has
+that idea is a question of size. So this step measured it, on the processor of a small device: the [Playdate](https://play.date), a game console with a crank. The snowflake that grows on it has
 [an article of its own](../a-snowflake-with-a-crank/).
 
 ## What is small about it
@@ -111,18 +112,18 @@ A program that compiles may still be wrong. QEMU, an emulator, has a board with 
 
 **Our own tests.** All of nimarray's test files, one program each, compiled for the board. All 28 files pass. They include the referee, which compares with NumPy's values.
 
-**A real calculation.** The [snowflake](../a-snowflake-with-a-crank/) of the release post: {narrow["steps"].getInt} steps on a floor of 14,641 tiles, each step about forty operations on whole arrays.
+**A real calculation.** The [snowflake](../a-snowflake-with-a-crank/) of the release post: {int(narrow["steps"].getFloat)} steps on a floor of 14,641 tiles, each step about forty operations on whole arrays.
 
 | | `float32` | `float64` |
 |---|---:|---:|
 | instructions for a step | {millions(narrow)} million | {millions(wide)} million |
 | most memory in use at once | {megabytes(narrow)} | {megabytes(wide)} |
-| pieces of memory asked for in a step | {narrow["pieces"].getInt} | {wide["pieces"].getInt} |
+| pieces of memory asked for in a step | {int(narrow["pieces"].getFloat)} | {int(wide["pieces"].getFloat)} |
 | deepest stack | {narrow["stack"].getFloat / 1000:.1f} KB | {wide["stack"].getFloat / 1000:.1f} KB |
 
-Both grow the same crystal, with {narrow["ice"].getInt} tiles of ice. An emulator counts instructions; it does not say how long they take, since a real processor also waits for its memory. Seconds need the console.
+Both grow the same crystal, with {ice} tiles of ice. An emulator counts instructions; it does not say how long they take, since a real processor also waits for its memory. Seconds need the console.
 
-{narrow["pieces"].getInt} pieces of memory in a step is a lot of asking. An array has its shape, its strides and its numbers in separate pieces, and every view makes a few more. On a computer it is not seen. On a device that has little memory, it is the next thing to look at.
+{int(narrow["pieces"].getFloat)} pieces of memory in a step is a lot of asking. An array has its shape, its strides and its numbers in separate pieces, and every view makes a few more. On a computer it is not seen. On a device that has little memory, it is the next thing to look at.
 """
 
 nbNote("""
