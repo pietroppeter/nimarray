@@ -1,0 +1,149 @@
+{
+ "about": "SciPy's answers with OpenBLAS's loops for other processors: written by moves.py. `texts` is how many different answers there are, `farthest` the largest difference between two of them.",
+ "processors": [
+  "Prescott",
+  "Nehalem",
+  "Sandybridge",
+  "Haswell",
+  "Zen",
+  "SkylakeX"
+ ],
+ "cases": {
+  "cubic/success": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/status": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/x": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/f_x": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/nfev": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/nit": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/left": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/right": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/f_left": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cubic/f_right": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/success": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/status": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/x": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/f_x": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/nfev": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/nit": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/left": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/right": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/f_left": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "kepler/f_right": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "eight/t": {
+   "texts": 4,
+   "farthest": 2.7977620220553945e-14
+  },
+  "eight/y": {
+   "texts": 4,
+   "farthest": 3.9246383920499284e-14
+  },
+  "eight/nfev": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "eight-close/t": {
+   "texts": 4,
+   "farthest": 2.415440768510635e-07
+  },
+  "eight-close/y": {
+   "texts": 4,
+   "farthest": 3.312218845863413e-07
+  },
+  "eight-close/nfev": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "foxes/t": {
+   "texts": 3,
+   "farthest": 7.759126674500294e-12
+  },
+  "foxes/y": {
+   "texts": 3,
+   "farthest": 6.650680006714538e-11
+  },
+  "foxes/nfev": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "foxes-at/y": {
+   "texts": 4,
+   "farthest": 7.105427357601002e-14
+  },
+  "gammaln": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "pdf": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "cdf": {
+   "texts": 1,
+   "farthest": 0.0
+  },
+  "ppf": {
+   "texts": 1,
+   "farthest": 0.0
+  }
+ }
+}
