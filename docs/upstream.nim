@@ -83,7 +83,7 @@ block:
 block:
   var words = "An item is one of four things:\n\n"
   for k, v in data["kinds"]: words.add &"- **{k}**: {v.getStr}.\n"
-  words.add "\nAnd it is in one of four states:\n\n"
+  words.add "\nAnd it is in one of four states (a blue card is ready):\n\n"
   for k, v in data["states"]: words.add &"- **{k}**: {v.getStr}.\n"
   nbText: words
 
@@ -98,26 +98,23 @@ for t in data["targets"]:
 
 {t["why"].getStr} ([{t["name"].getStr}]({t["url"].getStr}))
 """
-  type Row = object
-    what, how: string
-  var rows: seq[Row]
-  for i in t["items"]:
-    var how = i["what"].getStr & "<br>**When it lands.** " & i["gives"].getStr
-    let files = i["here"].mapIt(it.getStr)
-    if files.len > 0:
-      how.add "<br>*Here:* " & files.mapIt(&"[{it.extractFilename}]({repoUrl}{it})").join(", ")
-    let shown = programs(i)
-    if shown.len > 0:
-      how.add "<br>*Shown by:* " & shown.mapIt(&"[{it}.nim]({repoUrl}reference/differences/{it}.nim)").join(", ")
-    if i{"sent"}.getStr.len > 0: how.add "<br>*Sent:* " & i["sent"].getStr
-    rows.add Row(what: &"""{i["title"].getStr}<br>*{i["kind"].getStr}, {i["state"].getStr}*""", how: how)
-  let table = tabella(rows):
-    colsLabel {"what": "item", "how": "what it is, and what changes here"}
-    fmtMarkdown "what"
-    fmtMarkdown "how"
-    colsWidth {"what": "7.5em"}
-    optCssTheme()
-  nbTable table
+  nbCards "Items for " & t["name"].getStr:
+    for i in t["items"]:
+      var how = i["what"].getStr & "\n\n**When it lands.** " & i["gives"].getStr & "\n"
+      let files = i["here"].mapIt(it.getStr)
+      if files.len > 0:
+        how.add "\n*Here:* " & files.mapIt(&"[{it.extractFilename}]({repoUrl}{it})").join(", ") & "\n"
+      let shown = programs(i)
+      if shown.len > 0:
+        how.add "\n*Shown by:* " & shown.mapIt(&"[{it}.nim]({repoUrl}reference/differences/{it}.nim)").join(", ") & "\n"
+      if i{"sent"}.getStr.len > 0: how.add "\n*Sent:* " & i["sent"].getStr & "\n"
+      let kind = case i["state"].getStr
+        of "ready": nkNim
+        of "sent": nkInfo
+        of "landed": nkDone
+        else: nkPlain
+      nbCard(i["title"].getStr, "", i["kind"].getStr & ", " & i["state"].getStr, kind):
+        nbText: how
 
 nbText: """
 ## Paid back
