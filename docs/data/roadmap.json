@@ -647,7 +647,8 @@
           "title": "A piece of SciPy, on nimarray",
           "what": "`scipy.optimize.elementwise`, whole: `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum`, with the loop they share, which takes the problems that are done out of the arrays. Recommended by Which piece of SciPy, and Pietro may still choose another. That post has `find_root` working (docs/devlog/data/which_piece_of_scipy/roots.nim): start from it. Written on arrays as a user would write it, with SciPy's values. It lives in examples/scipy/ (decision 0067, proposed); its cases go in tools/fits.py first.",
           "done_when": "On the three targets: SciPy's bits for functions that only use + - * /; with a `sin` or an `exp`, the answers within a few units in the last place (how often it asked may differ by one). The post says what the library lacked or made awkward.",
-          "status": "planned"
+          "owner": "Build SciPy's root finder family",
+          "status": "started"
         },
         {
           "id": "logistic-regression",
