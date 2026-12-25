@@ -1,7 +1,7 @@
 ---
 title: On Nimony a module can ask for one loop per formula
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
 touches: what a user types
 look: A line in a module, `oneLoop()`, turns each long formula into a single loop on Nimony, up to eight times faster, with the same bits. The other ways: for every program, unasked; or not at all.
@@ -23,7 +23,7 @@ plugin was rewritten to work on the library's own operators, and tried in two wa
 
 ## Decision
 
-Proposed, and open: Pietro chooses between asked for, on for everybody, and not at all.
+Pietro chose it on 25 December 2026, among asked for, on for every program, and not now. The step that builds it follows.
 
 - **A module asks for it**: `oneLoop()`, on a line of its own, after `import nimarray/oneloop`. The formulas do not change.
 - **On Nim 2 and in a browser the same line does nothing**, so a program stays one source. There the operators are the plain ones.

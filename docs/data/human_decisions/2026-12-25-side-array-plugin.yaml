@@ -8,3 +8,14 @@
   weight: handed
   toward: simple
   record: "0062"
+# What Pietro chose, once the plugin had been tried on the library's own operators.
+- at: 2026-12-25 07:19
+  phase: 3
+  about: speed
+  context: "The plugin works on the library's operators with the same bits, asked for by a module or on for every program; on for every program, two faults of Nimony stop valid code from compiling."
+  decision: "A module asks for it, with a line."
+  kind: design
+  weight: ok
+  toward: nim
+  asked: "Who gets the one-loop plugin on Nimony?"
+  record: "0062"

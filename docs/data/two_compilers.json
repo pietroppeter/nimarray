@@ -582,7 +582,7 @@
       "title": "A program that rewrites a whole module",
       "nim2": "No. A macro sees the expression or the block it is called on.",
       "nimony": "`{.plugin: \"name\".}` as a statement hands the whole module to a plugin, after its types are known; a template can hold the pragma, so that a program writes `oneLoop()`. Every operator is there as a symbol, `+.0.ope6dr4gm`: its name, a number among those of that name, and a code for its module, which starts with the first three letters of the file.",
-      "do": "Decision 0062 (proposed): a module asks for it with `oneLoop()`. In a plugin that imports the library's modules, `bindSym \"exp\"` gives the symbol with its module, so an operator is told from another of the same name for certain.",
+      "do": "Decision 0062: a module asks for it with `oneLoop()`. In a plugin that imports the library's modules, `bindSym \"exp\"` gives the symbol with its module, so an operator is told from another of the same name for certain.",
       "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `joined.nim` and `overfirst.nim` in the post's data folder"
     },
     {
@@ -600,7 +600,7 @@
       "title": "A template in a module that a plugin has read",
       "nim2": "No plugins.",
       "nimony": "The module is checked again after the plugin, and a template that was accepted can be refused: `let v = e`, with `e` an `untyped` parameter, gives `invalid type 'untyped' for a variable`. A plugin that changes nothing is enough.",
-      "do": "Write the type: `let v: Vec = e`. One of the two reasons why decision 0062 (proposed) does not put a plugin on `Array` for every program.",
+      "do": "Write the type: `let v: Vec = e`. One of the two reasons why decision 0062 does not put a plugin on `Array` for every program.",
       "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`, and `untyped.nim` with `same.nim`"
     },
     {

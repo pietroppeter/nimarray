@@ -346,7 +346,7 @@ We would wait for a program that needs them.
 """ & """
 Nothing changes in `src/` yet: this is a prototype, in the post's folder.
 
-1. **One loop, when a module asks.** [Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) proposes it.
+1. **One loop, when a module asks.** [Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) says so.
 2. **For the step [Faster loops](../../roadmap/):** reuse is finished, for `+ - * /`. On small arrays the cost is in starting an operation, and this is
    now measured from another side.
 3. **Rows for [Nim 2 and Nimony](../../two-compilers/)**: what a plugin for a whole module sees, how to
@@ -354,9 +354,11 @@ Nothing changes in `src/` yet: this is a prototype, in the post's folder.
 """
 
 nbNote("""
-[Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) is **proposed**. Its first version said that the library
+[Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) is where this is written down. Its first version said that the library
 carries no plugin. On 25 December 2026 you were open to reversing it, because plugins are an advantage that Nimony already offers.
-What is left to choose: **a module asks for it** (what we recommend), **every program has it**, or not now.
+What was left to choose: a module asks for it (what we recommended), every program has it, or not now.
+
+**Pietro's answer**, 25 December 2026: a module asks for it. [Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) is accepted, and a step of its own builds it.
 """, nkQuestion, "For Pietro: asked for, or for everybody?")
 
 nbText: """
