@@ -904,6 +904,7 @@
           "needs": [
             "profile-a-fit"
           ],
+          "post": "what-to-borrow-for-speed",
           "kind": "research",
           "title": "What to borrow for linear algebra, and how",
           "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and how a decomposition is compared is a step of its own, When are two decompositions the same? The plan's trial says that a plain `eigh` in Nim is as fast as LAPACK on one thread up to about 50 columns and four to six times slower at 200 and 500: start by asking how large the tables are that programs decompose. From Where a fit spends its time, on a logistic regression with ten classes on C: OpenBLAS's product takes 18% to 42% off the fit, and an `exp` on vectors 10% to 18%; an `exp` in plain Nim gives about half of that, within one unit in the last place of the C library's (lent.nim in the post's data folder). With two classes the thin table is one column and nothing is gained: keep small and thin products ours. In a browser a product in WebAssembly, with the numbers copied, is no faster than plain Nim. Decompositions were not measured, and may matter more.",
