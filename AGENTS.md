@@ -224,7 +224,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   a function a `sink Array` parameter to write over on Nim 2**: in `maximum(t, t + a)` the array is lent and
   handed over at once, and the numbers are wrong with no error. On Nim 2 only `T{call}` is safe (`overACall` in
   `operators.nim`). Ask `alone` before taking another reference to the array or its buffer (`let x = a.buf`
-  is an owner). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
+  is an owner). A plugin that reads whole expressions adds nothing to this (decision 0062, proposed). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
   NumPy's shape, strides, offset and sharing for 1720 chains of views, and
