@@ -16,3 +16,12 @@
   kind: steer
   weight: own
   source: QfwBnhyb5izutGhNy8KwoU
+- at: 2026-12-25 14:17
+  phase: 4
+  about: backends
+  context: "The backend works, and is faster mostly for the matrix product. The other ways were a package of its own, or later. The agents recommended this one."
+  decision: "Ship it as 0.1.2, inside nimarray's package."
+  kind: design
+  weight: ok
+  record: "0084"
+  source: DheNK67DFuA8eueQPdSUpf

@@ -1,7 +1,7 @@
 ---
 title: Arraymancer is a backend that a program asks for
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
 touches: what a user types
 look: The backend is in nimarray's package, and Arraymancer is not among what nimarray requires. The other way is a package of its own, nimarray_arraymancer, which requires both.
@@ -24,6 +24,8 @@ program add a backend when it is built.
 - **It is held to the referee**, with the whole suite, against the commit of Arraymancer in `tools/arraymancer.sh`.
 - **It ships in a 0.1.x**, since it changes nothing that a program types today. Decision 0077 (proposed) says that a patch only fixes; it may also add
   what a program has to ask for.
+
+Pietro chose this on 25 December 2026, with 0.1.2 as its release, over a package of its own and over leaving it for later.
 
 ## Consequences
 

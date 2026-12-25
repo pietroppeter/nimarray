@@ -9,7 +9,7 @@ nb.usePost()
 nb.builtWith("tools/arraymancer.sh", "Fetches Arraymancer and gives Nim the flags the backend needs.")
 nb.builtWith("tests/arraymancer")
 nb.builtWith("tools/bench/run.py", "The benchmark, with its new option `--with arraymancer`.")
-nb.builtWith("docs/decisions/0084-arraymancer-is-a-backend-you-ask-for.md", "The record of what is proposed.")
+nb.builtWith("docs/decisions/0084-arraymancer-is-a-backend-you-ask-for.md", "The record of the decision.")
 
 const
   here = docsDir / "devlog" / "data" / "arraymancer_as_a_backend"
@@ -194,7 +194,7 @@ The four cores are beside NumPy on one core, so they say what a user gains by bu
 
 ## Does it fit in a 0.1?
 
-Yes. [Decision 0084](../../decisions/) proposes how: the module is in nimarray's package, nothing imports it, and Arraymancer is not among what nimarray requires. Who
+Yes. [Decision 0084](../../decisions/) says how: the module is in nimarray's package, nothing imports it, and Arraymancer is not among what nimarray requires. Who
 installs nimarray gets what they got before. A program asks for the backend with two lines and a switch; the page [Backends](../../backends/) says which.
 
 The cost is ours. The backend has about 800 lines, uses some of Arraymancer's internal modules, and has to follow every new request a backend gets. The test suite
@@ -204,6 +204,8 @@ runs on it in CI, for about a minute, against a fixed commit of Arraymancer.
 nbNote("""
 Ship it as 0.1.2, right after 0.1.1 is published? 0.1.1 is ready and says that nothing a program types has changed, so this would not go into it. The other way is a package
 of its own, `nimarray_arraymancer`, which requires both.
+
+**Pietro's answer**, 25 December 2026: yes, as 0.1.2, inside nimarray's package. It is [decision 0084](../../decisions/).
 """, nkQuestion, "For Pietro")
 
 nbText: """
