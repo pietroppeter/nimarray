@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AD | nimarray 0.1, and a snowflake for you | The first version of an array for Nim. Type your name, and it grows you a snow crystal.
+## devlog: 25 Dec 2026 AD | nimarray 0.1, and a snowflake for you | An array interface library for Nim that follows the Python array API standard, with a first complete backend that answers like NumPy. Type your name, and it grows you a snow crystal.
 ## kind: release
 import std/[strutils, strformat, json, os]
 import nimib
@@ -78,7 +78,10 @@ nbHowMade """
 nbToc
 
 nbText: &"""
-That was [nimarray](../../), an array library for [Nim](https://nim-lang.org), running in your browser. Today it gets its first version, **0.1**:
+[nimarray](../../) is an array interface library for [Nim](https://nim-lang.org) that follows the [Python array API standard](https://data-apis.org/array-api/latest/). It works on Nim 2, compiled
+to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony). This first release comes with its first complete backend, a NumPy equivalent for nearly all the required part of the standard.
+
+The crystal above grew with it, in your browser. To use it in your own program:
 
 ```sh
 nimble install https://github.com/pietroppeter/nimarray
