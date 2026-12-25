@@ -1,0 +1,149 @@
+# Pietro's review of the decision records the agents had proposed, a few at a time in the project's chat.
+- at: 2026-12-25 06:17
+  phase: 3
+  about: functions
+  context: "`var` is a keyword of Nim's, and a range had no short way to say `to the end`. Built while he was away."
+  decision: "`variance`, with NumPy's meaning, and `a[1 .. _]`."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0045"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: reference
+  context: "`__array_namespace__` was the last name of the standard's core without an answer. In Nim the compiler already knows what it tells."
+  decision: "Left out, and milestone M3 is reached."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0063"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: scope
+  context: "NumPy put missing values inside its array and took them out within a year. Without them, integers have no missing value."
+  decision: "Missing values stay out of the array; among floats, NaN stands for one."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0057"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: scope
+  context: "NumPy has `nanmean` and `nansum`, and people who come from it will look for them. Nothing planned needs them."
+  decision: "No such functions: the formula is written where it is used."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0070"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: speed
+  context: "The agents recommended that the library never rewrites a program's formulas: a Nimony plugin makes long ones six times faster, short ones gain little, and Nim 2 has no plugins."
+  decision: "Not accepted: open to the other way, because plugins are an advantage Nimony already offers."
+  kind: design
+  weight: own
+  toward: nim
+  record: "0062"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:22
+  phase: 3
+  about: functions
+  context: "`meshgrid([x, y])` takes a list, where Python writes `meshgrid(x, y)`. The agents recommended the list, as in `concat`."
+  decision: "The list: it reads better, and Nim lets him drop the parentheses."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0051"
+  source: 8Mx3un3xhELv2CSBaio9i3
+- at: 2026-12-25 06:22
+  phase: 3
+  about: operators
+  context: "A power is `^` and bits are Nim's words, so `flags and mask == mask` needs parentheses and fails without them."
+  decision: "Accepted, with the parentheses."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0046"
+  source: 8Mx3un3xhELv2CSBaio9i3
+- at: 2026-12-25 06:22
+  phase: 3
+  about: framework
+  context: "Where the logistic regression and the piece of SciPy live: a folder of this repository, or a repository of their own."
+  decision: "The folder `examples/`, with no plan to move it for now."
+  kind: rule
+  weight: ok
+  toward: simple
+  record: "0067"
+  source: 8Mx3un3xhELv2CSBaio9i3
+- at: 2026-12-25 06:24
+  phase: 3
+  about: functions
+  context: "Random numbers are drawn with NumPy's older generator, the one scikit-learn takes. He expects scikit-learn to switch one day."
+  decision: "The older one now, and the newer one beside it in a later step."
+  kind: design
+  weight: ok
+  toward: familiar
+  asked: "Why does NumPy recommend the new one?"
+  record: "0041"
+  source: PKXLJ5QC7P7FjebRDHVvCH
+- at: 2026-12-25 06:24
+  phase: 3
+  about: functions
+  context: "`pick` and `takeWhere` do what `a[1]` and `a[mask]` do. The agents recommended to keep them inside; he found them nice to have, and the agents came round."
+  decision: "Both stay public."
+  kind: design
+  weight: own
+  asked: "What is the impact of making them private?"
+  record: "0061"
+  source: PKXLJ5QC7P7FjebRDHVvCH
+- at: 2026-12-25 06:25
+  phase: 3
+  about: brackets
+  context: "`a[mask][0] = 1` changes nothing in NumPy, which says nothing. One line of that sort is still lost here: `f(a[mask]) += 1`, with a function of the user's."
+  decision: "A write through brackets changes the array or fails."
+  kind: design
+  weight: ok
+  record: "0053"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: dtypes
+  context: "NumPy orders complex numbers by their real parts; the standard gives them no order."
+  decision: "A complex number is written `1 + 2'j`; to order one, or cast it to a real number, fails."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0052"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: dtypes
+  context: "The standard gives `unique` and `isin` to complex numbers too; here they sort inside, and complex numbers have no order."
+  decision: "They fail on complex numbers. They can be added later."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0056"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: speed
+  context: "The library's loops check once before they start and not at each item, in debug builds too. A mistake inside a loop could read wrong memory."
+  decision: "Accepted, with that first check always on."
+  kind: design
+  weight: ok
+  record: "0054"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: speed
+  context: "In `a + b * c` the memory of `b * c` can hold the answer. Reusing an array that has a name gave wrong numbers on Nim 2."
+  decision: "Reuse only what has no name on Nim 2; Nimony goes further, since it can do it safely."
+  kind: design
+  weight: ok
+  record: "0058"
+  source: HRzYjKrVCbmUfGQN7tfzL5

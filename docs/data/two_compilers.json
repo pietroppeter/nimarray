@@ -411,7 +411,7 @@
       "title": "Asking whether a `ref` has one owner",
       "nim2": "`isUniqueRef(x)`, with `--mm:orc` or `--mm:arc` on C. A procedure is lent its arguments, which adds no owner, so an array with a name says that it has one owner too: the count is half of the answer. JavaScript has no count.",
       "nimony": "The count is there, in the first word of the cell, and has no public name at the pin: `cast[ptr int](x)[] == 0`, as `arcIsUnique` does. The argument of a `sink` parameter that is used again counts one more owner; `x = x + a` does not hand `x` over, so it looks shared.",
-      "do": "Ask with `alone` (`compat/owners.nim`), which answers *shared* on JavaScript, and only about an operand the program cannot name (decision 0058, proposed).",
+      "do": "Ask with `alone` (`compat/owners.nim`), which answers *shared* on JavaScript, and only about an operand the program cannot name (decision 0058).",
       "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`, and in the step No temporaries (25 December 2026): `tests/test_reuse.nim`"
     },
     {
@@ -537,7 +537,7 @@
       "title": "`std/complex`",
       "nim2": "`Complex[T]` with the fields `re` and `im`, on C and on JavaScript, with the trigonometric functions. The quotient squares its divisor, so `1 / (1e200 + 1e200i)` is 0; `sqrt` ignores the sign of a zero, and `arcsin` answers for the lower side of its cut on both. `Complex64` is two 64-bit floats, NumPy's `complex128`. A product through its `*` takes 17 ns on C, where the same formula in the loop takes 2.",
       "nimony": "The same type and fields, and fewer functions (`sqrt`, `exp`, `ln`, `pow`, no trigonometry). The same quotient; `sqrt` also loses small parts and overflows near the largest float. Its `*` costs nothing extra.",
-      "do": "Use the type for one number, and the library's own arithmetic for arrays (decision 0052, proposed).",
+      "do": "Use the type for one number, and the library's own arithmetic for arrays (decision 0052).",
       "checked": "here, at the pin, in the step Complex numbers, for two compilers and a browser (25 December 2026)"
     },
     {

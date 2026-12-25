@@ -1,10 +1,8 @@
 ---
 title: A power is `^`, and bits are Nim's words
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
-touches: what a user types
-look: `and`, `or` and `xor` between arrays refuse a bool beside an integer, where NumPy goes on. `-x ^ 2` is settled: Pietro keeps it as Nim reads it (25 December 2026).
 ---
 
 ## Context
@@ -47,9 +45,8 @@ NumPy's rules accept, counting true as 1.
    older name and Nim's; the functions of floats refuse integers, as the standard allows
    (NumPy turns them into floats of a size that depends on the integer's).
 
-**Chosen by the agents, not by Pietro.** On the evening of 24 December 2026 he left the open
-choices to the threads until his review: "Keep working and take decision yourself. I will
-review tomorrow". This record stays `proposed` until then. All five points are a few lines to
+Chosen by the agents while Pietro was away: on the evening of 24 December 2026 he had left the open
+choices to the threads until his review. All five points are a few lines to
 change today, and harder to change once programs use them; point 2 first.
 
 The other ways, for each:
@@ -66,7 +63,10 @@ The other ways, for each:
 
 **Pietro's answer on point 2**, 25 December 2026, asked whether `-x ^ 2` should be refused when a program is compiled, as the
 agents suggested after *Heal a picture*: "for me it is normal that reading and the fact we need parentheses, move on no
-refusal". So point 2 stands as written. He has not spoken of the other points, and the record stays `proposed` for them.
+refusal". So point 2 stands as written.
+
+**His answer on the rest**, the same day, asked about the power, the words for the bits and `flags and mask == mask`: ok, "add the
+parentheses of course there".
 
 ## Consequences
 

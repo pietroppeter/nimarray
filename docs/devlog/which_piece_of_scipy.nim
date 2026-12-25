@@ -290,7 +290,7 @@ nbText: &"""
 **The root finder**, as the whole of `scipy.optimize.elementwise`: `find_root`, `find_minimum`, and the two that find where to start, `bracket_root` and `bracket_minimum`.
 
 - **It asks the most of what is youngest in the library.** Masks between the brackets are two decisions
-  ([0048 and 0053](../../decisions/)) that wait for Pietro's review, and here they are used by the dozen on real code.
+  ([0048 and 0053](../../decisions/)), new in the last phase, and here they are used by the dozen on real code.
 - **It can be checked to the bit**, so a difference is a mistake and not a matter of opinion.
 - **It is small enough to be whole**, and more stands on it: {survey["uses_the_loop"].len} files of SciPy use the same loop, for derivatives, integrals and continued fractions.
 
@@ -316,7 +316,7 @@ nbText: &"""
 {survey["nan_policy"]["lines of the wrapper"].getInt} lines goes around {survey["nan_policy"]["functions wrapped"].getInt} functions of `scipy.stats`. The root finder and the solver do not have it at all: to
 them a NaN is a problem that failed, and the answer says so (`status` is -3). scikit-learn skips NaN in {survey["scikit_learn"]["calls that skip NaN"].getInt} calls, each where it is needed.
 
-So none of our candidates needs such formulas, and we propose not to build a place for them ([decision 0070](../../decisions/), proposed). One is written beside the
+So none of our candidates needs such formulas, and there is no place for them ([decision 0070](../../decisions/)). One is written beside the
 estimator or the statistic that skips, with `isnan` and `where`. If a third program needs the same one, they move to a module of their own, outside the library.
 
 ## What this changes for nimarray
@@ -326,7 +326,7 @@ estimator or the statistic that skips, with `isnan` and `where`. If a third prog
 - A function of one number carried over an array is on the list of what the phase found missing, in the step that closes it.
 - The page *Nim 2 and Nimony* has a new difference, `1/3`, and one less doubt: a procedure marked `.closure` does read the variables around it on Nimony.
 - A new side quest: the eight, and other things that move.
-- Decision 0070, proposed.
+- Decision 0070: a formula that skips a missing number is written where it is used.
 
 ## Sources
 

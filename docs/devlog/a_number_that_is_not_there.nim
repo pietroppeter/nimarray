@@ -381,7 +381,7 @@ Neither asks the array itself to know. `isnan`, `where` and a reduction are enou
 """
 
 nbNote("""
-**Missing values stay out of `Array`** ([decision 0057](../../decisions/), proposed), as names for axes do
+**Missing values stay out of `Array`** ([decision 0057](../../decisions/)), as names for axes do
 ([0024](../../decisions/)). In an array of floats, a missing number is a NaN, and the library treats it as
 any other NaN: it spreads through sums, and is skipped only when the formula says so. nimarray gives no meaning
 to the bits a NaN carries. A masked array is a type of its own that holds two arrays, in another package if
@@ -389,6 +389,8 @@ someone needs it.
 
 The other ways: a masked array as a module of nimarray now, or functions such as `nansum` in the library. Both can
 still come later without changing a line written before.
+
+**Pietro's answer**, 25 December 2026: yes, missing values stay out of the array.
 """, nkQuestion, "For Pietro: where missing values live")
 
 nbText: &"""

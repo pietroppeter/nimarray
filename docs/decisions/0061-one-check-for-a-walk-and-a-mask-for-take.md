@@ -1,10 +1,8 @@
 ---
 title: One check for a whole walk, and a mask where positions go
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: Two names that are not in the standard: `pick(a, axis, at)` and `takeWhere(a, mask, axis)`. The other way: keep them inside, since `a[1]` and `a[mask]` do the same.
 ---
 
 ## Context
@@ -21,8 +19,11 @@ same way, and met four things that 0054 leaves open. The post
 
 ## Decision
 
-Proposed by the thread that built the step, while Pietro was away, and open to Pietro's review. Each point can be
-undone without a change to a program that uses the library.
+Proposed by the thread that built the step, while Pietro was away.
+
+**Pietro's answer**, 25 December 2026, asked whether `pick` and `takeWhere` should be public, since `a[1]` and `a[mask]` do the
+same: "they do seem nice to make public to be honest". They stay public: they help where the axis is a variable, which the brackets
+cannot say. Then, on the record as a whole: yes.
 
 1. **One check for a walk.** Before a loop starts, the first and the last position it will reach in
    each of its rows are compared with the lengths of the rows, in every build. Inside, nothing is checked.
@@ -36,6 +37,7 @@ undone without a change to a program that uses the library.
 
 ## Consequences
 
+- The two names can still change before the first release. After it they have to keep working.
 - A backend from outside must have `pick`, and its `take` and `scatter` must accept a mask. A backend made of the CPU backend's
   arrays, as the example `tally` is, passes them on.
 - A mistake in the strides of a view is found by the check of the walk. A loop that forgets to write an item is

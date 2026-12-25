@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 Q | Milestone M3, and a look back at phase 2 | The core of the standard is here, but for one name. What works now, compared with NumPy on the page; what a night of many steps at once did well and badly; and which choices deserve a real look.
+## devlog: 25 Dec 2026 Q | Milestone M3, and a look back at phase 2 | The core of the standard is here. What works now, compared with NumPy on the page; what a night of many steps at once did well and badly; and which choices deserve a real look.
 ## kind: plan
 import std/[strutils, strformat, json, os, sequtils]
 import nimib
@@ -45,13 +45,13 @@ nbText: &"""
 
 **M3 · {milestone("M3").title}.** {milestone("M3").proof}
 
-- **Not quite reached: one name is missing**, `__array_namespace__`. Of the {that["core"].getInt} names of the
-  core, {that["core_done"].getInt} are done, and three are DLPack's, which the milestone leaves for later. We
-  propose to leave the last one out: it answers a question that only a Python program has.
+- **Reached.** Of the {that["core"].getInt} names of the
+  core, {that["core_done"].getInt} are done, and three are DLPack's, which the milestone leaves for later. The
+  last one, `__array_namespace__`, is left out: it answers a question that only a Python program has.
 - **The phase itself went as planned.** Its {history["at_the_start"].len} steps are the ones it opened with: none was added,
   none was moved. {history["core_done_before"].getInt} names were done when it opened.
 - **It left {handed} choices made for Pietro**, and {that["proposed"].getInt} decision records waited for him. Four
-  deserved a real look: he has answered two, and all four are below.
+  deserved a real look: he has answered them all, and they are below.
 - **What comes next: the library is used**, on a piece of scikit-learn and a piece of SciPy, and linear algebra comes after. Pietro chose
   this order ([decision 0066](../../decisions/)), and the plan is in [Two ways from here](../two-ways-from-here/).
 
@@ -64,12 +64,12 @@ were not done, besides DLPack's three. No step had them.
 | --- | --- | --- |
 | `dtype`, `shape`, `ndim`, `size` | In the library since phase 1, and marked as started. No test compared them with NumPy. | Done: a new test asks them of all the arrays in NumPy's files |
 | `device`, `to_device` | Here under other names, `backend(a)` and `to(a, backend)`, since [decision 0015](../../decisions/) | Done, in the same test |
-| `__array_namespace__` | Not here | Missing, and proposed to be left out |
+| `__array_namespace__` | Not here | Left out, by a decision |
 
 In Python a function can receive an array without knowing which library made it. It asks the array:
 `xp = x.__array_namespace__()`, and then calls `xp.sum(x)`. In Nim the compiler finds the `sum` that
-belongs to an `Array` from its type, so nobody has to ask. The record is 0063. If
-Pietro accepts it the milestone is reached as it stands; if not, the name is one small procedure.
+belongs to an `Array` from its type, so nobody has to ask. We proposed to leave the name out, and Pietro accepted it on 25 December
+([decision 0063](../../decisions/#0063-three-names-of-the-standard-that-have-another-name-here-or-none)).
 """
 
 nbText: """
@@ -185,7 +185,7 @@ Eight ran beside the steps. None of them changes the library: each uses it for s
 | --- | --- |
 | [A Mandelbrot set, broadcast](../a-mandelbrot-set-broadcast/) | A row, a column and two lines draw it. The picture showed how much a chain of operations pays for its temporaries, and that `nonzero` was slow. |
 | [The price of a small array](../the-price-of-a-small-array/) | Adding ten numbers took seventy times what a loop takes. A change of twenty lines made it five times faster in a browser, and the last build step started from it. |
-| [A number that is not there](../a-number-that-is-not-there/) | Missing values stay out of the array: a masked array is a separate type of under forty lines (decision 0057, proposed). |
+| [A number that is not there](../a-number-that-is-not-there/) | Missing values stay out of the array: a masked array is a separate type of under forty lines (decision 0057). |
 | [Iverson's examples, run again](../iversons-examples-run-again/) | Twenty-four programs of 1979, checked against the answers he printed. Factorials and binomials are missing: in Python they are SciPy's. |
 | [A sound as a picture](../a-sound-as-a-picture/) | The first Fourier transform on nimarray, written in the page, with tests that the real one will use. |
 | [A plugin that knows arrays](../a-plugin-that-knows-arrays/) | One loop instead of twelve operations is six times faster, and few formulas are like that. The library carries no plugin (decision 0062, proposed). |
@@ -233,16 +233,16 @@ chose, and logged each choice. What the record says, taken together:
   [Decisions](../../decisions/#waiting-for-pietro) page lists the records, each with the one thing to look at and the other way it could have gone.
 
 Four of the choices left to the agents were worth a real look, because a program would come to rely on them. Pietro
-answered the first two on 25 December:
+answered them on 25 December:
 
 | Record | The choice | Why look | Pietro's answer |
 | --- | --- | --- | --- |
 | 0047 | 300.0 as an `int8` becomes 127, and a NaN becomes 0 | A mistake passes without an error | "Ok nearest integer": it stays |
 | 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's. The author of [Heal a picture](../heal-a-picture/) typed it right after reading the rule, and got a wrong picture without an error. Refuse it when the program is compiled? | "No refusal": the reading and the parentheses are normal to him |
-| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have | |
-| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there | |
+| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have | Both stay public: "they do seem nice" |
+| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there | It stays: he reads it better with the brackets |
 
-The last two are a few lines to change today.
+None of the four changed. The names can still change before the first release.
 
 The whole list:
 """
@@ -305,7 +305,7 @@ phase 4, with M5. The [roadmap](../../roadmap/) and the older posts have the new
 ## What this changes for nimarray
 
 - Six more rows of the [coverage map](../../coverage/) are done, with a test that runs on the three targets.
-- Decision 0063 proposes to leave `__array_namespace__` out. Until it is accepted, M3 is one name short.
+- Decision 0063 leaves `__array_namespace__` out, and the coverage map says so.
 - The [Decisions](../../decisions/#waiting-for-pietro) page opens with the records that wait for Pietro.
 - Using the library comes before linear algebra, and has its steps and its side quests on the [roadmap](../../roadmap/).
 - Three rules are new in the page for agents, and CI does two of its builds at once.

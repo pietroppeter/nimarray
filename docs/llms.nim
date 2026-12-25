@@ -82,7 +82,7 @@ block:
   var text = &"""# nimarray: coverage map
 
 Every function, attribute and constant of the Python Array API standard {pin.arrayApi}, and
-where nimarray stands on it: {counts["done"]} of {total} done, {counts["started"]} started. A
+where nimarray stands on it: {counts["done"]} of {total} done, {counts["started"]} started, {counts["left out"]} left out. A
 line is the name in nimarray, the standard's name when it is written another way, the status
 and a note. A name that is done is in the Reference: [index](../api/index.md). Part of
 [llms.txt](../llms.txt).

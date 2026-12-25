@@ -81,7 +81,7 @@ nbText: """
 
 `a + b * c` makes an array for the product, reads it once and throws it away.
 [How array loops get fast](../how-array-loops-get-fast/) measured what others do about it, and
-[decision 0054](../../decisions/) (proposed) put four things in order:
+[decision 0054](../../decisions/) put four things in order:
 
 1. write the loops over plain rows of numbers;
 2. write the answer over an operand nobody needs any more;
@@ -343,9 +343,11 @@ same {times(at("js_before", million, "int32"), at("js_after", million, "int32"))
 """
 
 nbNote("""
-[Decision 0058](../../decisions/#0058-only-an-operand-the-program-cannot-name-is-written-over) is **proposed**. On Nim 2 only an operand written as a call is reused, and Nimony also reuses the
+[Decision 0058](../../decisions/#0058-only-an-operand-the-program-cannot-name-is-written-over) says it: on Nim 2 only an operand written as a call is reused, and Nimony also reuses the
 last use of a name, so the same program may make one array more on Nim 2. The other way was to reuse on neither what only one can do safely.
 We kept Nimony's, since what a program computes is the same on both.
+
+**Pietro's answer**, 25 December 2026: yes.
 """, nkQuestion, "For Pietro: two ways for two compilers?")
 
 nbFold "How it was measured":

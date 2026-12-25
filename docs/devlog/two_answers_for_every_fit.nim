@@ -54,7 +54,7 @@ nbNote(&"""
 - **The formula is already right.** nimarray gives scikit-learn's loss at a given point, to the last bit, in all nine. What is left
   to write is the optimiser.
 - **The programs will live in `examples/`**, beside the library, and will see only what a user sees
-  ([decision 0067](../../decisions/), proposed).
+  ([decision 0067](../../decisions/)).
 """, nkDone, "What we found")
 
 nbText: """
@@ -292,7 +292,7 @@ The regression and the piece of SciPy are not parts of the library. Before anyon
 | A repository of their own | Where a real port would live | Today each gap found takes two pull requests in two places |
 | **`examples/`, here** | One pull request adds a function and uses it. CI compiles both | It must be kept from leaning on the inside: that is a rule |
 
-[Decision 0067](../../decisions/) proposes the last. An example imports `nimarray` and what else a user may import, and nothing marked internal. The library never imports
+[Decision 0067](../../decisions/) takes the last. An example imports `nimarray` and what else a user may import, and nothing marked internal. The library never imports
 an example. When one needs something the library lacks, that is a finding, and is written down. The path says what it is
 compared with: `examples/scikit_learn/logistic_regression.nim` has its answers in `reference/scikit_learn/logistic_regression.nim`.
 """
@@ -300,6 +300,8 @@ compared with: `examples/scikit_learn/logistic_regression.nim` has its answers i
 nbNote("""
 For Pietro: is `examples/` in this repository the right place, or would you rather start a repository for them now? Nothing is hard to undo, since an example sees only
 what a user sees and the folder can move as it is.
+
+**Pietro's answer**, 25 December 2026: here, with no plan to move them for now.
 """, nkQuestion, "Where they live")
 
 nbText: &"""

@@ -395,7 +395,7 @@ library showed that they are not.
 nbNote("""
 Nothing here had Pietro's yes: he was away, and had left the choices to the threads until his
 review. They are written down as [decision 0046](../../decisions/#0046-a-power-is-and-bits-are-nim-s-words),
-still *proposed*, and each is a few lines to change.
+and each is a few lines to change.
 
 1. **`-x ^ 2` is `(-x) ^ 2`**, as Nim reads it, with warnings in the documentation. The other
    way is to refuse it when the program is compiled, as JavaScript does; it costs a macro that
@@ -405,6 +405,8 @@ still *proposed*, and each is a few lines to change.
 3. **`sqrt`, `exp` and the others refuse whole numbers.** The standard allows it. NumPy turns
    them into floats, of 16, 32 or 64 bits depending on the integer. Giving `float64` always
    would be friendlier.
+
+**Pietro's answer** on the rest of the record, the same day: ok, with the parentheses where Nim asks for them.
 """, nkQuestion, "For Pietro: three choices about how it feels")
 
 nbText: """

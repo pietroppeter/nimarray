@@ -318,7 +318,7 @@ help. The picture did.
 """
 
 nbNote("""
-Decision 0046 is still proposed. It keeps Nim's meaning and refuses nothing; another way it names is to refuse `-x ^ 2`
+Decision 0046 keeps Nim's meaning and refuses nothing; another way it names is to refuse `-x ^ 2`
 when the program is compiled, and ask for the parentheses, as JavaScript does. This is one mistake, made by one writer
 who knew the rule. We changed nothing: it is evidence for your review.
 

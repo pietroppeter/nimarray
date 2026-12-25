@@ -142,7 +142,7 @@ builds them. This post finds out what that step should do.
   difference is tiny, and the referee has to learn that way.
 - **An imaginary number can be typed almost as in Python**: `1 + 2'j`, on all three targets.
 
-[Decision 0052](../../decisions/) proposes all this. It is open to Pietro's review.
+[Decision 0052](../../decisions/) says all this.
 """
 
 nbNote(&"""
@@ -465,17 +465,21 @@ digits. The float loop can be reused for `+` and not for `sum`.
 nbNote("""
 `1 + 2'j` beside `complex(1.0, 2.0)`. The apostrophe is Nim's own way to mark a number, and the letter is Python's. The other ways are the call
 alone, which makes formulas longer, or a constant such as `im`. We recommend having the first two.
+
+**Pietro's answer**, 25 December 2026: yes.
 """, nkQuestion, "For Pietro: is `2'j` the right spelling?")
 
 nbNote("""
 NumPy answers `z < w`, `sort(z)` and `max(z)`; we propose that nimarray fails, with a message that names `abs` and `real`. A ported formula
 that relies on NumPy's order would stop instead of running. We expect few.
+
+**Pietro's answer**, 25 December 2026: yes, refuse.
 """, nkQuestion, "For Pietro: refuse to order complex numbers?")
 
 nbText: """
 ## What this changes for nimarray
 
-- [Decision 0052](../../decisions/) is proposed: pairs in the float buffer, parts as views, NumPy's
+- [Decision 0052](../../decisions/): pairs in the float buffer, parts as views, NumPy's
   arithmetic, a tolerance on the whole number, `2'j`, and no order.
 - The step *Complex numbers* on the [roadmap](../../roadmap/) says how a complex array is stored and
   which cases come first.

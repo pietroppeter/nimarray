@@ -1,10 +1,8 @@
 ---
 title: Three names of the standard that have another name here, or none
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: `__array_namespace__` is left out, so milestone M3 is one name short until this is accepted. The other way: a procedure that answers with the library's name, there only for the count.
 ---
 ## Context
 
@@ -27,12 +25,14 @@ own. The other three are what this record is about:
    runs (the dtypes, the backends, what they can do) is in `arrayNamespaceInfo()`.
 
 Chosen by the agents while Pietro was away ("Keep working and take decision yourself. I will review
-tomorrow", 24 December 2026), and open to his review. Until then the row stays `planned` on the
-coverage map, and the milestone counts it as missing.
+tomorrow", 24 December 2026).
+
+**Pietro's answer**, 25 December 2026, asked about this record and three others with the case for and against each: "Yes to all 4".
 
 ## Consequences
 
-- If this is accepted, the row gets a status of its own (left out), and the text of M3 names it beside
-  the three of DLPack.
+- The row has a status of its own on the coverage map, `left out`, and the text of M3 names it beside the
+  three of DLPack. With it, milestone M3 is reached.
+- A Python package made with nimarray may need the name. It would be written in its Python layer.
 - A function for the arrays of several libraries, which Python writes with `__array_namespace__`, is
   written in Nim with a concept or a type parameter. Nobody has asked for one yet.

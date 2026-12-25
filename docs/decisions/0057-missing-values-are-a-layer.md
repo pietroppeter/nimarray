@@ -1,17 +1,15 @@
 ---
 title: Missing values are a layer on top of Array; in an array of floats, NaN stands for one
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: An array has no missing values: among floats a NaN stands for one. The other way: a mask inside every array, which NumPy tried and took out.
 ---
 
 ## Context
 
 The side quest [A number that is not there](../devlog/a-number-that-is-not-there/) read how arrays
 have said that a value is missing: a number that means "no number", NaN, or a mask beside the numbers. It
-was taken while Pietro was away, and is open to his review. What it found:
+was taken while Pietro was away. What it found:
 
 - NumPy had missing values inside its array from August 2011 to June 2012, and took them out before a release: its
   developers had not agreed on whether a missing number is unknown or to be skipped, nor on how to store it.
@@ -21,6 +19,8 @@ was taken while Pietro was away, and is open to his review. What it found:
 - A masked array was written in fewer than forty lines on nimarray's public functions. It gives the answers of
   `numpy.ma` on both backends and on the three targets, and needed nothing the library lacks.
 - What a NaN carries in its bits (R writes 1954 there) changes with the compiler's options and is lost in JavaScript.
+
+**Pietro's answer**, 25 December 2026, asked about this record and three others with the case for and against each: "Yes to all 4".
 
 ## Decision
 

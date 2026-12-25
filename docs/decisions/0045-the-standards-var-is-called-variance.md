@@ -1,10 +1,8 @@
 ---
 title: The standard's var is called variance, and a range may leave an end open
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
-touches: what a user types
-look: `variance`, because `var` is a word of Nim's, and `a[1 .. _]` for "to the end". The other way for the first: the standard's name, which a program would have to type between backquotes.
 ---
 
 ## Context
@@ -25,8 +23,10 @@ of `formulas/formulas.nim` write NumPy's `a[1:]` and `a[:-1]` often, as `a[1 .. 
 
 ## Decision
 
-Pietro left the evening's choices to the agents until his review, so these were taken by the
-thread and are open to him.
+Pietro had left the evening's choices to the agents until his review, so these were taken by the
+thread.
+
+**Pietro's answer**, 25 December 2026, asked about this record and three others with the case for and against each: "Yes to all 4".
 
 - `var` is `variance`. Its values and its default (`correction = 0`) are the standard's, not
   Arraymancer's. `std` keeps its name.

@@ -186,12 +186,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `join`. Before adding a request, try to write the function with the ones there are (the posts
   *The first thirty functions* and *Seventeen functions and no new request*).
 - **Several arrays go in as a list, and several answers come back as a seq or as a tuple with
-  names** (decision 0051, proposed): `meshgrid([x, y])` gives a `seq[Array]`, `uniqueCounts(x)` a
+  names** (decision 0051): `meshgrid([x, y])` gives a `seq[Array]`, `uniqueCounts(x)` a
   tuple with the standard's names in camelCase.
 - Joined arrays have a memory order of their own (`joinedOrder` in `cpu.nim`): NumPy's `concat`
   decides it from the outermost axis, where an elementwise operation starts from the last.
-- **A function whose answer's shape depends on the numbers is written with a mask** (decision 0061,
-  proposed): `take` and `scatter` accept an array of bools with one axis in place of positions, and
+- **A function whose answer's shape depends on the numbers is written with a mask** (decision 0061): `take` and `scatter` accept an array of bools with one axis in place of positions, and
   `takeWhere(x, mask, axis)` is that request. `nonzero` is the mask over 0, 1, 2, ..., and `uniqueValues` is a
   sort, a comparison of each item with the one before, and the mask. A backend that records runs what leads
   to the mask. Reading the numbers out (`values`) is the last resort (`repeat` with an array of counts).
@@ -223,7 +222,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   JavaScript) and name how an item is read: `xget(i)` wide, `xown(i)` at its own width. `perFloatArithmetic`
   and its like make the operation a constant. Then `pairs` walks the items through the strides, and `quickPairs` does the
   same for a body so short that C should do several items at a time.
-  - **No index is checked inside a loop, in any build** (decisions 0054 and 0061, proposed). `checkWalk` checks
+  - **No index is checked inside a loop, in any build** (decisions 0054 and 0061). `checkWalk` checks
     the whole walk before it starts, against the lengths of the rows: `pairs` and `quickPairs` call it, and a loop
     that does not use them calls it, or `checkPlaces`, by itself. Never remove it.
   - A new elementwise operation is a name in `ops.nim`, a branch in a kernel of `kernels.nim` and a branch in the
@@ -243,7 +242,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   asks for more fails there.
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
   how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other.
-- **An operand the program cannot name is written over** (decision 0058, proposed). `+ - * /` go through
+- **An operand the program cannot name is written over** (decision 0058). `+ - * /` go through
   `reusing` and the request `binaryOver`; `+=` and its siblings through `update`; both belong to the
   capability `Reused`, and a backend without it is asked for a new array. **Never give an operator or
   a function a `sink Array` parameter to write over on Nim 2**: in `maximum(t, t + a)` the array is lent and
@@ -261,7 +260,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   strides and ends with `fresh(buffer, shape, order)`. `reference/orders.nim` (written by
   `uv run tools/orders.py`) has NumPy's strides for 700 operations on views, and
   `tests/test_orders.nim` compares them.
-- **Complex numbers** (decisions 0052 and 0056, both proposed). The buffer of a complex array is a float buffer, real part,
+- **Complex numbers** (decisions 0052 and 0056). The buffer of a complex array is a float buffer, real part,
   imaginary part; the array has its own dtype beside the buffer's, and its shape, strides and
   offset count complex numbers. In `cpu.nim`, what treats the two parts alike (add, negate, copy, write,
   join, take) turns the array into floats with one more axis of 2 (`asPairs`, `fromPairs`) and uses the
@@ -272,7 +271,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   - A short loop is written on the parts (`xre(i)`, `xim(i)`, `opair`), not on a `Number`: in a browser each `Number`
     is an object made and thrown away, and a product took 300 ns instead of 18.
   - Complex numbers have no order. `supports` (`ops.nim`) says which operations they lack, and `refusal` and
-    `castRefusal` hold the two messages: those three are the place to change if Pietro decides otherwise.
+    `castRefusal` hold the two messages: those three are the place where that is said.
   - One number is typed `1 + 2'j`; `complexnumbers.nim` has what a program does with it.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
@@ -334,7 +333,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `toIndex`) and `index` turns the list into `pick`, `slice` and `expandDims`: no backend
   knows the brackets. What they give is a view, one element included (decision 0029).
   Documentation writes `..`, and says where a Python user must watch out.
-- **An array between the brackets picks a copy** (decisions 0048 and 0053, both proposed): bools
+- **An array between the brackets picks a copy** (decisions 0048, proposed, and 0053): bools
   are a mask, integers are positions. `picked` takes the indices apart into a view and the
   arrays that pick from its axes; `places` says where the items are (arrays of integers in
   pairs; a mask is itself, and a recording backend runs what leads to it); `read` is
@@ -397,7 +396,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## Examples: programs written with nimarray
 
-- A piece of scikit-learn or of SciPy written with nimarray is an example (decision 0067, proposed): `examples/scikit_learn/`,
+- A piece of scikit-learn or of SciPy written with nimarray is an example (decision 0067): `examples/scikit_learn/`,
   `examples/scipy/`, a module for each piece. It imports `nimarray` and what a user may import, never
   a module marked *Internal* nor a backend's; `src/` never imports it. What it needs and the library lacks is a gap to write
   down, not a reason to reach inside.

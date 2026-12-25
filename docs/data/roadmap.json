@@ -17,7 +17,7 @@
       "id": "M3",
       "title": "The core of the standard",
       "after": "2",
-      "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except the three DLPack rows, which wait for the C ABI."
+      "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except four: the three DLPack rows, which wait for the C ABI, and `__array_namespace__`, which is left out (decision 0063)."
     },
     {
       "id": "M4",
@@ -294,7 +294,6 @@
       "id": "2",
       "title": "The whole standard",
       "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1. Then speed, measured. DLPack (three rows) needs memory that JavaScript does not have and waits for the C ABI in the backends phase.",
-      "open": ["One name of the core is missing, `__array_namespace__`: decision 0063 proposes to leave it out."],
       "order": [
         {
           "title": "Fill in the functions",
@@ -800,6 +799,15 @@
         "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. And which library comes next."
       ],
       "steps": [
+        {
+          "id": "random-new",
+          "needs": ["random"],
+          "kind": "build",
+          "title": "NumPy's newer random numbers",
+          "what": "NumPy's newer generator (`np.random.default_rng`, PCG64) beside the legacy one, which stays: Pietro agreed to it on 25 December 2026 (decision 0041). NumPy recommends it for new code: it is faster for normal and exponential draws, and seeds are turned into starting states with more care. scikit-learn still takes only the old one, and may switch one day. The names (`random`, `integers`, `standardNormal`) do not clash with the ones there are. NumPy may change this stream between versions, so the numbers follow the pin.",
+          "done_when": "A seed gives the numbers of NumPy's `default_rng` at the pin on the three targets, within a measured tolerance where a draw goes through a logarithm, and a program can use both generators.",
+          "status": "planned"
+        },
         {
          "id": "python-release",
          "kind": "research",

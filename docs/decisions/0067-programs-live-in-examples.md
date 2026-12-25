@@ -1,10 +1,8 @@
 ---
 title: The programs written with nimarray live in examples/, and see only what a user sees
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: how we work
-look: The regression and the piece of SciPy are programs in this repository, in examples/, not a part of the library. The other way: a repository of their own from the first day.
 ---
 
 ## Context
@@ -39,7 +37,10 @@ they go. Four places were weighed:
 An example ported from scikit-learn or SciPy, and not written from the formula, names the file it comes from and has its
 notice in `NOTICE`, like any other ported file.
 
-Chosen by the agents, and open to Pietro's review. Where the formulas that skip a missing number go is not decided
+Chosen by the agents, and accepted by Pietro on 25 December 2026: "ok, no plan to move them for now". An example may repeat what
+is elsewhere, he added.
+
+Where the formulas that skip a missing number go is not decided
 here: the step *Which piece of SciPy* says it (decision 0057).
 
 ## Consequences
