@@ -103,9 +103,34 @@ nbNote(&"""
 - **An experiment.** It is young, often slower than NumPy on large arrays, and has no linear algebra yet beyond the matrix product.
 """, nkInfo, "nimarray 0.1 in four lines")
 
+nbText: """
+## Why I made it
+
+*In Pietro's words, spoken on Christmas morning and tidied up.*
+
+Nim already has array libraries. The main one is [Arraymancer](https://github.com/mratsim/Arraymancer), by Mamy Ratsimbazafy, who is famous for creating yet another array library:
+there is [Laser](https://github.com/numforge/laser), and the most recent is the one behind [Tattletale](https://github.com/mratsim/tattletale), an inference engine. And
+[Flambeau](https://github.com/SciNim/flambeau) has the bindings to PyTorch. An array library was not something I particularly cared about. I made this one for two reasons.
+
+**The first is a standard.** At the end of November I was at [Compute! Paris](https://compute.events/paris2026/schedule.html), where Lucas Colley gave an interesting talk,
+[The road(map) towards SciPy 2.0](https://pretalx.com/compute-paris-2026/talk/RUCENH/). That is how I discovered the [Python array API standard](https://data-apis.org/array-api/latest/).
+SciPy 2.0 adopts it, and is now a [release candidate](https://pypi.org/project/scipy/2.0.0rc1/). [scikit-learn](https://scikit-learn.org/stable/modules/array_api.html) adopts it too.
+
+So I realized that if I build an array *interface* library, I have a perfect reference on how to build it. I still have to build the part that is idiomatic Nim, but the reference is there. And NumPy
+is the reference for the first backend. An interface needs at least two backends, because just one doesn't cut it. That is what we are doing here.
+
+**The second is how I program now**: [automatic programming](https://antirez.com/news/159), as Salvatore Sanfilippo calls it, or agentic development. Starting with
+[nanuq](https://pietroppeter.github.io/nanuq/), then [tabelline](https://pietroppeter.github.io/tabelline/), [nimaki](https://pietroppeter.github.io/nimaki/) and
+[gleam in nim](https://pietroppeter.github.io/gleam-in-nim/), I did a number of things that were more and more automated, with a framework called
+[Operetta](https://pietroppeter.github.io/claude-artifacts/a-month-with-claude/). I am still iterating on it, and I am almost ready to write it down.
+
+So I can do very ambitious things now. For a niche language like Nim, you can build an ecosystem in an easy way. I said, okay, let's try to do scikit-learn. scikit-learn depends on SciPy, and SciPy
+depends on NumPy. That's the gist.
+"""
+
 nbNote("""
-**This part waits for Pietro's own words**: why an array for Nim, a moment from these days, and what he hopes readers will do with it.
-""", nkQuestion, "Why I made it")
+**Still to come, in Pietro's words**: a moment from these days, and what he hopes readers will do with it.
+""", nkQuestion, "Two more answers")
 
 nbText: """
 ## A snowflake, line by line
