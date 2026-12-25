@@ -747,7 +747,17 @@
          "what": "Asked by Pietro (25 December 2026): is the backend that mirrors NumPy as fast as NumPy? A benchmark kept in the repository, not run in CI, and a living page that shows its last run: every function that computes at 10, 1,000 and a million items, ten typical operations at five sizes up to ten million, on Nim 2, on Nimony and in JavaScript, beside NumPy on one thread. Every significant update of the page is published with a post of a new kind, performance, that says where nimarray is slower or faster, and why.",
          "done_when": "The page is on the site, one command takes the timings again, the answers of both are checked to be equal, and the first post explains the largest differences with a measurement each.",
          "owner": "Benchmark nimarray against NumPy",
-         "status": "started"
+         "status": "done",
+         "post": "as-fast-as-numpy",
+         "pr": "189"
+        },
+        {
+          "id": "slow-loops",
+          "kind": "build",
+          "title": "The slow loops that need nothing borrowed",
+          "what": "What the first run of the benchmark found slow for no good reason (the post Is nimarray as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick).",
+          "done_when": "Each is timed before and after on the three targets with tools/bench/run.py, the referee finds the same bits, and a post of kind performance says what was gained.",
+          "status": "planned"
         },
         {
           "id": "short-rows",

@@ -446,6 +446,18 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   written three times before `examples/scipy/special.nim`.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
+## The benchmark
+
+- The page *Benchmark* (`docs/benchmark.nim`) shows the last run of `tools/bench/run.py`, from `docs/data/bench.json`: nimarray on Nim 2,
+  on Nimony and in JavaScript beside NumPy on one thread. `tools/bench/bench.nim` has the cases, `tools/bench/bench.py` the same in NumPy, under the
+  same names and on the same numbers; the run stops when the two answers differ. It does not run in CI: numbers of shared machines move too much.
+- **Every significant update of it is published with a devlog post of kind `performance`** (Pietro, 25 December 2026): the results, and why it is slower or faster and
+  where, each reason with a measurement. The post keeps a copy of its run in its data folder, so its numbers stay when the page moves on.
+- A pull request that makes a loop faster or slower runs `python3 tools/bench/run.py` again on a quiet machine (half an hour, nothing else running) and commits the file. Compare the
+  ratios with NumPy, which ran in the same half hour, and not the nanoseconds of two machines.
+- A new function of the standard that computes gets a case in both files; `docs/benchmark.nim` fails to build when a function
+  of the coverage map is neither timed nor in its list of what is not.
+
 ## The API reference
 
 - The page *Reference* (`docs/api.nim`) is made from the source by `tools/apidoc.nim` when the
@@ -662,6 +674,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   installcheck.nim      installs the package with nimble and runs the referee on the installed copy, on the three targets
+  bench/                the benchmark: bench.nim (the cases), bench.py (the same in NumPy), run.py (builds, runs, writes docs/data/bench.json)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
@@ -677,6 +690,8 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   guide.nim             the page User guide: where a user starts; shows the examples of guide/
+  benchmark.nim         the page Benchmark: nimarray beside NumPy, the last run of tools/bench/run.py
+  benchmarks.nim        reads a run of the benchmark and draws it, for the page and for the posts
   api.nim               the page Reference: every exported name, its doc comment and examples
   human_decisions.nim   the page Human decisions: what Pietro decided, from data/human_decisions/
   data/human_decisions/ his decisions, in YAML: classes.yaml, and a file per step that recorded some
@@ -729,7 +744,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   the posts of one day (A, B, C, in the order they were written): take the next free one, also
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
   build.
-- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `side` for a
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `performance` for one that is mainly about speed, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
   itself show it as a tag with its word and its colour (`kindTag`, `nbPostCard`), and the
   roadmap does the same for a step.
@@ -825,7 +840,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, user guide, roadmap, coverage map, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, human decisions, this one)
+- A living page (home, user guide, roadmap, coverage map, benchmark, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, human decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
