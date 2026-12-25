@@ -1,7 +1,7 @@
 ---
 title: The Python package is a C library called with ctypes, and one package
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
 touches: what stays inside
 look: Which door a Python package goes through. The other way is nimpy, whose calls are a little quicker and which is tied to how Python is built.
@@ -17,6 +17,10 @@ ways and gave the result to scikit-learn.
   errors are not caught by `except ValueError`. A call through nimpy takes a few microseconds less.
 - nimlang can build the C library for Linux, macOS and Windows from one machine.
 - The drawing and the random numbers can be imported alone. As packages they would need a third package under them.
+
+Pietro, 25 December 2026: "On the c api I am a bit bummed that Nimpy does not work not sure why. We could go with [ctypes] for now. I would like
+to understand better the different tradeoffs". nimpy does work on the ordinary Python; what stops it is above. The step *The ways to offer a library to Python*
+looks at the tradeoffs, and may bring a new record.
 
 ## Decision
 
