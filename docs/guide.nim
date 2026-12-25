@@ -120,6 +120,9 @@ nimble install https://github.com/pietroppeter/nimarray
 nim r hello.nim
 ```
 
+The first build takes a while, because it compiles nimarray's loops; the next ones take a second or two. They can also be
+[compiled once, as a library](../backends/#the-cpu-backend-as-a-library).
+
 An array knows three things about itself besides its numbers.
 """
 

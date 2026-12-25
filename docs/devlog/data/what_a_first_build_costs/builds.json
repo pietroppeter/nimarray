@@ -1,0 +1,579 @@
+{
+ "about": "Written by measure.py: seconds, the middle one of three, and sizes in bytes. first: with an empty cache. edit: one line of the program changed.",
+ "machine": {
+  "cores": 4,
+  "system": "Linux",
+  "cc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "nim": "Nim Compiler Version 2.4.4 [Linux: amd64]",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+ },
+ "builds": {
+  "nimony before": {
+   "first": 16.89,
+   "edit": 0.47
+  },
+  "nimony now": {
+   "first": 7.66,
+   "edit": 0.45
+  },
+  "before release": {
+   "first": 41.23,
+   "edit": 1.92,
+   "size": 1547048
+  },
+  "before debug": {
+   "first": 6.15,
+   "edit": 2.02,
+   "size": 1968936
+  },
+  "now release": {
+   "first": 15.61,
+   "edit": 2.39,
+   "size": 1465128
+  },
+  "now debug": {
+   "first": 4.6,
+   "edit": 2.66,
+   "size": 2132776
+  },
+  "nim alone": {
+   "first": 2.04
+  },
+  "linked release": {
+   "first": 2.32,
+   "edit": 1.0,
+   "size": 1658088
+  },
+  "linked debug": {
+   "first": 1.45,
+   "edit": 1.06,
+   "size": 2415848
+  },
+  "nimony linked": {
+   "first": 4.42,
+   "edit": 0.33
+  }
+ },
+ "files before": {
+  "backends/cpu": {
+   "seconds": 38.23,
+   "text": 1216910,
+   "source": 4413980,
+   "levels": {
+    "-O3": 38.23,
+    "-O3 -fno-tree-vectorize": 16.73,
+    "-O2": 13.32,
+    "-O1": 7.84,
+    "-O0": 3.22
+   }
+  },
+  "system": {
+   "seconds": 1.21,
+   "text": 56522,
+   "source": 216142,
+   "levels": {
+    "-O3": 1.21
+   }
+  },
+  "backends/tape": {
+   "seconds": 0.78,
+   "text": 29637,
+   "source": 174070,
+   "levels": {
+    "-O3": 0.78
+   }
+  },
+  "complexkernels": {
+   "seconds": 0.43,
+   "text": 21132,
+   "source": 91951,
+   "levels": {
+    "-O3": 0.43
+   }
+  },
+  "shapes": {
+   "seconds": 0.26,
+   "text": 10075,
+   "source": 66859,
+   "levels": {
+    "-O3": 0.26
+   }
+  },
+  "dispatch": {
+   "seconds": 0.17,
+   "text": 7214,
+   "source": 55032,
+   "levels": {
+    "-O3": 0.17
+   }
+  },
+  "system/exceptions": {
+   "seconds": 0.16,
+   "text": 5828,
+   "source": 23130,
+   "levels": {
+    "-O3": 0.16
+   }
+  },
+  "kernels": {
+   "seconds": 0.13,
+   "text": 2863,
+   "source": 13686,
+   "levels": {
+    "-O3": 0.13
+   }
+  },
+  "plain": {
+   "seconds": 0.13,
+   "text": 5010,
+   "source": 26054,
+   "levels": {
+    "-O3": 0.13
+   }
+  },
+  "std/formatfloat": {
+   "seconds": 0.12,
+   "text": 4780,
+   "source": 43662,
+   "levels": {
+    "-O3": 0.12
+   }
+  },
+  "functions": {
+   "seconds": 0.12,
+   "text": 2950,
+   "source": 25367,
+   "levels": {
+    "-O3": 0.12
+   }
+  },
+  "ops": {
+   "seconds": 0.11,
+   "text": 6254,
+   "source": 52034,
+   "levels": {
+    "-O3": 0.11
+   }
+  },
+  "values": {
+   "seconds": 0.11,
+   "text": 4924,
+   "source": 29873,
+   "levels": {
+    "-O3": 0.11
+   }
+  },
+  "compat/floattext": {
+   "seconds": 0.09,
+   "text": 2303,
+   "source": 18841,
+   "levels": {
+    "-O3": 0.09
+   }
+  },
+  "backend": {
+   "seconds": 0.09,
+   "text": 2658,
+   "source": 25022,
+   "levels": {
+    "-O3": 0.09
+   }
+  },
+  "dtypes": {
+   "seconds": 0.08,
+   "text": 5925,
+   "source": 30198,
+   "levels": {
+    "-O3": 0.08
+   }
+  },
+  "scalars": {
+   "seconds": 0.08,
+   "text": 3431,
+   "source": 24466,
+   "levels": {
+    "-O3": 0.08
+   }
+  },
+  "reshaping": {
+   "seconds": 0.07,
+   "text": 1601,
+   "source": 15028,
+   "levels": {
+    "-O3": 0.07
+   }
+  },
+  "std/private/digitsutils": {
+   "seconds": 0.06,
+   "text": 3117,
+   "source": 6859,
+   "levels": {
+    "-O3": 0.06
+   }
+  },
+  "compat/failing": {
+   "seconds": 0.06,
+   "text": 1349,
+   "source": 10601,
+   "levels": {
+    "-O3": 0.06
+   }
+  },
+  "small": {
+   "seconds": 0.04,
+   "text": 1112,
+   "source": 10545,
+   "levels": {
+    "-O3": 0.04
+   }
+  },
+  "std/assertions": {
+   "seconds": 0.03,
+   "text": 308,
+   "source": 4168,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "std/private/dragonbox": {
+   "seconds": 0.03,
+   "text": 10548,
+   "source": 35406,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "complexnumbers": {
+   "seconds": 0.03,
+   "text": 653,
+   "source": 5464,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "operators": {
+   "seconds": 0.03,
+   "text": 268,
+   "source": 5045,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "system/dollars": {
+   "seconds": 0.02,
+   "text": 562,
+   "source": 3503,
+   "levels": {
+    "-O3": 0.02
+   }
+  },
+  "compat/rows": {
+   "seconds": 0.02,
+   "text": 165,
+   "source": 1926,
+   "levels": {
+    "-O3": 0.02
+   }
+  }
+ },
+ "files now": {
+  "backends/cpu/casts": {
+   "seconds": 9.87,
+   "text": 268074,
+   "source": 858324,
+   "levels": {
+    "-O3": 9.87
+   }
+  },
+  "backends/cpu/arithmetic": {
+   "seconds": 8.59,
+   "text": 330426,
+   "source": 1286631,
+   "levels": {
+    "-O3": 8.59
+   }
+  },
+  "backends/cpu/comparisons": {
+   "seconds": 5.4,
+   "text": 163405,
+   "source": 434863,
+   "levels": {
+    "-O3": 5.4
+   }
+  },
+  "backends/cpu/functions": {
+   "seconds": 3.11,
+   "text": 99291,
+   "source": 324541,
+   "levels": {
+    "-O3": 3.11
+   }
+  },
+  "backends/cpu": {
+   "seconds": 2.96,
+   "text": 137084,
+   "source": 859530,
+   "levels": {
+    "-O3": 2.96
+   }
+  },
+  "backends/cpu/folds": {
+   "seconds": 2.85,
+   "text": 131773,
+   "source": 568483,
+   "levels": {
+    "-O3": 2.85
+   }
+  },
+  "backends/cpu/sorting": {
+   "seconds": 1.81,
+   "text": 70378,
+   "source": 275588,
+   "levels": {
+    "-O3": 1.81
+   }
+  },
+  "system": {
+   "seconds": 1.22,
+   "text": 56370,
+   "source": 217901,
+   "levels": {
+    "-O3": 1.22
+   }
+  },
+  "backends/cpu/product": {
+   "seconds": 0.87,
+   "text": 29512,
+   "source": 144928,
+   "levels": {
+    "-O3": 0.87
+   }
+  },
+  "backends/tape": {
+   "seconds": 0.59,
+   "text": 30957,
+   "source": 191491,
+   "levels": {
+    "-O3": 0.59
+   }
+  },
+  "backends/cpu/buffers": {
+   "seconds": 0.37,
+   "text": 17485,
+   "source": 145329,
+   "levels": {
+    "-O3": 0.37
+   }
+  },
+  "complexkernels": {
+   "seconds": 0.33,
+   "text": 21132,
+   "source": 96529,
+   "levels": {
+    "-O3": 0.33
+   }
+  },
+  "shapes": {
+   "seconds": 0.22,
+   "text": 10075,
+   "source": 67727,
+   "levels": {
+    "-O3": 0.22
+   }
+  },
+  "plain": {
+   "seconds": 0.14,
+   "text": 5010,
+   "source": 27465,
+   "levels": {
+    "-O3": 0.14
+   }
+  },
+  "dispatch": {
+   "seconds": 0.14,
+   "text": 7774,
+   "source": 58600,
+   "levels": {
+    "-O3": 0.14
+   }
+  },
+  "std/formatfloat": {
+   "seconds": 0.13,
+   "text": 4780,
+   "source": 43662,
+   "levels": {
+    "-O3": 0.13
+   }
+  },
+  "system/exceptions": {
+   "seconds": 0.12,
+   "text": 5828,
+   "source": 23130,
+   "levels": {
+    "-O3": 0.12
+   }
+  },
+  "ops": {
+   "seconds": 0.12,
+   "text": 6254,
+   "source": 52568,
+   "levels": {
+    "-O3": 0.12
+   }
+  },
+  "values": {
+   "seconds": 0.11,
+   "text": 4772,
+   "source": 30229,
+   "levels": {
+    "-O3": 0.11
+   }
+  },
+  "dtypes": {
+   "seconds": 0.09,
+   "text": 5925,
+   "source": 30638,
+   "levels": {
+    "-O3": 0.09
+   }
+  },
+  "scalars": {
+   "seconds": 0.09,
+   "text": 3431,
+   "source": 25101,
+   "levels": {
+    "-O3": 0.09
+   }
+  },
+  "backend": {
+   "seconds": 0.09,
+   "text": 2658,
+   "source": 25821,
+   "levels": {
+    "-O3": 0.09
+   }
+  },
+  "kernels": {
+   "seconds": 0.08,
+   "text": 2863,
+   "source": 14120,
+   "levels": {
+    "-O3": 0.08
+   }
+  },
+  "compat/floattext": {
+   "seconds": 0.07,
+   "text": 2303,
+   "source": 18855,
+   "levels": {
+    "-O3": 0.07
+   }
+  },
+  "functions": {
+   "seconds": 0.07,
+   "text": 2950,
+   "source": 26060,
+   "levels": {
+    "-O3": 0.07
+   }
+  },
+  "std/private/digitsutils": {
+   "seconds": 0.06,
+   "text": 3117,
+   "source": 6859,
+   "levels": {
+    "-O3": 0.06
+   }
+  },
+  "reshaping": {
+   "seconds": 0.06,
+   "text": 1601,
+   "source": 15140,
+   "levels": {
+    "-O3": 0.06
+   }
+  },
+  "compat/failing": {
+   "seconds": 0.04,
+   "text": 1349,
+   "source": 10816,
+   "levels": {
+    "-O3": 0.04
+   }
+  },
+  "complexnumbers": {
+   "seconds": 0.04,
+   "text": 653,
+   "source": 5576,
+   "levels": {
+    "-O3": 0.04
+   }
+  },
+  "system/dollars": {
+   "seconds": 0.03,
+   "text": 562,
+   "source": 3503,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "compat/numbers": {
+   "seconds": 0.03,
+   "text": 840,
+   "source": 9872,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "small": {
+   "seconds": 0.03,
+   "text": 1112,
+   "source": 10792,
+   "levels": {
+    "-O3": 0.03
+   }
+  },
+  "std/assertions": {
+   "seconds": 0.02,
+   "text": 308,
+   "source": 4168,
+   "levels": {
+    "-O3": 0.02
+   }
+  },
+  "std/private/dragonbox": {
+   "seconds": 0.02,
+   "text": 10548,
+   "source": 35406,
+   "levels": {
+    "-O3": 0.02
+   }
+  },
+  "compat/rows": {
+   "seconds": 0.02,
+   "text": 165,
+   "source": 1940,
+   "levels": {
+    "-O3": 0.02
+   }
+  },
+  "operators": {
+   "seconds": 0.02,
+   "text": 268,
+   "source": 5144,
+   "levels": {
+    "-O3": 0.02
+   }
+  }
+ },
+ "library release": {
+  "seconds": 14.04,
+  "size": 2063278,
+  "zipped": 577033
+ },
+ "library debug": {
+  "seconds": 3.75,
+  "size": 2848142,
+  "zipped": 487677
+ }
+}

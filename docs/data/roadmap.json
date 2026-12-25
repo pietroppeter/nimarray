@@ -787,8 +787,9 @@
           "title": "The backend behind a C ABI: a static library, or from source",
           "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI. The post nimarray for Python asks two things of it: the address of an array's numbers, so that Python and Arraymancer read them without a copy (DLPack stands on it), and one call at a time, since four threads on a Python without its lock crash the try-out (nimaki's decision 0026 has a way).",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
-          "status": "started",
-          "owner": "Build nimarray as a static library"
+          "status": "done",
+          "owner": "Build nimarray as a static library",
+          "post": "what-a-first-build-costs"
         },
         {
           "id": "wide-product",
@@ -940,6 +941,17 @@
          "status": "done",
          "owner": "Release nimarray 0.1 with a Christmas post",
          "pr": 177
+        },
+        {
+         "id": "ready-made-libraries",
+         "needs": [
+          "c-abi"
+         ],
+         "kind": "tooling",
+         "title": "Ready-made libraries in a release",
+         "what": "Pietro, on 25 December 2026, said yes to libraries to download with each release, as nanuq has them, once the C interface is stable (the post What a first build costs). A workflow that runs when a release is published, builds `libnimarray.a` and `nimarray.h` for Linux and macOS, on Intel and on ARM, runs the C program of `tests/library/` against each, and attaches them. Windows needs another way to keep the two Nim runtimes apart. A nimble package should be able to build the library too: today `tools/library.nim` is only in a checkout. Then look at decision 0087 again: whether the library becomes the default, as decision 0003 has it.",
+         "done_when": "A release has the files, each tested on its own system, and the page Backends says how a program uses one.",
+         "status": "planned"
         },
         {
          "id": "python-package",

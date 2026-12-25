@@ -198,6 +198,27 @@ library's backends and for the others alike. The post
 [An open set of backends](../devlog/an-open-set-of-backends/) shows the macro and what a call
 costs before and after, and [decision 0037](../decisions/) is the choice.
 
+## The CPU backend as a library
+
+The loops of the CPU backend are most of what a first build compiles. They can be compiled once, into a static library with a C
+interface, and linked into every program after that. In a checkout of nimarray:
+
+```sh
+nim r tools/library.nim                    # writes build/libnimarray.a and build/nimarray.h
+nim c -r -d:nimarrayLibrary=$PWD/build/libnimarray.a myprogram.nim
+```
+
+Nothing in the program changes, and the same file serves Nim 2 and Nimony. When to use it:
+
+- **While you write a program**, if first builds are what you wait for: the post [What a first build costs](../devlog/what-a-first-build-costs/) has the times.
+- **Not for the program you ship**, by default. From source, the answers come a little sooner on small arrays, since a call into the library
+  costs more than a call inside the program. On large arrays the difference is mostly in how memory is asked for.
+- **From C**, or from any language that calls C: `nimarray.h` says what each function does, who gives what back, and what is promised about change. An
+  array can stand on memory that you already have, without a copy. `tests/library/client.c` uses all of it.
+
+[Decision 0087](../decisions/) has the choices behind the interface, and waits for Pietro. Linux is tested on every change; macOS is written for and not
+tried yet; Windows is not there. Releases do not have ready-made libraries yet: that is a later step of the [roadmap](../roadmap/).
+
 ## Arraymancer's tensors, as a backend
 
 [Arraymancer](https://github.com/mratsim/Arraymancer) is the tensor library Nim users know. For a program that has it, nimarray has a

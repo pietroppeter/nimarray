@@ -4,6 +4,13 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
+## Unreleased
+
+- **A first release build in a third of the time.** The loops of the CPU backend are in nine files in place of one, which the C compiler takes several
+  at a time (the post *What a first build costs*). They are as fast as before.
+- **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on
+  Nimony. C programs can use it too, with `nimarray.h`, also on memory that they already have (the page *Backends*; decision 0087, proposed).
+
 ## 0.1.2 (25 December 2026)
 
 A second backend that computes, for a program that asks for it. Nothing that a program types has changed, and no answer

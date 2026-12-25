@@ -87,26 +87,26 @@ A walk over an array is regular: it starts somewhere and steps by fixed amounts,
 will touch are known before it moves. They are compared with the length of the row, once:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "proc checkWalk", "const uncounted")
+nbText: source("src/nimarray/backends/cpu/buffers.nim", "proc checkWalk", "const uncounted")
 
 nbText: """
 Then the loop runs with nothing in the way. A loop is written once, as a template that takes the body:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "template runsBy", "template pairs")
+nbText: source("src/nimarray/backends/cpu/buffers.nim", "template runsBy", "template pairs")
 
 nbText: """
 For a body as short as a comparison, C gains a lot when it knows that the items follow each other: it then takes 2, 4 or
 16 of them with one instruction. So there the loop is written four times, and the steps pick one:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "template quickPairs", "# ---- One loop")
+nbText: source("src/nimarray/backends/cpu/buffers.nim", "template quickPairs", "proc bufferLen")
 
 nbText: """
 And this is all that is left of a comparison:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "proc floatComparison", "proc signedComparison")
+nbText: source("src/nimarray/backends/cpu/comparisons.nim", "proc floatComparison", "proc signedComparison")
 
 nbText: table("a million items, ns an item", million, [("`a < b`", "a < b"), ("`a < b` on bytes", "bytes <"),
   ("`abs(a)`", "abs"), ("`sqrt(a)`", "sqrt"), ("`floor(a)`", "floor"), ("`a // b`", "a // b"), ("`where(m, a, b)`", "where"), ("bits of `int64`", "int64 and"),
