@@ -178,5 +178,5 @@ HTML, some of them long.
 
 """
   for p in posts:
-    text.add &"- [{p.title}](devlog/{p.slug}/): {p.kind}, {p.date}. {p.lede}\n"
+    text.add &"- [{p.title}](devlog/{p.slug}/): {(if p.reference.len > 0: p.reference else: p.kind)}, {p.date}. {p.lede}\n"
   put(docsDir / "llms.txt", text)

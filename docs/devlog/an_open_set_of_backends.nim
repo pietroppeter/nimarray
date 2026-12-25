@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 R | An open set of backends | A program can now bring a backend of its own when it is built, and reach it as directly as the library's: a macro writes the branches from a list. What it took on two compilers, and what a call costs before and after.
+## devlog: 24 Dec 2026 R build.6 | An open set of backends | A program can now bring a backend of its own when it is built, and reach it as directly as the library's: a macro writes the branches from a list. What it took on two compilers, and what a call costs before and after.
 ## kind: build
 import std/[strutils, strformat, os, json, tables]
 import nimib

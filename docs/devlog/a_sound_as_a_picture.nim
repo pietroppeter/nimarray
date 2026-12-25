@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 N | A sound as a picture | Two seconds of music as an array of time by pitch, to see and to hear. A Fourier transform in a few lines of nimarray, from scratch; what a picture of a sound cannot show; and how to erase the bass.
+## devlog: 25 Dec 2026 N side.10 | A sound as a picture | Two seconds of music as an array of time by pitch, to see and to hear. A Fourier transform in a few lines of nimarray, from scratch; what a picture of a sound cannot show; and how to erase the bass.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

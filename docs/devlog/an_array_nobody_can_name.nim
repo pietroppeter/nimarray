@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 L | An array nobody can name | In a + b * c the sum is now written over the product, += makes no array, and the recording backend works in blocks. The first way to do it gave wrong numbers and no error: how it was found, and the rule that replaced it.
+## devlog: 25 Dec 2026 L perf.5 | An array nobody can name | In a + b * c the sum is now written over the product, += makes no array, and the recording backend works in blocks. The first way to do it gave wrong numbers and no error: how it was found, and the rule that replaced it.
 ## kind: performance
 import std/[strutils, strformat, os, json, math]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 V | How an optimiser stops | A fit is a walk downhill that ends when it is near enough. How L-BFGS chooses its steps, how far from the bottom scikit-learn stops, and why ours can still end in the same place to eleven digits.
+## devlog: 25 Dec 2026 V research.10 | How an optimiser stops | A fit is a walk downhill that ends when it is near enough. How L-BFGS chooses its steps, how far from the bottom scikit-learn stops, and why ours can still end in the same place to eleven digits.
 ## kind: research
 import std/[strutils, strformat, os, json, math, sequtils]
 import nimib

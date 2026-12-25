@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 S | Fortran 90, the array language in plain sight | In 1991 the oldest language for numbers learned to work on whole arrays. We ran the examples printed in its standard next to nimarray, read the committee's minutes, and found that one of its programs does the opposite of what it says.
+## devlog: 25 Dec 2026 S side.12 | Fortran 90, the array language in plain sight | In 1991 the oldest language for numbers learned to work on whole arrays. We ran the examples printed in its standard next to nimarray, read the committee's minutes, and found that one of its programs does the opposite of what it says.
 ## kind: side
 import std/[strutils, strformat, os, json, sequtils]
 import nimib

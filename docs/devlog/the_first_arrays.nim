@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 N | The first arrays | Fortran gave the array a place in memory in 1956. Iverson's notation gave it a meaning of its own in 1962. The words we use today, rank, shape, axis, stride, broadcast, were picked up on the way, and each has a date.
+## devlog: 24 Dec 2026 N side.4 | The first arrays | Fortran gave the array a place in memory in 1956. Iverson's notation gave it a meaning of its own in 1962. The words we use today, rank, shape, axis, stride, broadcast, were picked up on the way, and each has a date.
 ## kind: side
 import std/[strutils, strformat, json, os, sequtils]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 M | Iverson's examples, run again | Kenneth Iverson closed his Turing lecture of 1979 hoping that others would try his examples in other languages. Twenty-four of them in nimarray, checked against the answers he printed, with a matrix inverse from 1967.
+## devlog: 25 Dec 2026 M side.9 | Iverson's examples, run again | Kenneth Iverson closed his Turing lecture of 1979 hoping that others would try his examples in other languages. Twenty-four of them in nimarray, checked against the answers he printed, with a matrix inverse from 1967.
 ## kind: side
 import std/[strutils, strformat, os, json, sequtils]
 import nimib

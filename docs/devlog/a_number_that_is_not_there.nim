@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 K | A number that is not there | Three ways to say that a value is missing, a sentinel, NaN and a mask: a week of temperatures to tap, a masked array in under forty lines, and the ten months in which NumPy had missing values.
+## devlog: 25 Dec 2026 K side.8 | A number that is not there | Three ways to say that a value is missing, a sentinel, NaN and a mask: a week of temperatures to tap, a masked array in under forty lines, and the ten months in which NumPy had missing values.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

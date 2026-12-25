@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 D | The plan for phase 2 | The rest of the standard, then speed: what we will build, what we will read first, which side quests run beside it, and why in this order.
+## devlog: 25 Dec 2026 D plan.2 | The plan for phase 2 | The rest of the standard, then speed: what we will build, what we will read first, which side quests run beside it, and why in this order.
 ## kind: plan
 import std/[json, os, strformat, strutils, sequtils, tables]
 import nimib

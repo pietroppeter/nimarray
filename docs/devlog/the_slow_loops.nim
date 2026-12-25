@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AN | The slow loops, one reason each | Rounding is 20 times faster, a sum of float32 7 times, repeating items 9 times, with the same bits as before. Six reasons why a plain loop is slow, and what each took to mend.
+## devlog: 25 Dec 2026 AN perf.11 | The slow loops, one reason each | Rounding is 20 times faster, a sum of float32 7 times, repeating items 9 times, with the same bits as before. Six reasons why a plain loop is slow, and what each took to mend.
 ## kind: performance
 import std/[json, math, strformat]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 F | Where arrays are used | Who in Python depends on NumPy and what an array is to each of them, from images to climate; who speaks the Array API standard; and the order of work this suggests for nimarray.
+## devlog: 24 Dec 2026 F research.4 | Where arrays are used | Who in Python depends on NumPy and what an array is to each of them, from images to climate; who speaks the Array API standard; and the order of work this suggests for nimarray.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, sequtils, algorithm, math]
 import nimib
