@@ -360,6 +360,7 @@ def build() -> Cases:
     build_thirty(c)
     build_operators(c)
     build_array_indices(c)
+    build_blocks(c)
     build_elementwise(c)
     build_formula_gaps(c)
     build_shapes(c)
@@ -951,6 +952,34 @@ def build_array_indices(c: Cases):
                     with np.errstate(all="ignore"):
                         out[where] = INPLACE[f](out[where], value)
                     c.add_call(f, f"{label(dt, shape, spec, k)}/{name}", arguments(x, spec, a, b, x2=value), out)
+
+
+def build_blocks(c: Cases):
+    """Every row with every column (decision 0048): `blockAt`, read, written and updated. The block
+    is NumPy's `x[np.ix_(rows, columns)]`; an axis kept, `_`, is all its positions."""
+    at = lambda *v: np.array(v, dtype="int64")
+    mask = lambda *v: np.array(v, dtype=bool)
+    cases = [((3, 4), "a,b", at(2, 0), at(3, 0, 1), (0, 1)), ((3, 4), "a,b", at(1, 1, -1), at(-4, 2), (0, 1)),
+             ((3, 4), "a,b", mask(1, 0, 1), at(1, 2), (0, 1)), ((3, 4), "a,b", mask(1, 0, 1), mask(0, 1, 1, 1), (0, 1)),
+             ((3, 4), "a,b", at(), at(1, 2), (0, 1)), ((2, 3, 4), "a,b", at(1, 0), at(2, 2), (0, 1)),
+             ((2, 3, 4), "_,a,b", at(2, 0), at(3, 1), (1, 2)), ((2, 3, 4), "a,_,b", at(1, 0, 1), at(0, 3), (0, 2)),
+             ((2, 3, 4), "rest,a,b", at(0, 1), mask(1, 0, 0, 1), (1, 2))]
+    for k, (shape, spec, a, b, axes) in enumerate(cases):
+        whole = [np.arange(n) for n in shape]
+        whole[axes[0]], whole[axes[1]] = a, b
+        where = np.ix_(*whole)
+        for dt in ["float64", "int16"]:
+            x = shaped(f"blocks/{dt}/{shape}", dt, shape)
+            label = f"{dt}/{shape_label(shape)}/{spec}#{k}"
+            given = {"x": x, "index": spec, "a": a, "b": b}
+            c.add_call("block_at", label, given, x[where])
+            for name, value in [("number", 7), ("each", shaped(f"blocks/{dt}/each/{k}", dt, x[where].shape))]:
+                out = x.copy()
+                out[where] = value
+                c.add_call("set_block_at", f"{label}={name}", given | {"value": value}, out)
+                out = x.copy()
+                out[where] += value
+                c.add_call("iadd_block_at", f"{label}/{name}", given | {"x2": value}, out)
 
 
 def build_formula_gaps(c: Cases):

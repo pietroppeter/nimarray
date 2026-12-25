@@ -50,8 +50,11 @@ echo table[_, asarray(@[true, false, false, true])]
 # ---- positions
 echo z[argsort(z)]
 echo table[@[2, 0]]
-echo table[@[0, 1, 2], @[3, 0, 1]]
-echo table[@[2, 0]][_, @[3, 0]]
+
+# ---- two-lists
+echo table.pointsAt(@[0, 1, 2], @[3, 0, 1])
+echo table.blockAt(@[2, 0], @[3, 0])
+echo fails(table[@[0, 1, 2], @[3, 0, 1]])
 
 # ---- write-mask
 let relu = copy(z)
@@ -64,6 +67,13 @@ let gains = copy(z)
 gains[gains < 0] *= 10
 gains[@[0, 2]] += 100
 echo gains
+
+# ---- write-two-lists
+let seats = zeros(@[3, 4], dtInt64)
+seats.setPointsAt(@[0, 1, 2], @[3, 0, 1], asarray(@[7, 8, 9]))
+seats.setBlockAt(@[0, 2], @[0, 1], 1)
+seats.blockAt(@[1, 2], @[2, 3]) += 5
+echo seats
 
 # ---- write
 let board = zeros(@[3, 4], dtInt64)

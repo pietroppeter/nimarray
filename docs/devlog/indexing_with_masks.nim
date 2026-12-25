@@ -444,6 +444,10 @@ Decision 0048 is **proposed**. Three points are a matter of taste as much as of 
 ones to look at: `…` with `ellipsis` as its spelling in letters; pairs, and not a block, for
 two arrays; and a recording backend that stops and computes when a mask is read, instead of
 refusing.
+
+**Pietro's answer**, 25 December 2026: neither. He expected a block and was puzzled that the standard picked pairs, so two lists between the brackets are
+refused, and each meaning has a name, `pointsAt` and `blockAt`: "where there was little clarity we go with more clarity. We can always allow the bracket notation later."
+He said nothing against the other two. [Decision 0048](../../decisions/) is accepted so, and the [User guide](../../guide/) shows the two names.
 """, nkQuestion, "For Pietro: decision 0048")
 
 nbText: &"""

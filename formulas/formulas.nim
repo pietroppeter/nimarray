@@ -233,17 +233,17 @@ proc someColumns*(X: Array): Array {.canFail.} =
 
 # formula: marginal-covariance
 proc marginalCovariance*(C, dims: Array): Array {.canFail.} =
-  result = C[dims][_, dims]
+  result = C.blockAt(dims, dims)
 
 # formula: cross-entropy
 proc crossEntropy*(P, y: Array): Array {.canFail.} =
   let rows = arange(shape(P)[0], backend = backend(P))
-  result = -mean(log(P[rows, y]))
+  result = -mean(log(P.pointsAt(rows, y)))
 
 # formula: responsibilities
 proc responsibilities*(R, y: Array): Array {.canFail.} =
   result = zerosLike(R)
-  result[arange(shape(R)[0]), y] = 1
+  result.setPointsAt(arange(shape(R)[0]), y, 1)
 
 # formula: last-axis-steps
 proc lastAxisSteps*(w: Array): Array {.canFail.} =

@@ -177,15 +177,15 @@ items is harmless. In NumPy and in nimarray it is an error. Both are defensible;
 agrees is 0.
 
 **Rows and columns.** `Z (U, W)`, with two lists of positions, is a *block*: these rows, those columns. NumPy takes the two lists in pairs,
-and nimarray follows it for now ([decision 0048](../../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions), which waits for Pietro's review).
+and nimarray has a name for each ([decision 0048](../../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions)).
 """
 
 nbCode:
   let z = arange(35).reshape(@[5, 7])
   let rows = asarray(@[0, 2, 1])
   let cols = asarray(@[1, 0, 2])
-  echo z[rows[_, newaxis], cols]                     # Fortran's Z (U, W): a block
-  echo z[rows, cols]                                 # NumPy's: three items, in pairs
+  echo z.blockAt(rows, cols)                         # Fortran's Z (U, W): a block
+  echo z.pointsAt(rows, cols)                        # NumPy's: three items, in pairs
 
 nbText: &"""
 ## All {functions.len}, against the standard of today
@@ -412,7 +412,7 @@ Nothing changes in `src/`. The lessons are filed or carried out:
 
 1. **A diagonal should be a view**, as Burroughs had it. The step *Products, norms and what needs no decomposition* of the [roadmap](../../roadmap/) now asks for it.
 2. **No `MASK` argument.** The brackets say it for a total and `where` says it per row or per column. The [user guide](../../guide/) now shows the second, which is less obvious.
-3. **`Z (U, W)` as a block has old company**: Burroughs, Fortran 90, and then Julia and R. It is one more fact for the review of decision 0048, against what we chose.
+3. **`Z (U, W)` as a block has old company**: Burroughs, Fortran 90, and then Julia and R. It was one more fact against pairs in the review of decision 0048, which now gives the block a name, `blockAt`.
 4. **A roll is not a `CSHIFT`.** The guide now says which way `roll` turns.
 5. **Run the example, then look at the picture.** The numbers of the Ising program agreed between two languages at every turn, and both were wrong
    about magnets. The [guidelines of side quests](../../side-quests/) say so now.

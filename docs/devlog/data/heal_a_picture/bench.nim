@@ -26,7 +26,7 @@ proc main() {.raises: ArrayError.} =
     let whole = nsEach(1): kept += toFloat(settleWhole(p, hole)[0, 0])
     let closing = nsEach(1): kept += toFloat(close(damaged)[0, 0])
     let loops = nsEach(1): kept += plainSettle(q, missing, next, side, side)
-    let pairs = nsEach(1): kept += toFloat(p[at.r, at.c][0])
+    let pairs = nsEach(1): kept += toFloat(p.pointsAt(at.r, at.c)[0])
     let line = reshape(p, @[-1])
     let flat = at.r * side + at.c
     let taken = nsEach(1): kept += toFloat(take(line, flat)[0])
