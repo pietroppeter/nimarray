@@ -137,10 +137,10 @@ proc buttons*(e: Learner): string =
   proc button(what, label: string; on = false): string =
     "<button type=\"button\" data-do=\"" & what & "\"" & (if on: " class=\"app-on\"" else: "") & ">" & label & "</button>"
   proc row(inside: string): string = "<div class=\"app-buttons\">" & inside & "</div>"
-  row(button("learn", if e.playing: "◼ stop" else: "▶ learn", e.playing) & button("one", "one step") & button("forget", "forget")) &
+  row(button("learn", if e.playing: "◼ stop" else: "▶ learn", e.playing) & button("one", "step") & button("forget", "forget") &
+      button("bend", "bend", e.shape == curved)) &
     row(button("square", "■ add squares", e.brush == 0) & button("disc", "● add discs", e.brush == 1)) &
-    row(button("mixed", "mixed") & button("apart", "street") & button("ring", "ring") & button("clear", "clear") &
-        button("bend", "bend", e.shape == curved)) &
+    row(button("mixed", "mixed") & button("apart", "street") & button("ring", "ring") & button("clear", "clear")) &
     row(button("rate0", "small steps", e.rate == rates[0]) & button("rate1", "good", e.rate == rates[1]) &
         button("rate2", "too big", e.rate == rates[2]))
 
