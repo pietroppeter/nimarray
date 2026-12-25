@@ -1308,12 +1308,12 @@
       },
       {
         "id": "side-watch-it-learn",
-        "next": 2,
         "kind": "side",
         "title": "Watch a regression learn",
         "what": "Proposed by Two ways from here. A logistic regression on points the reader puts on the page with a finger: the line moves while it learns, one step of gradient descent at a time, with nimarray compiled for the browser. A small first look at the usage phase.",
         "done_when": "The post ships, the regression runs in the page, and it says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Watch a line learn from points",
+        "status": "started"
       },
       {
         "id": "side-buddhabrot",
