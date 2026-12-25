@@ -30,6 +30,23 @@ let tally = conformance(bkCpu, quiet = true)
 doAssert tally.errors == 0
 let posts = devlogPosts()
 let differences = parseFile(docsDir / "data" / "two_compilers.json")["findings"].len
+type Asked = tuple[name, nim2, nimony: string]
+var asked: seq[Asked]            # each program of reference/differences starts with the two answers
+for path in walkFiles(docsDir.parentDir / "reference" / "differences" / "*.nim"):
+  let lines = readFile(path).splitLines
+  asked.add (path.splitFile.name, lines[0].split(": ", 1)[1], lines[1].split(": ", 1)[1])
+proc silentLine(name, what: string): string =
+  ## A line for a program that both compilers run, and that prints two different things.
+  const prints = "prints "
+  for p in asked:
+    if p.name == name:
+      doAssert p.nim2.startsWith(prints) and p.nimony.startsWith(prints) and p.nim2 != p.nimony, name
+      return "- " & what & ": **" & p.nim2[prints.len .. ^1] & "** on Nim 2, **" & p.nimony[prints.len .. ^1] & "** on Nimony\n"
+  doAssert false, name
+var silent = 0
+for p in asked:
+  if p.nim2.startsWith("prints ") and p.nimony.startsWith("prints ") and p.nim2 != p.nimony: inc silent
+doAssert silent == 5             # the list below names them all
 let loops = parseFile(docsDir / "devlog" / "data" / "a_plugin_that_knows_arrays" / "measured.json")
 proc nanoseconds(who, formula: string): string =
   ## What the post on the plugin measured, on a million numbers.
@@ -244,8 +261,19 @@ nbText: &"""
 folder, [`compat/`](https://github.com/pietroppeter/nimarray/tree/main/src/nimarray/compat), and every difference we meet gets a row on the page
 [Nim 2 and Nimony](../../two-compilers/): {differences} so far, a few of them about JavaScript.
 
-Some differences are loud: the code does not compile. The ones to write down are quiet. `let x: float = 1/3` compiles on both, but on Nimony the fraction is first
-made with 32 bits, so `x` holds 0.3333333432674408. The page says what to do: write `1.0/3.0`.
+Most rows come with a program of a few lines, {asked.len} of them, so a tool can ask both compilers again when either moves. Usually one compiler refuses the
+program and says why. The dangerous ones are silent: both run, and print different things. These are all we know:
+
+"""
+
+nbText: silentLine("fraction_of_integers", "`let x: float = 1/3`") &
+  silentLine("backwards_end", "`\"abcd\"[0 ..< ^1]`") &
+  silentLine("cast_that_widens", "`cast[int16](-1'i8)`") &
+  silentLine("sine", "`sin(2.5)`") &
+  silentLine("sink_while_lent", "a value lent and given away in one call")
+
+nbText: """
+In the last one it is Nim 2 that is wrong. ([A fresh Nimony, and fifty questions for two compilers](../a-fresh-nimony/) has the whole list.)
 
 Pietro's view is that libraries developed with agents should target both compilers, and have a compatibility layer that points out the differences, so that Nim 2 and
 Nimony can converge. How they converge is decided outside the library. What the library can give is the list, with examples that run.
