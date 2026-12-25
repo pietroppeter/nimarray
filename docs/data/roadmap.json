@@ -902,7 +902,8 @@
         "title": "A sound as a picture",
         "what": "Proposed by Why so many dimensions?. The tune of that post as a spectrogram, an array of time by pitch, drawn on the page. It needs a Fourier transform, the first piece of SciPy this project would port: as a toy in the post's folder if the library has none yet.",
         "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught nimarray.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Draw a spectrogram of a sound"
       },
       {
         "id": "side-photograph",
