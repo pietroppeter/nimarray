@@ -659,7 +659,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   blocks.nim            the blocks of the pages, the pin, and usePage / usePost
   site.nim              the data the living pages share; sitePages, the list of the living pages
   llms.nim              writes llms.txt, the Reference in Markdown and JSON, the coverage map in Markdown
-  review.nim            the review mode (tabelline's, copied unchanged), assets/review.js
+  review.nim            the review mode (tabelline's, changed here), assets/review.js
   data/roadmap.json     the roadmap
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
@@ -825,15 +825,23 @@ nbSave
 
 ## Review mode
 
-- Every page has it (`usePage`, `usePost`): *Version N · updated D* under the lede, and
-  **✎ Review** beside it. The version is the number of commits that changed the page's source,
-  so CI checks out the whole history.
+- Every page has it (`usePage`, `usePost`): *Page revision N · edited D* under the lede,
+  and **✎ Review** beside it. The revision is the number of commits that changed the page's source,
+  so CI checks out the whole history. Say *page revision* wherever a reader sees it: *version* is
+  the library's (Pietro, 25 December 2026).
+- A page can name the library beside it, *Written for nimarray 0.1.0*:
+  `usePage(library = "nimarray " & nimarrayVersion)`. Without it, nothing is shown.
 - Pietro selects text, comments, and exports the comments as Markdown with a YAML block
   (`format: nimib-review/5`). When such an export is pasted in a chat, follow the skill
   `.claude/skills/nimib-review/`.
-- `docs/review.nim` and `docs/assets/review.js` are tabelline's, copied unchanged
-  (`docs/assets/REVIEW_VERSION` has the commit). Do not edit them here: change the review mode
-  in tabelline, then `sh tools/sync_review.sh`.
+- `docs/review.nim` and `docs/assets/review.js` come from tabelline (`docs/assets/REVIEW_VERSION`
+  has the commit) with one change made here: the words *page revision*, and the library's name.
+  Make other changes in tabelline, then `sh tools/sync_review.sh`, which stops, and copies
+  nothing, while tabelline's copy lacks this one. A single review mode in nimib is planned to replace
+  the copies.
+- The export's `version:` field and the keys of the comments stored in a browser
+  (`nimib-review:<page>@v<N>`) keep the older word: the skill reads the first, and a new key would
+  lose the comments a reader has not exported yet.
 
 ## Tone and privacy
 
