@@ -1,7 +1,7 @@
 # A choice the side quest `side-array-plugin` made for Pietro while he was away: open to his review.
 - at: 2026-12-25 01:05
   phase: 2
-  about: library
+  about: speed
   context: "A Nimony plugin can turn a whole expression into one loop: six times faster on twelve operations, but it fits 9 expressions of the 24 in our formulas, and exists on one compiler only."
   decision: "The library carries no plugin; one loop for a whole expression stays a toy, and would have to work on both compilers and be asked for by name."
   kind: design

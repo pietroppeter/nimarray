@@ -63,7 +63,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   reached, with the proof run on the page; it looks back at the phase (what went well, what
   was messy, and the changes to this file that follow, made in the same pull request); and it
   looks at the split into phases as a whole (decision 0043): the next phase has a goal, a
-  milestone and a plan step when it ends. What the next phase does in detail is in the article
+  milestone and a plan step when it ends. The look back has a short section on
+  the human decisions of the phase: `nbHumanDecisions 2` lists them, and a few sentences review
+  them, such as what was sent back twice, what was reversed, and what was left to the agents and
+  still waits for him (Pietro, 25 December 2026; decision 0044). What the next phase does in detail is in the article
   of that plan step, which the post links and does not repeat (decision 0050). While a phase runs, a new step goes to the
   phase it belongs to, not to the one under way, unless the milestone needs it.
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
@@ -622,18 +625,18 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   against the thread's own view; the recommendation comes only after his answers; his answers
   go in the record in his words. Anything else gets a recommendation and a plain question.
 
-- **The human decisions are recorded too** (decision 0044; Pietro chose the classes, who records is
-  in use, and proposed until he reviews it): when
-  Pietro decides, reverses or sends back something, the thread that hears it adds an entry in its
+- **The human decisions are recorded too** (decision 0044): when Pietro decides, reverses or sends back something, the thread that hears it adds an entry in its
   next pull request, in a file of its own, `docs/data/human_decisions/<yyyy-mm-dd>-<step id>.yaml`.
   A decision taken in the project's chat is recorded by the thread it affects, or else by the one
   that keeps the roadmap. An entry is short: `at` (UTC), `phase`, `about`, `context`, `decision`
   (a summary, not his words), `kind` and `weight`, and when they apply `toward`, `asked`,
-  `reverses`, `corrects`, `record`, `source`. `classes.yaml` in that folder says what each class
-  means. Accepting the recommended option is an entry of weight `ok`; a choice the agents make
+  `reverses`, `corrects`, `record`, `source`. `about`, `kind`, `weight` and `toward` are enums of
+  `tools/humandecisions.nim`: a word that is not there fails the check, which lists the ones there
+  are. `classes.yaml` in that folder says what each means. A new subject is added in both places,
+  when none fits. Accepting the recommended option is an entry of weight `ok`; a choice the agents make
   because he handed it to them is `handed`, never `own` or `chose`. Nothing personal goes in it.
   `nim r tools/humandecisions.nim --check` (in CI) checks the entries, and the page *Human
-  decisions* shows them. The post that ends a phase reads them for its look back.
+  decisions* shows them.
 
 ## A devlog post
 
@@ -698,7 +701,7 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`, and
+  `nbCards`/`nbCard`, `nbFold`, `nbHumanDecisions`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`, and
   `nbInteractive` with `nbAppScript` for a figure that answers when pressed: its code is Nim,
   compiled with `nim js` when the page is built and inlined, never JavaScript written by hand. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,

@@ -1,7 +1,7 @@
 # Choices the step `masks` made for Pietro while he was away: open to his review.
 - at: 2026-12-24 22:55
   phase: 2
-  about: library
+  about: brackets
   context: "Research had proposed what an array between the brackets means, and three of its points were left for him: two lists of positions as pairs or as a block, a mask read on a backend that records, and how the ellipsis is typed."
   decision: "Built as proposed: pairs, as in NumPy; the recording backend computes and goes on; the ellipsis is `…`, or `ellipsis` in letters."
   kind: design
@@ -10,7 +10,7 @@
   record: "0048"
 - at: 2026-12-24 22:55
   phase: 2
-  about: library
+  about: brackets
   context: "What a mask reads is a copy, so a change to it could be lost without a word, as `a[mask][0] = 1` is in NumPy."
   decision: "A write through the brackets changes the array or fails: `a[mask] += 1` is written back, and a write into a picked copy is an error."
   kind: design

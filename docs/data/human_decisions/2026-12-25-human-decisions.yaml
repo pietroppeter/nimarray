@@ -1,0 +1,31 @@
+# Pietro's review of the human decisions, the morning after.
+- at: 2026-12-25 05:25
+  phase: 2
+  about: framework
+  context: "Who records a decision was in use since the evening before, and waited for his review."
+  decision: "Each thread records what it hears."
+  kind: rule
+  weight: ok
+  toward: factory
+  record: "0044"
+  source: SxKncYWTyyuvjz23qP7C87
+- at: 2026-12-25 05:25
+  phase: 2
+  about: framework
+  context: "The post that closes a phase looked back at it, and read the human decisions only if its author thought of it."
+  decision: "That post has a short section that lists and reviews the human decisions of the phase."
+  kind: rule
+  weight: own
+  toward: factory
+  record: "0044"
+  source: SxKncYWTyyuvjz23qP7C87
+- at: 2026-12-25 05:25
+  phase: 2
+  about: framework
+  context: "The kinds and the weights were text, checked against a list; the subject was free text, and had grown to 33 different words."
+  decision: "What can be an enum becomes one."
+  kind: review
+  weight: own
+  toward: nim
+  corrects: "fields of text that hold one of a few words"
+  source: SxKncYWTyyuvjz23qP7C87
