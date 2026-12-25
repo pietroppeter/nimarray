@@ -15,6 +15,8 @@
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
 ## - `nbArray a, caption`: a nimarray array, drawn by the library
 ## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
+## - `nbHowMade text`: the fold *How this picture was made* under a drawing: the steps in words, the
+##   code (`codeOf(file, names)` takes it from the file that has it) and the references
 ## - `nbShown code, printed`: Nim code and what it prints, run elsewhere (the user guide's examples)
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
@@ -563,6 +565,52 @@ template nbFigure*(tcaption: string, body: untyped) =
   let figureSvg: string = block:
     body
   nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
+
+proc declares(line, name: string): bool =
+  ## Whether a line without indentation starts the declaration of `name`, or starts with `name` itself.
+  var rest = line
+  for word in ["proc ", "func ", "template ", "macro ", "iterator ", "let ", "const ", "var ", "type "]:
+    if line.startsWith(word):
+      rest = line[word.len .. ^1]
+      break
+  rest.startsWith(name) and (rest.len == name.len or rest[name.len] notin IdentChars or name[^1] notin IdentChars)
+
+proc declaration(lines: seq[string]; name, file: string): string =
+  ## A declaration of a Nim file, as it is written there, with the lines indented under it.
+  var i = 0
+  while i < lines.len and not lines[i].declares(name): inc i
+  doAssert i < lines.len, "codeOf: " & file & " has no " & name
+  result = lines[i]
+  for j in i + 1 ..< lines.len:
+    if lines[j].len > 0 and lines[j][0] notin {' ', ')', ']', '}'}: break
+    result.add "\n" & lines[j]
+  result = result.strip(leading = false)
+
+proc codeFrom*(notebook, file: string; names: varargs[string]): string =
+  ## What `codeOf` gives, for the notebook at the path `notebook`.
+  let data = notebook.parentDir / "data" / notebook.splitFile.name / file
+  let full = if file.len == 0: notebook elif fileExists(data): data else: repoDir / file
+  doAssert fileExists(full), "codeOf: no file " & file
+  let path = full.relativePath(repoDir).replace('\\', '/')
+  let lines = readFile(full).splitLines
+  var parts: seq[string] = @[]
+  for name in names: parts.add declaration(lines, name, path)
+  let where = if file.len == 0: "In the notebook of this page" else: "In"
+  &"\n{where} [`{path.extractFilename}`]({repoUrl}/blob/main/{path}):\n\n```nim\n" & parts.join("\n\n") & "\n```\n"
+
+template codeOf*(file: string; names: varargs[string]): string =
+  ## Declarations of a Nim file as Markdown: a link to the file and their code, read when the page
+  ## is built, so it is the code that ran. `file` is in the post's data folder, or a path from the
+  ## root of the repository; `""` is the notebook itself. A name is a procedure, a type or a value
+  ## declared at the start of a line.
+  codeFrom(nb.doc.thisFile.string, file, names)
+
+template nbHowMade*(ttext: string) =
+  ## The fold under an interesting picture that says how it was made (Pietro, 25 December 2026):
+  ## Markdown with the steps in words, the code (`codeOf`) and the references. A picture of
+  ## `nbFigure` shows its code already.
+  nbFold "How this picture was made":
+    nbText ttext
 
 newNbBlock(NbShown):
   code: string
