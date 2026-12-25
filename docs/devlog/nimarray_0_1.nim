@@ -78,7 +78,7 @@ nbInteractive("flake", firstPanel(), "[How it grows, line by line](#a-snowflake-
 
 nbFold "How this picture was made":
   nbText """
-The crystal itself, its two rules and its weather, is explained in [section 4](#a-snowflake-line-by-line). This is what the app does around it.
+The crystal itself, its two rules and its weather, is explained in [section 10](#a-snowflake-line-by-line). This is what the app does around it.
 
 **1. The drawing.** A mask picks the cells of ice, arithmetic on arrays places them, and each becomes a hexagon in one of six shades. The more water it holds, the paler it is:
 """ & codeOf("picture.nim", "ice") & """
@@ -167,7 +167,7 @@ nbText: &"""
 **And from Python**, as a preview: scikit-learn's own logistic regression already runs on nimarray arrays, with Arraymancer behind them if you like, and finds the same coefficients as with NumPy. It was run from a build made by hand: there is no Python package yet, but
 [here is how it works](../nimarray-for-python/#with-arraymancer-behind-it).
 
-It is an experiment, and it is young: [section 8](#what-it-cannot-do-yet) says what is missing.
+It is an experiment, and it is young: [section 7](#what-it-cannot-do-yet) says what is missing.
 
 ## Why I made it
 
@@ -227,74 +227,6 @@ The other thing AI is particularly good at is research, and explaining what it f
 """
 
 nbText: """
-## A snowflake, line by line
-
-Back to the crystal at the top of the page: this is all of it, and a good way to see what working with arrays is like.
-
-Take a floor of hexagonal tiles in damp air, each tile with a little water. One tile in the middle is ice. The two rules of Clifford Reiter's model (2005) grow a crystal from it:
-
-1. **Ice, and every tile that touches ice, keeps its water**, and gets a little more from above and below.
-2. **All other water spreads out**, each tile sharing with its six neighbours.
-
-A tile with one unit of water or more is ice. The tips of the crystal reach into damp air and grow fast. The bays between them
-have used up theirs. That is all it takes to get arms, and arms on the arms.
-
-### The floor
-
-How far is each tile from the middle? A column of rows and a row of columns, added together, make the whole floor. That is **broadcasting**:
-"""
-
-nbCode:
-  let row = arange(7).reshape(@[7, 1]) - 3
-  let col = arange(7).reshape(@[1, 7]) - 3
-  let far = (abs(row) + abs(col) + abs(row + col)) / 2
-  echo far[3, _]                    # the row through the middle
-
-nbFigure "How many tiles away from the middle, on a floor of seven by seven":
-  draw(astype(far, dtInt64))
-
-nbText: """
-The hexagons are stored in a square, each row pushed half a tile sideways. The six 1s around the 0 are the neighbours of the middle.
-
-### The neighbours
-
-To ask every tile about its neighbours, slide the whole floor by one and add. No loop, and no index to get wrong:
-
-""" & codeOf("flake.nim", "around") & """
-
-### The two rules
-
-The questions are **masks**, arrays of true and false, and `where` chooses with them. This is the whole step:
-
-""" & codeOf("flake.nim", "grow") & """
-
-`touched` is the first rule, the average is the second. The line with `f.far` keeps the air damp at the edge.
-
-### The weather
-
-A real snowflake falls through changing air, and all its arms meet the same changes. Here the changes come from your text. nimarray has NumPy's
-`RandomState`, so the same seed draws the same numbers. The text becomes the seed, and the seed draws how damp the air is at twelve distances from the middle:
-""" & codeOf("flake.nim", "weatherOf") & """
-
-Three such numbers, from another seed:
-"""
-
-nbCode:
-  let rng = randomState(2026)
-  echo rng.uniform(0.36, 0.6, @[3])
-
-nbText: """
-### The same crystal in Python
-
-NumPy grew five of these crystals with the same steps. The page compares them now, as it is built:
-"""
-
-nbCode:
-  echo checkFlakes()
-
-nbText: """
-Hundreds of steps on 14,641 tiles, and the sum of all the water is the same to the last bit. It is also the same on Nimony and in JavaScript.
-
 ## A tour of what it does today
 
 ### Draw what you have
@@ -503,6 +435,76 @@ Right now it is evolving a lot, so it is not easy to contribute code.
 To start, there is the [user guide](../../guide/), whose examples run in the page, and [Coming from NumPy](../../guide/#coming-from-numpy), on what is spelled differently.
 
 And if you grow a snowflake you like, pass its text on: it grows the same one for everybody. Merry Christmas! ❄
+"""
+
+nbText: """
+## A snowflake, line by line
+
+Back to the crystal at the top of the page: this is all of it, and a good way to see what working with arrays is like.
+
+Take a floor of hexagonal tiles in damp air, each tile with a little water. One tile in the middle is ice. The two rules of Clifford Reiter's model (2005) grow a crystal from it:
+
+1. **Ice, and every tile that touches ice, keeps its water**, and gets a little more from above and below.
+2. **All other water spreads out**, each tile sharing with its six neighbours.
+
+A tile with one unit of water or more is ice. The tips of the crystal reach into damp air and grow fast. The bays between them
+have used up theirs. That is all it takes to get arms, and arms on the arms.
+
+### The floor
+
+How far is each tile from the middle? A column of rows and a row of columns, added together, make the whole floor. That is **broadcasting**:
+"""
+
+nbCode:
+  let row = arange(7).reshape(@[7, 1]) - 3
+  let col = arange(7).reshape(@[1, 7]) - 3
+  let far = (abs(row) + abs(col) + abs(row + col)) / 2
+  echo far[3, _]                    # the row through the middle
+
+nbFigure "How many tiles away from the middle, on a floor of seven by seven":
+  draw(astype(far, dtInt64))
+
+nbText: """
+The hexagons are stored in a square, each row pushed half a tile sideways. The six 1s around the 0 are the neighbours of the middle.
+
+### The neighbours
+
+To ask every tile about its neighbours, slide the whole floor by one and add. No loop, and no index to get wrong:
+
+""" & codeOf("flake.nim", "around") & """
+
+### The two rules
+
+The questions are **masks**, arrays of true and false, and `where` chooses with them. This is the whole step:
+
+""" & codeOf("flake.nim", "grow") & """
+
+`touched` is the first rule, the average is the second. The line with `f.far` keeps the air damp at the edge.
+
+### The weather
+
+A real snowflake falls through changing air, and all its arms meet the same changes. Here the changes come from your text. nimarray has NumPy's
+`RandomState`, so the same seed draws the same numbers. The text becomes the seed, and the seed draws how damp the air is at twelve distances from the middle:
+""" & codeOf("flake.nim", "weatherOf") & """
+
+Three such numbers, from another seed:
+"""
+
+nbCode:
+  let rng = randomState(2026)
+  echo rng.uniform(0.36, 0.6, @[3])
+
+nbText: """
+### The same crystal in Python
+
+NumPy grew five of these crystals with the same steps. The page compares them now, as it is built:
+"""
+
+nbCode:
+  echo checkFlakes()
+
+nbText: """
+Hundreds of steps on 14,641 tiles, and the sum of all the water is the same to the last bit. It is also the same on Nimony and in JavaScript.
 """
 
 nbText: &"""
