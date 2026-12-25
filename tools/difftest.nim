@@ -125,6 +125,25 @@ proc selfTest*(): int =
   check(parseReference(text & "surprise 1\n").problems.len == 1, "an unknown line is reported", result)
   check(parseReference(text & "case broken\nout float64 2 : 0000000000000000\n").problems.len == 1,
         "a wrong number of elements is reported", result)
+  # a case with several answers, and the distance between two answers of an optimiser
+  let fit = parseReference("nimarray-reference 1\nscikit-learn 0\nfunction fit\ncase tiny\narg seed int 1\n" &
+    "answer coef float64 2 : 4000000000000000 3ff0000000000000\nanswer steps int64 - : 7\nend\n")
+  check(fit.problems.len == 0 and fit.cases.len == 1 and fit.scikitLearn == "0", "a case with several answers is read", result)
+  if fit.cases.len == 1:
+    let coef = answer(fit.cases[0], "coef")
+    check(coef.f[0] == 2.0 and answer(fit.cases[0], "steps").i[0] == 7'i64, "an answer is found by its name", result)
+    check(answer(fit.cases[0], "cost").dtype == "", "an answer that is not there is empty", result)
+    var other = coef
+    check(apart(other, coef) == 0.0, "an answer is no distance from itself", result)
+    other.f[1] = 1.5
+    check(apart(other, coef) == 0.25, "a half away, where the largest number is two, is a quarter", result)
+    other.f[1] = notANumber()
+    check(apart(other, coef) == farUlp, "a NaN is far from every answer", result)
+    other = coef
+    other.shape = @[1, 2]
+    check(apart(other, coef) == farUlp, "another shape is far", result)
+  check(parseReference("function fit\ncase none\nend\n").problems.len == 1, "a case without an answer is reported", result)
+  check(parseReference("function fit\ncase cut\nanswer x int64 - : 1\n").problems.len == 1, "a case without its end is reported", result)
 
   # distances along the floats
   check(ulpDistance(1.0, float64FromHex("3fefffffffffffff", ok), false) == 1.0,

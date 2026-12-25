@@ -37,7 +37,8 @@ The [roadmap](roadmap/) says what each step does and when it is done.
 
 nimarray follows {pin.link}. The standard says which functions an array library has, and NumPy
 says which values they return: when nimarray and NumPy disagree, nimarray is wrong. Every test
-runs on both compilers.
+runs on both compilers. Whole programs written with it, such as a regression, are measured against
+scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}.
 
 ## Why
 

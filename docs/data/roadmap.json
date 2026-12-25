@@ -533,7 +533,6 @@
       "goal": "The phase after phase 2 (Pietro, 25 December 2026; decision 0066): it kept its number, 4, so that older pages still mean what they say. A usage phase: the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
       "open": [
         "Which piece of SciPy: the step of that name tries two or three.",
-        "Where the two examples live: the step Answers of scikit-learn and SciPy to compare with decides it, with a record.",
         "Where the formulas that skip a missing number live. scikit-learn writes a missing value as NaN, and SciPy's statistics take nan_policy (propagate, omit, raise). The array has no missing values (decision 0057, proposed), so these are formulas with isnan and where: beside the two examples, or in a module of their own (the side quest A number that is not there)."
       ],
       "order": [
@@ -619,8 +618,10 @@
           "title": "Answers of scikit-learn and SciPy to compare with",
           "what": "The referee's way, for whole programs: scikit-learn and SciPy at a pinned version fit and compute on small data, and their answers are kept in files that CI reads without running Python. The data (made from a seed, with nothing downloaded), the coefficients, the loss and the number of steps of a logistic regression with a few settings, and a place for the piece of SciPy. It also decides where the examples live, beside src/ and never imported by it, and writes the record.",
           "done_when": "The files are written by a script, a test reads them on the three targets, the pin shows both versions, and the record says where the examples live.",
-          "status": "started",
-          "owner": "Keep scikit-learn and SciPy answers"
+          "status": "done",
+          "owner": "Keep scikit-learn and SciPy answers",
+          "post": "two-answers-for-every-fit",
+          "pr": "PRNUM"
         },
         {
           "id": "optimiser",
@@ -630,7 +631,7 @@
           ],
           "kind": "build",
           "title": "An optimiser",
-          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression.",
+          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. It lives in examples/scipy/ (decision 0067, proposed). reference/scipy/optimize.nim has three such functions with SciPy's own walk, and reference/scikit_learn/logistic_regression.nim the lowest point of ten regressions.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -642,7 +643,7 @@
           ],
           "kind": "build",
           "title": "A piece of SciPy, on nimarray",
-          "what": "The function the research chose, written on arrays as a user would write it, with SciPy's values.",
+          "what": "The function the research chose, written on arrays as a user would write it, with SciPy's values. It lives in examples/scipy/; its cases go in tools/fits.py first.",
           "done_when": "SciPy's values within the tolerance the research measured, on the three targets, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -653,7 +654,7 @@
           ],
           "kind": "build",
           "title": "A logistic regression, in scikit-learn's style",
-          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding.",
+          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. It lives in examples/scikit_learn/. Its answers are in reference/scikit_learn/logistic_regression.nim: start from `lossAt` and `slopeAt`, which need no optimiser (tests/test_fits.nim has the formula). `expit` and `logsumexp`, with their hard cases, are in reference/scipy/special.nim. scikit-learn 1.10 calls the penalty `alpha`; `C` is on its way out.",
           "done_when": "scikit-learn's coefficients as close as the research says, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },

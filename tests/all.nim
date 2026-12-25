@@ -19,6 +19,7 @@ import test_shapes
 import test_referee
 import test_attributes
 import test_formulas
+import test_fits
 import test_draw
 import test_open
 import test_random
@@ -26,4 +27,4 @@ import test_reuse
 import test_tape
 import test_pieces
 
-echo "ok: 22 test files"
+echo "ok: 23 test files"

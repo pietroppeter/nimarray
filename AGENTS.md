@@ -16,8 +16,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The interface and the reference implementation also run on Nim's JavaScript backend, `nim js`
   (decision 0008), so an array can live in a web page.
 - The reference is pinned in `reference/PIN`: the version of the
-  [Array API standard](https://data-apis.org/array-api/latest/), of NumPy, of Nim, and the commit
-  of Nimony. Every page shows the pin in its footer, read from that file.
+  [Array API standard](https://data-apis.org/array-api/latest/), of NumPy, of SciPy and scikit-learn (what
+  the programs of `examples/` are compared with), of Nim, and the commit of Nimony. Every page shows the pin in its footer, read from that file.
 - The standard says which functions exist, their names (in camelCase here), arguments and rules.
   One name is not: `var` is a word of Nim's, so it is `variance` (decision 0045). NumPy says the values. When nimarray and NumPy disagree on a value, nimarray is wrong, unless
   a decision record says the difference is wanted (decision 0004).
@@ -388,6 +388,23 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   it in `tools/formulas.py`, run the script, write it in `formulas/formulas.nim` with its
   branch in `compute`, and update the counts in the test.
 
+## Examples: programs written with nimarray
+
+- A piece of scikit-learn or of SciPy written with nimarray is an example (decision 0067, proposed): `examples/scikit_learn/`,
+  `examples/scipy/`, a module for each piece. It imports `nimarray` and what a user may import, never
+  a module marked *Internal* nor a backend's; `src/` never imports it. What it needs and the library lacks is a gap to write
+  down, not a reason to reach inside.
+- **The answers come first.** `uv run tools/fits.py` asks scikit-learn and SciPy at the pin and writes
+  `reference/scikit_learn/` and `reference/scipy/`, one Nim module for each piece, at the path the example has. To add a
+  piece: a function in the script that returns its cases, and a line in `FILES`. A case with several answers has an
+  `answer` line for each, by name, and ends with `end`; `answer(c, "coef")` of `tools/referee.nim` reads one.
+- **A fit has two answers in the files**: where scikit-learn stopped (`coef`, `intercept`, `loss`, `steps`), and the lowest
+  point of the loss (`lowestCoef`, `lowestIntercept`, `lowestLoss`), found with 50 digits. At its defaults
+  scikit-learn stops about 3 parts in 10,000 away from the lowest point, so an optimiser of ours is held to the
+  lowest point, and only loosely to scikit-learn's numbers. `apart(got, want)` is the distance; the caller says how
+  much is allowed, and why. Check `lossAt` and `slopeAt` first: the formula at a given point, with no optimiser in the way.
+- An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
+
 ## The API reference
 
 - The page *Reference* (`docs/api.nim`) is made from the source by `tools/apidoc.nim` when the
@@ -522,7 +539,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -570,6 +587,9 @@ reference/values/       NumPy's values, a Nim module per function (written by to
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
 reference/orders.nim    the order NumPy's answers lie in memory (written by tools/orders.py)
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
+reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
+reference/scipy/        SciPy's answers, the same way
+examples/               programs written with nimarray, a folder per library they follow (from the step An optimiser on)
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
@@ -578,6 +598,7 @@ tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_revi
   chains.py             asks NumPy and writes reference/chains.nim (uv)
   orders.py             asks NumPy and writes reference/orders.nim (uv)
   formulas.py           the formulas in NumPy: asks for their values, writes reference/formulas.nim and formulas/formulas.json (uv)
+  fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
   conformance.nim       the referee's cases on every backend, and the promotion table

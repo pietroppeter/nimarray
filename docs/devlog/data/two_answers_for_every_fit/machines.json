@@ -1,0 +1,127 @@
+{
+ "about": "How far the answers move with the machine, and how far scikit-learn stops from the lowest point: written by machines.py.",
+ "machines": [
+  {
+   "machine": "the settings of the script again",
+   "same files": 3,
+   "files": 3,
+   "fits": 0.0,
+   "lowest points": 0.0,
+   "probabilities": 0.0,
+   "descents": 0.0,
+   "steps that changed": 0
+  },
+  {
+   "machine": "as this machine is",
+   "same files": 1,
+   "files": 3,
+   "fits": 7.265170688252517e-14,
+   "lowest points": 0.0,
+   "probabilities": 9.532941004302292e-15,
+   "descents": 3.5896736410077676e-10,
+   "steps that changed": 0
+  },
+  {
+   "machine": "a matrix library for 2008",
+   "same files": 1,
+   "files": 3,
+   "fits": 7.990525196639636e-14,
+   "lowest points": 0.0,
+   "probabilities": 8.261882203728652e-15,
+   "descents": 4.929539460573151e-10,
+   "steps that changed": 0
+  },
+  {
+   "machine": "NumPy without AVX2",
+   "same files": 1,
+   "files": 3,
+   "fits": 7.265170688252517e-14,
+   "lowest points": 0.0,
+   "probabilities": 9.532941004302292e-15,
+   "descents": 3.5896736410077676e-10,
+   "steps that changed": 0
+  },
+  {
+   "machine": "no fused product and sum in the C library",
+   "same files": 1,
+   "files": 3,
+   "fits": 7.265170688252517e-14,
+   "lowest points": 0.0,
+   "probabilities": 9.532941004302292e-15,
+   "descents": 3.589634783207021e-10,
+   "steps that changed": 0
+  },
+  {
+   "machine": "the last three at once",
+   "same files": 1,
+   "files": 3,
+   "fits": 7.990525196639636e-14,
+   "lowest points": 0.0,
+   "probabilities": 8.261882203728652e-15,
+   "descents": 4.936000957725949e-10,
+   "steps that changed": 0
+  }
+ ],
+ "fits": [
+  {
+   "case": "two-classes",
+   "steps": 7,
+   "far": 0.0003568461547882615,
+   "loss above": 2.769864987373083e-08
+  },
+  {
+   "case": "no-intercept",
+   "steps": 4,
+   "far": 0.00034743656470492763,
+   "loss above": 1.0193229704746898e-08
+  },
+  {
+   "case": "weak-penalty",
+   "steps": 7,
+   "far": 0.0002079261059627771,
+   "loss above": 1.0132103156479388e-08
+  },
+  {
+   "case": "strong-penalty",
+   "steps": 7,
+   "far": 3.509025521965254e-05,
+   "loss above": 4.243250195656856e-11
+  },
+  {
+   "case": "no-penalty",
+   "steps": 4,
+   "far": 0.0003142268840539562,
+   "loss above": 1.3990575697953034e-08
+  },
+  {
+   "case": "uneven-columns",
+   "steps": 45,
+   "far": 0.00030732004755762123,
+   "loss above": 5.998042063026787e-10
+  },
+  {
+   "case": "three-classes",
+   "steps": 8,
+   "far": 0.00034043735042943397,
+   "loss above": 2.5101260403559422e-08
+  },
+  {
+   "case": "three-classes-no-intercept",
+   "steps": 7,
+   "far": 0.00016388400315788887,
+   "loss above": 1.8841689430892927e-08
+  },
+  {
+   "case": "closer",
+   "steps": 11,
+   "far": 5.419667070089263e-10,
+   "loss above": 5.551115123125783e-17
+  },
+  {
+   "case": "three-steps",
+   "steps": 3,
+   "far": 0.038323980173272335,
+   "loss above": 0.000903229400896266
+  }
+ ]
+}
