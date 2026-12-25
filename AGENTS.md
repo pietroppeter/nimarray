@@ -588,6 +588,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
      script of the cloud environment, which Pietro approves.
 - **A compatibility piece is checked too when the pin moves**: one that upstream now has is removed (it becomes an
   ambiguous call otherwise). A new difference gets its program in `reference/differences/` in the pull request that finds it.
+- **What could go upstream is on the page *Upstream debt*** (decision 0082; `docs/data/upstream.json`), by the project it could go to. A pull request
+  that works around another project where a change there would remove the workaround, or copies a piece from a sister project, adds an
+  item; a file marked `## upstream:` must be in one, or the page does not build. When a pin moves, look at that
+  project's items again: one that landed takes our copy with it. The page only tracks: what is sent is Pietro's choice.
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
@@ -697,6 +701,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/human_decisions/ his decisions, in YAML: classes.yaml, and a file per step that recorded some
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
+  upstream.nim          the page Upstream debt: what could move to another project, from data/upstream.json
   switches.nim          the page Switches: the compile switches the library reads
   backends.nim          the page Backends: the ones there are, what each can do, how a program adds one
   devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
@@ -840,7 +845,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, user guide, roadmap, coverage map, benchmark, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, human decisions, this one)
+- A living page (home, user guide, roadmap, coverage map, benchmark, reference, backends, side quests, Nim 2 and Nimony, upstream debt, switches, decisions, human decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
