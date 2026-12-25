@@ -13,7 +13,7 @@ import data/a_logistic_regression_like_scikit_learns/[digits, pictures]
 nbInit
 nb.usePost()
 nb.builtWith("examples/scikit_learn/logistic_regression.nim", "The regression, whole.")
-nb.builtWith("examples/scipy/special.nim", "The four functions between scores and probabilities.")
+nb.builtWith("examples/scipy/special.nim", "The functions between scores and probabilities.")
 nb.builtWith("tests/test_logistic_regression.nim", "The test beside scikit-learn, on the three targets.")
 nb.builtWith("reference/scikit_learn/logistic_regression.nim", "scikit-learn's answers for the nine fits.")
 
@@ -98,7 +98,7 @@ The formulas fit in a line. What `largest` does is what makes them safe: `exp(10
 
 Two details are there because of what we found before:
 
-- The textbook writes the surprise with `log(p)`, and `p` can be 0. That gave NaN in an ordinary fit. `logaddexp(0.0, z) - Y * z` is the same quantity and has no such place.
+- The textbook writes the surprise with `log(p)`, and `p` can be 0. That gave NaN in an ordinary fit. `logaddexp(0.0, z) - Y * z` is the same quantity and has no such place. The code above gets it together with the probabilities, from [one exponential](../where-a-fit-spends-its-time/).
 - The slope is `off`, how wrong each probability is, carried back to the coefficients by a matrix product. One line serves two classes and ten.
 
 **Fitting** checks what it was given, counts the classes and hands the walk to [the optimiser](../an-optimiser-beside-scipys/):
