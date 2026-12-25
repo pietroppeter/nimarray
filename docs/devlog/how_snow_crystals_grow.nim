@@ -558,6 +558,20 @@ and argues that the flips of the diagram come from how the top layers of the ice
 cellular automaton takes those measurements in. That is where the question stands: the six corners are understood,
 the branches are understood, and why −5 °C gives needles is argued about.
 
+Libbrecht himself deserves a paragraph, because so much of this page passes through him. He did not start with
+snow: born in Fargo, North Dakota, he studied at Caltech, wrote a thesis at Princeton on the shape of the Sun, and
+has been a professor of physics at Caltech since 1984, with work on the oscillations of the Sun, on cold atoms and
+on the detection of gravitational waves before he turned to ice. He photographs snow crystals through a
+microscope. Four of his photographs were the United States' winter
+stamps of 2006, about three billion of them, and Sweden printed others when he received the Lennart Nilsson Award
+for scientific photography in 2010; his book *The Snowflake* won a National Outdoor Book Award, and he advised the
+makers of the film *Frozen* on its snowflakes. In his laboratory he grows what he calls *designer snowflakes*, and
+since he can keep the air the same in two places, [*identical-twin* snowflakes](https://www.snowcrystals.com/identicaltwins/identicaltwins.html):
+two crystals that grow side by side, in a quarter of an hour, into nearly the same shape. "No two alike? Not any
+more", his page says, and it is the section on noise of this post seen from the other side: give two crystals the
+same weather, and they come out alike. His site, [snowcrystals.com](https://www.snowcrystals.com/), has the
+photographs, films of crystals growing, a guide to the kinds of snowflakes and the science told for everybody.
+
 The people of the models, since a field is its people:
 
 | Who | Where | What |
@@ -669,8 +683,9 @@ Named and not read: Norman Packard, *Lattice models for solidification and aggre
 L. Sander, Physical Review Letters 47 (1981); W. Mullins and R. Sekerka, Journal of Applied Physics 34 (1963) and
 35 (1964); U. Nakaya, *Snow Crystals: Natural and Artificial* (1954); G. Demange and others, npj Computational
 Materials 3 (2017); W. Bentley and W. Humphreys, *Snow Crystals* (1931). Kenneth Libbrecht's site,
-[snowcrystals.com](https://www.its.caltech.edu/~atomic/snowcrystals/), has the photographs that no model matches
-yet.
+[snowcrystals.com](https://www.snowcrystals.com/), has the photographs that no model matches yet; its home page
+and its page on identical-twin snowflakes were read for the paragraph about him, and what is said of his life is
+from [Wikipedia](https://en.wikipedia.org/wiki/Kenneth_G._Libbrecht).
 """
 
 nbAppScript "data/how_snow_crystals_grow/app.nim"
