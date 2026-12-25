@@ -1613,6 +1613,15 @@
         "what": "Asked by Pietro (25 December 2026), for later. Phil Wang (lucidrains) wrote a small GPT for Arraymancer: a character model that learns to write like Shakespeare (examples/ex08_transformer_shakespeare.nim, pull requests 695 and 696, October and November 2026). Write the same model with nimarray's functions, so that it runs on every backend, and explain each piece from scratch: the embedding, attention with its mask, fewer heads for the keys and values, rotary positions, the norm, the gated layer, the cache that makes writing fast, and the choice of the next letter. Then put the two side by side: what a line says in Arraymancer and through the interface, what the interface lacks, and what each costs on the CPU backend and on Arraymancer's. The part to settle first is learning: Arraymancer works out the slopes by itself and nimarray does not. The nearest start is to let Arraymancer train the model and to compare the answers of the two on the same weights; training through the interface needs slopes by hand, or a toy that records the steps (Let it find its own columns and A formula that knows its slope are on the way there).",
         "done_when": "The post ships, the model written with nimarray gives the same scores as Arraymancer's from the same weights on both backends, within a tolerance the post explains, and it says what it taught nimarray.",
         "status": "planned"
+      },
+      {
+        "id": "side-playdate",
+        "kind": "side",
+        "title": "nimarray on a Playdate",
+        "what": "Asked by Pietro (25 December 2026), who has one. A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer nimarray has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
+        "done_when": "The sizes are measured for the Cortex-M7, the snowflake grows the same crystal there (in an emulated processor, or on the console), and the post says how to try it and what it taught nimarray about small devices.",
+        "owner": "Try nimarray on a Playdate",
+        "status": "started"
       }
     ]
   }
