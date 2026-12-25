@@ -1,0 +1,30 @@
+# Pietro's answer on what comes after phase 2, and what the agents chose around it.
+- at: 2026-12-25 04:59
+  phase: 4
+  about: roadmap
+  context: "Phase 2 was done. Linear algebra was next on the roadmap; the agents recommended to use the library on scikit-learn and SciPy first."
+  decision: "Use the library first."
+  kind: steer
+  weight: ok
+  toward: wider
+  record: "0066"
+  source: C4bufH1Q7Nj7qPszMUNK31
+- at: 2026-12-25 05:05
+  phase: 4
+  about: roadmap
+  context: "The usage phase had a goal and no steps."
+  decision: "Nine steps: two researches and the reference first, then an optimiser and a piece of SciPy side by side, then the regression and its profile. The phases keep their numbers."
+  kind: steer
+  weight: handed
+  toward: research
+  record: "0066"
+- at: 2026-12-25 05:03
+  phase: 4
+  about: operators
+  context: "`-x ^ 2` is `(-x) ^ 2` in Nim. A side quest's author typed it by habit and got a wrong picture without an error, and the agents suggested to refuse it when a program is compiled."
+  decision: "No refusal: Nim's reading, and the parentheses it asks for, are normal."
+  kind: design
+  weight: own
+  toward: nim
+  record: "0046"
+  source: RvLaCt1A1kQhbkdxFHDeaS
