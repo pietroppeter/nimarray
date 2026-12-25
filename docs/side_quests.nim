@@ -75,8 +75,9 @@ pull request.
    backend: the tape took a game no test had played, and could not finish it
    ([Game of Life on an array](../devlog/game-of-life-on-an-array/)).
    A quest that runs a printed text again, a paper or a book, uses the answers printed there as its
-   referee, and a disagreement is looked at from both sides: three slips turned out to be in the
-   text ([Iverson's examples, run again](../devlog/iversons-examples-run-again/)).
+   referee, and a disagreement is looked at from both sides: three slips turned out to be in
+   web copies, and the scan of a printed page settled two
+   ([Iverson's examples, run again](../devlog/iversons-examples-run-again/)).
    Two programs that agree can still be wrong together: when a text says what a program is for,
    check that too, with a picture or a count
    ([Fortran 90](../devlog/fortran-90-in-plain-sight/)).

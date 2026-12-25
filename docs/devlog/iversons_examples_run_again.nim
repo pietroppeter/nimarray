@@ -100,7 +100,8 @@ by Adin Falkoff and Iverson.
   begin with `¯1+`, to start from 0.
 - **An inverse from 1967 works.** nimarray has no matrix inverse yet, so we translated the one in the paper,
   and it inverts.
-- **Three places in the copies we read do not add up**, and only running them shows it.
+- **Running the lines found three slips** in the copies of the papers on the web. Two of them are not in the
+  printed lecture.
 
 ## How to read APL, in one minute
 
@@ -344,29 +345,33 @@ no need: the same guesses walk the same way, and nimarray ends with 7, 5, 2, 3 t
 ## Three places that do not add up
 
 Iverson argues that a notation one can *run* is better than one on paper, since "a computer can therefore be used to identify
-errors". We read both papers in the copies at jsoftware.com, and running them found three.
+errors". We read both papers in the web copies at jsoftware.com, and running their lines found three errors. For the lecture we then
+looked at [a scan of the printed pages](https://www.eecg.utoronto.ca/~jzhu/csc326/readings/iverson.pdf).
 
 **A digit.** To show how primes give common divisors, the lecture takes three numbers, as the exponents of
-2, 3, 5 and 7, a column each. The table's last row is printed `1 3 4`, but the numbers printed beside it,
-18900, 7350 and 3087, need `1 2 3`:
+2, 3, 5 and 7, a column each. On the web the table's last row is `1 3 4`, and the numbers beside it are
+18900, 7350 and 3087. They need `1 2 3`, and `1 2 3` is what the printed page has:
 """
 
 nbCode:
   let primes = asarray(@[2, 3, 5, 7])
-  let printed = asarray(@[@[2, 1, 0], @[3, 1, 2], @[2, 2, 0], @[1, 3, 4]])
-  let meant = asarray(@[@[2, 1, 0], @[3, 1, 2], @[2, 2, 0], @[1, 2, 3]])
-  echo prod(primes[_, newaxis] ^ printed, 0)
-  echo prod(primes[_, newaxis] ^ meant, 0)
+  let onTheWeb = asarray(@[@[2, 1, 0], @[3, 1, 2], @[2, 2, 0], @[1, 3, 4]])
+  let inPrint = asarray(@[@[2, 1, 0], @[3, 1, 2], @[2, 2, 0], @[1, 2, 3]])
+  echo prod(primes[_, newaxis] ^ onTheWeb, 0)
+  echo prod(primes[_, newaxis] ^ inPrint, 0)
 
 nbText: """
-**A number.** The lecture evaluates a polynomial at six points, `1 3 3 1 P 0 1 2 3 4 5`, and prints five answers: 1, 8, 27, 64, 125.
+**A number.** On the web a polynomial is evaluated at six points, `1 3 3 1 P 0 1 2 3 4 5`, with five answers: 1, 8, 27, 64, 125.
+Six points give six:
 """
 
 nbCode:
   echo polynomials(asarray(@[1, 3, 3, 1]), arange(6))
 
 nbText: """
-**A sign.** The paper of 1967 gives the series for *e* to the power `x` as `+/(x*n-1)×!n-1`. Each power should be *divided* by the
+In print the points are five, `0 1 2 3 4`. The 5 is only in the copy.
+
+**A sign.** The web copy of the paper of 1967 gives the series for *e* to the power `x` as `+/(x*n-1)×!n-1`. Each power should be *divided* by the
 factorial, as the same paper does on other pages. With `x` = 2 and ten terms:
 """
 
@@ -377,13 +382,14 @@ nbCode:
   echo sum(powers / factorial), ", and exp(2) is ", exp(asarray(2.0))
 
 nbText: """
-We cannot say whose slips they are: the papers', or the hand that typed them for the web decades later. We did not see a
-scan of the originals.
+So the lecture was right both times, and the two slips came with the copy. For the sign we cannot say: we have not seen
+the report of 1967 in print.
 
 ## What was checked, and what was not
 """ & &"""
 - The {everyExample.len} answers and the four roots, against what the lecture prints, and nine more programs against loops
-  or known answers, on the three targets:
+  or known answers, on the three targets. The answers come from the web copy, and were looked up in the scan too: all
+  {everyExample.len} are the same there.
 
 """  & "```text\n" & targets.join("\n") & "\n```\n" & """
 
@@ -417,7 +423,8 @@ Two side quests are proposed:
 ## Sources
 
 - Kenneth E. Iverson, [*Notation as a Tool of Thought*](https://www.jsoftware.com/papers/tot.htm), the Turing Award lecture of 1979,
-  *Communications of the ACM* 23 (8), August 1980, read at jsoftware.com. The lecture credits the method for the roots to Kerner.
+  *Communications of the ACM* 23 (8), August 1980, read at jsoftware.com, and in
+  [a scan of a printed edition](https://www.eecg.utoronto.ca/~jzhu/csc326/readings/iverson.pdf), where it starts on page 339. The lecture credits the method for the roots to Kerner.
 - A. D. Falkoff and K. E. Iverson, [*The APL\\360 Terminal System*](https://www.jsoftware.com/papers/APL360TerminalSystem.htm), IBM Research
   Report RC-1922, 16 October 1967, read at jsoftware.com.
 - The Array API standard, [2025.12](https://data-apis.org/array-api/latest/), for what it names and what it leaves out.
