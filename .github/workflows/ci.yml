@@ -92,6 +92,12 @@ jobs:
           sh tools/arraymancer.sh r --hints:off --warnings:off tests/all.nim
           sh tools/arraymancer.sh r --hints:off --warnings:off tests/arraymancer/test_arraymancer.nim
 
+      # decisions 0003 and 0087: the CPU backend as a library. A C program that includes nimarray.h, then the same tests
+      # linked to the library; the job nimony links them too
+      - name: Tests with the library, from C and from Nim
+        if: matrix.part == 'variants'
+        run: sh tools/librarytest.sh c nim
+
       # every example of the user guide prints what the page shows (guide/*.txt), built for C
       # and for JavaScript; the job nimony runs the same on Nimony
       - name: The user guide's examples, on Nim and on JavaScript
@@ -146,6 +152,11 @@ jobs:
       - name: Tests on Nimony, with a backend from outside
         if: matrix.part == 'variants'
         run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
+
+      # decisions 0003 and 0087: one library built by Nim 2, linked into a Nimony program
+      - name: Tests on Nimony, with the library
+        if: matrix.part == 'variants'
+        run: sh tools/librarytest.sh nimony
 
       # decision 0062: `oneLoop()` changes no bit of an answer. Every test asks for it here
       - name: Tests on Nimony, with one loop per formula

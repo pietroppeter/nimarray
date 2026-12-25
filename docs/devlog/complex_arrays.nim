@@ -108,8 +108,8 @@ The imaginary parts are every second float, so an array that steps by two reads 
 Two small procedures do it. `asPairs` gives the floats, as an array with one more axis of length 2, and
 `part` drops that axis and starts at 0 or at 1:
 """
-nbText: source("src/nimarray/backends/cpu.nim", "proc asPairs", "proc fromPairs") &
-  source("src/nimarray/backends/cpu.nim", "proc part(", "# ---- Walking")
+nbText: source("src/nimarray/backends/cpu/buffers.nim", "proc asPairs", "proc fromPairs") &
+  source("src/nimarray/backends/cpu/buffers.nim", "proc part*(", "# ---- Walking")
 
 nbText: """
 `asPairs` saves most of the work of this step. Whatever treats the two parts alike, such as adding,
@@ -208,7 +208,7 @@ nothing. In JavaScript every `Number` is an object made and thrown away. One pro
 The research had timed pairs against objects *in the array*, and chosen pairs. It had not timed an object that lives for one
 line. The loop now takes the four floats:
 """
-nbText: source("src/nimarray/backends/cpu.nim", "proc complexArithmetic", "    elif op == bDivide")
+nbText: source("src/nimarray/backends/cpu/arithmetic.nim", "proc complexArithmetic", "    elif op == bDivide")
 
 proc row(name, was: string): string =
   let w = (if was.len > 0: ns(before["operations"][was].getFloat) else: "")

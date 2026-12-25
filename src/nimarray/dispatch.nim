@@ -9,8 +9,8 @@
 ## seen by the modules that import its module, and not by the lines that follow the macro in
 ## the same module (the page Nim 2 and Nimony).
 import dtypes, values, scalars, ops, shapes, concepts
-import compat/[failing, backends, owners, handing]
-import backends/[cpu, tape]
+import compat/[failing, backends, owners, handing, cpubackend]
+import backends/tape
 when defined(nimarrayBackends):
   # the program's own module, on its path: it imports and exports the modules of the
   # backends named by -d:nimarrayBackends (Nimony does not find an import a macro writes)
