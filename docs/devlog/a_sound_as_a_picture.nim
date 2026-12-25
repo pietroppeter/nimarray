@@ -167,8 +167,12 @@ nbText: code("fourierInHalves")
 nbText: &"""
 And who gives us the transforms of the halves? The same procedure, on halves of halves, down to one sample, which is its own
 transform. {n} is halved {turnsOf512} times, and each level costs {n div 2} products: {insertSep($byHalves, ',')} instead of
-{insertSep($byDefinition, ',')}. This is the **fast Fourier transform**, published in 1965 by James Cooley and John Tukey. Gauss had found
-it around 1805, to follow the asteroids Pallas and Juno, and never published it.
+{insertSep($byDefinition, ',')}. This is the **fast Fourier transform**, published in 1965 by James Cooley and John Tukey.
+
+Carl Friedrich Gauss had it before them, most likely in the autumn of 1805, two years before Fourier presented the work on waves that carries
+his name. He tried it on the orbit of the asteroid Pallas, with twelve numbers split into smaller groups. His treatise was printed only in 1866, after his death,
+and hardly anybody noticed. The method, he wrote, greatly reduces the tediousness of mechanical calculations, and "success will teach
+the one who tries it".
 
 `x[_, 0 .. _|2]` is a pleasure here: every signal, from place 0 to the end, by twos. It is a view, so taking the halves
 copies nothing.
@@ -261,6 +265,22 @@ it happened. The rows of the picture are *one divided by the length of the piece
 | 256 ms | 2048 | 3.9 hertz |
 
 A picture can be sharp in time or in pitch, and the price of one is paid with the other.
+
+## The machine that drew them first
+
+In 1946 W. Koenig, H. K. Dunn and L. Y. Lacy of Bell Laboratories described the **sound spectrograph**, a machine that
+drew these pictures without a computer. It kept the last 2.4 seconds of a sound on a loop of magnetic tape, and played the loop
+about 200 times. Each time a filter let through one narrow band of pitches, and a needle drew one line on a drum of
+paper that turned with the tape, darker where more came through. Next time round, the filter listened a little higher.
+
+So it filled the picture row by row, one pitch for all the time. Ours comes column by column, one piece of time for
+all the pitches. The array is the same.
+
+Before that, their colleagues had cut such results out as profiles and stacked them into solid models. The paper explains why shades of
+grey won: a model is "hardly a practical method for everyday needs", and is hard to show on a flat page.
+
+They met the same choice, too. The machine had two filters, 45 and 300 hertz wide, and the pictures of a wood thrush need both:
+the bird sings a steady note and a very fast trill at once, and the narrow filter blurs the trill almost completely.
 
 ## The tone that turns back
 
@@ -386,8 +406,11 @@ Two side quests are proposed:
 
 - Jake VanderPlas, [*Understanding the FFT Algorithm*](https://jakevdp.github.io/blog/2013/08/28/understanding-the-fft/), 2013: the
   version with whole arrays and no recursion.
-- Wikipedia, [*Fast Fourier transform*](https://en.wikipedia.org/wiki/Fast_Fourier_transform), for Gauss, Cooley and Tukey, and
-  [*Hann function*](https://en.wikipedia.org/wiki/Hann_function), for the hill and its name.
+- W. Koenig, H. K. Dunn and L. Y. Lacy, [*The Sound Spectrograph*](https://languagelog.ldc.upenn.edu/myl/koenig1946.pdf),
+  *Journal of the Acoustical Society of America* 18 (1), July 1946: the machine, its two filters and the wood thrush.
+- Michael Heideman, Don Johnson and C. Sidney Burrus, [*Gauss and the History of the Fast Fourier Transform*](https://typeset.io/pdf/gauss-and-the-history-of-the-fast-fourier-transform-ypailk11jp.pdf),
+  *IEEE ASSP Magazine*, October 1984: the date of Gauss's treatise, Pallas, and his words, in their translation.
+- Wikipedia, [*Hann function*](https://en.wikipedia.org/wiki/Hann_function), for the hill and its name.
 - SciPy, [`scipy.signal.stft`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html), asked for its values. SciPy calls it
   legacy, and recommends `ShortTimeFFT` for new code.
 - {numpyName}, asked for its values and timed (`numpy_cases.py`, `numpy_fourier.py`).
