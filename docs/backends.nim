@@ -57,8 +57,8 @@ the array it is given.
 """
 
 nbCode:
-  let a = asarray(@[1.0, 2.0, 3.0])   # on bkCpu
-  let b = asarray(@[1.0, 2.0, 3.0], dtFloat64, bkTape)
+  let a = asarray([1.0, 2.0, 3.0])   # on bkCpu
+  let b = asarray([1.0, 2.0, 3.0], dtFloat64, bkTape)
   echo backend(a + a), " ", backend(b + b)
   echo b + b
   # two backends in one call fail: move one
@@ -171,7 +171,7 @@ library's own, and every function of the library works on its arrays.
 import nimarray
 import tally
 
-let t = asarray(@[1.0, 2.0, 3.0], dtFloat64, bkTally)
+let t = asarray([1.0, 2.0, 3.0], dtFloat64, bkTally)
 echo mean(t * 2)                         # 4.0
 echo own(mean(t * 2), TallyArray).asked  # what only this backend knows
 ```

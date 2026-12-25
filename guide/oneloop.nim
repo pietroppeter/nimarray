@@ -8,7 +8,7 @@ proc bell(x, centre, width: Array): Array {.raises: ArrayError.} =
   result = exp(-(((x - centre) / width) ^ 2) / 2)
 
 try:
-  let x = asarray(@[-1.0, 0.0, 1.0, 2.0])
+  let x = asarray([-1.0, 0.0, 1.0, 2.0])
   echo round(bell(x, mean(x), std(x)) * 1000) / 1000
 except ArrayError as e:
   echo e.msg

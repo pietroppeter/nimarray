@@ -88,7 +88,22 @@
         {"title": "Small gaps in `seq`", "kind": "gap", "state": "ready", "findings": ["seq-insert", "seq-add-seq"],
          "what": "No `insert`, and `add` takes one item, not another seq.",
          "gives": "Loops that become one line.",
-         "here": []}
+         "here": []},
+        {
+          "title": "A list in brackets beside a named argument",
+          "kind": "fault",
+          "state": "ready",
+          "findings": [
+            "list-and-name"
+          ],
+          "what": "`zeros([2], backend = b)` stops the compiler with *[Bug] addArgsInstConverters* when the last overload tried has no argument of that name: the retry with converters overwrites the arguments' order for each candidate, and the call is built with the last one. A program of six lines shows it.",
+          "gives": "`lastnames.nim` goes away, with the overloads nobody can call.",
+          "here": [
+            "src/nimarray/compat/lastnames.nim",
+            "src/nimarray/dispatch.nim",
+            "src/nimarray/random.nim"
+          ]
+        }
       ]
     },
     {

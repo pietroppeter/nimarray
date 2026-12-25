@@ -13,8 +13,6 @@ import nimarray
 import ../scipy/optimize
 import ../scipy/special
 
-include nimarray/compat/canfail
-
 type
   LogisticRegression* = object
     ## The settings of a regression, before it has seen anything. Made by `logisticRegression`.
@@ -41,7 +39,7 @@ proc converged*(m: FittedLogisticRegression): bool = m.why == slope or m.why == 
 
 # ---- the loss
 
-proc lossAndSlope(X, Y, w: Array; s: LogisticRegression): (float, Array) {.canFail.} =
+proc lossAndSlope(X, Y, w: Array; s: LogisticRegression): (float, Array) {.raises: ArrayError.} =
   ## How surprised the coefficients `w` are by the classes, plus the penalty, and the slope. `Y` has a 1 where a row
   ## is of a class; `w` has a row for each column of `Y`, the intercept last.
   let n = float(shape(X)[0])
@@ -62,11 +60,11 @@ proc lossAndSlope(X, Y, w: Array; s: LogisticRegression): (float, Array) {.canFa
 
 # ---- learning
 
-proc checkRows(X: Array) {.canFail.} =
+proc checkRows(X: Array) {.raises: ArrayError.} =
   if ndim(X) != 2: fail("X has " & $ndim(X) & " axes, and must have two: rows and columns")
   if not toBool(all(isfinite(X))): fail("X has a NaN or an infinity")
 
-proc fit*(s: LogisticRegression; X, y: Array): FittedLogisticRegression {.canFail.} =
+proc fit*(s: LogisticRegression; X, y: Array): FittedLogisticRegression {.raises: ArrayError.} =
   ## Learns from the rows of `X` and their classes `y`: whole numbers or bools, in any order and with any gaps.
   checkRows(X)
   if ndim(y) != 1: fail("y has " & $ndim(y) & " axes, and must have one: a class for each row")
@@ -78,18 +76,18 @@ proc fit*(s: LogisticRegression; X, y: Array): FittedLogisticRegression {.canFai
   let rows = astype(X, dtFloat64)
   # a column for each class, with a 1 in the rows of that class; two classes need only one, the second's
   let first = if found == 2: 1 else: 0
-  let Y = astype(expandDims(labels.inverseIndices, axis = 1) == arange(first, found, backend = backend(X)), dtFloat64)
+  let Y = astype(expandDims(labels.inverseIndices, axis = 1) == arange(first, found, like = labels.inverseIndices), dtFloat64)
   let d = shape(X)[1]
   let (k, p) = (found - first, if s.fitIntercept: d + 1 else: d)
 
-  var w = lbfgs(zeros(@[k * p], backend = backend(X)), gtol = s.tol, ftol = 64.0 * 2.220446049250313e-16,
+  var w = lbfgs(zeros(k * p, like = rows), gtol = s.tol, ftol = 64.0 * 2.220446049250313e-16,
                 maxiter = s.maxIter, maxls = 50)
   while w.why == walking:
-    let (value, slopes) = lossAndSlope(rows, Y, reshape(w.x, @[k, p]), s)
-    w.tell(value, reshape(slopes, @[k * p]))
+    let (value, slopes) = lossAndSlope(rows, Y, reshape(w.x, [k, p]), s)
+    w.tell(value, reshape(slopes, [k * p]))
 
-  let learnt = reshape(w.x, @[k, p])
-  var intercept = zeros(@[k], backend = backend(X))
+  let learnt = reshape(w.x, [k, p])
+  var intercept = zeros(k, like = rows)
   if s.fitIntercept:
     intercept = learnt[_, d]
     if k > 1: intercept = intercept - mean(intercept)      # the same number added to every class changes nothing
@@ -98,37 +96,37 @@ proc fit*(s: LogisticRegression; X, y: Array): FittedLogisticRegression {.canFai
 
 # ---- answering
 
-proc scores(m: FittedLogisticRegression; X: Array): Array {.canFail.} =
+proc scores(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =
   ## A column for each row of `coef`.
   checkRows(X)
   if shape(X)[1] != shape(m.coef)[1]:
     fail("X has " & $shape(X)[1] & " columns, and the regression learnt from " & $shape(m.coef)[1])
   result = X ∙ m.coef.T + m.intercept
 
-proc isTwo(m: FittedLogisticRegression): bool {.canFail.} = shape(m.classes)[0] == 2
+proc isTwo(m: FittedLogisticRegression): bool {.raises: ArrayError.} = shape(m.classes)[0] == 2
 
-proc decisionFunction*(m: FittedLogisticRegression; X: Array): Array {.canFail.} =
+proc decisionFunction*(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =
   ## The score of each row for each class. For two classes there is one score: over 0 is the second class.
   result = scores(m, X)
   if m.isTwo: result = squeeze(result, axis = 1)
 
-proc predict*(m: FittedLogisticRegression; X: Array): Array {.canFail.} =
+proc predict*(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =
   ## The class of each row.
   let z = m.decisionFunction(X)
   let which = if m.isTwo: astype(z > 0.0, dtInt64) else: argmax(z, axis = 1)
   result = take(m.classes, which, axis = 0)
 
-proc predictProba*(m: FittedLogisticRegression; X: Array): Array {.canFail.} =
+proc predictProba*(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =
   ## How likely each class is for each row: a column for each class, in the order of `classes`.
   let z = scores(m, X)
   result = if m.isTwo: expit(concat([-z, z], axis = 1)) else: softmax(z, axis = 1)
 
-proc predictLogProba*(m: FittedLogisticRegression; X: Array): Array {.canFail.} =
+proc predictLogProba*(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =
   ## The logarithm of `predictProba`, computed without it: it stays finite where a probability is too small for a float.
   let z = scores(m, X)
   result = if m.isTwo: logExpit(concat([-z, z], axis = 1)) else: z - logsumexp(z, axis = 1, keepdims = true)
 
-proc score*(m: FittedLogisticRegression; X, y: Array): float {.canFail.} =
+proc score*(m: FittedLogisticRegression; X, y: Array): float {.raises: ArrayError.} =
   ## The part of the rows whose class it gets right.
   let answers = m.predict(X)
   if shape(answers) != shape(y): fail("X has " & $shape(X)[0] & " rows, and y has the shape " & $shape(y))

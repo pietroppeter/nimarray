@@ -21,10 +21,10 @@ let cards = arange(6)
 deck.shuffle(cards)
 echo cards
 echo deck.choice(6, 3, replace = false)
-echo deck.choice(asarray(@[0.5, 1.5, 2.5]), 5, p = asarray(@[0.8, 0.1, 0.1]))
+echo deck.choice(asarray([0.5, 1.5, 2.5]), 5, p = asarray([0.8, 0.1, 0.1]))
 
 # ---- split
-let points = reshape(arange(12), @[6, 2])
+let points = reshape(arange(12), [6, 2])
 let order = randomState(0).permutation(6)
 echo take(points, order[0 .. 3], 0)
 echo take(points, order[4 .. 5], 0)

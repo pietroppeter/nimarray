@@ -2,7 +2,7 @@
 import nimarray
 
 # ---- row
-let table = reshape(arange(12), @[3, 4])
+let table = reshape(arange(12), [3, 4])
 let row = table[1]
 row[0] = 99
 echo table
@@ -20,11 +20,11 @@ echo table[0, 0], " ", mine[0, 0]
 echo sharesMemory(mine, table)
 
 # ---- cheap
-let wide = reshape(table, @[2, 6])
+let wide = reshape(table, [2, 6])
 echo sharesMemory(wide, table), " ", sharesMemory(table.T, table), " ", sharesMemory(table + 0, table)
 
 # ---- locked
-var fixed = asarray(@[1, 2, 3])
+var fixed = asarray([1, 2, 3])
 fixed.writeable = false
 echo refuses((fixed[0] = 5))
 echo fixed + 1

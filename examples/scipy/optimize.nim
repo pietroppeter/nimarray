@@ -6,7 +6,7 @@
 ## It never calls the function. It says where to look (`x`) and is told what is there:
 ##
 ## ```nim
-## var fit = lbfgs(zeros(@[4]))
+## var fit = lbfgs(zeros([4]))
 ## while fit.why == walking:
 ##   let (value, slopes) = lossAndSlope(fit.x)
 ##   fit.tell(value, slopes)
@@ -14,8 +14,6 @@
 ## ```
 import nimarray
 import search
-
-include nimarray/compat/canfail
 
 type
   Why* = enum
@@ -50,12 +48,12 @@ type
 
 const eps = 2.220446049250313e-16
 
-proc dot(a, b: Array): float {.canFail.} = toFloat(a ∙ b)
+proc dot(a, b: Array): float {.raises: ArrayError.} = toFloat(a ∙ b)
 
-proc largest(g: Array): float {.canFail.} = toFloat(max(abs(g)))
+proc largest(g: Array): float {.raises: ArrayError.} = toFloat(max(abs(g)))
 
 proc lbfgs*(x0: Array; gtol = 1e-5; ftol = 1e7 * eps; maxiter = 15000; maxcor = 10; maxls = 20;
-            maxfun = 15000): Descent {.canFail.} =
+            maxfun = 15000): Descent {.raises: ArrayError.} =
   ## A descent that starts at `x0`, an array with one axis. The options and their defaults are SciPy's: it stops when no slope is
   ## over `gtol`, when a step lowers the function by less than `ftol` of it, after `maxiter` steps or
   ## `maxfun` looks. It remembers `maxcor` steps, and looks `maxls` times along a direction before it gives it up.
@@ -65,7 +63,7 @@ proc lbfgs*(x0: Array; gtol = 1e-5; ftol = 1e7 * eps; maxiter = 15000; maxcor = 
                    maxcor: maxcor, maxls: maxls, maxfun: maxfun, x0: x, jac0: x, d: x, fun0: 0.0, slope0: 0.0,
                    memory: @[], search: startSearch(0.0, -1.0, 1.0), tries: 0)
 
-proc downhill(w: Descent): Array {.canFail.} =
+proc downhill(w: Descent): Array {.raises: ArrayError.} =
   ## Minus the gradient, corrected by what each remembered step says of how the ground curves.
   var q = w.jac
   var a = newSeq[float](w.memory.len)
@@ -80,7 +78,7 @@ proc downhill(w: Descent): Array {.canFail.} =
     q = q + (a[i] - b) * w.memory[i].s
   result = -q
 
-proc setOut(w: var Descent) {.canFail.} =
+proc setOut(w: var Descent) {.raises: ArrayError.} =
   ## Chooses a direction, and asks for the first look along it.
   w.d = downhill(w)
   w.slope0 = dot(w.jac, w.d)
@@ -99,7 +97,7 @@ proc setOut(w: var Descent) {.canFail.} =
   w.tries = 0
   w.x = w.x0 + t * w.d
 
-proc giveUp(w: var Descent) {.canFail.} =
+proc giveUp(w: var Descent) {.raises: ArrayError.} =
   ## Too many looks along this direction: back to where it started, to try straight down.
   w.x = w.x0
   w.fun = w.fun0
@@ -109,14 +107,14 @@ proc giveUp(w: var Descent) {.canFail.} =
     w.memory = @[]
     setOut(w)
 
-proc remember(w: var Descent; t, bend: float) {.canFail.} =
+proc remember(w: var Descent; t, bend: float) {.raises: ArrayError.} =
   ## Keeps the step just taken, of length `t`, when the ground curved upwards along it.
   if bend <= eps * -w.slope0 * t: return
   let y = w.jac - w.jac0
   w.memory.add Pair(s: t * w.d, y: y, sy: bend, yy: dot(y, y))
   if w.memory.len > w.maxcor: w.memory.delete(0)
 
-proc tell*(w: var Descent; fun: float; jac: Array) {.canFail.} =
+proc tell*(w: var Descent; fun: float; jac: Array) {.raises: ArrayError.} =
   ## At `w.x` the function is `fun` and its gradient `jac`. Either the descent is over (`w.why`), or `w.x` is the
   ## next place to look. `jac` is copied, so the function may write its next gradient over it.
   if w.why != walking: fail("tell: the descent is over, " & $w.why)

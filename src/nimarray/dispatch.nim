@@ -60,3 +60,8 @@ proc updateOn[B: Reused](op: BinaryOp; a: var B; b: B): bool {.canFail.} = updat
 
 declareBackends()
 
+when defined(nimony):
+  # the last overload of `asarray` that Nimony tries is one of this module: `compat/lastnames.nim` says why
+  # it has every name an argument can have
+  type Nothing = object
+  proc asarray*(x, dtype, backend, copy, like: Nothing) = discard

@@ -299,6 +299,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   - Complex numbers have no order. `supports` (`ops.nim`) says which operations they lack, and `refusal` and
     `castRefusal` hold the two messages: those three are the place where that is said.
   - One number is typed `1 + 2'j`; `complexnumbers.nim` has what a program does with it.
+- **A list a user types is an `openArray`** (decision 0094): numbers, a shape, axes, positions, in a new function too, and the body
+  hands it on with `@`. So `[2, 3]` and `@[2, 3]` both compile. `reshape`, `permuteDims` and `broadcastTo` have a second overload for a seq, because the library
+  calls them for every view and a copy is a piece of memory. Examples are typed with plain brackets.
+- **A function that makes an array from nothing has three forms**: `(…; backend = defaultBackend)`, `(…; dtype; backend = defaultBackend)` and `(…; like: Array)`,
+  which is the dtype and the backend of `like`. Inside a function, `like = x` for an array to compute with, `arange(n, backend(x))` for positions.
+- **On Nimony the last overload of a name has every argument's name**, or a list in brackets beside a named argument stops the compiler.
+  `compat/lastnames.nim` says why. A new function with a list gets its lines in `tests/test_first_lines.nim`, with each argument by name.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
   compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
@@ -452,6 +459,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
+- **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094).
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The benchmark
@@ -659,6 +667,7 @@ src/nimarray/           the library; version.nim has the version
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
                         rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
+  compat/lastnames.nim   Nimony only: overloads nobody can call, so that a list in brackets stands beside a named argument
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript

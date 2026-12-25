@@ -47,7 +47,7 @@ proc binaryFloat*(op: BinaryOp; a, b: float): float {.inline.} =
   ## compiler keeps only its branch: that is how a backend gets one loop per operation.
   ##
   ## ```nim
-  ## echo add(asarray(@[0.1]), asarray(@[0.2]))
+  ## echo add(asarray([0.1]), asarray([0.2]))
   ## ```
   ## ```text
   ## [0.30000000000000004]
@@ -78,7 +78,7 @@ proc floorDivideFloat*(a, b: float; single: bool): float =
   ## exactly (`mod` on floats is exact), and what is left divides almost evenly.
   ##
   ## ```nim
-  ## echo floorDivide(asarray(@[1.0]), asarray(@[0.1])), " ", floor(asarray(@[1.0]) / asarray(@[0.1]))
+  ## echo floorDivide(asarray([1.0]), asarray([0.1])), " ", floor(asarray([1.0]) / asarray([0.1]))
   ## ```
   ## ```text
   ## [9.0] [10.0]
@@ -101,7 +101,7 @@ proc remainderFloat*(a, b: float; single: bool): float =
   ## What is left of `a` after `floorDivide`: between zero and `b`, with the sign of `b`.
   ##
   ## ```nim
-  ## echo remainder(asarray(@[5.5, -5.5]), asarray(@[2.0]))
+  ## echo remainder(asarray([5.5, -5.5]), asarray([2.0]))
   ## ```
   ## ```text
   ## [1.5, 0.5]
@@ -121,7 +121,7 @@ proc nextAfterFloat*(a, b: float; single: bool): float =
   ## predecessor and successor in rounding to nearest*, 2009).
   ##
   ## ```nim
-  ## echo nextafter(asarray(@[1.0, 0.1]), asarray(@[2.0, 0.0]))
+  ## echo nextafter(asarray([1.0, 0.1]), asarray([2.0, 0.0]))
   ## ```
   ## ```text
   ## [1.0000000000000002, 0.09999999999999999]
@@ -155,7 +155,7 @@ proc roundHalfEven*(a: float): float {.inline.} =
   ## does (away from zero). The sign of a zero is kept: -0.2 becomes -0.0.
   ##
   ## ```nim
-  ## echo round(asarray(@[0.5, 1.5, 2.5, -0.2]))
+  ## echo round(asarray([0.5, 1.5, 2.5, -0.2]))
   ## ```
   ## ```text
   ## [0.0, 2.0, 2.0, -0.0]
@@ -171,7 +171,7 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   ## One function of one float.
   ##
   ## ```nim
-  ## echo abs(asarray(@[-0.0, -2.5]))
+  ## echo abs(asarray([-0.0, -2.5]))
   ## ```
   ## ```text
   ## [0.0, 2.5]
@@ -211,7 +211,7 @@ proc askFloat*(op: UnaryOp; a: float): bool {.inline.} =
   ## A question about one float: `isnan`, `isfinite`, `isinf`, `signbit`.
   ##
   ## ```nim
-  ## echo isnan(asarray(@[1.0, 0.0]) / asarray(@[0.0, 0.0]))
+  ## echo isnan(asarray([1.0, 0.0]) / asarray([0.0, 0.0]))
   ## ```
   ## ```text
   ## [false, true]
@@ -235,7 +235,7 @@ proc wrapSigned*(x: int64; bits: int): int64 {.inline.} =
   ## `x` as an integer of `bits` bits that wraps around (two's complement).
   ##
   ## ```nim
-  ## echo astype(asarray(@[128, -129]), dtInt8)
+  ## echo astype(asarray([128, -129]), dtInt8)
   ## ```
   ## ```text
   ## [-128, 127]
@@ -254,7 +254,7 @@ proc powerSigned*(a, b: int64; bits: int): int64 =
   ## is `a` squared twice, times `a`. It wraps around as the products do.
   ##
   ## ```nim
-  ## echo pow(asarray(@[2, 3], dtInt8), asarray(@[7, 4], dtInt8))
+  ## echo pow(asarray([2, 3], dtInt8), asarray([7, 4], dtInt8))
   ## ```
   ## ```text
   ## [-128, 81]
@@ -272,7 +272,7 @@ proc binarySigned*(op: BinaryOp; a, b: int64; bits: int): int64 {.inline.} =
   ## as NumPy's does, and its division rounds down.
   ##
   ## ```nim
-  ## echo floorDivide(asarray(@[-7], dtInt8), asarray(@[2], dtInt8))
+  ## echo floorDivide(asarray([-7], dtInt8), asarray([2], dtInt8))
   ## ```
   ## ```text
   ## [-4]
@@ -314,7 +314,7 @@ proc unarySigned*(op: UnaryOp; a: int64; bits: int): int64 {.inline.} =
   ## One function of one signed integer of `bits` bits.
   ##
   ## ```nim
-  ## echo negative(asarray(@[-128, 5], dtInt8))
+  ## echo negative(asarray([-128, 5], dtInt8))
   ## ```
   ## ```text
   ## [-128, -5]
@@ -334,7 +334,7 @@ proc wrapUnsigned*(x: uint64; bits: int): uint64 {.inline.} =
   ## `x` as an unsigned integer of `bits` bits: what is above is cut off.
   ##
   ## ```nim
-  ## echo astype(asarray(@[257]), dtUint8)
+  ## echo astype(asarray([257]), dtUint8)
   ## ```
   ## ```text
   ## [1]
@@ -346,7 +346,7 @@ proc powerUnsigned*(a, b: uint64; bits: int): uint64 =
   ## `a` to the power of `b`, by squaring, as `powerSigned`.
   ##
   ## ```nim
-  ## echo pow(asarray(@[2, 3], dtUint8), asarray(@[8, 5], dtUint8))
+  ## echo pow(asarray([2, 3], dtUint8), asarray([8, 5], dtUint8))
   ## ```
   ## ```text
   ## [0, 243]
@@ -363,7 +363,7 @@ proc binaryUnsigned*(op: BinaryOp; a, b: uint64; bits: int): uint64 {.inline.} =
   ## One operation on two unsigned integers of `bits` bits, held in a `uint64`.
   ##
   ## ```nim
-  ## echo subtract(asarray(@[0], dtUint8), asarray(@[1], dtUint8))
+  ## echo subtract(asarray([0], dtUint8), asarray([1], dtUint8))
   ## ```
   ## ```text
   ## [255]
@@ -388,7 +388,7 @@ proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
   ## One function of one unsigned integer of `bits` bits.
   ##
   ## ```nim
-  ## echo negative(asarray(@[1], dtUint8))
+  ## echo negative(asarray([1], dtUint8))
   ## ```
   ## ```text
   ## [255]
@@ -407,7 +407,7 @@ proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
   ## One operation of logic on two bools.
   ##
   ## ```nim
-  ## echo logicalXor(asarray(@[true]), asarray(@[false]))
+  ## echo logicalXor(asarray([true]), asarray([false]))
   ## ```
   ## ```text
   ## [true]
@@ -428,7 +428,7 @@ proc signedToUnsigned*(v: int64; bits: int): uint64 {.inline.} =
   ## -1 is the largest.
   ##
   ## ```nim
-  ## echo astype(asarray(@[-1, 2], dtInt8), dtUint16)
+  ## echo astype(asarray([-1, 2], dtInt8), dtUint16)
   ## ```
   ## ```text
   ## [65535, 2]
@@ -440,7 +440,7 @@ proc unsignedToSigned*(v: uint64; bits: int): int64 {.inline.} =
   ## An unsigned integer as a signed one of `bits` bits: what does not fit wraps around.
   ##
   ## ```nim
-  ## echo astype(asarray(@[255, 2], dtUint8), dtInt8)
+  ## echo astype(asarray([255, 2], dtUint8), dtInt8)
   ## ```
   ## ```text
   ## [-1, 2]
@@ -454,7 +454,7 @@ proc floatToSigned*(v: float; bits: int): int64 {.inline.} =
   ## those undefined, and NumPy's answers for them move.
   ##
   ## ```nim
-  ## echo astype(asarray(@[1.9, -1.9, 300.0, -inf, nan]), dtInt8)
+  ## echo astype(asarray([1.9, -1.9, 300.0, -inf, nan]), dtInt8)
   ## ```
   ## ```text
   ## [1, -1, 127, -128, 0]
@@ -470,7 +470,7 @@ proc floatToUnsigned*(v: float; bits: int): uint64 {.inline.} =
   ## and a NaN become 0, one that is too large becomes the largest integer (decision 0047).
   ##
   ## ```nim
-  ## echo astype(asarray(@[1.9, -1.9, 300.0, inf, nan]), dtUint8)
+  ## echo astype(asarray([1.9, -1.9, 300.0, inf, nan]), dtUint8)
   ## ```
   ## ```text
   ## [1, 0, 255, 255, 0]
@@ -527,7 +527,7 @@ proc unaryValues*(op: UnaryOp; x: Values): Values {.canFail.} =
   ## `op` on every element of `x`.
   ##
   ## ```nim
-  ## echo values(apply(uNegative, asarray(@[1, -2], dtInt8)))
+  ## echo values(apply(uNegative, asarray([1, -2], dtInt8)))
   ## ```
   ## ```text
   ## [-1, 2]
@@ -569,8 +569,8 @@ proc broadcastValues*(v: Values; shape: seq[int]): Values {.canFail.} =
   ## plain way. (The CPU backend does it without copying, with a stride of 0.)
   ##
   ## ```nim
-  ## let column = to(reshape(asarray(@[10, 20]), @[2, 1]), bkTape)
-  ## echo column + asarray(@[1, 2], dtInt64, bkTape)
+  ## let column = to(reshape(asarray([10, 20]), [2, 1]), bkTape)
+  ## echo column + asarray([1, 2], dtInt64, bkTape)
   ## ```
   ## ```text
   ## [[11, 12], [21, 22]]
@@ -609,7 +609,7 @@ proc binaryValues*(op: BinaryOp; x0, y0: Values): Values {.canFail.} =
   ## them), and shapes that broadcast.
   ##
   ## ```nim
-  ## echo values(binary(bAdd, asarray(@[127], dtInt8), asarray(@[1], dtInt8)))
+  ## echo values(binary(bAdd, asarray([127], dtInt8), asarray([1], dtInt8)))
   ## ```
   ## ```text
   ## [-128]
@@ -667,7 +667,7 @@ proc castValues*(x: Values; to: DType): Values {.canFail.} =
   ## wrap around, and from a float to an integer (`floatToSigned`).
   ##
   ## ```nim
-  ## echo values(astype(asarray(@[-1, 2], dtInt8), dtUint8))
+  ## echo values(astype(asarray([-1, 2], dtInt8), dtUint8))
   ## ```
   ## ```text
   ## [255, 2]
@@ -713,7 +713,7 @@ proc roundSingles*(x: Values): Values =
   ## `valuesOf` does not round.
   ##
   ## ```nim
-  ## echo asarray(@[0.1], dtFloat32, bkTape)
+  ## echo asarray([0.1], dtFloat32, bkTape)
   ## ```
   ## ```text
   ## [0.10000000149011612]

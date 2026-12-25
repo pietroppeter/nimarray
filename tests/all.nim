@@ -9,6 +9,7 @@ import test_dtypes
 import test_casting
 import test_backends
 import test_views
+import test_first_lines
 import test_orders
 import test_functions
 import test_operators
@@ -32,4 +33,4 @@ import test_pieces
 import test_identities
 import test_one_loop
 
-echo "ok: 27 test files"
+echo "ok: 28 test files"

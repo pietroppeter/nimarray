@@ -4,6 +4,17 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
+## Unreleased
+
+What a user types first is shorter (decision 0094). A program written for 0.1 needs no edit, except where it is named here.
+
+- **A list is written in plain brackets**: `asarray([[1.0, 2.0], [3.0, 4.0]])`, `zeros([2, 3])`, `reshape(a, [2, -1])`, `sum(a, axis = [0, 1])`,
+  `rng.randn([2, 3])`. A seq works as before.
+- **`like = x`** makes a new array with the dtype and the backend of `x`: `asarray`, `zeros`, `ones`, `empty`, `full`, `arange`, `linspace`, `eye`.
+- **A backend may follow the data**, without a dtype before it: `asarray([1.0, 2.0], bkTape)`, `zeros(3, backend(x))`.
+- **`asarray` converts a list to the dtype it is asked for.** `asarray(@[1, 2], dtFloat32)` failed, with a message about 0 floats. A number the
+  dtype cannot hold now fails, as one number did and as in NumPy 2: `asarray(@[1, 300], dtInt8)` was 1 and 44. For numbers that wrap around, `astype`.
+
 ## 0.1.2 (25 December 2026)
 
 A second backend that computes, for a program that asks for it. Nothing that a program types has changed, and no answer

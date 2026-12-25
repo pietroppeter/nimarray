@@ -217,7 +217,7 @@ proc reshapeTarget*(size: int; shape: seq[int]): seq[int] {.canFail.} =
 # What shape a function answers with, worked out from the shapes it is given: every backend
 # uses these, the one that computes and the one that only records.
 
-proc axesOf*(axes: seq[int]; ndim: int): seq[bool] {.canFail.} =
+proc axesOf*(axes: openArray[int]; ndim: int): seq[bool] {.canFail.} =
   ## Which axes a list names, as one bool per axis. A negative axis counts from the end; an
   ## axis named twice fails.
   ##

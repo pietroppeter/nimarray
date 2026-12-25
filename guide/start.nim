@@ -2,8 +2,8 @@
 import nimarray
 
 # ---- hello
-let prices = asarray(@[1.5, 0.5, 2.25])
-let bought = asarray(@[3, 10, 2])
+let prices = asarray([1.5, 0.5, 2.25])
+let bought = asarray([3, 10, 2])
 echo prices * bought
 echo sum(prices * bought)
 

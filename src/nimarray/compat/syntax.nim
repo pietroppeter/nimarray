@@ -27,7 +27,7 @@ else:
     ## way). The brackets call it on each index; `index` takes the values.
     ##
     ## ```nim
-    ## let a = reshape(arange(12), @[3, 4])
+    ## let a = reshape(arange(12), [3, 4])
     ## echo index(a, [ix(_), ix(^1)]), " ", index(a, [ix(0 .. 2 | 2), ix(0)])
     ## ```
     ## ```text
@@ -73,7 +73,7 @@ else:
     ## unless one of its arguments is still unknown.
     ##
     ## ```nim
-    ## let a = zeros(@[2, 3], dtInt64)
+    ## let a = zeros([2, 3], dtInt64)
     ## placed(a[1], 0).write(asarray(5))
     ## echo a, " ", refuses(placed(a[a > 1], 0).write(asarray(7)))
     ## ```
