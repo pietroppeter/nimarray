@@ -1,5 +1,5 @@
 ## The decompositions of the standard's linalg extension: a table written as the product of simpler ones. `qr`,
-## `eigh` and `svd`, the values alone (`eigvalsh`, `svdvals`), and what stands on singular values: `pinv` and `matrixRank`.
+## `eigh`, `svd` and `eig`, the values alone (`eigvalsh`, `svdvals`, `eigvals`), and what stands on singular values: `pinv` and `matrixRank`.
 ##
 ## They are plain Nim, the same on every backend and on the three targets: the numbers leave the backend, `factors.nim` works on
 ## them, and the answer goes back. A table is the last two axes of an array, and an array with more axes is a stack of
@@ -10,8 +10,9 @@
 ## choice of a whole plane. So the vectors here are not NumPy's number by number, and may differ between two versions
 ## of nimarray. What holds is what the decomposition says: the parts give the table back. The eigenvalues and the singular
 ## values are NumPy's, within rounding.
-import dtypes, values, backend, functions, factors
+import dtypes, values, backend, functions, factors, schur
 import compat/[failing, handing]
+from std/math import sqrt
 include compat/canfail
 
 # ---- Decompositions
@@ -229,6 +230,80 @@ proc svdvals*(x: Array): Array {.canFail.} =
   ## [6.708, 2.236]
   ## ```
   result = singular(x, "svdvals", false, false).S
+
+proc general(x: Array; name: string; vectors: bool): tuple[eigenvalues, eigenvectors: Array] {.canFail.} =
+  let s = stackOf(x, name, true)
+  if not s.finite: fail(name & ": the table holds a NaN or an infinity")
+  let n = s.rows
+  let complexDType = if s.dtype == dtFloat32 or s.dtype == dtComplex64: dtComplex64 else: dtComplex128
+  var ws = part(s, complexDType, @[n])
+  var vs = part(s, complexDType, @[n, n])
+  var k = 0
+  while k < s.count:
+    var by = 1.0
+    let a = tableAt(s, k, by)
+    var w: seq[float] = @[]
+    var v = newGrid(0, 0, 2)
+    eigOf(a, vectors, w, v)
+    if s.w == 1:
+      # A real table has real eigenvalues, or pairs of conjugates. The walk is in complex numbers, and leaves a real one with an imaginary
+      # part of a few roundings: that dust is swept, and so is the dust of its vector, whose largest number is real already.
+      var size = 0.0
+      for number in a.at: size = size + number * number
+      let dust = 4.0 * 2.220446049250313e-16 * float(n) * sqrt(size)
+      var j = 0
+      while j < n:
+        if abs(w[2 * j + 1]) <= dust:
+          w[2 * j + 1] = 0.0
+          if vectors:
+            var length = 0.0
+            var i = 0
+            while i < n:
+              v.at[2 * (i * n + j) + 1] = 0.0
+              length = length + v.at[2 * (i * n + j)] * v.at[2 * (i * n + j)]
+              i = i + 1
+            length = sqrt(length)
+            i = 0
+            while i < n:
+              if length > 0.0: v.at[2 * (i * n + j)] = v.at[2 * (i * n + j)] / length
+              i = i + 1
+        j = j + 1
+    put(ws, w, by)
+    if vectors: put(vs, v, 1.0)
+    k = k + 1
+  let values = asarray(ws, s.backend)
+  result = (eigenvalues: values, eigenvectors: (if vectors: asarray(vs, s.backend) else: values))
+
+proc eig*(x: Array): tuple[eigenvalues, eigenvectors: Array] {.canFail.} =
+  ## The eigenvalues and eigenvectors of any square table: the standard's `eig`. A table that is not symmetric can turn as well as stretch, so
+  ## the answers are complex numbers, always, also when every eigenvalue turns out real. The table times a column of `eigenvectors` is
+  ## that column times its value. The values come in no order. A vector has length one and its largest number is real and above zero; for equal
+  ## values the choice is free (decision 0092). For a symmetric table `eigh` is faster, gives real numbers, and puts them in order. Fails for a
+  ## table that holds a NaN or an infinity, as NumPy does.
+  ##
+  ## ```nim
+  ## let turn = asarray(@[@[0.0, -1.0], @[1.0, 0.0]])        # a quarter turn stretches no direction
+  ## let e = eig(turn)
+  ## echo round(sort(imag(e.eigenvalues)) * 1000.0) / 1000.0, " ", sum(abs(real(e.eigenvalues)))
+  ## echo round(abs(matmul(astype(turn, dtComplex128), e.eigenvectors) - e.eigenvectors * e.eigenvalues) * 1000.0) / 1000.0
+  ## ```
+  ## ```text
+  ## [-1.0, 1.0] 0.0
+  ## [[0.0, 0.0], [0.0, 0.0]]
+  ## ```
+  result = general(x, "eig", true)
+
+proc eigvals*(x: Array): Array {.canFail.} =
+  ## The eigenvalues of any square table, without its eigenvectors, which is faster: the standard's `eigvals`. Complex numbers, in no order.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[2.0, 0.0], @[1.0, 3.0]])
+  ## echo sort(real(eigvals(a))), " ", name(dtype(eigvals(a)))
+  ## ```
+  ## ```text
+  ## [2.0, 3.0] complex128
+  ## ```
+  result = general(x, "eigvals", false).eigenvalues
 
 # ---- What stands on singular values
 

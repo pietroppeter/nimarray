@@ -352,6 +352,8 @@ proc decompositions(n: int) {.canFail.} =
   put "eigvalsh(h)", cube, eigvalsh(h)
   put "svd(s)", cube, svd(s).S
   put "svdvals(s)", cube, svdvals(s)
+  put "eig(s)", cube, abs(eig(s).eigenvalues)
+  put "eigvals(s)", cube, abs(eigvals(s))
   put "pinv(s)", cube, pinv(s)
   put "matrixRank(s)", cube, matrixRank(s)
 

@@ -27,3 +27,9 @@ echo tidy(Q.T ∙ Q)
 # ---- rank
 echo matrixRank(A), " ", tidy(svdvals(A))
 echo tidy(pinv(A) ∙ A)
+
+# ---- eig
+let turn = asarray(@[@[0.0, -1.0], @[1.0, 0.0]])
+let g = eig(turn)
+echo tidy(sort(imag(g.eigenvalues))), " ", name(dtype(g.eigenvalues))
+echo tidy(abs(astype(turn, dtComplex128) ∙ g.eigenvectors - g.eigenvectors * g.eigenvalues))

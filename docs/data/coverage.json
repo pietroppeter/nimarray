@@ -2329,8 +2329,8 @@
    "signature": "(x: array, /) -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "computed in complex numbers; the vectors are judged by what they must satisfy (decision 0092)"
   },
   {
    "name": "eigvals",
@@ -2341,8 +2341,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "the values of `eig`, in no order"
   },
   {
    "name": "inv",

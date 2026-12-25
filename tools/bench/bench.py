@@ -345,6 +345,8 @@ def decompositions(n):
         "eigvalsh(h)": lambda: np.linalg.eigvalsh(h),
         "svd(s)": lambda: np.linalg.svd(s).S,
         "svdvals(s)": lambda: np.linalg.svdvals(s),
+        "eig(s)": lambda: np.abs(np.linalg.eig(s).eigenvalues),
+        "eigvals(s)": lambda: np.abs(np.linalg.eigvals(s)),
         "pinv(s)": lambda: np.linalg.pinv(s, rtol=None),
         "matrixRank(s)": lambda: np.linalg.matrix_rank(s),
     }, n**3)
