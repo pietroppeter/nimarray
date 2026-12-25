@@ -1,0 +1,29 @@
+{
+  "about": "The 24 array functions that Fortran 90 added (N692, C.13.1.6, and MASK and DIM as described in 13.13), and what the Array API standard 2025.12 has for each. `verdict` is has, part or lacks, for the standard; written by hand.",
+  "functions": [
+    {"fortran": "ALL", "standard": "`all`", "verdict": "has", "missing": ""},
+    {"fortran": "ANY", "standard": "`any`", "verdict": "has", "missing": ""},
+    {"fortran": "COUNT", "standard": "`count_nonzero`", "verdict": "has", "missing": ""},
+    {"fortran": "DOT_PRODUCT", "standard": "`vecdot`", "verdict": "has", "missing": ""},
+    {"fortran": "MATMUL", "standard": "`matmul`", "verdict": "has", "missing": ""},
+    {"fortran": "TRANSPOSE", "standard": "`matrix_transpose`", "verdict": "has", "missing": ""},
+    {"fortran": "MERGE", "standard": "`where`", "verdict": "has", "missing": ""},
+    {"fortran": "SPREAD", "standard": "`expand_dims`, then `broadcast_to`", "verdict": "has", "missing": ""},
+    {"fortran": "SHAPE", "standard": "`x.shape`", "verdict": "has", "missing": ""},
+    {"fortran": "SIZE", "standard": "`x.size`", "verdict": "has", "missing": ""},
+    {"fortran": "SUM", "standard": "`sum`", "verdict": "part", "missing": "`MASK`: only some of the items"},
+    {"fortran": "PRODUCT", "standard": "`prod`", "verdict": "part", "missing": "`MASK`"},
+    {"fortran": "MAXVAL", "standard": "`max`", "verdict": "part", "missing": "`MASK`, and an answer when there are no items"},
+    {"fortran": "MINVAL", "standard": "`min`", "verdict": "part", "missing": "`MASK`, and an answer when there are no items"},
+    {"fortran": "MAXLOC", "standard": "`argmax`", "verdict": "part", "missing": "`MASK`, and the place as a row and a column"},
+    {"fortran": "MINLOC", "standard": "`argmin`", "verdict": "part", "missing": "`MASK`, and the place as a row and a column"},
+    {"fortran": "CSHIFT", "standard": "`roll`", "verdict": "part", "missing": "a shift of its own for each row"},
+    {"fortran": "PACK", "standard": "`x[mask]`", "verdict": "part", "missing": "`VECTOR`: an answer of a fixed length"},
+    {"fortran": "RESHAPE", "standard": "`reshape`", "verdict": "part", "missing": "`PAD` to fill, `ORDER` to choose which axis runs first"},
+    {"fortran": "EOSHIFT", "standard": "", "verdict": "lacks", "missing": "a shift where items fall off the end"},
+    {"fortran": "UNPACK", "standard": "", "verdict": "lacks", "missing": "a list poured into the places of a mask, as a new array"},
+    {"fortran": "LBOUND", "standard": "", "verdict": "lacks", "missing": "axes that start where one likes, as `A (-3:3)`"},
+    {"fortran": "UBOUND", "standard": "", "verdict": "lacks", "missing": "the same"},
+    {"fortran": "ALLOCATED", "standard": "", "verdict": "lacks", "missing": "nothing: an array of the standard always has its memory"}
+  ]
+}
