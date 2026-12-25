@@ -845,8 +845,7 @@ array from two arrays.
 NumPy sorts complex numbers by their real parts, then by their imaginary ones. The standard leaves
 the order undefined, and a comparison that looks sensible and is not is hard to find, so `z < w`,
 `max(z)` and `sort(z)` fail. The unique values of a complex array fail too, for they are found by sorting
-([decision 0052](../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views), taken
-while Pietro was away and open to his review).
+([decision 0052](../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views)).
 
 ### One element is a view
 

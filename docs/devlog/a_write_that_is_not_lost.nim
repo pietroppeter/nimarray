@@ -275,7 +275,9 @@ These were settled while you were away, as the research proposed. Each is in one
 3. **The ellipsis is `…`**, one character, or `ellipsis` in letters. Only the two names would change.
 
 And the rule of this step: **a write changes the array or fails**
-([decision 0053](../../decisions/), proposed). The other way is NumPy's silence on `a[mask][0] = 1`.
+([decision 0053](../../decisions/)). The other way is NumPy's silence on `a[mask][0] = 1`.
+
+**Pietro's answer**, 25 December 2026: yes to the rule. The first and the third choice are [decision 0048](../../decisions/), which he wants to understand better first.
 """, nkQuestion, "For Pietro: three choices and a rule")
 
 nbText: """

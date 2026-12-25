@@ -1,17 +1,16 @@
 ---
 title: A write through the brackets changes the array or fails
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: One hole is left: `f(a[mask]) += 1`, with a function of the user's own, is lost and nothing says so. The other way: copy NumPy, where more such lines are lost.
 ---
 
 ## Context
 
 Decision 0048 says what an array between the brackets means. Building it asked four more
-questions, which this record answers. Like 0048 it was taken while Pietro was away, and is open to
-his review.
+questions, which this record answers. Like 0048 it was taken while Pietro was away.
+
+**Pietro's answer**, 25 December 2026, asked about this record and five others with the case against each: "Yes to all" of them but 0048. The hole that is left, `f(a[mask]) += 1`, was in front of him.
 
 - What a mask reads is a copy, so some lines that look like a write would change only the copy.
 - A backend that records has no place in memory to write to, and 0048 wants `a[mask] = 0` there.

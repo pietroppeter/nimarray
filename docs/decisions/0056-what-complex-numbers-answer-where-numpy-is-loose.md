@@ -1,10 +1,8 @@
 ---
 title: The smaller answers of complex numbers
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: `uniqueValues` and `isin` fail on complex numbers, though the standard gives them to complex numbers too. The other way: answer, in an order that means nothing.
 ---
 
 ## Context
@@ -21,7 +19,9 @@ hard to change later: each is in one place in the source.
 
 ## Decision
 
-Proposed by the thread that built the step, and open to Pietro's review.
+Proposed by the thread that built the step.
+
+**Pietro's answer**, 25 December 2026, asked about this record and five others with the case against each: "Yes to all" of them but 0048.
 
 - **The `unique` functions, `isin` and `searchsorted` fail on complex numbers**, as `sort` does. What they
   answer would show an order that nimarray says there is not.
@@ -37,5 +37,5 @@ Proposed by the thread that built the step, and open to Pietro's review.
   equality is enough: count by comparing, or sort by the parts and say that the order means nothing.
 - A `complex64` function costs what a `complex128` one does.
 - The refusals are written once, in `refusal` and `castRefusal` (`src/nimarray/ops.nim`), and decided once,
-  in `supports`. If Pietro chooses NumPy's order after all, `supports` says yes and the kernels
+  in `supports`. If NumPy's order is wanted one day, `supports` says yes and the kernels
   need a comparison.

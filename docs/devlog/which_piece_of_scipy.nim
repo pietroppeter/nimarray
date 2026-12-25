@@ -277,7 +277,7 @@ nbText: &"""
 **The root finder**, as the whole of `scipy.optimize.elementwise`: `find_root`, `find_minimum`, and the two that find where to start, `bracket_root` and `bracket_minimum`.
 
 - **It asks the most of what is youngest in the library.** Masks between the brackets are two decisions
-  ([0048 and 0053](../../decisions/)) that wait for Pietro's review, and here they are used by the dozen on real code.
+  ([0048 and 0053](../../decisions/)), new in the last phase, and here they are used by the dozen on real code.
 - **It can be checked to the bit**, so a difference is a mistake and not a matter of opinion.
 - **It is small enough to be whole**, and more stands on it: {survey["uses_the_loop"].len} files of SciPy use the same loop, for derivatives, integrals and continued fractions.
 

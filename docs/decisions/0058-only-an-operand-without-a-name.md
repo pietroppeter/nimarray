@@ -1,15 +1,13 @@
 ---
 title: Only an operand the program cannot name is written over
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what stays inside
-look: On Nim 2 only an operand written as a call, `b * c` in `a + b * c`, is written over. The other way, to reuse a named array at its last use too, gave wrong numbers there.
 ---
 
 ## Context
 
-Decision 0054 (proposed) says that an operator takes its operands as `sink` and writes its answer
+Decision 0054 says that an operator takes its operands as `sink` and writes its answer
 over one that nobody else holds. Built that way, it gave wrong numbers on Nim 2, and no error:
 
     let t = a * a
@@ -24,8 +22,10 @@ The post [An array nobody can name](../devlog/an-array-nobody-can-name/) has the
 
 ## Decision
 
-Proposed by the thread that built the step *No temporaries*, and open to Pietro's review. It
+Proposed by the thread that built the step *No temporaries*. It
 changes point 2 of decision 0054, and settles what its other points left open.
+
+**Pietro's answer**, 25 December 2026, asked about this record and five others with the case against each: "Yes to all" of them but 0048.
 
 1. **On Nim 2 an operand is written over only when it is written as a call**: `b * c` in
    `a + b * c`, `sqrt(x)` in `sqrt(x) + 1`. Such an operand has no name, so no line of the program

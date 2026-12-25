@@ -43,7 +43,7 @@ settles how an array prints.
 - **NumPy gives two answers for one cast, on one machine.** -3e9 as a `uint32` is one number
   when it is alone in its array and another when it has company. So there was no NumPy value to
   copy, and nimarray has a rule of its own: the nearest integer the dtype has, and 0 for a NaN
-  ([decision 0047](../../decisions/), proposed, open to Pietro's review).
+  ([decision 0047](../../decisions/)).
 - **Three dtypes together are not two and then one.** `int8`, `uint16` and `float32` make
   `float32` when they are looked at together, and `float64` pair by pair. `concat` took them pair
   by pair until today, and so gave a wider answer than NumPy.

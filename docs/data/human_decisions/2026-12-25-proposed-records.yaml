@@ -100,3 +100,50 @@
   asked: "What is the impact of making them private?"
   record: "0061"
   source: PKXLJ5QC7P7FjebRDHVvCH
+- at: 2026-12-25 06:25
+  phase: 3
+  about: brackets
+  context: "`a[mask][0] = 1` changes nothing in NumPy, which says nothing. One line of that sort is still lost here: `f(a[mask]) += 1`, with a function of the user's."
+  decision: "A write through brackets changes the array or fails."
+  kind: design
+  weight: ok
+  record: "0053"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: dtypes
+  context: "NumPy orders complex numbers by their real parts; the standard gives them no order."
+  decision: "A complex number is written `1 + 2'j`; to order one, or cast it to a real number, fails."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0052"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: dtypes
+  context: "The standard gives `unique` and `isin` to complex numbers too; here they sort inside, and complex numbers have no order."
+  decision: "They fail on complex numbers. They can be added later."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0056"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: speed
+  context: "The library's loops check once before they start and not at each item, in debug builds too. A mistake inside a loop could read wrong memory."
+  decision: "Accepted, with that first check always on."
+  kind: design
+  weight: ok
+  record: "0054"
+  source: HRzYjKrVCbmUfGQN7tfzL5
+- at: 2026-12-25 06:25
+  phase: 3
+  about: speed
+  context: "In `a + b * c` the memory of `b * c` can hold the answer. Reusing an array that has a name gave wrong numbers on Nim 2."
+  decision: "Reuse only what has no name on Nim 2; Nimony goes further, since it can do it safely."
+  kind: design
+  weight: ok
+  record: "0058"
+  source: HRzYjKrVCbmUfGQN7tfzL5
