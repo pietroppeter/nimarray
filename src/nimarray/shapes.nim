@@ -26,7 +26,7 @@ proc rowStrides*(shape: seq[int]): seq[int] =
   ## ```text
   ## @[12, 4, 1]
   ## ```
-  result = newSeq[int](shape.len)
+  newSeq(result, shape.len)
   var step = 1
   var k = shape.len - 1
   while k >= 0:

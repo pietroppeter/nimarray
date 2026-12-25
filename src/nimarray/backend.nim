@@ -191,6 +191,41 @@ proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
   sameBackend(name(op), a, b)
   result = binaryAt(op, a, b)
 
+proc binaryOver*(op: BinaryOp; a, b: Array; first, second: bool): Array {.canFail.} =
+  ## `binary`, whose answer may be written over an operand. `first` and `second` say that the
+  ## caller will not look at `a`, or at `b`, again. It is written over only if nobody else holds
+  ## it, and it has the answer's dtype and shape, and the backend can (decision 0054). It
+  ## is what the operators call, so that `a + b * c` makes one array and not two. A program
+  ## sees the same numbers either way: an array with another name, a view or a second owner is
+  ## never written to, and in a browser, where nobody counts owners, none is.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1.0, 2.0])
+  ## let b = binaryOver(bAdd, a, asarray(@[10.0, 20.0]), false, true)
+  ## echo a, " ", b
+  ## ```
+  ## ```text
+  ## [1.0, 2.0] [11.0, 22.0]
+  ## ```
+  sameBackend(name(op), a, b)
+  result = binaryOverAt(op, a, b, first, second)
+
+proc update*(op: BinaryOp; a, b: Array): bool {.canFail.} =
+  ## `op` on two arrays of one dtype and one backend, computed straight over the first: what
+  ## `a += b` asks for. Every array that shares `a`'s numbers sees it. False, with nothing
+  ## written, when the backend does not do it in place; `inPlace` then computes the answer first
+  ## and writes it after.
+  ##
+  ## ```nim
+  ## let a = asarray(@[1.0, 2.0])
+  ## echo update(bAdd, a, a), " ", a, " ", update(bPow, a, a)
+  ## ```
+  ## ```text
+  ## true [2.0, 4.0] false
+  ## ```
+  sameBackend(name(op), a, b)
+  result = updateAt(op, a, b)
+
 proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## The array with its elements converted to another dtype: the standard's `astype`. When
   ## the array already has the dtype, the answer is a copy, or the array itself with

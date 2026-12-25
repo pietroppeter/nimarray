@@ -30,9 +30,10 @@ proc conceptRows(): seq[ConceptRow] =
     if r.name == "Arranged": r.requests.add ", `join`"
 
 const conceptOf = [capElementwise: "Elementwise", capIndexed: "Indexed", capViews: "Viewed", capShaped: "Shaped",
-                   capReduced: "Reduced", capArranged: "Arranged", capMultiplied: "Multiplied", capMasked: "Masked"]
+                   capReduced: "Reduced", capArranged: "Arranged", capMultiplied: "Multiplied", capMasked: "Masked",
+                   capReused: "Reused"]
 let concepts = conceptRows()
-doAssert concepts.len == 9, "concepts.nim has " & $concepts.len & " concepts: this page names 9"
+doAssert concepts.len == 10, "concepts.nim has " & $concepts.len & " concepts: this page names 10"
 
 nbInit
 nb.doc.filename = docsDir / "backends" / "index.html"

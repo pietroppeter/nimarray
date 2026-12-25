@@ -182,7 +182,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `backend.nim` calls each backend's `join` by name.
 - The library has two backends: `bkCpu`, the reference implementation, which computes, and
   `bkTape`, a toy that records each request, with the dtype and the shape of its answer, and
-  runs them on the CPU backend when the numbers are read. It is neither indexed nor viewed
+  runs them on the CPU backend when the numbers are read. A step names the steps it reads, so an
+  array used twice is one step read twice; reading an array keeps its numbers in its step
+  (decision 0058). Steps that go item by item in one shape are run together, 1024 items at a
+  time (`runInBlocks`), when their arrays lie in reading order; `tests/test_tape.nim` compares
+  the bits with the CPU backend's, so a new kind of step says in `isItemByItem` whether it is one. It is neither indexed nor viewed
   (its arrays are not places in memory). It is masked: `a[mask] = 0` turns the array into a
   recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
   (`for backend in Backend`).
@@ -206,6 +210,21 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   JavaScript engine does not optimise a function of thousands of lines. A template may not
   use a name another template injects (Nimony checks it when declared): write the loop in a
   procedure.
+- **The cheap operations have loops of their own, over plain rows** (`isPlain` in `ops.nim`:
+  `+ - *`, `/` on floats, the larger and the smaller; decision 0054, proposed): `rowsInto`, `rowsOverFirst` and
+  `rowsOverSecond` in `cpu.nim`, generic over the item's type, with their checks off in every
+  build. `checkRun` checks the two ends of each run in their place: never remove it, and a
+  loop that takes a `Row` calls it for each run. Take the rows with `rowOf` and `rowToWrite`
+  (`compat/rows.nim`), not with an `openArray`, which is slow on JavaScript. `carry` is the same loop for a copy
+  and a write. A new cheap operation is a line in `isPlain`, in `perPlain` and in `plain` (`kernels.nim`); integers
+  wrap around with `compat/wrapping.nim`.
+- **An operand the program cannot name is written over** (decision 0058, proposed). `+ - * /` go through
+  `reusing` and the request `binaryOver`; `+=` and its siblings through `update`; both belong to the
+  capability `Reused`, and a backend without it is asked for a new array. **Never give an operator or
+  a function a `sink Array` parameter to write over on Nim 2**: in `maximum(t, t + a)` the array is lent and
+  handed over at once, and the numbers are wrong with no error. On Nim 2 only `T{call}` is safe (`overACall` in
+  `operators.nim`). Ask `alone` before taking another reference to the array or its buffer (`let x = a.buf`
+  is an owner). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
   NumPy's shape, strides, offset and sharing for 1720 chains of views, and
@@ -266,10 +285,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   two arrays gets its operator there, with its five forms. A function of two arrays that
   has no operator (`maximum`, `minimum`) takes a number on either side there too. `x.T` and
   `x.mT` are `matrixTranspose` (`T` for two axes only, as the standard says).
-- **The in-place operators and the writes through brackets are one request, `write`**, unless
+- **The in-place operators and the writes through brackets write into the array**, unless
   an array stands between the brackets.
-  `a += b` computes `a + b`, checks NumPy's rule for writing it back (`sameKind`) and writes
-  it over `a`; `a[1, _] = x` writes over the view the brackets read. Both take a plain
+  `a += b` asks the backend for `update`, which computes over `a`'s numbers; when it answers no (another
+  dtype, an operation that is not plain) `a + b` is computed, NumPy's rule for writing it back is checked
+  (`sameKind`) and `write` puts it over `a`; `a[1, _] = x` writes over the view the brackets read. Both take a plain
   `Array`, not a `var`: what the brackets give is not a variable. Nothing else in the library
   changes an argument (decision 0014).
 - **`astype` never fails on a number** (decision 0047): integers wrap around, a float loses its
@@ -520,7 +540,8 @@ src/nimarray/           the library; version.nim has the version
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
-                        inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write)
+                        inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
+                        rows.nim (a row of numbers a loop walks without checks), owners.nim (who else holds a reference), wrapping.nim (integers that wrap around)
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript

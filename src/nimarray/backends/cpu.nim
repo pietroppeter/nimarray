@@ -13,7 +13,7 @@
 ## nothing left to decide for each element (the post *The reference CPU backend* shows how the
 ## templates below write those loops, and measures them).
 import ../dtypes, ../values, ../scalars, ../ops, ../kernels, ../complexkernels, ../shapes, ../reshaping, ../concepts
-import ../compat/[failing, single]
+import ../compat/[failing, single, rows, owners]
 include ../compat/canfail
 
 type
@@ -219,8 +219,18 @@ proc walk2(result: var Walk; shape, xs: seq[int]; xo: int; ys: seq[int]; yo: int
   ## `xo` and `yo`. The last axes are merged into one run for as long as, in both arrays, a step
   ## along an axis is exactly a whole run of the axes after it. (It fills a walk that exists:
   ## Nim's JavaScript backend copies an object that is returned.)
-  result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: xo, j: yo, n: 1, si: 0, sj: 0,
-                runs: 0, started: false)
+  if result.outer.len > 0:
+    result.outer = @[]
+    result.sx = @[]
+    result.sy = @[]
+    result.index = @[]
+  result.i = xo
+  result.j = yo
+  result.n = 1
+  result.si = 0
+  result.sj = 0
+  result.runs = 0
+  result.started = false
   if size(shape) == 0: return
   var k = shape.len - 1
   while k >= 0:
@@ -247,12 +257,17 @@ proc walk1(result: var Walk; a: CpuArray) =
   walk2(result, a.shape, a.strides, a.offset, a.strides, a.offset)
 
 proc walkInOrder(result: var Walk; a: CpuArray; order: seq[int]) =
+  if order.len == 0:
+    walk1(result, a)
+    return
   let strides = reordered(a.strides, order)
   walk2(result, reordered(a.shape, order), strides, a.offset, strides, a.offset)
 
 proc emptyWalk(): Walk =
-  result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: 0, j: 0, n: 1, si: 0, sj: 0,
-                runs: 0, started: false)
+  when defined(js): result.n = 1               # an object handed to `result` is copied there
+  else:
+    result = Walk(outer: @[], sx: @[], sy: @[], index: @[], i: 0, j: 0, n: 1, si: 0, sj: 0,
+                  runs: 0, started: false)
 
 proc nextRun(w: var Walk): bool =
   ## Moves to the next run. False when there is none left.
@@ -462,7 +477,7 @@ template unsignedOut(o: Buffer; body: untyped) =
 # constant, so that the kernel it calls (an inline procedure with a `case` on the operation)
 # keeps only one branch.
 
-template perFloatArithmetic(op: BinaryOp; body: untyped) =
+template perPlain(op: BinaryOp; body: untyped) =
   case op
   of bAdd:
     const theOp {.inject.} = bAdd
@@ -503,28 +518,13 @@ template perFloatMaths(op: BinaryOp; body: untyped) =
     body
   else: discard
 
-template perIntegerArithmetic(op: BinaryOp; body: untyped) =
+template perIntegerDivision(op: BinaryOp; body: untyped) =
   case op
-  of bAdd:
-    const theOp {.inject.} = bAdd
-    body
-  of bSubtract:
-    const theOp {.inject.} = bSubtract
-    body
-  of bMultiply:
-    const theOp {.inject.} = bMultiply
-    body
   of bFloorDivide:
     const theOp {.inject.} = bFloorDivide
     body
   of bRemainder:
     const theOp {.inject.} = bRemainder
-    body
-  of bMaximum:
-    const theOp {.inject.} = bMaximum
-    body
-  of bMinimum:
-    const theOp {.inject.} = bMinimum
     body
   else: discard
 
@@ -753,7 +753,7 @@ template choosing(x, y, o: Buffer; body: untyped) =
 
 # ---- Stored
 
-const cpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied, capMasked}
+const cpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capReduced, capArranged, capMultiplied, capMasked, capReused}
   ## What the CPU backend can do: everything. `has(bkCpu, capability)` reads it.
 
 proc emptyCpuArray*(): CpuArray =
@@ -872,6 +872,56 @@ proc values*(a: CpuArray): Values {.canFail.} =
     pairs(w): result.i[k] = (if x.b[i]: 1'i64 else: 0'i64)
   of dkComplex: discard
 
+# ---- Numbers carried over as they are
+
+proc checkRun(w: Walk; xlen, ylen: int; zlen: int = 0; k: int = 0) {.canFail.} =
+  ## The check that stands in place of one for each item: the two ends of a run, in each row.
+  ## It is made in every build. Only a mistake in the strides of a view could make it fail.
+  if not staysInside(xlen, w.i, w.n, w.si) or not staysInside(ylen, w.j, w.n, w.sj) or
+      (zlen > 0 and not staysInside(zlen, k, w.n, 1)):
+    fail("a loop would leave the numbers of its array: a mistake of nimarray's, please report it")
+
+when not defined(nimony):
+  {.push checks: off.}
+
+proc rowsCarried[T](w: var Walk; z, x: Row[T]; zlen, xlen: int) {.noinline, canFail.} =
+  while nextRun(w):
+    checkRun(w, zlen, xlen)
+    var i = w.i
+    var j = w.j
+    let si = w.si
+    let sj = w.sj
+    var k = 0
+    let n = w.n
+    while k < n:
+      z[i] = x[j]
+      i = i + si
+      j = j + sj
+      k = k + 1
+
+when not defined(nimony):
+  {.pop.}
+
+proc carried[T](w: var Walk; z: var seq[T]; x: seq[T]) {.canFail.} =
+  if w.runs > 0: rowsCarried(w, rowToWrite(z), rowOf(x), z.len, x.len)
+
+proc carry(w: var Walk; z, x: Buffer) {.canFail.} =
+  ## Writes the numbers `w` finds second, in `x`, where it finds the first, in `z`: two buffers
+  ## of one dtype, and not the same one.
+  case z.dtype
+  of dtBool: carried(w, z.b, x.b)
+  of dtInt8: carried(w, z.i8, x.i8)
+  of dtInt16: carried(w, z.i16, x.i16)
+  of dtInt32: carried(w, z.i32, x.i32)
+  of dtInt64: carried(w, z.i64, x.i64)
+  of dtUint8: carried(w, z.u8, x.u8)
+  of dtUint16: carried(w, z.u16, x.u16)
+  of dtUint32: carried(w, z.u32, x.u32)
+  of dtUint64: carried(w, z.u64, x.u64)
+  of dtFloat32: carried(w, z.f32, x.f32)
+  of dtFloat64: carried(w, z.f64, x.f64)
+  of dtComplex64, dtComplex128: discard
+
 proc copy*(a: CpuArray): CpuArray {.canFail.} =
   ## A new buffer with the items in reading order: an array that shares nothing with `a`, is
   ## one block, and can be written to even when `a` is read-only.
@@ -889,31 +939,8 @@ proc copy*(a: CpuArray): CpuArray {.canFail.} =
   let x = a.buf
   let o = newBuffer(x.dtype, size(a.shape))
   var w = emptyWalk()
-  walk1(w, a)
-  case x.dtype
-  of dtBool:
-    pairs(w): o.b[k] = x.b[i]
-  of dtInt8:
-    pairs(w): o.i8[k] = x.i8[i]
-  of dtInt16:
-    pairs(w): o.i16[k] = x.i16[i]
-  of dtInt32:
-    pairs(w): o.i32[k] = x.i32[i]
-  of dtInt64:
-    pairs(w): o.i64[k] = x.i64[i]
-  of dtUint8:
-    pairs(w): o.u8[k] = x.u8[i]
-  of dtUint16:
-    pairs(w): o.u16[k] = x.u16[i]
-  of dtUint32:
-    pairs(w): o.u32[k] = x.u32[i]
-  of dtUint64:
-    pairs(w): o.u64[k] = x.u64[i]
-  of dtFloat32:
-    pairs(w): o.f32[k] = x.f32[i]
-  of dtFloat64:
-    pairs(w): o.f64[k] = x.f64[i]
-  of dtComplex64, dtComplex128: discard
+  walk2(w, a.shape, rowStrides(a.shape), 0, a.strides, a.offset)
+  carry(w, o, x)
   result = fresh(o, a.shape)
 
 # ---- Elementwise
@@ -1039,14 +1066,99 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   of dkComplex: discard
   result = fresh(o, a.shape, order)
 
-# One procedure per family, so that each stays small: a JavaScript engine does not optimise a
-# function of thousands of lines, and one procedure with every loop of `binary` was ten times
-# slower there than these (the post measures it).
+# The plain operations (`isPlain`: + - * / and the larger or the smaller of two) have loops over
+# plain rows (decision 0054): the rows are taken out of their buffers once, the two ends of each
+# run are checked before it starts, and there is no check inside, so that a C compiler can do
+# several items at a time. There are three, by where the answer goes. Written over an operand, a
+# loop names that row once: with the same row under two names gcc has to suppose that writing an
+# item changes the next one read, and does them one by one.
 
-proc floatArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
-  floatTrio(x, y, o):
-    perFloatArithmetic(op):
-      pairs(w): oput(k, binaryFloat(theOp, xget(i), yget(j)))
+type Plain = concept
+  ## A type of numbers that has the plain operations: `kernels.nim` has them for every dtype.
+  proc plain(op: BinaryOp; a, b: Self): Self
+
+when not defined(nimony):
+  {.push checks: off.}
+
+proc rowsInto[T: Plain](op: BinaryOp; w: var Walk; z, x, y: Row[T]; zlen, xlen, ylen: int) {.noinline, canFail.} =
+  ## Into new numbers, `z`, from the first to the last.
+  perPlain(op):
+    var k = 0
+    while nextRun(w):
+      checkRun(w, xlen, ylen, zlen, k)
+      var i = w.i
+      var j = w.j
+      let si = w.si
+      let sj = w.sj
+      let last = k + w.n
+      while k < last:
+        z[k] = plain(theOp, x[i], y[j])
+        i = i + si
+        j = j + sj
+        k = k + 1
+
+proc rowsOverFirst[T: Plain](op: BinaryOp; w: var Walk; x, y: Row[T]; xlen, ylen: int) {.noinline, canFail.} =
+  ## Over the first array's numbers.
+  perPlain(op):
+    var k = 0
+    while nextRun(w):
+      checkRun(w, xlen, ylen)
+      var i = w.i
+      var j = w.j
+      let si = w.si
+      let sj = w.sj
+      let last = k + w.n
+      while k < last:
+        x[i] = plain(theOp, x[i], y[j])
+        i = i + si
+        j = j + sj
+        k = k + 1
+
+proc rowsOverSecond[T: Plain](op: BinaryOp; w: var Walk; x, y: Row[T]; xlen, ylen: int) {.noinline, canFail.} =
+  ## Over the second array's.
+  perPlain(op):
+    var k = 0
+    while nextRun(w):
+      checkRun(w, xlen, ylen)
+      var i = w.i
+      var j = w.j
+      let si = w.si
+      let sj = w.sj
+      let last = k + w.n
+      while k < last:
+        y[j] = plain(theOp, x[i], y[j])
+        i = i + si
+        j = j + sj
+        k = k + 1
+
+when not defined(nimony):
+  {.pop.}
+
+proc arithmetic[T: Plain](op: BinaryOp; w: var Walk; place: Place; z: var seq[T]; x, y: seq[T]) {.canFail.} =
+  ## `z` is where the answer goes: new numbers, or `x` or `y` again.
+  if w.runs <= 0: return
+  case place
+  of onNew: rowsInto(op, w, rowToWrite(z), rowOf(x), rowOf(y), z.len, x.len, y.len)
+  of onFirst: rowsOverFirst(op, w, rowToWrite(z), rowOf(y), z.len, y.len)
+  of onSecond: rowsOverSecond(op, w, rowOf(x), rowToWrite(z), x.len, z.len)
+
+proc arithmetic(op: BinaryOp; w: var Walk; place: Place; x, y, o: Buffer) {.canFail.} =
+  case x.dtype
+  of dtInt8: arithmetic(op, w, place, o.i8, x.i8, y.i8)
+  of dtInt16: arithmetic(op, w, place, o.i16, x.i16, y.i16)
+  of dtInt32: arithmetic(op, w, place, o.i32, x.i32, y.i32)
+  of dtInt64: arithmetic(op, w, place, o.i64, x.i64, y.i64)
+  of dtUint8: arithmetic(op, w, place, o.u8, x.u8, y.u8)
+  of dtUint16: arithmetic(op, w, place, o.u16, x.u16, y.u16)
+  of dtUint32: arithmetic(op, w, place, o.u32, x.u32, y.u32)
+  of dtUint64: arithmetic(op, w, place, o.u64, x.u64, y.u64)
+  of dtFloat32: arithmetic(op, w, place, o.f32, x.f32, y.f32)
+  of dtFloat64: arithmetic(op, w, place, o.f64, x.f64, y.f64)
+  of dtBool, dtComplex64, dtComplex128: discard
+
+# The others: one procedure per family, so that each stays small. A JavaScript engine does not
+# optimise a function of thousands of lines, and one procedure with every loop of `binary` was ten
+# times slower there than these (the post *The reference CPU backend* measures it).
 
 proc floatMaths(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   floatTrio(x, y, o):
@@ -1064,9 +1176,9 @@ proc floatDivision(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
     else:
       pairs(w): oput(k, nextAfterFloat(xget(i), yget(j), narrow))
 
-proc signedArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+proc signedDivision(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   signedTrio(x, y, o):
-    perIntegerArithmetic(op):
+    perIntegerDivision(op):
       pairs(w): oput(k, binarySigned(theOp, xget(i), yget(j), nbits))
 
 proc signedBits(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
@@ -1082,9 +1194,9 @@ proc anyNegative(w: var Walk; x, y: Buffer): bool =
       if yget(j) < 0'i64: found = true
   result = found
 
-proc unsignedArithmetic(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
+proc unsignedDivision(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
   unsignedTrio(x, y, o):
-    perIntegerArithmetic(op):
+    perIntegerDivision(op):
       pairs(w): oput(k, binaryUnsigned(theOp, xget(i), yget(j), nbits))
 
 proc unsignedBits(op: BinaryOp; w: var Walk; x, y, o: Buffer) =
@@ -1164,6 +1276,121 @@ proc floatsToComplex(w: var Walk; x, y, o: Buffer) =
       oput(2 * k, xget(i))
       oput(2 * k + 1, yget(j))
 
+proc bufferLen(x: Buffer): int =
+  case x.dtype
+  of dtBool: result = x.b.len
+  of dtInt8: result = x.i8.len
+  of dtInt16: result = x.i16.len
+  of dtInt32: result = x.i32.len
+  of dtInt64: result = x.i64.len
+  of dtUint8: result = x.u8.len
+  of dtUint16: result = x.u16.len
+  of dtUint32: result = x.u32.len
+  of dtUint64: result = x.u64.len
+  of dtFloat32: result = x.f32.len
+  of dtFloat64: result = x.f64.len
+  of dtComplex64, dtComplex128: result = 0
+
+proc isFree(a: CpuArray): bool =
+  ## Whether nobody else can see the array's numbers change: one owner for the array, one for the
+  ## numbers (a view is another), and neither is read-only.
+  result = alone(a) and alone(a.buf) and not a.buf.frozen and not a.readOnly
+
+proc liesAs(a: CpuArray; shape, order: seq[int]): bool =
+  ## Whether the array lies in memory as a new answer of that shape and order would: the same
+  ## strides, from the first number to the last. So an answer written over it cannot be told
+  ## from a new one, not by its strides either, nor by the order a later sum adds in.
+  if a.offset != 0 or not sameShape(a.shape, shape): return false
+  var step = 1
+  var k = shape.len - 1
+  while k >= 0:
+    let axis = (if order.len == 0: k else: order[k])
+    if a.strides[axis] != step: return false
+    step = step * shape[axis]
+    k = k - 1
+  result = step == bufferLen(a.buf)
+
+proc binaryOver*(op: BinaryOp; a, b: CpuArray; first, second: bool; place: var Place): CpuArray {.canFail.} =
+  ## `binary`, whose answer may be written over an operand. `first` and `second` say whether
+  ## whoever asks is about to drop `a` or `b`; the backend sees for itself whether anybody else
+  ## holds the numbers, and whether they have the dtype, the shape and the order of the answer.
+  ## `place` says what it did. Nothing is written before every check has passed.
+  ##
+  ## ```nim
+  ## import nimarray/backends/cpu, nimarray/ops
+  ## let a = asarray(@[1.0, 2.0])
+  ## var place = onFirst
+  ## echo asarray(binaryOver(bAdd, own(a, CpuArray), own(a, CpuArray), false, false, place)), " ", place
+  ## ```
+  ## ```text
+  ## [2.0, 4.0] onNew
+  ## ```
+  if dtype(a) != dtype(b):
+    fail(name(op) & " of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
+  if isComplex(a.dt) and (op == bAdd or op == bSubtract):
+    discard broadcastShapes(a.shape, b.shape)
+    place = onNew
+    return fromPairs(binaryOver(op, asPairs(a), asPairs(b), false, false, place))
+  # asked before `x` and `y` below hold the numbers too
+  let isQuick = isPlain(op, dtype(a))
+  let overFirst = isQuick and first and isFree(a)
+  let overSecond = isQuick and second and isFree(b)
+  let x = a.buf
+  let y = b.buf
+  place = onNew
+  var w = emptyWalk()
+  var shape = a.shape
+  var order: seq[int] = @[]
+  if sameShape(a.shape, b.shape):
+    # the usual case: nothing to stretch, and one axis has one order
+    if shape.len > 1: order = memoryOrder(shape, [a.strides, b.strides])
+    if order.len == 0: walk2(w, shape, a.strides, a.offset, b.strides, b.offset)
+    else: walk2(w, reordered(shape, order), reordered(a.strides, order), a.offset, reordered(b.strides, order), b.offset)
+  else:
+    shape = broadcastShapes(a.shape, b.shape)
+    var ok = false
+    let xs = broadcastStrides(a.shape, a.strides, shape, ok)
+    let ys = broadcastStrides(b.shape, b.strides, shape, ok)
+    order = memoryOrder(shape, [xs, ys])
+    walk2(w, reordered(shape, order), reordered(xs, order), a.offset, reordered(ys, order), b.offset)
+  if isQuick:
+    if overFirst and liesAs(a, shape, order):
+      place = onFirst
+      result = a
+    elif overSecond and liesAs(b, shape, order):
+      place = onSecond
+      result = b
+    else: result = fresh(newBuffer(x.dtype, size(shape)), shape, order)
+    arithmetic(op, w, place, x, y, result.buf)
+    return
+  let answer = resultDType(op, a.dt)
+  result = fresh(newBuffer(answer, size(shape)), shape, order)
+  result.dt = answer
+  let o = result.buf
+  case kind(a.dt)
+  of dkFloat:
+    if isComparison(op): floatComparison(op, w, x, y, o)
+    elif op == bFloorDivide or op == bRemainder or op == bNextafter: floatDivision(op, w, x, y, o)
+    elif op == bComplex: floatsToComplex(w, x, y, o)
+    else: floatMaths(op, w, x, y, o)
+  of dkSigned:
+    if isComparison(op): signedComparison(op, w, x, y, o)
+    elif isBitwise(op): signedBits(op, w, x, y, o)
+    elif op == bPow:
+      var ahead = w                          # the same walk, taken once before to look
+      if anyNegative(ahead, x, y): fail(negativePower)
+      signedBits(op, w, x, y, o)
+    else: signedDivision(op, w, x, y, o)
+  of dkUnsigned:
+    if isComparison(op): unsignedComparison(op, w, x, y, o)
+    elif isBitwise(op) or op == bPow: unsignedBits(op, w, x, y, o)
+    else: unsignedDivision(op, w, x, y, o)
+  of dkBool: logic(op, w, x, y, o)
+  of dkComplex:
+    if op == bEqual: complexEqual(w, x, y, o)
+    else: complexArithmetic(op, w, x, y, o)
+
 proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   ## `op` on every pair of elements of two arrays of one dtype, into a new array. The shapes
   ## broadcast, and nothing is copied for it: the smaller array is read with a stride of 0
@@ -1176,55 +1403,8 @@ proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray {.canFail.} =
   ## ```text
   ## [[11, 12, 13], [21, 22, 23]]
   ## ```
-  if dtype(a) != dtype(b):
-    fail(name(op) & " of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
-  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
-  if isComplex(a.dt) and (op == bAdd or op == bSubtract):
-    discard broadcastShapes(a.shape, b.shape)
-    return fromPairs(binary(op, asPairs(a), asPairs(b)))
-  let answer = resultDType(op, a.dt)
-  let x = a.buf
-  let y = b.buf
-  var w = emptyWalk()
-  if sameShape(a.shape, b.shape):
-    # the usual case: nothing to stretch
-    let order = memoryOrder(a.shape, [a.strides, b.strides])
-    walk2(w, reordered(a.shape, order), reordered(a.strides, order), a.offset, reordered(b.strides, order), b.offset)
-    result = fresh(newBuffer(answer, size(a.shape)), a.shape, order)
-  else:
-    let shape = broadcastShapes(a.shape, b.shape)
-    var ok = false
-    let xs = broadcastStrides(a.shape, a.strides, shape, ok)
-    let ys = broadcastStrides(b.shape, b.strides, shape, ok)
-    let order = memoryOrder(shape, [xs, ys])
-    walk2(w, reordered(shape, order), reordered(xs, order), a.offset, reordered(ys, order), b.offset)
-    result = fresh(newBuffer(answer, size(shape)), shape, order)
-  result.dt = answer
-  let o = result.buf
-  case kind(a.dt)
-  of dkFloat:
-    if isComparison(op): floatComparison(op, w, x, y, o)
-    elif op == bFloorDivide or op == bRemainder or op == bNextafter: floatDivision(op, w, x, y, o)
-    elif op == bPow or op == bAtan2 or op == bHypot or op == bLogaddexp or op == bCopysign:
-      floatMaths(op, w, x, y, o)
-    elif op == bComplex: floatsToComplex(w, x, y, o)
-    else: floatArithmetic(op, w, x, y, o)
-  of dkSigned:
-    if isComparison(op): signedComparison(op, w, x, y, o)
-    elif isBitwise(op): signedBits(op, w, x, y, o)
-    elif op == bPow:
-      var ahead = w                          # the same walk, taken once before to look
-      if anyNegative(ahead, x, y): fail(negativePower)
-      signedBits(op, w, x, y, o)
-    else: signedArithmetic(op, w, x, y, o)
-  of dkUnsigned:
-    if isComparison(op): unsignedComparison(op, w, x, y, o)
-    elif isBitwise(op) or op == bPow: unsignedBits(op, w, x, y, o)
-    else: unsignedArithmetic(op, w, x, y, o)
-  of dkBool: logic(op, w, x, y, o)
-  of dkComplex:
-    if op == bEqual: complexEqual(w, x, y, o)
-    else: complexArithmetic(op, w, x, y, o)
+  var place = onNew
+  result = binaryOver(op, a, b, false, false, place)
 
 # The conversions, one small procedure per pair of families: inside each, one loop per pair
 # of dtypes.
@@ -1505,21 +1685,6 @@ proc offset*(a: CpuArray): int =
   ## ```
   result = a.offset
 
-proc bufferLen(x: Buffer): int =
-  case x.dtype
-  of dtBool: result = x.b.len
-  of dtInt8: result = x.i8.len
-  of dtInt16: result = x.i16.len
-  of dtInt32: result = x.i32.len
-  of dtInt64: result = x.i64.len
-  of dtUint8: result = x.u8.len
-  of dtUint16: result = x.u16.len
-  of dtUint32: result = x.u32.len
-  of dtUint64: result = x.u64.len
-  of dtFloat32: result = x.f32.len
-  of dtFloat64: result = x.f64.len
-  of dtComplex64, dtComplex128: result = 0
-
 proc memory*(a: CpuArray): Values {.canFail.} =
   ## The whole buffer the array reads, as one row: also the items this array steps over.
   ##
@@ -1583,30 +1748,40 @@ proc write*(a: var CpuArray; b: CpuArray) {.canFail.} =
   let x = source.buf
   var w = emptyWalk()
   walk2(w, a.shape, a.strides, a.offset, strides, source.offset)
-  case o.dtype
-  of dtBool:
-    pairs(w): o.b[i] = x.b[j]
-  of dtInt8:
-    pairs(w): o.i8[i] = x.i8[j]
-  of dtInt16:
-    pairs(w): o.i16[i] = x.i16[j]
-  of dtInt32:
-    pairs(w): o.i32[i] = x.i32[j]
-  of dtInt64:
-    pairs(w): o.i64[i] = x.i64[j]
-  of dtUint8:
-    pairs(w): o.u8[i] = x.u8[j]
-  of dtUint16:
-    pairs(w): o.u16[i] = x.u16[j]
-  of dtUint32:
-    pairs(w): o.u32[i] = x.u32[j]
-  of dtUint64:
-    pairs(w): o.u64[i] = x.u64[j]
-  of dtFloat32:
-    pairs(w): o.f32[i] = x.f32[j]
-  of dtFloat64:
-    pairs(w): o.f64[i] = x.f64[j]
-  of dtComplex64, dtComplex128: discard
+  carry(w, o, x)
+
+proc update*(op: BinaryOp; a: var CpuArray; b: CpuArray): bool {.canFail.} =
+  ## `op` on two arrays, written over the first as it is computed: what `a += b` asks for. No
+  ## array is made for the answer. When `b` reads some of the numbers `a` writes, at other
+  ## places, it is copied first. False, with nothing written, when it is not something this
+  ## backend does in place: another dtype, a shape that would grow, an operation that is not
+  ## plain, or an array that is read-only (`write` then says why).
+  ##
+  ## ```nim
+  ## import nimarray/backends/cpu, nimarray/ops
+  ## let a = asarray(@[1.0, 2.0])
+  ## var numbers = own(a, CpuArray)
+  ## echo update(bMultiply, numbers, own(a, CpuArray)), " ", a
+  ## ```
+  ## ```text
+  ## true [1.0, 4.0]
+  ## ```
+  if dtype(a) == dtype(b) and isComplex(a.dt) and (op == bAdd or op == bSubtract):
+    var parts = asPairs(a)                         # each part on its own, in the same buffer
+    return update(op, parts, asPairs(b))
+  if dtype(a) != dtype(b) or not isPlain(op, dtype(a)) or not writeable(a): return false
+  var ok = false
+  var ys = broadcastStrides(b.shape, b.strides, a.shape, ok)
+  if not ok: return false
+  var source = b
+  if a.buf == b.buf and not (a.offset == b.offset and sameShape(a.strides, ys)):
+    source = copy(b)
+    ys = broadcastStrides(source.shape, source.strides, a.shape, ok)
+  var w = emptyWalk()
+  let order = memoryOrder(a.shape, [a.strides, ys])
+  walk2(w, reordered(a.shape, order), reordered(a.strides, order), a.offset, reordered(ys, order), source.offset)
+  arithmetic(op, w, onFirst, a.buf, source.buf, a.buf)
+  result = true
 
 proc reshape*(a: CpuArray; shape: seq[int]; mode: CopyMode): CpuArray {.canFail.} =
   ## The same items in the same reading order, in another shape. A view when some strides can
@@ -1732,7 +1907,9 @@ proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
     of dtFloat32: o.f32[0] = single(v.f)
     of dtFloat64: o.f64[0] = v.f
     of dtComplex64, dtComplex128: discard
-  if n > 0:
+  # new numbers are zeros already
+  let isZero = v.i == 0'i64 and v.u == 0'u64 and v.f == 0.0 and 1.0 / v.f > 0.0 and v.im == 0.0 and 1.0 / v.im > 0.0
+  if n > 0 and not isZero:
     var k = width
     moving(o, o):
       while k < n * width:
