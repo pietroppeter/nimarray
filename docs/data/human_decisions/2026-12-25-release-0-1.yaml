@@ -33,3 +33,12 @@
   kind: steer
   weight: own
   source: StSnwztxVs7dcnFPQvjouZ
+- at: 2026-12-25 09:58
+  phase: 6
+  about: targets
+  context: "Nimony had just gained most of what yammy's page said was missing. The release post had no word on the two compilers."
+  decision: "The post gets a section on Nim 2 and Nimony: a library written with agents targets both, and its compatibility layer points out the differences, so that the two can converge."
+  kind: steer
+  weight: own
+  toward: nim
+  source: WW3v8gu1z2S9n7USP7gJ5T
