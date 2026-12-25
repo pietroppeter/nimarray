@@ -125,6 +125,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The same value is the same bits, the sign of a zero included. A case may carry a tolerance
   in units in the last place (`tol`) only for a function whose NumPy value moves between
   machines, with the measurement kept in the repository (decision 0009).
+- **A decomposition has more than one right answer** (decision 0092): its vectors are never compared with NumPy's digits. `judge(c, parts)` in
+  `tools/decompositions.nim` asks what it must satisfy (the parts give the table back, right angles, the order of the values), in roundings, with one limit for every table. The tables are in
+  `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
+  divides its table by a power of two before it squares anything, and looks for a NaN first.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -627,7 +631,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py`, `uv run tools/decompositions.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -682,6 +686,7 @@ reference/orders.nim    the order NumPy's answers lie in memory (written by tool
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
 reference/scipy/        SciPy's answers, the same way
+reference/decompositions/ tables that break a solver, with one right answer each (written by tools/decompositions.py)
 reference/differences/  where Nim 2 and Nimony differ: a small program each, with what both compilers answered
 examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
@@ -695,6 +700,8 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
   library.nim           builds the static library; checks that nimarray.h agrees with it
   librarytest.sh        uses the library from C, Nim and Nimony
+  decompositions.py     asks NumPy for the decompositions of hard tables, writes reference/decompositions/ (uv)
+  decompositions.nim    judges a decomposition by what it must satisfy, on the three targets
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
   differences.nim       asks both compilers the programs of reference/differences/ again, and says what changed

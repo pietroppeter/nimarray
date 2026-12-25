@@ -1,0 +1,307 @@
+{
+ "about": "Written by processors.py: NumPy's vectors with the loops of other processors, beside those of Haswell, and its values beside the ones with fifty digits.",
+ "base": "AVX2 (Haswell, 2013)",
+ "numpy": "2.5.5",
+ "processors": [
+  {
+   "processor": "SSE3 (2004)",
+   "vectors": 456,
+   "same": 424,
+   "sign": 3,
+   "direction": 29,
+   "after_flip": 30,
+   "tables": {
+    "eigh ring-pairs": 4,
+    "eigh one-large-rest-tiny": 9,
+    "eigh one-tiny-rest-equal": 9,
+    "eigh falling-to-eps": 4,
+    "svd lauchli": 2,
+    "svd falling-to-eps": 1
+   }
+  },
+  {
+   "processor": "SSE4.2 (Nehalem, 2008)",
+   "vectors": 456,
+   "same": 453,
+   "sign": 0,
+   "direction": 3,
+   "after_flip": 3,
+   "tables": {
+    "svd lauchli": 2,
+    "svd falling-to-eps": 1
+   }
+  },
+  {
+   "processor": "AVX (Sandy Bridge, 2011)",
+   "vectors": 456,
+   "same": 453,
+   "sign": 0,
+   "direction": 3,
+   "after_flip": 3,
+   "tables": {
+    "svd lauchli": 2,
+    "svd falling-to-eps": 1
+   }
+  },
+  {
+   "processor": "AVX-512 (Skylake, 2017)",
+   "vectors": 456,
+   "same": 404,
+   "sign": 5,
+   "direction": 47,
+   "after_flip": 47,
+   "tables": {
+    "eigh ones": 4,
+    "eigh ring-pairs": 6,
+    "eigh one-large-rest-tiny": 9,
+    "eigh one-tiny-rest-equal": 9,
+    "eigh falling-to-eps": 4,
+    "eigh single-precision-ones": 4,
+    "svd ones": 1,
+    "svd all-values-equal": 4,
+    "svd lauchli": 3,
+    "svd falling-to-eps": 3
+   }
+  }
+ ],
+ "values": [
+  {
+   "kind": "eigh",
+   "table": "one-number",
+   "roundings": 0.0,
+   "smallest": -3.0,
+   "true_smallest": -3.0
+  },
+  {
+   "kind": "eigh",
+   "table": "two-by-two",
+   "roundings": 2.0061770254033706e-36,
+   "smallest": 1.0,
+   "true_smallest": 1.0
+  },
+  {
+   "kind": "eigh",
+   "table": "swap",
+   "roundings": 6.018531076210112e-36,
+   "smallest": -1.0,
+   "true_smallest": -1.0
+  },
+  {
+   "kind": "eigh",
+   "table": "zeros",
+   "roundings": 0.0,
+   "smallest": 0.0,
+   "true_smallest": 0.0
+  },
+  {
+   "kind": "eigh",
+   "table": "identity",
+   "roundings": 0.0,
+   "smallest": 1.0,
+   "true_smallest": 1.0
+  },
+  {
+   "kind": "eigh",
+   "table": "diagonal-out-of-order",
+   "roundings": 0.0,
+   "smallest": 0.0,
+   "true_smallest": 0.0
+  },
+  {
+   "kind": "eigh",
+   "table": "ones",
+   "roundings": 4.81482486096809e-37,
+   "smallest": 0.0,
+   "true_smallest": 0.0
+  },
+  {
+   "kind": "eigh",
+   "table": "ring-pairs",
+   "roundings": 0.08060932159423828,
+   "smallest": 5.727636789333579e-16,
+   "true_smallest": 4.280599731007032e-51
+  },
+  {
+   "kind": "eigh",
+   "table": "wilkinson-almost-pairs",
+   "roundings": 0.048593203414901816,
+   "smallest": 0.2538058170966793,
+   "true_smallest": 0.25380581709667815
+  },
+  {
+   "kind": "eigh",
+   "table": "one-large-rest-tiny",
+   "roundings": 0.27708316008667966,
+   "smallest": -1.359564285456916e-16,
+   "true_smallest": 1.610443542821908e-16
+  },
+  {
+   "kind": "eigh",
+   "table": "one-tiny-rest-equal",
+   "roundings": 0.1648428010146482,
+   "smallest": -4.440892098500672e-16,
+   "true_smallest": 1.0753022421967942e-16
+  },
+  {
+   "kind": "eigh",
+   "table": "falling-to-eps",
+   "roundings": 0.0157557080986184,
+   "smallest": 1.9676391551476367e-16,
+   "true_smallest": 2.0279537877354654e-16
+  },
+  {
+   "kind": "eigh",
+   "table": "graded",
+   "roundings": 0.017071481493848625,
+   "smallest": 2.7796569526547814e-28,
+   "true_smallest": 2.7796569526549276e-28
+  },
+  {
+   "kind": "eigh",
+   "table": "hilbert",
+   "roundings": 0.03441754428150673,
+   "smallest": 1.0932305558462739e-13,
+   "true_smallest": 1.0932524334974553e-13
+  },
+  {
+   "kind": "eigh",
+   "table": "huge",
+   "roundings": 0.12391584308583922,
+   "smallest": -7.852856261892931e+299,
+   "true_smallest": -7.85285626189293e+299
+  },
+  {
+   "kind": "eigh",
+   "table": "tiny",
+   "roundings": 0.22319924933202423,
+   "smallest": -1.1586415204321277e-301,
+   "true_smallest": -1.1586415204321149e-301
+  },
+  {
+   "kind": "eigh",
+   "table": "random",
+   "roundings": 0.034643353909694495,
+   "smallest": -0.3987727470226484,
+   "true_smallest": -0.3987727470226481
+  },
+  {
+   "kind": "svd",
+   "table": "one-number",
+   "roundings": 0.0,
+   "smallest": 3.0,
+   "true_smallest": 3.0
+  },
+  {
+   "kind": "svd",
+   "table": "one-row",
+   "roundings": 0.0,
+   "smallest": 5.0,
+   "true_smallest": 5.0
+  },
+  {
+   "kind": "svd",
+   "table": "one-column",
+   "roundings": 0.0,
+   "smallest": 5.0,
+   "true_smallest": 5.0
+  },
+  {
+   "kind": "svd",
+   "table": "zeros",
+   "roundings": 0.0,
+   "smallest": 0.0,
+   "true_smallest": 0.0
+  },
+  {
+   "kind": "svd",
+   "table": "identity",
+   "roundings": 0.0,
+   "smallest": 1.0,
+   "true_smallest": 1.0
+  },
+  {
+   "kind": "svd",
+   "table": "two-rows-alike",
+   "roundings": 0.1112380566528864,
+   "smallest": 4.634202995340375e-16,
+   "true_smallest": 1.6340406812007311e-80
+  },
+  {
+   "kind": "svd",
+   "table": "column-of-zeros",
+   "roundings": 0.13738562588195397,
+   "smallest": 0.0,
+   "true_smallest": 0.0
+  },
+  {
+   "kind": "svd",
+   "table": "ones",
+   "roundings": 0.10453746781564459,
+   "smallest": 0.0,
+   "true_smallest": 0.0
+  },
+  {
+   "kind": "svd",
+   "table": "all-values-equal",
+   "roundings": 0.03867370015598449,
+   "smallest": 1.9999999999999996,
+   "true_smallest": 1.9999999999999998
+  },
+  {
+   "kind": "svd",
+   "table": "lauchli",
+   "roundings": 0.022517997911672503,
+   "smallest": 9.999999999999999e-09,
+   "true_smallest": 1e-08
+  },
+  {
+   "kind": "svd",
+   "table": "falling-to-eps",
+   "roundings": 0.0356486947199096,
+   "smallest": 2.352962985825585e-16,
+   "true_smallest": 2.3460789780877915e-16
+  },
+  {
+   "kind": "svd",
+   "table": "hilbert",
+   "roundings": 0.12428162451428933,
+   "smallest": 1.093245069890171e-13,
+   "true_smallest": 1.0932524334974553e-13
+  },
+  {
+   "kind": "svd",
+   "table": "huge",
+   "roundings": 0.09727273812673279,
+   "smallest": 1.0339112275840034e+300,
+   "true_smallest": 1.0339112275840033e+300
+  },
+  {
+   "kind": "svd",
+   "table": "tiny",
+   "roundings": 0.14379263311206147,
+   "smallest": 4.6581197843394316e-301,
+   "true_smallest": 4.658119784339431e-301
+  },
+  {
+   "kind": "svd",
+   "table": "tall",
+   "roundings": 0.015905868051478617,
+   "smallest": 4.586796377243915,
+   "true_smallest": 4.5867963772439175
+  },
+  {
+   "kind": "svd",
+   "table": "wide",
+   "roundings": 0.17996441331288035,
+   "smallest": 1.9338473478608038,
+   "true_smallest": 1.933847347860803
+  },
+  {
+   "kind": "svd",
+   "table": "square",
+   "roundings": 0.2087680602140516,
+   "smallest": 0.01606467714135119,
+   "true_smallest": 0.01606467714135128
+  }
+ ]
+}
