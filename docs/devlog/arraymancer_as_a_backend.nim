@@ -190,7 +190,9 @@ The four cores are beside NumPy on one core, so they say what a user gains by bu
 - **A product in two float types.** In one program Arraymancer's product compiles for `float64` or for `float32`, not for both: Nim 2.4.5 says *cannot bind another '=destroy' to: Tiles*.
 - **Build by itself.** The vector instructions need flags for the C compiler. They are in Arraymancer's own `nim.cfg`, which a program that uses Arraymancer does not read, so
   `tools/arraymancer.sh` repeats them.
-- **We tried one machine**, an Intel one, with Linux and gcc. On an ARM processor, such as Apple's, Arraymancer has no kernel with vector instructions, and we expect a smaller gain there.
+- **Be fast on an Apple processor.** The times above are from an Intel machine, with Linux and gcc. On an M3 Pro every answer is NumPy's too, but the `float64` product at side 400
+  is 2.6 times slower than our CPU backend's, because Arraymancer takes in its fast kernels only on Intel and AMD. The `float32` product is 3.6 times faster there. The page
+  [Benchmark](../../benchmark/) follows both machines.
 
 ## Does it fit in a 0.1?
 
