@@ -39,6 +39,7 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 - [Nim 2 and Nimony](https://pietroppeter.github.io/nimarray/two-compilers/): what differs between the two compilers, as we find it.
 - [Reference](https://pietroppeter.github.io/nimarray/api/): every exported name, with a small example; made from the source.
 - [llms.txt](https://pietroppeter.github.io/nimarray/llms.txt): a map of the site for coding agents, which leads to the Reference in Markdown and JSON.
+- [Upstream debt](https://pietroppeter.github.io/nimarray/upstream/): what we carry here and another project could have.
 - [Switches](https://pietroppeter.github.io/nimarray/switches/): the compile switches, and what is tested.
 - [Decisions](https://pietroppeter.github.io/nimarray/decisions/): every choice, short and dated.
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.
