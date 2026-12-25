@@ -129,6 +129,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/decompositions.nim` asks what it must satisfy (the parts give the table back, right angles, the order of the values), in roundings, with one limit for every table. The tables are in
   `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
   divides its table by a power of two before it squares anything, and looks for a NaN first.
+- **The decompositions are plain Nim outside the backends** (decision 0097): `src/nimarray/decompositions.nim` takes the numbers out with `values`, and
+  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats. `tests/test_factors.nim` runs every hard table
+  through them on every backend; `pinv` and `matrixRank`, which have one right answer, are compared with NumPy's (`reference/decompositions/pinv.nim`). A new
+  one adds its tables to `tools/decompositions.py` first. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
+  table, or it never ends on a table whose values are all equal.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -264,7 +269,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `zeros = true` when some stay as they are.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
-  a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+  a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there: an array that went through it is kept by the engine as a list of objects, and every loop over it afterwards is several times slower (`svd` was six times; `give` in `factors.nim`).
 - **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
   the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
@@ -674,6 +679,8 @@ src/nimarray/           the library; version.nim has the version
   complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
   linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
+  decompositions.nim    qr, eigh, svd, the values alone, pinv and matrixRank: plain Nim, for every backend
+  factors.nim           the solvers under them, on one table (ported in part from LAPACK)
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
@@ -689,6 +696,7 @@ src/nimarray/           the library; version.nim has the version
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library

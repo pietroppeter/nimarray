@@ -23,7 +23,7 @@ const notTimed = {
   "matrixTranspose": "`t.T`", "arrayNamespaceInfo": "no computation", "uniqueAll": "",
   # in tools/bench since the step Products, norms and what needs no decomposition: timed from the next run on
   "diagonal": "next run", "trace": "next run", "outer": "next run", "cross": "next run", "matrixPower": "next run",
-  "vectorNorm": "next run"}
+  "vectorNorm": "next run", "matrixNorm": "next run"}
 const asOperators = {"add": "a + b", "subtract": "a - b", "multiply": "a * b", "divide": "a / b", "floorDivide": "a // b",
   "remainder": "a % b", "pow": "a ^ b", "negative": "-a", "equal": "a == b", "notEqual": "a != b", "less": "a < b",
   "lessEqual": "a <= b", "greater": "a > b", "greaterEqual": "a >= b", "bitwiseAnd": "i and j", "bitwiseOr": "i or j",
@@ -268,6 +268,15 @@ compared "product", @[10, 100, 400]
 nbText: &"""
 With all of NumPy's threads, {about["cores"].getInt} here, the product of side 400 is {short(run.ratio("product", "matmul(s, r)", 400, beside = "numpy threads"))} times faster than nimarray's, instead of
 {short(run.ratio("product", "matmul(s, r)", 400))} on one.
+
+## Decompositions
+
+`qr`, `eigh`, `svd` and what stands on them. The size is the side of a square table, and what is compared is what has one right answer: the values, or
+the numbers without their signs. NumPy calls LAPACK, which works in blocks; nimarray's are plain Nim, the same on every backend
+([QR, eigenvalues and singular values](../devlog/qr-eigenvalues-and-singular-values/)). This group was timed by itself, after the rest of the run.
+"""
+compared "decompositions", @[10, 50, 200]
+nbText: """
 
 ## Views and single numbers
 

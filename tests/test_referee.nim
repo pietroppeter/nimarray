@@ -24,5 +24,5 @@ var beyondInt = 0
 if int64(high(int)) < 4294967296'i64: beyondInt = 45
 assert tally.compared == 1 + 168 + 161 + added * 168 and tally.withoutCandidate == 7
 assert tally.notYet == beyondInt * (2 + added)
-assert tally.casesCompared == 161 + 16802 + 15434 + added * 16802 - beyondInt * (2 + added)
+assert tally.casesCompared == 161 + 16898 + 15530 + added * 16898 - beyondInt * (2 + added)
 assert tally.lacking == 1368 and tally.values > 460000

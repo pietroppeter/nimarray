@@ -54,8 +54,8 @@ proc main() {.canFail.} =
     assert fails(cross(table, row, axis = 0)) and fails(cross(row, row, axis = 1)) and fails(cross(row, row[0 .. 1]))
     assert fails(matrixPower(table, 2)) and fails(matrixPower(row, 2)) and fails(matrixPower(eye(2, backend = backend), -1))
     assert fails(vectorNorm(table, axis = 2)) and fails(vectorNorm(table, axis = @[0, 0])) and fails(matrixNorm(row))
-    assert fails(matrixNorm(table, ord = 2)) and fails(matrixNorm(table, ord = -2)) and fails(matrixNorm(table, ord = 3))
-    assert fails(matrixNorm(table, ord = "nuc")) and fails(matrixNorm(table, ord = "frob")) and fails(matrixNorm(row, ord = 1))
+    assert fails(matrixNorm(table, ord = 3)) and fails(matrixNorm(row, ord = 2)) and fails(matrixNorm(row, ord = "nuc"))
+    assert fails(matrixNorm(table, ord = "frob")) and fails(matrixNorm(row, ord = 1))
 
     # the dtype and the backend of the answers
     assert dtype(diagonal(table)) == dtInt8 and dtype(trace(table)) == dtInt64 and dtype(outer(row, row)) == dtInt8
