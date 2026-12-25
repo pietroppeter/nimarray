@@ -9,7 +9,7 @@
 ## - **Arraymancer's loops** (`forEach`) do the elementwise work on floats and `int64`, the casts between them,
 ##   the choices and the writes. What they compute for one item is nimarray's (`kernels.nim`, `plain.nim`), so
 ##   that the answers are NumPy's to the bit.
-## - **Arraymancer's matrix product** (`gemm_strided`, plain Nim, no BLAS to install) multiplies floats.
+## - **Arraymancer's matrix product** (`gemm_strided`, plain Nim, no BLAS to install) multiplies floats, on Intel and AMD processors.
 ## - **nimarray's own folds** run on the tensor's memory for the sum of floats, whose last bits depend on
 ##   the order (`reduce` in `cpu.nim`), and for `max` and `min`.
 ## - **The CPU backend** answers the rest, on a copy: `onCpu` and `fromCpu` carry the numbers there and back.
@@ -749,6 +749,9 @@ proc search*(a, probes: ArraymancerArray; right: bool): ArraymancerArray {.canFa
 
 # ---- Multiplied
 
+const vectorProduct = defined(amd64) or defined(i386)
+  ## Arraymancer takes in its product's fast kernels on these processors only. On another, such as Apple's, what is left is
+  ## slower than nimarray's own product (2.6 times on an M3 Pro, float64, side 400), which then does the work.
 const smallProduct = 20 * 20 * 20   ## fewer multiplications than this, and Arraymancer's product is the slower one
 
 proc matrixProduct*(a, b: ArraymancerArray): ArraymancerArray {.canFail.} =
@@ -778,13 +781,14 @@ proc matrixProduct*(a, b: ArraymancerArray): ArraymancerArray {.canFail.} =
   for t in 0 ..< p.xs.len:
     p.xs[t] += offset(a)
     p.ys[t] += offset(b)
-  if (p.n == 1 or p.m == 1 or p.n * p.k * p.m < smallProduct) and (p.m == 1 or p.yc == 1):
+  if (not vectorProduct or p.n == 1 or p.m == 1 or p.n * p.k * p.m < smallProduct) and (p.m == 1 or p.yc == 1):
     # Arraymancer copies both sides into blocks before it multiplies, which a thin or a small product does not repay:
     # nimarray's own loop, on the tensors' memory
     perFloat(a.dt):
       var t = uninit[T](shape)
       rowsMultiplied(p, tensorOf(a, T).storage.raw_buffer, tensorOf(b, T).storage.raw_buffer, t.storage.raw_buffer, T(0))
       return fresh(t)
+  if not vectorProduct: return fromCpu(matrixProduct(onCpu(a), onCpu(b)))
   if a.dt == dtFloat32:
     # Arraymancer's product compiles for one type in a program (Nim 2.4: a second `Tiles[T]` has "another
     # =destroy"), so a float32 goes through float64: slower than it could be, and never less right
