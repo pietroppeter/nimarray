@@ -1,0 +1,6 @@
+sum of what is left: array([-4.5, -1.5, 1.5, 4.5], dtype=float32)
+1000 uint8: 1104 bytes
+a view of half of them: 144 bytes
+1000 float: 4128 bytes
+memory for Python in all: 138944 bytes
+200 + 100 in uint8: array([44], dtype=uint8)

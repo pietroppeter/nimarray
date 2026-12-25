@@ -902,7 +902,8 @@
           "title": "When are two decompositions the same?",
           "what": "Research before the first decomposition. An eigenvector may point either way, two equal eigenvalues leave a choice of a whole plane, and the last digits move with the machine, so NumPy's numbers cannot be compared one by one (in the plan's trial, half of the vectors had the other sign). What to check instead: that the parts give the table back, that the vectors are at right angles and of length one, that the values are NumPy's within a measured distance. What to do with the sign: leave it as it falls, or fix it as scikit-learn's svd_flip does afterwards. Which tables break a solver: equal values, values that are almost equal, a table of zeros, very large and very small numbers, more columns than rows, no rows at all. How NumPy, SciPy, the standard's own tests and LAPACK's test for it, from their sources.",
           "done_when": "A record says how the referee compares a decomposition, tools/referee.nim can do it on the three targets, and the hard tables are in reference/values/ with NumPy's answers.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "linalg-products",
@@ -998,7 +999,8 @@
       "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
         "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
-        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn)."
+        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn).",
+        "Small devices (the post Arrays on small devices): the dtypes a program needs could be a list given when it is built, as its backends are, and then the operations too. ulab, TensorFlow Lite Micro and ExecuTorch all get small that way. And a backend that records knows how long each array lives, so it can plan its memory before it runs, as the last two do."
       ],
       "steps": [
         {
@@ -1019,7 +1021,9 @@
           "what": "Pietro asked (25 December 2026) whether nimarray should keep embedded in mind for its backends, and for research, starting from nothing: what a small device is, which array and tensor libraries run on one, and how they fit (ulab for MicroPython, Arm's CMSIS-DSP and CMSIS-NN, TensorFlow Lite Micro, ExecuTorch, Rust's ndarray and Burn without the standard library). Read from their source, with sizes where they can be measured. The trial of nimarray's own size on a Playdate is another step.",
           "done_when": "An article explains it from scratch, says what each library gives up and why, and ends with what nimarray should keep in mind.",
           "owner": "Research array libraries on small devices",
-          "status": "started"
+          "status": "done",
+          "post": "arrays-on-small-devices",
+          "pr": "208"
         },
         {
           "id": "c-abi",
