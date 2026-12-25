@@ -560,7 +560,7 @@
           "id": "linalg-solve",
           "kind": "build",
           "title": "Solving a linear system",
-          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step What to borrow decided. The formula normal-equations is written.",
+          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step What to borrow decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster.",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
           "status": "planned"
         },
@@ -606,6 +606,7 @@
       "open": [
         "Which piece of SciPy: one the estimator needs anyway, or one from another corner (a distribution, an integration, a sparse matrix), which would test more of the array.",
         "Where the two examples live: a folder of this repository for now, or repositories of their own from the start. And how scikit-learn's and SciPy's answers are kept as a reference: the referee's way (values in files) should carry over.",
+        "Factorials, binomials and the gamma function are not in the standard, and Iverson's examples needed them: they are in scipy.special. Is it the piece of SciPy to start from?",
           "Where the formulas that skip a missing number live. scikit-learn writes a missing value as NaN, and SciPy's statistics take nan_policy (propagate, omit, raise). The array has no missing values (decision 0057, proposed), so these are formulas with isnan and where: beside the two examples, or in a module of their own (the side quest A number that is not there)."
       ],
       "steps": []
@@ -751,14 +752,34 @@
       },
       {
         "id": "side-iverson-examples",
-        "next": 3,
         "needs": ["operators-brackets"],
         "kind": "side",
         "title": "Iverson's examples, run again",
         "what": "A playful side quest proposed by The first arrays: the one-line programs of the APL\\360 paper of 1967 and of the Turing lecture of 1979, written with nimarray's operators and functions. Which ones are as short, which are awkward, and which need something the library lacks.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
-        "status": "started",
-        "owner": "Run Iverson's examples again"
+        "status": "done",
+        "owner": "Run Iverson's examples again",
+        "post": "iversons-examples-run-again",
+        "pr": "124"
+      },
+      {
+        "id": "side-proofs-that-run",
+        "next": 3,
+        "needs": ["operators-brackets", "random"],
+        "kind": "side",
+        "title": "Proofs that run",
+        "what": "Proposed by Iverson's examples, run again. Section 4 of the Turing lecture of 1979 proves identities (dualities, the associativity of the matrix product, products of polynomials) as chains of lines that can each be run. Run every step on random arrays: a kind of test nimarray does not have, which needs no answers from NumPy, and where floats break an identity that holds on paper.",
+        "done_when": "The post ships, its code runs when the page is built, and it says whether such tests belong in the library's own.",
+        "status": "planned"
+      },
+      {
+        "id": "side-graphs-in-a-matrix",
+        "needs": ["masks"],
+        "kind": "side",
+        "title": "Graphs in a matrix",
+        "what": "Proposed by Iverson's examples, run again. The Turing lecture of 1979 stores a graph as a table of zeros and ones and finds what is reachable, and a tree that spans it, in a line or three. The same with nimarray, drawn on the page, with the shortest roads by the product of sums and minimums that the library does not have.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
       },
       {
         "id": "side-fortran-90",
