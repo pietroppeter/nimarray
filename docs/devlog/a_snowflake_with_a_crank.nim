@@ -96,8 +96,11 @@ nbText: """
 
 The crank says how many degrees it has moved since the last time, and six degrees are a step. If the hand is quicker than the processor, the steps wait their turn. With the crank folded in, the crystal grows by itself.
 
-The whole program, nimarray included, is a file of 231 KB as a Mac made it with Nim 2.4.2 and the SDK's own C compiler. The Simulator opens it without an error. How long a step takes on a real console is not known yet: the program writes it on the screen, under the
+The whole program, nimarray included, is a file of 231 KB as a Mac made it with Nim 2.4.2 and the SDK's own C compiler. In the Simulator a step takes 5 ms, on a Mac. How long a step takes on a real console is not known yet: the program writes it on the screen, under the
 number of steps.
+
+The Simulator taught us one thing. The first time it said *The game "Snowflake" could not be loaded*, and nothing more. For the Simulator, playdate-nim turns every check of Nim on, also the two that stop a program at an infinity or a NaN. nimarray starts from an infinity
+on purpose, to look for the largest number, so the program stopped before its first step. Two lines in the settings turn those two checks off. The build for the console never had them.
 
 ### Put it on yours
 
@@ -121,6 +124,7 @@ and we found none ready for a program of ours. [One site](https://emulators.org/
 
 - **A program written for a computer runs on a console as it is.** What had to be chosen was the dtype, and that is one argument.
 - **`float32` is worth keeping good.** It was the dtype for large data; it is also the one for small machines. That it agrees with NumPy to the last bit, over hundreds of steps, was not a given.
+- **It cannot run under Nim's checks for infinities and NaNs** (`--infChecks:on`, `--nanChecks:on`). They are off unless a program asks, and an array library needs both numbers. The [user guide](../../guide/) now says so.
 - **It is large for what it does**, and why is in [How small can nimarray get?](../how-small-can-nimarray-get/), which also has the step that would make it smaller.
 
 **Next quests it suggests**: Life on the console, where the board is `uint8` and the crank goes *back* in time too, with the generations kept in an array; and the microphone as a picture of sound, once there are Fourier transforms.
