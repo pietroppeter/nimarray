@@ -425,7 +425,7 @@ To start, there is the [user guide](../../guide/), whose examples run in the pag
 ## What comes next
 
 - **Linear algebra and Fourier transforms** are the next phase of the [roadmap](../../roadmap/).
-- **An Arraymancer backend** is something to try. An interface needs more than one backend, and others can build theirs too: the page [Backends](../../backends/) says how.
+- **An Arraymancer backend** is coming in 0.1.2. An interface needs more than one backend, and others can build theirs too: the page [Backends](../../backends/) says how.
 - **SciPy, then scikit-learn.** Those are the goals. The first small pieces of both are already [written with nimarray](https://github.com/pietroppeter/nimarray/tree/main/examples).
 - **A Python package** is [being studied](../nimarray-for-python/).
 
