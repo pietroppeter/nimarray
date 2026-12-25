@@ -1,0 +1,22 @@
+# nimlang's way, for the try-out: the hook of nimlang compiles nimpy_door.nim into the wheel, with the
+# Nim and the C compiler that `nimlang` brings.
+[build-system]
+requires = ["hatchling", "nimlang"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nimarray"
+version = "0.0.0"
+description = "A try-out, not a release: nimarray as a namespace of the Python array API standard"
+license = "MIT"
+requires-python = ">=3.10"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nimarray"]
+exclude = ["*.nim"]
+
+[tool.hatch.build.hooks.nimlang]
+extensions = ["src/nimarray/nimpy_door.nim"]
+
+[tool.nimlang]
+dependencies = ["nimpy"]

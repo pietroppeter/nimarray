@@ -1,0 +1,39 @@
+{
+ "about": "What each part of nimarray brings with it, counted from its import lines by checks/parts.py. `cut` is the drawing without the procedures that take an Array.",
+ "all": {
+  "files": 42,
+  "lines": 16660
+ },
+ "parts": [
+  {
+   "module": "random.nim",
+   "files": 28,
+   "lines": 10194
+  },
+  {
+   "module": "draw.nim",
+   "files": 28,
+   "lines": 10484
+  },
+  {
+   "module": "dtypes.nim",
+   "files": 3,
+   "lines": 408
+  },
+  {
+   "module": "values.nim",
+   "files": 12,
+   "lines": 1827
+  },
+  {
+   "module": "shapes.nim",
+   "files": 13,
+   "lines": 2154
+  }
+ ],
+ "cut": {
+  "files": 14,
+  "lines": 3163,
+  "left_out": 62
+ }
+}

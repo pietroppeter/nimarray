@@ -1,0 +1,23 @@
+{
+ "about": "The wheels of the try-out, built on one Linux machine on 25 December 2026, with nimlang 0.0.3. Seconds are for a build with nothing kept from an earlier one. `runs` is what was done with it: only this machine's could be installed and called.",
+ "wheels": [
+  {"door": "C ABI, ctypes", "builder": "nimaki's hook", "system": "Linux x86-64", "tag": "linux_x86_64", "kilobytes": 709, "seconds": 42, "ran": true},
+  {"door": "nimpy", "builder": "nimlang", "system": "Linux x86-64", "tag": "manylinux_2_17_x86_64", "kilobytes": 409, "seconds": 39, "ran": true},
+  {"door": "nimpy", "builder": "nimlang", "system": "Linux ARM", "tag": "manylinux_2_17_aarch64", "kilobytes": 356, "seconds": 54, "ran": false},
+  {"door": "nimpy", "builder": "nimlang", "system": "Alpine x86-64", "tag": "musllinux_1_2_x86_64", "kilobytes": 410, "seconds": 53, "ran": false},
+  {"door": "nimpy", "builder": "nimlang", "system": "macOS ARM", "tag": "macosx_11_0_arm64", "kilobytes": 376, "seconds": 49, "ran": false},
+  {"door": "nimpy", "builder": "nimlang", "system": "Windows x86-64", "tag": "win_amd64", "kilobytes": 465, "seconds": null, "ran": false},
+  {"door": "C ABI, ctypes", "builder": "nimlang", "system": "Linux x86-64", "tag": "manylinux_2_17_x86_64", "kilobytes": 396, "seconds": 46, "ran": true},
+  {"door": "C ABI, ctypes", "builder": "nimlang", "system": "Alpine x86-64", "tag": "musllinux_1_2_x86_64", "kilobytes": 396, "seconds": null, "ran": false},
+  {"door": "C ABI, ctypes", "builder": "nimlang", "system": "macOS ARM", "tag": "macosx_11_0_arm64", "kilobytes": 361, "seconds": 46, "ran": false},
+  {"door": "C ABI, ctypes", "builder": "nimlang", "system": "Windows x86-64", "tag": "win_amd64", "kilobytes": 443, "seconds": 94, "ran": false}
+ ],
+ "pythons": [
+  {"python": "3.10", "ctypes": "runs", "nimpy": "runs"},
+  {"python": "3.13", "ctypes": "runs", "nimpy": "runs"},
+  {"python": "3.14", "ctypes": "runs", "nimpy": "runs"},
+  {"python": "3.15 beta", "ctypes": "runs", "nimpy": "runs"},
+  {"python": "3.14, free-threaded", "ctypes": "runs from one thread, crashes from four", "nimpy": "crashes on import"}
+ ],
+ "published": {"nimaki": {"version": "0.4.0", "wheels": 7, "machines": 5, "smallest_mb": 2.0, "largest_mb": 2.9}, "nimlang": {"version": "0.0.3", "nim": "2.2.6"}}
+}

@@ -1,0 +1,16 @@
+# nimaki's way, for the try-out: hatch_build.py compiles the C ABI into the wheel.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nimarray"
+version = "0.0.0"
+description = "A try-out, not a release: nimarray as a namespace of the Python array API standard"
+license = "MIT"
+requires-python = ">=3.10"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nimarray"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
