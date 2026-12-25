@@ -1,0 +1,28 @@
+# How Python calls nimarray, and what to find out about it.
+- at: 2026-12-25 17:41
+  phase: 6
+  about: targets
+  context: "Decision 0073 proposed a C library called with ctypes. nimpy crashed on the Python without a global lock, and its errors are not Python's."
+  decision: "ctypes for now. He would have liked nimpy."
+  kind: design
+  weight: ok
+  record: "0073"
+  source: 7n5GKCyKuFsxFFQJKVPBW3
+- at: 2026-12-25 17:41
+  phase: 6
+  about: research
+  context: "The same message."
+  decision: "Wants the tradeoffs of nimpy, ctypes and the other ways to offer a library to Python understood, as research for uv-add-nimlang."
+  kind: start
+  weight: own
+  toward: research
+  source: 7n5GKCyKuFsxFFQJKVPBW3
+- at: 2026-12-25 17:40
+  phase: 5
+  about: research
+  context: "scikit-learn on nimarray is slower than on NumPy, with Arraymancer too."
+  decision: "Asks what other backends changed for SciPy and scikit-learn: the benchmarks there are, and who switched."
+  kind: start
+  weight: own
+  toward: research
+  source: KBFD3HWTnAS2qfwWpPbu9z

@@ -1,0 +1,29 @@
+# nimarray on a small device: the principle for our own backends, and a snowflake for a Playdate.
+- at: 2026-12-25 17:07
+  phase: 5
+  about: backends
+  context: "After 0.1, he asked whether embedded should be kept in mind for the backends."
+  decision: "Our own backends need no package and stay minimal, but fast enough. The interface gives access to more powerful ones."
+  kind: design
+  weight: own
+  toward: simple
+  record: "0088"
+  source: LKCDrYSgfsftrndA7EKt7Z
+- at: 2026-12-25 17:08
+  phase: 4
+  about: side quests
+  context: "The agents proposed a trial on a small device: how large a minimal program is."
+  decision: "Yes, and try it on a Playdate, maybe with the snowflake of the release post."
+  kind: start
+  weight: own
+  toward: play
+  source: CLK3buSMa7wyzM5wA4xvk1
+- at: 2026-12-25 17:30
+  phase: 4
+  about: side quests
+  context: "The snowflake compiled for the console, beside the measurements of size."
+  decision: "An article of its own for the snowflake, as a side quest."
+  kind: steer
+  weight: own
+  toward: play
+  source: 3gByRP12fK2ZSUtN7AHyQx

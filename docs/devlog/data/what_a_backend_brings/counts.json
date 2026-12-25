@@ -1,0 +1,50 @@
+{
+ "scipy_version": "1.18.1",
+ "scipy": {
+  "functions": 1175,
+  "in scope": 514,
+  "torch on a GPU": 196,
+  "cupy": 406,
+  "torch": 405,
+  "jax.numpy": 393,
+  "dask.array": 357,
+  "out of scope": 49,
+  "NumPy only": 107,
+  "say nothing": 612
+ },
+ "cuml": {
+  "commit": "e02c0529d20f2befe486d4f2a5ca11cf8ec56fb2 2026-12-21",
+  "all": {
+   "timed": 168,
+   "median": 4.0649999999999995,
+   "slower": 43,
+   "over_10": 66,
+   "largest": 12969.0,
+   "smallest": 0.04
+  },
+  "fits": {
+   "timed": 83,
+   "median": 5.52,
+   "slower": 7,
+   "over_10": 34,
+   "largest": 325.0,
+   "smallest": 0.1
+  },
+  "small_fits": {
+   "timed": 16,
+   "median": 3.495,
+   "slower": 1,
+   "over_10": 1,
+   "largest": 21.7,
+   "smallest": 0.1
+  },
+  "large_fits": {
+   "timed": 16,
+   "median": 11.3,
+   "slower": 1,
+   "over_10": 10,
+   "largest": 112.0,
+   "smallest": 0.83
+  }
+ }
+}

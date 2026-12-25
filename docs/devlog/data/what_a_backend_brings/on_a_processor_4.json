@@ -1,0 +1,43 @@
+{
+ "threads": 4,
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "sklearn": "1.10.0",
+ "torch": "2.16.0+cpu",
+ "rows": 100000,
+ "features": 100,
+ "samples": 5000000,
+ "welch_answers_with": "numpy",
+ "results": [
+  {
+   "name": "LogisticRegression",
+   "numpy_ms": 130.2489709999861,
+   "torch_ms": 143.96627300001796
+  },
+  {
+   "name": "Ridge, solver svd",
+   "numpy_ms": 524.2967529999873,
+   "torch_ms": 153.45459200000278
+  },
+  {
+   "name": "LinearDiscriminantAnalysis",
+   "numpy_ms": 686.0123239999893,
+   "torch_ms": 294.09586299999546
+  },
+  {
+   "name": "PCA, 10 components",
+   "numpy_ms": 30.986177000016824,
+   "torch_ms": 24.411572999980535
+  },
+  {
+   "name": "scipy.special.logsumexp",
+   "numpy_ms": 172.59710199999745,
+   "torch_ms": 71.33623000001421
+  },
+  {
+   "name": "scipy.signal.fftconvolve",
+   "numpy_ms": 290.35605000001397,
+   "torch_ms": 139.67416599999183
+  }
+ ]
+}

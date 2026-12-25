@@ -144,6 +144,20 @@
       ]
     },
     {
+      "name": "nimpy", "url": "https://github.com/yglukhov/nimpy",
+      "why": "Found while trying it as the door of a Python package (the post [nimarray for Python](../devlog/nimarray-for-python/#the-two-doors-compared)), with nimpy 0.2.1. nimlang's modules go through it.",
+      "items": [
+        {"title": "The free-threaded Python", "kind": "fault", "state": "noted",
+         "what": "A module crashes when the Python without a global lock imports it. nimpy knows how Python lays out an object and changes `ob_refcnt` in memory; there the layout is another. That this is the cause is our reading of the code.",
+         "gives": "One door for every Python, in nimlang too.",
+         "here": ["docs/devlog/data/nimarray_for_python/nimpy_door.nim"]},
+        {"title": "Errors that Python does not know", "kind": "question", "state": "noted",
+         "what": "A Nim `ValueError` arrives as `nimpy.ValueError`, a class of its own, and `except ValueError` does not catch it.",
+         "gives": "A Python user catches our errors as any other.",
+         "here": ["docs/devlog/data/nimarray_for_python/nimpy_door.nim"]}
+      ]
+    },
+    {
       "name": "SciPy", "url": "https://github.com/scipy/scipy",
       "why": "Found while writing an optimiser that takes the same steps.",
       "items": [
