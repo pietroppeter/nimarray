@@ -42,3 +42,18 @@
   weight: own
   toward: nim
   source: WW3v8gu1z2S9n7USP7gJ5T
+- at: 2026-12-25 10:51
+  phase: 6
+  about: roadmap
+  context: "The draft presented nimarray as an array library that follows NumPy."
+  decision: "It is an array interface library first: the standard is the reference, NumPy the first backend."
+  kind: steer
+  weight: own
+- at: 2026-12-25 11:06
+  phase: 6
+  about: roadmap
+  context: "What the readers of the release post should do with it."
+  decision: "A section on the choices he is not sure about, asking for feedback, led by two lists between the brackets. Readers use it, and point to what they made."
+  kind: steer
+  weight: own
+  source: 5CKaCPrQqiJCkeTjZCd9mM

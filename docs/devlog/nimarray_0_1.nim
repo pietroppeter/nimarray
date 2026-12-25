@@ -121,16 +121,12 @@ is the reference for the first backend. An interface needs at least two backends
 
 **The second is how I program now**: [automatic programming](https://antirez.com/news/159), as Salvatore Sanfilippo calls it, or agentic development. Starting with
 [nanuq](https://pietroppeter.github.io/nanuq/), then [tabelline](https://pietroppeter.github.io/tabelline/), [nimaki](https://pietroppeter.github.io/nimaki/) and
-[gleam in nim](https://pietroppeter.github.io/gleam-in-nim/), I did a number of things that were more and more automated, with a framework called
-[Operetta](https://pietroppeter.github.io/claude-artifacts/a-month-with-claude/). I am still iterating on it, and I am almost ready to write it down.
+[gleam in nim](https://pietroppeter.github.io/gleam-in-nim/), I did a number of things that were more and more automated, with a framework that I call
+Operetta. I am still iterating on it, and I will tell more when I have an article to share.
 
 So I can do very ambitious things now. For a niche language like Nim, you can build an ecosystem in an easy way. I said, okay, let's try to do scikit-learn. scikit-learn depends on SciPy, and SciPy
 depends on NumPy. That's the gist.
 """
-
-nbNote("""
-**Still to come, in Pietro's words**: a moment from these days, and what he hopes readers will do with it.
-""", nkQuestion, "Two more answers")
 
 nbText: """
 ## A snowflake, line by line
@@ -326,11 +322,63 @@ nbText: """
 ## What it cannot do yet
 
 - **Linear algebra**: no `solve`, `inv` or `svd`, only products. Fourier transforms are missing too.
-- **Speed**: it is plain Nim on one thread. On large arrays about half of the operations we timed take as long as NumPy's ([Every loop over plain rows](../every-loop-over-plain-rows/)). A few are far slower: `exp`, `uniqueValues`, large matrix products.
+- **Speed**: it is plain Nim on one thread. Beside NumPy on one thread it is faster on ten items, about even on a thousand, and often slower on a million: `exp`, sorting and large matrix products most of all ([Is nimarray as fast as NumPy?](../as-fast-as-numpy/)).
 - **A second real backend**: the design has room for other backends, but only the CPU one computes today.
 - **A promise not to change**: names and syntax can still move before 1.0.
 
 Today, for real work in Nim, use [Arraymancer](https://github.com/mratsim/Arraymancer). nimarray learned a lot from it.
+"""
+
+nbText: """
+## Four choices I am not sure about
+
+*Pietro's list and his reasons. What each choice costs comes from its [decision record](../../decisions/).*
+
+The hard part was the indexing, and the choice of a symbol. These four have trade-offs, I am not entirely sure about them, and I would like your feedback.
+
+### Two lists between the brackets
+
+This was the most difficult one, because there is a tension between following the standard completely and following Nim's conventions. Take a table, and a list for each axis:
+"""
+
+nbCode:
+  let seats = reshape(arange(12), @[3, 4])
+  echo seats
+  echo seats.pointsAt(@[0, 2], @[1, 3])     # two items: (0, 1) and (2, 3)
+  echo seats.blockAt(@[0, 2], @[1, 3])      # rows 0 and 2, columns 1 and 3
+
+nbText: """
+- **The choice**: `seats[@[0, 2], @[1, 3]]` is refused, and the message names the two methods.
+- **The other way**: pairs, as in the standard and in NumPy. Or a block, as in Julia, R and MATLAB, which is what I expected.
+- **What it costs**: a line copied from NumPy has to be changed, and we leave the standard here. In exchange nobody gets the wrong one in silence. We can always allow the brackets later
+  ([decision 0048](../../decisions/)).
+
+### A symbol for the matrix product
+
+- **The choice**: `x ∙ w + b`. `*` multiplies item by item, as in NumPy, and `x.matmul(w)` is the same product in ASCII.
+- **The other way**: `@`, as in Python. But Nim reads `x @ w + b` as `x @ (w + b)`. Or `*`, as in Arraymancer, with `*.` for item by item.
+- **What it costs**: `∙` is on no keyboard, and it has lookalikes that do not compile. I picked it because it reads well, and with AI the cost of typing a Unicode operator is zero
+  ([decision 0029](../../decisions/)).
+
+### An underscore for a whole axis
+
+- **The choice**: `table[_, 0]` is a column, as in Arraymancer. `1 .. _` goes on to the end.
+- **The other way**: plain Nim only, `table[0 .. ^1, 0]`, which works too.
+- **What it costs**: the brackets have to look at the text of the program, with a macro on Nim 2 and a plugin on Nimony, and a mistake inside them gets a less direct message
+  ([decision 0027](../../decisions/)).
+
+### Minus x squared
+"""
+
+nbCode:
+  let x = asarray(@[1.0, 2.0, 3.0])
+  echo -x ^ 2
+  echo -(x ^ 2)
+
+nbText: """
+- **The choice**: `-x ^ 2` is `(-x) ^ 2`, as for any number in Nim.
+- **The other way**: refuse it when the program is compiled, and ask for the parentheses. A library cannot make Nim read it as Python does, `-(x ** 2)`.
+- **What it costs**: a bell curve copied from Python, `exp(-x ^ 2)`, compiles and gives another answer ([decision 0046](../../decisions/)).
 """
 
 nbText: &"""
@@ -341,12 +389,45 @@ Pietro Peterlongo directs, decides and reviews, mostly from a phone. Claude, Ant
 Code written that fast needs a reason to be trusted, so everything is there to check: NumPy's answers for every function, {posts.len} posts that explain each step
 ([Devlog](../)), the [decisions](../../decisions/) with their reasons, and [who took them](../../human-decisions/).
 
-## Try it
+### What I am excited about
 
-- [User guide](../../guide/): start here. Its examples run in the page.
-- [Coming from NumPy](../../guide/#coming-from-numpy): what is spelled differently.
-- [Roadmap](../../roadmap/): linear algebra comes next. A Python package is [being studied](../nimarray-for-python/).
-- [Issues](https://github.com/pietroppeter/nimarray/issues): if something breaks or reads badly, please say so.
+*In Pietro's words.*
+
+With automatic programming you do not look at the code anymore, and you do not look at pull requests. AI is very good at writing libraries, much better than us, as people would say. So what do you do? What
+are the checks? How do you keep in control, and how do you steer?
+
+**You have to use it.** We do not just build a library, we use it already, and we also go on side quests.
+
+**And I want to read prose.** Instead of a diff, an article that tells me: I have done this, this is my thinking, this is why I did it. I don't need to see the full code, I can more or less trust it, especially with
+additional guardrails. So the library is developed through a series of posts, collected in a [devlog](../).
+
+The other thing AI is particularly good at is research. I asked how people [draw arrays](../pictures-of-an-array/), and we ended up with [an API to draw them](../a-standard-way-to-draw-an-array/),
+which can then explain all the other concepts. I think this is critical: use the AI to explain what it is doing, in a visual and possibly interactive way. Nim and
+[nimib](https://github.com/pietroppeter/nimib) are particularly good for that.
+
+And there are the articles on the history: [APL and the people around it](../the-first-arrays/), [Iverson's examples](../iversons-examples-run-again/), [how NumPy started](../how-numpy-started/). There are tons, and I have read them only partly so far. Even
+[the Mandelbrot set](../a-mandelbrot-set-broadcast/) is there. It was my first project in the computing lab at university, in C.
+
+## What you can do with it
+
+*In Pietro's words.*
+
+It is open source, so do whatever you want with it. I just want to share it. If you would like to help:
+
+- **Tell me what you think of the design**, starting from the four choices above.
+- **Use it for some science**, or have your agent use it. Maybe it finds a bug.
+- **Then show me.** You can open an [issue](https://github.com/pietroppeter/nimarray/issues), or just point me to an article written with it, with nimib or in any other way. Tell me "look at that", and I can have my agent look at it.
+
+Right now it is evolving a lot, so it is not easy to contribute code.
+
+To start, there is the [user guide](../../guide/), whose examples run in the page, and [Coming from NumPy](../../guide/#coming-from-numpy), on what is spelled differently.
+
+## What comes next
+
+- **Linear algebra and Fourier transforms** are the next phase of the [roadmap](../../roadmap/).
+- **An Arraymancer backend** is something to try. An interface needs more than one backend, and others can build theirs too: the page [Backends](../../backends/) says how.
+- **SciPy, then scikit-learn.** Those are the goals. The first small pieces of both are already [written with nimarray](https://github.com/pietroppeter/nimarray/tree/main/examples).
+- **A Python package** is [being studied](../nimarray-for-python/).
 
 And if you like your snowflake, share its link. Merry Christmas! ❄
 

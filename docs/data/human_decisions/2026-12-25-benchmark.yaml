@@ -1,0 +1,36 @@
+# The benchmark beside NumPy.
+- at: 2026-12-25 09:15
+  phase: 4
+  about: speed
+  context: "He asked whether the backend that mirrors NumPy is as fast as NumPy, and expected about the same, sometimes faster, sometimes slower."
+  decision: "A benchmark, designed first and then run."
+  kind: start
+  weight: own
+  toward: research
+  source: GhyBV4aC25Qn1EvgqhchV5
+- at: 2026-12-25 09:16
+  phase: 4
+  about: speed
+  context: "The agents proposed a living page, not run in CI."
+  decision: "A page of its own, and at every significant update a devlog post with the results and an analysis: where it is slower or faster, and why."
+  kind: rule
+  weight: own
+  toward: living
+  source: PUcKGKKZgDstaiAx19mVCv
+- at: 2026-12-25 09:16
+  phase: 4
+  about: posts
+  context: "Seven posts about speed were spread over research, build and side quests."
+  decision: "A separate class of articles for performance."
+  kind: steer
+  weight: own
+  source: 7XsYXx34iH1uotRGAeww8j
+- at: 2026-12-25 09:46
+  phase: 4
+  about: speed
+  context: "The design had 10, 1,000 and a million items; he asked why, and thought of 10, 10 thousand and 10 million."
+  decision: "Both: every function at the three sizes, ten typical operations at all five, as curves. The reason for each size goes on the page and in the post."
+  kind: steer
+  weight: ok
+  record: "0080"
+  source: CHHwVxdnmfpt3nQXcPTLg5
