@@ -309,6 +309,21 @@ proc isOver(a: Array) {.canFail.} =
   let g = run(slice(own(t, CpuArray), 0, 0, unset, 1), own(a, CpuArray), true, false, place)
   assert place == onNew and both(g, t, [0.0, 2.0, 6.0], t0)
 
+when ownersAreCounted:
+  proc seen(x: sink Array; at: var seq[int]): Array {.canFail.} =
+    ## Hands the array on, and notes where it is.
+    at.add cast[int](own(x, CpuArray))
+    result = x
+
+  proc everyTime(a: Array) {.canFail.} =
+    ## In a chain every operation writes over the one before, not every other one: the operand
+    ## is given away, so nobody holds it when the next operation asks.
+    var at: seq[int] = @[]
+    let e = seen(seen(seen(seen(seen(a * a, at) + a, at) * a, at) - 1.0, at) * 2.0, at) + a
+    assert at.len == 5 and same(e, [3.0, 24.0, 73.0])
+    for k in 1 ..< at.len: assert at[k] == at[0]
+    assert cast[int](own(e, CpuArray)) == at[0]
+
 proc runsOfThree() {.canFail.} =
   ## Short runs, strides that are not one, and a scalar on either side: where the check of a
   ## run's two ends is made.
@@ -372,6 +387,7 @@ proc run() {.canFail.} =
   inPlaceOnes(a)
   widths()
   isOver(a)
+  when ownersAreCounted: everyTime(a)
   runsOfThree()
   complexOnes()
   assert same(a, [1.0, 2.0, 3.0])

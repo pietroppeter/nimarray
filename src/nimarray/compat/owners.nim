@@ -8,11 +8,11 @@
 ## array that has a name says that it is alone too. The other half is whether the program can
 ## still name the array, and the two compilers are asked in two ways.
 ##
-## - **Nim 2** chooses a procedure by how an argument is written: `Array{call}` is the answer of
-##   a call, which has no name (`operators.nim`).
+## - **Nim 2** chooses a procedure by how an argument is written: `T{call}` is the answer of a
+##   call, which has no name (`operators.nim`), and can be given to a `sink` parameter.
 ## - **Nimony** has no such overload, and hands an array over to a `sink` parameter when it is
 ##   not used again; one that is used again has one more owner there. `Operand` is that parameter.
-##   Nim 2 has `sink` too, and there it is not safe: in `maximum(t, t + a)`, `t` is lent to
+##   On Nim 2 that is not safe for an array with a name: in `maximum(t, t + a)`, `t` is lent to
 ##   `maximum` and then handed over to `+`, and `maximum` reads what `+` has written over it
 ##   (decision 0058).
 ## upstream: Nimony, a public name for `arcIsUnique` on a reference
