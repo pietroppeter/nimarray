@@ -869,6 +869,15 @@
       ],
       "steps": [
         {
+          "id": "small-devices-research",
+          "kind": "research",
+          "title": "Arrays on small devices",
+          "what": "Pietro asked (25 December 2026) whether nimarray should keep embedded in mind for its backends, and for research, starting from nothing: what a small device is, which array and tensor libraries run on one, and how they fit (ulab for MicroPython, Arm's CMSIS-DSP and CMSIS-NN, TensorFlow Lite Micro, ExecuTorch, Rust's ndarray and Burn without the standard library). Read from their source, with sizes where they can be measured. The trial of nimarray's own size on a Playdate is another step.",
+          "done_when": "An article explains it from scratch, says what each library gives up and why, and ends with what nimarray should keep in mind.",
+          "owner": "Research array libraries on small devices",
+          "status": "started"
+        },
+        {
           "id": "c-abi",
           "kind": "build",
           "title": "The backend behind a C ABI: a static library, or from source",
