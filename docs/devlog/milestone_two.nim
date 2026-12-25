@@ -300,8 +300,8 @@ block:
   var table = "| Phase | What it proves | Still right? |\n| --- | --- | --- |\n"
   for (id, verdict) in {
       "2": "Yes. Its [plan](../the-plan-for-phase-2/) is written.",
-      "3": "Yes, but how far to go depends on who calls it: see the question below.",
-      "4": "Yes. It needs the core of the standard, and perhaps little of phase 3.",
+      "3": "Yes. It needs the core of the standard, and perhaps little of linear algebra. Should it come before it? See the question below.",
+      "4": "Yes, but how far to go depends on who calls it: see the question below.",
       "5": "Yes, and half a question lighter: a program can already bring its own backend, since phase 1.",
       "6": "Yes. It waits for all the others."}:
     let p = phase(id)
@@ -312,20 +312,21 @@ block:
   nbText: table
 
 nbNote("""
-Phase 3 builds linear algebra and Fourier transforms. Phase 4 writes a scikit-learn estimator
+One phase builds linear algebra and Fourier transforms, and is next on the roadmap. Another writes a scikit-learn estimator
 and a piece of SciPy with the library. Neither needs the other to be finished: the regression
 above learned with products only, and scikit-learn's own uses an optimiser that is made of
 products too.
 
-If phase 4 came first, it would tell phase 3 which decompositions somebody really calls. That
-answers a question phase 3 leaves open: build all of them, slowly, or only the ones in use.
+If using it came first, it would tell the other which decompositions somebody really calls. That
+answers a question linear algebra leaves open: build all of them, slowly, or only the ones in use.
 The cost: the extensions of the standard would be complete later, and the piece of SciPy
 would have to be one that needs no decomposition.
 
 We lean towards using the library first. The order stays as it is until Pietro says, and
 nothing in phase 2 depends on the answer.
 
-**Pietro's answer**, 25 December 2026: "using", so the usage phase comes first ([decision 0066](../../decisions/)). The plan is in
+**Pietro's answer**, 25 December 2026: "using", so the usage phase comes first ([decision 0066](../../decisions/)). It is phase 3 now, linear algebra
+is phase 4, and the table above has these numbers. The plan is in
 [Two ways from here](../two-ways-from-here/).
 """, nkQuestion, "For Pietro: use it before linear algebra?")
 

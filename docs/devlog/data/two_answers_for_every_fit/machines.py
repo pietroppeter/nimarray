@@ -41,7 +41,9 @@ def answers(text):
     out, case = {}, ""
     for line in text.splitlines():
         words = line.split()
-        if line.startswith("case "):
+        if len(words) == 4 and words[2] == "str":
+            out[case, words[1]] = words[3]
+        elif line.startswith("case "):
             case = words[1]
         elif line.startswith("answer "):
             values = words[5:]
@@ -62,16 +64,17 @@ def main():
         files = ask(env)
         here = {name: answers(files[name]) for name in (FITS, OPT)}
         row = {"machine": title, "same files": sum(files[n] == kept[n] for n in kept), "files": len(kept)}
-        for title2, name, wanted in [("fits", FITS, ["coef", "intercept"]), ("lowest points", FITS, ["lowestCoef", "lowestIntercept", "lowestLoss"]),
+        for title2, name, wanted in [("fits", FITS, ["coef", "intercept"]), ("close fits", FITS, ["closeCoef", "closeIntercept"]), ("lowest points", FITS, ["lowestCoef", "lowestIntercept", "lowestLoss", "reach"]),
                                      ("probabilities", FITS, ["probabilities"]), ("descents", OPT, ["x"])]:
             row[title2] = max(far(here[name][k], v) for k, v in base[name].items() if k[1] in wanted)
-        row["steps that changed"] = sum(here[n][k] != v for n in base for k, v in base[n].items() if k[1] in ("steps", "evaluations"))
+        row["steps that changed"] = sum(here[n][k] != v for n in base for k, v in base[n].items() if k[1] in ("steps", "closeSteps", "evaluations", "stop"))
         lines.append(row)
         print(row, flush=True)
     fits = []
     for case in dict.fromkeys(k[0] for k in base[FITS]):
         a = {k[1]: v for k, v in base[FITS].items() if k[0] == case}
-        fits.append({"case": case, "steps": a["steps"][0], "far": far(a["coef"] + a["intercept"], a["lowestCoef"] + a["lowestIntercept"]),
+        fits.append({"case": case, "steps": a["steps"][0], "stop": a["stop"], "slope left": a["slopeLeft"][0], "reach": a["reach"][0],
+                     "close steps": a["closeSteps"][0], "close far": far(a["closeCoef"] + a["closeIntercept"], a["lowestCoef"] + a["lowestIntercept"]), "far": far(a["coef"] + a["intercept"], a["lowestCoef"] + a["lowestIntercept"]),
                      "loss above": a["loss"][0] - a["lowestLoss"][0]})
         print(fits[-1])
     (HERE / "machines.json").write_text(json.dumps({"about": "How far the answers move with the machine, and how far scikit-learn stops from the lowest point: written by machines.py.",

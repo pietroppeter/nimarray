@@ -24,7 +24,7 @@ This amends that one point of decision 0042; the rest of it stands.
 
 ## Consequences
 
-- Phases 2 and 3, which already have their steps, keep them.
+- Phase 2 and the phase of linear algebra, which already have their steps, keep them.
 - A phase may start with only itself planned in steps. A step added while it runs still goes
   to the phase it belongs to; when that phase is an outline, the step waits there, as steps
   already do in phases 5 and 6.

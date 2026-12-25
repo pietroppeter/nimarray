@@ -467,7 +467,11 @@ proc parseReference*(text: string): RefFile =
       open = false
     elif head == "answer" and open:
       var arg = emptyArg(if good: words[1] else: "", "array")
-      arg.arr = parseArray(words, 2, good)
+      if words.len == 4 and words[2] == "str":
+        arg.kind = "str"
+        arg.str = words[3]
+      else:
+        arg.arr = parseArray(words, 2, good)
       current.answers.add arg
     elif line == "end" and open:
       good = current.answers.len > 0
@@ -504,6 +508,12 @@ proc answer*(c: RefCase; name: string): RefArray =
   result = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
   for a in c.answers:
     if a.name == name: result = a.arr
+
+proc answerText*(c: RefCase; name: string): string =
+  ## The answer called `name` when it is a word, such as why a fit stopped; empty when there is none.
+  result = ""
+  for a in c.answers:
+    if a.name == name: result = a.str
 
 # ---------------------------------------------------------------------------------------------
 # the comparison

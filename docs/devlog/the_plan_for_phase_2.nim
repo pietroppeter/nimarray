@@ -39,7 +39,7 @@ The standard has {coreDone + coreStarted + corePlanned} names in its core. On th
 {coreStarted} are started (they work, but miss a piece, nearly always complex numbers) and {corePlanned} are not there.
 The phase ends at milestone **{milestone["id"].getStr}, {milestone["title"].getStr}**: {milestone["proof"].getStr}
 
-Two extensions of the standard, linear algebra and Fourier transforms, are phase 3.
+Two extensions of the standard, linear algebra and Fourier transforms, are phase 4.
 
 ## The order
 """
@@ -158,7 +158,7 @@ it, and why they chose so differently: NumPy, Eigen, Julia and JAX have four dif
 That is the third **research** step, and it rewrites these two steps with what it finds.
 
 The side quest is **a sound as a picture**: a spectrogram, which needs complex numbers and a
-small Fourier transform. It tries the new dtype on something real and is a first look at phase 3.
+small Fourier transform. It tries the new dtype on something real and is a first look at phase 4.
 
 ## Stretch 5: Close the phase
 

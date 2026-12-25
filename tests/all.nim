@@ -26,5 +26,6 @@ import test_random
 import test_reuse
 import test_tape
 import test_pieces
+import test_identities
 
 echo "ok: 23 test files"

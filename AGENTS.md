@@ -117,6 +117,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   in units in the last place (`tol`) only for a function whose NumPy value moves between
   machines, with the measurement kept in the repository (decision 0009).
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
+- **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
+  cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
+  in blocks, or treats the last few items apart, gets an identity whose two sides cut the work
+  differently, at a size past the block. Whole numbers of any size obey them to the bit (they wrap around), and so do
+  floats that are small whole numbers; other floats do not. Random numbers seldom put the worst one in the
+  worst place: put it there (a sorted list has its largest at the end).
 - `uv run tools/coverage.py` rewrites the coverage map from the standard's stubs, keeping
   `status` and `note`; run it when the pin moves.
 
@@ -399,7 +405,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   piece: a function in the script that returns its cases, and a line in `FILES`. A case with several answers has an
   `answer` line for each, by name, and ends with `end`; `answer(c, "coef")` of `tools/referee.nim` reads one.
 - **A fit has two answers in the files**: where scikit-learn stopped (`coef`, `intercept`, `loss`, `steps`), and the lowest
-  point of the loss (`lowestCoef`, `lowestIntercept`, `lowestLoss`), found with 50 digits. At its defaults
+  point of the loss (`lowestCoef`, `lowestIntercept`, `lowestLoss`), found with 50 digits. `closeCoef` is
+  scikit-learn again with `tol` 1e-8, `stop` why it stopped, and `reach` times the largest slope left bounds the distance to the lowest point. At its defaults
   scikit-learn stops about 3 parts in 10,000 away from the lowest point, so an optimiser of ours is held to the
   lowest point, and only loosely to scikit-learn's numbers. `apart(got, want)` is the distance; the caller says how
   much is allowed, and why. Check `lossAt` and `slopeAt` first: the formula at a given point, with no optimiser in the way.
@@ -504,6 +511,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   a failure that looks impossible on Nimony, empty `nimcache/` and run again before believing it.
 - Neither compiler names the missing requirement when a type does not satisfy a concept: test
   each concept with a small type of your own.
+- **Write a fraction as `1.0/3.0`, never `1/3`**: on Nimony the second is a `float32`, also in a `float` variable,
+  and nothing says so.
 - For JavaScript (decision 0008): no raw pointers, `cast`, `copyMem` or C imports in the
   interface or the reference implementation, unless a `when defined(js)` branch does the same
   another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned
@@ -581,6 +590,7 @@ src/nimarray/           the library; version.nim has the version
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)

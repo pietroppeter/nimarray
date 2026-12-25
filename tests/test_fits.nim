@@ -82,7 +82,7 @@ proc probabilities(X, coef, intercept: Array): Array {.canFail.} =
 
 proc testRegressions(backend: Backend) {.canFail.} =
   let file = parseReference(logisticRegressionCases)
-  assert file.problems.len == 0 and file.cases.len == 10 and file.scikitLearn.len > 0
+  assert file.problems.len == 0 and file.cases.len == 9 and file.scikitLearn.len > 0
   for c in file.cases:
     let X = given(c, "X", backend)
     let alpha = arg(c, "alpha").floatValue
@@ -100,12 +100,25 @@ proc testRegressions(backend: Backend) {.canFail.} =
     says(c, "slopeAt", slope, 1e-13)
     # where scikit-learn stopped, and the lowest point: there the slope is nothing beside the one above
     let stopped = withIntercept(c, "coef", "intercept", backend)
-    says(c, "loss", lossAndSlope(X, Y, stopped, alpha, intercept)[0], 1e-13)
     let lowest = withIntercept(c, "lowestCoef", "lowestIntercept", backend)
     let (bottom, flat) = lossAndSlope(X, Y, lowest, alpha, intercept)
     says(c, "lowestLoss", bottom, 1e-13)
     assert number(max(abs(flat))) <= 1e-13 * number(max(abs(slope)))
     assert answer(c, "lowestLoss").f[0] <= answer(c, "loss").f[0] + 1e-15
+    # the slope that is left says how far the lowest point can be
+    let (ours, left) = lossAndSlope(X, Y, stopped, alpha, intercept)
+    says(c, "loss", ours, 1e-13)
+    let slopeLeft = answer(c, "slopeLeft").f[0]
+    assert abs(number(max(abs(left))) - slopeLeft) <= 1e-13 * number(max(abs(slope)))
+    let steps = answer(c, "steps").i[0]
+    if answerText(c, "stop") == "steps": assert steps == int64(arg(c, "maxSteps").intValue)
+    else:
+      assert answerText(c, "stop") != "slope" or slopeLeft <= arg(c, "tol").floatValue
+      assert number(max(abs(stopped - lowest))) <= 1.1 * answer(c, "reach").f[0] * slopeLeft
+    # asked for more, scikit-learn comes closer
+    let close = withIntercept(c, "closeCoef", "closeIntercept", backend)
+    says(c, "closeLoss", lossAndSlope(X, Y, close, alpha, intercept)[0], 1e-13)
+    assert apart(toRef(values(close)), toRef(values(lowest))) < 1e-7
     # what the fit is for
     let P = probabilities(given(c, "new", backend), wanted(c, "coef", backend), wanted(c, "intercept", backend))
     says(c, "probabilities", P, 1e-13)

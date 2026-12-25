@@ -10,7 +10,7 @@ nbInit
 nb.usePost()
 nb.builtWith("tools/fits.py", "The script that asks scikit-learn and SciPy, and finds the lowest points.")
 nb.builtWith("tests/test_fits.nim", "The test that reads the files on Nim, on Nimony and in JavaScript.")
-nb.builtWith("reference/scikit_learn/logistic_regression.nim", "Ten logistic regressions: the data, the settings, and both answers.")
+nb.builtWith("reference/scikit_learn/logistic_regression.nim", "Nine logistic regressions: the data, the settings, and both answers.")
 nb.builtWith("reference/scipy/optimize.nim", "SciPy's optimiser on three functions.")
 nb.builtWith("reference/scipy/special.nim", "Three functions of scipy.special.")
 nb.builtWith("docs/decisions/0067-programs-live-in-examples.md", "The record this post proposes.")
@@ -29,14 +29,16 @@ proc fit(name: string): JsonNode =
   doAssert false, "no fit called " & name
 
 var nearest = 1.0
-var farthest, moved, descents = 0.0
+var farthest, moved, closeMoved, closeFar, descents = 0.0
 var changedSteps = 0
 for f in measured["fits"]:
-  if f["case"].getStr in ["closer", "three-steps"]: continue
+  if f["case"].getStr == "three-steps": continue
   nearest = min(nearest, f["far"].getFloat)
   farthest = max(farthest, f["far"].getFloat)
+  closeFar = max(closeFar, f["close far"].getFloat)
 for m in measured["machines"]:
   moved = max(moved, m["fits"].getFloat)
+  closeMoved = max(closeMoved, m["close fits"].getFloat)
   descents = max(descents, m["descents"].getFloat)
   changedSteps += m["steps that changed"].getInt
   doAssert m["lowest points"].getFloat == 0.0
@@ -45,11 +47,11 @@ doAssert changedSteps == 0
 nbNote(&"""
 - **scikit-learn's answer is not the lowest point of the loss.** At its defaults its coefficients stop between
   {power(nearest)} and {power(farthest)} of the largest coefficient away from it. It is meant to: it stops when it is close enough.
-- **So a file with its coefficients alone would be a bad judge.** A better fit than scikit-learn's would look wrong. For each of ten
+- **So a file with its coefficients alone would be a bad judge.** A better fit than scikit-learn's would look wrong. For each of nine
   regressions we keep two answers: where scikit-learn stopped, and the lowest point, found with 50 digits.
 - **The processor matters a billion times less.** With other instructions the same fits move by {power(moved)} at most,
-  and take the same number of steps.
-- **The formula is already right.** nimarray gives scikit-learn's loss at a given point, to the last bit, in all ten. What is left
+  and take the same number of steps. Asked for more digits, one of them moves by {power(closeMoved)}.
+- **The formula is already right.** nimarray gives scikit-learn's loss at a given point, to the last bit, in all nine. What is left
   to write is the optimiser.
 - **The programs will live in `examples/`**, beside the library, and will see only what a user sees
   ([decision 0067](../../decisions/), proposed).
@@ -72,7 +74,8 @@ And that is the trouble for whoever wants to compare. `add(a, b)` has one right 
 ## How far from the bottom scikit-learn stops
 
 scikit-learn hands the walk to SciPy's `L-BFGS-B`, which stops when the slope is less than `tol`, 0.0001 unless you say otherwise, or when the loss
-has nearly stopped falling. We fitted ten small regressions, and measured the distance between where it stopped and the lowest point:
+has nearly stopped falling. We fitted nine small regressions, and measured the distance between where it stopped and the lowest point, first with its defaults and
+then with `tol` 1e-8:
 """
 
 var excerpt = "```text\n"
@@ -81,7 +84,7 @@ block:
   var on = false
   for line in readFile(repoDir / "reference/scikit_learn/logistic_regression.nim").splitLines:
     if line == "case two-classes": on = true
-    if on and (line.split(' ')[0] in ["case", "arg", "end"] or line.startsWith("in X") or line.startsWith("answer steps") or
+    if on and (line.split(' ')[0] in ["case", "arg", "end"] or line.startsWith("in X") or line.startsWith("answer steps") or line.startsWith("answer stop") or
                line.startsWith("answer coef") or line.startsWith("answer lowestCoef")):
       excerpt.add (if line.len > 60: line[0 ..< 57] & "..." else: line) & "\n"
     if on and line == "end": break
@@ -90,16 +93,16 @@ block:
 const what = {"two-classes": "Two classes, all defaults", "no-intercept": "No intercept", "weak-penalty": "A weak penalty, `alpha` 0.01",
               "strong-penalty": "A strong penalty, `alpha` 100", "no-penalty": "No penalty", "uneven-columns": "Columns of sizes 1, 100 and 0.01",
               "three-classes": "Three classes", "three-classes-no-intercept": "Three classes, no intercept",
-              "closer": "The first one with `tol` 1e-10", "three-steps": "The first one, stopped after three steps"}
+              "three-steps": "The first one, stopped after three steps"}
 block:
-  var table = "| Fit | Steps | Distance from the lowest point |\n| --- | ---: | ---: |\n"
+  var table = "| Fit | Steps | Distance | With `tol` 1e-8 |\n| --- | ---: | ---: | ---: |\n"
   for (name, title) in what:
-    table.add &"| {title} | {fit(name)[\"steps\"].getInt} | {power(fit(name)[\"far\"].getFloat)} |\n"
+    table.add &"| {title} | {fit(name)[\"steps\"].getInt} | {power(fit(name)[\"far\"].getFloat)} | {power(fit(name)[\"close far\"].getFloat)} |\n"
   nbText: &"""
 {table}
 The distance is the largest difference between two coefficients, over the largest coefficient: `3.6e-4` is four parts
-in ten thousand. Asked for more, scikit-learn gets there: with a smaller `tol` the first fit takes
-{fit("closer")["steps"].getInt - fit("two-classes")["steps"].getInt} more steps and arrives {power(fit("closer")["far"].getFloat)} away.
+in ten thousand. Asked for more, scikit-learn gets there: with
+the smaller `tol` the first fit takes {fit("two-classes")["close steps"].getInt - fit("two-classes")["steps"].getInt} more steps, and none of the nine ends more than {power(closeFar)} away.
 
 None of this is a fault. Four digits are plenty for a prediction, and scikit-learn's
 [own page](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html) says that coefficients may differ slightly between machines and
@@ -169,7 +172,13 @@ digits.
 
 scikit-learn's own numbers still say something the lowest point cannot: what a user of scikit-learn gets, and in how many steps.
 So both stay. How close to each of the two a fit must be is not in the files: the step *How an optimiser walks, and when it stops* says it, and the
-one who compares writes it down.
+one who compares writes it down. That research, which ran beside this step, asked for three more numbers, and each fit has them:
+
+- **why scikit-learn stopped**: the slope was small, the loss had stopped falling, or it ran out of steps. The last one is not an answer, and nothing should be compared with it;
+- **the slope that was left** there;
+- **how far that slope can carry**, the `reach`. Near the lowest point, no coefficient is farther from it than about `reach` times the largest slope. For
+  the first fit that is {fit("two-classes")["reach"].getFloat:.1f} times {power(fit("two-classes")["slope left"].getFloat)}, or {power(fit("two-classes")["reach"].getFloat * fit("two-classes")["slope left"].getFloat)}. It comes from
+  how fast the slope changes at the bottom: a flat bottom has a long reach. With it a fit can be judged from its own slope.
 
 ## How the lowest point was found
 
@@ -191,8 +200,8 @@ for _ in range(100):
     w = w - size * step
 ```
 
-Two things check it. scikit-learn's fit with a small `tol`, which shares no code with it, lands {power(fit("closer")["far"].getFloat)} away. And our test
-computes the slope there with nimarray: it is zero, up to rounding, in all ten.
+Two things check it. scikit-learn's fit with a small `tol`, which shares no code with it, lands {power(fit("two-classes")["close far"].getFloat)} away on the first fit. And our test
+computes the slope there with nimarray: it is zero, up to rounding, in all nine.
 
 With three classes there is one more thing to know. Adding the same number to every class's intercept changes no probability, so there is a whole line of
 lowest points. scikit-learn picks the one where the intercepts add up to zero, and so do we.
@@ -204,15 +213,17 @@ of them turned off, one library at a time, and compared:
 """
 
 block:
-  var table = "| Settings | Files with the same bits | Fits move by | Lowest points | SciPy's walks move by |\n| --- | ---: | ---: | ---: | ---: |\n"
+  var table = "| Settings | Fits move by | With `tol` 1e-8 | Lowest points | SciPy's walks move by |\n| --- | ---: | ---: | ---: | ---: |\n"
   for m in measured["machines"]:
     let name = m["machine"].getStr
-    table.add &"| {name[0].toUpperAscii & name[1 .. ^1]} | {m[\"same files\"].getInt} of {m[\"files\"].getInt} | {power(m[\"fits\"].getFloat)} | {power(m[\"lowest points\"].getFloat)} | {power(m[\"descents\"].getFloat)} |\n"
+    table.add &"| {name[0].toUpperAscii & name[1 .. ^1]} | {power(m[\"fits\"].getFloat)} | {power(m[\"close fits\"].getFloat)} | {power(m[\"lowest points\"].getFloat)} | {power(m[\"descents\"].getFloat)} |\n"
   nbText: &"""
 {table}
 - **The steps never changed**: on every row each fit and each walk took as many as before.
 - **The lowest points never changed**, not by a bit: 50 digits leave no room for a processor.
-- **The fits move, a billion times less than they stop short.** What separates two correct optimisers is where they stop, not the machine.
+- **At the defaults the fits move a billion times less than they stop short.** What separates two correct optimisers there is where they stop, not the machine.
+- **Asked for more digits, the machine is felt**: one fit moves by {power(closeMoved)}. A step of that size near the bottom changes the loss by less than its last digit, so
+  the walk cannot tell which way is down.
 - **SciPy's walks on functions without data move more**, up to {power(descents)}. Two of the three end in a flat valley, and we
   think that is why: a small difference on the way becomes a longer one along the bottom.
 
@@ -225,7 +236,7 @@ This was one machine with parts turned off, not six machines, so we have not tri
 Three files in `reference/`, written by `uv run tools/fits.py` with scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}, which are now in
 [the pin](https://github.com/pietroppeter/nimarray/blob/main/reference/PIN) and at the foot of every page:
 
-- `scikit_learn/logistic_regression.nim`: the ten fits of the table above.
+- `scikit_learn/logistic_regression.nim`: the nine fits of the table above.
 - `scipy/optimize.nim`: `L-BFGS-B` on a bowl and on Rosenbrock's curved valley, with 2 and 10 variables.
 - `scipy/special.nim`: `expit`, `log_expit` and `logsumexp`, also at the sizes where the textbook formula fails.
 
@@ -254,9 +265,9 @@ nbCode:
   echo "slope, scikit-learn: ", toArray(answer(first, "slopeAt"))[0]
 
 nbText: """
-The test does this for all ten cases, with three classes too, on both backends and on the three targets. It also draws the data again from its seed, looks for the
+The test does this for all nine cases, with three classes too, on both backends and on the three targets. It also draws the data again from its seed, looks for the
 slope at the lowest point, and computes scikit-learn's probabilities and predictions from its coefficients. **The loss at that point is the same to the last bit in all
-ten**; slopes and probabilities differ in the sixteenth digit.
+nine**; slopes and probabilities differ in the sixteenth digit.
 
 ## Where the programs will live
 

@@ -23,11 +23,18 @@ answer coef float64 1,3 : bfeaa6704e588c3d bff0ebbd591bf80b bff5e3a652ed3e38
 answer intercept float64 1 : bf918f806604af7b
 answer steps int64 - : 7
 answer loss float64 - : 3fdca358480c2fd0
+answer stop str slope
+answer slopeLeft float64 - : 3f16fcbbbedc1900
+answer closeCoef float64 1,3 : bfeaa7315e5b936d bff0e9bd80ac4ccd bff5e2f55d8d9167
+answer closeIntercept float64 1 : bf91efe9178de516
+answer closeSteps int64 - : 11
+answer closeLoss float64 - : 3fdca3582a4e709c
 answer probabilities float64 5,2 : 3fa8e860d8af5bf0 3fee7179f2750a41 3fd29dc3d84dbbd6 3fe6b11e13d92215 3feca79d737fcbf6 3fbac3146401a04d 3fe06fbf6a50ab1c 3fdf20812b5ea9c7 3fe219508ec9dab6 3fdbcd5ee26c4a94
 answer predictions int64 5 : 1 1 0 0 0
 answer lowestCoef float64 1,3 : bfeaa7315e6cbf41 bff0e9bd80cfeac7 bff5e2f55d8f293f
 answer lowestIntercept float64 1 : bf91efe9244a6fff
 answer lowestLoss float64 - : 3fdca3582a4e709b
+answer reach float64 - : 402e3dc19d898b66
 end
 case no-intercept
 arg seed int 2
@@ -46,11 +53,18 @@ answer coef float64 1,3 : 3fd6f96fa6fec37e 3fe43b9f621cb6fc bfc3e115e543b708
 answer intercept float64 1 : 0000000000000000
 answer steps int64 - : 4
 answer loss float64 - : 3fe3874587b8c1a0
+answer stop str slope
+answer slopeLeft float64 - : 3f0d62d223537200
+answer closeCoef float64 1,3 : 3fd6fabf9fa0eea1 3fe439d2d8f80f84 bfc3dbfa83fae372
+answer closeIntercept float64 1 : 0000000000000000
+answer closeSteps int64 - : 8
+answer closeLoss float64 - : 3fe38745823fcf3d
 answer probabilities float64 5,2 : 3fe250516022d082 3fdb5f5d3fba5efb 3fe5ddf5bc05a186 3fd4441487f4bcf3 3fe09c331c277c3d 3fdec799c7b10786 3fea0a9114ed42fd 3fc7d5bbac4af40c 3fd374016784d51a 3fe645ff4c3d9573
 answer predictions int64 5 : 0 0 0 0 1
 answer lowestCoef float64 1,3 : 3fd6fabf9ef53863 3fe439d2d9201636 bfc3dbfa811649d4
 answer lowestIntercept float64 1 : 0000000000000000
 answer lowestLoss float64 - : 3fe38745823fcf3d
+answer reach float64 - : 40119f1e8fb9dfa6
 end
 case weak-penalty
 arg seed int 3
@@ -69,11 +83,18 @@ answer coef float64 1,3 : bff663c868ba243f 3fe598b381645140 3fe579e4c6834218
 answer intercept float64 1 : 3fd340f85e86a120
 answer steps int64 - : 7
 answer loss float64 - : 3fe0e9141901294f
+answer stop str slope
+answer slopeLeft float64 - : 3f07b322dd09def8
+answer closeCoef float64 1,3 : bff66424ba06a632 3fe597938c1cb237 3fe57c471d1cc231
+answer closeIntercept float64 1 : 3fd3436073105a72
+answer closeSteps int64 - : 10
+answer closeLoss float64 - : 3fe0e91413909da4
 answer probabilities float64 5,2 : 3fd4f4f9cf6ac51c 3fe58583184a9d72 3fef2faae58355ee 3f9a0aa34f95424a 3fe816bdecfb98dd 3fcfa5084c119c8b 3fc8370610d8b264 3fe9f23e7bc9d367 3f9c1cfb6e226ec0 3fef1f18248eec8a
 answer predictions int64 5 : 1 0 0 1 1
 answer lowestCoef float64 1,3 : bff66424a8c5e411 3fe597936769b139 3fe57c470246e2ed
 answer lowestIntercept float64 1 : 3fd343605a4098a8
 answer lowestLoss float64 - : 3fe0e91413909d9f
+answer reach float64 - : 4034ae1d1bbe93e9
 end
 case strong-penalty
 arg seed int 4
@@ -92,11 +113,18 @@ answer coef float64 1,3 : bf6b17604793d783 3fb8adcd91da93c3 3faa5165240a06ac
 answer intercept float64 1 : 3fd97043a8ba31da
 answer steps int64 - : 7
 answer loss float64 - : 3fe4ffe87d77b5ce
+answer stop str slope
+answer slopeLeft float64 - : 3ee077ef009c8000
+answer closeCoef float64 1,3 : bf6b1c53afd9319d 3fb8adb796c0e227 3faa51c438351555
+answer closeIntercept float64 1 : 3fd9707e28f4aa95
+answer closeSteps int64 - : 9
+answer closeLoss float64 - : 3fe4ffe87d71e0d9
 answer probabilities float64 5,2 : 3fd5e4acc0a33020 3fe50da99fae67f0 3fd94d2f64641f0c 3fe359684dcdf07a 3fd830cf912aff62 3fe3e798376a804f 3fd794a5590c9848 3fe435ad5379b3dc 3fdbdbde2ee4d764 3fe21210e88d944e
 answer predictions int64 5 : 1 1 1 1 1
 answer lowestCoef float64 1,3 : bf6b1c53ba40dbe4 3fb8adb7978a4bd6 3faa51c4372de51a
 answer lowestIntercept float64 1 : 3fd9707e295811fa
 answer lowestLoss float64 - : 3fe4ffe87d71e0d8
+answer reach float64 - : 40113294507afc34
 end
 case no-penalty
 arg seed int 5
@@ -115,11 +143,18 @@ answer coef float64 1,2 : 3feb55122d0403c4 3fea135b6c718633
 answer intercept float64 1 : 3fb90cb58efdc609
 answer steps int64 - : 4
 answer loss float64 - : 3fe0198d0fea1aea
+answer stop str slope
+answer slopeLeft float64 - : 3f089fada664a140
+answer closeCoef float64 1,2 : 3feb574536264912 3fea157c8ddaac36
+answer closeIntercept float64 1 : 3fb901cfc007e630
+answer closeSteps int64 - : 9
+answer closeLoss float64 - : 3fe0198d0867414b
 answer probabilities float64 5,2 : 3feb37162ae093c0 3fc323a7547db0fe 3fd0b5922a117e94 3fe7a536eaf740b6 3fbea54079052d78 3fec2b57f0df5a51 3fd4d614aa6c1a86 3fe594f5aac9f2bd 3fcc80744f1a3504 3fe8dfe2ec3972bf
 answer predictions int64 5 : 0 1 1 1 1
 answer lowestCoef float64 1,2 : 3feb574536339951 3fea157c8dd03e9e
 answer lowestIntercept float64 1 : 3fb901cfbfea3e9d
 answer lowestLoss float64 - : 3fe0198d0867414b
+answer reach float64 - : 401aea83dc23e469
 end
 case uneven-columns
 arg seed int 6
@@ -138,11 +173,18 @@ answer coef float64 1,3 : bfe41d01ad3a65fe bf90d25f714f0de7 bfb7cc4822fb9c59
 answer intercept float64 1 : 3fd67204cb20f528
 answer steps int64 - : 45
 answer loss float64 - : 3fdc8aebe1cb5074
+answer stop str slope
+answer slopeLeft float64 - : 3f141756542eb3d0
+answer closeCoef float64 1,3 : bfe41ce3b1afafa9 bf90d26885102306 bfb7d8f0d03b586e
+answer closeIntercept float64 1 : 3fd6729fbe156cb7
+answer closeSteps int64 - : 50
+answer closeLoss float64 - : 3fdc8aebe12670fc
 answer probabilities float64 5,2 : 3fc0325c06d2e050 3febf368fe4b47ec 3fea33895951d7a3 3fc731da9ab8a175 3fcb85f48d9934f8 3fe91e82dc99b2c2 3fc3bf9971ac08d8 3feb1019a394fdca 3fc14d2d4ebd5394 3febacb4ac50ab1b
 answer predictions int64 5 : 1 0 1 1 1
 answer lowestCoef float64 1,3 : bfe41ce3b1b0a567 bf90d268850d9b49 bfb7d8f0cdbd96ee
 answer lowestIntercept float64 1 : 3fd6729fbdf3b0d3
 answer lowestLoss float64 - : 3fdc8aebe12670fc
+answer reach float64 - : 404409fc3a0ddda0
 end
 case three-classes
 arg seed int 7
@@ -161,11 +203,18 @@ answer coef float64 3,3 : 3fae36b6d6ee45b5 bf827a7df27cf624 3fe2f3a0c753e6e4 3fe
 answer intercept float64 3 : 3fab75560e3aca5f bfd03b8ae6d0c3df 3fc999c04a12d526
 answer steps int64 - : 8
 answer loss float64 - : 3fe6ac676ef80838
+answer stop str slope
+answer slopeLeft float64 - : 3f133708699c4b80
+answer closeCoef float64 3,3 : 3fae2c789e1bfa3a bf827a08b5c767fe 3fe2f6380f912430 3febd7c9766127d7 3fe1bccc05b2681c bfb245fc32fa7095 bfedba910042e77b bfe172e3e2db4a7b bfe0ad788931d61d
+answer closeIntercept float64 3 : 3fab7891cf70133e bfd03ad5bea329a6 3fc99787096a4e7c
+answer closeSteps int64 - : 13
+answer closeLoss float64 - : 3fe6ac67617e2423
 answer probabilities float64 5,3 : 3fe7d7d1c9d8f1b2 3fc64d54569973b9 3fb4a6c904058b03 3fe56b40cf324bc3 3fafa4813173310f 3fd134ee3b6d0259 3fd67f47d92c2b0e 3fd0864c32489f51 3fd8fa6bf48b35a2 3f8f41f51f927125 3f6999edd275902c 3fef695e3daf40ac 3f8747c11d430bd2 3f6bb4e913671ceb 3fef872c12778cb3
 answer predictions int64 5 : 10 10 30 30 30
 answer lowestCoef float64 3,3 : 3fae2c78a0f7fa1e bf827a0a49a1f878 3fe2f6380dee9894 3febd7c97a6361b6 3fe1bccc060cd354 bfb245fc26ed202f bfedba910472e158 bfe172e3dce64b72 bfe0ad788910f48e
 answer lowestIntercept float64 3 : 3fab7891d77ee89e bfd03ad5bb24b629 3fc997870069b22a
 answer lowestLoss float64 - : 3fe6ac67617e2422
+answer reach float64 - : 404a38ee390b9ae9
 end
 case three-classes-no-intercept
 arg seed int 8
@@ -184,34 +233,18 @@ answer coef float64 3,3 : 3fe91347885f7cb2 bfd9655e8dc4f08c bff790305d49d2b3 bfe
 answer intercept float64 3 : 0000000000000000 0000000000000000 0000000000000000
 answer steps int64 - : 7
 answer loss float64 - : 3fe38388a9690282
+answer stop str slope
+answer slopeLeft float64 - : 3f10533ac45b7200
+answer closeCoef float64 3,3 : 3fe9129c6d12a8ce bfd966e461ab19c7 bff791030f806fde bfe637fa1388f772 bfa9b255f4b6278b 3fe616a95c283b4e bfb6d512cc4d8af2 3fdc9d2f2041deb3 3fe90b5cc2d8a46c
+answer closeIntercept float64 3 : 0000000000000000 0000000000000000 0000000000000000
+answer closeSteps int64 - : 11
+answer closeLoss float64 - : 3fe383889f4b6d7f
 answer probabilities float64 5,3 : 3f52a8614e070046 3fe7dd01edc1fc4a 3fd03353c32e006d 3f7ba45b56d8c99a 3fe4dddd57debb1a 3fd5d5b3e2e726a7 3fe421865ab7521c 3fd1fe23f54a818e 3fb6fb3d551b68e7 3fa578e6b7016c43 3fd2900b92c8139f 3fe5606bcb2bdf6d 3f9071f46713376a 3fe8167892f21427 3fcd97df27554876
 answer predictions int64 5 : 20 20 10 30 20
 answer lowestCoef float64 3,3 : 3fe9129c651aa935 bfd966e46059012d bff791030b1cb809 bfe637fa11530fda bfa9b255eeda5f75 3fe616a95836c8ce bfb6d5129e3ccada 3fdc9d2f1e344d1b 3fe90b5cbe02a745
 answer lowestIntercept float64 3 : 0000000000000000 0000000000000000 0000000000000000
 answer lowestLoss float64 - : 3fe383889f4b6d7f
-end
-case closer
-arg seed int 1
-in X float64 40,3 : bfd53e0bc0170fe8 3fec3397ceebc144 bffffe2046f999e4 bfe94d2a9003ee18 bff69b8d2e1c7d62 bffa171fdcd3cd7c bff414500ce58f0e bfe3c4aa8548b864 bfda6d7262101060 3fc3dfc97629f540 bfd4afab15f9a9d8 3fe7b545c8648c9c bff2ea411c73cefa 3ff8331379d62c94 bffe3f481bb98534 3fe5d1e11e9f96a4 bfd52b83315e9408 3fce0c97db9090b0 bff703e6807caa92 bff3524e21c5dbde 3ff33f6625ba4ebe 3ffdf7ff666c0c20 bfe7e1b76e83e350 3fe89e07084a5a50 3ff816c286eb8fbc 3ff9413c4ea217c6 bffa8ea2b95cf8ea bffd80205dd0cb2e bff5217f9786ab82 3ff8337c9d5d3dce bff9b4af7b4166de bfd4324a6a81cf48 3ffd4e0fe34b5770 3fc0fb0a4ca4ac80 3fe88f6de4a252b0 bfe79d2f0db9e040 3fe7df432c8874c0 3ff56a81cb4ce12a bffed45d67ba0466 3ff0025d4cfe036e 3fff49800548fb62 3fefc3e464c6a300 bfec1a6948dca214 3ff2838d71c6e93c bff964bebf69c00c bfcaadb321f7ff00 3ffa266dc0c4f5f6 bfea6ada018bcbbc bfeb2a2d7e16912c bff7ad9ca3cd35fc bffec2b11754bd78 3fe6e4152eab76c8 bff274af58b766d8 bfee02912b379510 bfa142176a657980 bffc95b54379031e 3fd2f95f13a561f8 bff69bffc05903d6 3fd6dcba4859f090 3fe991ae93b23d38 bff9735a4bbb7f5c bfd6006d419a1b58 3fe8e21ab7e39274 bfd5f858eeb36690 bffccd9001e0495a 3fc2610382e6f1c0 3fe4f739123d4d1c 3fae7e2ecadaf600 3ffc743d903d087e 3fd628789c429058 3ff9d156445388c2 bff7339d4c6a895e bff71618a8dce7e0 3ff3ac4c83054af0 bfda31d9cec53998 bff56ad63ac81788 3ffb5c4cf2e3dcd0 bfe37c6886dd2624 3ff00d4e351a4a02 3feced80820562c0 3ff88816458589fa 3fdfa8fb54ba5cf0 3ff00f70dad4de04 bfe3574c93c9cc24 bfed7300ba4ba568 3ff956332605b5e6 bfd2689da3cc0c40 3ffdbff07817e604 3fe4eba6a7f84134 3fdf2773625c8110 bff8a80081b452ca 3ffcc46e988335ba bfc9a51de9429860 3fd411577e238738 bfd78458b3d8a6c8 bff0d48cc9e58a2a 3ff9d0f8562c39fe 3fd2dca8a9a4bec0 bfffd0f8f9d16e24 3fddfd3584e4cd10 bfe6307ff6bdea5c 3fbbb51e81272c80 3ff8b3467dac1e7c bfe244fc0878415c 3ffa25709e1de2b4 3fdf94874ef4e180 bffefcc8e5d915fc 3ffb7be64ea74e70 3fe86f4f68d23a18 3fffd423388f86e2 bff4f85f84385f02 bff7392afa0ed152 3ffbafa4e1892044 3fe93156676dd1e4 bffbc6a73628378c 3ff05981b410e414 3ff03f81e9ab25dc 3ffb12d58064f99e 3feb133e484d421c bff80bf1ce9f2c88
-in y int64 40 : 1 1 1 0 1 0 1 0 1 1 0 1 0 0 1 1 1 1 1 0 0 1 0 0 1 1 0 0 1 0 0 1 1 0 0 1 0 0 0 0
-in new float64 5,3 : 3ff50e05e724e84e bff5f72139ecda8a bffecfa5c2ca814e bffb84c1d7aeba6c bfabf7182fa5cc80 3fdb38685866ffc0 3fd1a03f6e91ac88 bfe760ab277da390 3fff457cb0dfeb96 3fd46a2ec4ac4cd8 bfdeaf116fb800b0 3fca15e28dcd36d0 3fef671e5ea9c0dc 3fe5a96c6764fa08 bfee171dade23bb8
-arg alpha float 3ff0000000000000
-arg intercept bool 1
-arg tol float 3ddb7cdfd9d7bdbb
-arg maxSteps int 100
-in at float64 1,4 : 3fd0000000000000 bfe0000000000000 3fe8000000000000 bff0000000000000
-answer lossAt float64 - : 3ff2ccaaf631931a
-answer slopeAt float64 1,4 : 3fcbd120f455f1f2 bfb7e5ead19d5e81 3fe0a864d40c85af bfccf932c9bd90ee
-answer classes int64 2 : 0 1
-answer coef float64 1,3 : bfeaa7315e5b936d bff0e9bd80ac4ccd bff5e2f55d8d9167
-answer intercept float64 1 : bf91efe9178de516
-answer steps int64 - : 11
-answer loss float64 - : 3fdca3582a4e709c
-answer probabilities float64 5,2 : 3fa8f162fe1c7130 3fee70e9d01e38ed 3fd29e52035f5fb8 3fe6b0d6fe505024 3feca7efde9061f7 3fbac0810b7cf047 3fe070f80f7faa28 3fdf1e0fe100abb0 3fe219e41c66e1cd 3fdbcc37c7323c66
-answer predictions int64 5 : 1 1 0 0 0
-answer lowestCoef float64 1,3 : bfeaa7315e6cbf41 bff0e9bd80cfeac7 bff5e2f55d8f293f
-answer lowestIntercept float64 1 : bf91efe9244a6fff
-answer lowestLoss float64 - : 3fdca3582a4e709b
+answer reach float64 - : 40495f7c8c1ae74b
 end
 case three-steps
 arg seed int 1
@@ -230,10 +263,17 @@ answer coef float64 1,3 : bfe90337acd843b1 bff01303384dcbb2 bff611efcd960f07
 answer intercept float64 1 : 3f6d9afa6ee10580
 answer steps int64 - : 3
 answer loss float64 - : 3fdcb224957da605
+answer stop str steps
+answer slopeLeft float64 - : 3f91682f64eb3c38
+answer closeCoef float64 1,3 : bfeaa7315e5b936d bff0e9bd80ac4ccd bff5e2f55d8d9167
+answer closeIntercept float64 1 : bf91efe9178de516
+answer closeSteps int64 - : 11
+answer closeLoss float64 - : 3fdca3582a4e709c
 answer probabilities float64 5,2 : 3fa80a4f9cfbe6d0 3fee7f5b06304193 3fd39ef754f7c3ce 3fe6308455841e19 3fecbb4340bf06a1 3fba25e5fa07cafb 3fe05c79e7248f24 3fdf470c31b6e1b8 3fe12b67b5b4440c 3fdda930949777e9
 answer predictions int64 5 : 1 1 0 0 0
 answer lowestCoef float64 1,3 : bfeaa7315e6cbf41 bff0e9bd80cfeac7 bff5e2f55d8f293f
 answer lowestIntercept float64 1 : bf91efe9244a6fff
 answer lowestLoss float64 - : 3fdca3582a4e709b
+answer reach float64 - : 402e3dc19d898b66
 end
 """

@@ -15,7 +15,11 @@ each, by name, and ends with `end`; the rest of the format is the referee's (too
 An optimiser stops when it is close enough, not when it is there. So a fit is kept with two sets of
 numbers: where scikit-learn stopped (`coef`, `intercept`, `loss`, `steps`), and the lowest point
 itself (`lowestCoef`, `lowestIntercept`, `lowestLoss`), found by Newton's method with 50 digits and
-rounded once at the end. No case says how close a fit must be: whoever compares says it.
+rounded once at the end. `closeCoef`, `closeIntercept`, `closeLoss` and `closeSteps` are scikit-learn again,
+with `tol` 1e-8. No case says how close a fit must be: whoever compares says it. Two answers help:
+`stop` is why scikit-learn stopped (slope, loss or steps), with the largest slope there in `slopeLeft`;
+and `reach` turns a slope into a distance: near the lowest point, a fit whose largest slope is s has no
+coefficient farther from it than about `reach` times s.
 
 To add a piece of SciPy or of scikit-learn: write a function that returns the text of its cases, and
 put it in FILES at the end. The post *Two answers for every fit* explains the choices.
@@ -64,7 +68,8 @@ def pinned(key: str) -> str:
 def program(name: str, given: dict, answers: dict) -> list[str]:
     """A case with several answers."""
     return ([f"case {name}"] + [argument_text(k, v) for k, v in given.items()]
-            + [f"answer {k} {array_text(v)}" for k, v in answers.items()] + ["end"])
+            + [f"answer {k} str {v}" if isinstance(v, str) else f"answer {k} {array_text(v)}" for k, v in answers.items()]
+            + ["end"])
 
 
 def call(name: str, tol: int, given: dict, answer) -> list[str]:
@@ -85,7 +90,6 @@ REGRESSIONS = [
     ("uneven-columns", 6, 40, 3, [0, 1], {}),
     ("three-classes", 7, 45, 3, [10, 20, 30], {}),
     ("three-classes-no-intercept", 8, 45, 3, [10, 20, 30], {"fit_intercept": False}),
-    ("closer", 1, 40, 3, [0, 1], {"tol": 1e-10}),
     ("three-steps", 1, 40, 3, [0, 1], {"max_iter": 3}),
 ]
 
@@ -109,8 +113,9 @@ def data(name, seed, n, d, labels):
 
 def lowest_point(X, Y, alpha, intercept, two):
     """The coefficients where the loss is lowest, by Newton's method with 50 digits. `Y` is a column
-    of 0 and 1 for two classes, one column per class otherwise. Returns (coefficients, loss), the
-    coefficients with one row per column of `Y` and the intercept last."""
+    of 0 and 1 for two classes, one column per class otherwise. Returns (coefficients, loss, reach):
+    the coefficients with one row per column of `Y` and the intercept last, and the largest sum of a row,
+    without signs, of the inverse of the second derivatives there."""
     mp = mpmath.mp
     n, k = X.shape[0], Y.shape[1]
     rows = [[mp.mpf(float(v)) for v in row] + ([mp.mpf(1)] if intercept else []) for row in X]
@@ -151,13 +156,31 @@ def lowest_point(X, Y, alpha, intercept, two):
         loss, grad, hess = look(w)
         far = max(abs(g) for g in grad)
         if far < mp.mpf(10) ** -30:
-            return np.array([[float(w[c * p + j]) for j in range(p)] for c in range(k)]), float(loss)
+            back = mp.inverse(hess)
+            if not two and intercept:     # take out what the line above that asks for sum zero put in
+                for a in range(k):
+                    for b in range(k):
+                        back[a * p + d, b * p + d] -= mp.mpf(1) / k ** 2
+            reach = max(mp.fsum(abs(back[i, j]) for j in range(k * p)) for i in range(k * p))
+            return np.array([[float(w[c * p + j]) for j in range(p)] for c in range(k)]), float(loss), float(reach)
         step = mp.lu_solve(hess, grad)
         size = mp.mpf(1)
         while far > 1e-9 and look(w - size * step, False)[0] > loss:     # near the bottom a whole step is right
             size /= 2
         w = w - size * step
     raise SystemExit("ERROR Newton's method did not arrive")
+
+
+def why(loss_and_slope, start, settings, fit) -> str:
+    """Why the optimiser stopped, which scikit-learn does not keep: the same call again, which must give the same fit."""
+    got = scipy.optimize.minimize(loss_and_slope, start, method="L-BFGS-B", jac=True, options={
+        "maxiter": settings["max_iter"], "maxls": 50, "gtol": settings["tol"], "ftol": 64 * np.finfo(float).eps})
+    k = len(fit.coef_)
+    w = got.x.reshape((k, -1), order="F")
+    assert np.array_equal(w[:, :fit.coef_.shape[1]], fit.coef_) and got.nit == fit.n_iter_[0]
+    return {"CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL": "slope",
+            "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH": "loss",
+            "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT": "steps"}[got.message]
 
 
 def regression_cases() -> list[str]:
@@ -169,6 +192,7 @@ def regression_cases() -> list[str]:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")      # three-steps is stopped on purpose, and says so
             fit = LogisticRegression(**settings).fit(X, y)
+            close = LogisticRegression(**settings | {"tol": 1e-8, "max_iter": 1000}).fit(X, y)
         assert fit.solver_ == "lbfgs" and list(fit.classes_) == labels
         codes = np.searchsorted(fit.classes_, y).astype("float64")
         k = 1 if two else len(labels)
@@ -181,21 +205,29 @@ def regression_cases() -> list[str]:
             loss, slope = model.loss_gradient(flat.copy("K"), X, codes, l2_reg_strength=strength)
             return np.float64(loss), np.atleast_2d(slope)
 
-        together = np.hstack([fit.coef_, fit.intercept_[:, None]]) if intercept else fit.coef_
+        def together(f):
+            return np.hstack([f.coef_, f.intercept_[:, None]]) if intercept else f.coef_
+
+        loss, left = loss_and_slope(together(fit))
+        flat = lambda v: model.loss_gradient(v, X, codes, l2_reg_strength=strength)
+        stop = why(flat, np.zeros(k * (d + intercept)), settings, fit)
         # one point that is no answer: the loss and its slope there test the formula without an optimiser
         at = np.array([[(i + 1) * 0.25 * (-1) ** (i + c) for i in range(d + intercept)] for c in range(k)])
         if name == "uneven-columns":
             at = at / ([1.0, 100.0, 0.01] + [1.0] * intercept)
         loss_at, slope_at = loss_and_slope(at)
         Y = codes[:, None] if two else np.eye(k)[codes.astype(int)]
-        lowest, lowest_loss = lowest_point(X, Y, settings["alpha"], intercept, two)
+        lowest, lowest_loss, reach = lowest_point(X, Y, settings["alpha"], intercept, two)
         given = {"seed": seed, "X": X, "y": y, "new": new, "alpha": settings["alpha"], "intercept": intercept,
                  "tol": settings["tol"], "maxSteps": settings["max_iter"], "at": at}
         answers = {"lossAt": loss_at, "slopeAt": slope_at, "classes": fit.classes_, "coef": fit.coef_,
-                   "intercept": fit.intercept_, "steps": np.int64(fit.n_iter_[0]), "loss": loss_and_slope(together)[0],
+                   "intercept": fit.intercept_, "steps": np.int64(fit.n_iter_[0]), "loss": loss,
+                   "stop": stop, "slopeLeft": np.float64(np.abs(left).max()),
+                   "closeCoef": close.coef_, "closeIntercept": close.intercept_, "closeSteps": np.int64(close.n_iter_[0]),
+                   "closeLoss": loss_and_slope(together(close))[0],
                    "probabilities": fit.predict_proba(new), "predictions": fit.predict(new),
                    "lowestCoef": lowest[:, :d], "lowestIntercept": lowest[:, d] if intercept else np.zeros(k),
-                   "lowestLoss": np.float64(lowest_loss)}
+                   "lowestLoss": np.float64(lowest_loss), "reach": np.float64(reach)}
         lines += program(name, given, answers)
     return lines
 

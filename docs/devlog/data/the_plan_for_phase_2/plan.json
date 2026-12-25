@@ -55,7 +55,7 @@
    "side": [
     "side-spectrogram"
    ],
-   "why": "With every function in place, a kernel is made fast once. The spectrogram uses the new complex arrays and tries, as a toy, the Fourier transform of phase 3."
+   "why": "With every function in place, a kernel is made fast once. The spectrogram uses the new complex arrays and tries, as a toy, the Fourier transform of phase 4."
   },
   {
    "title": "Close the phase",

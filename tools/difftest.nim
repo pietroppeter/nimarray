@@ -127,11 +127,12 @@ proc selfTest*(): int =
         "a wrong number of elements is reported", result)
   # a case with several answers, and the distance between two answers of an optimiser
   let fit = parseReference("nimarray-reference 1\nscikit-learn 0\nfunction fit\ncase tiny\narg seed int 1\n" &
-    "answer coef float64 2 : 4000000000000000 3ff0000000000000\nanswer steps int64 - : 7\nend\n")
+    "answer coef float64 2 : 4000000000000000 3ff0000000000000\nanswer steps int64 - : 7\nanswer stop str slope\nend\n")
   check(fit.problems.len == 0 and fit.cases.len == 1 and fit.scikitLearn == "0", "a case with several answers is read", result)
   if fit.cases.len == 1:
     let coef = answer(fit.cases[0], "coef")
     check(coef.f[0] == 2.0 and answer(fit.cases[0], "steps").i[0] == 7'i64, "an answer is found by its name", result)
+    check(answerText(fit.cases[0], "stop") == "slope" and answerText(fit.cases[0], "coef") == "", "an answer can be a word", result)
     check(answer(fit.cases[0], "cost").dtype == "", "an answer that is not there is empty", result)
     var other = coef
     check(apart(other, coef) == 0.0, "an answer is no distance from itself", result)
