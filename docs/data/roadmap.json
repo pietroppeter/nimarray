@@ -613,7 +613,7 @@
           "owner": "Choose a first piece of SciPy",
           "status": "done",
           "post": "which-piece-of-scipy",
-          "pr": "PRNUM"
+          "pr": "156"
         },
         {
           "id": "fits-reference",
