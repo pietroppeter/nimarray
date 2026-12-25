@@ -694,6 +694,14 @@ nbSave
   script, `//` in JavaScript, `"about"` in JSON), which the fold shows. For a file that lives elsewhere, such as a
   tool in `tools/`, the post calls `nb.builtWith("tools/reference.py")` after `nb.usePost()`
   (a second argument says what the file is; a folder adds every file in it).
+- **An interesting picture says how it was made** (Pietro, 25 December 2026). Right under it goes
+  `nbHowMade`, the fold *How this picture was made*: the steps in words, the code that made what
+  the picture shows and the code that drew it, and the references (where the idea, the algorithm
+  or the data come from). `codeOf("pictures.nim", "slicesPicture")` takes the code from the
+  file that ran, so nothing is copied by hand; `codeOf("", "run")` takes it from the notebook. One
+  fold serves pictures made the same way, under the last of them. It is for pictures and
+  interactive figures; `nbFigure` shows its code already, and `nbMermaid` its text. The fold *Everything else
+  this page was built with* does not replace it. *Fortran 90, the array language in plain sight* has an example.
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
   this taught nimarray`) and `## Sources`.
