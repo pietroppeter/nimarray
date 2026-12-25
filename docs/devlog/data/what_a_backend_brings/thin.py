@@ -1,4 +1,4 @@
-# The products of a tall table that a logistic regression asks for, on one thread: the best of nine, in milliseconds.
+# The products of a tall table that a logistic regression asks for, on one thread: the best of forty, in milliseconds.
 #   SCIPY_ARRAY_API=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=<try-out> python thin.py cpu|arraymancer OUT.json
 import json, sys, time
 import nimarray as xp
@@ -10,7 +10,7 @@ backend, out = sys.argv[1:]
 xp.set_backend(backend)
 
 
-def best(f, times=9):
+def best(f, times=40):
     runs = []
     for _ in range(times):
         start = time.perf_counter()

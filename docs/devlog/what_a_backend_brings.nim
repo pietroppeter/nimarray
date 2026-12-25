@@ -41,7 +41,7 @@ Pietro asked, after scikit-learn ran on nimarray: how have the different backend
 - **On the same processor a swap brings little, and can cost.** We gave the same six functions PyTorch's arrays in place of NumPy's: on one thread, two were about twice as fast, and the others even or slower.
 - **We found no organisation that says in public that it runs scikit-learn or SciPy on another array.** In March 2026 scikit-learn still listed "get real world user feedback" among what it wants before the support stops being experimental.
 - **Those who did switch replaced the library**, with one built on a GPU array: biologists, a synchrotron, two banks.
-- **nimarray's fit is slow because of one product**, a tall table times a vector. It is {ms(product)} of {ms(path.f("nimarray_ms"))} ms, and Arraymancer never sees it.
+- **nimarray's fit is slow mostly because of one product**, a tall table turned on its side times a vector, {ratio(thin[1].f("nimarray_ms") / thin[1].f("numpy_ms"))} NumPy's time. Arraymancer never sees it.
 
 ## Three ways to change what computes
 """
@@ -122,7 +122,7 @@ NumPy's arrays down the second path too, and they took {ms(path.f("numpy_same_pa
 
 **Not the door.** The fit makes some four hundred calls from Python into nimarray. They matter on a thousand rows, where everything is over in {ms(data("same_path_cpu.json")["fits"][0].f("nimarray_ms"))} ms, and not here.
 
-**One product.** Each step multiplies the table by the coefficients, and the table turned on its side by the errors. That is a tall table times a vector, both ways round:
+**One product.** Each step multiplies the table by the coefficients, and the table turned on its side by the errors. The two together are {ms(product)} of the fit's {ms(path.f("nimarray_ms"))} ms. The first is close to NumPy's time. The second is not:
 
 | 100,000 × 20 | NumPy | nimarray | With Arraymancer |
 |---|--:|--:|--:|
@@ -130,11 +130,14 @@ NumPy's arrays down the second path too, and they took {ms(path.f("numpy_same_pa
 | `X.T @ g` | {ms(thin[1].f("numpy_ms"))} ms | {ms(thin[1].f("nimarray_ms"))} ms | {ms(thinMancer[1].f("nimarray_ms"))} ms |
 | The whole fit | {ms(path.f("numpy_compiled_ms"))} ms | {ms(path.f("nimarray_ms"))} ms | {ms(pathMancer.f("nimarray_ms"))} ms |
 
+The numbers of `X.T` lie in memory in the order of `X`, so our loop, which goes along a row of `X.T`, jumps twenty numbers at each step (`rowsMultiplied` in `kernels.nim`). NumPy hands the product to its BLAS, which most likely goes through
+them in the order they lie. The step below will tell how much of the difference that is.
+
 Arraymancer is fast at multiplying two large tables. It first copies both into blocks, which a vector does not repay, so our backend gives such a product to nimarray's own loop. That is why it does not speed up the fit.
 """
 
 nbNote("""
-**A loop to fix, not a limit of the interface.** The step *A tall table times a vector* is on the [roadmap](../../roadmap/). No planned step covered it: the wide matrix product leaves thin ones as they are.
+**A loop to fix, not a limit of the interface.** The step *A table on its side, times a vector* is on the [roadmap](../../roadmap/). No planned step covered it: the wide matrix product leaves thin ones as they are.
 """, nkNim, "What we do about it")
 
 nbText: &"""
@@ -185,7 +188,7 @@ hardest: it cannot be read one number at a time. We would keep the order of the 
 nbText: """
 ## What this changes for nimarray
 
-- **A new step**, *A tall table times a vector*, in phase 4 beside the wide product. A fit with scikit-learn needs it more than anything else we measured.
+- **A new step**, *A table on its side, times a vector*, in phase 4 beside the wide product. A fit with scikit-learn needs it more than anything else we measured.
 - **What to borrow has more evidence.** On a processor, what another backend adds is a good decomposition, about twice as fast on one thread. The step *What to borrow* asks that question.
 - **Arraymancer is worth it for large products**, and a program made of fits should not expect more from it today.
 - **The standard has a cost where it has no strides.** nimarray has them, but a program that keeps to the standard's names cannot ask for them.
