@@ -121,8 +121,8 @@ ran them: in Fortran, with a compiler of today, and in nimarray.
 - **All {everyExample.len} examples agree.** {count(sameLine)} are the same line under other names; {count(otherRoad)} take another road.
 - **{howMany("lacks")} of the {functions.len} array functions of Fortran 90 have no counterpart in the Array API standard**, and {howMany("part")} more are there without
   an argument Fortran has. One word, `MASK`, explains most of it.
-- **The nearest relative we found is a supercomputer's Fortran.** The one Burroughs made for its Scientific Processor in the late 1970s
-  already had the sections, the mask, and the words *elemental* and `MAXVAL`.
+- **The array features grew up on parallel machines.** A member of the committee names one that shaped them, a British computer of 4096
+  small processors called the DAP. The spelling is closest to the Fortran that Burroughs made for its own supercomputer.
 - **The committee took things out as well.** One of them, a diagonal that is a view of its matrix, is something nimarray
   still has to build.
 - **The program meant to show arrays off is wrong, and it took running it to see.** It should bring neighbours into agreement. It
@@ -214,10 +214,17 @@ Array API standard lets a library leave masks out. Fortran's optional `VECTOR` f
 
 ## Where the committee found them
 
-*The first arrays* asked whether they came from APL. The standard names no source, and neither do the minutes we read. But a few
-documents of the time show who had what.
+*The first arrays* asked whether they came from APL. The standard names no source, but a member of the committee does. John Reid, who
+proposed several array features, [wrote in 1992](https://www.numerical.rl.ac.uk/media/reports/rRAL92017.pdf):
 
-**A Fortran for one machine.** The Burroughs Scientific Processor was a supercomputer designed to work on many numbers at once. The document on
+> Their design was much influenced by early experience [...] on the ICL DAP, a SIMD machine consisting of a 64x64 array of bit processors
+
+**A computer of 4096 processors.** In the DAP one instruction went to 4096 small processors at once. In [its Fortran](https://archive.org/details/NASA_NTRS_Archive_19860009181) a table of true and false chooses
+what an assignment changes, and there are a `MERGE` and shifts in a circle or off the edge. One link has a name. Alan Wilson worked for ICL, its maker, and sat in the committee's
+array subgroup. In 1979 Wilson [told the British Fortran group](https://fortran.bcs.org/1979/min791105.html) how sorting and Fourier transforms can be done with shifts of a whole list, and that a proposal would follow.
+Today they are `CSHIFT` and `EOSHIFT`.
+
+**A Fortran for one supercomputer.** The Burroughs Scientific Processor was a supercomputer designed to work on many numbers at once. The document on
 [its Fortran](https://archive.org/details/bitsavers_burroughsB_2429822) has no date; it speaks of the *proposed* new standard with `IF`, `THEN` and `ELSE`, so it was
 written before Fortran 77 was adopted. Beside Fortran 90:
 """
@@ -237,6 +244,9 @@ block:
   nbTable t
 
 nbText: """
+The draft that the committee had in [April 1981](https://fortran.bcs.org/1981/min810406.html) is closer still: it says `OTHERWISE`, and `-*` for an axis read backwards, both as Burroughs did. We found
+nobody who says that one came from the other.
+
 **A survey, in January 1980.** John R. Rice, for a working group on numerical software, [listed what languages for numbers
 should offer](https://archive.org/details/DTIC_ADA083815). Parts of arrays are there, "included in several languages" and "proposed for the next revision of
 Fortran". So is this:
@@ -247,20 +257,17 @@ That is fifteen years before the word reaches Python's mailing list, where *The 
 Among Rice's sources is VECTRAN, a proposal from IBM by G. Paul and W. Wilson. A George Paul from the United States is the one who
 presents the array extensions to the international experts in 1984.
 
-**A computer of 4096 processors.** ICL's DAP had a Fortran where a table of true and false chooses what an assignment
-changes, with a `MERGE` and shifts in a circle or off the edge. We know it from [a NASA report](https://archive.org/details/NASA_NTRS_Archive_19860009181), which cites
-its manual of 1981.
+**And APL?** It was in the room. "Can we get some ideas from APL?", somebody asks in Turin in 1979, and in 1982 Alan Clarke, explaining the plans to British users, writes that
+"[research on languages such as Vectran and APL](https://fortran.bcs.org/1982/min820913.html) can be drawn upon".
 """
 
 nbMermaid("""
 flowchart TD
-  BSP["Burroughs BSP Fortran<br>1970s"] --> S["sections with a step,<br>WHERE, PACK, MAXVAL"]
-  VEC["IBM VECTRAN<br>1970s"] --> R["ranges as subscripts"]
-  DAP["ICL DAP Fortran<br>by 1981"] --> M["masks, MERGE, shifts"]
-  S -.-> F["Fortran 90<br>1991"]
-  R -.-> F
-  M -.-> F
-""", "Who had which feature before Fortran 90. A full arrow is what a document shows; a dotted one is our reading, from the likeness: no document we read says that the committee took it from there.")
+  DAP["ICL DAP Fortran<br>1979"] --> F["Fortran 90<br>1991"]
+  BSP["Burroughs BSP Fortran<br>1970s"] -.-> F
+  VEC["IBM VECTRAN<br>1970s"] -.-> F
+  APL["APL<br>1967"] -.-> F
+""", "Where the array features of Fortran 90 come from. The full arrow is in the words of a committee member: masks and shifts on a parallel machine. The dotted ones are likely, and nobody we read says that they were used: the spelling of sections and WHERE (Burroughs), a proposal by the person who later presented the features (VECTRAN), and an example everybody knew (APL).")
 
 nbText: """
 What the family shares is a kind of machine. APL wanted a better notation. These Fortrans wanted to keep many processors busy, and
@@ -269,7 +276,8 @@ concise and higher level language", and "optimization of array operations on man
 
 ## Thirteen years of meetings
 
-The international experts met about once a year, and their minutes are online. Arrays from the first meeting to the last text:
+The text was written by an American committee, X3J3, and discussed about once a year by a group of international experts. The experts' minutes are online. So are those of the British
+Computer Society's Fortran group (BCS in the table), to which Wilson and Reid reported from inside the committee. Arrays, from the first meeting to the last text:
 """
 
 block:
@@ -277,7 +285,7 @@ block:
     what: string
   var rows: seq[Row]
   for e in events:
-    rows.add Row(what: "**" & e["when"].getStr & ", " & e["where"].getStr & "** ([" & e["n"].getStr & "](https://wg5-fortran.org/" & e["path"].getStr &
+    rows.add Row(what: "**" & e["when"].getStr & ", " & e["where"].getStr & "** ([" & e["n"].getStr & "](" & e["url"].getStr &
       "))<br>" & e["what"].getStr)
   let t = tabella(rows):
     colsLabel {"what": "when, where, and what the minutes say"}
@@ -294,8 +302,8 @@ nbText: """
 ### What was taken out
 
 `IDENTIFY` gave a name to any regular set of items, with no copy. Burroughs had it as `ARRAY DIAG (I = 1:100) = A (I, I)`: a diagonal that *is* the matrix, seen
-differently. In Halifax somebody asks to keep it: "Need skewed sections". It went, and pointers, which came in its place, cannot point
-at a diagonal.
+differently. In Halifax somebody asks to keep it: "Need skewed sections". But Reid had [warned](https://fortran.bcs.org/1986/min860317.html) that it "may seriously inhibit optimization": when the same numbers have two names,
+a compiler must be careful. It went, and pointers, which came in its place, cannot point at a diagonal.
 
 An array with strides can. A diagonal steps one row and one column at a time, so its stride is the two strides added:
 """
@@ -367,9 +375,8 @@ plain loop, which changes one arrow at a time, does not.
 
 - The program as printed uses the compiler's own random numbers, so the exact counts differ from a machine to another. We tried one size and one
   set of chances.
-- We read the minutes of the *international* experts. The American committee that wrote the text, X3J3, kept its own, which we did not read:
-  who proposed which feature is probably there.
-- The Burroughs document and the minutes of Halifax were read from the text of a scan. What the DAP had, we know from a report about it.
+- Of the American committee we read what British members reported, from 1979 to 1988, and not its own minutes. "Proposed" means that they presented it: an idea may be older.
+- The Burroughs document and the minutes of Halifax were read from the text of a scan. What the DAP's Fortran had, we know from a report about it.
 
 ## What this taught nimarray
 
@@ -392,6 +399,8 @@ Two side quests are proposed:
 - [Fortran 90](https://wg5-fortran.org/N001-N1100/N692.pdf), the final text of the international standard (WG5 N692, 1991). Array sections are in 6.2.2, the functions
   in 13.13, the examples and the Ising program in C.13.
 - The minutes and resolutions of the Fortran experts, each linked in the table above, from [the archive of WG5](https://wg5-fortran.org/documents.html).
+- [The minutes of the Fortran group of the British Computer Society](https://fortran.bcs.org/archive.php), 1979 to 1988, with the reports of Alan Wilson and John Reid on the American committee.
+- John Reid, [*The advantages of Fortran 90*](https://www.numerical.rl.ac.uk/media/reports/rRAL92017.pdf), Rutherford Appleton Laboratory, 1992. The sentence on the DAP is in section 5.
 - Burroughs Scientific Processor, [*Implementation of FORTRAN*](https://archive.org/details/bitsavers_burroughsB_2429822), undated.
 - John R. Rice, [*Programming Language Facilities for Numerical Computation*](https://archive.org/details/DTIC_ADA083815), Mathematics Research Center, University of Wisconsin, January 1980.
 - [A report for NASA on the ICL DAP](https://archive.org/details/NASA_NTRS_Archive_19860009181), December 1985.
