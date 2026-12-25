@@ -168,6 +168,16 @@ thing to count is pieces. Nim counts them when asked to (`-d:nimAllocStats`): `a
 nbSvg(piecesOfASum("The nine pieces of memory of one addition in nimarray: Array, CpuArray, shape, strides, Buffer and the numbers are the answer; a copy of the shape and of two strides are thrown away"),
   &"**What `a + b` asks for, for ten float64.** The numbers are one piece of nine, in purple. A box points at the boxes one step further in below it. The last three are gone by the time the answer is handed back.")
 
+nbHowMade """
+How many pieces there are was counted by Nim (`-d:nimAllocStats`). What each of them is, the drawing has as a list written by hand: a number, how far inside it is, a name and what it holds.
+""" & codeOf("pieces.nim", "row", "piecesOfASum") & """
+
+**References**
+
+- How an array is made: `src/nimarray/backends/cpu.nim`, explained in [The reference CPU backend](../the-reference-cpu-backend/).
+- NumPy's three pieces: [`ctors.c`](https://github.com/numpy/numpy/blob/v2.5.0/numpy/_core/src/multiarray/ctors.c) and [`alloc.c`](https://github.com/numpy/numpy/blob/v2.5.0/numpy/_core/src/multiarray/alloc.c).
+"""
+
 nbText: &"""
 The numbers take 80 bytes and the whole array {bytes}. NumPy's array of the same ten numbers takes
 {m["numpy"]["bytes"]["10"].getInt}, and Julia's {m["julia"]["bytes"]["10"].getInt}. Until now our notes said that an

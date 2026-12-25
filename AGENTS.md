@@ -722,7 +722,8 @@ nbSave
   or the data come from). `codeOf("pictures.nim", "slicesPicture")` takes the code from the
   file that ran, so nothing is copied by hand; `codeOf("", "run")` takes it from the notebook. One
   fold serves pictures made the same way, under the last of them. It is for pictures and
-  interactive figures; `nbFigure` shows its code already, and `nbMermaid` its text. The fold *Everything else
+  interactive figures; `nbFigure` shows its code already, `nbMermaid` its text, and a plain bar or line
+  chart of timings needs none (the post says how they were measured). The fold *Everything else
   this page was built with* does not replace it. *Fortran 90, the array language in plain sight* has an example.
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What

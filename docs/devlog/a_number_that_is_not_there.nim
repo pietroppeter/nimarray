@@ -65,6 +65,22 @@ nbInteractive("week", drawWeek(@[false, false, true, false, false, false, false]
 With every day in place, all three agree: the mean is 22. The temperatures are invented.
 """)
 
+nbHowMade """
+**1. One week, three arrays.** The temperatures and the list of lost days become a sentinel, a NaN or a mask with one `where` each. `ask` puts the question to nimarray, and the answer is judged beside the one of the mask. Then the tiles are written, purple where a day is lost:
+""" & codeOf("week.nim", "ask", "drawWeek") & """
+
+`drawWeek` uses two procedures called `ask`: this one, for plain arrays, and one for the masked array of the post, `masked.nim`.
+
+**2. A tap.** The page draws the first week when it is built. In the browser the same `drawWeek`, compiled with `nim js`, runs again after every tap:
+""" & codeOf("app.nim", "render", "for root") & """
+
+**References**
+
+- The masked array follows [`numpy.ma`](https://numpy.org/doc/stable/reference/maskedarray.generic.html).
+- What NaN answers in a sum and in a comparison: W. Kahan, [Lecture Notes on the Status of IEEE Standard 754](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF).
+- The temperatures are invented.
+"""
+
 nbNote(&"""
 - **A sentinel lies when somebody forgets.** One -9999 in a week turns a mean of 22 into about -1410.
 - **NaN speaks up in arithmetic, and goes quiet in a comparison.** It costs nothing to store, and only floats have it.

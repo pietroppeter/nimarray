@@ -115,6 +115,16 @@ nbSvg picture(t, numbers), "`t`, the transposition: the two strides swap places.
 nbSvg picture(odd, numbers), "`odd`, every second column from column 1: the offset moves to 1 and the stride along a row doubles. Numbers the array does not read stay in the buffer, greyed."
 nbSvg picture(back, numbers), "`back`, the rows in reverse: the offset moves to the start of the last row and the stride down is negative."
 
+nbHowMade """
+Nothing in these pictures is typed: the library's `draw` reads the shape, the strides, the offset and the memory from the array itself. An arrow is as long as the stride, and a tile the array does not read is greyed.
+""" & codeOf("", "picture") & """
+
+**References**
+
+- How `draw` works: [A standard way to draw an array](../a-standard-way-to-draw-an-array/).
+- Where the picture comes from: [Pictures of an array](../pictures-of-an-array/).
+"""
+
 nbText: """
 The whole backend is in one file, `src/nimarray/backends/cpu.nim` (it is folded at the end of
 this page). These are its two types:

@@ -130,6 +130,25 @@ times larger. *60 more turns* continues where it stopped; *again* starts over, t
 it appear.
 """)
 
+  nbHowMade """
+**1. The piece of the plane.** A tap gives a centre and a width. `across` makes the row of its columns, `down` the column of its rows; both are shown further down, in *A row and a column*.
+
+**2. A turn, 25 times a second.** The browser keeps five arrays and calls `turn`, the same procedure the post explains, until the limit is reached. After each turn the picture is drawn again:
+""" & codeOf("app.nim", "look", "main") & """
+
+**3. From counts to shades.** A point that is still here takes the page's main colour. The others get one of eleven greys, by how many turns they stayed after the first point of the picture left. Equal neighbours in a row become one rectangle, and each shade is one
+path, which is what keeps 14,700 points quick to draw:
+""" & codeOf("picture.nim", "shade", "squares", "picture") & """
+
+The six small pictures further down are made by the same `squares`, from `turns` with six limits.
+
+**References**
+
+- Computing every point at once, turn by turn: Nicolas Rougier's [*From Python to NumPy*](https://www.labri.fr/perso/nrougier/from-python-to-numpy/), section *Temporal vectorization*. He uses a mask, and we do not.
+- Colouring a point by how long it stayed is the *escape time* algorithm: [*Plotting algorithms for the Mandelbrot set*](https://en.wikipedia.org/wiki/Plotting_algorithms_for_the_Mandelbrot_set).
+- The squares: [paths in SVG](https://www.w3.org/TR/SVG2/paths.html).
+"""
+
 nbText: """
 ## One rule
 

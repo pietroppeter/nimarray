@@ -176,6 +176,19 @@ block:
   let path = solveIvp(threeBodies, 0.0, 6.32591398, eight(), rtol = 1e-9, atol = 1e-12, at = moments)
   nbSvg(theEight(path.y, once.y), "**The three stars and the path of one of them.** The large dots are where they start. The small dots are the steps the solver chose for the first star, longer where the pull changes slowly.")
 
+  nbHowMade """
+The solver runs twice. The line is a precise run, asked for its answer at 241 moments; the small dots are the steps of the run shown above it. The start is six numbers for the places and six for the speeds:
+""" & codeOf("questions.nim", "eight") & """
+
+Both answers are arrays with a column for each time, and their first two rows are the first star, across and up:
+""" & codeOf("pictures.nim", "theEight") & """
+
+**References**
+
+- The path: Richard Montgomery's page on [the figure eight](https://people.ucsc.edu/~rmont/NbdyB.html), and the numbers it starts from, by Carles Simó.
+- The solver follows SciPy's [`rk.py`](https://github.com/scipy/scipy/blob/v1.18.1/scipy/integrate/_ivp/rk.py).
+"""
+
 nbText: &"""
 A step is six questions to the rule, kept as the rows of an array, and matrix products that mix them. From `orbits.nim`:
 

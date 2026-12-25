@@ -270,6 +270,21 @@ let (aplWords, nimWords) = block:
 
 nbSvg(lengthChart(pairs), &"The {pairs.len} programs that keep Iverson's idea. Read a row as: this many words in APL (square), this many in nimarray (disc). When the two are close, only the signs changed. All together: {aplWords} words against {nimWords}.")
 
+nbHowMade """
+**1. Counting.** Both programs of a pair are kept as text: Iverson's line as the lecture prints it, ours as it is in the file that runs. `words` walks through the characters and adds one when a name, a number or an operator begins:
+""" & codeOf("pictures.nim", "words") & """
+
+""" & codeOf("", "pairs") & """
+
+**2. Drawing.** One scale for all the rows, a square at one length, a disc at the other, and a line between them:
+""" & codeOf("pictures.nim", "lengthChart") & """
+
+**References**
+
+- The programs in APL: Kenneth E. Iverson, [*Notation as a Tool of Thought*](https://www.jsoftware.com/papers/tot.htm).
+- The programs in Nim: `iverson.nim`, checked against the answers the lecture prints.
+"""
+
 nbText: """
 A program that calls another (`subsets`, which the lecture calls `T`) counts it as one word, in both languages. Our
 `coefficients` calls `productsOfSubsets` where Iverson writes it out, and is still the longest.
@@ -337,6 +352,21 @@ that this one zero is a 1 and does no harm:
 """ & code("step")
 
 nbSvg(rootsChart(guesses), &"""Finding the roots of {coefficients(ints(@[2, 3, 5, 7]))}: each line is one of four guesses, and each dot a turn. They start from 0, 1, 2 and 3. Two of them already sit on roots, 2 and 3, and never move. The other two jump to {guesses[1][0].int} and {guesses[1][1].int}, then come down on 7 and 5 after {guesses.len - 1} turns.""")
+
+nbHowMade """
+`roots` repeats `step`, the line above, and hands back the guesses after every turn. The page asks for the roots of 2, 3, 5 and 7's own polynomial, from 0, 1, 2 and 3:
+""" & codeOf("iverson.nim", "roots") & """
+
+""" & codeOf("", "guesses") & """
+
+The chart is a line for each guess. The highest and the lowest number of all turns give the scale:
+""" & codeOf("pictures.nim", "rootsChart") & """
+
+**References**
+
+- The method, as the lecture gives it, crediting Kerner: [*Notation as a Tool of Thought*](https://www.jsoftware.com/papers/tot.htm).
+- Its other names: [Durand–Kerner method](https://en.wikipedia.org/wiki/Durand%E2%80%93Kerner_method).
+"""
 
 nbText: """
 The lecture prints `7 5 2 3`. We expected to sort our answer before comparing, since the order of the roots means nothing. There was
