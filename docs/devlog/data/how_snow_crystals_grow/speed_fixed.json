@@ -1,0 +1,8 @@
+{
+  "about": "Microseconds for one step of Gravner and Griffeath's model on a floor of 97 by 97 tiles, and for its pieces, on 25 December 2026 after the fix of pull request 225. Written by measure.sh.",
+  "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Linux",
+  "nim": "2.4.4",
+  "node": "v22.24.0",
+  "c": {"tiles": 9409, "step": 335.768461227417, "around": 46.48923873901367, "roll": 3.9789676666259766, "add": 3.713846206665039},
+  "js": {"tiles": 9409, "step": 4590.923535, "around": 504.62716999999935, "roll": 39.218810999999576, "add": 40.20664599999968}
+}

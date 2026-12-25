@@ -31,7 +31,7 @@
 ## goes in `theme.nim`, from the tokens. Code fences in Markdown are highlighted at build time
 ## (Nim, Python, C, shell, TOML, YAML, JSON and more).
 
-import std/[json, os, osproc, strutils, strformat, tables, times, algorithm, sequtils]
+import std/[json, os, osproc, strutils, strformat, tables, times, algorithm, sequtils, base64]
 import nimib
 import theme, review
 import tabelline
@@ -652,6 +652,38 @@ template nbShown*(tcode, tprinted: string) =
   ## examples of the user guide, which `tools/guide.nim` runs on the three targets. It looks
   ## as `nbCode` does.
   nb.add newNbShown(code = tcode.strip, printed = tprinted.strip(leading = false))
+
+proc mathsHead(pageFile: string): string =
+  ## What a page with formulas adds to its head: KaTeX, from `docs/assets/katex/` (nothing remote), and a few lines
+  ## that draw each formula once the page is read. With `-d:singleFile`, all of it inlined, the fonts too.
+  const draw = """<script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".maths-tex").forEach(function(el){try{katex.render(el.getAttribute("data-tex"),el,{displayMode:true,throwOnError:false})}catch(e){}})})</script>"""
+  let dir = assetsDir / "katex"
+  when singleFile:
+    var css = readFile(dir / "katex.min.css")
+    for kind, file in walkDir(dir / "fonts"):
+      let name = "fonts/" & file.extractFilename
+      if name in css: css = css.replace("url(" & name & ")", "url(data:font/woff2;base64," & encode(readFile(file)) & ")")
+    "<style>" & css & "</style>\n<script>" & readFile(dir / "katex.min.js") & "</script>\n" & draw
+  else:
+    &"""<link rel="stylesheet" href="{assetHref("katex/katex.min.css", pageFile)}">""" & "\n" &
+      &"""<script defer src="{assetHref("katex/katex.min.js", pageFile)}"></script>""" & "\n" & draw
+
+newNbBlock(NbMath):
+  tex: string
+  caption: string
+  toHtml:
+    "<figure class=\"maths\"><div class=\"maths-tex\" data-tex=\"" & esc(blk.tex) & "\"><code>" & esc(blk.tex) & "</code></div>" &
+      (if blk.caption.len > 0: "<figcaption>" & inline(blk.caption) & "</figcaption>" else: "") & "</figure>"
+
+template nbMath*(ttex: string, tcaption = "") =
+  ## A formula on a line of its own, written in LaTeX and drawn by KaTeX in the reader's browser, from the site's own
+  ## assets (Pietro, 25 December 2026: nimib's `useLatex` takes KaTeX from another site). Without JavaScript the
+  ## reader sees the LaTeX. `tcaption`, in Markdown, says what the letters are. The first formula of a page adds
+  ## KaTeX to its head.
+  if nb.doc.context{"maths"}.isNil:
+    nb.doc.context["maths"] = %true
+    nb.doc.context["stylesheet"] = %(nb.doc.context["stylesheet"].getStr & "\n" & mathsHead(nb.doc.filename))
+  nb.add newNbMath(tex = ttex.strip, caption = tcaption)
 
 template nbAppScriptJs*(tjs: string) =
   ## The script of an interactive figure, as JavaScript that was already compiled from Nim

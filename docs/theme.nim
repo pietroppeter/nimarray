@@ -614,6 +614,29 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-crank path { stroke: var(--neutral-8); stroke-width: 9; stroke-linecap: round; }
 .app-crank g circle { fill: var(--primary); stroke: none; }
 .app-crank path + circle, .app-crank g + circle { fill: var(--primary); stroke: none; }
+/* snow crystals (the post How snow crystals grow): a round window on the night, the same in both modes, as a photograph */
+svg.snow { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.snow-sky { fill: var(--photo-dark); }
+.snow-ice { stroke: var(--photo-light); }
+.snow-ice1 { stroke: color-mix(in oklab, var(--photo-light) 52%, var(--photo-dark)); }
+.snow-ice2 { stroke: color-mix(in oklab, var(--photo-light) 66%, var(--photo-dark)); }
+.snow-ice3 { stroke: color-mix(in oklab, var(--photo-light) 83%, var(--photo-dark)); }
+.snow-air1 { stroke: color-mix(in oklab, var(--photo-light) 7%, var(--photo-dark)); }
+.snow-air2 { stroke: color-mix(in oklab, var(--photo-light) 14%, var(--photo-dark)); }
+.snow-air3 { stroke: color-mix(in oklab, var(--photo-light) 21%, var(--photo-dark)); }
+.snow-air4 { stroke: color-mix(in oklab, var(--photo-light) 28%, var(--photo-dark)); }
+.snow text { fill: var(--ink); font: 500 11px var(--display); }
+.snow.chart .band { fill: var(--secondary-soft); }
+.snow.chart .band.other { fill: var(--primary-soft); }
+.snow.chart .axis { fill: none; stroke: var(--neutral-7); stroke-width: 1; }
+.snow.chart .curve { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.snow.chart .kind { fill: var(--paper); stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+.snow.chart .note { font-size: 10px; fill: var(--neutral-8); }
+.snow.chart text { font-size: 10px; }
+figure.maths { margin: 1.2rem 0; }
+.maths-tex { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; font-size: .95em; }
+.maths-tex .katex-display { margin: 0; }
+.app-sky { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
 .app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }

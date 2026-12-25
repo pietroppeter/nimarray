@@ -1,0 +1,12 @@
+# The step Products, norms and what needs no decomposition.
+- at: 2026-12-25 18:20
+  phase: 4
+  about: arrays
+  context: "A diagonal lies in memory as a view. NumPy's is read-only, for programs older than its view; every other view of nimarray can be written."
+  decision: "Writing into diagonal(A) changes A."
+  kind: design
+  weight: ok
+  toward: nim
+  asked: "Should writing to diagonal(A) change A itself?"
+  record: "0095"
+  source: W8C7MndvKv76coAXGPcSt7

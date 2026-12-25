@@ -1,0 +1,75 @@
+# scikit-learn 1.10.0: lines that read or write a diagonal, by diagonals.py
+fill_diagonal | cluster/_affinity_propagation.py | 27 | np.fill_diagonal(mask, 0)
+write through flat | cluster/_affinity_propagation.py | 68 | S.flat[:: (n_samples + 1)] = preference
+write through flat | cluster/_affinity_propagation.py | 104 | tmp.flat[:: n_samples + 1] = R.flat[:: n_samples + 1]
+read | cluster/_affinity_propagation.py | 108 | dA = np.diag(tmp).copy()
+write through flat | cluster/_affinity_propagation.py | 110 | tmp.flat[:: n_samples + 1] = dA
+read | cluster/_affinity_propagation.py | 118 | E = (np.diag(A) + np.diag(R)) > 0
+read | cluster/_dbscan.py | 427 | X.setdiag(X.diagonal())
+read | cluster/_optics.py | 337 | X.setdiag(X.diagonal())
+read | covariance/_graph_lasso.py | 52 | cost += alpha * (np.abs(precision_).sum() - np.abs(np.diag(precision_)).sum())
+read | covariance/_graph_lasso.py | 64 | gap += alpha * (np.abs(precision_).sum() - np.abs(np.diag(precision_)).sum())
+read | covariance/_graph_lasso.py | 101 | diagonal = emp_cov.flat[:: n_features + 1]
+write through flat | covariance/_graph_lasso.py | 102 | covariance_.flat[:: n_features + 1] = diagonal
+read | covariance/_graph_lasso.py | 224 | A.flat[:: A.shape[0] + 1] = 0
+fill_diagonal | covariance/_shrunk_covariance.py | 50 | _add_to_diagonal(shrunk_cov, shrinkage * mu, xp)
+fill_diagonal | covariance/_shrunk_covariance.py | 103 | _add_to_diagonal(shrunk_cov, shrinkage * mu, xp)
+read | datasets/_samples_generator.py | 1723 | X = np.dot(np.dot(U, 1.0 + np.diag(generator.uniform(size=n_dim))), Vt)
+read | datasets/_samples_generator.py | 1838 | d = _sparse_diags_array(1.0 / np.sqrt(prec.diagonal()))
+fill_diagonal | decomposition/_base.py | 59 | _add_to_diagonal(cov, self.noise_variance_, xp)
+fill_diagonal | decomposition/_base.py | 101 | _add_to_diagonal(precision, 1.0 / exp_var_diff, xp)
+fill_diagonal | decomposition/_base.py | 104 | _add_to_diagonal(precision, 1.0 / self.noise_variance_, xp)
+write through flat | decomposition/_factor_analysis.py | 348 | cov.flat[:: len(cov) + 1] += self.noise_variance_  # modify diag inplace
+read | decomposition/_factor_analysis.py | 365 | return np.diag(1.0 / self.noise_variance_)
+write through flat | decomposition/_factor_analysis.py | 372 | precision.flat[:: len(precision) + 1] += 1.0
+write through flat | decomposition/_factor_analysis.py | 376 | precision.flat[:: len(precision) + 1] += 1.0 / self.noise_variance_
+write through flat | decomposition/_kernel_pca.py | 406 | K.flat[:: n_samples + 1] += self.alpha
+write through flat | decomposition/_nmf.py | 385 | HHt.flat[:: n_components + 1] += l2_reg
+read | discriminant_analysis.py | 495 | self.intercept_ = -0.5 * np.diag(np.dot(self.means_, self.coef_.T)) + np.log(
+read | discriminant_analysis.py | 565 | self.intercept_ = -0.5 * np.diag(np.dot(self.means_, self.coef_.T)) + np.log(
+write through flat | externals/_scipy/sparse/csgraph/_laplacian.py | 374 | m.flat[::step] = d
+read | externals/_scipy/sparse/csgraph/_laplacian.py | 411 | graph_diagonal = graph.diagonal()
+read | externals/_scipy/sparse/csgraph/_laplacian.py | 463 | w = np.asarray(m.sum(axis=axis)).ravel() - m.diagonal()
+read | externals/_scipy/sparse/csgraph/_laplacian.py | 493 | graph_diagonal = m.diagonal()
+fill_diagonal | externals/_scipy/sparse/csgraph/_laplacian.py | 544 | np.fill_diagonal(m, 0)
+read | externals/array_api_compat/common/_linalg.py | 211 | return xp.diagonal(x, offset=offset, axis1=-2, axis2=-1, **kwargs)
+read | externals/array_api_compat/torch/_aliases.py | 660 | z.diagonal(k).fill_(1)
+read | externals/array_api_compat/torch/linalg.py | 77 | return sum(torch.diagonal(x, offset=offset, dim1=-2, dim2=-1), axis=-1, dtype=dtype)
+read | gaussian_process/_gpc.py | 387 | R = W_sr[:, np.newaxis] * cho_solve((L, True), np.diag(W_sr))  # Line 7
+read | gaussian_process/_gpc.py | 392 | * (np.diag(K) - np.einsum("ij, ij -> j", C, C))
+read | gaussian_process/_gpc.py | 484 | - np.log(np.diag(L)).sum()
+read | gaussian_process/_gpr.py | 623 | log_likelihood_dims -= np.log(np.diag(L)).sum()
+fill_diagonal | gaussian_process/kernels.py | 1536 | np.fill_diagonal(K, 1)
+fill_diagonal | gaussian_process/kernels.py | 1712 | np.fill_diagonal(K, 1)
+fill_diagonal | gaussian_process/kernels.py | 1889 | np.fill_diagonal(K, 1)
+fill_diagonal | impute/_iterative.py | 575 | np.fill_diagonal(abs_corr_mat, 0)
+read | linear_model/_bayes.py | 707 | gamma_ = 1.0 - lambda_[keep_lambda] * np.diag(sigma_)
+write through flat | linear_model/_least_angle.py | 784 | L_.flat[:: n_active + 1] += (2**i) * eps
+fill_diagonal | linear_model/_ridge.py | 259 | _add_to_diagonal(A, alpha[0], xp)
+fill_diagonal | linear_model/_ridge.py | 264 | _add_to_diagonal(A, alpha[i], xp)
+fill_diagonal | linear_model/_ridge.py | 266 | _add_to_diagonal(A, -alpha[i], xp)
+fill_diagonal | linear_model/_ridge.py | 291 | _add_to_diagonal(K, alpha[0], xp)
+fill_diagonal | linear_model/_ridge.py | 307 | _add_to_diagonal(K, -alpha[0], xp)
+fill_diagonal | linear_model/_ridge.py | 320 | _add_to_diagonal(K, alpha[i], xp)
+fill_diagonal | linear_model/_ridge.py | 322 | _add_to_diagonal(K, -alpha[i], xp)
+write through flat | manifold/_locally_linear.py | 77 | G.flat[:: n_neighbors + 1] += R
+read | manifold/_locally_linear.py | 248 | M.flat[:: M.shape[0] + 1] += 1  # M = W' W - W' - W + I
+write through flat | manifold/_spectral_embedding.py | 122 | laplacian.flat[:: n_nodes + 1] = value
+fill_diagonal | manifold/_t_sne.py | 531 | np.fill_diagonal(dist_X, np.inf)
+fill_diagonal | metrics/_classification.py | 1011 | _fill_diagonal(w_mat, 0, xp=xp)
+read | metrics/_classification.py | 2943 | per_class = xp.linalg.diagonal(C) / xp.sum(C, axis=1)
+read | metrics/cluster/_supervised.py | 346 | numerator = contingency.diagonal().sum()
+read | metrics/cluster/_unsupervised.py | 295 | if np.any(np.abs(X.diagonal()) > atol):
+read | metrics/cluster/_unsupervised.py | 297 | elif np.any(X.diagonal() != 0):  # integral dtype
+fill_diagonal | metrics/pairwise.py | 417 | _fill_diagonal(distances, 0, xp=xp)
+fill_diagonal | metrics/pairwise.py | 544 | np.fill_diagonal(distances, 0.0)
+fill_diagonal | metrics/pairwise.py | 1156 | _fill_diagonal(S, 0.0, xp)
+fill_diagonal | metrics/pairwise.py | 1976 | _fill_diagonal(ret, 0, xp=xp)
+fill_diagonal | mixture/_gaussian_mixture.py | 196 | _add_to_diagonal(covariances[k, :, :], reg_covar, xp)
+fill_diagonal | mixture/_gaussian_mixture.py | 225 | _add_to_diagonal(covariance, reg_covar, xp)
+read | mixture/_gaussian_mixture.py | 479 | log_det_chol = xp.sum(xp.log(xp.linalg.diagonal(matrix_chol)))
+fill_diagonal | neighbors/_nca.py | 515 | np.fill_diagonal(p_ij, np.inf)
+fill_diagonal | neighbors/_nca.py | 526 | np.fill_diagonal(weighted_p_ij_sym, -weighted_p_ij.sum(axis=0))
+write through flat | semi_supervised/_label_propagation.py | 632 | laplacian.flat[:: n_samples + 1] = 0.0  # set diag to 0.0
+fill_diagonal | utils/_array_api.py | 723 | xp.fill_diagonal(array, value, wrap=False)
+fill_diagonal | utils/_array_api.py | 760 | _fill_diagonal(array, xp.linalg.diagonal(array) + value, xp)

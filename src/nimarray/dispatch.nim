@@ -44,6 +44,7 @@ proc permuteOn[B: Shaped](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes
 proc sliceOn[B: Shaped](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
 proc pickOn[B: Shaped](a: B; axis, at: int): B {.canFail.} = pick(a, axis, at)
 proc broadcastToOn[B: Shaped](a: B; shape: seq[int]): B {.canFail.} = broadcastTo(a, shape)
+proc diagonalOn[B: Shaped](a: B; offset: int): B {.canFail.} = diagonal(a, offset)
 proc fillOn[B: Stored](a: var B; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.} = fill(a, dtype, shape, s)
 proc selectOn[B: Elementwise](c, a, b: B): B {.canFail.} = select(c, a, b)
 proc reduceOn[B: Reduced](op: ReduceOp; a: B; axes: seq[int]; keepdims: bool): B {.canFail.} = reduce(op, a, axes, keepdims)

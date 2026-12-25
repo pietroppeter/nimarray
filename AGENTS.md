@@ -132,6 +132,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/decompositions.nim` asks what it must satisfy (the parts give the table back, right angles, the order of the values), in roundings, with one limit for every table. The tables are in
   `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
   divides its table by a power of two before it squares anything, and looks for a NaN first.
+- **The decompositions are plain Nim outside the backends** (decision 0097): `src/nimarray/decompositions.nim` takes the numbers out with `values`, and
+  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats; `src/nimarray/schur.nim` has `eig`'s solver, always in complex numbers. `tests/test_factors.nim` runs every hard table
+  through them on every backend; `pinv` and `matrixRank`, which have one right answer, are compared with NumPy's (`reference/decompositions/pinv.nim`). A new
+  one adds its tables to `tools/decompositions.py` first. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
+  table, or it never ends on a table whose values are all equal.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -196,8 +201,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A backend answers a few requests, and the functions are written with them.** Beyond
   elementwise work a backend has `fill`, `select`, `reduce` (sum, product, largest, smallest,
   any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
-  `argsort`, `search`, `matrixProduct`, the four ways to read an array in another shape
-  (`reshape`, `permute`, `slice`, `broadcastTo`) and one that takes an item along an axis (`pick`), and, for a backend that is indexed, `write`
+  `argsort`, `search`, `matrixProduct`, the five ways to read an array in another shape
+  (`reshape`, `permute`, `slice`, `broadcastTo`, `diagonal`) and one that takes an item along an axis (`pick`), and, for a backend that is indexed, `write`
   (one array's numbers over another's, in place) and `scatter` (at a list of positions), and
   `writeWhere` (where a mask is true) for one that is masked. Every other function of the standard is
   written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
@@ -226,6 +231,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   (its arrays are not places in memory). It is masked: `a[mask] = 0` turns the array into a
   recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
   (`for backend in Backend`).
+- **The sums and products of the linalg extension are in `linalg.nim`**, and take NumPy's order (`numpy/linalg/_linalg.py`): a norm over
+  several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. What needs the singular values fails
+  through one constant there, `needsSingularValues`, until the decompositions have them.
 - **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
   `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
   runs that do not follow each other in memory are gathered 8192 items at a time. Changing
@@ -264,7 +272,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `zeros = true` when some stay as they are.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
-  a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+  a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there: an array that went through it is kept by the engine as a list of objects, and every loop over it afterwards is several times slower (`svd` was six times; `give` in `factors.nim`). `tests/test_copies.nim`
+  counts the copies of 1,000 items or more and wants none: a new function goes in it.
 - **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
   the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
@@ -276,7 +285,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
-  how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other.
+  how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other. A change to what
+  the loops read (the buffer, the rows) or to the files they are in is a change to every loop: `a + b` became six times slower on JavaScript that way, and C did not move (the post *How snow crystals grow*).
 - **An operand the program cannot name is written over** (decision 0058). `+ - * /` go through
   `reusing` and the request `binaryOver`; `+=` and its siblings through `update`; both belong to the
   capability `Reused`, and a backend without it is asked for a new array. **Never give an operator or
@@ -292,7 +302,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   the formulas that joined.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
-  NumPy's shape, strides, offset and sharing for 1720 chains of views, and
+  NumPy's shape, strides, offset and sharing for 1991 chains of views, and
   `tests/test_views.nim` compares all of them. A new kind of view adds its operation to both.
 - **A new array lies in memory in the order of its arguments**, as NumPy's `order='K'`
   (`memoryOrder` in `cpu.nim`): the sum of two transposed arrays is a transposed array, and so
@@ -674,6 +684,10 @@ src/nimarray/           the library; version.nim has the version
   complexkernels.nim    the same for complex numbers (ported)
   complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
+  linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
+  decompositions.nim    qr, eigh, svd, the values alone, pinv and matrixRank: plain Nim, for every backend
+  factors.nim           the solvers under them, on one table (ported in part from LAPACK)
+  schur.nim             the solver of eig: an almost triangular table, the QR walk, the vectors of a triangle
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
@@ -689,6 +703,8 @@ src/nimarray/           the library; version.nim has the version
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
+tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library
@@ -735,6 +751,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   site.nim              the data the living pages share; sitePages, the list of the living pages
   llms.nim              writes llms.txt, the Reference in Markdown and JSON, the coverage map in Markdown
   review.nim            the review mode (tabelline's, changed here), assets/review.js
+  assets/katex/         KaTeX, for nbMath: its VERSION says where it comes from
   data/roadmap.json     the roadmap
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
@@ -863,7 +880,8 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbHumanDecisions`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`, and
+  `nbCards`/`nbCard`, `nbFold`, `nbHumanDecisions`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`,
+  `nbMath(latex, caption)` for a formula on a line of its own (KaTeX from `docs/assets/katex/`, never nimib's `useLatex`, which takes it from another site), and
   `nbInteractive` with `nbAppScript` for a figure that answers when pressed: its code is Nim,
   compiled with `nim js` when the page is built and inlined, never JavaScript written by hand. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,

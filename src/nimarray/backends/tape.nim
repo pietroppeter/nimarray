@@ -660,6 +660,28 @@ proc pick*(a: TapeArray; axis, at: int): TapeArray {.canFail.} =
     k = k + 1
   result = reshape(slice(a, ax, at, at + 1, 1), left, copyIfNeeded)
 
+proc diagonal*(a: TapeArray; offset: int): TapeArray {.canFail.} =
+  ## Records the diagonals, as a slice of each table read as one row: from one item of a diagonal
+  ## to the next there is a whole row and one item more.
+  ##
+  ## ```nim
+  ## echo diagonal(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape))
+  ## ```
+  ## ```text
+  ## [1, 4]
+  ## ```
+  var row = 0
+  var column = 0
+  let shape = shape(a)
+  let answer = diagonalShape(shape, offset, row, column)
+  let n = shape.len
+  let count = answer[n - 2]
+  let width = shape[n - 1]
+  var rows = answer
+  rows[n - 2] = shape[n - 2] * width
+  let start = (if count > 0: row * width + column else: 0)
+  result = slice(reshape(a, rows, copyIfNeeded), n - 2, start, (if count > 0: start + (count - 1) * (width + 1) + 1 else: 0), width + 1)
+
 proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
   ## Records the array read as a larger shape.
   ##

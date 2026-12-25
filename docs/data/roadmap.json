@@ -933,13 +933,15 @@
           "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has. A diagonal is a view when the array lies in memory: its stride is the sum of the two axes' strides, as the side quest Fortran 90, the array language in plain sight shows; NumPy gives a read-only view, so decide whether ours can be written through. scikit-learn's own tests wait for these (the post nimarray for Python): 27 stop at `diagonal`, 13 at `trace`, 6 at `outer`.",
           "done_when": "Their rows say done, with NumPy's values on the three targets.",
           "owner": "Build the matrix products and views",
-          "status": "started"
+          "status": "done",
+          "post": "products-diagonals-and-norms",
+          "pr": "220"
         },
         {
           "id": "linalg-solve",
           "kind": "build",
           "title": "Solving a linear system",
-          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step When are two decompositions the same? decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way). Write it in blocks on our own matrix product, as solve.nim of the post What to borrow for speed does: systems are the largest tables that scikit-learn's examples ask for, up to 6,309 equations.",
+          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step When are two decompositions the same? decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way). Write it in blocks on our own matrix product, as solve.nim of the post What to borrow for speed does: systems are the largest tables that scikit-learn's examples ask for, up to 6,309 equations. Left by the step Products, norms and what needs no decomposition: a negative power in `matrixPower`, which is the power of the inverse, and fails until there is `inv`.",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
           "status": "planned"
         },
@@ -948,10 +950,12 @@
           "kind": "build",
           "needs": ["same-decomposition"],
           "title": "QR, eigenvalues and singular values",
-          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`. Better, start from wider.nim of the post What to borrow for speed: the same method in an order that spares the memory, about half the trial's time at 500 columns. Nothing is borrowed for speed (decision 0093): the documentation of each decomposition says that large tables are several times slower than NumPy's.",
+          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`. Better, start from wider.nim of the post What to borrow for speed: the same method in an order that spares the memory, about half the trial's time at 500 columns. Nothing is borrowed for speed (decision 0093): the documentation of each decomposition says that large tables are several times slower than NumPy's. Left by the step Products, norms and what needs no decomposition: `matrixNorm` with `ord` 2, -2 and `\"nuc\"`, which are the largest, the smallest and the sum of the singular values; they fail through `needsSingularValues` in `linalg.nim` until then, and their cases go in `MATRIX_NORMS` of tools/reference.py.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "qr-eigenvalues-and-singular-values",
+          "pr": "221"
         },
         {
           "id": "linalg-beyond",
@@ -994,14 +998,17 @@
           "title": "The eigenvalues of any table",
           "what": "`eig` and `eigvals`, two names of the linalg extension that belonged to no step until the plan looked. A table that is not symmetric can turn as well as stretch, so its eigenvalues are complex numbers, and the method is another one: a Hessenberg table and the QR walk. scikit-learn never calls them; the standard has them, so the milestone counts them.",
           "done_when": "Their rows say done, checked as the step When are two decompositions the same? says.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "done",
+         "post": "the-eigenvalues-of-any-table",
+         "pr": 226
         },
         {
           "id": "fast-linalg",
           "kind": "build",
           "needs": ["borrowing"],
           "title": "The fast versions, borrowed",
-          "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches.",
+          "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches. Left by QR, eigenvalues and singular values, for whichever step makes the decompositions faster: the mirrors of src/nimarray/factors.nim go one at a time over the whole table, and applied in blocks on our own matrix product they fit the cache; in JavaScript `svd` at 200 columns takes 4.5 times as long as in C, more than most loops.",
           "done_when": "With the switch on, the linalg and fft cases pass on C and in a browser, and a post shows the times beside the plain versions'.",
           "status": "planned"
         },
@@ -1114,8 +1121,8 @@
         {
          "id": "python-release",
          "kind": "research",
-         "title": "nimarray as a Python package",
-         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own.",
+         "title": "Research: how nimarray could be released for Python",
+         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: nimarray for Python is the step `python-package`, which is not done.",
          "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
          "owner": "Research releasing nimarray for Python",
          "status": "done",
@@ -1160,7 +1167,7 @@
          ],
          "kind": "build",
          "title": "The Python package",
-         "what": "nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python.",
+         "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python.",
          "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
          "status": "planned"
         },
@@ -1855,6 +1862,42 @@
         "title": "Life, with a crank that goes back",
         "what": "Proposed by A snowflake with a crank. Conway's Life on the console's screen of 400 by 240 and in the page: a board of uint8, a crank that turns time forward and back, and the generations kept in one array with an axis for time. How many fit in the memory of a Playdate, and what a step costs there.",
         "done_when": "The post ships, the board runs in the page and compiles for the console, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-snow-crystals",
+        "kind": "side",
+        "title": "How snow crystals grow",
+        "what": "Asked by Pietro (25 December 2026), after the snowflake of the release post. Four hundred years of asking why snow has six corners, and forty of growing it in a computer: the people (Kepler, Bentley, Nakaya, and the ones who wrote the models), and the models themselves, each written with nimarray on a hexagonal grid and grown in the page: Packard's rule of 1986, sticking particles, Reiter's model of 2005, Gravner and Griffeath's of 2008, and what came after. With pictures, and figures to press.",
+        "done_when": "The post ships: every model it tells is grown by nimarray in the page, at least one figure answers when pressed, each claim about a person or a paper links its source, and it says what it taught nimarray.",
+        "owner": "Research how snow crystals grow",
+        "status": "done",
+        "beside": "4",
+        "post": "how-snow-crystals-grow",
+        "pr": "227"
+      },
+      {
+        "id": "side-snow-3d",
+        "kind": "side",
+        "title": "Snow in three dimensions",
+        "what": "Proposed by How snow crystals grow. Gravner and Griffeath's third paper (2007) gives the crystal a thickness: tiles are hexagonal prisms, a tile has eight neighbours, and plates, columns, ridges and hollow prisms come out. Write it with nimarray on an array with three axes, grow a plate and a column, and draw an array with depth so that a phone shows it.",
+        "done_when": "The post ships, a plate and a column are grown by nimarray, the mass is kept, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-falling-crystal",
+        "kind": "side",
+        "title": "A crystal that falls",
+        "what": "Proposed by How snow crystals grow. Nakaya called a snow crystal a letter from the sky: its shape records the weather it fell through. Change the vapour and the melting of Gravner and Griffeath's model while one crystal grows, as a path through a cloud would, and test the two halves of the sentence: do the six arms stay alike, and do two paths give two crystals? In the page, a reader draws the path.",
+        "done_when": "The post ships, a reader can choose the weather while a crystal grows in the page, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-neighbour-sums",
+        "kind": "side",
+        "title": "Neighbours in one walk",
+        "what": "Proposed by How snow crystals grow, where a step of a model made of roll and where went over the floor about a hundred times. The sum of a tile's neighbours written three ways (six rolls, slices of a padded array, a loop by hand as a toy in the post's folder), timed on the three targets and on the recording backend, for Life and for the hexagonal floor. Does a request for it earn its place among the few a backend answers, or do slices do?",
+        "done_when": "The post ships with the timings of the three ways on the three targets, and says whether to propose a request.",
         "status": "planned"
       }
     ]

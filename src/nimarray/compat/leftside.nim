@@ -4,7 +4,8 @@
 import std/macros
 
 const viewers = ["T", "mT", "matrixTranspose", "permuteDims", "reshape", "slice", "squeeze", "expandDims", "flip",
-                 "moveaxis", "asarray", "astype", "to", "real", "imag"]
+                 "moveaxis", "asarray", "astype", "to", "real", "imag",
+                 "diagonal"]
   ## The functions whose answer can be a view of their first argument, or the argument itself: a write into it goes
   ## through them, so what is under them is looked at too.
 

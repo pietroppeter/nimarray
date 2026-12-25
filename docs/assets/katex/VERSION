@@ -1,0 +1,2 @@
+KaTeX 0.19.2, from https://registry.npmjs.org/katex/-/katex-0.19.2.tgz (dist/): katex.min.js, katex.min.css with only the woff2 fonts, fonts/*.woff2, LICENSE (MIT; the fonts are under the SIL Open Font License).
+Used by nbMath (docs/blocks.nim).

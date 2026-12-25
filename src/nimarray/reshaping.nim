@@ -2,7 +2,7 @@
 ## The rule NumPy uses to reshape without a copy (`_attempt_nocopy_reshape`, C order only),
 ## with strides counted in items. NumPy is BSD-3-Clause: see NOTICE at the root. It came into
 ## the repository with the side quest *Pictures of an array*, which checked it against NumPy on
-## 1720 chains of operations; the tests of the CPU backend run the same chains.
+## 1991 chains of operations; the tests of the CPU backend run the same chains.
 
 proc reshapedStrides*(shape, strides, newShape: seq[int]; ok: var bool): seq[int] =
   ## The strides that read the same memory in the shape `newShape`, when there are such

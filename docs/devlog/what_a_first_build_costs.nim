@@ -69,7 +69,7 @@ proc extra(way: string): string =
   $int(round(d[d.len div 2]))
 
 nbNote(&"""
-- **The first `-d:release` build of a five line program took {s(first("before release"))} seconds, and takes {s(first("now release"))} now**, on four cores. No loop got slower, and no answer changed.
+- **The first `-d:release` build of a five line program took {s(first("before release"))} seconds, and takes {s(first("now release"))} now**, on four cores. No loop in C got slower, and no answer changed. In a browser every loop did, until the same evening: *What the bridge costs* says why.
 - **One C file was the wait.** The CPU backend's loops were in it, all of them, so one core worked for {s(big["seconds"].getFloat)} seconds while three had nothing to do. They are nine files now.
 - **About {s(vectoriser)} of those seconds are the C compiler looking for loops that can do several numbers at a time.** They are well spent: without that, the backend is slower.
 - **Only the first build costs this.** After an edit it is about two seconds, before ({s(edit("before release"))}) and now ({s(edit("now release"))}).
@@ -233,6 +233,8 @@ belongs to a thread, and here an array may be given back by a thread that Nim ha
 On a million items most operations cost the same. {slower(1000000)} of {cases(1000000).len} take more than 15% longer, and which ones changes from one run to the next: C's `malloc` gives large pieces back to the system and asks for them again. One has a reason of its own, `arange`, {arange} times slower: it makes its numbers in the program, and the library copies them.
 
 And the split of the file? The program from source beside version 0.1.2: × {x("source", "before", 10)} on ten items, × {x("source", "before", 1000)} on a thousand, × {x("source", "before", 1000000)} on a million. Nothing was lost.
+
+**In JavaScript something was, and we had not measured it.** `a + b` went from 2 to 14 ns an item. The new kind of buffer made its numbers with `result = unwritten(n)`, and JavaScript code made by Nim copies a seq that a call hands back, item by item. Every value stayed right, so no test complained. The thread that grew snow crystals in a browser saw it the same evening. It is repaired, and `tests/test_copies.nim` now counts the copies.
 
 ## Which one to use
 

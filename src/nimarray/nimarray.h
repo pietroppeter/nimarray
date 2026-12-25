@@ -158,6 +158,7 @@ nimarray nimarray_permute(nimarray a, int count, const int64_t *axes);
 nimarray nimarray_slice(nimarray a, int axis, int64_t start, int64_t stop, int64_t step);   /* Python's, NIMARRAY_UNSET for a part left out */
 nimarray nimarray_pick(nimarray a, int axis, int64_t index);                       /* one item of an axis, which goes */
 nimarray nimarray_broadcast_to(nimarray a, int ndim, const int64_t *shape);
+nimarray nimarray_diagonal(nimarray a, int64_t offset);                            /* of each table of the last two axes */
 
 #define NIMARRAY_UNSET INT64_MIN
 

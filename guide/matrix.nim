@@ -15,3 +15,19 @@ echo X.matmul(w)
 
 # ---- star
 echo X * w
+
+# ---- diagonal
+let A = X.T ∙ X
+echo diagonal(A), " ", trace(A)
+diagonal(A) += 0.5
+echo A
+
+# ---- norms
+echo vectorNorm(w), " ", vectorNorm(w, ord = 1), " ", vectorNorm(w, ord = inf)
+echo vectorNorm(X, axis = 1)
+echo matrixNorm(X), " ", matrixNorm(X, ord = 1)
+
+# ---- products
+echo outer(w, w)
+echo cross(asarray(@[1, 0, 0]), asarray(@[0, 1, 0]))
+echo matrixPower(asarray(@[@[1, 1], @[1, 0]]), 10)
