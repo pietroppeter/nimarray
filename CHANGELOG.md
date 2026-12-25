@@ -4,6 +4,20 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
+## 0.1.1 (25 December 2026)
+
+A faster matrix product in a web page, and a fresh Nimony. Nothing that a program types has changed, and no answer
+has: a program written for 0.1.0 needs no edit.
+
+**Measured against:** the Array API standard 2025.12 and NumPy 2.5.5. **Compiles on:** Nim 2.4 or later, for C
+and for a web page (`nim js`), and Nimony at commit `c50870a` (25 December 2026).
+
+- **The matrix product of `float64` arrays in JavaScript is three to ten times faster**, by the shapes (measured in Node). The browser's engine had stopped
+  writing its innermost operation into the loop and called it each time; Nim now writes it there (the post *Where a fit
+  spends its time*).
+- **Nimony moves** from `26f2211` to `c50870a`. The library needed no change for it. From now on the commit is refreshed with every
+  release (decision 0081).
+
 ## 0.1.0 (25 December 2026)
 
 The first version: an array for Nim to try, and to argue about. It is an experiment, and names and syntax
