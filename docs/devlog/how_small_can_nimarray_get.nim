@@ -127,7 +127,7 @@ Both grow the same crystal, with {ice} tiles of ice. An emulator counts instruct
 """
 
 nbNote("""
-**Not measured**: time on a real device, and any other processor. **Not tried**: a list of *operations* beside the list of dtypes, which would drop `sin` from a program that never asks for it. The libraries made for small devices do this.
+**Not measured**: time on a real device, and any other processor. **Not tried**: a list of *operations* beside the list of dtypes, which would drop `sin` from a program that never asks for it. [The libraries made for small devices](../arrays-on-small-devices/) do this.
 Nimony was not tried on this processor either.
 """, nkWarning, "What was not checked")
 
