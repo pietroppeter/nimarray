@@ -85,5 +85,5 @@ if posts.len > 0:
   nbCards "the latest posts":
     for i, p in posts:
       if i >= 3: break
-      nbPostCard(p.title, "devlog/" & p.slug & "/", p.stamp, p.kind, p.lede)
+      nbPostCard(p, "devlog/")
 nbSave

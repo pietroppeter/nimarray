@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 Y | What the formulas waited for | Variance, standard deviation, argmax, argmin, and ranges that leave an end open: small things, one of which showed that NumPy's answers remember how their arguments lay in memory.
+## devlog: 24 Dec 2026 Y build.9 | What the formulas waited for | Variance, standard deviation, argmax, argmin, and ranges that leave an end open: small things, one of which showed that NumPy's answers remember how their arguments lay in memory.
 ## kind: build
 import std/[strutils, strformat, sequtils]
 import nimib

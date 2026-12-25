@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AX | Products, diagonals and norms | Seven functions of linear algebra that need no decomposition, and a diagonal that is the table itself: write into it and the table changes.
+## devlog: 25 Dec 2026 AX build.19 | Products, diagonals and norms | Seven functions of linear algebra that need no decomposition, and a diagonal that is the table itself: write into it and the table changes.
 ## kind: build
 import std/[os, strutils, strformat]
 import nimib

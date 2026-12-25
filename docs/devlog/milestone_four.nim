@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AG | Milestone M4, and a look back at using the library | A piece of scikit-learn and a piece of SciPy run on nimarray, with the originals' answers. What was missing, what was only awkward, and what to decide before linear algebra.
+## devlog: 25 Dec 2026 AG plan.5 | Milestone M4, and a look back at using the library | A piece of scikit-learn and a piece of SciPy run on nimarray, with the originals' answers. What was missing, what was only awkward, and what to decide before linear algebra.
 ## kind: plan
 import std/[strutils, strformat, json, os, sequtils]
 import nimib
@@ -104,7 +104,7 @@ nbCode:
       of "inverse": 1 / x - args[0]
       of "chain": exp(x) - args[0] * x
       of "kepler": x - args[1] * sin(x) - args[0]
-      else: raise newException(ValueError, "no function " & name)
+      else: raise newException(ArrayError, "no function " & name)
 
   proc number(c: RefCase; name: string; other: float): float =
     if hasArg(c, name): arg(c, name).floatValue else: other

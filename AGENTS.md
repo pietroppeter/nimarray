@@ -78,7 +78,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   0.1 was made while the list of six awkward lines was still open).
 - **Before proposing to borrow something fast, find out why ours is slow.** In a browser a product in WebAssembly looked three
   times faster, until ours stopped waiting for function calls; then it was not faster at all.
-- **When threads run at once, devlog letters and decision numbers are given with the task**, so
+- **When threads run at once, the numbers of devlog posts and of decisions are given with the task**, so
   that two of them never take the same one. A gap in the numbers is fine.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
@@ -314,6 +314,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   - Complex numbers have no order. `supports` (`ops.nim`) says which operations they lack, and `refusal` and
     `castRefusal` hold the two messages: those three are the place where that is said.
   - One number is typed `1 + 2'j`; `complexnumbers.nim` has what a program does with it.
+- **A list a user types is an `openArray`** (decision 0094): numbers, a shape, axes, positions, in a new function too, and the body
+  hands it on with `@`. So `[2, 3]` and `@[2, 3]` both compile. `reshape`, `permuteDims` and `broadcastTo` have a second overload for a seq, because the library
+  calls them for every view and a copy is a piece of memory. Examples are typed with plain brackets.
+- **A function that makes an array from nothing has three forms**: `(…; backend = defaultBackend)`, `(…; dtype; backend = defaultBackend)` and `(…; like: Array)`,
+  which is the dtype and the backend of `like`. Inside a function, `like = x` for an array to compute with, `arange(n, backend(x))` for positions.
+- **On Nimony the last overload of a name has every argument's name**, or a list in brackets beside a named argument stops the compiler.
+  `compat/lastnames.nim` says why. A new function with a list gets its lines in `tests/test_first_lines.nim`, with each argument by name.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
   compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
@@ -467,6 +474,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
+- **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
+  on Nimony with `-d:nimarrayStop`, `canFail` says nothing, and a procedure without a mark may not call one that has it.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The benchmark
@@ -676,6 +685,7 @@ src/nimarray/           the library; version.nim has the version
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
                         rows.nim (a row of numbers a loop walks without checks, and new memory), numbers.nim (what holds a buffer's numbers, or borrows them), cpubackend.nim (the CPU backend, from source or from the library), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
   capi.nim, nimarray.h  the CPU backend for C: the functions, and what each does
+  compat/lastnames.nim   Nimony only: overloads nobody can call, so that a list in brackets stands beside a named argument
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
@@ -780,9 +790,14 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
 
 - One notebook, `docs/devlog/<slug>.nim` (snake_case; `a_stage_for_an_array.nim` is served at
   `devlog/a-stage-for-an-array/`). `docs/all.nim` finds it: a post adds no line there.
-- Its first line is `## devlog: 23 Dec 2026 A | Title | One-sentence lede.` The letter orders
-  the posts of one day (A, B, C, in the order they were written): take the next free one, also
-  counting the posts of open pull requests. Two posts of one day with the same letter fail the
+- Its first line is `## devlog: 26 Dec 2026 17:45 side.17 | Title | One-sentence lede.`: the day, the hour
+  (UTC; it only orders the posts of a day, and no page shows it) and the post's number (decision 0098).
+- **A post's number is a code and a number**: `research`, `plan`, `build`, `tool` (kind `tooling`), `perf` (kind
+  `performance`), `side` or `release`, then the next free number of that code, also counting the open pull requests.
+  **A number never changes**, not even when the post changes kind, and a gap is fine. The full reference is
+  `side.17 · 26 Dec 2026`; the address of a post has no number in it, and `devlog/#side.17` leads to its card. The posts of
+  the first three days have a letter in place of the hour. A post begun with a letter alone still builds if it is dated
+  25 December 2026 or before, and gets its number in the next pull request that touches it. Two posts with one number fail the
   build.
 - Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `performance` for one that is mainly about speed, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
@@ -792,7 +807,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   contents and the review mode. Then Markdown and blocks, then `nbSave`.
 
 ```nim
-## devlog: 23 Dec 2026 B | Broadcasting, explained | How two shapes become one.
+## devlog: 23 Dec 2026 17:45 build.7 | Broadcasting, explained | How two shapes become one.
 ## kind: build
 import nimib
 import ../blocks

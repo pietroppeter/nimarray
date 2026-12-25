@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 E | The reference CPU backend | The step that replaces the toy: an array is a small way to read a buffer of numbers held at their real width, a loop is chosen once per call, and views, broadcasting and promotion agree with NumPy on three targets.
+## devlog: 24 Dec 2026 E build.2 | The reference CPU backend | The step that replaces the toy: an array is a small way to read a buffer of numbers held at their real width, a loop is chosen once per call, and views, broadcasting and promotion agree with NumPy on three targets.
 ## kind: build
 import std/[strutils, strformat, json, os]
 import nimib

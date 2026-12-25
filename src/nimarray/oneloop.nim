@@ -33,7 +33,7 @@ else:
     ## import nimarray/oneloop
     ## oneLoop()
     ##
-    ## let z = asarray(@[-1.0, 0.0, 1.0])
+    ## let z = asarray([-1.0, 0.0, 1.0])
     ## echo 1 / (1 + z * z)
     ## ```
     ## ```text

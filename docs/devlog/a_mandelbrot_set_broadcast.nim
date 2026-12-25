@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 C | A Mandelbrot set, broadcast | The most famous picture in mathematics from a row, a column and two lines of nimarray, without a loop over points. An explorer to tap, what it costs beside plain loops and NumPy, and what the library lacked.
+## devlog: 25 Dec 2026 C side.7 | A Mandelbrot set, broadcast | The most famous picture in mathematics from a row, a column and two lines of nimarray, without a loop over points. An explorer to tap, what it costs beside plain loops and NumPy, and what the library lacked.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

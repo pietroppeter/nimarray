@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 H | Labels and chunks | Should nimarray take pieces of xarray and Zarr? What each of the two is made of, what Julia, Rust and PyTorch did with the same pieces, and four options with a recommendation.
+## devlog: 24 Dec 2026 H research.5 | Labels and chunks | Should nimarray take pieces of xarray and Zarr? What each of the two is made of, what Julia, Rust and PyTorch did with the same pieces, and four options with a recommendation.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, sequtils, algorithm]
 import nimib

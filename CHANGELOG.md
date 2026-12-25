@@ -6,6 +6,14 @@ site's Decisions page).
 
 ## Unreleased
 
+What a user types first is shorter (decision 0094). A program written for 0.1 needs no edit, except where it is named here.
+
+- **A list is written in plain brackets**: `asarray([[1.0, 2.0], [3.0, 4.0]])`, `zeros([2, 3])`, `reshape(a, [2, -1])`, `sum(a, axis = [0, 1])`,
+  `rng.randn([2, 3])`. A seq works as before.
+- **`like = x`** makes a new array with the dtype and the backend of `x`: `asarray`, `zeros`, `ones`, `empty`, `full`, `arange`, `linspace`, `eye`.
+- **A backend may follow the data**, without a dtype before it: `asarray([1.0, 2.0], bkTape)`, `zeros(3, backend(x))`.
+- **`asarray` converts a list to the dtype it is asked for.** `asarray(@[1, 2], dtFloat32)` failed, with a message about 0 floats. A number the
+  dtype cannot hold now fails, as one number did and as in NumPy 2: `asarray(@[1, 300], dtInt8)` was 1 and 44. For numbers that wrap around, `astype`.
 - **Seven functions of linear algebra**: `diagonal`, `trace`, `outer`, `cross`, `matrixPower`, `vectorNorm` and `matrixNorm`
   (Frobenius, 1, -1, `inf`, `-inf`; the norms that need singular values come with the decompositions). They have NumPy's values, on every backend.
 - **A diagonal is a view that can be written**: `diagonal(A) += 0.1` changes `A`, where NumPy's is read-only (decision 0095).

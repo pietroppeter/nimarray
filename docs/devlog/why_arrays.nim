@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 D | Why arrays? | What a sequence already does, what it cannot, who explained it best, and an array built from nothing on three days of temperatures.
+## devlog: 24 Dec 2026 D side.2 | Why arrays? | What a sequence already does, what it cannot, who explained it best, and an array built from nothing on three days of temperatures.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

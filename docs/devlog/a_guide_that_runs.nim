@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 S | A guide that runs | nimarray has a user guide: a page to start from, whose 48 examples are run on Nim 2, on JavaScript and on Nimony on every push, and again in the reader's browser at the press of a button.
+## devlog: 24 Dec 2026 S build.7 | A guide that runs | nimarray has a user guide: a page to start from, whose 48 examples are run on Nim 2, on JavaScript and on Nimony on every push, and again in the reader's browser at the press of a button.
 ## kind: build
 import std/[strutils, strformat, os, tables]
 import nimib

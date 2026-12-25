@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AA | nimarray for Python | scikit-learn fits a logistic regression on a Nim array today, and with Arraymancer behind it. How nimarray could be released for Python as well as for Nim, what it would allow, and whether to release early, or in parts.
+## devlog: 25 Dec 2026 AA research.12 | nimarray for Python | scikit-learn fits a logistic regression on a Nim array today, and with Arraymancer behind it. How nimarray could be released for Python as well as for Nim, what it would allow, and whether to release early, or in parts.
 ## kind: research
 import std/[json, math, sequtils, strformat, strutils]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AU | When are two decompositions the same? | Two right answers can have other vectors in them, so we wrote down what makes an answer right, and collected the tables that break a solver.
+## devlog: 25 Dec 2026 AU research.16 | When are two decompositions the same? | Two right answers can have other vectors in them, so we wrote down what makes an answer right, and collected the tables that break a solver.
 ## kind: research
 import std/[strutils, strformat, json, os, sequtils]
 import nimib, tabelline, tabelline/nimib

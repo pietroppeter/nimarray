@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AP | How small can nimarray get? | The smallest program with an array in it, for a processor without an operating system. nimarray runs there as it is, it is larger than it has to be, and most of what makes it large is loops for dtypes the program never uses.
+## devlog: 25 Dec 2026 AP research.14 | How small can nimarray get? | The smallest program with an array in it, for a processor without an operating system. nimarray runs there as it is, it is larger than it has to be, and most of what makes it large is loops for dtypes the program never uses.
 ## kind: research
 import std/[json, math, strformat, strutils]
 import nimib

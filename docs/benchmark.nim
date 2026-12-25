@@ -337,5 +337,5 @@ Every significant update of this page comes with a post that says why. The posts
 """
 nbCards "the posts about speed":
   for p in devlogPosts():
-    if p.kind == "performance": nbPostCard(p.title, "../devlog/" & p.slug & "/", p.stamp, p.kind, p.lede)
+    if p.kind == "performance": nbPostCard(p, "../devlog/")
 nbSave

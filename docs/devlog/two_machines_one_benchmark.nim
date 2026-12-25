@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AK | Two machines, one benchmark | The same benchmark on a cloud machine and on a Mac. On a million items nimarray goes from slower than NumPy to even with it, and Arraymancer's matrix product from much faster than ours to slower. Which reasons belong to the machine, and which to us.
+## devlog: 25 Dec 2026 AK perf.9 | Two machines, one benchmark | The same benchmark on a cloud machine and on a Mac. On a million items nimarray goes from slower than NumPy to even with it, and Arraymancer's matrix product from much faster than ours to slower. Which reasons belong to the machine, and which to us.
 ## kind: performance
 import std/[json, math, strformat]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AT | What a backend brings | scikit-learn and SciPy can compute on arrays that are not NumPy's. What that has changed so far, who has switched, and why the same swap makes a fit slower with nimarray.
+## devlog: 25 Dec 2026 AT research.15 | What a backend brings | scikit-learn and SciPy can compute on arrays that are not NumPy's. What that has changed so far, who has switched, and why the same swap makes a fit slower with nimarray.
 ## kind: research
 import std/[json, math, strformat, strutils]
 import nimib

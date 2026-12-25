@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AQ | Arrays on small devices | What a small device is, which array and tensor libraries run on one, and what they give up to fit. One calculation, written six ways, takes from 0.6 to 371 KB of code. And what nimarray should keep in mind.
+## devlog: 25 Dec 2026 AQ research.13 | Arrays on small devices | What a small device is, which array and tensor libraries run on one, and what they give up to fit. One calculation, written six ways, takes from 0.6 to 371 KB of code. And what nimarray should keep in mind.
 ## kind: research
 import std/[json, math, strformat, strutils]
 import nimib

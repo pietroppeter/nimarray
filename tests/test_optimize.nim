@@ -11,7 +11,6 @@ import ../examples/scipy/optimize
 import ../examples/scipy/search
 import answers
 
-include nimarray/compat/canfail
 
 when defined(nimony):
   import std/syncio
@@ -25,7 +24,7 @@ proc check(condition: bool; label, what: string) =
 proc intOption(c: RefCase; name: string; default: int): int =
   if hasArg(c, name): arg(c, name).intValue else: default
 
-proc walkOf(c: RefCase; backend: Backend; heights: var seq[float]): Descent {.canFail.} =
+proc walkOf(c: RefCase; backend: Backend; heights: var seq[float]): Descent {.raises: ArrayError.} =
   result = lbfgs(given(c, "start", backend), maxiter = intOption(c, "maxiter", 15000),
                  maxfun = intOption(c, "maxfun", 15000), maxls = intOption(c, "maxls", 20))
   while result.why == walking:
@@ -34,7 +33,7 @@ proc walkOf(c: RefCase; backend: Backend; heights: var seq[float]): Descent {.ca
     result.tell(value, slopes)
     if result.nit > steps: heights.add value
 
-proc testDescents(backend: Backend) {.canFail.} =
+proc testDescents(backend: Backend) {.raises: ArrayError.} =
   let file = parseReference(optimizeCases)
   assert file.problems.len == 0 and file.cases.len == 44 and file.scipy.len > 0
   for c in file.cases:
@@ -94,7 +93,7 @@ proc along(name: string; a: float): (float, float) =
   elif name == "forever-down": result = (-a, -1.0)
   else: result = (a * a + a, -2.0 * a - 1.0)
 
-proc testSearch() {.canFail.} =
+proc testSearch() {.raises: ArrayError.} =
   ## The search alone, on numbers: it looks where SciPy's does, every time.
   let file = parseReference(optimizeCases)
   var tried = 0
@@ -117,7 +116,7 @@ proc testSearch() {.canFail.} =
     check s.done == (answer(c, "steps").i[0] == 1), c.label, "SciPy stopped looking, and it did not"
   assert tried == 32
 
-proc testRegressions(backend: Backend) {.canFail.} =
+proc testRegressions(backend: Backend) {.raises: ArrayError.} =
   ## Decision 0069: scikit-learn's walk, and then the lowest point.
   let file = parseReference(logisticRegressionCases)
   for c in file.cases:
@@ -140,7 +139,7 @@ proc testRegressions(backend: Backend) {.canFail.} =
       check apart <= 1e-6 * largest, c.label, $apart & " from scikit-learn"
       if w.why == slope: check off <= 2.0 * left * answer(c, "reach").f[0] + 1e-9, c.label, $off & " from the lowest point"
 
-proc testManners() {.canFail.} =
+proc testManners() {.raises: ArrayError.} =
   ## What it refuses, and what it does not lose.
   assert fails(lbfgs(zeros(@[2, 2])))
   var w = lbfgs(asarray(@[3, 4]))                      # whole numbers are a start too
@@ -165,7 +164,7 @@ proc testManners() {.canFail.} =
     far.tell(value, slopes)
   assert far.success and toFloat(max(abs(far.x - 1.0))) < 1e-5
 
-proc main() {.canFail.} =
+proc main() {.raises: ArrayError.} =
   for backend in Backend:
     testDescents(backend)
     testRegressions(backend)

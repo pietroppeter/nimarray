@@ -1,0 +1,40 @@
+# The numbers of the devlog posts.
+- at: 2026-12-25 18:05
+  phase: 4
+  about: posts
+  context: "A devlog post was named by its day and a letter, 25 Dec AQ, and the letters had run past Z."
+  decision: "Name a post by a short code for its kind and a progressive number, such as side.1 or tool.3. The full reference may also hold the date."
+  kind: design
+  weight: own
+  toward: simple
+  record: "0098"
+  source: PBbf4CHe8QGrsn8t7mmMU2
+- at: 2026-12-25 18:09
+  phase: 4
+  about: posts
+  context: "The codes proposed for the kinds were res, plan, build, tool, perf, side and rel."
+  decision: "research in full, not res; rel was questioned too, so it is release in full."
+  kind: design
+  weight: own
+  toward: simple
+  corrects: "The codes res and rel."
+  record: "0098"
+  source: 9GXza3sY9NBSkPqYjxPsGB
+- at: 2026-12-25 18:29
+  phase: 4
+  about: posts
+  context: "A preview of the Devlog page with the numbers on its tiles and cards."
+  decision: "The Devlog page must be able to show the posts of one kind only."
+  kind: design
+  weight: own
+  toward: show
+  record: "0098"
+  source: BJD6g7ETftE7y7DEmdBBXz
+- at: 2026-12-25 18:58
+  phase: 4
+  about: posts
+  context: "The pull request with the numbers and the filter, and a card asking whether to merge it as the preview shows."
+  decision: "Merge as shown."
+  kind: review
+  weight: ok
+  record: "0098"

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AO | What a first build costs | A program of five lines took 41 seconds to build, most of them for one file. Now it takes 16, or 2 with the backend as a library, which programs in C can use too.
+## devlog: 25 Dec 2026 AO perf.12 | What a first build costs | A program of five lines took 41 seconds to build, most of them for one file. Now it takes 16, or 2 with the backend as a library, which programs in C can use too.
 ## kind: performance
 import std/[algorithm, json, math, os, strformat, strutils]
 import nimib

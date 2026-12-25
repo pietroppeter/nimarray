@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AB | Many searches at once | SciPy's root finder and its three siblings, written with nimarray. They solve a whole array of problems together, and give SciPy's answers to the last bit.
+## devlog: 25 Dec 2026 AB build.15 | Many searches at once | SciPy's root finder and its three siblings, written with nimarray. They solve a whole array of problems together, and give SciPy's answers to the last bit.
 ## kind: build
 import std/[strutils, strformat, os, json, math, tables]
 import nimib

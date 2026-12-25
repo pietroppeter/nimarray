@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 J | Complex arrays | `complex64` and `complex128` on C, on Nimony and in a browser: NumPy's arithmetic to the bit, two parts that are views, and no order.
+## devlog: 25 Dec 2026 J build.14 | Complex arrays | `complex64` and `complex128` on C, on Nimony and in a browser: NumPy's arithmetic to the bit, two parts that are views, and no order.
 ## kind: build
 import std/[strutils, strformat, json]
 import nimib

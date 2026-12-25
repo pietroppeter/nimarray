@@ -8,7 +8,8 @@
 ##   `nkDone`, `nkWarning`, `nkQuestion`)
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards; `nbPostCard` is the
 ##   card of a devlog post, `kindTag(kind)` the tag of its kind, `nbKinds` their legend
-## - `nbPostDays posts`: the posts day by day, a tile each in the colour of its kind
+## - `nbKindFilter posts`: the kinds of post as tags to press, which show only the posts of one kind
+## - `nbPostDays posts`: the posts day by day, a tile each, with its number, in the colour of its kind
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nbHumanDecisions phase`: the decisions Pietro took in a phase, for the post that ends it
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
@@ -30,7 +31,7 @@
 ## goes in `theme.nim`, from the tokens. Code fences in Markdown are highlighted at build time
 ## (Nim, Python, C, shell, TOML, YAML, JSON and more).
 
-import std/[json, os, osproc, strutils, strformat, times, algorithm, sequtils]
+import std/[json, os, osproc, strutils, strformat, tables, times, algorithm, sequtils]
 import nimib
 import theme, review
 import tabelline
@@ -434,38 +435,45 @@ func kindTag*(kind: string): string =
   ## sentence, as `status`.
   &"""<span class="kind {kind}">{kind}</span>"""
 
+const postCodes* = [("research", "research"), ("plan", "plan"), ("build", "build"), ("tooling", "tool"),
+  ("performance", "perf"), ("side", "side"), ("release", "release")]
+  ## Each kind of post and its code, the word before the dot in a post's number (`perf.3`; decision 0098).
+
+func kindCode*(kind: string): string =
+  ## The code of a kind: `tool` for `tooling`.
+  for (k, code) in postCodes:
+    if k == kind: return code
+
+func kindOf(code: string): string =
+  for (k, c) in postCodes:
+    if c == code: return k
+
+func refTag*(reference, kind: string): string =
+  ## The number of a post as a tag, `perf.3`, in the colour of its code. A post that changed kind
+  ## keeps its number, so the tag of its kind follows. A post without a number has its kind alone.
+  if reference.len == 0: return kindTag(kind)
+  let numbered = kindOf(reference.split('.')[0])
+  &"""<span class="kind ref {numbered}">{reference}</span>""" & (if numbered == kind: "" else: " " & kindTag(kind))
+
 newNbBlock(NbPostCard):
   title: string
   href: string
+  reference: string
   stamp: string
   postKind: string
   lede: string
   toHtml:
-    &"""<div class="note post {blk.postKind}" role="listitem">""" &
-      &"""<span class="num"><span>{esc(blk.stamp)}</span>{kindTag(blk.postKind)}</span>""" &
+    let id = if blk.reference.len > 0: &""" id="{blk.reference}"""" else: ""
+    &"""<div class="note post {blk.postKind}" role="listitem"{id}>""" &
+      &"""<span class="num">{refTag(blk.reference, blk.postKind)}<span>{esc(blk.stamp)}</span></span>""" &
       &"""<span class="head"><a href="{blk.href}">{inline(blk.title)}</a></span><p>{inline(blk.lede)}</p></div>"""
 
-template nbPostCard*(ttitle, thref, tstamp, tkind, tlede: string) =
-  ## The card of a devlog post, inside `nbCards`: its date and letter, its kind as a tag
-  ## (`kindTag`), its title as a link and its lede. The card's edge has the colour of the kind.
-  nb.add newNbPostCard(title = ttitle, href = thref, stamp = tstamp, postKind = tkind, lede = tlede)
-
-newNbBlock(NbKinds):
-  items: string
-  toHtml:
-    &"""<ul class="kinds" aria-label="The kinds of post">{blk.items}</ul>"""
-
-const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
-  ("build", "a piece of the library"), ("tooling", "what the work stands on"),
-  ("performance", "how fast it is, and why"),
-  ("side", "a side quest")]
-  ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
-
-template nbKinds*() =
-  ## The legend of the kinds of post: each tag with what it means.
-  var items = ""
-  for (k, meaning) in kindMeanings: items.add "<li>" & kindTag(k) & " " & esc(meaning) & "</li>"
-  nb.add newNbKinds(items = items)
+template nbPostCard*(tpost: untyped, tfolder: string) =
+  ## The card of a devlog post (a `Post`), inside `nbCards`: its number as a tag (`refTag`), its date, its
+  ## title as a link and its lede. The card's edge has the colour of the kind, and its number is
+  ## an anchor (`devlog/#side.16`). `tfolder` is the way from the page to the devlog, such as `"../devlog/"`.
+  nb.add newNbPostCard(title = tpost.title, href = tfolder & tpost.slug & "/", reference = tpost.reference,
+                       stamp = tpost.stamp, postKind = tpost.kind, lede = tpost.lede)
 
 template nbCards*(what: string, body: untyped) =
   ## A grid of cards (`nbCard`), such as the pages on the home page. `what` names it for a
@@ -817,45 +825,124 @@ template nbPipeline*(tstages: openArray[(string, Status, string)], label = "", k
 
 type Post* = object
   ## A devlog post, read from the first lines of its source:
-  ## `## devlog: 12 Nov 2026 A | Title | Lede.` and `## kind: research`.
-  slug*, date*, title*, lede*, kind*, letter*, file*: string
+  ## `## devlog: 12 Nov 2026 17:45 research.14 | Title | Lede.` and `## kind: research`.
+  slug*, date*, title*, lede*, kind*, file*: string
+  reference*: string  ## `research.14`: the code of its kind and its number; never changes (decision 0098)
+  hour*: string       ## what orders the posts of a day, never shown: `17:45` (UTC), or the letter of a post of the first three days
   day*: DateTime
 
 const postKinds* = ["research", "plan", "build", "tooling", "performance", "side"]
   ## `side` is a side quest (the page Side quests has the guidelines)
+
+const firstLine = "the first line must be `## devlog: 26 Dec 2026 17:45 side.17 | title | lede`: the day, the hour (UTC) and the post's number"
+let lastLettered = parse("25 Dec 2026", "d MMM yyyy")
+  ## until this day a letter ordered the posts, and pull requests were open with one
 
 proc readPost*(path: string): Post =
   ## The post in a source file; `slug` is empty when the file is not a post.
   let lines = readFile(path).splitLines
   if lines.len == 0 or not lines[0].startsWith("## devlog:"): return
   let parts = lines[0]["## devlog:".len .. ^1].split('|')
-  doAssert parts.len >= 3, path & ": the first line must be `## devlog: dd Mon yyyy X | title | lede`"
+  doAssert parts.len >= 3, path & ": " & firstLine
   let stamp = parts[0].strip.splitWhitespace
-  doAssert stamp.len >= 3, path & ": no date in the first line"
+  doAssert stamp.len in 4 .. 5, path & ": " & firstLine
   result = Post(slug: path.splitFile.name.replace('_', '-'), date: stamp[0 .. 2].join(" "),
                 title: parts[1].strip, lede: parts[2 .. ^1].join("|").strip, file: path,
                 day: parse(stamp[0 .. 2].join(" "), "d MMM yyyy"),
-                letter: (if stamp.len > 3: stamp[3] else: ""), kind: "research")
+                hour: stamp[3], reference: (if stamp.len > 4: stamp[4] else: ""), kind: "research")
   if lines.len > 1 and lines[1].startsWith("## kind:"):
     result.kind = lines[1]["## kind:".len .. ^1].strip
     doAssert result.kind in postKinds, path & ": kind must be one of " & postKinds.join(", ")
+  let timed = result.hour.len == 5 and result.hour[2] == ':' and result.hour[0 .. 1].allCharsInSet(Digits) and
+              result.hour[3 .. 4].allCharsInSet(Digits)
+  let lettered = result.day <= lastLettered and result.hour.allCharsInSet({'A' .. 'Z'})
+  doAssert timed or lettered, path & ": " & firstLine
+  if result.reference.len == 0:   # a letter alone: a post begun before there were numbers
+    doAssert lettered, path & ": " & firstLine
+  else:
+    let named = result.reference.split('.')
+    doAssert named.len == 2 and kindOf(named[0]).len > 0 and named[1].len > 0 and named[1].allCharsInSet(Digits) and
+      named[1][0] != '0', path & ": the number of a post is a code and a number, such as " & kindCode(result.kind) & ".7"
+
+func number(p: Post): int =
+  ## The 14 of `research.14`.
+  parseInt(p.reference.split('.')[1])
+
+func dayOrder(p: Post): (string, int, string, string) =
+  ## The key that orders the posts: the day, then a letter (AA comes after Z) before an hour, then the number.
+  (p.day.format("yyyyMMdd"), (if ':' in p.hour: 3 else: p.hour.len), p.hour, p.reference)
 
 proc devlogPosts*(): seq[Post] =
-  ## Every post of `docs/devlog/`, newest first (same day: by letter, latest first).
+  ## Every post of `docs/devlog/`, newest first (same day: by hour, latest first). Two posts with
+  ## one number fail the build, which says the next free one.
   for kind, path in walkDir(docsDir / "devlog"):
     if kind != pcFile or not path.endsWith(".nim") or path.splitFile.name == "index": continue
     let p = readPost(path)
     if p.slug.len > 0: result.add p
-  result.sort(proc (a, b: Post): int =
-    cmp((b.day.format("yyyyMMdd"), b.letter.len, b.letter), (a.day.format("yyyyMMdd"), a.letter.len, a.letter)))   # AA comes after Z
-  for i in 1 ..< result.len:
-    doAssert result[i].letter.len > 0 and (result[i].date, result[i].letter) != (result[i - 1].date, result[i - 1].letter),
-      result[i].file & " and " & result[i - 1].file & ": two posts of " & result[i].date & " with the letter " &
-      result[i].letter & " (take the next free one)"
+  result.sort(proc (a, b: Post): int = cmp(b.dayOrder, a.dayOrder))
+  var files: Table[string, string]
+  var last: CountTable[string]
+  for p in result:
+    if p.reference.len > 0:
+      let code = p.reference.split('.')[0]
+      last[code] = max(last.getOrDefault(code), p.number)
+  for p in result:
+    if p.reference.len == 0: continue
+    let code = p.reference.split('.')[0]
+    doAssert p.reference notin files, p.file & " and " & files[p.reference] & " are both " & p.reference &
+      ": the next free one here is " & code & "." & $(last[code] + 1) & " (count the open pull requests too)"
+    files[p.reference] = p.file
 
 func stamp*(p: Post): string =
-  ## `12 Nov 2026 A`: the date and the letter that orders the posts of a day, as the cards show it.
-  p.date & (if p.letter.len > 0: " " & p.letter else: "")
+  ## `12 Nov 2026`, the date beside the post's number; a post still without one shows its letter.
+  p.date & (if p.reference.len > 0: "" else: " " & p.hour)
+
+newNbBlock(NbKinds):
+  items: string
+  inputs: string
+  toHtml:
+    &"""{blk.inputs}<ul class="kinds" aria-label="The kinds of post">{blk.items}</ul>"""
+
+const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
+  ("build", "a piece of the library"), ("tooling", "what the work stands on"),
+  ("performance", "how fast it is, and why"),
+  ("side", "a side quest")]
+  ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
+
+template nbKinds*() =
+  ## The legend of the kinds of post: each code as a tag, with what it means.
+  var items = ""
+  for (k, meaning) in kindMeanings: items.add "<li><span class=\"kind ref " & k & "\">" & kindCode(k) & "</span> " & esc(meaning) & "</li>"
+  nb.add newNbKinds(items = items)
+
+func filterTag(kind, text: string): string =
+  ## A tag to press: it shows only the posts of `kind` (`all` shows every post). It is the label of a radio button.
+  "<label class=\"kind ref " & kind & "\" for=\"only-" & kind & "\">" & text & "</label>"
+
+proc addKindFilter*(nb: var Nb, posts: seq[Post], legend: bool) =
+  var count: CountTable[string]
+  for p in posts: count.inc p.kind
+  var items = "<li>" & filterTag("all", "all " & $posts.len) & "</li>"
+  var inputs = ""
+  if legend:   # the radio buttons are in the page once; every tag, here and further down, is a label of one
+    inputs = "<input class=\"only\" type=\"radio\" name=\"only\" id=\"only-all\" checked aria-label=\"Show every post\">"
+    for k in postKinds:
+      if k in count: inputs.add "<input class=\"only\" type=\"radio\" name=\"only\" id=\"only-" & k & "\" aria-label=\"Show only the posts of kind " & k & "\">"
+  for (k, meaning) in kindMeanings:
+    if k notin count: continue
+    items.add "<li>" & filterTag(k, kindCode(k) & (if legend: "" else: " " & $count[k])) & (if legend: " " & esc(meaning) else: "") & "</li>"
+  for k in postKinds:   # a kind with posts and no line in the legend still has its tag
+    var listed = false
+    for (known, _) in kindMeanings: listed = listed or known == k
+    if k in count and not listed: items.add "<li>" & filterTag(k, kindCode(k) & (if legend: "" else: " " & $count[k])) & "</li>"
+  nb.add newNbKinds(items = items, inputs = inputs)
+
+template nbKindFilter*(tposts: seq[Post], legend = false) =
+  ## The codes of the posts as tags to press: pressing `side` leaves only the side quests among the
+  ## cards (`nbPostCard`) and the tiles (`nbPostDays`) of the page, and `all` brings every post back.
+  ## It needs no script: the tags are labels of radio buttons, and the rules are CSS. A page calls it once with
+  ## `legend = true`, which also says what each kind means, and then again wherever the tags help, with how many posts each has.
+  nb.addKindFilter(tposts, legend)
 
 newNbBlock(NbPostDays):
   items: string
@@ -874,7 +961,9 @@ proc addPostDays*(nb: var Nb, posts: seq[Post]) =
     var n = 0
     while i >= 0 and posts[i].day == day:
       let p = posts[i]
-      tiles.add &"""<a class="kind-tile {p.kind}" href="{p.slug}/" title="{esc(p.title)}" aria-label="{esc(p.title)}, {p.kind}">{esc(p.letter)}</a>"""
+      let (code, shown) = if p.reference.len > 0: (kindOf(p.reference.split('.')[0]), $p.number) else: (p.kind, p.hour)
+      let name = if p.reference.len > 0: p.reference & " · " & p.title else: p.title
+      tiles.add &"""<a class="kind-tile {code}" href="{p.slug}/" title="{esc(name)}" aria-label="{esc(name)}">{esc(shown)}</a>"""
       inc n
       dec i
     items.add &"""<li><span class="day">{posts[i + 1].date}<b>{n}</b></span><span class="tiles">{tiles}</span></li>"""
@@ -882,7 +971,7 @@ proc addPostDays*(nb: var Nb, posts: seq[Post]) =
 
 template nbPostDays*(tposts: seq[Post]) =
   ## The posts as a timeline, for the devlog page: a row per day, the oldest first, and a tile per
-  ## post with its letter, in the colour of its kind and a link to it. Days without a post are one line.
+  ## post with its number, in the colour of its kind and a link to it. Days without a post are one line.
   nb.addPostDays(tposts)
 
 # -------------------------------------------------------------------------------------- the page
@@ -1166,14 +1255,14 @@ func longDate*(p: Post): string =
 
 proc usePost*(nb: var Nb, toc = true) =
   ## A devlog post: reads the first lines of the notebook (`## devlog: ...`, `## kind: ...`),
-  ## writes the page to `docs/devlog/<slug>/index.html`, and adds the title (date and kind,
+  ## writes the page to `docs/devlog/<slug>/index.html`, and adds the title (number and date,
   ## title, lede) and, unless `toc = false`, the contents. Call it right after `nbInit`.
   let p = readPost(nb.doc.thisFile.string)
-  doAssert p.slug.len > 0, nb.doc.thisFile.string & ": the first line must be `## devlog: dd Mon yyyy X | title | lede`"
+  doAssert p.slug.len > 0, nb.doc.thisFile.string & ": " & firstLine
   nb.doc.filename = docsDir / "devlog" / p.slug / "index.html"
   nb.usePage(section = "Devlog", cadence = "dated post", title = p.title & " · nimarray",
              description = p.lede, homeHref = "../", backLabel = "Devlog", wordmarkHref = "../../")
-  nb.add newNbTitle(kicker = &"""{p.longDate} {p.letter} · {kindTag(p.kind)}""",
+  nb.add newNbTitle(kicker = &"""{refTag(p.reference, p.kind)} · {p.longDate}""",
                     title = p.title, lede = p.lede)
   if toc: nb.addToc()
   let data = "docs/devlog/data" / nb.doc.thisFile.string.splitFile.name
