@@ -1006,13 +1006,13 @@
       },
       {
         "id": "side-heal-a-picture",
-        "next": 6,
         "needs": ["masks"],
         "kind": "side",
         "title": "Heal a picture",
         "what": "Proposed by A number that is not there. Punch holes in a picture and fill each with the mean of the neighbours that are there, again and again, until the holes close: masks, slices or roll, and a sum that skips. A button in the page makes a hole and watches it heal.",
         "done_when": "The post ships, the healing runs in the page, and it says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Heal a picture with missing pixels",
+        "status": "started"
       },
       {
         "id": "side-nan",
