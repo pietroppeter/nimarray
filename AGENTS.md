@@ -493,6 +493,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   a failure that looks impossible on Nimony, empty `nimcache/` and run again before believing it.
 - Neither compiler names the missing requirement when a type does not satisfy a concept: test
   each concept with a small type of your own.
+- **Write a fraction as `1.0/3.0`, never `1/3`**: on Nimony the second is a `float32`, also in a `float` variable,
+  and nothing says so.
 - For JavaScript (decision 0008): no raw pointers, `cast`, `copyMem` or C imports in the
   interface or the reference implementation, unless a `when defined(js)` branch does the same
   another way. JavaScript's only number is a 64-bit float: test 64-bit integers, unsigned

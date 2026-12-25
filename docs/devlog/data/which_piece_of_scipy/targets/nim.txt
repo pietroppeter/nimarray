@@ -1,0 +1,35 @@
+cubic success | 6 of 6 the same bits | 0
+cubic status | 6 of 6 the same bits | 0
+cubic x | 6 of 6 the same bits | 0
+cubic f_x | 6 of 6 the same bits | 0
+cubic nfev | 6 of 6 the same bits | 0
+cubic nit | 6 of 6 the same bits | 0
+cubic left | 6 of 6 the same bits | 0
+cubic right | 6 of 6 the same bits | 0
+cubic f_left | 6 of 6 the same bits | 0
+cubic f_right | 6 of 6 the same bits | 0
+kepler success | 200 of 200 the same bits | 0
+kepler status | 200 of 200 the same bits | 0
+kepler x | 200 of 200 the same bits | 0
+kepler f_x | 200 of 200 the same bits | 0
+kepler nfev | 200 of 200 the same bits | 0
+kepler nit | 200 of 200 the same bits | 0
+kepler left | 200 of 200 the same bits | 0
+kepler right | 200 of 200 the same bits | 0
+kepler f_left | 200 of 200 the same bits | 0
+kepler f_right | 200 of 200 the same bits | 0
+eight nfev | 1 of 1 the same bits | 0
+eight t | 5 of 24 the same bits | 1e-14
+eight y | farthest from SciPy's | 3e-14
+eight-close nfev | 1 of 1 the same bits | 0
+eight-close t | 3 of 312 the same bits | 7e-6
+eight-close y | farthest from SciPy's | 3e-7
+foxes nfev | 1 of 1 the same bits | 0
+foxes t | 3 of 205 the same bits | 2e-11
+foxes y | farthest from SciPy's | 5e-11
+foxes-at y | 9 of 100 the same bits | 6e-15
+gammaln | 12 of 12 the same bits | 0
+pdf | 384 of 405 the same bits | 2e-16
+cdf | 405 of 405 the same bits | 0
+cdf in a loop | 405 of 405 the same bits | 0
+ppf | 15 of 63 the same bits | 6e-15
