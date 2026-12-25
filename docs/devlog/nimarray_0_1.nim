@@ -65,30 +65,16 @@ proc beside(n: int): string =
   &"{speed.count(n, vFaster)} operations are faster, {speed.count(n, vEven)} about even and {speed.count(n, vSlower)} slower"
 let oneModule = readFile(docsDir / "devlog" / "data" / "nimarray_0_1" / "raises.nim").split("\n\n", 1)[1].strip
 
-nbText: """
-**Every snowflake is unique**, and in 2005 the mathematician Clifford Reiter found a small model that grows one like nature does: a floor of tiles, damp air, and two rules.
-Real snowflakes differ because each falls through its own weather. Here the weather is drawn from a text. Write your name, or anything you like, press *grow*, and watch the crystal that belongs to it. The same text
-always grows the same one.
-
-It is nimarray that grows it: Nim, compiled to JavaScript, running in this page. Grow at least three, and compare them.
-"""
-
 nbInteractive("flake", firstPanel(), "[How it grows, line by line](#a-snowflake-line-by-line)")
 
 nbFold "How this picture was made":
   nbText """
-**1. The weather.** The text becomes a seed, and NumPy's random numbers draw how damp the air is at twelve distances from the centre:
-""" & codeOf("flake.nim", "weatherOf") & """
+The crystal itself, its two rules and its weather, is explained in [section 4](#a-snowflake-line-by-line). This is what the app does around it.
 
-**2. The growth.** One step, repeated until an arm is near the edge. It is explained [below](#a-snowflake-line-by-line):
-""" & codeOf("flake.nim", "around", "grow") & """
-
-In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask for it ([7.2](#what-nimony-asks-for-raises)).
-
-**3. The drawing.** A mask picks the cells of ice, arithmetic on arrays places them, and each becomes a hexagon in one of six shades. The more water it holds, the paler it is:
+**1. The drawing.** A mask picks the cells of ice, arithmetic on arrays places them, and each becomes a hexagon in one of six shades. The more water it holds, the paler it is:
 """ & codeOf("picture.nim", "ice") & """
 
-**4. The fall.** All the flakes in the air are arrays too: where they are, and how near. One step moves them all, sixty times a second.
+**2. The fall.** All the flakes in the air are arrays too: where they are, and how near. One step moves them all, sixty times a second.
 
 - **Down**, each keeps its speed. Star-shaped crystals nearly do. Masahiro Kajikawa dropped real ones in still, cold air and photographed them from two sides: the speed down varied by 1 to 3%, and the speed sideways by 5 to 20% of the speed down.
 - **Sideways**, the wind is Perlin's noise, a random number that changes smoothly, here with the height and the time. So flakes at one height feel the same gust.
@@ -96,10 +82,20 @@ In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask 
 - **Near flakes** are larger, faster and more solid than far ones.
 """ & codeOf("snowfall.nim", "noise", "swing", "fall") & """
 
-**5. What it can be doing.** These are all its states and what moves it from one to the next. The program asks this table, and the diagram is drawn from it:
+**3. What it can be doing.** These are all its states and what moves it from one to the next. The program asks this table, and the diagram is drawn from it:
 """
-  nbMermaid diagram(), "The states of the figure at the top. Growing one more crystal is always possible until it snows, and changes the state only where an arrow says so."
+  nbMermaid diagram(), "The states of the app. An arrow that comes back to its own state changes nothing in what you can do next."
   nbText """
+**4. The counter.** Every array of the app lives on a backend that computes with nimarray's own and counts what it is asked. A program can [bring its own backend](../../backends/), so nothing else had to change.
+
+- **An array operation** is one request, whatever the size of the array: add two arrays, slide one, choose with a mask.
+- **A calculation** is one number worked out by such an operation, or read by a sum or a maximum. Moving numbers around counts none.
+
+The usual unit is the **flop**, one operation on one or two floats. Our calculations are close to it, but they also count comparisons and choices, which a flop leaves out. Flops *per second* is a speed, and this is only a count.
+""" & codeOf("counter.nim", "after", "worked", "binary") & """
+
+In these files `{.raises: ArrayError.}` and `{.canFail.}` are there for Nimony; Nim 2 does not ask for them ([7.2](#what-nimony-asks-for-raises)).
+
 **References**
 
 - The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005. The changing weather is his idea too. Taking it from a text is ours.
@@ -108,16 +104,19 @@ In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask 
 """
 
 nbText: """
-[nimarray](../../) is an array interface library for [Nim](https://nim-lang.org) that follows the [Python array API standard](https://data-apis.org/array-api/latest/). It works on Nim 2, compiled
-to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony). This first release comes with its first complete backend, a NumPy equivalent for nearly all the required part of the standard.
+[nimarray](../../) is an array interface library for [Nim](https://nim-lang.org) that follows the [Python array API standard](https://data-apis.org/array-api/latest/): one agreed list of functions, and how each behaves, so that the same code can
+run on NumPy, PyTorch and other array libraries. It works on Nim 2, compiled to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony).
+
+What computes behind the interface is a **backend**. This first release comes with its first complete one, a NumPy equivalent for nearly all the required part of the standard. Two more show that it can be swapped: a toy *tape*, which
+records what you ask and computes later, and [Arraymancer](../arraymancer-as-a-backend/), through a small bridge.
 
 To use it in your own program:
 
 ```sh
-nimble install https://github.com/pietroppeter/nimarray
+nimble install nimarray
 ```
 
-(`nimble install nimarray` will do once [the list of Nim's packages](https://github.com/nim-lang/packages/pull/3681) has it.) Then `import nimarray`, and:
+Then `import nimarray`, and:
 """
 
 nbCode:
@@ -125,7 +124,11 @@ nbCode:
   let part = table[_, 1 .. 2] * 10 + 0.5      # columns 1 and 2, of every row
   echo part
 
-nbFigure "The same array, drawn":
+nbText: """
+An array can also draw itself. With `import nimarray/draw`, this line makes the picture under it:
+"""
+
+nbFigure "`part`, drawn: a tile for each number, under its shape, its dtype and its backend":
   draw(part)
 
 nbText: """
@@ -257,7 +260,10 @@ The questions are **masks**, arrays of true and false, and `where` chooses with 
 ### The weather
 
 A real snowflake falls through changing air, and all its arms meet the same changes. Here the changes come from your text. nimarray has NumPy's
-`RandomState`, so the same seed draws the same numbers:
+`RandomState`, so the same seed draws the same numbers. The text becomes the seed, and the seed draws how damp the air is at twelve distances from the middle:
+""" & codeOf("flake.nim", "weatherOf") & """
+
+Three such numbers, from another seed:
 """
 
 nbCode:
@@ -482,6 +488,7 @@ It is open source, so do whatever you want with it. I just want to share it. If 
 - **Tell me what you think of the design**, starting from the two choices above.
 - **Use it for some science**, or have your agent use it. Maybe it finds a bug.
 - **Then show me.** You can open an [issue](https://github.com/pietroppeter/nimarray/issues), or just point me to an article written with it, with nimib or in any other way. Tell me "look at that", and I can have my agent look at it.
+- **Ask for what you would like to see.**
 
 Right now it is evolving a lot, so it is not easy to contribute code.
 

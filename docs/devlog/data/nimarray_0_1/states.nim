@@ -6,14 +6,12 @@ type
     stOne = "One crystal"
     stTwo = "Two crystals"
     stThree = "Three or more"
-    stBatch = "A batch is falling"
-    stUnlocked = "The sky is open"
+    stReady = "Ready to snow"
     stSnow = "It snows"
     stBehind = "It snows behind the text"
   Happening* = enum
     evGrown = "a new crystal"
     evBatch = "a batch of snow"
-    evLast = "the last of twelve drops"
     evSnow = "let it snow"
     evBehind = "move it to the background"
     evFront = "bring it to the front"
@@ -23,14 +21,20 @@ const moves*: seq[(State, Happening, State)] = @[
   (stNone, evGrown, stOne),
   (stOne, evGrown, stTwo),
   (stTwo, evGrown, stThree),
-  (stThree, evBatch, stBatch),
-  (stBatch, evLast, stUnlocked),
-  (stUnlocked, evBatch, stBatch),
-  (stUnlocked, evSnow, stSnow),
+  (stThree, evGrown, stThree),
+  (stThree, evBatch, stReady),
+  (stReady, evGrown, stReady),
+  (stReady, evBatch, stReady),
+  (stReady, evSnow, stSnow),
   (stSnow, evBehind, stBehind),
   (stBehind, evFront, stSnow),
   (stSnow, evStop, stNone),
   (stBehind, evStop, stNone)]
+
+func can*(state: State; event: Happening): bool =
+  ## Whether the table has a way out of a state for what happens.
+  for (at, what, next) in moves:
+    if at == state and what == event: return true
 
 func after*(state: State; event: Happening): State =
   ## The next state. What the table does not name changes nothing.

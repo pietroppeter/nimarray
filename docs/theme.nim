@@ -286,7 +286,7 @@ figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-to
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
 /* a drawing and, under its frame, the code that drew it (nbFigure): a code block like any other */
-figure.diagram + pre.drawn { margin-top: -.9rem; }
+pre.drawn + figure.diagram { margin-top: -.6rem; }
 /* a diagram drawn by nimaki (nbMermaid): its --pele-* variables read the tokens of the look */
 .pele {
   --pele-bg: var(--surface); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--neutral-7);
@@ -540,6 +540,9 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
 .app-name { min-height: 44px; flex: 1 1 9rem; min-width: 0; box-sizing: border-box; padding: 0 .7rem; font: 500 1rem var(--display); color: var(--ink);
   background: var(--paper); border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
+.app-field { position: relative; display: flex; flex: 1 1 9rem; min-width: 0; }
+.app-field .app-name { padding-right: 44px; width: 100%; }
+.app-field .app-clear { position: absolute; top: 0; right: 0; width: 44px; padding: 0; font-size: 1.3rem; line-height: 1; color: var(--neutral-8); background: none; border: 0; }
 .app-name:focus { outline: 2px solid var(--secondary); outline-offset: 1px; }
 .app-name::placeholder { color: var(--muted); }
 /* a snow crystal (the post nimarray 0.1): it is night in both modes, as in a photograph */

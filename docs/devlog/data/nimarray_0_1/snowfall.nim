@@ -9,17 +9,18 @@ type Snow* = object
   gusts: Array              ## the random slopes under the noise
   time: float               ## seconds
 
-proc calmAir*(seed: int): Snow {.raises: ArrayError.} =
+proc calmAir*(seed: int; backend = defaultBackend): Snow {.raises: ArrayError.} =
   ## No flakes yet, and the wind of a seed.
-  Snow(x: zeros(0), y: zeros(0), near: zeros(0), own: zeros(0),
-       gusts: randomState(seed).uniform(-1.0, 1.0, @[256]), time: 0.0)
+  let none = zeros(0, backend = backend)
+  Snow(x: none, y: none, near: none, own: none, gusts: randomState(seed).uniform(-1.0, 1.0, @[256], backend), time: 0.0)
 
 proc drop*(s: var Snow; x, y, near, own: float) {.raises: ArrayError.} =
   ## One more flake.
-  s.x = concat([s.x, asarray(@[x])])
-  s.y = concat([s.y, asarray(@[y])])
-  s.near = concat([s.near, asarray(@[near])])
-  s.own = concat([s.own, asarray(@[own])])
+  proc longer(a: Array; one: float): Array {.raises: ArrayError.} = concat([a, asarray(@[one], backend = a.backend)])
+  s.x = longer(s.x, x)
+  s.y = longer(s.y, y)
+  s.near = longer(s.near, near)
+  s.own = longer(s.own, own)
 
 proc noise(slopes, at: Array): Array {.raises: ArrayError.} =
   ## Perlin's noise along a line: a random slope at every whole number, and a smooth way from one to the next.
@@ -51,7 +52,7 @@ proc turned*(s: Snow): Array {.raises: ArrayError.} =
 
 proc keep*(s: var Snow; still: seq[bool]) {.raises: ArrayError.} =
   ## Forgets the flakes that have landed.
-  let mask = asarray(still)
+  let mask = asarray(still, backend = s.x.backend)
   s.x = s.x[mask]
   s.y = s.y[mask]
   s.near = s.near[mask]

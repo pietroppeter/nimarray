@@ -542,10 +542,9 @@ newNbBlock(NbSvg):
   caption: string
   code: string
   toHtml:
-    &"""<figure class="diagram">{blk.svg}""" &
-      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>" &
-      (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
-       else: "")
+    (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
+     else: "") & &"""<figure class="diagram">{blk.svg}""" &
+      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
 
 proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
   doAssert svg.strip.startsWith("<svg"), "nbSvg: the text must be one <svg> element"
@@ -555,7 +554,7 @@ proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
 template nbSvg*(tsvg: string, tcaption = "", tcode = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
-  ## `tcode` is the Nim that drew it, shown under the figure, outside its frame.
+  ## `tcode` is the Nim that drew it, shown above the figure, outside its frame.
   nb.addSvg(tsvg, tcaption, tcode)
 
 proc siteDrawing*(options = drawOptions()): DrawOptions =
@@ -570,7 +569,7 @@ template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
   nb.addSvg(draw(a, siteDrawing(options)), tcaption)
 
 template nbFigure*(tcaption: string, body: untyped) =
-  ## A drawing with its caption and, under the figure and outside its frame, the code that drew
+  ## A drawing with its caption and, above the figure and outside its frame, the code that drew
   ## it, as it is written in the page: a code block like nimib's own. The code is Nim whose last line gives the SVG text of a drawing, such as
   ## `draw(a, memory = true)`; the page takes the drawing's own colours away and gives it the
   ## colours of the look (`withoutStyle`).

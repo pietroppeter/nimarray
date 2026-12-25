@@ -9,7 +9,7 @@ const
   longest = 24              ## letters in a text
   batch = 12                ## crystals in a batch of snow
   small = 24                ## cells from the middle to the edge of a crystal of the snow
-  invite = "Grow at least three snowflakes, and compare them."
+  invite = "Grow at least three, and compare them."
 
 func safe*(text: string): string =
   ## A text as it may stand in the page.
@@ -21,20 +21,29 @@ func facts*(f: Flake; name: string): string =
 proc panel*(f: Flake; name: string): string {.raises: ArrayError.} =
   func button(what, label: string): string =
     "<button type=\"button\" data-do=\"" & what & "\" hidden>" & label & "</button>"
-  "<form class=\"app-buttons\"><input class=\"app-name\" type=\"text\" maxlength=\"" & $longest &
+  "<p class=\"app-title\">A snowflake generating app</p>" &
+    "<p class=\"app-note\"><b>Every snowflake is unique</b>, and in 2005 the mathematician Clifford Reiter found a small model that grows one like " &
+    "nature does: a floor of tiles, damp air, and two rules. Real snowflakes differ because each falls through its own weather. Here the weather is " &
+    "drawn from a text. Write your name, or anything you like, press <i>grow</i>, and watch the crystal that belongs to it. The same text always " &
+    "grows the same one.</p>" &
+    "<p class=\"app-note\">It is nimarray that grows it: Nim, compiled to JavaScript, running in this page.</p>" &
+    "<form class=\"app-buttons\"><span class=\"app-field\"><input class=\"app-name\" type=\"text\" maxlength=\"" & $longest &
     "\" placeholder=\"your name, or anything\" aria-label=\"Your name, or any text\" autocomplete=\"off\" enterkeyhint=\"go\">" &
+    "<button type=\"button\" class=\"app-clear\" data-do=\"clear\" aria-label=\"Clear the text\" hidden>×</button></span>" &
     "<button type=\"submit\">❄ grow</button></form>" &
     "<div class=\"app-drawing\">" & sky(ice(f), "A snow crystal with six arms") & "</div>" &
     "<p class=\"app-facts\">" & facts(f, name) & "</p>" &
     "<div class=\"app-flakes\" data-part=\"grown\"></div>" &
     "<p class=\"app-note\" data-part=\"hint\" aria-live=\"polite\">" & invite & "</p>" &
     "<div class=\"app-buttons\">" & button("batch", "❄ a batch of snow") & button("snow", "❄ let it snow") &
-    button("stop", "stop") & button("behind", "move it to the background") & button("front", "bring it to the front") & "</div>"
+    button("stop", "stop") & button("behind", "move it to the background") & button("front", "bring it to the front") & "</div>" &
+    "<p class=\"app-facts\" data-part=\"count\"></p>"
 
 proc firstPanel*(): string {.raises: ArrayError.} = panel(grown("nimarray"), "nimarray")
 
 when defined(js) and isMainModule:
   import std/[dom, random]
+  import counter
 
   proc encoded(s: cstring): cstring {.importjs: "encodeURIComponent(#)".}
   proc now(): float {.importjs: "performance.now()".}
@@ -48,6 +57,8 @@ when defined(js) and isMainModule:
     f: Flake                   ## the crystal that grows in the figure
     name: string
     growing: bool
+    next: seq[string]          ## the texts sent while a crystal was growing
+    counted: float             ## the operations the figure last showed
     names: seq[string]         ## the texts grown since the start
     waiting: seq[string]       ## the texts of the small crystals still to grow
     little: Flake              ## the small crystal that grows out of sight
@@ -70,24 +81,26 @@ when defined(js) and isMainModule:
 
   proc update(g: Figure) =
     let snowing = g.state in {stSnow, stBehind}
-    for (what, shown) in [("batch", g.state in {stThree, stUnlocked}), ("snow", g.state == stUnlocked), ("stop", snowing),
+    for (what, shown) in [("batch", g.state in {stThree, stReady}), ("snow", g.state == stReady), ("stop", snowing),
                           ("behind", g.state == stSnow), ("front", g.state == stBehind)]:
-      g.root.querySelector(cstring("[data-do=\"" & what & "\"]")).show(shown and not calm())
+      g.root.querySelector(cstring("[data-do=\"" & what & "\"]")).show(shown)
     g.root.querySelector("form").show(not snowing)
     g.sky.setAttribute("class", if g.state == stBehind: "snowfall behind" else: "snowfall")
     g.part("hint").textContent = case g.state
       of stNone: cstring(invite)
       of stOne: cstring"Two more, with other texts."
       of stTwo: cstring"One more."
-      of stThree: (if calm(): cstring"No two alike." else: cstring"No two alike. Now you can make a batch of snow.")
-      of stBatch: cstring("Twelve new crystals, one by one.")
-      of stUnlocked: cstring"The sky is open."
+      of stThree: cstring"No two alike. Now you can make a batch of snow."
+      of stReady: cstring"Twelve more are on their way, one by one. You can let it snow."
       of stSnow, stBehind: cstring""
 
+  proc clear(g: Figure) =
+    InputElement(g.root.querySelector(".app-name")).value = ""
+    g.root.querySelector(".app-clear").show(false)
+
   proc happens(g: Figure; event: Happening) =
-    let before = g.state
-    g.state = before.after(event)
-    if g.state == before: return
+    if not g.state.can(event): return
+    g.state = g.state.after(event)
     case event
     of evBatch:
       for i in 1 .. batch:
@@ -96,20 +109,22 @@ when defined(js) and isMainModule:
     of evStop:                 # the start again; what is in the air still lands
       g.names.setLen 0
       g.waiting.setLen 0
+      g.next.setLen 0
       g.littleOn = false
       g.growing = false
       g.name = "nimarray"
       g.part("grown").innerHTML = ""
       g.part("ice").innerHTML = g.first
       g.root.querySelector(".app-facts").innerHTML = g.firstFacts
-      InputElement(g.root.querySelector(".app-name")).value = ""
+      g.clear()
     else: discard
     g.update()
 
   # ---- the snow
 
   proc letFall(g: Figure; f: Flake; near: float) =
-    if g.flakes.len >= 40 or calm(): return
+    if g.flakes.len >= 40: return
+    if calm() and g.state < stReady: return      # for who asks for less motion, nothing falls until a button is pressed
     let width = int(12 + 48 * near)
     let one = document.createElement("span")
     one.setAttribute("style", cstring("width:" & $width & "px;height:" & $width & "px;opacity:" & $(0.4 + 0.5 * min(near, 1.0)) & ";" & maskOf(f)))
@@ -144,7 +159,7 @@ when defined(js) and isMainModule:
         if g.state notin {stSnow, stBehind} or g.flakes.len >= 30: return
         inc g.made
         g.waiting.add g.name & " " & $g.made
-      g.little = seedIn(weatherOf(g.waiting[0]), edge = small)
+      g.little = seedIn(weatherOf(g.waiting[0]), bkCounter, edge = small)
       g.waiting.delete(0)
       g.littleOn = true
     let started = now()
@@ -152,7 +167,6 @@ when defined(js) and isMainModule:
     if g.little.done:
       g.littleOn = false
       g.letFall(g.little, 0.3 + rand(0.5))
-      if g.waiting.len == 0: g.happens evLast
 
   # ---- the crystal of the figure
 
@@ -163,15 +177,22 @@ when defined(js) and isMainModule:
   proc start(g: Figure; text: cstring) =
     let name = ($cut(text, longest)).strip
     if name.len == 0: return
+    if g.growing:
+      if name != g.name and name notin g.next:
+        g.next.add name
+        g.part("hint").textContent = cstring(name & " grows next.")
+      return
     g.name = name
-    g.f = seedIn(weatherOf(name))
+    g.f = seedIn(weatherOf(name), bkCounter)
     g.growing = true
     g.render()
 
   proc finished(g: Figure) =
     ## A copy of the crystal falls, and a new one gets its place in the row, with its text.
     g.letFall(g.f, 1.4)
-    if g.name in g.names: return
+    if g.name in g.names:
+      g.part("hint").textContent = "You have that one already. Try another text."
+      return
     g.names.add g.name
     let one = document.createElement("figure")
     one.innerHTML = cstring("<span><i style='" & maskOf(g.f).replace("'", "%27") & "'></i></span><figcaption>" & safe(g.name) & "</figcaption>")
@@ -192,10 +213,27 @@ when defined(js) and isMainModule:
     if g.f.done:
       g.growing = false
       g.finished()
+      if g.next.len > 0:
+        let name = g.next[0]
+        g.next.delete(0)
+        g.start(cstring(name))
+
+  # ---- the counter
+
+  proc big(x: float): string =
+    ## A count in words: it grows by millions.
+    if x < 1e6: insertSep($int(x), ',')
+    elif x < 1e9: formatFloat(x / 1e6, ffDecimal, 0) & " million"
+    else: formatFloat(x / 1e9, ffDecimal, 1) & " billion"
+
+  proc count(g: Figure) =
+    if operations == g.counted: return
+    g.counted = operations
+    g.part("count").innerHTML = cstring("<span><b>" & big(operations) & "</b> array operations</span> <span><b>" & big(calculations) & "</b> calculations</span>")
 
   randomize()
   for root in document.querySelectorAll(".app[data-app=\"flake\"]"):
-    let g = Figure(root: root, name: "nimarray", snow: calmAir(rand(100000)))
+    let g = Figure(root: root, name: "nimarray", snow: calmAir(rand(100000), bkCounter))
     g.first = g.part("ice").innerHTML
     g.firstFacts = root.querySelector(".app-facts").innerHTML
     g.sky = document.createElement("div")
@@ -203,6 +241,7 @@ when defined(js) and isMainModule:
     document.body.appendChild(g.sky)
     g.update()
     let field = root.querySelector(".app-name")
+    field.addEventListener("input", proc (ev: Event) = root.querySelector(".app-clear").show(field.value.len > 0))
     root.querySelector("form").addEventListener("submit", proc (ev: Event) =
       ev.preventDefault()
       field.blur()
@@ -216,8 +255,12 @@ when defined(js) and isMainModule:
       of "behind": g.happens evBehind
       of "front": g.happens evFront
       of "stop": g.happens evStop
+      of "clear":
+        g.clear()
+        field.focus()
       else: discard)
     discard window.setInterval(proc () = g.tick(), 45)
+    discard window.setInterval(proc () = g.count(), 250)
     proc frame(at: float) =
       g.moveSnow(at)
       discard window.requestAnimationFrame(frame)

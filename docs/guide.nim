@@ -35,7 +35,7 @@ template say(text: string) =
   twin.add said.strip & "\n\n"
 
 template figure(caption: string, body: untyped) =
-  ## A drawing with its code under it; the twin has the code and the caption.
+  ## A drawing with its code above it; the twin has the code and the caption.
   nbFigure(caption, body)
   twin.add "```nim\nimport nimarray/draw\n" & getCode(body).strip & "\n```\n\nThe call above returns SVG text. " & caption & "\n\n"
 
@@ -116,7 +116,7 @@ its answer is an array too, one with no axes, which prints as a single number.
 To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-nimble install https://github.com/pietroppeter/nimarray
+nimble install nimarray
 nim r hello.nim
 ```
 
@@ -762,7 +762,7 @@ example "drawing/memory"
 
 say """
 `draw` makes the same as a picture: it returns SVG text, to put in a web page or save in a
-file. The figures of this page are made with it, and the code under each is all it takes.
+file. The figures of this page are made with it, and the code above each is all it takes.
 The post [A standard way to draw an array](../devlog/a-standard-way-to-draw-an-array/) has
 the options.
 

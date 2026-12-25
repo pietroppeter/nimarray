@@ -9,7 +9,7 @@ compiler.
 algebra beyond products is missing, and names and syntax can still change ([changelog](CHANGELOG.md)).
 
 ```sh
-nimble install https://github.com/pietroppeter/nimarray
+nimble install nimarray
 ```
 
 ```nim

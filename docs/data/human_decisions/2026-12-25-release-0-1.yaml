@@ -102,3 +102,19 @@
   kind: rule
   weight: own
   corrects: "nbFigure, which had the code inside its frame"
+
+- at: 2026-12-25 17:52
+  phase: 6
+  about: figures
+  context: "He could not reach the snow in the app of the release post: the last button came only after a wait, and a text sent while a crystal grew threw that crystal away."
+  decision: "The app gets a title, its explanation inside, a way to clear the text, and a counter of the array operations it does. What explains the crystal stays in the article, and the fold explains only the app."
+  kind: review
+  weight: own
+- at: 2026-12-25 17:52
+  phase: 6
+  about: figures
+  context: "With the code outside the frame and under the picture, he could not tell that the two belong together."
+  decision: "The code goes above the picture it draws, on every page."
+  kind: rule
+  weight: own
+  corrects: "nbFigure, which had the code under the picture"
