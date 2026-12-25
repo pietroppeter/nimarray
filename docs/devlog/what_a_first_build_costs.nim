@@ -149,14 +149,14 @@ Could we ask for less? We timed the whole benchmark with the backend at `-O2`. O
 
 **Without `-d:release`** the first build takes {s(first("now debug"))} seconds, and took {s(first("before debug"))}. While you write a program, that is the build to use, and the time to wait for is only the first.
 
-The times on Nimony are of its usual build, which asks the C compiler for less.
+In the tables *release* is a build with `-d:release` and *debug* one without. The times on Nimony are of its usual build, which asks the C compiler for less.
 
 | the small program | before | now |
 |---|---:|---:|
-| first build, `-d:release` | {s(first("before release"))} s | {s(first("now release"))} s |
-| first build, without it | {s(first("before debug"))} s | {s(first("now debug"))} s |
-| after an edit, `-d:release` | {s(edit("before release"))} s | {s(edit("now release"))} s |
-| after an edit, without it | {s(edit("before debug"))} s | {s(edit("now debug"))} s |
+| first build, release | {s(first("before release"))} s | {s(first("now release"))} s |
+| first build, debug | {s(first("before debug"))} s | {s(first("now debug"))} s |
+| after an edit, release | {s(edit("before release"))} s | {s(edit("now release"))} s |
+| after an edit, debug | {s(edit("before debug"))} s | {s(edit("now debug"))} s |
 | the first on Nimony | {s(first("nimony before"))} s | {s(first("nimony now"))} s |
 | after an edit on Nimony | {s(edit("nimony before"))} s | {s(edit("nimony now"))} s |
 
@@ -174,8 +174,8 @@ The program does not change. The first command takes {s(measured["library releas
 
 | the small program | from source | with the library |
 |---|---:|---:|
-| first build, `-d:release` | {s(first("now release"))} s | {s(first("linked release"))} s |
-| after an edit, `-d:release` | {s(edit("now release"))} s | {s(edit("linked release"))} s |
+| first build, release | {s(first("now release"))} s | {s(first("linked release"))} s |
+| after an edit, release | {s(edit("now release"))} s | {s(edit("linked release"))} s |
 | the first on Nimony | {s(first("nimony now"))} s | {s(first("nimony linked"))} s |
 | after an edit on Nimony | {s(edit("nimony now"))} s | {s(edit("nimony linked"))} s |
 | the program's size | {mb(builds["now release"]["size"])} MB | {mb(builds["linked release"]["size"])} MB |
