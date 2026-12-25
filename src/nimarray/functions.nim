@@ -2455,6 +2455,19 @@ proc take*(x: Array; indices: Array): Array {.canFail.} =
 proc take*(x: Array; indices: seq[int]): Array {.canFail.} =
   result = take(reshape(x, @[-1]), asarray(valuesOf(indices), backend(x)), 0)
 
+proc alongOnly(axis, n, axes: int): seq[int] =
+  ## The shape of a row of `n` along one of so many axes: 1 along the others.
+  result = @[]
+  var k = 0
+  while k < axes:
+    result.add (if k == axis: n else: 1)
+    k = k + 1
+
+proc stepsOf(n, step: int; on: Backend): Array {.canFail.} =
+  ## 0, step, 2 * step, ...: `n` of them. A step of 0 is that of an array with no items.
+  if step == 0: result = filled(dtInt64, @[n], scalar(0), on)
+  else: result = arange(0, n * step, step, backend = on)
+
 proc takeAlongAxis*(x, indices: Array; axis: int = -1): Array {.canFail.} =
   ## The elements at the indices along an axis, where each row (or column) has indices of its
   ## own: the standard's `take_along_axis`. It is how the answer of `argsort` or `argmax`,
@@ -2476,46 +2489,27 @@ proc takeAlongAxis*(x, indices: Array; axis: int = -1): Array {.canFail.} =
   if ndim(indices) != s.len:
     fail("takeAlongAxis of an array with " & $s.len & " axes and indices with " & $ndim(indices) &
          ": they must have as many")
+  if s.len == 1: return take(x, indices, 0)
   let on = backend(x)
   # The place of each element in `x` read as one row: a sum with one part for each axis, which
   # broadcasts. Along the axis asked, the part is read from 0, 1, 2, ... at the indices, so
   # that `take` counts the negative ones from the end and refuses those that are too large.
   let steps = rowStrides(s)
-  var place = multiply(take(arange(s[at], backend = on), indices, 0), filled(dtInt64, @[], scalar(steps[at]), on))
+  var place = take(stepsOf(s[at], steps[at], on), indices, 0)
   var k = 0
   while k < s.len:
     if k != at:
-      var along = newSeq[int](s.len)
-      var a = 0
-      while a < along.len:
-        along[a] = (if a == k: s[k] else: 1)
-        a = a + 1
-      place = add(place, reshape(arange(0, s[k] * steps[k], max(steps[k], 1), backend = on), along))
+      place = add(place, reshape(stepsOf(s[k], steps[k], on), alongOnly(k, s[k], s.len)))
     k = k + 1
   result = take(reshape(x, @[-1]), place, 0)
 
 # ---- Searching and sets
 
 proc firstOf(op: ReduceOp; x: Array; axis: int; keepdims: bool): Array {.canFail.} =
-  ## Where along an axis the largest (or the smallest) element is first met. It is written
-  ## with the requests there are: find the extreme, mark the elements equal to it, put its
-  ## place along the axis where there is a mark and a number past the end elsewhere, and
-  ## take the smallest.
+  ## Where along an axis the largest (or the smallest) element is first met.
   let at = axisIndex(axis, shape(x).len)
-  let n = shape(x)[at]
-  if n == 0:
-    fail((if op == rMax: "argmax" else: "argmin") & " along an axis of length 0: there is no element")
-  var found = equal(x, reduce(op, x, @[at], true))
-  # when there is a NaN the extreme is NaN, which is equal to nothing: then the NaNs are marked
-  if kind(dtype(x)) == dkFloat: found = logicalOr(found, isnan(x))
-  var along = newSeq[int](shape(x).len - at)       # the places, 0 .. n - 1, along that axis
-  var k = 0
-  while k < along.len:
-    along[k] = (if k == 0: n else: 1)
-    k = k + 1
-  let places = reshape(arange(n, backend = backend(x)), along)
-  let past = filled(dtInt64, @[], scalar(n), backend(x))
-  result = reduce(rMin, select(found, places, past), @[at], keepdims)
+  if shape(x)[at] == 0: fail(name(op) & " along an axis of length 0: there is no element")
+  result = reduce(op, x, @[at], keepdims)
 
 proc firstOfAll(op: ReduceOp; x: Array; keepdims: bool): Array {.canFail.} =
   ## The same with the array read as one row; the answer has no axes, or as many as `x`.
@@ -2540,10 +2534,10 @@ proc argmax*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## ```text
   ## [1, 0] 1 [1, 0, 1]
   ## ```
-  result = firstOfAll(rMax, x, keepdims)
+  result = firstOfAll(rArgmax, x, keepdims)
 
 proc argmax*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
-  result = firstOf(rMax, x, axis, keepdims)
+  result = firstOf(rArgmax, x, axis, keepdims)
 
 proc argmin*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## Where the smallest element is: its index along the axis given, or its place in the array
@@ -2557,10 +2551,10 @@ proc argmin*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## ```text
   ## [1, 0] 1
   ## ```
-  result = firstOfAll(rMin, x, keepdims)
+  result = firstOfAll(rArgmin, x, keepdims)
 
 proc argmin*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
-  result = firstOf(rMin, x, axis, keepdims)
+  result = firstOf(rArgmin, x, axis, keepdims)
 
 proc searchsorted*(x1, x2: Array; side: string = "left"): Array {.canFail.} =
   ## For each element of `x2`, the index at which it would go into `x1`, which is sorted and
@@ -2602,42 +2596,25 @@ proc nonzero*(x: Array): seq[Array] {.canFail.} =
   ## ```
   let s = shape(x)
   if s.len == 0: fail("nonzero of an array with no axis")
-  let v = values(x)
-  var at: seq[seq[int]] = @[]
-  for n in s: at.add @[]
-  let n = size(s)
-  var index = newSeq[int](s.len)
-  var k = 0
-  while k < n:
-    var here = false
-    case kind(v.dtype)
-    of dkFloat: here = v.f[k] != 0.0
-    of dkBool, dkSigned: here = v.i[k] != 0'i64
-    of dkUnsigned: here = v.u[k] != 0'u64
-    of dkComplex: here = v.f[2 * k] != 0.0 or v.f[2 * k + 1] != 0.0
-    if here:
-      var a = 0
-      while a < s.len:
-        at[a].add index[a]
-        a = a + 1
-    var a = s.len - 1                    # the next index: the last axis moves fastest
-    while a >= 0:
-      index[a] = index[a] + 1
-      if index[a] < s[a]: break
-      index[a] = 0
-      a = a - 1
-    k = k + 1
+  let on = backend(x)
+  let here = reshape(astype(x, dtBool, copy = false), @[-1])
   result = @[]
-  for list in at: result.add asarray(valuesOf(list), backend(x))
+  if s.len == 1: result.add takeWhere(arange(s[0], backend = on), here, 0)
+  else:
+    var a = 0
+    while a < s.len:
+      # the index along this axis of every element, and then of those that are not zero
+      let own = broadcastTo(reshape(arange(s[a], backend = on), alongOnly(a, s[a], s.len)), s)
+      result.add takeWhere(reshape(own, @[-1]), here, 0)
+      a = a + 1
 
-proc differ(v: Values; a, b: int): bool {.canFail.} =
-  ## Whether two of the values differ. A NaN differs from everything.
-  result = true
-  case kind(v.dtype)
-  of dkFloat: result = v.f[a] != v.f[b]
-  of dkBool, dkSigned: result = v.i[a] != v.i[b]
-  of dkUnsigned: result = v.u[a] != v.u[b]
-  of dkComplex: fail(refusal("sort", v.dtype))
+proc firsts(ordered: Array): Array {.canFail.} =
+  ## Of a sorted row, where a value is met for the first time: a mask. A NaN differs from
+  ## everything, another NaN included.
+  let n = size(ordered)
+  let first = filled(dtBool, @[min(n, 1)], scalar(true), backend(ordered))
+  if n < 2: result = first
+  else: result = concat([first, notEqual(slice(ordered, 0, 1), slice(ordered, 0, 0, n - 1))])
 
 proc uniqueValues*(x: Array): Array {.canFail.} =
   ## The different elements of the array, each once, sorted, with one axis: the standard's
@@ -2655,14 +2632,31 @@ proc uniqueValues*(x: Array): Array {.canFail.} =
   ## [1, 2, 3]
   ## ```
   let ordered = sort(reshape(x, @[-1]))
-  let v = values(ordered)
-  var keep: seq[int] = @[]
-  let n = len(v)
-  var k = 0
-  while k < n:
-    if k == 0 or differ(v, k, k - 1): keep.add k
-    k = k + 1
-  result = take(ordered, asarray(valuesOf(keep), backend(x)), 0)
+  result = takeWhere(ordered, firsts(ordered), 0)
+
+type Grouped = object
+  ## A row sorted, and where its different values start.
+  order: Array                 # where the sorted elements come from
+  first: Array                 # the mask of `firsts`
+  values, counts: Array
+
+proc grouped(flat: Array): Grouped {.canFail.} =
+  let n = size(flat)
+  let order = argsort(flat)              # stable: equal elements stay in reading order
+  let ordered = take(flat, order, 0)
+  let first = firsts(ordered)
+  # a value has as many elements as there are from its first one to the next value's
+  let starts = takeWhere(arange(n + 1, backend = backend(flat)), concat([first, filled(dtBool, @[1], scalar(true), backend(flat))]), 0)
+  result = Grouped(order: order, first: first, values: takeWhere(ordered, first, 0), counts: diff(starts))
+
+proc inverseOf(g: Grouped): Array {.canFail.} =
+  ## Which value each element is: known in the sorted order, then put back where each came from.
+  let on = backend(g.order)
+  let label = subtract(cumulativeSum(astype(g.first, dtInt64)), filled(dtInt64, @[], scalar(1), on))
+  if has(on, capIndexed):
+    result = filled(dtInt64, shape(label), scalar(0), on)
+    scatter(result, g.order, 0, 1, label)
+  else: result = take(label, argsort(g.order), 0)       # sorting an order gives its inverse
 
 proc uniqueAll*(x: Array): tuple[values, indices, inverseIndices, counts: Array] {.canFail.} =
   ## The different elements, sorted, and where they are: the standard's `unique_all`. Four
@@ -2680,25 +2674,9 @@ proc uniqueAll*(x: Array): tuple[values, indices, inverseIndices, counts: Array]
   ## [10, 20, 30] [2, 1, 3]
   ## [1, 3, 0] [2, 0, 2, 1, 0, 2]
   ## ```
-  let on = backend(x)
-  let v = values(reshape(x, @[-1]))
-  let flat = asarray(v, on)                 # read once: a backend that records runs here
-  let order = toInts(argsort(flat))         # stable: equal elements stay in reading order
-  var first: seq[int] = @[]
-  var counts: seq[int] = @[]
-  var inverse = newSeq[int](order.len)
-  var k = 0
-  while k < order.len:
-    if k == 0 or differ(v, order[k], order[k - 1]):
-      first.add order[k]
-      counts.add 0
-    counts[counts.len - 1] = counts[counts.len - 1] + 1
-    inverse[order[k]] = counts.len - 1
-    k = k + 1
-  let indices = asarray(valuesOf(first), on)
-  result = (values: take(flat, indices, 0), indices: indices,
-            inverseIndices: reshape(asarray(valuesOf(inverse), on), shape(x)),
-            counts: asarray(valuesOf(counts), on))
+  let g = grouped(reshape(x, @[-1]))
+  result = (values: g.values, indices: takeWhere(g.order, g.first, 0),
+            inverseIndices: reshape(inverseOf(g), shape(x)), counts: g.counts)
 
 proc uniqueCounts*(x: Array): tuple[values, counts: Array] {.canFail.} =
   ## The different elements, sorted, and how many there are of each: the standard's
@@ -2711,8 +2689,8 @@ proc uniqueCounts*(x: Array): tuple[values, counts: Array] {.canFail.} =
   ## ```text
   ## [1, 2, 3] [2, 1, 3]
   ## ```
-  let u = uniqueAll(x)
-  result = (values: u.values, counts: u.counts)
+  let g = grouped(reshape(x, @[-1]))
+  result = (values: g.values, counts: g.counts)
 
 proc uniqueInverse*(x: Array): tuple[values, inverseIndices: Array] {.canFail.} =
   ## The different elements, sorted, and which of them each element of `x` is: the standard's
@@ -2726,8 +2704,8 @@ proc uniqueInverse*(x: Array): tuple[values, inverseIndices: Array] {.canFail.} 
   ## ```text
   ## [7, 9, 50] [2, 0, 2, 1] [50, 7, 50, 9]
   ## ```
-  let u = uniqueAll(x)
-  result = (values: u.values, inverseIndices: u.inverseIndices)
+  let g = grouped(reshape(x, @[-1]))
+  result = (values: g.values, inverseIndices: reshape(inverseOf(g), shape(x)))
 
 proc isin*(x1, x2: Array; invert: bool = false): Array {.canFail.} =
   ## Whether each element of `x1` is one of the elements of `x2`: an array of bools in the

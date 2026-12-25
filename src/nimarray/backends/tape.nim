@@ -505,7 +505,9 @@ proc join*(parts: seq[TapeArray]; axis: int): TapeArray {.canFail.} =
   result = record(cJoin, parts, @[axis], false, rSum, dtype(parts[0]), concatShape(shapes, axis))
 
 proc take*(a, indices: TapeArray; axis: int): TapeArray {.canFail.} =
-  ## Records items taken by their index. An index out of range is found when the tape runs.
+  ## Records items taken by their index. An index out of range is found when the tape runs. With
+  ## a mask, how many items there are is in its numbers: what leads to it is run now, and its
+  ## trues are recorded as positions.
   ##
   ## ```nim
   ## echo take(asarray(@[10, 20, 30], dtInt64, bkTape), asarray(@[2, 0], dtInt64, bkTape), axis = 0)
@@ -513,6 +515,16 @@ proc take*(a, indices: TapeArray; axis: int): TapeArray {.canFail.} =
   ## ```text
   ## [30, 10]
   ## ```
+  if dtype(indices) == dtBool:
+    refuseStale(indices)
+    run(indices.step)
+    let mask = indices.step.held
+    let n = size(shape(mask))
+    if shape(mask).len != 1 or n != shape(a)[axisIndex(axis, shape(a).len)]:
+      fail("a mask of shape " & shapeText(shape(mask)) & " on an axis of length " & $shape(a)[axisIndex(axis, shape(a).len)])
+    var at = emptyTapeArray()
+    at.step = holding(trues(mask))
+    return take(a, at, axis)
   if not isInteger(dtype(indices)):
     fail("an index is a whole number, and this array holds " & name(dtype(indices)))
   result = record(cTake, @[a, indices], @[axis], false, rSum, dtype(a),
@@ -629,6 +641,24 @@ proc slice*(a: TapeArray; axis, start, stop, step: int): TapeArray {.canFail.} =
   shape[ax] = count
   result = record(cSlice, @[a], @[axis, start, stop, step], false, rSum, dtype(a), shape)
   partOf(result, a)
+
+proc pick*(a: TapeArray; axis, at: int): TapeArray {.canFail.} =
+  ## Records one item along an axis, as a slice of one item and a shape without the axis.
+  ##
+  ## ```nim
+  ## echo pick(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape), 0, 1)
+  ## ```
+  ## ```text
+  ## [3, 4]
+  ## ```
+  let ax = axisIndex(axis, shape(a).len)
+  if at < 0 or at >= shape(a)[ax]: fail("index " & $at & " is out of range on an axis of length " & $shape(a)[ax])
+  var left: seq[int] = @[]
+  var k = 0
+  for n in shape(a):
+    if k != ax: left.add n
+    k = k + 1
+  result = reshape(slice(a, ax, at, at + 1, 1), left, copyIfNeeded)
 
 proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
   ## Records the array read as a larger shape.

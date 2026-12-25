@@ -9,7 +9,7 @@
 ## seen by the modules that import its module, and not by the lines that follow the macro in
 ## the same module (the page Nim 2 and Nimony).
 import dtypes, values, scalars, ops, shapes, concepts
-import compat/[failing, backends, owners]
+import compat/[failing, backends, owners, handing]
 import backends/[cpu, tape]
 when defined(nimarrayBackends):
   # the program's own module, on its path: it imports and exports the modules of the
@@ -22,14 +22,14 @@ include compat/canfail
 # checks each body against the concept alone.
 
 proc dtypeOn[B: Stored](a: B): DType = dtype(a)
-proc shapeOn[B: Stored](a: B): seq[int] = shape(a)
+proc shapeOn[B: Stored](a: B): seq[int] = hand(result, shape(a))
 proc loadOn[B: Stored](a: var B; v: Values) {.canFail.} = load(a, v)
-proc valuesOn[B: Stored](a: B): Values {.canFail.} = values(a)
+proc valuesOn[B: Stored](a: B): Values {.canFail.} = hand(result, values(a))
 proc copyOn[B: Stored](a: B): B {.canFail.} = copy(a)
 proc unaryOn[B: Elementwise](op: UnaryOp; a: B): B {.canFail.} = unary(op, a)
 proc binaryOn[B: Elementwise](op: BinaryOp; a, b: B): B {.canFail.} = binary(op, a, b)
 proc astypeOn[B: Elementwise](a: B; to: DType; copy: bool): B {.canFail.} = astype(a, to, copy)
-proc itemOn[B: Indexed](a: B; index: openArray[int]): Scalar {.canFail.} = item(a, index)
+proc itemOn[B: Indexed](a: B; index: openArray[int]): Scalar {.canFail.} = hand(result, item(a, index))
 proc setItemOn[B: Indexed](a: var B; index: openArray[int]; s: Scalar) {.canFail.} = setItem(a, index, s)
 proc writeOn[B: Indexed](a: var B; b: B) {.canFail.} = write(a, b)
 proc scatterOn[B: Indexed](a: var B; places: B; axis, axes: int; b: B) {.canFail.} = scatter(a, places, axis, axes, b)
@@ -42,6 +42,7 @@ proc memoryOn[B: Viewed](a: B): Values {.canFail.} = memory(a)
 proc reshapeOn[B: Shaped](a: B; shape: seq[int]; mode: CopyMode): B {.canFail.} = reshape(a, shape, mode)
 proc permuteOn[B: Shaped](a: B; axes: seq[int]): B {.canFail.} = permute(a, axes)
 proc sliceOn[B: Shaped](a: B; axis, start, stop, step: int): B {.canFail.} = slice(a, axis, start, stop, step)
+proc pickOn[B: Shaped](a: B; axis, at: int): B {.canFail.} = pick(a, axis, at)
 proc broadcastToOn[B: Shaped](a: B; shape: seq[int]): B {.canFail.} = broadcastTo(a, shape)
 proc fillOn[B: Stored](a: var B; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.} = fill(a, dtype, shape, s)
 proc selectOn[B: Elementwise](c, a, b: B): B {.canFail.} = select(c, a, b)

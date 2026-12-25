@@ -1,4 +1,4 @@
-## A row of numbers as a loop reads it: the numbers of a seq, with nothing between the loop and
+## Internal: a row of numbers as a loop reads it: the numbers of a seq, with nothing between the loop and
 ## them. A compatibility module (decision 0006), because what is in the way differs. On C, for
 ## Nim 2 and for Nimony, a row is the address of the first number: no index is checked, and
 ## no reference is followed for each item (decision 0054). On JavaScript it is the array of
@@ -28,12 +28,44 @@ when defined(js):
 
   proc `[]`*[T](r: Row[T]; i: int): T {.importjs: "#[#]".}
   proc `[]=`*[T](r: Row[T]; i: int; v: T) {.importjs: "#[#] = #".}
+
+  proc holes[T](s: seq[T]; n: int) {.importjs: "# = new Array(#)".}
+
+  proc unwritten*[T](n: Natural; zeros = false): seq[T] =
+    ## A seq of `n` numbers that the caller is about to write, every one: on C they are whatever
+    ## was in memory, on JavaScript they are holes, and either saves a walk to make them zeros.
+    ## `zeros` asks for zeros.
+    ##
+    ## ```nim
+    ## import nimarray/compat/rows
+    ## echo unwritten[float](3).len
+    ## ```
+    ## ```text
+    ## 3
+    ## ```
+    # Not `result = newSeq[T](n)`, nor an `if` that gives a seq: JavaScript code made by Nim copies
+    # a seq that comes from a call into a variable, item by item.
+    if zeros: newSeq(result, n)
+    else:
+      result.holes(n)
+      # An engine stores numbers with a fraction, small whole numbers and everything else in
+      # three ways, and moves the whole array when a value of another way comes in: the first
+      # item says which one it will be.
+      if n > 0: rowOf(result)[0] = (when T is SomeFloat: T(0.5) else: default(T))
 else:
+  proc unwritten*[T](n: int; zeros = false): seq[T] {.inline.} =
+    result = newSeqUninit[T](n)
+    if zeros and n > 0:
+      zeroMem(addr result[0], n * sizeof(T))
+
   type Row*[T] = ptr UncheckedArray[T]
     ## The numbers of a seq, for a loop. No index is checked.
 
+  const nowhere = 8       # an address that is not nil, which Nimony asks for, and is never read
+
   proc rowOf*[T](s: seq[T]): Row[T] {.inline.} =
-    ## The row of a seq that is only read, and is not empty: an empty one has no first number.
+    ## The row of a seq that is only read. An empty seq has no first number, and its row is
+    ## nowhere: there is nothing in it to read.
     ##
     ## ```nim
     ## import nimarray/compat/rows
@@ -42,10 +74,10 @@ else:
     ## ```text
     ## 2.5
     ## ```
-    result = cast[ptr UncheckedArray[T]](addr s[0])
+    result = (if s.len == 0: cast[ptr UncheckedArray[T]](nowhere) else: cast[ptr UncheckedArray[T]](addr s[0]))
 
   proc rowToWrite*[T](s: var seq[T]): Row[T] {.inline.} =
-    ## The row of a seq that is written to, and is not empty.
+    ## The row of a seq that is written to.
     ##
     ## ```nim
     ## import nimarray/compat/rows
@@ -56,7 +88,7 @@ else:
     ## ```text
     ## @[9.0, 2.5]
     ## ```
-    result = cast[ptr UncheckedArray[T]](addr s[0])
+    result = (if s.len == 0: cast[ptr UncheckedArray[T]](nowhere) else: cast[ptr UncheckedArray[T]](addr s[0]))
 
 func staysInside*(len, first, n, step: int): bool =
   ## Whether a run of `n` items from `first`, `step` apart, stays in a row of `len` numbers: one

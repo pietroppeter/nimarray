@@ -6,7 +6,7 @@
 ## signed integer and for a bool (0 or 1), `u` for an unsigned integer. A complex number has its
 ## real part in `f` and its imaginary part in `im`.
 import dtypes, ops, complexnumbers
-import compat/[failing, floattext]
+import compat/[failing, floattext, handing]
 include compat/canfail
 
 type
@@ -30,10 +30,10 @@ proc scalar*(x: float; dtype: DType = dtFloat64): Scalar =
   ## 1.5 3 true
   ## dtUint8
   ## ```
-  result = Scalar(dtype: dtype, f: x, im: 0.0, i: 0'i64, u: 0'u64)
+  hand(result, Scalar(dtype: dtype, f: x, im: 0.0, i: 0'i64, u: 0'u64))
 
 proc scalar*(x: int; dtype: DType = dtInt64): Scalar =
-  result = Scalar(dtype: dtype, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
+  hand(result, Scalar(dtype: dtype, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64))
   case kind(dtype)
   of dkUnsigned: result.u = uint64(x)
   of dkFloat, dkComplex: result.f = float(x)
@@ -41,10 +41,10 @@ proc scalar*(x: int; dtype: DType = dtInt64): Scalar =
   of dkSigned: result.i = int64(x)
 
 proc scalar*(x: bool): Scalar =
-  result = Scalar(dtype: dtBool, f: 0.0, im: 0.0, i: (if x: 1'i64 else: 0'i64), u: 0'u64)
+  hand(result, Scalar(dtype: dtBool, f: 0.0, im: 0.0, i: (if x: 1'i64 else: 0'i64), u: 0'u64))
 
 proc scalar*(x: Complex[float]; dtype: DType = dtComplex128): Scalar =
-  result = Scalar(dtype: dtype, f: x.re, im: x.im, i: 0'i64, u: 0'u64)
+  hand(result, Scalar(dtype: dtype, f: x.re, im: x.im, i: 0'i64, u: 0'u64))
 
 proc toFloat*(s: Scalar): float {.canFail.} =
   ## The scalar as a Nim `float`. Fails for a complex number, which is two: `toComplex` reads it.
@@ -162,8 +162,10 @@ proc fit*(s: Scalar; to: DType): Scalar {.canFail.} =
   ## dtFloat32 3.0
   ## true true
   ## ```
-  result = Scalar(dtype: to, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
-  if s.dtype == to: return s
+  hand(result, Scalar(dtype: to, f: 0.0, im: 0.0, i: 0'i64, u: 0'u64))
+  if s.dtype == to:
+    hand(result, Scalar(dtype: to, f: s.f, im: s.im, i: s.i, u: s.u))
+    return
   let from0 = kind(s.dtype)
   let refused = castRefusal(s.dtype, to)
   if refused.len > 0: fail(refused)

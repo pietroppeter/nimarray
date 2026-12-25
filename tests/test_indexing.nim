@@ -38,6 +38,13 @@ proc reading() {.canFail.} =
     assert fails(m[…, …]) and fails(m[0, _, @[0, 1]]) and fails(m[@[0, 1], _, @[0, 1]])
     assert fails(m[@[0, 1], …, @[0, 1]]) and fails(m[@[0, 1], newaxis, @[0, 1]])
     assert fails(m[_, asarray(@[true, false, true], backend = backend), @[0, 1]])
+    # the two requests behind the brackets: a mask goes to the backend as it is
+    let t = asarray(@[true, false, true], backend = backend)
+    assert $takeWhere(m[0], t, 0) == "[[0, 1, 2, 3], [8, 9, 10, 11]]" and $takeWhere(m[0] * 2, t, -2) == $(m[0][t] * 2)
+    assert fails(take(m[0], t, 0)) and fails(takeWhere(m[0], t, 1)) and fails(takeWhere(m[0], a, 0))
+    assert fails(takeWhere(m, m > 5, 0)) and $takeWhere(m[1, 0], m[1, 0] < 0, 0) == "[]"
+    assert $pick(m[1], 1, 2) == "[14, 18, 22]" and $pick(m[1], -1, 0) == "[12, 16, 20]" and shape(pick(a, 0, 1)).len == 0
+    assert fails(pick(m, 0, 2)) and fails(pick(m, 0, -1)) and fails(pick(m, 3, 0))
     assert fails(m[0, 0, 0, @[0]]) and fails(m[0, 0, 0, 0, …]) and fails(a[@[0] | 2])
 
 proc writing() {.canFail.} =

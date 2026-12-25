@@ -18,7 +18,7 @@
 ## constant, one loop per operation and per dtype, chosen once per call.
 import std/math
 import dtypes, values, ops, shapes
-import compat/[failing, single, maths, wrapping]
+import compat/[failing, single, maths]
 include compat/canfail
 
 const
@@ -185,7 +185,7 @@ proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   case op
   of uNegative: result = -a
   of uPositive: result = a
-  of uAbs: result = (if isNegative(a): -a else: a)
+  of uAbs: result = (if a > 0.0: a else: 0.0 - a)           # zero minus a minus zero is zero
   of uSqrt: result = sqrt(a)
   of uFloor: result = floor(a)
   of uCeil: result = ceil(a)
@@ -407,57 +407,6 @@ proc unaryUnsigned*(op: UnaryOp; a: uint64; bits: int): uint64 {.inline.} =
   of uBitwiseInvert: result = wrapUnsigned(not a, bits)
   else: result = 0'u64
 
-# --- the plain operations, at the width of the numbers ---------------------------------------
-#
-# What the loops over plain rows call (`backends/cpu.nim`): one name for every dtype, so that a
-# loop is written once. An integer stays at its own width and wraps around by itself, so that a
-# processor can compute many bytes at a time; the answers are those of the kernels above.
-
-template plainInteger(op: BinaryOp; a, b, answer: untyped) =
-  case op
-  of bAdd: answer = plus(a, b)
-  of bSubtract: answer = minus(a, b)
-  of bMultiply: answer = times(a, b)
-  of bMaximum: answer = (if a >= b: a else: b)
-  else: answer = (if a <= b: a else: b)
-
-proc plain*(op: BinaryOp; a, b: float64): float64 {.inline.} =
-  ## One of the operations `isPlain` names, on two numbers of one dtype.
-  ##
-  ## ```nim
-  ## import nimarray/kernels
-  ## echo plain(bAdd, 127'i8, 1'i8), " ", plain(bDivide, 1.0, 4.0)
-  ## ```
-  ## ```text
-  ## -128 0.25
-  ## ```
-  case op
-  of bAdd: result = a + b
-  of bSubtract: result = a - b
-  of bMultiply: result = a * b
-  of bDivide: result = a / b
-  of bMaximum: result = (if a > b or a != a: a else: b)
-  else: result = (if a < b or a != a: a else: b)
-
-proc plain*(op: BinaryOp; a, b: float32): float32 {.inline.} =
-  # each operation as a float64, then rounded: on C it is the float32 operation itself
-  case op
-  of bAdd: result = single(float(a) + float(b))
-  of bSubtract: result = single(float(a) - float(b))
-  of bMultiply: result = single(float(a) * float(b))
-  of bDivide: result = single(float(a) / float(b))
-  of bMaximum: result = (if a > b or a != a: a else: b)
-  else: result = (if a < b or a != a: a else: b)
-
-proc plain*(op: BinaryOp; a, b: int8): int8 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: int16): int16 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: int32): int32 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: int64): int64 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: uint8): uint8 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: uint16): uint16 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: uint32): uint32 {.inline.} = plainInteger(op, a, b, result)
-proc plain*(op: BinaryOp; a, b: uint64): uint64 {.inline.} = plainInteger(op, a, b, result)
-
 # --- bools
 
 proc binaryBool*(op: BinaryOp; a, b: bool): bool {.inline.} =
@@ -536,6 +485,45 @@ proc floatToUnsigned*(v: float; bits: int): uint64 {.inline.} =
   if v >= span: result = (if bits == 64: high(uint64) else: uint64(pow2i(bits) - 1'i64))
   elif v >= 1.0: result = uint64(v)
   else: result = 0'u64          # also a NaN, which is not larger than anything
+
+proc clamped*(v, least, most: float): float {.inline.} =
+  ## `v` brought between two whole numbers, and a NaN to 0: what `floatToSigned` and `floatToUnsigned` do
+  ## for an integer of up to 32 bits, before the fraction is cut off. With no whole number in it, a
+  ## processor can do several at a time.
+  ##
+  ## ```nim
+  ## import nimarray/kernels
+  ## echo clamped(300.5, -128.0, 127.0), " ", clamped(-3.5, 0.0, 255.0)
+  ## ```
+  ## ```text
+  ## 127.0 0.0
+  ## ```
+  if v != v: result = 0.0
+  elif v > most: result = most
+  elif v < least: result = least
+  else: result = v
+
+proc both*(a, b: bool): bool {.inline.} = (if a: b else: false)
+  ## `a and b`.
+  ##
+  ## ```nim
+  ## import nimarray/kernels
+  ## echo both(true, false), " ", either(true, false)
+  ## ```
+  ## ```text
+  ## false true
+  ## ```
+
+proc either*(a, b: bool): bool {.inline.} = (if a: true else: b)
+  ## `a or b`.
+  ##
+  ## ```nim
+  ## import nimarray/kernels
+  ## echo either(false, true)
+  ## ```
+  ## ```text
+  ## true
+  ## ```
 
 proc truth(b: bool): int64 = (if b: 1'i64 else: 0'i64)
 
@@ -741,77 +729,3 @@ proc roundSingles*(x: Values): Values =
   while k < result.f.len:
     result.f[k] = toSingle(result.f[k])
     k = k + 1
-
-# --- sums, in NumPy's order --------------------------------------------------------------------
-
-proc pairwiseSum*(a: seq[float]; at, step, n: int; single: bool): float =
-  ## The sum of `n` floats of `a`, the first at `at` and each next one `step` further, added in
-  ## the order NumPy adds them: not left to right, but in pairs. Fewer than 8 are added in
-  ## order. Up to 128 go into eight running sums, one item in turn to each, which are added
-  ## two by two at the end. More than that are cut in two halves, each summed this way. The
-  ## rounding errors of a long sum then grow much more slowly than left to right, and the
-  ## answer has NumPy's bits. With `single`, every sum is rounded to a float32.
-  ##
-  ## ```nim
-  ## var tenths: seq[float] = @[]
-  ## for k in 0 ..< 10: tenths.add 0.1
-  ## var inOrder = 0.0
-  ## for x in tenths: inOrder = inOrder + x
-  ## echo inOrder, " ", sum(asarray(tenths))
-  ## ```
-  ## ```text
-  ## 0.9999999999999999 1.0
-  ## ```
-  if n < 8:
-    result = 0.0
-    var k = 0
-    while k < n:
-      result = result + a[at + k * step]
-      if single: result = toSingle(result)
-      k = k + 1
-  elif n <= 128:
-    var r0 = a[at]
-    var r1 = a[at + step]
-    var r2 = a[at + 2 * step]
-    var r3 = a[at + 3 * step]
-    var r4 = a[at + 4 * step]
-    var r5 = a[at + 5 * step]
-    var r6 = a[at + 6 * step]
-    var r7 = a[at + 7 * step]
-    let whole = n - n mod 8
-    var k = 8
-    while k < whole:
-      let p = at + k * step
-      r0 = r0 + a[p]
-      r1 = r1 + a[p + step]
-      r2 = r2 + a[p + 2 * step]
-      r3 = r3 + a[p + 3 * step]
-      r4 = r4 + a[p + 4 * step]
-      r5 = r5 + a[p + 5 * step]
-      r6 = r6 + a[p + 6 * step]
-      r7 = r7 + a[p + 7 * step]
-      if single:
-        r0 = toSingle(r0)
-        r1 = toSingle(r1)
-        r2 = toSingle(r2)
-        r3 = toSingle(r3)
-        r4 = toSingle(r4)
-        r5 = toSingle(r5)
-        r6 = toSingle(r6)
-        r7 = toSingle(r7)
-      k = k + 8
-    if single:
-      result = toSingle(toSingle(toSingle(r0 + r1) + toSingle(r2 + r3)) +
-                        toSingle(toSingle(r4 + r5) + toSingle(r6 + r7)))
-    else:
-      result = ((r0 + r1) + (r2 + r3)) + ((r4 + r5) + (r6 + r7))
-    while k < n:
-      result = result + a[at + k * step]
-      if single: result = toSingle(result)
-      k = k + 1
-  else:
-    var half = n div 2
-    half = half - half mod 8
-    result = pairwiseSum(a, at, step, half, single) +
-             pairwiseSum(a, at + half * step, step, n - half, single)
-    if single: result = toSingle(result)

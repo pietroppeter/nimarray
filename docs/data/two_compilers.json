@@ -602,6 +602,24 @@
       "nimony": "The module is checked again after the plugin, and a template that was accepted can be refused: `let v = e`, with `e` an `untyped` parameter, gives `invalid type 'untyped' for a variable`.",
       "do": "Write the type: `let v: Vec = e`.",
       "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`"
+    },
+    {
+      "id": "js-copies-what-a-call-gives",
+      "area": "Targets",
+      "title": "`result = f(x)` on JavaScript, when `f` gives a seq or an object",
+      "nim2": "On C it is moved. `nim js` copies it, item by item or field by field, though nobody else holds it. An `if` that gives a seq is copied too. One element of an array (`item`) took 844 ns, and 339 without the copies.",
+      "nimony": "No JavaScript there.",
+      "do": "`hand(result, f(x))` of `compat/handing.nim`. For a new seq, `newSeq(result, n)`.",
+      "checked": "here, at the pin, in the step Faster loops (25 December 2026), in Node"
+    },
+    {
+      "id": "cast-that-widens",
+      "area": "Types",
+      "title": "`cast` from a narrow signed integer to a wider one",
+      "nim2": "Keeps the sign: `cast[int16](-1'i8)` is -1.",
+      "nimony": "Fills with zeros: `cast[int16](-1'i8)` is 255.",
+      "do": "Convert (`int16(x)`) to a wider type, and `cast` only to one as wide or narrower.",
+      "checked": "here, at the pin, in the step Faster loops (25 December 2026)"
     }
   ]
 }
