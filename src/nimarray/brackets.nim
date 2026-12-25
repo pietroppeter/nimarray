@@ -13,7 +13,8 @@
 ## - `…` (or `ellipsis`) is every axis not named: `a[…, 0]`.
 ## - An index out of the axis fails, as on a `seq`: nothing is clipped as Python clips a slice.
 ## - An array of bools is a mask, `a[a > 0]`: the items where it is true. An array or a list of
-##   integers is positions, `a[@[2, 0]]`; two side by side go in pairs, `P[rows, columns]`.
+##   integers is positions, `a[@[2, 0]]`. Two of them could mean pairs or a block, so between the
+##   brackets they fail: `P.pointsAt(rows, columns)` takes pairs, `P.blockAt(rows, columns)` a block.
 ##
 ## What the brackets give is a view (decision 0012): it shares the numbers. `a[1, _] = x`
 ## writes into them, an array or one number, and fails on a read-only array. **What a mask or
@@ -34,6 +35,11 @@ type
     ## axis, a new axis, the ellipsis (all the axes not named), or an array: a mask, or positions.
     ikOne, ikRange, ikWhole, ikNewAxis, ikRest, ikArray
 
+  IndexWay* = enum
+    ## What an array between the brackets does beside another one: nothing, since two of them
+    ## fail; they go in pairs (`pointsAt`); or each row meets each column (`blockAt`).
+    wayAlone, wayPairs, wayBlock
+
   Index* = object
     ## One index between the brackets, as a value: what `ix` makes of `1`, `^1`, `0 .. 2`,
     ## `_` or `newaxis`. `first` and `last` are both included, as in Nim; each may count from
@@ -43,6 +49,7 @@ type
     first*, last*, step*: int
     firstFromEnd*, lastFromEnd*: bool
     firstOpen*, lastOpen*: bool
+    way*: IndexWay
     by*: seq[Array]
       ## `ikArray`: the array, alone in the list. Empty for every other kind.
 
@@ -55,7 +62,7 @@ proc specialIndex*(kind: IndexKind): Index =
   ## ```text
   ## [0, 1, 2]
   ## ```
-  result = Index(kind: kind, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: kind, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 template wholeAxis*: Index =
   ## A whole axis, as an index: what `_` between the brackets stands for.
@@ -120,22 +127,22 @@ proc toIndex*(i: int): Index =
   ## [4, 5, 6]
   ## true 2
   ## ```
-  result = Index(kind: ikOne, first: i, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: ikOne, first: i, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 proc toIndex*(i: BackwardsIndex): Index =
-  result = Index(kind: ikOne, first: int(i), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: ikOne, first: int(i), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 proc toIndex*(s: HSlice[int, int]): Index =
-  result = Index(kind: ikRange, first: s.a, last: s.b, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: ikRange, first: s.a, last: s.b, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 proc toIndex*(s: HSlice[int, BackwardsIndex]): Index =
-  result = Index(kind: ikRange, first: s.a, last: int(s.b), step: 1, firstFromEnd: false, lastFromEnd: true, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: ikRange, first: s.a, last: int(s.b), step: 1, firstFromEnd: false, lastFromEnd: true, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 proc toIndex*(s: HSlice[BackwardsIndex, BackwardsIndex]): Index =
-  result = Index(kind: ikRange, first: int(s.a), last: int(s.b), step: 1, firstFromEnd: true, lastFromEnd: true, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: ikRange, first: int(s.a), last: int(s.b), step: 1, firstFromEnd: true, lastFromEnd: true, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 proc toIndex*(s: HSlice[BackwardsIndex, int]): Index =
-  result = Index(kind: ikRange, first: int(s.a), last: s.b, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: false, by: @[])
+  result = Index(kind: ikRange, first: int(s.a), last: s.b, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: false, way: wayAlone, by: @[])
 
 proc toIndex*(i: Index): Index =
   result = i
@@ -159,7 +166,7 @@ proc toIndex*(i: Array): Index {.canFail.} =
          "or integers, which are positions")
   if dtype(i) != dtBool and ndim(i) == 0: result = toIndex(toInt(i))
   else:
-    result = Index(kind: ikArray, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, by: @[i])
+    result = Index(kind: ikArray, first: 0, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: false, way: wayAlone, by: @[i])
 
 proc toIndex*(i: openArray[int]): Index {.canFail.} =
   var list: seq[int] = @[]
@@ -196,10 +203,10 @@ proc startingAt*(first: int): Index =
   ## [2, 3, 4, 5] [2, 3, 4, 5] [4, 5]
   ## [1, 3, 5] [2, 1, 0]
   ## ```
-  result = Index(kind: ikRange, first: first, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: true, by: @[])
+  result = Index(kind: ikRange, first: first, last: 0, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: false, lastOpen: true, way: wayAlone, by: @[])
 
 proc startingAt*(first: BackwardsIndex): Index =
-  result = Index(kind: ikRange, first: int(first), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: true, by: @[])
+  result = Index(kind: ikRange, first: int(first), last: 0, step: 1, firstFromEnd: true, lastFromEnd: false, firstOpen: false, lastOpen: true, way: wayAlone, by: @[])
 
 proc upTo*(last: int): Index =
   ## A range with no start written, from the start of the axis up to `last`, included: what
@@ -215,10 +222,10 @@ proc upTo*(last: int): Index =
   ## [0, 1, 2] [0, 1, 2] [0, 1] [0, 1, 2, 3, 4]
   ## [0, 2, 4] [5, 4, 3]
   ## ```
-  result = Index(kind: ikRange, first: 0, last: last, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: true, lastOpen: false, by: @[])
+  result = Index(kind: ikRange, first: 0, last: last, step: 1, firstFromEnd: false, lastFromEnd: false, firstOpen: true, lastOpen: false, way: wayAlone, by: @[])
 
 proc upTo*(last: BackwardsIndex): Index =
-  result = Index(kind: ikRange, first: 0, last: int(last), step: 1, firstFromEnd: false, lastFromEnd: true, firstOpen: true, lastOpen: false, by: @[])
+  result = Index(kind: ikRange, first: 0, last: int(last), step: 1, firstFromEnd: false, lastFromEnd: true, firstOpen: true, lastOpen: false, way: wayAlone, by: @[])
 
 proc stepped*(i: Index; step: int): Index {.canFail.} =
   ## The range or whole axis `i`, taking one item every `step`: what the bar is,
@@ -341,6 +348,21 @@ proc spelledOut(a: Array; indices: openArray[Index]): seq[Index] {.canFail.} =
         k = k - 1
     else: result.add i
 
+proc wayOf(indices: openArray[Index]): IndexWay {.canFail.} =
+  ## How the arrays between the brackets go together. Two of them in plain brackets fail: NumPy
+  ## reads pairs there, Julia and R a block, and nimarray does not guess (decision 0048).
+  result = wayAlone
+  var arrays = 0
+  for i in indices:
+    if i.kind == ikArray:
+      arrays = arrays + 1
+      result = i.way
+  if arrays < 2: result = wayAlone
+  elif result == wayAlone:
+    fail("two arrays between the brackets can mean two things. For the items (rows[0], columns[0]), " &
+         "(rows[1], columns[1]) and so on, write a.pointsAt(rows, columns), and setPointsAt to write " &
+         "them. For every row with every column, write a.blockAt(rows, columns), and setBlockAt")
+
 proc refuseApart(indices: openArray[Index]) {.canFail.} =
   ## Fails when something is kept between an array and another array, or a number: it is where
   ## NumPy puts the new axis first, whatever its place (NEP 21).
@@ -349,17 +371,51 @@ proc refuseApart(indices: openArray[Index]) {.canFail.} =
   for i in indices:
     if i.kind == ikArray or i.kind == ikOne:
       if last >= 0 and last != k - 1:
-        fail("an array between the brackets, and an axis kept between it and another index: " &
-             "take them one after the other, as in a[0][_, rows] or a[rows][_, columns]")
+        fail("an axis kept between an array of positions and another index: take them one after " &
+             "the other, as in a[0][_, rows], or write a.blockAt(rows, _, columns) for a block")
       last = k
+    k = k + 1
+
+proc crossing(p: var Picked; by: openArray[Array]; at: openArray[int]) {.canFail.} =
+  ## A block as pairs: each array of positions gets an axis of length 1 for every axis of the ones
+  ## after it, so that broadcasting puts each row beside each column. An axis kept between
+  ## two arrays is all its positions.
+  var lists: seq[Array] = @[]
+  let s = shape(p.part)
+  let final = at[at.len - 1]
+  var axis = p.at
+  var next = 0
+  while axis <= final:
+    if at[next] == axis:
+      if isMask(by[next]):
+        if ndim(by[next]) != 1: fail("a mask of " & $ndim(by[next]) & " axes in a block: it takes a mask of one axis")
+        if size(by[next]) != s[axis]:
+          fail("a mask of length " & $size(by[next]) & " on an axis of length " & $s[axis])
+        lists.add nonzero(by[next])[0]
+      else: lists.add by[next]
+      next = next + 1
+    else: lists.add arange(s[axis], backend = p.part.backend)
+    axis = axis + 1
+  p.axes = lists.len
+  p.by = @[]
+  var k = 0
+  while k < lists.len:
+    var longer = shape(lists[k])
+    var after = k + 1
+    while after < lists.len:
+      for n in shape(lists[after]): longer.add 1
+      after = after + 1
+    p.by.add reshape(lists[k], longer)
     k = k + 1
 
 proc picked(a: Array; indices: openArray[Index]): Picked {.canFail.} =
   ## The indices taken apart, and the arrays checked against the axes they pick from.
-  refuseApart(indices)
+  let way = wayOf(indices)
+  if way != wayBlock: refuseApart(indices)
   var plain: seq[Index] = @[]
   result = Picked(part: a, by: @[], at: 0, axes: 0)
   var axis = 0
+  var at: seq[int] = @[]
   for i in spelledOut(a, indices):
     if i.kind == ikArray:
       if result.by.len == 0: result.at = axis
@@ -371,17 +427,22 @@ proc picked(a: Array; indices: openArray[Index]): Picked {.canFail.} =
         plain.add wholeAxis
         k = k + 1
       result.by.add by
+      at.add axis
       result.axes = result.axes + covers
       axis = axis + covers
     else:
       plain.add i
       if i.kind != ikOne: axis = axis + 1
   result.part = plainIndex(a, plain)
+  if way == wayBlock:
+    let by = result.by
+    crossing(result, by, at)
+    return
   for by in result.by:
     if isMask(by):
       if result.by.len > 1:
-        fail("a mask beside another array between the brackets: take them one after the other, " &
-             "as in a[mask][_, columns]")
+        fail("a mask does not go in pairs with another array: a.blockAt(mask, columns) takes the " &
+             "columns of the rows where the mask is true")
       let s = shape(result.part)
       var k = 0
       for n in shape(by):
@@ -437,7 +498,8 @@ proc index*(a: Array; indices: openArray[Index]): Array {.canFail.} =
   ## An array between the brackets (decision 0048) picks items of its own axis, in a new array:
   ## the answer is then a copy. A mask keeps the places where it is true, and covers as many
   ## axes as it has; an array of integers takes one item per position, in its own shape, and a
-  ## negative position counts from the end. Arrays of integers side by side go in pairs. How
+  ## negative position counts from the end. Two arrays fail here: `inPairs` and `inBlock` say
+  ## how they go together, and `pointsAt` and `blockAt` are written with them. How
   ## many places a mask keeps depends on the numbers, so a backend that records has to run
   ## for it; positions are recorded.
   ##
@@ -445,7 +507,7 @@ proc index*(a: Array; indices: openArray[Index]): Array {.canFail.} =
   ## let a = reshape(arange(12), @[3, 4])
   ## echo index(a, [toIndex(^1), toIndex(1 .. 2)])
   ## echo shape(index(a, [wholeAxis, newaxis, toIndex(0)]))
-  ## echo index(a, [toIndex(a > 8)]), " ", index(a, [toIndex(@[2, 0]), toIndex(@[3, 3])])
+  ## echo index(a, [toIndex(a > 8)]), " ", index(a, inPairs([toIndex(@[2, 0]), toIndex(@[3, 3])]))
   ## ```
   ## ```text
   ## [9, 10]
@@ -477,6 +539,82 @@ proc placeToWrite*(a: Array; indices: openArray[Index]): Array {.canFail.} =
     fail("a write into what an array between the brackets picked: that is a copy, and the write " &
          "would be lost. Write through one pair of brackets, a[mask] = x")
   result = index(a, indices)
+
+# ---- Two lists of positions
+
+proc inWay(indices: openArray[Index]; way: IndexWay): seq[Index] =
+  result = @[]
+  for i in indices:
+    var one = i
+    one.way = way
+    result.add one
+
+proc inPairs*(indices: openArray[Index]): seq[Index] =
+  ## The indices, with their arrays of positions taken in pairs: `a.pointsAt(i, j)` is
+  ## `index(a, inPairs([toIndex(i), toIndex(j)]))`.
+  ##
+  ## ```nim
+  ## let a = reshape(arange(12), @[3, 4])
+  ## echo index(a, inPairs([toIndex(@[0, 1]), toIndex(@[3, 0])]))
+  ## ```
+  ## ```text
+  ## [3, 4]
+  ## ```
+  result = inWay(indices, wayPairs)
+
+proc inBlock*(indices: openArray[Index]): seq[Index] =
+  ## The indices, with their arrays of positions taken as a block: `a.blockAt(i, j)` is
+  ## `index(a, inBlock([toIndex(i), toIndex(j)]))`.
+  ##
+  ## ```nim
+  ## let a = reshape(arange(12), @[3, 4])
+  ## echo index(a, inBlock([toIndex(@[0, 1]), toIndex(@[3, 0])]))
+  ## ```
+  ## ```text
+  ## [[3, 0], [7, 4]]
+  ## ```
+  result = inWay(indices, wayBlock)
+
+template pointsAt*(a: Array; i, j: untyped): Array =
+  ## The items at pairs of positions: `a.pointsAt(rows, columns)` is the item (rows[0], columns[0]),
+  ## then (rows[1], columns[1]) and so on. It is what NumPy reads in `a[rows, columns]`. The lists
+  ## broadcast together, and a number, a range or `_` may stand beside them, as between the brackets.
+  ## The answer is a copy; `a.pointsAt(rows, columns) += 1` still changes `a`, and `setPointsAt` writes.
+  ##
+  ## ```nim
+  ## let a = reshape(arange(12), @[3, 4])
+  ## echo a.pointsAt(@[0, 1, 2], @[3, 0, 1])
+  ## echo fails(a[@[0, 1, 2], @[3, 0, 1]])
+  ## ```
+  ## ```text
+  ## [3, 4, 9]
+  ## true
+  ## ```
+  index(a, inPairs([ix(i), ix(j)]))
+
+template pointsAt*(a: Array; i, j, k: untyped): Array = index(a, inPairs([ix(i), ix(j), ix(k)]))
+template pointsAt*(a: Array; i, j, k, l: untyped): Array = index(a, inPairs([ix(i), ix(j), ix(k), ix(l)]))
+
+template blockAt*(a: Array; i, j: untyped): Array =
+  ## Every row with every column: `a.blockAt(rows, columns)` is a table with a row for each of
+  ## `rows` and a column for each of `columns`. It is what Julia and R read in `a[rows, columns]`, and
+  ## NumPy in `a[np.ix_(rows, columns)]`. A mask of one axis may stand for a list, and `_`, a range or a
+  ## number between the lists. The answer is a copy; `a.blockAt(rows, columns) += 1` still
+  ## changes `a`, and `setBlockAt` writes.
+  ##
+  ## ```nim
+  ## let a = reshape(arange(12), @[3, 4])
+  ## echo a.blockAt(@[2, 0], @[3, 0])
+  ## echo a.blockAt(a[_, 0] > 0, @[1, 2])
+  ## ```
+  ## ```text
+  ## [[11, 8], [3, 0]]
+  ## [[5, 6], [9, 10]]
+  ## ```
+  index(a, inBlock([ix(i), ix(j)]))
+
+template blockAt*(a: Array; i, j, k: untyped): Array = index(a, inBlock([ix(i), ix(j), ix(k)]))
+template blockAt*(a: Array; i, j, k, l: untyped): Array = index(a, inBlock([ix(i), ix(j), ix(k), ix(l)]))
 
 # ---- Writing
 
@@ -648,3 +786,42 @@ template `[]=`*(a: Array; i, j, k, l, m, value: untyped) =
   assign(placed(a, i), [ix(i), ix(j), ix(k), ix(l), ix(m)], value)
 template `[]=`*(a: Array; i, j, k, l, m, n, value: untyped) =
   assign(placed(a, i), [ix(i), ix(j), ix(k), ix(l), ix(m), ix(n)], value)
+
+template setPointsAt*(a: Array; i, j, value: untyped) =
+  ## Writes where `a.pointsAt(i, j)` reads: one value for every point, or a value for each. A point
+  ## named twice keeps the last. NumPy's `a[rows, columns] = value`.
+  ##
+  ## ```nim
+  ## let a = zeros(@[3, 4], dtInt64)
+  ## a.setPointsAt(@[0, 1, 2], @[3, 0, 1], asarray(@[7, 8, 9]))
+  ## a.pointsAt(@[0, 1], @[3, 0]) += 10
+  ## echo a
+  ## ```
+  ## ```text
+  ## [[0, 0, 0, 17], [18, 0, 0, 0], [0, 9, 0, 0]]
+  ## ```
+  assign(placed(a, i), inPairs([ix(i), ix(j)]), value)
+
+template setPointsAt*(a: Array; i, j, k, value: untyped) =
+  assign(placed(a, i), inPairs([ix(i), ix(j), ix(k)]), value)
+template setPointsAt*(a: Array; i, j, k, l, value: untyped) =
+  assign(placed(a, i), inPairs([ix(i), ix(j), ix(k), ix(l)]), value)
+
+template setBlockAt*(a: Array; i, j, value: untyped) =
+  ## Writes where `a.blockAt(i, j)` reads: one value, or an array that broadcasts to the block.
+  ##
+  ## ```nim
+  ## let a = zeros(@[3, 4], dtInt64)
+  ## a.setBlockAt(@[2, 0], @[3, 0], asarray(@[1, 2]))
+  ## a.blockAt(@[0, 1], @[1, 2]) += 5
+  ## echo a
+  ## ```
+  ## ```text
+  ## [[2, 5, 5, 1], [0, 5, 5, 0], [2, 0, 0, 1]]
+  ## ```
+  assign(placed(a, i), inBlock([ix(i), ix(j)]), value)
+
+template setBlockAt*(a: Array; i, j, k, value: untyped) =
+  assign(placed(a, i), inBlock([ix(i), ix(j), ix(k)]), value)
+template setBlockAt*(a: Array; i, j, k, l, value: untyped) =
+  assign(placed(a, i), inBlock([ix(i), ix(j), ix(k), ix(l)]), value)

@@ -333,12 +333,15 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `toIndex`) and `index` turns the list into `pick`, `slice` and `expandDims`: no backend
   knows the brackets. What they give is a view, one element included (decision 0029).
   Documentation writes `..`, and says where a Python user must watch out.
-- **An array between the brackets picks a copy** (decisions 0048, proposed, and 0053): bools
+- **An array between the brackets picks a copy** (decisions 0048 and 0053): bools
   are a mask, integers are positions. `picked` takes the indices apart into a view and the
-  arrays that pick from its axes; `places` says where the items are (arrays of integers in
-  pairs; a mask is itself, and a recording backend runs what leads to it); `read` is
-  `take` or `takeWhere` there and `writePicked` is `writeWhere` or `scatter`. Those procedures are where a
-  different answer from Pietro would be carried out.
+  arrays that pick from its axes; `places` says where the items are (a mask is itself, and a
+  recording backend runs what leads to it); `read` is `take` or `takeWhere` there and
+  `writePicked` is `writeWhere` or `scatter`.
+- **Two arrays between the brackets fail** (decision 0048): pairs are `P.pointsAt(rows, cols)`, a block is
+  `P.blockAt(rows, cols)`, and they are written with `setPointsAt` and `setBlockAt` (decision 0076,
+  proposed) or updated with `+=`. All go through `index` and `assign`, with the way marked on each index
+  (`inPairs`, `inBlock`); `crossing` turns a block into pairs that broadcast.
 - **No write into a copy is lost.** The seven operators in place are in `compat/inplace.nim`: they
   look at their left side, and `a[mask] += x` becomes `updatePart`, which writes the part back.
   Every other array on the way to a write goes through `placeToWrite`, which fails if it was
@@ -410,6 +413,15 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   scikit-learn stops about 3 parts in 10,000 away from the lowest point, so an optimiser of ours is held to the
   lowest point, and only loosely to scikit-learn's numbers. `apart(got, want)` is the distance; the caller says how
   much is allowed, and why. Check `lossAt` and `slopeAt` first: the formula at a given point, with no optimiser in the way.
+- `examples/scipy/elementwise.nim` solves many small problems at once, and `search` in it is the loop for others of that kind.
+  An array of its state that the loop shrinks is a field of an object, and `fields` walks them; a choice between two numbers is a
+  `where`, and a mask is for work that must not be done. Its cases are calls with settings in `elementwise_cases` of `tools/fits.py`.
+- `examples/scipy/optimize.nim` is L-BFGS, with SciPy's names and defaults. It never calls the function: `lbfgs(x0)`, then
+  `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
+  no finite number (decision 0075, proposed). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
+  `fitOf` in `tests/answers.nim` fits a regression with scikit-learn's settings.
+- **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
+- **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The API reference
@@ -599,7 +611,7 @@ reference/orders.nim    the order NumPy's answers lie in memory (written by tool
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
 reference/scipy/        SciPy's answers, the same way
-examples/               programs written with nimarray, a folder per library they follow (from the step An optimiser on)
+examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima)
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh

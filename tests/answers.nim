@@ -1,9 +1,11 @@
 ## What the tests of the examples share: the arrays of a case of scikit-learn's or SciPy's
-## (reference/scikit_learn/, reference/scipy/), and the loss of a logistic regression. Not a test.
+## (reference/scikit_learn/, reference/scipy/), the functions the optimiser
+## walks down, and a logistic regression with its fit. Not a test.
 import std/assertions
 import nimarray
 import ../tools/referee
 import ../tools/conformance
+import ../examples/scipy/optimize
 
 include nimarray/compat/canfail
 
@@ -52,3 +54,41 @@ proc withIntercept*(c: RefCase; coef, intercept: string; backend: Backend): Arra
   result = wanted(c, coef, backend)
   if arg(c, "intercept").boolValue:
     result = concat(@[result, expandDims(wanted(c, intercept, backend), axis = 1)], axis = 1)
+
+proc end1(x: Array): Array {.canFail.} = zeros(@[1], backend = backend(x))
+
+proc functionAt*(name: string; x: Array): (float, Array) {.canFail.} =
+  ## The functions of tools/fits.py and their gradients, by the name of the case.
+  let n = shape(x)[0]
+  if name == "bowl" or name == "at-the-bottom":
+    let i = arange(n, backend = backend(x))
+    let off = x - (i + 1)
+    result = (toFloat(sum(10.0 ^ i * off ^ 2)), 2.0 * 10.0 ^ i * off)
+  elif name == "quartic": result = (toFloat(sum(x ^ 4)), 4.0 * x ^ 3)
+  elif name == "exponentials": result = (toFloat(sum(exp(x) - 3.0 * x)), exp(x) - 3.0)
+  elif name == "waves": result = (toFloat(sum(sin(x) + x * x / 50.0)), cos(x) + x / 25.0)
+  elif name == "barrier": result = (toFloat(sum(x - log(x))), 1.0 - 1.0 / x)      # NaN where SciPy was told infinity
+  else:
+    let a = x[0 .. ^2]
+    let off = x[1 .. ^1] - a ^ 2
+    result = (toFloat(sum(100.0 * off ^ 2 + (1.0 - a) ^ 2)),
+              concat(@[-400.0 * a * off - 2.0 * (1.0 - a), end1(x)]) + concat(@[end1(x), 200.0 * off]))
+
+proc fitOf*(c: RefCase; tol: float; maxiter: int; backend: Backend): (Descent, Array) {.canFail.} =
+  ## The regression of a case fitted with the optimiser of examples/scipy/, at scikit-learn's own settings: the descent, and
+  ## the coefficients as `lossAndSlope` has them.
+  let X = given(c, "X", backend)
+  let Y = columnsOfOnes(given(c, "y", backend), wanted(c, "classes", backend))
+  let alpha = arg(c, "alpha").floatValue
+  let intercept = arg(c, "intercept").boolValue
+  let (k, d) = (shape(Y)[1], shape(X)[1])
+  let p = if intercept: d + 1 else: d
+  var w = lbfgs(zeros(@[k * p], backend = backend), gtol = tol, ftol = 64.0 * 2.220446049250313e-16,
+                maxiter = maxiter, maxls = 50)
+  while w.why == walking:
+    let (value, slopes) = lossAndSlope(X, Y, reshape(w.x, @[k, p]), alpha, intercept)
+    w.tell(number(value), reshape(slopes, @[k * p]))
+  var fit = reshape(w.x, @[k, p])
+  if k > 1 and intercept:                          # adding a number to every intercept changes nothing
+    fit = concat(@[fit[_, 0 ..< d], fit[_, d .. _] - mean(fit[_, d .. _])], axis = 1)
+  result = (w, fit)

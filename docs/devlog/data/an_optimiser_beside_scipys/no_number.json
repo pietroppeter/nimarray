@@ -1,0 +1,167 @@
+{
+ "about": "SciPy 1.18.1's answers where a function has no number, and after it gives up; written by no_number.py",
+ "rows": [
+  {
+   "beyond": "infinity",
+   "start": [
+    10.0
+   ],
+   "x": [
+    5.0
+   ],
+   "fun": "3.3905620875658995",
+   "success": true,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "steps": 2,
+   "looks": 5,
+   "places": [
+    [
+     10.0
+    ],
+    [
+     9.0
+    ],
+    [
+     5.0
+    ],
+    [
+     -35.00000000000003
+    ],
+    [
+     5.0
+    ]
+   ]
+  },
+  {
+   "beyond": "infinity",
+   "start": [
+    30.0,
+    2.0
+   ],
+   "x": [
+    29.111782356844053,
+    1.5405770811262327
+   ],
+   "fun": "26.849059379515133",
+   "success": true,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "steps": 2,
+   "looks": 6,
+   "places": []
+  },
+  {
+   "beyond": "NaN",
+   "start": [
+    10.0
+   ],
+   "x": [
+    1.0000000000000009
+   ],
+   "fun": "1.0",
+   "success": true,
+   "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+   "steps": 2,
+   "looks": 23,
+   "places": [
+    [
+     10.0
+    ],
+    [
+     9.0
+    ],
+    [
+     5.0
+    ],
+    [
+     -35.00000000000003
+    ],
+    [
+     -195.00000000000014
+    ],
+    [
+     -835.0000000000006
+    ],
+    [
+     -3395.0000000000023
+    ],
+    [
+     -13635.00000000001
+    ],
+    [
+     -54595.00000000004
+    ],
+    [
+     -218435.00000000015
+    ],
+    [
+     -873795.0000000006
+    ],
+    [
+     -3495235.0000000023
+    ],
+    [
+     -13980995.00000001
+    ],
+    [
+     -55924035.00000004
+    ],
+    [
+     -223696195.00000015
+    ],
+    [
+     -894784835.0000006
+    ],
+    [
+     -3579139395.0000024
+    ],
+    [
+     -14316557635.00001
+    ],
+    [
+     -57266230595.00004
+    ],
+    [
+     -229064922435.00015
+    ],
+    [
+     -399999999995.0003
+    ],
+    [
+     4.2
+    ],
+    [
+     1.0000000000000009
+    ]
+   ]
+  },
+  {
+   "beyond": "NaN",
+   "start": [
+    30.0,
+    2.0
+   ],
+   "x": [
+    30.0,
+    2.0
+   ],
+   "fun": "nan",
+   "success": false,
+   "message": "ABNORMAL: ",
+   "steps": 0,
+   "looks": 19,
+   "places": []
+  }
+ ],
+ "back": {
+  "x": [
+   -1.2,
+   1.0
+  ],
+  "fun": 171.33595917774784,
+  "message": "ABNORMAL: "
+ },
+ "nelson": {
+  "success": false,
+  "message": "ABNORMAL: "
+ }
+}

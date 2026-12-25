@@ -378,8 +378,8 @@ nbText: &"""
 
 Nothing changes in `src/`. The lessons are filed:
 
-1. **Lists of positions go in pairs, and this is a program that needs it.** [Decision 0048](../../decisions/), proposed, reads
-   `p[rows, columns]` as one number for each pair. The other reading, a block, would make a turn of this healing impossible to write so.
+1. **This is a program that needs lists of positions in pairs.** `p.pointsAt(rows, columns)` is one number for each pair
+   ([decision 0048](../../decisions/)). The other reading, a block, would make a turn of this healing impossible to write so.
 2. **`exp(-x ^ 2)`** bites a user who knows the rule. The question above is for decision 0046.
 3. **A read at pairs costs three times a `take` on C**, and nearly four in a browser. It is in the [roadmap](../../roadmap/), for the look back
    at phase 2.

@@ -92,4 +92,4 @@ proc byColumns*(v: Array): Array {.raises: ArrayError.} =
   v.reshape(@[3, 2]).T
 
 proc rowsAndColumns*(z, u, w: Array): Array {.raises: ArrayError.} =
-  z[u[_, newaxis], w]
+  z.blockAt(u, w)
