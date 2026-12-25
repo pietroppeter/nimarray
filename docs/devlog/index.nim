@@ -23,9 +23,9 @@ in the [roadmap](../roadmap/) and the [decisions](../decisions/).
 
 nbText: """
 Every post has a number: a code for its kind, and its place among the posts of that kind. So `side.3` is the third side quest, and
-its full reference is `side.3 · 24 Dec 2026`. A number never changes. These are the codes:
+its full reference is `side.3 · 24 Dec 2026`. A number never changes. These are the codes: press one to see only its posts.
 """
-nbKinds()
+nbKindFilter(posts, legend = true)
 
 # the numbers below are counted when the page is built, from the posts and from the roadmap
 let phaseOf = postPhases()
@@ -81,6 +81,7 @@ A side quest counts in the phase it ran beside. The same posts day by day, each 
 nbPostDays posts
 
 nbText: "## The posts, newest first"
+nbKindFilter posts
 
 nbCards "the posts, newest first":
   for p in posts:

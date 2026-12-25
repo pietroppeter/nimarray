@@ -8,6 +8,7 @@
 ##   `nkDone`, `nkWarning`, `nkQuestion`)
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards; `nbPostCard` is the
 ##   card of a devlog post, `kindTag(kind)` the tag of its kind, `nbKinds` their legend
+## - `nbKindFilter posts`: the kinds of post as tags to press, which show only the posts of one kind
 ## - `nbPostDays posts`: the posts day by day, a tile each, with its number, in the colour of its kind
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nbHumanDecisions phase`: the decisions Pietro took in a phase, for the post that ends it
@@ -474,23 +475,6 @@ template nbPostCard*(tpost: untyped, tfolder: string) =
   nb.add newNbPostCard(title = tpost.title, href = tfolder & tpost.slug & "/", reference = tpost.reference,
                        stamp = tpost.stamp, postKind = tpost.kind, lede = tpost.lede)
 
-newNbBlock(NbKinds):
-  items: string
-  toHtml:
-    &"""<ul class="kinds" aria-label="The kinds of post">{blk.items}</ul>"""
-
-const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
-  ("build", "a piece of the library"), ("tooling", "what the work stands on"),
-  ("performance", "how fast it is, and why"),
-  ("side", "a side quest")]
-  ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
-
-template nbKinds*() =
-  ## The legend of the kinds of post: each code as a tag, with what it means.
-  var items = ""
-  for (k, meaning) in kindMeanings: items.add "<li><span class=\"kind ref " & k & "\">" & kindCode(k) & "</span> " & esc(meaning) & "</li>"
-  nb.add newNbKinds(items = items)
-
 template nbCards*(what: string, body: untyped) =
   ## A grid of cards (`nbCard`), such as the pages on the home page. `what` names it for a
   ## screen reader.
@@ -912,6 +896,53 @@ proc devlogPosts*(): seq[Post] =
 func stamp*(p: Post): string =
   ## `12 Nov 2026`, the date beside the post's number; a post still without one shows its letter.
   p.date & (if p.reference.len > 0: "" else: " " & p.hour)
+
+newNbBlock(NbKinds):
+  items: string
+  inputs: string
+  toHtml:
+    &"""{blk.inputs}<ul class="kinds" aria-label="The kinds of post">{blk.items}</ul>"""
+
+const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
+  ("build", "a piece of the library"), ("tooling", "what the work stands on"),
+  ("performance", "how fast it is, and why"),
+  ("side", "a side quest")]
+  ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
+
+template nbKinds*() =
+  ## The legend of the kinds of post: each code as a tag, with what it means.
+  var items = ""
+  for (k, meaning) in kindMeanings: items.add "<li><span class=\"kind ref " & k & "\">" & kindCode(k) & "</span> " & esc(meaning) & "</li>"
+  nb.add newNbKinds(items = items)
+
+func filterTag(kind, text: string): string =
+  ## A tag to press: it shows only the posts of `kind` (`all` shows every post). It is the label of a radio button.
+  "<label class=\"kind ref " & kind & "\" for=\"only-" & kind & "\">" & text & "</label>"
+
+proc addKindFilter*(nb: var Nb, posts: seq[Post], legend: bool) =
+  var count: CountTable[string]
+  for p in posts: count.inc p.kind
+  var items = "<li>" & filterTag("all", "all " & $posts.len) & "</li>"
+  var inputs = ""
+  if legend:   # the radio buttons are in the page once; every tag, here and further down, is a label of one
+    inputs = "<input class=\"only\" type=\"radio\" name=\"only\" id=\"only-all\" checked aria-label=\"Show every post\">"
+    for k in postKinds:
+      if k in count: inputs.add "<input class=\"only\" type=\"radio\" name=\"only\" id=\"only-" & k & "\" aria-label=\"Show only the posts of kind " & k & "\">"
+  for (k, meaning) in kindMeanings:
+    if k notin count: continue
+    items.add "<li>" & filterTag(k, kindCode(k) & (if legend: "" else: " " & $count[k])) & (if legend: " " & esc(meaning) else: "") & "</li>"
+  for k in postKinds:   # a kind with posts and no line in the legend still has its tag
+    var listed = false
+    for (known, _) in kindMeanings: listed = listed or known == k
+    if k in count and not listed: items.add "<li>" & filterTag(k, kindCode(k) & (if legend: "" else: " " & $count[k])) & "</li>"
+  nb.add newNbKinds(items = items, inputs = inputs)
+
+template nbKindFilter*(tposts: seq[Post], legend = false) =
+  ## The codes of the posts as tags to press: pressing `side` leaves only the side quests among the
+  ## cards (`nbPostCard`) and the tiles (`nbPostDays`) of the page, and `all` brings every post back.
+  ## It needs no script: the tags are labels of radio buttons, and the rules are CSS. A page calls it once with
+  ## `legend = true`, which also says what each kind means, and then again wherever the tags help, with how many posts each has.
+  nb.addKindFilter(tposts, legend)
 
 newNbBlock(NbPostDays):
   items: string

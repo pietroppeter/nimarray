@@ -574,7 +574,23 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 """
   result = drawCss() & result   # the library's rules first: the page's own may add to them
 
-const css* = fonts & tokens & marks & rules & lookRules & arrayRules()
+func filterRules(): string =
+  ## The filter of the devlog (nbKindFilter): a radio button per kind, and what the page hides while one is on.
+  result = """
+.only { position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+label.kind { cursor: pointer; min-height: 1.9rem; padding: .1rem .7rem; border: 1px solid transparent; }
+.kind.all { --kind: var(--ink); }
+body:has(#only-all:checked) label[for="only-all"] { border-color: var(--ink); }
+body:has(#only-all:focus-visible) label[for="only-all"] { outline: 2px solid var(--secondary); outline-offset: 2px; }
+"""
+  for kind in ["research", "plan", "build", "tooling", "performance", "side", "release"]:
+    let on = "body:has(#only-" & kind & ":checked) "
+    result.add on & ".note.post:not(." & kind & ") { display: none; }\n" &
+      on & ".kind-tile:not(." & kind & ") { opacity: .18; }\n" &
+      on & "label[for=\"only-" & kind & "\"] { border-color: var(--ink); }\n" &
+      "body:has(#only-" & kind & ":focus-visible) label[for=\"only-" & kind & "\"] { outline: 2px solid var(--secondary); outline-offset: 2px; }\n"
+
+const css* = fonts & tokens & marks & rules & lookRules & arrayRules() & filterRules()
   ## All the CSS of a page.
 
 const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="bead" x="3" y="3" width="12" height="12" rx="1.6"/><rect class="bead one" x="17" y="3" width="12" height="12" rx="1.6"/><rect class="bead" x="3" y="17" width="12" height="12" rx="1.6"/><rect class="bead" x="17" y="17" width="12" height="12" rx="1.6"/></svg>"""
