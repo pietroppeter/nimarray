@@ -730,6 +730,7 @@
             "linalg-factor",
             "linalg-solve",
             "wide-product",
+            "table-by-vector",
             "borrowing"
           ],
           "side": [
