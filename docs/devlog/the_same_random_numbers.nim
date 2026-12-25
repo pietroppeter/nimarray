@@ -526,7 +526,7 @@ the three targets, and the [Reference](../../api/) has every draw with an exampl
 ## What is not here
 
 - **The rarer distributions**: binomial, Poisson, gamma, multinomial, and a normal of
-  several dimensions, which needs linear algebra (phase 3). Each is a port of NumPy's old
+  several dimensions, which needs linear algebra (phase 4). Each is a port of NumPy's old
   code for it, with its cases first; a step that uses scikit-learn adds the one it needs.
 - **NumPy's new generator**, `default_rng`. scikit-learn does not use it yet.
 - **A generator without a seed.** NumPy seeds one from the operating system when none is

@@ -20,15 +20,15 @@
       "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except the three DLPack rows, which wait for the C ABI."
     },
     {
-      "id": "M5",
+      "id": "M4",
       "title": "It serves scikit-learn and SciPy",
-      "after": "4",
+      "after": "3",
       "proof": "A logistic regression on nimarray gives scikit-learn's coefficients, and a function of SciPy written on nimarray gives SciPy's values, on both compilers; and the list of what the two found missing or wrong is on the roadmap."
     },
     {
-      "id": "M4",
+      "id": "M5",
       "title": "The extensions",
-      "after": "3",
+      "after": "4",
       "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy and its fast version checked against the plain one."
     },
     {
@@ -344,7 +344,7 @@
           "side": [
             "side-spectrogram"
           ],
-          "why": "With every function in place, a kernel is made fast once. The spectrogram uses the new complex arrays and tries, as a toy, the Fourier transform of phase 3."
+          "why": "With every function in place, a kernel is made fast once. The spectrogram uses the new complex arrays and tries, as a toy, the Fourier transform of phase 4."
         },
         {
           "title": "Close the phase",
@@ -528,9 +528,9 @@
       ]
     },
     {
-      "id": "4",
+      "id": "3",
       "title": "Using it: a piece of scikit-learn and a piece of SciPy",
-      "goal": "The phase after phase 2 (Pietro, 25 December 2026; decision 0066): it kept its number, 4, so that older pages still mean what they say. A usage phase: the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
+      "goal": "A usage phase, before linear algebra (Pietro, 25 December 2026; decision 0066): the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
       "open": [
         "For Pietro: which piece of SciPy. The post of that name tried three and recommends the root finder with its family.",
         "Where the two examples live: the step Answers of scikit-learn and SciPy to compare with decides it, with a record."
@@ -539,7 +539,7 @@
         {
           "title": "Know what to compare with",
           "steps": [
-            "plan-4",
+            "plan-3",
             "optimiser-research",
             "scipy-piece",
             "fits-reference"
@@ -577,7 +577,7 @@
         {
           "title": "Close the phase",
           "steps": [
-            "milestone-5"
+            "milestone-4"
           ],
           "side": [],
           "why": "The proof, the list of what was missing, and the look back."
@@ -585,7 +585,7 @@
       ],
       "steps": [
         {
-          "id": "plan-4",
+          "id": "plan-3",
           "kind": "plan",
           "title": "The plan: use the library first",
           "what": "The step that opens the phase (decision 0050): an article with the two orders the road could take, what scikit-learn calls, whether the library is ready to be used, and the steps of this phase. Pietro chose this phase before linear algebra (decision 0066).",
@@ -671,9 +671,9 @@
           "status": "planned"
         },
         {
-          "id": "milestone-5",
+          "id": "milestone-4",
           "kind": "plan",
-          "title": "Milestone M5, and a look back at the usage phase",
+          "title": "Milestone M4, and a look back at the usage phase",
           "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
           "status": "planned"
@@ -681,7 +681,7 @@
       ]
     },
     {
-      "id": "3",
+      "id": "4",
       "title": "Linear algebra and Fourier transforms",
       "goal": "Comes after the usage phase (decision 0066), which says what is called and what is slow. The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
       "open": [
@@ -691,9 +691,9 @@
       ],
       "steps": [
         {
-          "id": "plan-3",
+          "id": "plan-4",
           "kind": "plan",
-          "title": "The plan for phase 3",
+          "title": "The plan for phase 4",
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before the usage phase, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
           "status": "planned"
@@ -750,10 +750,10 @@
           "status": "planned"
         },
         {
-          "id": "milestone-4",
+          "id": "milestone-5",
           "kind": "plan",
-          "title": "Milestone M4, and a look back at phase 3",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 3 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
+          "title": "Milestone M5, and a look back at phase 4",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 4 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
           "status": "planned"
         }

@@ -481,7 +481,7 @@ nbText: """
   which cases come first.
 - The page [Nim 2 and Nimony](../../two-compilers/) has two new rows: the two `std/complex`, and a compiler
   that fuses a product with a sum.
-- Fourier transforms, in phase 3, get the layout that was the fastest on a large one.
+- Fourier transforms, in phase 4, get the layout that was the fastest on a large one.
 
 ## Sources
 

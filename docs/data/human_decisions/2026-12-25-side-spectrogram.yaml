@@ -3,7 +3,7 @@
 - at: 2026-12-25 00:30
   phase: 2
   about: side quests
-  context: "The quest asked for a Fourier transform, which the library gets in phase 3."
+  context: "The quest asked for a Fourier transform, which the library gets in phase 4."
   decision: "It stays a toy in the post's folder, for lengths that are powers of two; what it measured is filed with the step Fourier transforms."
   kind: design
   weight: handed
