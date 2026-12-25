@@ -998,7 +998,8 @@
           "title": "The eigenvalues of any table",
           "what": "`eig` and `eigvals`, two names of the linalg extension that belonged to no step until the plan looked. A table that is not symmetric can turn as well as stretch, so its eigenvalues are complex numbers, and the method is another one: a Hessenberg table and the QR walk. scikit-learn never calls them; the standard has them, so the milestone counts them.",
           "done_when": "Their rows say done, checked as the step When are two decompositions the same? says.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "fast-linalg",
