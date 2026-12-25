@@ -49,3 +49,54 @@
   toward: nim
   record: "0062"
   source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:22
+  phase: 3
+  about: functions
+  context: "`meshgrid([x, y])` takes a list, where Python writes `meshgrid(x, y)`. The agents recommended the list, as in `concat`."
+  decision: "The list: it reads better, and Nim lets him drop the parentheses."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0051"
+  source: 8Mx3un3xhELv2CSBaio9i3
+- at: 2026-12-25 06:22
+  phase: 3
+  about: operators
+  context: "A power is `^` and bits are Nim's words, so `flags and mask == mask` needs parentheses and fails without them."
+  decision: "Accepted, with the parentheses."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0046"
+  source: 8Mx3un3xhELv2CSBaio9i3
+- at: 2026-12-25 06:22
+  phase: 3
+  about: framework
+  context: "Where the logistic regression and the piece of SciPy live: a folder of this repository, or a repository of their own."
+  decision: "The folder `examples/`, with no plan to move it for now."
+  kind: rule
+  weight: ok
+  toward: simple
+  record: "0067"
+  source: 8Mx3un3xhELv2CSBaio9i3
+- at: 2026-12-25 06:24
+  phase: 3
+  about: functions
+  context: "Random numbers are drawn with NumPy's older generator, the one scikit-learn takes. He expects scikit-learn to switch one day."
+  decision: "The older one now, and the newer one beside it in a later step."
+  kind: design
+  weight: ok
+  toward: familiar
+  asked: "Why does NumPy recommend the new one?"
+  record: "0041"
+  source: PKXLJ5QC7P7FjebRDHVvCH
+- at: 2026-12-25 06:24
+  phase: 3
+  about: functions
+  context: "`pick` and `takeWhere` do what `a[1]` and `a[mask]` do. The agents recommended to keep them inside; he found them nice to have, and the agents came round."
+  decision: "Both stay public."
+  kind: design
+  weight: own
+  asked: "What is the impact of making them private?"
+  record: "0061"
+  source: PKXLJ5QC7P7FjebRDHVvCH

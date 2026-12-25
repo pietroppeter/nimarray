@@ -255,7 +255,9 @@ nbNote("""
 Is `meshgrid([x, y])` right, or should it be `meshgrid(x, y)` as in Python? The brackets are the
 same as in `concat` and `stack`. Without them it reads better, and the functions that take several arrays
 would come in two spellings. [Decision 0051](../../decisions/) has this and six smaller
-choices. The agents took them while Pietro was away, and they wait for his review.
+choices. The agents took them while Pietro was away.
+
+**Pietro's answer**, 25 December 2026: the brackets, which he reads better; and Nim lets him leave the parentheses out, `meshgrid [x, y]`.
 """, nkQuestion, "For Pietro, no hurry")
 
 nbNote(&"""

@@ -458,7 +458,7 @@ generator renamed its methods: `rng.standard_normal((2, 3))`, `rng.integers(0, 1
 Arraymancer has `randomNormalTensor(2, 3)`, on Nim's own generator.
 
 Two things here are choices, and both are in [decision 0041](../../decisions/#0041-random-numbers-are-numpy-s-legacy-ones-drawn-from-a-generator-the-program-makes), which
-is proposed. There is no generator hidden in the library: NumPy's `np.random.rand` draws
+Pietro accepted. There is no generator hidden in the library: NumPy's `np.random.rand` draws
 from one that every part of a program shares, and that is how two tests come to depend on
 the order they run in. And the generator is a reference, as an array is: a procedure that
 is given one draws from it, and the caller's generator has moved on.
@@ -471,8 +471,10 @@ own import; or the names of NumPy's new generator (`standardNormal`, `integers`,
 on the old stream. The old names in the entry point are what this step built, because a
 line of scikit-learn that draws then keeps its words. Pietro was asked on a card, with the
 three as options, and handed the choice over on 24 December 2026 ("take decision yourself. I
-will review tomorrow"). So the agents chose, and kept the old names in the entry point. It is
-open to his review.
+will review tomorrow"). So the agents chose, and kept the old names in the entry point.
+
+**Pietro's answer**, 25 December 2026: yes to the old names now, and NumPy's newer generator beside them in
+[a later step](../../roadmap/).
 """, nkQuestion, "Which names, and which import?")
 
 nbText: &"""
@@ -544,7 +546,7 @@ the three targets, and the [Reference](../../api/) has every draw with an exampl
   other numbers.
 - The referee can now check something that has a state: a case says what was drawn before.
   The same shape will serve for anything else that remembers.
-- Decision 0041 is proposed: the agents chose the names and the import, and Pietro reviews them.
+- Decision 0041: the agents chose the names and the import, and Pietro accepted them.
 - A tolerance of 2 units passed {thousands(randomCases)} cases and was still too tight:
   only measuring on {thousands(perDraw)} draws showed it. For a function with a tolerance,
   measure on more than the cases.

@@ -797,6 +797,15 @@
       ],
       "steps": [
         {
+          "id": "random-new",
+          "needs": ["random"],
+          "kind": "build",
+          "title": "NumPy's newer random numbers",
+          "what": "NumPy's newer generator (`np.random.default_rng`, PCG64) beside the legacy one, which stays: Pietro agreed to it on 25 December 2026 (decision 0041). NumPy recommends it for new code: it is faster for normal and exponential draws, and seeds are turned into starting states with more care. scikit-learn still takes only the old one, and may switch one day. The names (`random`, `integers`, `standardNormal`) do not clash with the ones there are. NumPy may change this stream between versions, so the numbers follow the pin.",
+          "done_when": "A seed gives the numbers of NumPy's `default_rng` at the pin on the three targets, within a measured tolerance where a draw goes through a logarithm, and a program can use both generators.",
+          "status": "planned"
+        },
+        {
           "id": "browser-test",
           "kind": "tooling",
           "title": "The tests in a real browser",

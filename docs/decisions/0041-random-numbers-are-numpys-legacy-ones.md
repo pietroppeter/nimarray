@@ -1,10 +1,8 @@
 ---
 title: Random numbers are NumPy's legacy ones, drawn from a generator the program makes
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
-touches: what a user types
-look: The names are NumPy's older ones (`randn`, `randint`) and come with `import nimarray`. The other way: a module of their own, or the names of NumPy's newer generator.
 ---
 
 ## Context
@@ -59,14 +57,17 @@ Proposed by the step `random`. The first two points are the public interface. Pi
 about them on a card with three options: these names in `import nimarray`, the same names in
 `import nimarray/random`, or the names of NumPy's new generator on the old stream. Before
 answering it he handed the choice over ("Keep working and take decision yourself. I will review
-tomorrow", 24 December 2026), and the agents took the first option, the one recommended. He has
-not chosen it himself: the record stays proposed, and open to his review.
+tomorrow", 24 December 2026), and the agents took the first option, the one recommended.
+
+**Pietro's answer**, 25 December 2026. He asked why NumPy recommends the new generator: "The old one is definitely important for
+reproducibility but I imagine in the future sklearn will switch to the new one". Asked then for the old one now, and the
+new one beside it as a later step: yes.
 
 ## Consequences
 
 - A line of scikit-learn that draws keeps its words: `rng.randn(n_samples, n_features)` is
   `rng.randn(nSamples, nFeatures)`.
-- NumPy's new generator is not here. A program that wants it waits for a step of its own; the
+- NumPy's new generator is not here yet. It has a step of its own on the roadmap, before the first release; the
   names it would use (`random`, `integers`, `standardNormal`) do not clash with these.
 - The rarer distributions (binomial, Poisson, gamma, a normal of several dimensions, which needs
   linear algebra) are not here: each is a port of NumPy's legacy code for it, checked the same

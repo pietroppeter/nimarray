@@ -185,12 +185,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `join`. Before adding a request, try to write the function with the ones there are (the posts
   *The first thirty functions* and *Seventeen functions and no new request*).
 - **Several arrays go in as a list, and several answers come back as a seq or as a tuple with
-  names** (decision 0051, proposed): `meshgrid([x, y])` gives a `seq[Array]`, `uniqueCounts(x)` a
+  names** (decision 0051): `meshgrid([x, y])` gives a `seq[Array]`, `uniqueCounts(x)` a
   tuple with the standard's names in camelCase.
 - Joined arrays have a memory order of their own (`joinedOrder` in `cpu.nim`): NumPy's `concat`
   decides it from the outermost axis, where an elementwise operation starts from the last.
-- **A function whose answer's shape depends on the numbers is written with a mask** (decision 0061,
-  proposed): `take` and `scatter` accept an array of bools with one axis in place of positions, and
+- **A function whose answer's shape depends on the numbers is written with a mask** (decision 0061): `take` and `scatter` accept an array of bools with one axis in place of positions, and
   `takeWhere(x, mask, axis)` is that request. `nonzero` is the mask over 0, 1, 2, ..., and `uniqueValues` is a
   sort, a comparison of each item with the one before, and the mask. A backend that records runs what leads
   to the mask. Reading the numbers out (`values`) is the last resort (`repeat` with an array of counts).
@@ -222,7 +221,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   JavaScript) and name how an item is read: `xget(i)` wide, `xown(i)` at its own width. `perFloatArithmetic`
   and its like make the operation a constant. Then `pairs` walks the items through the strides, and `quickPairs` does the
   same for a body so short that C should do several items at a time.
-  - **No index is checked inside a loop, in any build** (decisions 0054 and 0061, proposed). `checkWalk` checks
+  - **No index is checked inside a loop, in any build** (decision 0061, and 0054, proposed). `checkWalk` checks
     the whole walk before it starts, against the lengths of the rows: `pairs` and `quickPairs` call it, and a loop
     that does not use them calls it, or `checkPlaces`, by itself. Never remove it.
   - A new elementwise operation is a name in `ops.nim`, a branch in a kernel of `kernels.nim` and a branch in the
@@ -396,7 +395,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## Examples: programs written with nimarray
 
-- A piece of scikit-learn or of SciPy written with nimarray is an example (decision 0067, proposed): `examples/scikit_learn/`,
+- A piece of scikit-learn or of SciPy written with nimarray is an example (decision 0067): `examples/scikit_learn/`,
   `examples/scipy/`, a module for each piece. It imports `nimarray` and what a user may import, never
   a module marked *Internal* nor a backend's; `src/` never imports it. What it needs and the library lacks is a gap to write
   down, not a reason to reach inside.

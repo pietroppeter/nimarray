@@ -315,9 +315,11 @@ with zeros on Nimony. The page [Nim 2 and Nimony](../../two-compilers/) has the 
 """
 
 nbNote("""
-[Decision 0061](../../decisions/#0061-one-check-for-a-whole-walk-and-a-mask-where-positions-go) is **proposed**: one check for a whole walk instead of one for each
+[Decision 0061](../../decisions/#0061-one-check-for-a-whole-walk-and-a-mask-where-positions-go) says it: one check for a whole walk instead of one for each
 index, in every build; new memory that is not zeros; masks that go to the backend. And two new names in `import nimarray`: `pick(a, axis, at)`, which is `a[at]`, and
 `takeWhere(a, mask, axis)`, which NumPy calls `compress`. Would you keep the names?
+
+**Pietro's answer**, 25 December 2026: keep both public. They help where the axis is a variable, and can still change before the first release.
 """, nkQuestion, "For Pietro: the names pick and takeWhere")
 
 nbFold "How it was measured":

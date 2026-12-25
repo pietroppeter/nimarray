@@ -51,7 +51,7 @@ nbText: &"""
 - **The phase itself went as planned.** Its {history["at_the_start"].len} steps are the ones it opened with: none was added,
   none was moved. {history["core_done_before"].getInt} names were done when it opened.
 - **It left {handed} choices made for Pietro**, and {that["proposed"].getInt} decision records waited for him. Four
-  deserved a real look: he has answered two, and all four are below.
+  deserved a real look: he has answered them all, and they are below.
 - **What comes next: the library is used**, on a piece of scikit-learn and a piece of SciPy, and linear algebra comes after. Pietro chose
   this order ([decision 0066](../../decisions/)), and the plan is in [Two ways from here](../two-ways-from-here/).
 
@@ -233,16 +233,16 @@ chose, and logged each choice. What the record says, taken together:
   [Decisions](../../decisions/#waiting-for-pietro) page lists the records, each with the one thing to look at and the other way it could have gone.
 
 Four of the choices left to the agents were worth a real look, because a program would come to rely on them. Pietro
-answered the first two on 25 December:
+answered them on 25 December:
 
 | Record | The choice | Why look | Pietro's answer |
 | --- | --- | --- | --- |
 | 0047 | 300.0 as an `int8` becomes 127, and a NaN becomes 0 | A mistake passes without an error | "Ok nearest integer": it stays |
 | 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's. The author of [Heal a picture](../heal-a-picture/) typed it right after reading the rule, and got a wrong picture without an error. Refuse it when the program is compiled? | "No refusal": the reading and the parentheses are normal to him |
-| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have | |
-| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there | |
+| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have | Both stay public: "they do seem nice" |
+| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there | It stays: he reads it better with the brackets |
 
-The last two are a few lines to change today.
+None of the four changed. The names can still change before the first release.
 
 The whole list:
 """
