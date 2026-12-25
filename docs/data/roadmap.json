@@ -931,7 +931,7 @@
           "owner": "Build the matrix products and views",
           "status": "done",
           "post": "products-diagonals-and-norms",
-          "pr": "PRNUMBER"
+          "pr": "220"
         },
         {
           "id": "linalg-solve",
