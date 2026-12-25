@@ -93,6 +93,9 @@ import nimarray
 let table = reshape(arange(12), @[3, 4])
 echo table[_, 1 .. 2] * 10 + 0.5
 ```
+
+This installs [0.1.1](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.1), which followed 0.1.0 on the same day: a faster matrix product in a web page, and
+[a fresh Nimony](../a-fresh-nimony/).
 """
 
 nbNote(&"""
