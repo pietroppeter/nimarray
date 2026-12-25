@@ -1,0 +1,3 @@
+Nim 2.4.4, C | Iverson's proofs: ok (44200 steps on random arrays, and the numbers the lecture prints)
+Nim 2.4.4, JavaScript on Node | Iverson's proofs: ok (44200 steps on random arrays, and the numbers the lecture prints)
+Nimony 26f2211 | Iverson's proofs: ok (44200 steps on random arrays, and the numbers the lecture prints)

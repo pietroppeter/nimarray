@@ -1,0 +1,40 @@
+{
+ "about": "Which tests find a bug planted in the library. Written by planted.py.",
+ "bugs": [
+  {
+   "bug": "a matrix product takes the wrong rows",
+   "from": "a middle side over 64",
+   "before": false,
+   "proofs": false,
+   "identities": true
+  },
+  {
+   "bug": "a sum reads the same rows again",
+   "from": "8,192 numbers, in memory with gaps",
+   "before": true,
+   "proofs": false,
+   "identities": true
+  },
+  {
+   "bug": "a sum reads the wrong second half",
+   "from": "over 128 numbers, not side by side",
+   "before": true,
+   "proofs": false,
+   "identities": true
+  },
+  {
+   "bug": "the largest misses the last few",
+   "from": "16 numbers",
+   "before": false,
+   "proofs": false,
+   "identities": true
+  },
+  {
+   "bug": "the tape reads its first block again",
+   "from": "over 1,024 numbers",
+   "before": true,
+   "proofs": false,
+   "identities": true
+  }
+ ]
+}
