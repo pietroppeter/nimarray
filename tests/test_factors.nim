@@ -31,6 +31,13 @@ proc answered(c: RefCase; backend: Backend): seq[RefArg] {.raises: ArrayError.} 
     result.add part("S", toRef(values(d.S)))
     result.add part("Vh", toRef(values(d.Vh)))
     assert apart(toRef(values(svdvals(x))), toRef(values(d.S))) == 0.0
+  elif c.function == "eig":
+    let e = eig(x)
+    result.add part("eigenvalues", toRef(values(e.eigenvalues)))
+    result.add part("eigenvectors", toRef(values(e.eigenvectors)))
+    # the same walk without the vectors: the same bits
+    let alone = toRef(values(eigvals(x)))
+    assert alone.f == toRef(values(e.eigenvalues)).f and alone.dtype == name(dtype(e.eigenvalues))
   else:
     let d = qr(x, mode = arg(c, "mode").str)
     result.add part("Q", toRef(values(d.Q)))
@@ -40,7 +47,7 @@ proc judged(c: RefCase; backend: Backend): Finding {.raises: ArrayError.} =
   var got: seq[RefArg] = @[]
   when defined(nimarrayStop):
     # a failure stops the program there, so what must fail is not asked
-    if c.function == "svd" and not allFinite(c): return judge(c, @[refused()])
+    if (c.function == "svd" or c.function == "eig") and not allFinite(c): return judge(c, @[refused()])
   try:
     got = answered(c, backend)
   except ArrayError:
@@ -52,7 +59,7 @@ proc testDecompositions(backend: Backend): int =
   result = 0
   for text in decompositionCases():
     let file = parseReference(text)
-    if file.function == "eigh" or file.function == "svd" or file.function == "qr":
+    if file.function == "eigh" or file.function == "svd" or file.function == "qr" or file.function == "eig":
       for c in file.cases:
         var found = Finding(ok: false, back: 0.0, square: 0.0, values: 0.0, problems: @[])
         try:
@@ -100,7 +107,8 @@ proc testRefusals(backend: Backend) {.raises: ArrayError.} =
   let row = asarray(@[1.0, 2.0], backend = backend)
   let wide = asarray(@[@[1.0, 2.0, 3.0], @[4.0, 5.0, 6.0]], backend = backend)
   assert fails(qr(row)) and fails(svd(row)) and fails(eigh(row)) and fails(pinv(row)) and fails(matrixRank(row))
-  assert fails(eigh(wide)) and fails(eigvalsh(wide))
+  assert fails(eigh(wide)) and fails(eigvalsh(wide)) and fails(eig(wide)) and fails(eigvals(wide)) and fails(eig(row))
+  assert dtype(eigvals(wide.T ∙ wide)) == dtComplex128 and dtype(eig(astype(wide.T ∙ wide, dtFloat32)).eigenvectors) == dtComplex64
   assert fails(qr(wide, mode = "full"))
   # whole numbers are taken as float64, as NumPy takes them
   let whole = asarray(@[@[2, 1], @[1, 2]], backend = backend)
@@ -109,7 +117,7 @@ proc testRefusals(backend: Backend) {.raises: ArrayError.} =
 
 for backend in Backend:
   let n = testDecompositions(backend)
-  assert n == 128
+  assert n == 145
   try:
     assert testSingleAnswers(backend) == 44
     testRefusals(backend)

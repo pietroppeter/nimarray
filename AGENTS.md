@@ -130,7 +130,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
   divides its table by a power of two before it squares anything, and looks for a NaN first.
 - **The decompositions are plain Nim outside the backends** (decision 0097): `src/nimarray/decompositions.nim` takes the numbers out with `values`, and
-  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats. `tests/test_factors.nim` runs every hard table
+  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats; `src/nimarray/schur.nim` has `eig`'s solver, always in complex numbers. `tests/test_factors.nim` runs every hard table
   through them on every backend; `pinv` and `matrixRank`, which have one right answer, are compared with NumPy's (`reference/decompositions/pinv.nim`). A new
   one adds its tables to `tools/decompositions.py` first. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
   table, or it never ends on a table whose values are all equal.
@@ -683,6 +683,7 @@ src/nimarray/           the library; version.nim has the version
   linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
   decompositions.nim    qr, eigh, svd, the values alone, pinv and matrixRank: plain Nim, for every backend
   factors.nim           the solvers under them, on one table (ported in part from LAPACK)
+  schur.nim             the solver of eig: an almost triangular table, the QR walk, the vectors of a triangle
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
