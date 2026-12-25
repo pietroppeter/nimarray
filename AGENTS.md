@@ -42,7 +42,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **Who merges** (decision 0007): a thread merges its own pull request when CI is green on
   both compilers and it has rebased on `main`. Tags, releases, a new pin and a decision record
   that changes the public interface wait for Pietro.
-- The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap.
+- The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap. A side quest also sets
+  `beside`, the id of the phase it ran beside: the Devlog page counts its posts by phase from there, and does not build without it.
 - **The roadmap is reevaluated from time to time, and changed when it should be** (Pietro,
   24 December 2026): when a milestone is reached, when a phase nears its end, and about every
   ten merged steps. Ask of every planned step, every outline of a later phase and the short
