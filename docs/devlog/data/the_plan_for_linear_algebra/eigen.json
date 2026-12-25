@@ -1,0 +1,78 @@
+{
+ "about": "The eigenvalues and vectors of symmetric tables: eigen.nim beside NumPy on one thread, best of several, in milliseconds. Written by eigen.py.",
+ "numpy": "2.5.5",
+ "rows": [
+  {
+   "n": 10,
+   "way": "jacobi",
+   "ms": 0.012845,
+   "js_ms": 0.027718,
+   "numpy_ms": 0.01113600001190207,
+   "values_apart": 5.329070518200751e-15,
+   "other_sign": 5,
+   "vectors_apart_after_signs": 2.275957200481571e-15,
+   "gives_back_a": 3.219646771412954e-15,
+   "numpy_gives_back_a": 3.4416913763379853e-15
+  },
+  {
+   "n": 10,
+   "way": "householder",
+   "ms": 0.004692,
+   "js_ms": 0.173846,
+   "numpy_ms": 0.010991999999987456,
+   "values_apart": 2.220446049250313e-15,
+   "other_sign": 3,
+   "vectors_apart_after_signs": 1.4710455076283324e-15,
+   "gives_back_a": 1.5543122344752192e-15,
+   "numpy_gives_back_a": 3.4416913763379853e-15
+  },
+  {
+   "n": 50,
+   "way": "jacobi",
+   "ms": 1.213666,
+   "js_ms": 2.813377,
+   "numpy_ms": 0.15971099998068894,
+   "values_apart": 7.993605777301127e-14,
+   "other_sign": 26,
+   "vectors_apart_after_signs": 2.8629876247521224e-14,
+   "gives_back_a": 2.853273173286652e-14,
+   "numpy_gives_back_a": 4.246603069191224e-15
+  },
+  {
+   "n": 50,
+   "way": "householder",
+   "ms": 0.191555,
+   "js_ms": 0.765007,
+   "numpy_ms": 0.15957500005470138,
+   "values_apart": 1.1546319456101628e-14,
+   "other_sign": 24,
+   "vectors_apart_after_signs": 1.1823875212257917e-14,
+   "gives_back_a": 4.884981308350689e-15,
+   "numpy_gives_back_a": 4.246603069191224e-15
+  },
+  {
+   "n": 200,
+   "way": "jacobi",
+   "ms": 81.931429,
+   "js_ms": 233.378323,
+   "numpy_ms": 3.2739939999828493,
+   "values_apart": 8.117950756059145e-13
+  },
+  {
+   "n": 200,
+   "way": "householder",
+   "ms": 12.768068,
+   "js_ms": 42.070878,
+   "numpy_ms": 2.9684130000191544,
+   "values_apart": 5.5067062021407764e-14
+  },
+  {
+   "n": 500,
+   "way": "householder",
+   "ms": 170.194219,
+   "js_ms": 697.858501,
+   "numpy_ms": 28.73883500001284,
+   "values_apart": 1.5276668818842154e-13
+  }
+ ]
+}

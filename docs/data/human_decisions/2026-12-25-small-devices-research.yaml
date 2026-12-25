@@ -1,0 +1,9 @@
+# Arrays on small devices.
+- at: 2026-12-25 17:09
+  phase: 5
+  about: targets
+  context: "The backends of the library are meant to be small, without dependencies. Embedded devices are where that would matter most."
+  decision: "Start a research task on array and tensor libraries for embedded devices, explained from the start."
+  kind: start
+  weight: own
+  source: SePyQHvGaH6wAzwsDdwYhr

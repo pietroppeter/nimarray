@@ -29,7 +29,7 @@
       "id": "M5",
       "title": "The extensions",
       "after": "4",
-      "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy and its fast version checked against the plain one."
+      "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy, and what is borrowed checked against the plain version; two models of scikit-learn that stand on a decomposition give its answers."
     },
     {
       "id": "M6",
@@ -710,9 +710,85 @@
       "id": "4",
       "title": "Linear algebra and Fourier transforms",
       "goal": "Comes after the usage phase (decision 0066), which says what is called and what is slow. The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
+      "order": [
+        {
+          "title": "Say what a right answer is",
+          "steps": [
+            "plan-4",
+            "same-decomposition",
+            "linalg-products",
+            "first-lines"
+          ],
+          "side": [
+            "side-skewed-views"
+          ],
+          "why": "Two correct decompositions differ in signs and last digits, so the way to compare them comes before the first one is built. The products need no decomposition and are what 46 of scikit-learn's own tests wait for. What a user types first is settled now, before more programs are written."
+        },
+        {
+          "title": "The decompositions, and what a fast one adds",
+          "steps": [
+            "linalg-factor",
+            "linalg-solve",
+            "wide-product",
+            "borrowing"
+          ],
+          "side": [
+            "side-few-numbers",
+            "side-settle-faster"
+          ],
+          "why": "The singular values and the eigenvectors of a symmetric table come first, because scikit-learn calls them most; systems share nothing with them and run beside. A plain decomposition does not wait for what we borrow, and the question of what to borrow is better asked beside our own, with a product as wide as the processor."
+        },
+        {
+          "title": "Use them",
+          "steps": [
+            "linalg-beyond",
+            "decomposition-models",
+            "every-number"
+          ],
+          "side": [
+            "side-graphs-in-a-matrix"
+          ],
+          "why": "As in the phase before, a program says what is missing. Two models of scikit-learn stand on the decompositions, and on a least squares that the standard does not have."
+        },
+        {
+          "title": "Waves, and what turns",
+          "steps": [
+            "fft",
+            "linalg-eig"
+          ],
+          "side": [
+            "side-telephone-keys",
+            "side-picture-as-a-sound"
+          ],
+          "why": "The Fourier transforms and the eigenvalues of any table answer in complex numbers. scikit-learn hardly calls them, so they come after what it does. They share nothing with the stretch before, and can run beside it."
+        },
+        {
+          "title": "Make it fast",
+          "steps": [
+            "benchmark",
+            "benchmark-two-machines",
+            "slow-loops",
+            "fast-linalg",
+            "short-rows",
+            "largest-on-a-mac"
+          ],
+          "side": [
+            "side-seven-products",
+            "side-one-product-every-core"
+          ],
+          "why": "The benchmark and the first slow loops are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
+        },
+        {
+          "title": "Close the phase",
+          "steps": [
+            "milestone-5"
+          ],
+          "side": [],
+          "why": "The proof, and the look back."
+        }
+      ],
       "open": [
-        "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
-        "How far the plain versions go: a decomposition that is correct and slow, or only what scikit-learn's first estimators call.",
+        "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo. The plan (The plan for linear algebra) has a first number: a plain eigenvalue solver in Nim is as fast as LAPACK up to about 50 columns, and four to six times slower at 200 and 500, so the question is about large tables only.",
         "Fortran libraries store by columns, as the manual of 1956 said. The side quest The first arrays shows that Fortran's order of an array is nimarray's order of its transpose: can a matrix be handed to a borrowed routine as a transposed view, with no copy, and which routines need the copy anyway?"
       ],
       "steps": [
@@ -723,13 +799,15 @@
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before the usage phase, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "the-plan-for-linear-algebra",
+          "pr": "206"
         },
         {
           "id": "first-lines",
           "kind": "build",
           "title": "What a user types first",
-          "what": "The awkward lines the usage phase met, all in the first minutes of a program (the post Milestone M4 has the list, each tried again there). `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`, while `stack([a, b])` takes plain brackets. `asarray(x, bkTape)` does not compile, because the second place is the dtype, and the message lists every other way to call it. A new array for a program that runs on any backend is told where it lives each time (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend. A function of the user's wants an array where a plain number would do: `asarray(0.0)` is float64, also beside float32. An argument that may be left out has no value to stand for it: examples/scipy/elementwise.nim uses a NaN with no axes. A program that compiles on Nimony both ways includes a file of `compat/`, a folder no user should have to open. First read how the libraries a user comes from spell each, then type the lines of examples/ with each proposal: they change what a user types, so the record waits for Pietro, and they are cheaper to change before many programs depend on version 0.1.",
+          "what": "The awkward lines the usage phase met, all in the first minutes of a program (the post Milestone M4 has the list, each tried again there). `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`, while `stack([a, b])` takes plain brackets; `reshape(a, [2, 2])` does not compile either, and wants `@[2, 2]`. `asarray(x, bkTape)` does not compile, because the second place is the dtype, and the message lists every other way to call it. A new array for a program that runs on any backend is told where it lives each time (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend. A function of the user's wants an array where a plain number would do: `asarray(0.0)` is float64, also beside float32. An argument that may be left out has no value to stand for it: examples/scipy/elementwise.nim uses a NaN with no axes. A program that compiles on Nimony both ways includes a file of `compat/`, a folder no user should have to open. First read how the libraries a user comes from spell each, then type the lines of examples/ with each proposal: they change what a user types, so the record waits for Pietro, and they are cheaper to change before many programs depend on version 0.1.",
           "done_when": "Each of the six has an answer in a record Pietro has accepted, the examples and the guide are typed the new way, and the post shows the lines before and after.",
           "status": "planned"
         },
@@ -816,9 +894,18 @@
           ],
           "kind": "research",
           "title": "What to borrow for linear algebra, and how",
-          "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and with how a decomposition is compared with NumPy's, since two correct answers differ in signs and last bits (decision 0009 allows a tolerance only with a measurement). From Where a fit spends its time, on a logistic regression with ten classes on C: OpenBLAS's product takes 18% to 42% off the fit, and an `exp` on vectors 10% to 18%; an `exp` in plain Nim gives about half of that, within one unit in the last place of the C library's (lent.nim in the post's data folder). With two classes the thin table is one column and nothing is gained: keep small and thin products ours. In a browser a product in WebAssembly, with the numbers copied, is no faster than plain Nim. Decompositions were not measured, and may matter more.",
-          "done_when": "The post ships with its sources, Pietro has answered the quiz, and the record says what is borrowed on C and on JavaScript and how the referee compares a decomposition.",
+          "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and how a decomposition is compared is a step of its own, When are two decompositions the same? The plan's trial says that a plain `eigh` in Nim is as fast as LAPACK on one thread up to about 50 columns and four to six times slower at 200 and 500: start by asking how large the tables are that programs decompose. From Where a fit spends its time, on a logistic regression with ten classes on C: OpenBLAS's product takes 18% to 42% off the fit, and an `exp` on vectors 10% to 18%; an `exp` in plain Nim gives about half of that, within one unit in the last place of the C library's (lent.nim in the post's data folder). With two classes the thin table is one column and nothing is gained: keep small and thin products ours. In a browser a product in WebAssembly, with the numbers copied, is no faster than plain Nim. Decompositions were not measured, and may matter more.",
+          "done_when": "The post ships with its sources, Pietro has answered the quiz, and the record says what is borrowed on C and on JavaScript, and from which size.",
           "status": "planned"
+        },
+        {
+          "id": "same-decomposition",
+          "kind": "research",
+          "title": "When are two decompositions the same?",
+          "what": "Research before the first decomposition. An eigenvector may point either way, two equal eigenvalues leave a choice of a whole plane, and the last digits move with the machine, so NumPy's numbers cannot be compared one by one (in the plan's trial, half of the vectors had the other sign). What to check instead: that the parts give the table back, that the vectors are at right angles and of length one, that the values are NumPy's within a measured distance. What to do with the sign: leave it as it falls, or fix it as scikit-learn's svd_flip does afterwards. Which tables break a solver: equal values, values that are almost equal, a table of zeros, very large and very small numbers, more columns than rows, no rows at all. How NumPy, SciPy, the standard's own tests and LAPACK's test for it, from their sources.",
+          "done_when": "A record says how the referee compares a decomposition, tools/referee.nim can do it on the three targets, and the hard tables are in reference/values/ with NumPy's answers.",
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "linalg-products",
@@ -832,16 +919,41 @@
           "id": "linalg-solve",
           "kind": "build",
           "title": "Solving a linear system",
-          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step What to borrow decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way).",
+          "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step When are two decompositions the same? decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way).",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
           "status": "planned"
         },
         {
           "id": "linalg-factor",
           "kind": "build",
+          "needs": ["same-decomposition"],
           "title": "QR, eigenvalues and singular values",
-          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions, as far as the step What to borrow said they go. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`.",
+          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
+          "status": "planned"
+        },
+        {
+          "id": "linalg-beyond",
+          "kind": "build",
+          "needs": [
+            "linalg-factor",
+            "linalg-solve"
+          ],
+          "title": "A triangle, a least squares, and who asks for them",
+          "what": "Ten names scikit-learn calls are not in the standard (the post Two ways from here): SciPy's `solve_triangular`, `cho_solve`, `lstsq`, `pinvh`, NumPy's `multi_dot`, and solvers for large sparse tables. The library follows the standard, so these are an example, examples/scipy/linalg.nim, written with what the library has: a triangular system, a system from a Cholesky factor, and a least squares. SciPy's names and answers, asked by tools/fits.py. If one cannot be written well without reaching inside the library, that is a finding for the milestone. The sparse ones are left out and said so.",
+          "done_when": "The three give SciPy's answers on the three targets, and the post says what a user of the library was missing.",
+          "status": "planned"
+        },
+        {
+          "id": "decomposition-models",
+          "kind": "build",
+          "needs": [
+            "linalg-factor",
+            "linalg-beyond"
+          ],
+          "title": "Two models that stand on a decomposition",
+          "what": "The phase's own test by use: a PCA (the directions in which the points spread most) and a linear regression by least squares, as scikit-learn writes them, in examples/scikit_learn/, with its names and answers. PCA fixes the signs of its directions after the decomposition (svd_flip), so its numbers can be compared one by one. Then scikit-learn's own tests are run again on nimarray with the try-out of the post nimarray for Python: 136 stopped at a name of linear algebra.",
+          "done_when": "Both models give scikit-learn's answers on the three targets, and of the 136 tests that stopped, the post says how many pass and why the others do not.",
           "status": "planned"
         },
         {
@@ -853,8 +965,20 @@
           "status": "planned"
         },
         {
+          "id": "linalg-eig",
+          "kind": "build",
+          "needs": [
+            "same-decomposition"
+          ],
+          "title": "The eigenvalues of any table",
+          "what": "`eig` and `eigvals`, two names of the linalg extension that belonged to no step until the plan looked. A table that is not symmetric can turn as well as stretch, so its eigenvalues are complex numbers, and the method is another one: a Hessenberg table and the QR walk. scikit-learn never calls them; the standard has them, so the milestone counts them.",
+          "done_when": "Their rows say done, checked as the step When are two decompositions the same? says.",
+          "status": "planned"
+        },
+        {
           "id": "fast-linalg",
           "kind": "build",
+          "needs": ["borrowing"],
           "title": "The fast versions, borrowed",
           "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches.",
           "done_when": "With the switch on, the linalg and fft cases pass on C and in a browser, and a post shows the times beside the plain versions'.",
@@ -864,7 +988,7 @@
           "id": "milestone-5",
           "kind": "plan",
           "title": "Milestone M5, and a look back at phase 4",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 4 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 4 the proof is the rows of linalg and fft, what is borrowed against the plain versions, and the two models beside scikit-learn's.",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
           "status": "planned"
         }
@@ -877,7 +1001,8 @@
       "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
         "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
-        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn)."
+        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn).",
+        "Small devices (the post Arrays on small devices): the dtypes a program needs could be a list given when it is built, as its backends are, and then the operations too. ulab, TensorFlow Lite Micro and ExecuTorch all get small that way. And a backend that records knows how long each array lives, so it can plan its memory before it runs, as the last two do."
       ],
       "steps": [
         {
@@ -887,7 +1012,9 @@
           "what": "Pietro asked (25 December 2026) whether nimarray should keep embedded in mind for its backends, and for research, starting from nothing: what a small device is, which array and tensor libraries run on one, and how they fit (ulab for MicroPython, Arm's CMSIS-DSP and CMSIS-NN, TensorFlow Lite Micro, ExecuTorch, Rust's ndarray and Burn without the standard library). Read from their source, with sizes where they can be measured. The trial of nimarray's own size on a Playdate is another step.",
           "done_when": "An article explains it from scratch, says what each library gives up and why, and ends with what nimarray should keep in mind.",
           "owner": "Research array libraries on small devices",
-          "status": "started"
+          "status": "done",
+          "post": "arrays-on-small-devices",
+          "pr": "208"
         },
         {
           "id": "arraymancer-bridge",
@@ -1288,6 +1415,17 @@
         "beside": "2",
         "post": "a-sound-as-a-picture",
         "pr": "126"
+      },
+      {
+        "id": "side-few-numbers",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "A picture in few numbers",
+        "what": "Proposed by The plan for linear algebra. A singular value decomposition writes a picture as a sum of simple ones, each a column times a row, the most important first. Move a slider on the page and see how few of them are enough, for a drawing, for a mosaic, and for noise, which never gets simple. It is the shortest way to see what a decomposition is for.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
       },
       {
         "id": "side-telephone-keys",
