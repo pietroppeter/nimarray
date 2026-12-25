@@ -611,7 +611,8 @@
           "title": "Which piece of SciPy",
           "what": "Two or three candidates, each tried as a formula typed with nimarray before one is chosen: a distribution of scipy.stats with the functions of scipy.special it stands on (the gamma function, which Iverson's examples needed too), an integration from scipy.integrate, and one more the research finds. scipy.signal needs `fft`, so it waits for linear algebra and Fourier transforms. What each would test of the array, how large it is, its licence, and where the formulas that skip a missing number belong (decision 0057, proposed).",
           "done_when": "The post ships with the candidates tried on the three targets, a recommendation, and the choice.",
-          "status": "planned"
+          "owner": "Choose a first piece of SciPy",
+          "status": "started"
         },
         {
           "id": "fits-reference",
