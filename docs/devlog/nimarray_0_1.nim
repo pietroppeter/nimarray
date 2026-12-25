@@ -90,9 +90,9 @@ In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask 
 
 **4. The fall.** All the flakes in the air are arrays too: where they are, and how near. One step moves them all, sixty times a second.
 
-- **Down**, each keeps its speed. Plate-like crystals do: their speed down changes by 1 to 3% while they fall, their speed sideways by much more.
+- **Down**, each keeps its speed. Star-shaped crystals nearly do. Masahiro Kajikawa dropped real ones in still, cold air and photographed them from two sides: the speed down varied by 1 to 3%, and the speed sideways by 5 to 20% of the speed down.
 - **Sideways**, the wind is Perlin's noise, a random number that changes smoothly, here with the height and the time. So flakes at one height feel the same gust.
-- **Each swings** in its own time, leans into its swing, and turns slowly.
+- **Each swings** in its own time, leans into its swing, and turns slowly. In Kajikawa's photographs an unsteady crystal drifts along a line, swings in a zigzag, or turns while it draws an ellipse or a spiral. The ones that swing do not turn: doing both is our liberty.
 - **Near flakes** are larger, faster and more solid than far ones.
 """ & codeOf("snowfall.nim", "noise", "swing", "fall") & """
 
@@ -103,8 +103,8 @@ In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask 
 **References**
 
 - The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005. The changing weather is his idea too. Taking it from a text is ours.
-- How crystals fall: Masahiro Kajikawa, [*Observations of the Falling Motion of Plate-Like Snow Crystals, Part I*](https://www.jstage.jst.go.jp/article/jmsj1965/70/1/70_1_1/_article/-char/en), 1992. The unsteady ones swing, or turn in a spiral. We read its abstract.
-- The noise: Ken Perlin, [*Improving Noise*](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), 2002, for the smooth way from one slope to the next.
+- How crystals fall: Masahiro Kajikawa, [*Observations of the Falling Motion of Plate-Like Snow Crystals, Part I*](https://www.jstage.jst.go.jp/article/jmsj1965/70/1/70_1_1/_article/-char/en), 1992. The speeds are in its section 3.3, the ways to fall in 3.1.
+- The noise: Ken Perlin, [*Improving Noise*](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), 2002. The smooth way from one slope to the next is the curve of its section 3, 6t⁵ − 15t⁴ + 10t³, which starts and ends without a jolt.
 """
 
 nbText: """
