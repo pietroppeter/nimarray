@@ -650,7 +650,9 @@
           "what": "`scipy.optimize.elementwise`, whole: `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum`, with the loop they share, which takes the problems that are done out of the arrays. Recommended by Which piece of SciPy, and Pietro may still choose another. That post has `find_root` working (docs/devlog/data/which_piece_of_scipy/roots.nim): start from it. Written on arrays as a user would write it, with SciPy's values. It lives in examples/scipy/ (decision 0067, proposed); its cases go in tools/fits.py first.",
           "done_when": "On the three targets: SciPy's bits for functions that only use + - * /; with a `sin` or an `exp`, the answers within a few units in the last place (how often it asked may differ by one). The post says what the library lacked or made awkward.",
           "owner": "Build SciPy's root finder family",
-          "status": "started"
+          "status": "done",
+          "post": "many-searches-at-once",
+          "pr": "PRNUM"
         },
         {
           "id": "logistic-regression",
@@ -670,7 +672,7 @@
           ],
           "kind": "research",
           "title": "Where a fit spends its time",
-          "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
+          "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. In JavaScript, look also at the copies of lists of positions when a mask or an array of positions picks (`truesOf`, `wholeNumbers`): almost a fifth of the time in Many searches at once. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
           "done_when": "The post ships with the times and how they were taken, and the step What to borrow has the list.",
           "status": "planned"
         },
@@ -678,7 +680,7 @@
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at the usage phase",
-          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`.",
+          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`. From Many searches at once: an argument that may be left out has no value to stand for it (a NaN with no axes does, in examples/scipy/elementwise.nim); and a plain number does not go where a function wants an array, so a start is typed `asarray(0.0)`, which is float64 also beside float32.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
           "status": "planned"
         }

@@ -58,6 +58,10 @@ NumPy (https://github.com/numpy/numpy), BSD-3-Clause
 
 SciPy (https://github.com/scipy/scipy) and xsf (https://github.com/scipy/xsf), BSD-3-Clause
 
+  examples/scipy/elementwise.nim
+    is a port of scipy/optimize/_elementwise.py, _chandrupatla.py and _bracket.py, and of the loop of
+    scipy/_lib/_elementwise_iterative_method.py.
+
   docs/devlog/data/which_piece_of_scipy/roots.nim
     ports a part of scipy/optimize/_chandrupatla.py and scipy/_lib/_elementwise_iterative_method.py.
 
