@@ -634,7 +634,7 @@
           ],
           "kind": "build",
           "title": "An optimiser",
-          "what": "L-BFGS on arrays, in the form the research chose (How an optimiser stops; decision 0069, proposed): the textbook's two loops over the last ten steps, with SciPy's own search and stopping rules, no bounds, asked where to look and told what is there. A first draft is docs/devlog/data/how_an_optimiser_stops/walk.nim and search.nim. Beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many).",
+          "what": "L-BFGS on arrays, in the form the research chose (How an optimiser stops; decision 0069, proposed): the textbook's two loops over the last ten steps, with SciPy's own search and stopping rules, no bounds, asked where to look and told what is there. A first draft is docs/devlog/data/how_an_optimiser_stops/walk.nim and search.nim. Beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -657,7 +657,7 @@
           ],
           "kind": "build",
           "title": "A logistic regression, in scikit-learn's style",
-          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding.",
+          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. From the side quest Watch a line learn: the textbook loss, `y * log(p) + (1 - y) * log(1 - p)`, gave NaN in an ordinary fit once a point was very far from the line; `mean(logaddexp(0.0, z) - y * z)` does not. And when a line can part the classes there is no lowest place without a penalty: such points test nothing without one.",
           "done_when": "As many steps as scikit-learn and coefficients within 1e-6 of the largest for the fits that arrive within its 100 steps, and no further from the lowest point than the slope and the reach allow (decision 0069, proposed), on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -676,7 +676,7 @@
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at the usage phase",
-          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays).",
+          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
           "status": "planned"
         }
@@ -1337,7 +1337,25 @@
         "what": "Proposed by Two ways from here. A logistic regression on points the reader puts on the page with a finger: the line moves while it learns, one step of gradient descent at a time, with nimarray compiled for the browser. A small first look at the usage phase.",
         "done_when": "The post ships, the regression runs in the page, and it says what it taught nimarray.",
         "owner": "Watch a line learn from points",
-        "status": "started"
+        "status": "done",
+        "post": "watch-a-line-learn",
+        "pr": "154"
+      },
+      {
+        "id": "side-too-big-a-step",
+        "kind": "side",
+        "title": "A step too big",
+        "what": "Proposed by Watch a line learn. With steps of 20 a logistic regression jumps between two lines for ever; with 22 it no longer repeats every second step, and with 25 eight steps showed no pattern. Draw where it lands for every length of step, thousands of regressions at once in one array, and see whether the picture of order turning into chaos is hiding there. The points and the step are in docs/devlog/data/watch_a_line_learn/.",
+        "done_when": "The post ships, its picture is computed by nimarray, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-own-columns",
+        "kind": "side",
+        "title": "Let it find its own columns",
+        "what": "Proposed by Watch a line learn, where the line bends because it was given squares. A small neural network makes its own columns and learns them with the same walk: two layers, the gradient worked out by hand and checked by nudging, on the board of that post.",
+        "done_when": "The post ships, the network learns in the page, and it says what it taught nimarray.",
+        "status": "planned"
       },
       {
         "id": "side-buddhabrot",
