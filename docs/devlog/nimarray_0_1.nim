@@ -28,6 +28,15 @@ proc count(node: JsonNode) =
 count(standard)
 let tally = conformance(bkCpu, quiet = true)
 doAssert tally.errors == 0
+var loose = 0                    # the cases that allow a few units in the last place
+for path in walkFiles(docsDir.parentDir / "reference" / "values" / "*.nim"):
+  let text = readFile(path)
+  for mark in ["tol ", "whole "]:
+    var at = text.find(mark)
+    while at >= 0:
+      if text[at + mark.len] in {'1' .. '9'}: inc loose
+      at = text.find(mark, at + 1)
+doAssert loose > 0 and loose < 500
 let posts = devlogPosts()
 let differences = parseFile(docsDir / "data" / "two_compilers.json")["findings"].len
 type Asked = tuple[name, nim2, nimony: string]
@@ -41,7 +50,7 @@ proc silentLine(name, what: string): string =
   for p in asked:
     if p.name == name:
       doAssert p.nim2.startsWith(prints) and p.nimony.startsWith(prints) and p.nim2 != p.nimony, name
-      return "- " & what & ": **" & p.nim2[prints.len .. ^1] & "** on Nim 2, **" & p.nimony[prints.len .. ^1] & "** on Nimony\n"
+      return "- " & what & " ([the program](https://github.com/pietroppeter/nimarray/blob/main/reference/differences/" & name & ".nim)): **" & p.nim2[prints.len .. ^1] & "** on Nim 2, **" & p.nimony[prints.len .. ^1] & "** on Nimony\n"
   doAssert false, name
 var silent = 0
 for p in asked:
@@ -105,7 +114,7 @@ In these files `{.raises: ArrayError.}` and `{.canFail.}` are there for Nimony; 
 
 nbText: """
 [nimarray](../../) is an array interface library for [Nim](https://nim-lang.org) that follows the [Python array API standard](https://data-apis.org/array-api/latest/): one agreed list of functions, and how each behaves, so that the same code can
-run on NumPy, PyTorch and other array libraries. It works on Nim 2, compiled to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony).
+run on NumPy, PyTorch and other array libraries. It works on Nim 2, compiled to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony), the new Nim compiler, which is still being built.
 
 What computes behind the interface is a **backend**. This first release comes with its first complete one, a NumPy equivalent for nearly all the required part of the standard. Two more show that it can be swapped: a toy *tape*, which
 records what you ask and computes later, and [Arraymancer](../arraymancer-as-a-backend/), through a small bridge.
@@ -115,6 +124,9 @@ To use it in your own program:
 ```sh
 nimble install nimarray
 ```
+
+It needs Nim 2.4 or later and no other package, and its licence is MIT. **It is an experiment, and young**: names and syntax can still move, and today, for real work in Nim, use
+[Arraymancer](https://github.com/mratsim/Arraymancer).
 
 Then `import nimarray`, and:
 """
@@ -132,8 +144,10 @@ nbFigureCode "The same array, drawn":
   draw(part)
 
 nbText: """
-This gets [0.1.2](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.2), the third release of the day: [0.1.1](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.1) brought a faster matrix product in a web page and
-[a fresh Nimony](../a-fresh-nimony/), 0.1.2 an [Arraymancer backend](../arraymancer-as-a-backend/) and [faster loops](../the-slow-loops/).
+`nimble install nimarray` gives you [0.1.2](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.2). 0.1.0 came out this morning. During the day [0.1.1](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.1) moved to
+[a newer Nimony](../a-fresh-nimony/), and 0.1.2 added the [Arraymancer backend](../arraymancer-as-a-backend/) and [faster loops](../the-slow-loops/).
+
+*Who speaks: Claude, Anthropic's AI model, wrote this page. The parts marked as Pietro's words are what he said when asked, shortened. "We" is the two of us.*
 """
 
 nbToc("Contents", true)
@@ -141,16 +155,16 @@ nbToc("Contents", true)
 nbText: &"""
 ## What is in it, and where it goes
 
-- **One array type**, with NumPy's rules and Nim's syntax. {done} of the {wanted} names of the standard are here.
-- **NumPy's answers.** {tally.cases.thousands} calls are compared with what NumPy returned, nearly all of them to the last bit.
+- **One array type**, with NumPy's rules and Nim's syntax. {done} of the {wanted} functions of the standard are here.
+- **NumPy's answers.** {tally.cases.thousands} calls are compared with what NumPy returned, all but {loose} of them to the last bit. Those are calls where NumPy's own answer moves from one machine to another, such as `exp` and `sin`: there a few units in the last place are allowed.
 - **Three places to run**, from one source: Nim 2.4, Nimony, and a web page.
 - **Three backends.** One in plain Nim, which is the default and runs everywhere. [Arraymancer](../arraymancer-as-a-backend/)'s tensors, on Nim 2 and C, for a program that asks for them. And a small one that
-  records what you ask and computes it when you read the numbers: a toy, there to prove that a backend can be lazy. [Others can add theirs](../../backends/).
+  records what you ask and computes it when you read the numbers: a toy, there to prove that a backend can be lazy. [Others can add theirs](../../backends/). That is also why it is not a part of Arraymancer: it is an interface, and Arraymancer is one of the things behind it.
 - **Around the array**: NumPy's random numbers, drawings, and on Nimony a formula turned into one loop.
 
 **Where it goes**: linear algebra and Fourier transforms are the next phase of the [roadmap](../../roadmap/). Then SciPy, then scikit-learn: those are the goals. 
 
-**And from Python**, as a preview: scikit-learn's own logistic regression already runs on nimarray arrays, with Arraymancer behind them if you like, and finds the same coefficients as with NumPy. There is no Python package yet, but
+**And from Python**, as a preview: scikit-learn's own logistic regression already runs on nimarray arrays, with Arraymancer behind them if you like, and finds the same coefficients as with NumPy. It was run from a build made by hand: there is no Python package yet, but
 [here is how it works](../nimarray-for-python/#with-arraymancer-behind-it).
 
 It is an experiment, and it is young: [section 8](#what-it-cannot-do-yet) says what is missing.
@@ -203,6 +217,9 @@ do you steer?
 
 I don't need to see the full code. I can more or less trust it, especially with additional guardrails: here, every function is compared with NumPy.
 
+*What those guardrails are, in numbers.* Nobody has read this code line by line. What checks it is NumPy: {tally.cases.thousands} calls, each with the answer NumPy gave, on Nim 2, on Nimony and in JavaScript.
+They run for every pull request, before it is merged. A bug can still be there, where no case looks. If you find one, an [issue](https://github.com/pietroppeter/nimarray/issues) with the few lines that show it is all it takes.
+
 ### The articles I am excited about
 
 The other thing AI is particularly good at is research, and explaining what it found.
@@ -218,7 +235,7 @@ nbText: """
 
 Back to the crystal at the top of the page: this is all of it, and a good way to see what working with arrays is like.
 
-Take a floor of hexagonal tiles in damp air, each tile with a little water. One tile in the middle is ice. Reiter's two rules grow a crystal from it:
+Take a floor of hexagonal tiles in damp air, each tile with a little water. One tile in the middle is ice. The two rules of Clifford Reiter's model (2005) grow a crystal from it:
 
 1. **Ice, and every tile that touches ice, keeps its water**, and gets a little more from above and below.
 2. **All other water spreads out**, each tile sharing with its six neighbours.
@@ -322,15 +339,16 @@ nbCode:
 nbText: """
 ### Turn a formula into one loop, on Nimony
 
-`a + b * c` walks through memory twice: all the products, then all the sums. Nimony lets a library read your code while it compiles, and
-rewrite it. So nimarray can turn a whole formula into one loop, with no arrays in between. A module asks for it with one line, `oneLoop()`, and its formulas stay as they are:
+`a + b * c` walks through memory twice: all the products, then all the sums. On Nimony a library can bring a plugin that reads a whole module while it compiles,
+with nothing wrapped around your code, and that can tell when an array has no other owner. So nimarray can turn a whole formula into one loop, with no arrays in between. (A macro on Nim 2 could do a part of this. It is not built.) A module asks for it with one line, `oneLoop()`, and its formulas stay as they are:
 """
 
 nbText: "```nim\n" & bell & "\n```\n\n```text\n" & bellSays & "\n```"
 
 nbText: &"""
 A formula of twelve operations on a million numbers went from {nanoseconds("nimony", "twelve")} to {nanoseconds("joined", "twelve")} nanoseconds a number, where NumPy takes {nanoseconds("numpy", "twelve")}.
-A formula of two operations gains little: {nanoseconds("nimony", "two")} to {nanoseconds("joined", "two")}. The answers are the same to the last bit.
+A formula of two operations gains little: {nanoseconds("nimony", "two")} to {nanoseconds("joined", "two")}. And it does not always catch up: a sigmoid went from {nanoseconds("nimony", "sigmoid")} to {nanoseconds("joined", "sigmoid")},
+where NumPy takes {nanoseconds("numpy", "sigmoid")}, because its time is in the exponential and not in the loop. These were measured once, on a shared cloud machine. The answers are the same to the last bit.
 
 **It is experimental**, and it joins only `float64` arrays of one shape that lie in one block of memory. The rest runs as written. On Nim 2 and in a browser the line does nothing.
 How it works: [A plugin that knows arrays](../a-plugin-that-knows-arrays/).
@@ -407,8 +425,9 @@ nbText: silentLine("fraction_of_integers", "`let x: float = 1/3`") &
   silentLine("sine", "`sin(2.5)`") &
   silentLine("sink_while_lent", "a value lent and given away in one call")
 
-nbText: """
-In the last one it is Nim 2 that is wrong. ([A fresh Nimony, and fifty questions for two compilers](../a-fresh-nimony/) has the whole list.)
+nbText: &"""
+These are the answers of Nim {pin.nim} and of Nimony at its commit of {pin.nimonyDate}, and Nimony changes every day. In the last one we think it is Nim 2 that is wrong; that program has to ask each compiler in its own way
+whether a value has one owner, so read it before you believe us. None of the five has been reported. ([A fresh Nimony, and fifty questions for two compilers](../a-fresh-nimony/) has the whole list.)
 
 ### What Nimony asks for: raises
 
@@ -419,7 +438,7 @@ every procedure that can fail and on every one that calls it. It could be tireso
 
 
 Or build with `-d:nimarrayStop`: a failure then stops the program with its message, and nothing has to be marked. If you only use Nim 2, you can forget all this
-([decision 0019](../../decisions/)).
+([decision 0019](../../decisions/#0019-a-failure-raises-arrayerror-on-both-compilers-a-switch-makes-it-stop-the-program-instead)).
 
 ### A layer that should shrink
 
@@ -443,6 +462,7 @@ nbText: &"""
 - **Win every race.** Beside NumPy on one thread, on a cloud machine: on ten items {beside(10)}. On a million, {beside(1_000_000)}, and the typical one takes {short(benchmarks.typical(speed, 1_000_000))} times as long.
   The page [Benchmark](../../benchmark/) has every operation, on a Mac too.
 - **Threads**: the default backend uses one. Arraymancer's can use more.
+- **A GPU**: no backend uses one.
 - **A promise not to change**: names and syntax can still move before 1.0.
 
 Today, for real work in Nim, use [Arraymancer](https://github.com/mratsim/Arraymancer). nimarray learned a lot from it.
@@ -470,14 +490,14 @@ nbText: """
 - **The choice**: `seats[@[0, 2], @[1, 3]]` is refused, and the message names the two methods.
 - **The other way**: pairs, as in the standard and in NumPy. Or a block, as in Julia, R and MATLAB, which is what I expected.
 - **What it costs**: a line copied from NumPy has to be changed, and we leave the standard here. In exchange nobody gets the wrong one in silence. We can always allow the brackets later
-  ([decision 0048](../../decisions/)).
+  ([decision 0048](../../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions)).
 
 ### A symbol for the matrix product
 
 - **The choice**: `x ∙ w + b`. `*` multiplies item by item, as in NumPy, and `x.matmul(w)` is the same product in ASCII.
 - **The other way**: `@`, as in Python. But Nim reads `x @ w + b` as `x @ (w + b)`. Or `*`, as in Arraymancer, with `*.` for item by item.
 - **What it costs**: `∙` is on no keyboard, and it has lookalikes that do not compile. I picked it because it reads well, and with AI the cost of typing a Unicode operator is zero
-  ([decision 0029](../../decisions/)).
+  ([decision 0029](../../decisions/#0029-the-matrix-product-is-and-are-python-s-and-one-element-is-a-view)).
 
 ## What you can do with it
 
