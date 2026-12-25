@@ -28,7 +28,7 @@
   source: BvMy24MTmbtB9hqjSGZ7fa
 - at: 2026-12-23 18:48
   phase: 0
-  about: stage
+  about: framework
   context: "Asked which environment, model and repository to use."
   decision: "The newest model for everything, the repository is called nimarray, and it gets a setup like nimaki, gleam-in-nim, tabelline and nanuq."
   kind: start
@@ -46,7 +46,7 @@
   source: 5czfgdqzs4cg3Lh6X1kg2n
 - at: 2026-12-23 18:53
   phase: 0
-  about: stage
+  about: framework
   context: "A card with ways to set up the repository. The recommended one copied the parts of nimaki by hand, with the Array API standard and NumPy's values as the reference and decision records for the design."
   decision: "nimaki's stage, without OpenSpec."
   kind: rule
@@ -198,7 +198,7 @@
   toward: show
 - at: 2026-12-23 21:11
   phase: 0
-  about: concepts
+  about: targets
   context: "Nim 2 compiles a concept that refines another and ignores the parent's requirements; the thread proposed spelling every requirement out."
   decision: "Ok."
   kind: design
@@ -213,7 +213,7 @@
   corrects: "the look's primary colour"
 - at: 2026-12-23 21:39
   phase: 0
-  about: stage
+  about: framework
   context: "The stage's pull request was green and reviewed page by page."
   decision: "Merged it himself."
   kind: review
@@ -238,7 +238,7 @@
   source: RLydDZ388MJsFP11piqBaW
 - at: 2026-12-23 22:57
   phase: 0
-  about: referee
+  about: reference
   context: "A card: what 'the same value as NumPy' means where NumPy's own value moves between machines."
   decision: "The same bits; a tolerance only where NumPy moves, with the measurement kept."
   kind: design
@@ -254,7 +254,7 @@
   record: "0010"
 - at: 2026-12-24 04:56
   phase: 0
-  about: dtype
+  about: dtypes
   context: "Seven open questions after the research posts, answered in one line."
   decision: "The element type is a dtype read at run time, not part of the array's type."
   kind: design
@@ -264,7 +264,7 @@
   source: 7gZ7cTUkPURLJuS2wmEii7
 - at: 2026-12-24 04:56
   phase: 0
-  about: the standard's gaps
+  about: reference
   context: "One of seven questions answered together. What to do where the standard says nothing."
   decision: "Follow NumPy where the standard is silent, and refuse uint64 with a signed integer, as suggested."
   kind: design
@@ -300,7 +300,7 @@
   source: 7gZ7cTUkPURLJuS2wmEii7
 - at: 2026-12-24 05:01
   phase: 0
-  about: assignment
+  about: arrays
   context: "Quiz on whether b = a copies or shares. The first question was open and hard to answer; the second gave two concrete bugs and the fact that slices already share."
   decision: "b = a shares (he was already convinced)."
   kind: design
@@ -311,7 +311,7 @@
   source: KshskS3JJtMhrmLiczk3Zg
 - at: 2026-12-24 05:03
   phase: 0
-  about: assignment
+  about: arrays
   context: "Third round: with sharing, Nim's let no longer protects the numbers. Three options to react to."
   decision: "Both an explicit copy and a way to mark an array read-only."
   kind: design
@@ -320,7 +320,7 @@
   source: QYT9ZMuvz2d31TMD6mUDGQ
 - at: 2026-12-24 05:09
   phase: 0
-  about: assignment
+  about: arrays
   context: "The coordinator corrected itself: the standard leaves sharing open because some backends cannot share. Two readings offered."
   decision: "Sharing is promised by the reference implementation only, as he had guessed; and functions never change their arguments."
   kind: design
@@ -329,7 +329,7 @@
   source: Vj9NFfk487nayXcFJuLvZr
 - at: 2026-12-24 05:09
   phase: 0
-  about: dtype
+  about: dtypes
   context: "Two records went beyond his words: only the standard's dtypes, and a type mismatch found when the program runs."
   decision: "Accepted both."
   kind: design
@@ -538,7 +538,7 @@
   source: WCJz8RxhtNTXEKsHqqZPHp
 - at: 2026-12-24 08:18
   phase: 1
-  about: the array type
+  about: arrays
   context: "Decision 0018: one Array type, concepts only inside the library. He was not convinced: concepts also listed the allowed operations. The post gained a section showing where each list lives."
   decision: "Accepted, once he saw nothing is lost and that it follows from his own choice of a backend at run time."
   kind: design
@@ -578,7 +578,7 @@
   source: WQn3RUetFcm5ypusj7LSGE
 - at: 2026-12-24 08:41
   phase: 1
-  about: read-only
+  about: arrays
   context: "NumPy's read-only flag does not stop a write through another name, which is what he had asked for. A card."
   decision: "Read-only is on the numbers: a.writeable = false locks the buffer for every name, for good."
   kind: design
@@ -631,7 +631,7 @@
   corrects: "the agent's example"
 - at: 2026-12-24 09:45
   phase: 1
-  about: labels and storage
+  about: scope
   context: "The research on where arrays are used met xarray and Zarr."
   decision: "Research whether parts of xarray and Zarr belong in nimarray."
   kind: start
@@ -647,7 +647,7 @@
   corrects: "the colours of the kinds"
 - at: 2026-12-24 10:16
   phase: 1
-  about: labels and storage
+  about: scope
   context: "The research found that xarray and Zarr are layers around an array, not parts of one. A card."
   decision: "xarray and Zarr stay out of the array; two side quests cover named axes and a reader for a weather store."
   kind: design
@@ -657,7 +657,7 @@
   source: 6WWpjjkot2wgPkSriSTfuH
 - at: 2026-12-24 10:20
   phase: 1
-  about: cpu backend
+  about: arrays
   context: "The CPU backend made three choices that touch the interface: strides count items, one element is a Scalar, an Array is a reference. A card."
   decision: "Accepted all three."
   kind: design
@@ -666,7 +666,7 @@
   source: Lcc5RXELZJjZTk2RVDRsib
 - at: 2026-12-24 10:20
   phase: 1
-  about: cpu backend
+  about: arrays
   context: "The CPU backend keeps strides in items, NumPy in bytes."
   decision: "Asked why NumPy counts strides in bytes; the answer went in the post."
   kind: start

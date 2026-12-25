@@ -1,5 +1,6 @@
 # The classes of a human decision: what each word in the log means. Pietro chose them on
-# 24 December 2026 (decision 0044); changing a class is a change to this file and to the entries that use it.
+# 24 December 2026 (decision 0044). The words are the enums of tools/humandecisions.nim, and its
+# check wants each of them explained here, once.
 kinds:
   - name: start
     what: "Asks for something new: a step, a post, a page, a side quest, a piece of research."
@@ -51,3 +52,50 @@ towards:
     what: "Side quests: playful uses and history."
   - name: factory
     what: "How the work itself is run: the threads, the plan, the decisions."
+subjects:
+  - name: goal
+    what: "What nimarray is for."
+  - name: framework
+    what: "How the work is run: threads, plans, reviews, decisions."
+  - name: roadmap
+    what: "The phases, their steps and their order."
+  - name: access
+    what: "Repositories, hosts and environments."
+  - name: research
+    what: "What to find out before building."
+  - name: side quests
+    what: "The playful and historical detours."
+  - name: docs
+    what: "The user guide, the Reference, the pages for agents."
+  - name: posts
+    what: "How a devlog post is written."
+  - name: figures
+    what: "The figures and examples of a post."
+  - name: look
+    what: "The look of the site."
+  - name: arrays
+    what: "The array itself: its type, what it shares, how it is stored."
+  - name: dtypes
+    what: "What an array holds, and how one dtype becomes another."
+  - name: backends
+    what: "Where the numbers live, and who computes."
+  - name: operators
+    what: "The operators."
+  - name: brackets
+    what: "Reading and writing with an index."
+  - name: functions
+    what: "The functions, their names and their arguments."
+  - name: drawing
+    what: "Drawing an array."
+  - name: errors
+    what: "What happens when something fails."
+  - name: speed
+    what: "How fast it is, and what is done for it."
+  - name: reference
+    what: "The standard, NumPy, and how nimarray is compared with them."
+  - name: dependencies
+    what: "What the library borrows."
+  - name: targets
+    what: "The compilers and the places it runs on."
+  - name: scope
+    what: "What belongs in the library and what stays outside."

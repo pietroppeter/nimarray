@@ -272,7 +272,7 @@ nobody noticed how far the phase had drifted from it until Pietro did.
 ### What Pietro decided
 
 The [human decisions](../../human-decisions/) keep a record of what he decided. In phase 1 there
-are {decided.count(phase = 1)}, and {decided.count(phase = 1, weight = "own")} of them were his own: not a tap on what was recommended. The post
+are {decided.count(phase = 1)}, and {decided.count(phase = 1, weight = dwOwn)} of them were his own: not a tap on what was recommended. The post
 [The human decisions](../the-human-decisions/) reads them one by one. For this look back the
 useful part is what he had to say because no rule said it: *this phase has too much in it*,
 *how do others spell this?*, *does the milestone get its own step?* Each is now a rule, so

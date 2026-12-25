@@ -46,9 +46,10 @@ back at the first two phases.
 """
 
 nbNote("""
-Pietro chose the classes below on 24 December 2026. The rule for who records an entry, the
-thread that hears it, is in use and waits for his review ([decision 0044](../decisions/)).
-""", nkQuestion, "One point is open")
+Pietro chose the classes on 24 December 2026, and accepted the next day that each thread records
+the decisions it hears ([decision 0044](../decisions/)). The post that ends a phase lists and
+reviews the decisions of that phase.
+""", nkDone, "How it is kept")
 
 nbText: """
 ## The classes
@@ -60,7 +61,7 @@ entries have it; in italics, one of them.
 block:
   var list = ""
   for c in classes.kinds:
-    list.add "- **" & c.name & "** (" & $decisions.count(kind = c.name) & "). " & c.what & " *" & c.example & "*\n"
+    list.add "- **" & $c.name & "** (" & $decisions.count(kind = c.name) & "). " & c.what & " *" & c.example & "*\n"
   nbText: list
 
 nbText: """
@@ -71,7 +72,7 @@ what was recommended or already built.
 block:
   var list = ""
   for c in classes.weights:
-    list.add "- **" & c.name & "** (" & $decisions.count(weight = c.name) & "). " & c.what & " *" & c.example & "*\n"
+    list.add "- **" & $c.name & "** (" & $decisions.count(weight = c.name) & "). " & c.what & " *" & c.example & "*\n"
   nbText: list
 
 nbText: """
@@ -81,10 +82,10 @@ agent that recorded the entry, not something Pietro said.
 
 block:
   var towards = classes.towards
-  towards.sort(proc (a, b: Class): int = cmp(decisions.count(toward = b.name), decisions.count(toward = a.name)))
+  towards.sort(proc (a, b: Class[Toward]): int = cmp(decisions.count(toward = b.name), decisions.count(toward = a.name)))
   var list = ""
   for c in towards:
-    list.add "- **" & c.name & "** (" & $decisions.count(toward = c.name) & "). " & c.what & "\n"
+    list.add "- **" & $c.name & "** (" & $decisions.count(toward = c.name) & "). " & c.what & "\n"
   nbText: list
 
 nbText: """

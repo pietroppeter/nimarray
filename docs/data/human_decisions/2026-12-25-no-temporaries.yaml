@@ -1,7 +1,7 @@
 # Choices the step `no-temporaries` made for Pietro while he was away: open to his review.
 - at: 2026-12-25 00:20
   phase: 2
-  about: library
+  about: speed
   context: "Operators that take over their operands, as decision 0054 proposed, gave wrong numbers on Nim 2 when an array was lent and handed over in one line."
   decision: "On Nim 2 only an operand written as a call is written over, never one that has a name; Nimony keeps the way of decision 0054."
   kind: design
@@ -10,7 +10,7 @@
   record: "0058"
 - at: 2026-12-25 00:20
   phase: 2
-  about: library
+  about: backends
   context: "The recording backend copied its whole tape at each use of an array, and never forgot what it had computed."
   decision: "An array is one step of a shared tape; reading it keeps the numbers, and a tape a thousand steps long runs without being asked."
   kind: design

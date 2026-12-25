@@ -19,7 +19,7 @@ let classes = readClasses()
 let all = readFile(decisionsDir / "2026-12-23-phases-0-1.yaml").fromYaml(seq[HumanDecision], strict = true)
 
 func pct(part, whole: int): string = $((part * 100 + whole div 2) div whole) & "%"
-func own(ds: seq[HumanDecision], kind = ""): int = ds.count(kind = kind, weight = "own")
+func own(ds: seq[HumanDecision], kind = dkNone): int = ds.count(kind = kind, weight = dwOwn)
 
 var asked, sentBack, reversed: seq[HumanDecision]
 for d in all:
@@ -29,20 +29,20 @@ for d in all:
 
 var onPages, askedOk: int
 for d in sentBack:
-  if d.about in ["look", "figures", "posts"]: inc onPages
+  if d.about in [dsLook, dsFigures, dsPosts]: inc onPages
 for d in asked:
-  if d.weight == "ok": inc askedOk
+  if d.weight == dwOk: inc askedOk
 
-proc pick(at, about: string): HumanDecision =
+proc pick(at: string, about: Subject): HumanDecision =
   for d in all:
     if d.at == at and d.about == about: return d
-  doAssert false, "no entry at " & at & " about " & about
+  doAssert false, "no entry at " & at & " about " & $about
 
-let nOk = all.count(weight = "ok")
-let design = all.count(kind = "design")
-let designOk = all.count(kind = "design", weight = "ok")
-let rules = all.count(kind = "rule")
-let starts = all.count(kind = "start")
+let nOk = all.count(weight = dwOk)
+let design = all.count(kind = dkDesign)
+let designOk = all.count(kind = dkDesign, weight = dwOk)
+let rules = all.count(kind = dkRule)
+let starts = all.count(kind = dkStart)
 
 nbText: &"""
 ## The findings
@@ -56,9 +56,9 @@ went back over phases 0 and 1 to fill it. In about 22 hours there are **{all.len
   option offered or against the ones offered. {nOk} were an ok to what an agent recommended or
   had built.
 - **He leads on the work and is asked about the library.** Of the {rules} rules about how the
-  work is done, {all.own("rule")} are his own, and so are {all.own("start")} of the {starts}
+  work is done, {all.own(dkRule)} are his own, and so are {all.own(dkStart)} of the {starts}
   requests for something new. Of the {design} decisions about the design of the library,
-  {all.own("design")} are.
+  {all.own(dkDesign)} are.
 - **He sent something back {sentBack.len} times**, and {onPages} of them were about something he could
   see: a figure, a colour, a post without its code.
 - **He reversed himself {reversed.len} times**, always on the same day, a few minutes to about two
@@ -164,12 +164,23 @@ nbCode:
 nbText: """
 A field that is missing stays empty. With `strict = true` a field that the object does not
 have is an error, so a typing mistake such as `wieght` is caught. The rest is checked by
-`tools/humandecisions.nim`, in CI: the classes exist, the records exist, the date is a date,
-the text is still short. On two entries that are wrong on purpose:
+`tools/humandecisions.nim`, in CI. The classes are enums, so a word that is not one of them stops
+the reading, with the words there are:
 """
 
 nbCode:
-  let broken = readFile(here / "broken.yaml").fromYaml(seq[HumanDecision], strict = true)
+  try:
+    discard readYaml(here / "broken_kind.yaml", seq[HumanDecision])
+  except YamlError as e:
+    echo e.msg
+
+nbText: """
+Then the records exist, the date is a date, the text is still short. On an entry that is wrong on
+purpose:
+"""
+
+nbCode:
+  let broken = readYaml(here / "broken.yaml", seq[HumanDecision])
   for problem in problems(broken, readClasses()):
     echo problem
 
@@ -191,9 +202,9 @@ block:
     own, chose, ok, handed, total: int
   var rows: seq[Row]
   for c in classes.kinds:
-    rows.add Row(kind: "**" & c.name & "**", own: all.count(kind = c.name, weight = "own"),
-      chose: all.count(kind = c.name, weight = "chose"), ok: all.count(kind = c.name, weight = "ok"),
-      handed: all.count(kind = c.name, weight = "handed"), total: all.count(kind = c.name))
+    rows.add Row(kind: "**" & $c.name & "**", own: all.count(kind = c.name, weight = dwOwn),
+      chose: all.count(kind = c.name, weight = dwChose), ok: all.count(kind = c.name, weight = dwOk),
+      handed: all.count(kind = c.name, weight = dwHanded), total: all.count(kind = c.name))
   rows.sort(proc (a, b: Row): int = cmp(b.total, a.total))
   let t = tabella(rows):
     fmtMarkdown "kind"
@@ -202,9 +213,9 @@ block:
 
 block:
   var list = "What each means, with one of them:\n\n"
-  for c in classes.kinds: list.add "- **" & c.name & "**. " & c.what & " *" & c.example & "*\n"
+  for c in classes.kinds: list.add "- **" & $c.name & "**. " & c.what & " *" & c.example & "*\n"
   list.add "\nAnd the weights:\n\n"
-  for c in classes.weights: list.add "- **" & c.name & "**. " & c.what & " *" & c.example & "*\n"
+  for c in classes.weights: list.add "- **" & $c.name & "**. " & c.what & " *" & c.example & "*\n"
   nbText: list
 
 nbText: """
@@ -218,7 +229,7 @@ Five decisions were hard to place. They are the best test of the classes.
 """
 
 nbText: &"""
-1. **The dot.** {pick("2026-12-24 15:12", "operators").decision} It is an `ok`, because the card
+1. **The dot.** {pick("2026-12-24 15:12", dsOperators).decision} It is an `ok`, because the card
    recommended it. But seven minutes earlier he had rejected `@` and proposed a Unicode
    operator with an ASCII way beside it: the card only filled in which one. *The weight of one entry
    misses a decision made over several messages*; the entry before it, his own, has to be
@@ -226,12 +237,12 @@ nbText: &"""
 2. **A question that starts work.** He asked whether the roadmap was complete: a clarification, and
    the outlines of the later phases came out of it. Recorded as a `start`. The rule used here: a question goes in `asked` when
    a decision follows it, and is an entry when work follows it.
-3. **A leaning.** {pick("2026-12-24 12:58", "operators").decision} It is not a decision, and it is
+3. **A leaning.** {pick("2026-12-24 12:58", dsOperators).decision} It is not a decision, and it is
    recorded because it shows the way to the one that came two hours later.
-4. **A goal said in passing.** "{pick("2026-12-24 06:23", "goal").decision}" It was said while
+4. **A goal said in passing.** "{pick("2026-12-24 06:23", dsGoal).decision}" It was said while
    deciding about errors, and weighs more than the decision it came with. It is a `steer`, and
    it reads like a `rule`.
-5. **Grants.** The {all.count(kind = "grant")} entries of kind `grant` say little about his judgment. They could be left
+5. **Grants.** The {all.count(kind = dkGrant)} entries of kind `grant` say little about his judgment. They could be left
    out, and the kind with them. (Most approvals of hosts already are: only the first round is here.)
 """
 
@@ -257,10 +268,10 @@ this post: Pietro did not say it, and may read it another way.
 
 block:
   var towards = classes.towards
-  towards.sort(proc (a, b: Class): int = cmp(all.count(toward = b.name), all.count(toward = a.name)))
+  towards.sort(proc (a, b: Class[Toward]): int = cmp(all.count(toward = b.name), all.count(toward = a.name)))
   var list = ""
   for c in towards:
-    list.add "- **" & c.name & "** (" & $all.count(toward = c.name) & "). " & c.what & "\n"
+    list.add "- **" & $c.name & "** (" & $all.count(toward = c.name) & "). " & c.what & "\n"
   nbText: list
 
 nbText: &"""
@@ -282,7 +293,7 @@ steps were moved out of phase 1 when it grew too large; xarray stayed out.
 the proposal for the operators had skipped it, he stopped it and asked for a survey, and the matrix product
 ended with another symbol.
 
-**The factory.** {all.count(toward = "factory")} entries are about how the work is run, more than about any other
+**The factory.** {all.count(toward = dtFactory)} entries are about how the work is run, more than about any other
 direction: merging, planning, quizzes, pauses, retros, and this record.
 
 ## The reversals
@@ -293,7 +304,7 @@ Only {reversed.len}, all in phase 1:
 block:
   var list = ""
   for d in reversed:
-    list.add "- **" & d.about & "**, " & d.time & ". " & d.decision & " It reverses " & d.reverses & ".\n"
+    list.add "- **" & $d.about & "**, " & d.time & ". " & d.decision & " It reverses " & d.reverses & ".\n"
   nbText: list
 
 nbText: &"""
@@ -310,7 +321,7 @@ a tap: an `ok` is light in this way too.
 block:
   var list = ""
   for d in sentBack:
-    list.add "- " & d.corrects & " (" & d.about & ", `" & d.kind & "`)\n"
+    list.add "- " & d.corrects & " (" & $d.about & ", `" & $d.kind & "`)\n"
   nbText: list
 
 nbText: """
@@ -325,7 +336,7 @@ What he asked before deciding, in the order he asked:
 
 block:
   var list = ""
-  for d in asked: list.add "- " & d.asked & " *(" & d.about & ")*\n"
+  for d in asked: list.add "- " & d.asked & " *(" & $d.about & ")*\n"
   nbText: list
 
 nbText: """
@@ -351,6 +362,10 @@ nbNote("""
 Is this rule right: each thread records what it hears? The other way is that one thread
 collects everything once per phase, as this post did. That costs less while working, but
 it loses more: see the next section.
+
+**Pietro's answer**, 25 December 2026: each thread records what it hears. And the post that ends a
+phase has a short section that lists and reviews the decisions of that phase
+([decision 0044](../../decisions/)).
 """, nkQuestion, "For Pietro: who records")
 
 nbText: """
@@ -369,8 +384,7 @@ of the cards, not on every card. The times of decisions made in a thread are tho
 - A living page, [Human decisions](../../human-decisions/), built from the YAML files.
 - `tools/humandecisions.nim` reads and checks them, and CI runs the check.
 - yammy joins the dependencies of the pages. The library itself still depends on nothing.
-- Decision 0044 and a rule in AGENTS.md: the classes are chosen, who records an entry is in
-  use, and waits for his review.
+- Decision 0044 and a rule in AGENTS.md, both accepted.
 
 ## Sources
 

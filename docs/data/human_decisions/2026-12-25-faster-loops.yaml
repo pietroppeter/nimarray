@@ -1,7 +1,7 @@
 # Choices the step `faster-loops` made for Pietro while he was away: open to his review.
 - at: 2026-12-25 02:30
   phase: 2
-  about: library
+  about: speed
   context: "Every loop of the CPU backend checked each index, filled new memory with zeros first, and read a mask out of its backend."
   decision: "One check before a whole walk in every build, new memory that is not zeros, and masks that go to the backend as they are."
   kind: design
@@ -9,7 +9,7 @@
   record: "0061"
 - at: 2026-12-25 02:30
   phase: 2
-  about: library
+  about: functions
   context: "The brackets needed two requests with a name of their own: one item along an axis, and the items where a mask is true."
   decision: "They are called pick and takeWhere, and import nimarray gives them."
   kind: design

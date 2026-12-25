@@ -9,6 +9,7 @@
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards; `nbPostCard` is the
 ##   card of a devlog post, `kindTag(kind)` the tag of its kind, `nbKinds` their legend
 ## - `nbFold label: ...`: blocks folded away under a line to press
+## - `nbHumanDecisions phase`: the decisions Pietro took in a phase, for the post that ends it
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
 ##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
@@ -33,6 +34,7 @@ import tabelline
 import nimaki
 import nimarray/backend
 import nimarray/draw
+import ../tools/humandecisions
 export theme, os   # os: every page builds paths with `/`
 
 const
@@ -492,6 +494,29 @@ template nbFold*(tlabel: string, body: untyped) =
   nb.withContainer(fold):
     body
   nb.add fold
+
+proc phaseDecisions(phase: int): tuple[shown, folded: string, nFolded: int] =
+  let all = readDecisions()
+  let n = all.count(phase = phase)
+  doAssert n > 0, "no human decision is recorded for phase " & $phase
+  let (own, chose, ok, handed) = (all.count(phase = phase, weight = dwOwn), all.count(phase = phase, weight = dwChose),
+                                  all.count(phase = phase, weight = dwOk), all.count(phase = phase, weight = dwHanded))
+  const href = "../../decisions/"
+  result.shown = &"Phase {phase} has {n} [human decisions](../../human-decisions/): {own} of Pietro's own, " &
+    &"{chose} chosen among options, {ok} accepted as recommended, {handed} left to the agents.\n"
+  if own + chose > 0: result.shown.add "\n**Decided by Pietro**\n\n" & all.ofPhase(phase, {dwOwn, dwChose}, href)
+  if handed > 0: result.shown.add "\n**Left to the agents**\n\n" & all.ofPhase(phase, {dwHanded}, href)
+  (result.folded, result.nFolded) = (all.ofPhase(phase, {dwOk}, href), ok)
+
+template nbHumanDecisions*(tphase: int) =
+  ## The human decisions of a phase, one line each, read from the record: his own and the ones he
+  ## left to the agents in sight, the ones he accepted as recommended folded. For the post that
+  ## ends the phase, which adds in words what they say together (decision 0044).
+  let decided = phaseDecisions(tphase)
+  nbText decided.shown
+  if decided.nFolded > 0:
+    nbFold "Accepted as recommended (" & $decided.nFolded & ")":
+      nbText decided.folded
 
 # ------------------------------------------------------------------------------------- diagrams
 

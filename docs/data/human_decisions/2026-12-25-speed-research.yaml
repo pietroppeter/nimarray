@@ -1,7 +1,7 @@
 # A choice the step `speed-research` made for Pietro while he was away: open to his review.
 - at: 2026-12-24 23:50
   phase: 2
-  about: library
+  about: speed
   context: "How to make the loops fast: eleven libraries read, their ideas measured, two of them tried in a copy of the library."
   decision: "Loops over plain rows first, then an operator writes over an operand nobody else holds, then blocks for the tape; no loop joined at compile time, no vector instructions by hand."
   kind: design

@@ -1,0 +1,8 @@
+# A kind that does not exist, on purpose: the post shows how the reading stops.
+- at: 2026-12-24 11:27
+  phase: 1
+  about: brackets
+  context: "A card with two options."
+  decision: "None of them."
+  kind: api
+  weight: own

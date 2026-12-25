@@ -2,7 +2,7 @@
 # `handed`, until he reviews them).
 - at: 2026-12-25 00:15
   phase: 2
-  about: library
+  about: functions
   context: "APL puts any function in a sum, a running sum or a matrix product. nimarray, as the standard, names a few. Three of Iverson's examples needed a detour for it."
   decision: "No reduction or product that takes a function is proposed for the library: it is not in the standard, and a backend cannot run a function it does not know."
   kind: design
