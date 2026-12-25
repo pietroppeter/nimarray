@@ -83,6 +83,27 @@ nbInteractive("heal", firstPanel(), """
 one to try. Every turn is computed by nimarray in your browser, with the code of this post.
 """)
 
+nbHowMade """
+**1. The bay** is not a photograph. It is painted by nimarray from a column of heights and a row of places, back to front: the sky, the hills, the water, the lighthouse. Each `where` paints one thing over what is there:
+""" & codeOf("scene.nim", "scene") & """
+
+**2. The holes.** A hole is a mask, and a lost pixel is a NaN. A tap makes a disc; *lose 9 in 10* asks a random number for each pixel.
+""" & codeOf("scene.nim", "disc", "grains", "lose") & """
+
+**3. The healing** is `close`, then `settle`, both explained in the post, a turn or a few at each frame:
+""" & codeOf("app.nim", "turn") & """
+
+**4. The picture** has a light ground, and over it a path for each of 24 shades of dark, with one more in purple for what is missing:
+""" & codeOf("picture.nim", "shade", "pixels") & """
+
+**References**
+
+- The idea, and its name: [Inpainting](https://en.wikipedia.org/wiki/Inpainting), and Manuel M. Oliveira and others, [*Fast Digital Image Inpainting*](https://www3.cs.stonybrook.edu/~richard/docs/inpainting.pdf), 2001.
+- Settling: the [Jacobi method](https://en.wikipedia.org/wiki/Jacobi_method).
+- The random numbers are NumPy's: [The same random numbers](../the-same-random-numbers/).
+- The pixels: [paths in SVG](https://www.w3.org/TR/SVG2/paths.html).
+"""
+
 nbNote(&"""
 - **Most of a picture can go.** With nine pixels in ten lost, the sun, the hills and the lighthouse
   come back, blurred. A healed pixel is off by {g(nine.settled)} greys of 256 on average.
@@ -194,6 +215,18 @@ block:
   nbSvg(panels(list, 3, "The bay with half, nine in ten and 49 in 50 of its pixels lost, closed and settled"),
     &"""**From half a picture to almost none.** In the last line {rows * columns - most.lost} pixels of {rows * columns} are left, and you can still tell where the sun is. Closed looks like
 torn paper: each pixel that is left spreads until it meets the next. Settled looks like fog with a bright or dark point at each of them.""")
+
+  nbHowMade """
+These pictures and the three holes above come from the same runs. Each damage is healed once, when the page is built, and both halves of the healing are kept:
+""" & codeOf("", "heals") & """
+
+""" & codeOf("heal.nim", "heal") & """
+
+For the three holes, a square of 22 by 22 pixels is cut out of each result with a slice. Then `panels` puts the pictures side by side, each under its words, with the `pixels` of the first figure:
+""" & codeOf("picture.nim", "panels") & """
+
+**References**: those of the first figure, and `check.nim`, which compares the settled holes with the answer NumPy gives to the same equations.
+"""
 
 proc left(side: int): int =
   ## The share of the error of a square hole, in %, that is left after 100 turns.

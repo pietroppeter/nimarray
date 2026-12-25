@@ -854,6 +854,7 @@
         "done_when": "The post ships, its drawings are made by Nim when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
         "owner": "Visualize how arrays work",
         "status": "done",
+        "beside": "1",
         "post": "pictures-of-an-array",
         "pr": "25"
       },
@@ -865,6 +866,7 @@
         "done_when": "The post ships, its examples run when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
         "owner": "Explain why arrays exist",
         "status": "done",
+        "beside": "1",
         "post": "why-arrays",
         "pr": "32"
       },
@@ -876,6 +878,7 @@
         "done_when": "The post ships, its examples run when the page is built, the interactive ones run in a browser, and it says what it taught nimarray.",
         "owner": "Show why arrays have many dimensions",
         "status": "done",
+        "beside": "1",
         "post": "why-many-dimensions",
         "pr": "42"
       },
@@ -896,6 +899,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Tell the history of the first arrays",
         "status": "done",
+        "beside": "1",
         "post": "the-first-arrays",
         "pr": "73"
       },
@@ -916,6 +920,7 @@
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
         "status": "done",
         "owner": "Run Iverson's examples again",
+        "beside": "2",
         "post": "iversons-examples-run-again",
         "pr": "124"
       },
@@ -931,6 +936,7 @@
         "done_when": "The post ships, its code runs when the page is built, and it says whether such tests belong in the library's own.",
         "status": "done",
         "owner": "Run Iverson's proofs on random arrays",
+        "beside": "3",
         "post": "proofs-that-run",
         "pr": "155"
       },
@@ -969,6 +975,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Show Fortran 90's array language",
         "status": "done",
+        "beside": "2",
         "post": "fortran-90-in-plain-sight",
         "pr": "135"
       },
@@ -996,6 +1003,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Tell how NumPy started",
         "status": "done",
+        "beside": "1",
         "post": "how-numpy-started",
         "pr": "72"
       },
@@ -1008,6 +1016,7 @@
         "done_when": "The post ships and its code runs when the page is built.",
         "owner": "Play Game of Life on an array",
         "status": "done",
+        "beside": "1",
         "post": "game-of-life-on-an-array",
         "pr": "90"
       },
@@ -1020,6 +1029,7 @@
         "done_when": "The post ships and its code runs when the page is built.",
         "owner": "Draw the Mandelbrot set with arrays",
         "status": "done",
+        "beside": "2",
         "post": "a-mandelbrot-set-broadcast",
         "pr": "105"
       },
@@ -1049,6 +1059,7 @@
         "done_when": "The post ships with its measurements and how they were made.",
         "owner": "Measure whether smaller strides are faster",
         "status": "done",
+        "beside": "1",
         "post": "are-smaller-strides-faster",
         "pr": "76"
       },
@@ -1069,6 +1080,7 @@
         "done_when": "The post ships with its measurements and how they were made.",
         "owner": "Measure what a + b * c costs",
         "status": "done",
+        "beside": "1",
         "post": "what-does-a-plus-b-times-c-cost",
         "pr": "85"
       },
@@ -1102,6 +1114,7 @@
         "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught nimarray.",
         "status": "done",
         "owner": "Draw a spectrogram of a sound",
+        "beside": "2",
         "post": "a-sound-as-a-picture",
         "pr": "126"
       },
@@ -1194,6 +1207,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "status": "done",
         "owner": "Show how arrays handle missing values",
+        "beside": "2",
         "post": "a-number-that-is-not-there",
         "pr": "121"
       },
@@ -1206,6 +1220,7 @@
         "done_when": "The post ships, the healing runs in the page, and it says what it taught nimarray.",
         "owner": "Heal a picture with missing pixels",
         "status": "done",
+        "beside": "2",
         "post": "heal-a-picture",
         "pr": "134"
       },
@@ -1276,6 +1291,7 @@
         "done_when": "The post ships, the plugin runs on Nimony at the pin, and it says what it taught nimarray and the step faster-loops.",
         "owner": "Try a plugin that sees whole expressions",
         "status": "done",
+        "beside": "2",
         "post": "a-plugin-that-knows-arrays",
         "pr": "130"
       },
@@ -1298,6 +1314,7 @@
         "done_when": "The post ships with its measurements and how they were made.",
         "status": "done",
         "owner": "Measure what a small array costs",
+        "beside": "2",
         "post": "the-price-of-a-small-array",
         "pr": "118"
       },
@@ -1345,6 +1362,7 @@
         "done_when": "The post ships, the regression runs in the page, and it says what it taught nimarray.",
         "owner": "Watch a line learn from points",
         "status": "done",
+        "beside": "3",
         "post": "watch-a-line-learn",
         "pr": "154"
       },

@@ -8,6 +8,7 @@
 ##   `nkDone`, `nkWarning`, `nkQuestion`)
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards; `nbPostCard` is the
 ##   card of a devlog post, `kindTag(kind)` the tag of its kind, `nbKinds` their legend
+## - `nbPostDays posts`: the posts day by day, a tile each in the colour of its kind
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nbHumanDecisions phase`: the decisions Pietro took in a phase, for the post that ends it
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
@@ -844,7 +845,8 @@ proc devlogPosts*(): seq[Post] =
     if kind != pcFile or not path.endsWith(".nim") or path.splitFile.name == "index": continue
     let p = readPost(path)
     if p.slug.len > 0: result.add p
-  result.sort(proc (a, b: Post): int = cmp((b.day.format("yyyyMMdd"), b.letter), (a.day.format("yyyyMMdd"), a.letter)))
+  result.sort(proc (a, b: Post): int =
+    cmp((b.day.format("yyyyMMdd"), b.letter.len, b.letter), (a.day.format("yyyyMMdd"), a.letter.len, a.letter)))   # AA comes after Z
   for i in 1 ..< result.len:
     doAssert result[i].letter.len > 0 and (result[i].date, result[i].letter) != (result[i - 1].date, result[i - 1].letter),
       result[i].file & " and " & result[i - 1].file & ": two posts of " & result[i].date & " with the letter " &
@@ -853,6 +855,34 @@ proc devlogPosts*(): seq[Post] =
 func stamp*(p: Post): string =
   ## `12 Nov 2026 A`: the date and the letter that orders the posts of a day, as the cards show it.
   p.date & (if p.letter.len > 0: " " & p.letter else: "")
+
+newNbBlock(NbPostDays):
+  items: string
+  toHtml:
+    &"""<ol class="days" aria-label="The posts, day by day">{blk.items}</ol>"""
+
+proc addPostDays*(nb: var Nb, posts: seq[Post]) =
+  var items = ""
+  var i = posts.high               # the posts come newest first, a timeline goes the other way
+  while i >= 0:
+    let day = posts[i].day
+    if i < posts.high:
+      let quiet = (day - posts[i + 1].day).inDays - 1
+      if quiet > 0: items.add "<li class=\"quiet\">" & (if quiet == 1: "a day" else: $quiet & " days") & " without a post</li>"
+    var tiles = ""
+    var n = 0
+    while i >= 0 and posts[i].day == day:
+      let p = posts[i]
+      tiles.add &"""<a class="kind-tile {p.kind}" href="{p.slug}/" title="{esc(p.title)}" aria-label="{esc(p.title)}, {p.kind}">{esc(p.letter)}</a>"""
+      inc n
+      dec i
+    items.add &"""<li><span class="day">{posts[i + 1].date}<b>{n}</b></span><span class="tiles">{tiles}</span></li>"""
+  nb.add newNbPostDays(items = items)
+
+template nbPostDays*(tposts: seq[Post]) =
+  ## The posts as a timeline, for the devlog page: a row per day, the oldest first, and a tile per
+  ## post with its letter, in the colour of its kind and a link to it. Days without a post are one line.
+  nb.addPostDays(tposts)
 
 # -------------------------------------------------------------------------------------- the page
 
