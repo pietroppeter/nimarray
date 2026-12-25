@@ -1,0 +1,51 @@
+{
+ "about": "Counts for the post Which piece of SciPy: written by survey.py. Lines of code, without comments and docstrings.",
+ "scipy": {
+  "elementwise": {
+   "the loop": 156,
+   "find_root and find_minimum": 210,
+   "bracket_root and bracket_minimum": 303,
+   "the names a user sees": 101
+  },
+  "solve_ivp": {
+   "Runge-Kutta methods": 240,
+   "steps and solutions": 562,
+   "implicit methods": 650
+  },
+  "gamma": {
+   "gamma_gen": 98,
+   "every distribution's base": 2052,
+   "igam, gamma, lanczos in C++": 579,
+   "the table of igam": 186
+  }
+ },
+ "nimarray": {
+  "roots": 121,
+  "orbits": 102,
+  "gamma": 184
+ },
+ "uses_the_loop": [
+  "differentiate/_differentiate.py",
+  "integrate/_tanhsinh.py",
+  "optimize/_bracket.py",
+  "optimize/_chandrupatla.py",
+  "stats/_continued_fraction.py"
+ ],
+ "masked_writes_in_roots": 26,
+ "masked_reads_in_roots": 31,
+ "nan_policy": {
+  "functions wrapped": 67,
+  "lines of the wrapper": 442,
+  "in the elementwise files": 0,
+  "in solve_ivp": 0
+ },
+ "scikit_learn": {
+  "calls that skip NaN": 20,
+  "files that name the candidates": {
+   "find_root": 0,
+   "solve_ivp": 0,
+   "gammaln": 2,
+   "gammainc": 1
+  }
+ }
+}
