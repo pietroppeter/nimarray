@@ -376,6 +376,15 @@ proc broadcastTo*(a: ArraymancerArray; shape: seq[int]): ArraymancerArray {.canF
   if not ok: fail("the shape " & shapeText(shape(a)) & " does not broadcast to " & shapeText(shape))
   result = viewed(a, shape, strides, offset(a), true)
 
+proc diagonal*(a: ArraymancerArray; offset: int): ArraymancerArray {.canFail.} =
+  var row, column = 0
+  let shape = diagonalShape(shape(a), offset, row, column)
+  var strides = strides(a)
+  let across = strides.pop
+  let down = strides[^1]
+  strides[^1] = down + across
+  result = viewed(a, shape, strides, (if shape[^1] > 0: offset(a) + row * down + column * across else: offset(a)), a.readOnly)
+
 # ---- One item
 
 proc position(a: ArraymancerArray; index: openArray[int]): int {.canFail.} =

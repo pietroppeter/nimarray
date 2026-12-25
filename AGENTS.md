@@ -285,7 +285,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   the formulas that joined.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
-  NumPy's shape, strides, offset and sharing for 1720 chains of views, and
+  NumPy's shape, strides, offset and sharing for 1991 chains of views, and
   `tests/test_views.nim` compares all of them. A new kind of view adds its operation to both.
 - **A new array lies in memory in the order of its arguments**, as NumPy's `order='K'`
   (`memoryOrder` in `cpu.nim`): the sum of two transposed arrays is a transposed array, and so

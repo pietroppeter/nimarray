@@ -258,6 +258,25 @@ def build() -> r.Cases:
         c.add("matmul", f"{dt}/positive/4x5@5x3", {"x1": m1, "x2": m2}, **close("matmul"))
         v1, v2 = np.round(numbers("vecdot/1", dt, (3, 4)) * 4), np.round(numbers("vecdot/2", dt, (3, 4)) * 4)
         c.add("vecdot", f"{dt}/whole/3x4", {"x1": v1, "x2": v2})
+        # ---- the linalg extension: views and sums to the bit, powers of whole numbers too
+        z = numbers("linalg", dt, (2, 3, 4))
+        for offset in [0, 1, -1]:
+            for f in ["diagonal", "trace"]:
+                r.linalg(c, f, f"{dt}/2x3x4/{offset}", {"x": z, "=offset": offset})
+                r.linalg(c, f, f"{dt}/2x3x4-transposed/{offset}", {"x": z, "view": "transposed", "=offset": offset})
+        r.linalg(c, "outer", f"{dt}/3+4", {"x1": z[0, :, 0], "x2": z[1, 0]})
+        r.linalg(c, "cross", f"{dt}/4x3", {"x1": z[0].T, "x2": z[1].T})
+        r.linalg(c, "cross", f"{dt}/3x4+float32/0", {"x1": z[0], "x2": z[1].real.astype("float32"), "=axis": 0})
+        for n in [0, 1, 2, 3, 6]:
+            r.linalg(c, "matrix_power", f"{dt}/whole/{n}", {"x": np.round(z[:, :2, :2]), "n": n})
+        for p in [0, 1, 2, inf, -inf]:
+            for axis in [None, 1, (0, 2)]:
+                # the modulus moves by 2 between machines, as `abs`
+                r.linalg(c, "vector_norm", f"{dt}/2x3x4/{p}/axis-{r.axis_label(axis)}", {"x": z, "=axis": axis, "=ord": p},
+                         tol=0 if p in (0, 2) else 2)
+        r.linalg(c, "vector_norm", f"{dt}/2x3x4/3", {"x": z, "=ord": 3}, tol=4)
+        for p in r.MATRIX_NORMS:
+            r.linalg(c, "matrix_norm", f"{dt}/2x3x4/{p}", {"x": z, "=ord": p}, tol=0 if p == "fro" else 2)
         for number, label in [(1j, "complex")]:
             for d in ["bool", "int8", "int64", "uint8", "float32", "float64", "complex64", "complex128"]:
                 if dt == "complex128":

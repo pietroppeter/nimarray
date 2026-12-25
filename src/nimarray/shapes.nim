@@ -295,6 +295,29 @@ proc takeShape*(shape, indices: seq[int]; axis: int): seq[int] {.canFail.} =
     else: result.add shape[k]
     k = k + 1
 
+proc diagonalShape*(shape: seq[int]; offset: int; row, column: var int): seq[int] {.canFail.} =
+  ## The shape of the diagonals of the tables an array is made of (its last two axes): the axes before them stay, and
+  ## the length of the diagonal comes last. `row` and `column` say where a diagonal starts: `offset` above the main one,
+  ## or below it when negative. One outside the table has no items.
+  ##
+  ## ```nim
+  ## var row, column = 0
+  ## echo diagonalShape(@[5, 3, 4], 0, row, column), " ", diagonalShape(@[3, 4], -1, row, column), " ", row, " ", column
+  ## ```
+  ## ```text
+  ## @[5, 3] @[2] 1 0
+  ## ```
+  let n = shape.len
+  if n < 2: fail("diagonal of an array with " & $n & " axes: it takes at least two")
+  row = max(-offset, 0)
+  column = max(offset, 0)
+  result = @[]
+  var k = 0
+  while k < n - 2:
+    result.add shape[k]
+    k = k + 1
+  result.add max(min(shape[n - 2] - row, shape[n - 1] - column), 0)
+
 proc matmulShape*(a, b: seq[int]): seq[int] {.canFail.} =
   ## The shape of a matrix product: the last two axes are the matrices, `(n, k)` times
   ## `(k, m)` is `(n, m)`, and the axes before them broadcast. An array with one axis is a

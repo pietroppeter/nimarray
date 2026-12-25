@@ -199,6 +199,9 @@ request(code, list, "pickAt(a: Array; axis, at: int): Array {.canFail.}", "a.bk"
 request(code, list, "broadcastToAt(a: Array; shape: seq[int]): Array {.canFail.}", "a.bk", "capShaped",
   "result = Array(bk: $K, $f: broadcastToOn(a.$f, shape))",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
+request(code, list, "diagonalAt(a: Array; offset: int): Array {.canFail.}", "a.bk", "capShaped",
+  "result = Array(bk: $K, $f: diagonalOn(a.$f, offset))",
+  "result = a\nlacks($K, \"other shapes: read its values first\")")
 
 # Reduced
 request(code, list, "reduceAt(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool): Array {.canFail.}", "a.bk", "capReduced",
