@@ -1002,6 +1002,8 @@ One source compiles three ways.
 **For speed**, build with `-d:release`: without it the library's loops are several times slower. `-d:lto` beside it lets the C
 compiler look at the whole program at once, which takes a little off every operation on a small array.
 
+Leave `--infChecks` and `--nanChecks` off, as Nim has them: they stop a program at an infinity or a NaN, and arrays compute with both.
+
 **In a browser.** `nim js hello.nim` writes `hello.js` for a web page;
 `echo` goes to the browser's console. [The examples of this page run that way](#run-the-examples-here).
 

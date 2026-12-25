@@ -730,6 +730,7 @@
             "linalg-factor",
             "linalg-solve",
             "wide-product",
+            "table-by-vector",
             "borrowing"
           ],
           "side": [
@@ -883,6 +884,15 @@
           "status": "planned"
         },
         {
+          "id": "table-by-vector",
+          "kind": "build",
+          "title": "A table on its side, times a vector",
+          "what": "Found by the step What other backends changed for SciPy and scikit-learn: scikit-learn's LogisticRegression on nimarray takes about three times as long as on NumPy at 100,000 rows of 20, and most of the difference is one product, `X.T @ g`, a tall table turned on its side times a vector: about 12 times slower than NumPy's on one thread, where `X @ w` is about 1.4 times. The likely reason is that the loop goes along the rows of the turned table, which jump in memory; the same additions can be made in the order the numbers lie. Arraymancer does not help, since its backend gives thin products to nimarray's loop. A matrix product as wide as the processor keeps today's loop for thin products, so it does not cover this. The checks are docs/devlog/data/what_a_backend_brings/same_path.py and thin.py.",
+          "done_when": "Both `X @ w` and `X.T @ g` are timed before and after on C and in JavaScript, the referee finds the same bits, and the fit is timed again.",
+          "status": "started",
+          "owner": "Speed up table times vector"
+        },
+        {
           "id": "short-rows",
           "kind": "build",
           "title": "Short rows, and the other dtypes in a browser",
@@ -937,7 +947,8 @@
           "title": "QR, eigenvalues and singular values",
           "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "linalg-beyond",
@@ -1013,6 +1024,17 @@
       ],
       "steps": [
         {
+          "id": "backends-impact",
+          "kind": "research",
+          "title": "What other backends changed for SciPy and scikit-learn",
+          "what": "Asked by Pietro (25 December 2026): what the array backends brought to SciPy and scikit-learn, which benchmarks there are, and which people and organisations switched. From the sources, with who measured what on which machine, and a small measurement of our own on one processor, where nimarray and Arraymancer stand.",
+          "done_when": "The post ships, tells measurements from vendors' claims, names who switched with a source for each, and says what it changes for our plans on backends.",
+          "owner": "Research releasing nimarray for Python",
+          "status": "done",
+          "post": "what-a-backend-brings",
+          "pr": 209
+        },
+        {
           "id": "small-devices-research",
           "kind": "research",
           "title": "Arrays on small devices",
@@ -1022,6 +1044,26 @@
           "status": "done",
           "post": "arrays-on-small-devices",
           "pr": "208"
+        },
+        {
+          "id": "how-small",
+          "kind": "research",
+          "title": "How small can nimarray get?",
+          "what": "Asked by Pietro (25 December 2026): should small devices be kept in mind for our own backends? The smallest program with an array, compiled for a Cortex-M7: how large it is, what makes it so, what a build with fewer dtypes saves, and whether nimarray's tests pass there on an emulated processor. With it, the principle for our own backends (decision 0088).",
+          "done_when": "The sizes are measured, the tests run on an emulated Cortex-M7, and the principle is a decision.",
+          "owner": "Try nimarray on a Playdate",
+          "status": "done",
+          "post": "how-small-can-nimarray-get",
+          "pr": "211"
+        },
+        {
+          "id": "only-needed-loops",
+          "kind": "build",
+          "title": "Only the loops a program needs",
+          "needs": ["c-abi"],
+          "what": "Found by How small can nimarray get?: a program with every dtype is 344 KB on a Cortex-M7, and 137 KB with only float32, because a loop is chosen when the program runs and so all of them are linked. A switch with the list of dtypes a build keeps (-d:nimarrayDtypes=float32), tried there with a script; one check where an array gets its memory, so that a missing loop can never be asked for. Then see whether a list of operations is worth it. In the same step: asarray takes a list of float32, which today goes through float64.",
+          "done_when": "The switch is on the page Switches and tested on both compilers, a build with every dtype is the same as before, a dtype left out fails with a message that says so, and the sizes are measured again.",
+          "status": "planned"
         },
         {
           "id": "arraymancer-bridge",
@@ -1086,6 +1128,14 @@
          "status": "done",
          "owner": "Release nimarray 0.1 with a Christmas post",
          "pr": 177
+        },
+        {
+          "id": "python-doors",
+          "kind": "research",
+          "title": "The ways to offer a library to Python",
+          "what": "Asked by Pietro (25 December 2026), as research for uv-add-nimlang: what nimpy gives and costs beside ctypes, and the other ways there are (cffi, Python's stable ABI, HPy, nanobind and what they do that nimpy does not, a door for Nim written on the stable ABI). For each: what one writes, the time of a call, how it follows new versions of Python and the free-threaded one, how errors and arrays cross, how many wheels it takes. It starts from the two doors of the post nimarray for Python and from the two items on nimpy of the page Upstream debt, and looks for the cause of the crash.",
+          "done_when": "The post ships with each way tried on the same small Nim library, says when to take which, and lists what nimlang and nimpy could gain. Nothing is sent without Pietro's yes.",
+          "status": "planned"
         },
         {
          "id": "ready-made-libraries",
@@ -1787,10 +1837,21 @@
         "id": "side-playdate",
         "kind": "side",
         "title": "nimarray on a Playdate",
-        "what": "Asked by Pietro (25 December 2026), who has one. A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer nimarray has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
+        "what": "Asked by Pietro (25 December 2026). A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer nimarray has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
         "done_when": "The sizes are measured for the Cortex-M7, the snowflake grows the same crystal there (in an emulated processor, or on the console), and the post says how to try it and what it taught nimarray about small devices.",
         "owner": "Try nimarray on a Playdate",
-        "status": "started"
+        "status": "done",
+        "beside": "4",
+        "post": "a-snowflake-with-a-crank",
+        "pr": "211"
+      },
+      {
+        "id": "side-life-crank",
+        "kind": "side",
+        "title": "Life, with a crank that goes back",
+        "what": "Proposed by A snowflake with a crank. Conway's Life on the console's screen of 400 by 240 and in the page: a board of uint8, a crank that turns time forward and back, and the generations kept in one array with an axis for time. How many fit in the memory of a Playdate, and what a step costs there.",
+        "done_when": "The post ships, the board runs in the page and compiles for the console, and it says what it taught nimarray.",
+        "status": "planned"
       }
     ]
   }
