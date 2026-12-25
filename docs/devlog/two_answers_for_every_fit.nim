@@ -165,6 +165,18 @@ nbSvg(walkChart(@[Trace(name: "from scikit-learn's answer", colour: 0, points: t
                 "The distance of our walk from two answers. From scikit-learn's it falls to about 4e-4 and stays there. From the lowest point it falls to about 1e-16."),
       "How far our walk is from each answer, after every fourth step. Each label is ten thousand times smaller than the one above. **Measured from scikit-learn's answer, the walk seems to get stuck.** It did not: it went past it.")
 
+nbHowMade("""
+1. Two hundred steps of the walk above. After every fourth, `away` measures how far the coefficients are from each of the two answers.
+2. Each distance is a tile. Its height is the logarithm of the distance, so the same drop on the page is always the same number of digits gained.
+3. A walk that gains the same digits at every step draws a straight line, and one that is measured from the wrong place goes flat.
+
+The walk is the code just above the picture. This drew it:
+""" & codeOf("walk.nim", "walkChart") & """
+
+Going down the slope in steps of one size is gradient descent, which any textbook has. The data and both answers are the first case of
+[the file of regressions](https://github.com/pietroppeter/nimarray/blob/main/reference/scikit_learn/logistic_regression.nim).
+""")
+
 nbText: &"""
 With scikit-learn's coefficients alone, we would have looked for a mistake that is not there. Or we would have allowed a difference of one in a thousand,
 and then a real mistake in the fourth digit would pass. With the lowest point beside it, an optimiser can be asked for ten
