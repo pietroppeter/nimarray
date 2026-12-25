@@ -1,0 +1,172 @@
+{
+  "about": "What nimarray carries and another project could have (the page Upstream debt, docs/upstream.nim). `what` is one of the kinds, `state` one of the states below; `here` lists the files of this repository that hold it or work around it; `findings` are ids of two_compilers.json; `sent` is the link once it is sent.",
+  "kinds": {
+    "piece": "code of ours that would be better there",
+    "gap": "something missing there, worked around here",
+    "fault": "something that goes wrong there",
+    "question": "a difference that may be meant: to ask before calling it a fault"
+  },
+  "states": {
+    "noted": "known, and not yet something we could send",
+    "ready": "there is something to send: a small program that shows it, or code that runs here",
+    "sent": "the project has it",
+    "landed": "it is in, and our copy can go"
+  },
+  "targets": [
+    {
+      "name": "nimib", "url": "https://github.com/pietroppeter/nimib",
+      "why": "Every page of this site is a nimib notebook. What the pages needed was made here, or copied from a sister project, and the same code now lives in several repositories. The [plan for nimib-land](https://pietroppeter.github.io/claude-artifacts/nimib-land-plan/) has a phase for it, *Cool blocks*.",
+      "items": [
+        {"title": "The review mode", "kind": "piece", "state": "ready",
+         "what": "Select text on a page, comment, export the comments for an agent. It was written in tabelline as one module, to move to nimib as it is. nimaki, gleam-in-nim and claude-artifacts have copies too, and ours already differs: it says *page revision* and can name the library.",
+         "gives": "One copy to improve, and no script to copy it again.",
+         "here": ["docs/review.nim", "docs/assets/review.js", "tools/sync_review.sh"]},
+        {"title": "Blocks for a long page", "kind": "piece", "state": "noted",
+         "what": "Contents built from the headings, notes with a kind, cards, folds, the list of what a page was built with, how a picture was made. The sister projects have most of them, each in its own `blocks.nim`.",
+         "gives": "A shorter `blocks.nim`, with only what is about arrays. The blocks have to be parted from our look first.",
+         "here": ["docs/blocks.nim"]},
+        {"title": "A figure that answers, written in Nim", "kind": "piece", "state": "noted",
+         "what": "`nbInteractive` and `nbAppScript`: a Nim file compiled with `nim js` when the page is built, and put inside the page.",
+         "gives": "Any notebook could have one without writing JavaScript.",
+         "here": ["docs/blocks.nim"]},
+        {"title": "Code fences coloured when the page is built", "kind": "piece", "state": "noted",
+         "what": "Code in Markdown gets its colours at build time, Nim and other languages, so a page needs no script from another site.",
+         "gives": "One less thing that every site sets up by itself.",
+         "here": ["docs/blocks.nim"]}
+      ]
+    },
+    {
+      "name": "tabelline", "url": "https://github.com/pietroppeter/tabelline",
+      "why": "The tables of this site are made with it.",
+      "items": [
+        {"title": "A column of colours", "kind": "piece", "state": "noted",
+         "what": "`fmtSwatch` shows each colour of a column with a small dot of it. nimaki has the same procedure.",
+         "gives": "One copy in place of two.",
+         "here": ["docs/blocks.nim"]}
+      ]
+    },
+    {
+      "name": "Nimony", "url": "https://github.com/nim-lang/nimony",
+      "why": "Nimony is young and changes every day. Most lines have a program of a few lines that anyone can run, asked again each time the pin in the footer moves.",
+      "items": [
+        {"title": "`echo` of a type with its own `$`", "kind": "gap", "state": "ready", "findings": ["echo-object"],
+         "what": "`echo x` needs a `write` for the type of `x`, and the standard library has it for the plain types only.",
+         "gives": "`printing.nim` goes away.",
+         "here": ["src/nimarray/compat/printing.nim"]},
+        {"title": "Asking whether a `ref` has one owner", "kind": "gap", "state": "ready", "findings": ["one-owner"],
+         "what": "The count is there, and its question (`arcIsUnique`) has no public name.",
+         "gives": "One `cast` less in `owners.nim`: we read the count from memory by hand.",
+         "here": ["src/nimarray/compat/owners.nim"]},
+        {"title": "A macro called from two modules at once", "kind": "fault", "state": "noted", "findings": ["macro-one-file"],
+         "what": "The calls share one file on disk, so one module can read the answer meant for another. It shows only now and then, so there is no small program yet.",
+         "gives": "The brackets could be the same macro on both compilers.",
+         "here": ["src/nimarray/compat/syntax.nim", "src/nimarray/compat/plugins/index.nim", "src/nimarray/compat/plugins/placed.nim"]},
+        {"title": "After a plugin has read a module", "kind": "fault", "state": "ready", "findings": ["plugin-then-empty", "plugin-then-template"],
+         "what": "An empty procedure stops the compiler, and `let v = e` in a template is refused. A plugin that changes nothing is enough.",
+         "gives": "`oneLoop()` could be considered for every program, not only for a module that asks (decision 0062).",
+         "here": ["src/nimarray/oneloop.nim"]},
+        {"title": "`eqIdent` in a plugin", "kind": "fault", "state": "noted", "findings": ["plugin-eqident"],
+         "what": "It compares the whole inner name of a symbol, so it is false for `\"+\"`. The guide to plugins says that it works.",
+         "gives": "One trap less for whoever writes a plugin.",
+         "here": ["src/nimarray/compat/plugins/joined.nim"]},
+        {"title": "A `seq[Self]` in a concept", "kind": "fault", "state": "ready", "findings": ["concept-seq-self"],
+         "what": "A type that has the procedure is still told that it does not match.",
+         "gives": "`join` becomes a requirement like the others.",
+         "here": ["src/nimarray/concepts.nim"]},
+        {"title": "`0 ..< ^1`", "kind": "fault", "state": "ready", "findings": ["dotdotless-backwards"],
+         "what": "It keeps the last item, where Nim 2 leaves it out. Nothing says so.",
+         "gives": "A program can trust it on a `seq` and a `string` too. On an array our brackets already rewrite it.",
+         "here": ["src/nimarray/brackets.nim"]},
+        {"title": "`1/3` is a `float32`", "kind": "question", "state": "ready", "findings": ["fraction-of-integers"],
+         "what": "Half of the digits are lost, also in a variable of 64 bits, and nothing says so.",
+         "gives": "A rule less: we write `1.0/3.0` everywhere.",
+         "here": []},
+        {"title": "A `cast` that widens a signed integer", "kind": "question", "state": "ready", "findings": ["cast-that-widens"],
+         "what": "`cast[int16](-1'i8)` is 255, where Nim 2 gives -1.",
+         "gives": "The same bits from the same line.",
+         "here": []},
+        {"title": "Small gaps in `seq`", "kind": "gap", "state": "ready", "findings": ["seq-insert", "seq-add-seq"],
+         "what": "No `insert`, and `add` takes one item, not another seq.",
+         "gives": "Loops that become one line.",
+         "here": []}
+      ]
+    },
+    {
+      "name": "Nim 2", "url": "https://github.com/nim-lang/Nim",
+      "why": "Mostly about `nim js`, which few libraries ask as much of as one that computes.",
+      "items": [
+        {"title": "A value handed over while it is lent", "kind": "fault", "state": "ready", "findings": ["sink-while-lent"],
+         "what": "In `f(t, g(t))`, with a `sink` in `g`, `f` can read what `g` has already written over. No error, a wrong number.",
+         "gives": "An operator could reuse the memory of any array that is not used again, as on Nimony (decision 0058).",
+         "here": ["src/nimarray/compat/owners.nim", "src/nimarray/operators.nim"]},
+        {"title": "`concept of` forgets the parent", "kind": "fault", "state": "ready", "findings": ["concept-of"],
+         "what": "A type that lacks what the parent concept asks for is accepted, without a word.",
+         "gives": "Shorter concepts: today each one spells out everything.",
+         "here": ["src/nimarray/concepts.nim"]},
+        {"title": "`expm1` and `log1p` in `std/math`", "kind": "gap", "state": "ready", "findings": ["expm1-log1p"],
+         "what": "C, JavaScript and Nimony have both. Nim 2 does not.",
+         "gives": "Half of `maths.nim` goes away.",
+         "here": ["src/nimarray/compat/maths.nim"]},
+        {"title": "Copies in `nim js`", "kind": "fault", "state": "noted", "findings": ["js-copies-what-a-call-gives", "js-seq-copy", "js-object-copy"],
+         "what": "`result = f(x)` copies a seq or an object that nobody else holds. On C it is moved.",
+         "gives": "`handing.nim` goes away, and every program for a browser gets faster.",
+         "here": ["src/nimarray/compat/handing.nim"]},
+        {"title": "Narrow integers in `nim js`", "kind": "fault", "state": "ready", "findings": ["js-narrow-integers"],
+         "what": "`+%` on 8, 16 and 32 bits goes through JavaScript's integers of any size, many times slower than its operators for 32 bits.",
+         "gives": "`wrapping.nim` goes away: it has the operators to use.",
+         "here": ["src/nimarray/compat/wrapping.nim"]},
+        {"title": "Numbers that differ in `nim js`", "kind": "question", "state": "noted", "findings": ["js-float32", "js-pow-one", "js-int64-div", "float-text"],
+         "what": "A `float32` is not rounded, `pow(1.0, NaN)` is NaN, `high(int64) div -1` raises, and small and large floats are written another way.",
+         "gives": "The same numbers on both targets. Some may be the price of speed, and meant.",
+         "here": ["src/nimarray/compat/single.nim", "src/nimarray/compat/floattext.nim", "src/nimarray/compat/maths.nim"]},
+        {"title": "The quotient of `std/complex`", "kind": "fault", "state": "noted", "findings": ["std-complex"],
+         "what": "It squares its divisor, so `1 / (1e200 + 1e200i)` is 0. Nimony's does the same.",
+         "gives": "Right answers for everybody. We keep our own arithmetic, which follows NumPy to the last bit.",
+         "here": ["src/nimarray/complexkernels.nim"]}
+      ]
+    },
+    {
+      "name": "Arraymancer", "url": "https://github.com/mratsim/Arraymancer",
+      "why": "Found while making it a backend of nimarray (the post [Arraymancer as a backend](../devlog/arraymancer-as-a-backend/)), with Arraymancer 0.7.33, Nim 2.4.5 and gcc 13 on an Intel machine with Linux.",
+      "items": [
+        {"title": "A matrix product in two float types", "kind": "fault", "state": "noted",
+         "what": "`gemm_strided` compiles for `float32` or for `float64`, not for both in one program: *cannot bind another '=destroy' to: Tiles*.",
+         "gives": "`float32` has its own product. In the backend it goes through `float64`.",
+         "here": ["src/nimarray/backends/arraymancer.nim"]},
+        {"title": "Flags that do not reach a program", "kind": "gap", "state": "noted",
+         "what": "The C flags of its vector kernels are in Arraymancer's own `nim.cfg`, which a program that uses it does not read. Without them gcc stops with *target specific option mismatch*.",
+         "gives": "A program builds with Arraymancer without repeating them.",
+         "here": ["tools/arraymancer.sh"]},
+        {"title": "Threads with Nim's checks on", "kind": "fault", "state": "noted",
+         "what": "With `-d:release -d:openmp` gcc refuses the C: *invalid branch to/from OpenMP structured block*. With `-d:danger` it compiles. We did not look for the cause.",
+         "gives": "Every core, with the checks still on.",
+         "here": []}
+      ]
+    },
+    {
+      "name": "SciPy", "url": "https://github.com/scipy/scipy",
+      "why": "Found while writing an optimiser that takes the same steps.",
+      "items": [
+        {"title": "L-BFGS-B and a function that gives infinity", "kind": "fault", "state": "ready",
+         "what": "When a trial point gives infinity, the search can stop where it was and report success. On `x - log(x)` from 10 it stops at 5; the minimum is at 1. A report is drafted, and the post [An optimiser beside SciPy's](../devlog/an-optimiser-beside-scipys/) tells the story.",
+         "gives": "One wanted difference less between our steps and SciPy's (decision 0075).",
+         "here": ["examples/scipy/search.nim"]}
+      ]
+    },
+    {
+      "name": "Operetta", "url": "https://pietroppeter.github.io/claude-artifacts/a-month-with-claude/",
+      "why": "Pietro's name for the parts that his projects with agents share. It has no repository yet, so these are copied from one project to the next.",
+      "items": [
+        {"title": "The tools of the stage", "kind": "piece", "state": "noted",
+         "what": "The check of the links, the count of HTML in pages, the setup script, the Reference made from the source, the log of human decisions.",
+         "gives": "Fixes that reach every project.",
+         "here": ["tools/links.nim", "tools/drift.nim", "tools/setup.sh", "tools/apidoc.nim", "tools/humandecisions.nim"]},
+        {"title": "This page", "kind": "piece", "state": "noted",
+         "what": "An optional part, for a project that borrows, works around or copies: a data file, a page that reads it, and a build that fails when a marked file is not listed.",
+         "gives": "The next project starts with it.",
+         "here": ["docs/upstream.nim", "docs/data/upstream.json"]}
+      ]
+    }
+  ],
+  "paid": []
+}
