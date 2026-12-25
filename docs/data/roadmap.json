@@ -873,7 +873,7 @@
           "id": "table-by-vector",
           "kind": "build",
           "title": "A tall table times a vector",
-          "what": "Found by the step What other backends changed for SciPy and scikit-learn: scikit-learn's LogisticRegression on nimarray takes about three times as long as on NumPy at 100,000 rows of 20, and most of the difference is the product of the table and a vector, both ways round. On one thread `X @ w` is about 5 times slower than NumPy's and `X.T @ g` about 11 times. Arraymancer does not help, since its backend gives thin products to nimarray's loop. A matrix product as wide as the processor keeps today's loop for thin products, so it does not cover this. The checks are docs/devlog/data/what_a_backend_brings/same_path.py and thin.py.",
+          "what": "Found by the step What other backends changed for SciPy and scikit-learn: scikit-learn's LogisticRegression on nimarray takes about three times as long as on NumPy at 100,000 rows of 20, and most of the difference is the product of the table and a vector, both ways round. On one thread `X @ w` is 3 to 5 times slower than NumPy's and `X.T @ g` about 11 times. Arraymancer does not help, since its backend gives thin products to nimarray's loop. A matrix product as wide as the processor keeps today's loop for thin products, so it does not cover this. The checks are docs/devlog/data/what_a_backend_brings/same_path.py and thin.py.",
           "done_when": "Both products are timed before and after on C and in JavaScript, the referee finds the same bits, and the fit is timed again.",
           "status": "planned"
         },
@@ -1008,7 +1008,9 @@
           "what": "Asked by Pietro (25 December 2026): what the array backends brought to SciPy and scikit-learn, which benchmarks there are, and which people and organisations switched. From the sources, with who measured what on which machine, and a small measurement of our own on one processor, where nimarray and Arraymancer stand.",
           "done_when": "The post ships, tells measurements from vendors' claims, names who switched with a source for each, and says what it changes for our plans on backends.",
           "owner": "Research releasing nimarray for Python",
-          "status": "started"
+          "status": "done",
+          "post": "what-a-backend-brings",
+          "pr": 209
         },
         {
           "id": "small-devices-research",

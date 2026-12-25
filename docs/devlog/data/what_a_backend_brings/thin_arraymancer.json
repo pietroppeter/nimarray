@@ -1,0 +1,22 @@
+{
+ "backend": "arraymancer",
+ "rows": 100000,
+ "features": 20,
+ "products": [
+  {
+   "name": "X @ w",
+   "numpy_ms": 0.734006000016052,
+   "nimarray_ms": 2.2705089999135453
+  },
+  {
+   "name": "X.T @ g",
+   "numpy_ms": 0.618874999986474,
+   "nimarray_ms": 7.134822000011809
+  },
+  {
+   "name": "X.T @ X",
+   "numpy_ms": 2.9203839999354386,
+   "nimarray_ms": 8.655910000015865
+  }
+ ]
+}

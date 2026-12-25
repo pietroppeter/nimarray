@@ -1,0 +1,548 @@
+{
+ "backend": "arraymancer",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "sklearn": "1.10.0",
+ "fits": [
+  {
+   "rows": 1000,
+   "features": 20,
+   "numpy_compiled_ms": 2.372099000012895,
+   "numpy_same_path_ms": 2.437644000110595,
+   "nimarray_ms": 7.044747000009011,
+   "steps": [
+    9,
+    9,
+    9
+   ],
+   "apart": 1.176836406102666e-14,
+   "inside": [
+    {
+     "name": "full",
+     "ms": 0.5032500005199836,
+     "calls": 120
+    },
+    {
+     "name": "matmul",
+     "ms": 0.2570200001628109,
+     "calls": 20
+    },
+    {
+     "name": "where",
+     "ms": 0.23146199998791417,
+     "calls": 50
+    },
+    {
+     "name": "divide",
+     "ms": 0.17884800001866097,
+     "calls": 50
+    },
+    {
+     "name": "less_equal",
+     "ms": 0.14301600015187432,
+     "calls": 40
+    },
+    {
+     "name": "add",
+     "ms": 0.1427220001914975,
+     "calls": 40
+    },
+    {
+     "name": "sum",
+     "ms": 0.12900899980650138,
+     "calls": 21
+    },
+    {
+     "name": "subtract",
+     "ms": 0.12507399935657304,
+     "calls": 40
+    },
+    {
+     "name": "log1p",
+     "ms": 0.12411200009410095,
+     "calls": 10
+    },
+    {
+     "name": "unique_values",
+     "ms": 0.08346300000994233,
+     "calls": 3
+    },
+    {
+     "name": "log",
+     "ms": 0.07715600008850743,
+     "calls": 10
+    },
+    {
+     "name": "multiply",
+     "ms": 0.06930099971214077,
+     "calls": 20
+    },
+    {
+     "name": "exp",
+     "ms": 0.06378499983838992,
+     "calls": 10
+    },
+    {
+     "name": "write",
+     "ms": 0.03721699977177195,
+     "calls": 11
+    },
+    {
+     "name": "greater",
+     "ms": 0.035923999803344486,
+     "calls": 10
+    },
+    {
+     "name": "matrix_transpose",
+     "ms": 0.02842999992935802,
+     "calls": 10
+    },
+    {
+     "name": "full_int",
+     "ms": 0.025447000098210992,
+     "calls": 4
+    },
+    {
+     "name": "reshape",
+     "ms": 0.02330899997105007,
+     "calls": 4
+    },
+    {
+     "name": "pick",
+     "ms": 0.02141200013738853,
+     "calls": 4
+    },
+    {
+     "name": "stack",
+     "ms": 0.01120499996432045,
+     "calls": 1
+    },
+    {
+     "name": "searchsorted",
+     "ms": 0.009741999974721693,
+     "calls": 1
+    },
+    {
+     "name": "take",
+     "ms": 0.009010000098896853,
+     "calls": 1
+    },
+    {
+     "name": "slice",
+     "ms": 0.008987000001070555,
+     "calls": 2
+    },
+    {
+     "name": "write_where",
+     "ms": 0.0086840000221855,
+     "calls": 1
+    },
+    {
+     "name": "equal",
+     "ms": 0.007827999866094615,
+     "calls": 2
+    },
+    {
+     "name": "any",
+     "ms": 0.007826000000932254,
+     "calls": 1
+    },
+    {
+     "name": "isfinite",
+     "ms": 0.00633600006949564,
+     "calls": 1
+    },
+    {
+     "name": "astype",
+     "ms": 0.006260999953155988,
+     "calls": 1
+    },
+    {
+     "name": "minimum",
+     "ms": 0.006127000006017624,
+     "calls": 1
+    },
+    {
+     "name": "take_where",
+     "ms": 0.006073999998079671,
+     "calls": 1
+    },
+    {
+     "name": "expand_dims",
+     "ms": 0.004294000063964631,
+     "calls": 1
+    },
+    {
+     "name": "bitwise_invert",
+     "ms": 0.003842000069198548,
+     "calls": 1
+    },
+    {
+     "name": "isnan",
+     "ms": 0.0034409999898343813,
+     "calls": 1
+    }
+   ]
+  },
+  {
+   "rows": 10000,
+   "features": 20,
+   "numpy_compiled_ms": 5.331096999952933,
+   "numpy_same_path_ms": 4.9025259999098125,
+   "nimarray_ms": 10.45332400008192,
+   "steps": [
+    6,
+    6,
+    6
+   ],
+   "apart": 3.652633751016765e-14,
+   "inside": [
+    {
+     "name": "matmul",
+     "ms": 2.2763760001680566,
+     "calls": 14
+    },
+    {
+     "name": "log1p",
+     "ms": 0.8435959999815168,
+     "calls": 7
+    },
+    {
+     "name": "where",
+     "ms": 0.5930439999701775,
+     "calls": 35
+    },
+    {
+     "name": "full",
+     "ms": 0.5341820003650355,
+     "calls": 84
+    },
+    {
+     "name": "unique_values",
+     "ms": 0.5166699997971591,
+     "calls": 3
+    },
+    {
+     "name": "log",
+     "ms": 0.40279899997130997,
+     "calls": 7
+    },
+    {
+     "name": "exp",
+     "ms": 0.3814419999343954,
+     "calls": 7
+    },
+    {
+     "name": "divide",
+     "ms": 0.3040060000785161,
+     "calls": 35
+    },
+    {
+     "name": "add",
+     "ms": 0.29992600002515246,
+     "calls": 28
+    },
+    {
+     "name": "sum",
+     "ms": 0.2970250002363173,
+     "calls": 15
+    },
+    {
+     "name": "less_equal",
+     "ms": 0.2200249995212289,
+     "calls": 28
+    },
+    {
+     "name": "subtract",
+     "ms": 0.1936220000970934,
+     "calls": 28
+    },
+    {
+     "name": "multiply",
+     "ms": 0.1166339998235344,
+     "calls": 14
+    },
+    {
+     "name": "write",
+     "ms": 0.0552169999537,
+     "calls": 8
+    },
+    {
+     "name": "greater",
+     "ms": 0.05333199999313365,
+     "calls": 7
+    },
+    {
+     "name": "reshape",
+     "ms": 0.04663199990773137,
+     "calls": 4
+    },
+    {
+     "name": "write_where",
+     "ms": 0.04591200001868856,
+     "calls": 1
+    },
+    {
+     "name": "full_int",
+     "ms": 0.04428399995504151,
+     "calls": 4
+    },
+    {
+     "name": "pick",
+     "ms": 0.03696600003877393,
+     "calls": 4
+    },
+    {
+     "name": "take",
+     "ms": 0.03517599998303922,
+     "calls": 1
+    },
+    {
+     "name": "searchsorted",
+     "ms": 0.03412399996705062,
+     "calls": 1
+    },
+    {
+     "name": "matrix_transpose",
+     "ms": 0.032486000236531254,
+     "calls": 7
+    },
+    {
+     "name": "equal",
+     "ms": 0.02137299998139497,
+     "calls": 2
+    },
+    {
+     "name": "stack",
+     "ms": 0.018393999994259502,
+     "calls": 1
+    },
+    {
+     "name": "take_where",
+     "ms": 0.016665000089233217,
+     "calls": 1
+    },
+    {
+     "name": "minimum",
+     "ms": 0.013494999961949361,
+     "calls": 1
+    },
+    {
+     "name": "slice",
+     "ms": 0.013190999993639707,
+     "calls": 2
+    },
+    {
+     "name": "astype",
+     "ms": 0.012806999961867405,
+     "calls": 1
+    },
+    {
+     "name": "isfinite",
+     "ms": 0.011788000051637937,
+     "calls": 1
+    },
+    {
+     "name": "any",
+     "ms": 0.010801000030369323,
+     "calls": 1
+    },
+    {
+     "name": "bitwise_invert",
+     "ms": 0.006686999995508813,
+     "calls": 1
+    },
+    {
+     "name": "expand_dims",
+     "ms": 0.0056769999901007395,
+     "calls": 1
+    },
+    {
+     "name": "isnan",
+     "ms": 0.005406000013863377,
+     "calls": 1
+    }
+   ]
+  },
+  {
+   "rows": 100000,
+   "features": 20,
+   "numpy_compiled_ms": 59.99971200003529,
+   "numpy_same_path_ms": 47.11604500005251,
+   "nimarray_ms": 124.88673500001823,
+   "steps": [
+    7,
+    7,
+    7
+   ],
+   "apart": 6.394884621840902e-14,
+   "inside": [
+    {
+     "name": "matmul",
+     "ms": 68.69721300029141,
+     "calls": 16
+    },
+    {
+     "name": "log1p",
+     "ms": 8.601496000096631,
+     "calls": 8
+    },
+    {
+     "name": "where",
+     "ms": 6.158273999403718,
+     "calls": 40
+    },
+    {
+     "name": "unique_values",
+     "ms": 4.156856000122389,
+     "calls": 3
+    },
+    {
+     "name": "log",
+     "ms": 4.107716000135042,
+     "calls": 8
+    },
+    {
+     "name": "add",
+     "ms": 3.2670189997361376,
+     "calls": 32
+    },
+    {
+     "name": "subtract",
+     "ms": 2.818713000124262,
+     "calls": 32
+    },
+    {
+     "name": "exp",
+     "ms": 2.8042599998343576,
+     "calls": 8
+    },
+    {
+     "name": "divide",
+     "ms": 2.6431800004047545,
+     "calls": 40
+    },
+    {
+     "name": "less_equal",
+     "ms": 1.998311999955149,
+     "calls": 32
+    },
+    {
+     "name": "multiply",
+     "ms": 1.8155629998091172,
+     "calls": 16
+    },
+    {
+     "name": "sum",
+     "ms": 1.5476199999966411,
+     "calls": 17
+    },
+    {
+     "name": "full",
+     "ms": 1.0318130000541714,
+     "calls": 96
+    },
+    {
+     "name": "greater",
+     "ms": 0.40287100023306266,
+     "calls": 8
+    },
+    {
+     "name": "take",
+     "ms": 0.3966639999362087,
+     "calls": 1
+    },
+    {
+     "name": "searchsorted",
+     "ms": 0.2629099999467144,
+     "calls": 1
+    },
+    {
+     "name": "write",
+     "ms": 0.22669499981020635,
+     "calls": 9
+    },
+    {
+     "name": "write_where",
+     "ms": 0.20432199994502298,
+     "calls": 1
+    },
+    {
+     "name": "equal",
+     "ms": 0.1616830001012204,
+     "calls": 2
+    },
+    {
+     "name": "take_where",
+     "ms": 0.11788000006163202,
+     "calls": 1
+    },
+    {
+     "name": "minimum",
+     "ms": 0.07308900001135044,
+     "calls": 1
+    },
+    {
+     "name": "astype",
+     "ms": 0.0671330000159287,
+     "calls": 1
+    },
+    {
+     "name": "matrix_transpose",
+     "ms": 0.05009500011965429,
+     "calls": 8
+    },
+    {
+     "name": "full_int",
+     "ms": 0.04622900019057852,
+     "calls": 4
+    },
+    {
+     "name": "reshape",
+     "ms": 0.04546699994989467,
+     "calls": 4
+    },
+    {
+     "name": "pick",
+     "ms": 0.037319000171009975,
+     "calls": 4
+    },
+    {
+     "name": "bitwise_invert",
+     "ms": 0.0220420000687227,
+     "calls": 1
+    },
+    {
+     "name": "stack",
+     "ms": 0.01682100003108644,
+     "calls": 1
+    },
+    {
+     "name": "isfinite",
+     "ms": 0.016546999972888443,
+     "calls": 1
+    },
+    {
+     "name": "any",
+     "ms": 0.015268000083779043,
+     "calls": 1
+    },
+    {
+     "name": "slice",
+     "ms": 0.010989999964294839,
+     "calls": 2
+    },
+    {
+     "name": "isnan",
+     "ms": 0.0075010000273323385,
+     "calls": 1
+    },
+    {
+     "name": "expand_dims",
+     "ms": 0.0046800000745861325,
+     "calls": 1
+    }
+   ]
+  }
+ ]
+}

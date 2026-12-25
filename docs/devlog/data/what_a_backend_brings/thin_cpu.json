@@ -1,0 +1,22 @@
+{
+ "backend": "cpu",
+ "rows": 100000,
+ "features": 20,
+ "products": [
+  {
+   "name": "X @ w",
+   "numpy_ms": 0.6273260000853043,
+   "nimarray_ms": 1.183061999995516
+  },
+  {
+   "name": "X.T @ g",
+   "numpy_ms": 0.5812440000454444,
+   "nimarray_ms": 6.435506999991958
+  },
+  {
+   "name": "X.T @ X",
+   "numpy_ms": 3.695154999945771,
+   "nimarray_ms": 11.250775000007707
+  }
+ ]
+}
