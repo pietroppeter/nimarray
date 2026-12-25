@@ -1855,6 +1855,16 @@
         "what": "Proposed by A snowflake with a crank. Conway's Life on the console's screen of 400 by 240 and in the page: a board of uint8, a crank that turns time forward and back, and the generations kept in one array with an axis for time. How many fit in the memory of a Playdate, and what a step costs there.",
         "done_when": "The post ships, the board runs in the page and compiles for the console, and it says what it taught nimarray.",
         "status": "planned"
+      },
+      {
+        "id": "side-snow-crystals",
+        "kind": "side",
+        "title": "How snow crystals grow",
+        "what": "Asked by Pietro (25 December 2026), after the snowflake of the release post. Four hundred years of asking why snow has six corners, and forty of growing it in a computer: the people (Kepler, Bentley, Nakaya, and the ones who wrote the models), and the models themselves, each written with nimarray on a hexagonal grid and grown in the page: Packard's rule of 1986, sticking particles, Reiter's model of 2005, Gravner and Griffeath's of 2008, and what came after. With pictures, and figures to press.",
+        "done_when": "The post ships: every model it tells is grown by nimarray in the page, at least one figure answers when pressed, each claim about a person or a paper links its source, and it says what it taught nimarray.",
+        "owner": "Research how snow crystals grow",
+        "status": "started",
+        "beside": "4"
       }
     ]
   }
