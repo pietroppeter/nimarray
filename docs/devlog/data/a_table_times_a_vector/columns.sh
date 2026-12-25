@@ -8,7 +8,7 @@ here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../../.." && pwd)
 before=$(realpath "$1"); mkdir -p "$2"; out=$(realpath "$2"); cd "$out"
 cp "$here/columns.nim" .
 rm -rf sums && mkdir sums && cp -r "$root/src" sums/src
-line='fewColumns = (when defined(js): 512 else: 6)'
+line='fewColumns = (when defined(js): 16 else: 6)'
 grep -qF "$line" sums/src/nimarray/backends/cpu/product.nim || { echo "product.nim no longer says: $line"; exit 1; }
 sed -i "s/$line/fewColumns = 1000000/" sums/src/nimarray/backends/cpu/product.nim
 for way in before:"$before" after:"$root" sums:"$out/sums"; do

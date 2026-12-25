@@ -10,7 +10,7 @@ when not defined(js) and not defined(nimony):
   # square roots at a time. No value changes.
   {.localPassC: "-fno-math-errno -fno-trapping-math".}
 
-const fewColumns = (when defined(js): 512 else: 6)
+const fewColumns = (when defined(js): 16 else: 6)
   ## Up to this many columns on the right, a product keeps a sum for each item (`sumsOfRows`), if it has `enoughRows`.
   ## With more, a C compiler does better by taking the items of a row several at a time, which a browser's engine
   ## never does: there the sums win until the right side is too large to walk down its columns. Both are measured
@@ -37,9 +37,11 @@ proc sumsOfRows[T: Plain](p: MatPlan; t: int; x, y, z: Row[T]; none: T) {.noinli
   ## eight rows go together, each with a sum of its own, then four, then two. Where fewer rows are left than a loop
   ## takes, it reads the first of them again in their place and keeps one answer.
   let m = p.m
+  # In a browser a dtype that is not `float64` takes its rows one at a time, as it did (see `rowsMultiplied`).
+  const together = (when defined(js): T is float64 else: true)
   var r = 0
   while r < p.n:
-    let left = p.n - r
+    let left = (if together: p.n - r else: 1)
     let first = p.xs[t] + r * p.xr
     let row = (t * p.n + r) * m
     var c = 0
@@ -271,11 +273,14 @@ proc rowsMultiplied*[T: Plain](p: MatPlan; x, y, z: Row[T]; none: T) =
   ## chosen by the shape and by how the left side lies in memory (the post A table times a vector).
   let m = p.m
   let few = m <= fewColumns and p.n >= enoughRows
+  # In a browser only `float64` is a number of the engine's own, and for the other dtypes these loops were now faster,
+  # now twice as slow, with the order the engine met them in. There they keep the two loops they had.
+  const all = (when defined(js): T is float64 else: true)
   var t = 0
   while t < p.xs.len:
-    if m == 1 and p.xr == 1 and p.n >= 8: sumsTogether(p, t, x, y, z, none)
-    elif m == 1 or (few and p.xc == 1): sumsOfRows(p, t, x, y, z, none)
-    elif few and p.xr == 1 and p.n >= 8: turned(p, t, x, y, z, none)
+    if all and m == 1 and p.xr == 1 and p.n >= 8: sumsTogether(p, t, x, y, z, none)
+    elif m == 1 or (all and few and p.xc == 1): sumsOfRows(p, t, x, y, z, none)
+    elif all and few and p.xr == 1 and p.n >= 8: turned(p, t, x, y, z, none)
     else: rowsTogether(p, t, t * p.n * m, x, y, z, none)
     t = t + 1
 

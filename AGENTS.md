@@ -280,7 +280,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A matrix product has four loops, and one order** (`backends/cpu/product.nim`; the post *A table times a vector*): `rowsMultiplied` chooses by the shape and by how the
   left side lies in memory, and in each loop every item of the answer takes its products from the first to the last. A new loop keeps that. After a change there, run the
   post's `bits.nim` on the library before and after (the same text, with gcc, with clang and for JavaScript) and its `measure.sh`, which also times the products the step was
-  not about: the first version made one of those twice as slow. A sum kept in a variable waits for itself, so several rows go together, each with its own.
+  not about: the first version made one of those twice as slow. A sum kept in a variable waits for itself, so several rows go together, each with its own. In a browser the new
+  loops are for `float64` and up to 16 columns: a long loop is slow there until the engine has warmed up, so time a product from its first call too (the benchmark's
+  rounds of 10 ms do), and the other dtypes as well.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,
   `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that

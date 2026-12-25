@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AY perf.13 | A table times a vector | The product a fit asks for most was twelve times slower than NumPy's when the table lay on its side. It is level now, with every bit of every answer as before, and most products in a browser gained too.
+## devlog: 25 Dec 2026 AY perf.13 | A table times a vector | The product a fit asks for most was twelve times slower than NumPy's when the table lay on its side. It is level now, with every bit of every answer as before, and thin products in a browser gained too.
 ## kind: performance
 import std/[json, strformat, strutils]
 import nimib
@@ -59,7 +59,7 @@ nbNote(&"""
 - **Not one bit of an answer changed.** Each sum still takes its products from the first to the last. What changed is which sums are worked on together.
 - **A fit of scikit-learn's on nimarray takes {ms(fit(fitAfter, "nimarray_ms"))} ms where it took {ms(fit(fitBefore, "nimarray_ms"))}**, at 100,000 rows; on NumPy, through the same path, it takes {ms(fit(fitAfter, "numpy_same_path_ms"))}.
 - **There were two reasons, and they are different.** One loop walked the memory against the way it lies. The other could not be faster however the memory lay: a sum has to wait for itself.
-- **A browser gained too, and for more products**: `X.T ∙ g` takes {t("float64", 100_000, 20, "X.T @ g", "after_js")} ns a multiplication in JavaScript where it took {t("float64", 100_000, 20, "X.T @ g", "before_js")}, and a sum for each item, several at a time, is the better loop there for products of two tables as well.
+- **A browser gained too**: `X.T ∙ g` takes {t("float64", 100_000, 20, "X.T @ g", "after_js")} ns a multiplication in JavaScript where it took {t("float64", 100_000, 20, "X.T @ g", "before_js")}. There the new loops are for `float64` and for a right side of up to 16 columns: the site's benchmark showed what they cost beyond that.
 - **The wide product is another step**, the next one. This one is about products with a thin side.
 """, nkDone, "What we found")
 
@@ -255,8 +255,13 @@ That made us try a sum for each item for *every* product there, tables times tab
 | columns on the right | before | a sum for each item | after | NumPy |
 |---:|---:|---:|---:|---:|
 {columnRows(1000, 500, "js")}
-It wins all the way. So in a browser the choice is made at 512 columns, not 6: beyond that the right side is too large to walk down its columns, and at side 1,000 the two loops took the same time when we tried. The left side
-must have 8 rows or more. A product of 1,000 rows of 500 with 128 columns takes {short(col(1000, 500, 128, "after_js"))} ns a multiplication there, and took {short(col(1000, 500, 128, "before_js"))}. This step was not looking for that.
+It wins for a few columns and is level with the loop for tables from about 16 on. Our first version used it up to 512 columns in a browser. Then the site's benchmark ran, and its first product, a table of side
+100 times another, was ten times slower than before. Timed for longer it was not slower at all. The loop with eight sums is a long function, and a browser's engine runs a function slowly at first and takes
+the time to make it fast only once it has run for a while: about 30 ms here, which is the whole product for many pages. The loop for tables is short and gets fast at once. So **in a browser the choice is made at 16 columns**:
+below it the sums win even while the engine warms up, and above it nothing was gained. The left side must have 8 rows or more.
+
+The same run of ours showed a second thing. In a browser only `float64` is a number of the engine's own: a `float32` or a whole number is rounded or wrapped after every operation. For those dtypes the new loops were
+sometimes faster and sometimes twice as slow, depending on which product the engine had met first. In a browser they keep the loops they had.
 
 ## The fit, again
 
@@ -304,7 +309,7 @@ The roadmap has two steps about products. This one, *A table on its side, times 
 | the product | a thin side: one column, or a few | two tables |
 | what was wrong | the order of the walk, and one sum waiting for itself | two numbers at a time where a processor takes four or eight |
 | how | plain loops, in another order | blocks, copies, and a kernel for each width of processor |
-| JavaScript | gains, for most products | keeps its loop |
+| JavaScript | gains, for `float64` and a thin side | keeps its loop |
 | bits | the same | the same, unless we allow one rounding for a product and its sum |
 
 They meet at the line that `fewColumns` draws. Left of it the loops of this post work; right of it, today's loop for tables, which the wide product replaces from some size up. The wide product was going to leave thin products
@@ -316,7 +321,7 @@ alone, and can: they are done.
 - **The tests have identities for thin products** at every size where a loop changes, and the step has a program that compares every bit before and after. The notes for agents say to run both after a change to a product.
 - **The page [Benchmark](../../benchmark/) has a new run.** Its one thin product, `matmul(s, x)`, a square table times a vector, moved with it.
 - **Decision 0096 was reserved for this step and is not used**: nothing here is a choice a user sees.
-- **For the wide product**: where it starts is to be measured against these loops, not against the old one. And in a browser the loop to beat is the new one.
+- **For the wide product**: where it starts is to be measured against these loops, not against the old one. And a loop is timed in a browser from its first call, not only once it is warm: the benchmark's short rounds found what our long ones had hidden.
 
 ## Sources
 
