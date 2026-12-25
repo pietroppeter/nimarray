@@ -248,7 +248,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   a function a `sink Array` parameter to write over on Nim 2**: in `maximum(t, t + a)` the array is lent and
   handed over at once, and the numbers are wrong with no error. On Nim 2 only `T{call}` is safe (`overACall` in
   `operators.nim`). Ask `alone` before taking another reference to the array or its buffer (`let x = a.buf`
-  is an owner). A plugin that reads whole expressions adds nothing to this (decision 0062). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
+  is an owner). A plugin that reads whole expressions adds nothing to this. A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
+- **One loop for a whole formula is asked for by name, on Nimony only** (decision 0062, experimental). `oneLoop()`
+  (`oneloop.nim`) hands a module to the plugin `compat/plugins/joined.nim`, which writes the loop and, beside it, the
+  expression as it was; `compat/onepass.nim` chooses when the program runs. Not one bit of an answer may change: a new function joins
+  through `unaryFloat`, the kernel the library uses, with a formula in `tests/one_loop/expressions.nim`. After a change there, to the operators,
+  to a kernel of `float64` or to the pin, run `sh tools/onelooptest.sh`: the whole suite as if every test asked for it, with a count of
+  the formulas that joined.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
   NumPy's shape, strides, offset and sharing for 1720 chains of views, and
@@ -593,12 +599,13 @@ src/nimarray/           the library; version.nim has the version
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
+  oneloop.nim           oneLoop(): one loop for a whole formula, on Nimony, for a module that asks (not imported by the entry point)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
-                        rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), wrapping.nim (integers that wrap around)
-  compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
+                        rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
+  compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
@@ -613,7 +620,7 @@ reference/scipy/        SciPy's answers, the same way
 examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima)
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
-tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
+tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
   reference_complex.py  the cases of complex numbers, run by reference.py in a process of its own
   chains.py             asks NumPy and writes reference/chains.nim (uv)

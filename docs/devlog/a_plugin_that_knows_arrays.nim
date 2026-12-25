@@ -344,7 +344,7 @@ We would wait for a program that needs them.
 ## What this taught nimarray
 
 """ & """
-Nothing changes in `src/` yet: this is a prototype, in the post's folder.
+What is measured here is a prototype, in the post's folder. The library's own `oneLoop()` came from it.
 
 1. **One loop, when a module asks.** [Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) says so.
 2. **For the step [Faster loops](../../roadmap/):** reuse is finished, for `+ - * /`. On small arrays the cost is in starting an operation, and this is
@@ -358,7 +358,7 @@ nbNote("""
 carries no plugin. On 25 December 2026 you were open to reversing it, because plugins are an advantage that Nimony already offers.
 What was left to choose: a module asks for it (what we recommended), every program has it, or not now.
 
-**Pietro's answer**, 25 December 2026: a module asks for it. [Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) is accepted, and a step of its own builds it.
+**Pietro's answer**, 25 December 2026: a module asks for it. [Decision 0062](../../decisions/#0062-on-nimony-a-module-can-ask-for-one-loop-per-formula) is accepted, and [the user guide](../../guide/#one-loop-for-a-formula-on-nimony) says how to ask.
 """, nkQuestion, "For Pietro: asked for, or for everybody?")
 
 nbText: """
