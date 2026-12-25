@@ -768,6 +768,7 @@
             "benchmark",
             "benchmark-two-machines",
             "slow-loops",
+            "c-abi",
             "fast-linalg",
             "short-rows",
             "largest-on-a-mac"
@@ -776,7 +777,7 @@
             "side-seven-products",
             "side-one-product-every-core"
           ],
-          "why": "The benchmark and the first slow loops are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
+          "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
         },
         {
           "title": "Close the phase",

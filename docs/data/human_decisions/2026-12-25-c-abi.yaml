@@ -31,5 +31,5 @@
   decision: "The C interface is accepted, and a program is built from source unless it asks for the library."
   kind: design
   weight: ok
-  record: 0087
+  record: "0087"
   source: EMwPbs7gfBP1UjqBDyPRP1
