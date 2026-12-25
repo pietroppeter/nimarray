@@ -239,3 +239,9 @@ The complex functions of FreeBSD's library msun, as NumPy carries them (numpy/_c
   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
+
+Optical Recognition of Handwritten Digits, by E. Alpaydin and C. Kaynak (1998), UCI Machine Learning Repository,
+https://doi.org/10.24432/C50P49, Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/)
+
+  docs/devlog/data/a_logistic_regression_like_scikit_learns/digits.txt
+    has the 1797 pictures that come with scikit-learn, written as text, one a line.

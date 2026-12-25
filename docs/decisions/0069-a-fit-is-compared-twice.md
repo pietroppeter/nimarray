@@ -1,6 +1,6 @@
 ---
 title: A fit is compared twice, with the original's walk and with the lowest point
-domain: The reference
+domain: The examples
 status: accepted
 date: 2026-12-25
 ---

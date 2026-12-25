@@ -2,13 +2,14 @@
 ## tools/fits.py) are read, and agree with themselves: nimarray draws the same data from the same
 ## seed, computes the same loss and slope at a given point, finds no slope at the lowest point, and
 ## the same probabilities from the same coefficients. Nothing is fitted here: tests/test_optimize.nim
-## does, and the examples (decision 0067) compare their own answers with these files.
+## and tests/test_logistic_regression.nim do. The functions of examples/scipy/special.nim are compared with SciPy's.
 import std/assertions
 import nimarray
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression
 import answers
-import ../reference/scipy/special
+import ../reference/scipy/special as scipysSpecial
+import ../examples/scipy/special
 
 include nimarray/compat/canfail
 
@@ -79,27 +80,20 @@ proc testRegressions(backend: Backend) {.canFail.} =
     assert truth(all(take(classes, argmax(P, axis = 1)) == wanted(c, "predictions", backend)))
 
 proc testSpecial(backend: Backend) {.canFail.} =
-  ## The textbook formulas where they hold: far from zero `logExpit` needs its two branches, and
-  ## `logsumexp` its infinities, which are for whoever writes them.
+  ## The functions of examples/scipy/special.nim, on ordinary numbers and on the hard ones.
   let file = parseReference(specialCases)
   assert file.problems.len == 0 and file.cases.len == 10
-  var compared = 0
   for c in file.cases:
     let x = given(c, "x", backend)
     var got = x
-    if c.function == "expit": got = 1.0 / (1.0 + exp(-x))
-    elif c.function == "logExpit" and c.label == "numbers": got = -log1p(exp(-x))
-    elif c.function == "logsumexp" and c.label in ["rows", "columns-kept"]:
-      let axis = arg(c, "axis").intValue
-      let top = max(x, axis = axis, keepdims = true)
-      got = log(sum(exp(x - top), axis = axis, keepdims = true)) + top
-      if not hasArg(c, "keepdims"): got = squeeze(got, axis = axis)
-    else: continue
+    if c.function == "expit": got = expit(x)
+    elif c.function == "logExpit": got = logExpit(x)
+    elif hasArg(c, "axis"): got = logsumexp(x, axis = arg(c, "axis").intValue, keepdims = hasArg(c, "keepdims"))
+    else: got = logsumexp(x)
     let verdict = compare(c, toRef(values(got)))
-    for m in verdict.messages: echo "ERROR " & m
+    for m in verdict.messages: echo "ERROR " & c.label & ": " & m
     assert verdict.ok
-    compared = compared + 1
-  assert compared == 5
+    if ndim(x) == 2: assert number(max(abs(softmax(x, axis = 0) - exp(x - logsumexp(x, axis = 0))))) < 1e-15
 
 proc main() {.canFail.} =
   for backend in Backend:

@@ -1,6 +1,6 @@
 ---
 title: Where a function has no number, the optimiser turns back
-domain: The reference
+domain: The examples
 status: accepted
 date: 2026-12-25
 ---

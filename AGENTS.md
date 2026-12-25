@@ -425,6 +425,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
   no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
   `fitOf` in `tests/answers.nim` fits a regression with scikit-learn's settings.
+- `examples/scikit_learn/logistic_regression.nim` is the shape of a model (decision 0078): `logisticRegression(alpha = 0.1)` has the settings, `fit(X, y)` gives back
+  another object, which has `predict` and what was learnt, with scikit-learn's names in camelCase (`coef_` is `coef`). `expit`, `logExpit`, `logsumexp` and `softmax` are in `examples/scipy/special.nim`: use them,
+  not the formula of a textbook, which overflows.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
@@ -617,7 +620,7 @@ reference/orders.nim    the order NumPy's answers lie in memory (written by tool
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
 reference/scipy/        SciPy's answers, the same way
-examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima)
+examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drift.nim, sync_review.sh
@@ -666,6 +669,8 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   gone. The page lists the proposed records with them, under *Waiting for Pietro*. The page groups records by domain (the list is in
   `docs/decisions.nim`). A record is `accepted` only when Pietro decided it in his own words,
   `proposed` until then; once on `main` it is not rewritten, a new one supersedes it.
+- **Examples need few records.** A choice about a program of `examples/` gets a record only when the next example has to follow it, with the domain *The examples*, the last section of the page.
+  What concerns one example is said in its post. Such a choice does not wait for Pietro: the thread makes it, and he can reverse it (he asked on 25 December 2026 whether to skip these or set them apart).
 - When Pietro decides something in a chat, the thread that hears it writes the record in its
   next pull request.
 - **A hard decision is made with a decision quiz** (decision 0013): one that is costly to

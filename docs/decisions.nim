@@ -6,8 +6,9 @@ import std/[os, strutils, algorithm]
 import nimib
 import blocks
 
-const domains = ["The design of the library", "The reference", "How we work"]
-  ## What a decision is about, in the order the page shows them. A new domain is added here.
+const domains = ["The design of the library", "The reference", "How we work", "The examples"]
+  ## What a decision is about, in the order the page shows them. A new domain is added here. "The examples" is last: what
+  ## the programs of examples/ do, which changes nothing in the library.
 
 const touched = ["what a user types", "what stays inside", "how we work"]
   ## What a proposed record changes, in the order the page lists them.
@@ -107,6 +108,8 @@ for domain in domains:
       list.add "| " & r.number & " | [" & r.title & "](#" & slugify(r.heading) & ") | " &
         status(if r.status == "accepted": stDone else: stStarted).replace(">done<", ">accepted<").replace(">started<", ">proposed<") & " |\n"
   if not some: continue
+  if domain == "The examples":
+    list = list.replace("## The examples\n", "## The examples\n\nHow the programs written with nimarray are made. Nothing here changes the library. Only what the next example has to follow is written down.\n")
   nbText: list
   for r in all:
     if r.domain == domain:
