@@ -1,0 +1,12 @@
+{
+  "about": "What the minutes of the international Fortran experts and the standard say about arrays, in order. N numbers are the documents of WG5, at https://wg5-fortran.org/documents.html.",
+  "events": [
+    {"when": "November 1978", "where": "London", "n": "N3", "path": "N001-N1100/N003.pdf", "what": "Arrays are on the agenda: a paper on extensions by Richard Hendrickson, and a questionnaire presented by Alan Wilson."},
+    {"when": "November 1979", "where": "Turin", "n": "N25", "path": "N001-N1100/N025.pdf", "what": "Should `A = A / A(1)` see the new `A(1)`? \"Better to define array operations as parallel operations\", says Brian Meek. And someone asks: \"Can we get some ideas from APL?\""},
+    {"when": "June 1982", "where": "Vienna", "n": "N55", "path": "N001-N1100/N055.pdf", "what": "\"I am against the enormous number of array intrinsics\", says Jan Snoek. Meinholf Munchhausen: \"It will be nice to be able to write loop free programs.\""},
+    {"when": "April 1984", "where": "Geneva", "n": "N80", "path": "N001-N1100/N080.pdf", "what": "George Paul presents the array extensions. Writing through a list of positions with one named twice worries many."},
+    {"when": "August 1986", "where": "Halifax", "n": "N382", "path": "N001-N1100/N382.pdf", "what": "A compromise makes the language smaller. Out go `FORALL`, `IDENTIFY`, lists of positions and several functions."},
+    {"when": "September 1988", "where": "Paris", "n": "N330", "path": "N001-N1100/N330.txt", "what": "After the public comments, five of the member countries ask to remove `RANGE` and `IDENTIFY` (by then `ALIAS`), and six to add pointers."},
+    {"when": "1991", "where": "the standard", "n": "N692", "path": "N001-N1100/N692.pdf", "what": "Fortran 90. Lists of positions are back, without repeats on the left of `=`."}
+  ]
+}

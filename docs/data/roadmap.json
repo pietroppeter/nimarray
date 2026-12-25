@@ -557,7 +557,7 @@
           "id": "linalg-products",
           "kind": "build",
           "title": "Products, norms and what needs no decomposition",
-          "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has.",
+          "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has. A diagonal is a view when the array lies in memory: its stride is the sum of the two axes' strides, as the side quest Fortran 90, the array language in plain sight shows; NumPy gives a read-only view, so decide whether ours can be written through.",
           "done_when": "Their rows say done, with NumPy's values on the three targets.",
           "status": "planned"
         },
@@ -794,7 +794,26 @@
         "what": "A historical side quest proposed by The first arrays: the array features of Fortran 90 (whole-array operations, sections with a stride, rank, shape, elemental functions), where the committee found them, from its own papers, and which ones the Array API standard still lacks.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Show Fortran 90's array language",
-        "status": "started"
+        "status": "done",
+        "post": "fortran-90-in-plain-sight",
+        "pr": "PRNUM"
+      },
+      {
+        "id": "side-melting-magnet",
+        "next": 4,
+        "kind": "side",
+        "title": "Where does a magnet melt?",
+        "what": "Proposed by Fortran 90, the array language in plain sight, whose data folder has the Ising cube repaired to update one colour of a chessboard at a time (docs/devlog/data/fortran_90_in_plain_sight/ising.nim). Warm it slowly, from all arrows alike to noise, and find the temperature where the regions dissolve: published values exist for the square (Onsager's exact one) and for the cube, so the answer has a referee. It uses the random numbers, masks and rolls as a stranger would, and shows what a long loop of small steps costs.",
+        "done_when": "The post ships, its code runs when the page is built, it compares the temperature it finds with the published one, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-skewed-views",
+        "kind": "side",
+        "title": "A diagonal, and other skewed views",
+        "what": "Proposed by Fortran 90, the array language in plain sight. Burroughs' Fortran of the 1970s and the drafts of Fortran 90 could give a name to a diagonal, with no copy; brackets cannot. Which skewed views can strides alone make (diagonals, sliding windows, the blocks of a matrix), drawn over the memory they read, and which are safe to write through, since a sliding window has the same number in many places.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray and the step linalg-products.",
+        "status": "planned"
       },
       {
         "id": "side-numeric-to-numpy",

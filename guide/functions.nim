@@ -46,6 +46,7 @@ echo uniqueValues(scores), " ", take(scores, @[0, 2])
 # ---- choose
 let marks = asarray(@[@[4, 9, 6], @[8, 5, 7]])
 echo where(marks < 6, 0, marks)
+echo sum(where(marks < 6, 0, marks), axis = 0)      # a total per column, of the good marks only
 let best = argmax(marks, axis = 1, keepdims = true)
 echo best
 echo takeAlongAxis(marks, best, axis = 1)
