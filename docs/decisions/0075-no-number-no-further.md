@@ -1,10 +1,8 @@
 ---
 title: Where a function has no number, the optimiser turns back
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what stays inside
-look: A place where our optimiser does not do what SciPy's does. The other way is to copy SciPy there too, and stop with "success" at a place that is not the lowest.
 ---
 
 ## Context
@@ -24,6 +22,8 @@ walk then stands where it was, and standing still counts as arriving.
 2. **A start with no finite value or slope ends the walk at once**, with a reason of its own (`lost`), which is not a success.
 3. **Everywhere else the optimiser does what SciPy does.** When every look gives a finite number, these rules are never used, and the
    comparisons of 0069 hold as they are.
+
+**Pietro's answer**, 25 December 2026: "this kind of looks like a scipy bug to me. Of course here we can diverge since we are in example and this is definitely a most interesting example!"
 
 ## Consequences
 

@@ -91,9 +91,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
   update the page in the pull request that learns something about side quests.
 - **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
-  section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and write a post of kind `release`: what a user
-  can do now, with something to play with, and what is missing. What it says about Pietro is in his words, asked for and
-  never guessed. He sees the post as a private preview before it is on the devlog. Then he tags `vX.Y.Z` or says so.
+  section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
+  `main` when Pietro says so.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 
@@ -252,7 +251,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   a function a `sink Array` parameter to write over on Nim 2**: in `maximum(t, t + a)` the array is lent and
   handed over at once, and the numbers are wrong with no error. On Nim 2 only `T{call}` is safe (`overACall` in
   `operators.nim`). Ask `alone` before taking another reference to the array or its buffer (`let x = a.buf`
-  is an owner). A plugin that reads whole expressions adds nothing to this (decision 0062). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
+  is an owner). A plugin that reads whole expressions adds nothing to this. A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
+- **One loop for a whole formula is asked for by name, on Nimony only** (decision 0062, experimental). `oneLoop()`
+  (`oneloop.nim`) hands a module to the plugin `compat/plugins/joined.nim`, which writes the loop and, beside it, the
+  expression as it was; `compat/onepass.nim` chooses when the program runs. Not one bit of an answer may change: a new function joins
+  through `unaryFloat`, the kernel the library uses, with a formula in `tests/one_loop/expressions.nim`. After a change there, to the operators,
+  to a kernel of `float64` or to the pin, run `sh tools/onelooptest.sh`: the whole suite as if every test asked for it, with a count of
+  the formulas that joined.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
   NumPy's shape, strides, offset and sharing for 1720 chains of views, and
@@ -421,7 +426,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `where`, and a mask is for work that must not be done. Its cases are calls with settings in `elementwise_cases` of `tools/fits.py`.
 - `examples/scipy/optimize.nim` is L-BFGS, with SciPy's names and defaults. It never calls the function: `lbfgs(x0)`, then
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
-  no finite number (decision 0075, proposed). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
+  no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
   `fitOf` in `tests/answers.nim` fits a regression with scikit-learn's settings.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
@@ -597,12 +602,13 @@ src/nimarray/           the library; version.nim has the version
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
+  oneloop.nim           oneLoop(): one loop for a whole formula, on Nimony, for a module that asks (not imported by the entry point)
   draw.nim              draw and drawText: an array as SVG or as text (not imported by the entry point)
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
-                        rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), wrapping.nim (integers that wrap around)
-  compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
+                        rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
+  compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
@@ -617,7 +623,7 @@ reference/scipy/        SciPy's answers, the same way
 examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima)
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
-tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
+tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
   reference_complex.py  the cases of complex numbers, run by reference.py in a process of its own
   chains.py             asks NumPy and writes reference/chains.nim (uv)
@@ -694,7 +700,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   the posts of one day (A, B, C, in the order they were written): take the next free one, also
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
   build.
-- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `release`, `side` for a
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
   itself show it as a tag with its word and its colour (`kindTag`, `nbPostCard`), and the
   roadmap does the same for a step.

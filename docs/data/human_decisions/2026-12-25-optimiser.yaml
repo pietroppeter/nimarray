@@ -1,0 +1,10 @@
+# Where our optimiser may differ from SciPy's (decision 0075).
+- at: 2026-12-25 07:18
+  phase: 3
+  about: reference
+  context: "Where a function answers infinity, SciPy's L-BFGS-B can stop halfway and report success. The other way was to copy it there too."
+  decision: "Ours may differ, since it is an example. It looks like a bug of SciPy's: check there."
+  kind: design
+  weight: ok
+  record: "0075"
+  source: L9mxBwuuB2q8bmLbzRBQoz

@@ -209,13 +209,10 @@ body > header { padding: .7rem 0 0; }
 .kind.build, .kind-tile.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
 .kind.research, .kind-tile.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
 .kind.side, .kind-tile.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
-.kind.release, .kind-tile.release, .note.post.release { --kind: var(--ink); }          /* a version: the only tag that is full */
 .kind.tooling, .kind-tile.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
 .kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
   font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
   background: color-mix(in oklab, var(--kind) 16%, var(--paper)); border-radius: var(--sheet); }
-.kind.release { background: var(--ink); color: var(--paper); }
-.kind.release::before { background: var(--warning); }
 .kind::before { content: ""; width: .6em; height: .6em; flex: none; background: var(--kind); border-radius: var(--dot); }
 .note.post { border-left: 4px solid var(--kind); }
 .note.post .head::before { content: none; }   /* the tag's tile says the kind: no second dot */
@@ -527,19 +524,6 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons button { min-height: 44px; padding: 0 .7rem; font: 500 .84rem var(--mono); color: var(--ink); background: var(--paper);
   border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
-.app-name { min-height: 44px; flex: 1 1 9rem; min-width: 0; box-sizing: border-box; padding: 0 .7rem; font: 500 1rem var(--display); color: var(--ink);
-  background: var(--paper); border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
-.app-name:focus { outline: 2px solid var(--secondary); outline-offset: 1px; }
-.app-name::placeholder { color: var(--muted); }
-/* a snow crystal (the post nimarray 0.1): it is night in both modes, as in a photograph */
-.flake { width: 100%; max-width: 30rem; height: auto; }
-.flake .sky { fill: color-mix(in oklab, var(--photo-dark) 82%, var(--secondary)); }
-.flake .ice0 { fill: color-mix(in oklab, var(--photo-light) 50%, var(--secondary)); }
-.flake .ice1 { fill: color-mix(in oklab, var(--photo-light) 60%, var(--secondary)); }
-.flake .ice2 { fill: color-mix(in oklab, var(--photo-light) 70%, var(--secondary)); }
-.flake .ice3 { fill: color-mix(in oklab, var(--photo-light) 80%, var(--secondary)); }
-.flake .ice4 { fill: color-mix(in oklab, var(--photo-light) 90%, var(--secondary)); }
-.flake .ice5 { fill: var(--photo-light); }
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
 /* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */
 .arr .hdr rect { fill: var(--neutral-2); }

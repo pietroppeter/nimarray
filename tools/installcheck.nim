@@ -7,7 +7,9 @@
 ## 2. The referee (tools/difftest.nim, with the values of reference/) is copied to a folder outside the
 ##    repository and compiled there against the installed package alone: no nim.cfg of ours, no src/.
 ##    So a module that is not installed, or is found only because of our settings, fails here.
-## 3. It runs on each target (all three when none is named) and compares every value with NumPy's.
+## 3. On Nimony it also runs a formula in a module that asks for one loop (`oneLoop()`, decision 0062) and counts the
+##    loops: its plugin has to be found in the installed package too.
+## 4. It runs on each target (all three when none is named) and compares every value with NumPy's.
 ##
 ## Prints a line for each target and a summary; `ERROR ...` lines and exit code 1 when something fails.
 import std/[os, osproc, strutils, parseopt]
@@ -57,14 +59,37 @@ copyDir(repoDir / "reference" / "values", user / "reference" / "values")
 
 let flags = " --path:" & quoteShell(installed) & " "
 let nim2 = " --hints:off --warnings:off --noNimblePath --skipParentCfg --skipUserCfg --nimcache:" 
+const oneLoopProgram = """
+import std/[syncio, assertions]
+import nimarray, nimarray/oneloop
+from nimarray/compat/onepass import joinedLoops
+oneLoop()
+
+proc main() {.raises: ArrayError.} =
+  let x = asarray(@[-1.0, 0.0, 1.0, 2.0])
+  let y = (x - 1.0) * 2.0 + x / 4.0
+  assert values(y).f[3] == 2.5
+  assert joinedLoops == 1
+  echo "one loop"
+
+try: main()
+except ArrayError as e: echo "ERROR ", e.msg
+"""
+writeFile(user / "tools" / "oneloopcheck.nim", oneLoopProgram)
+
 var failed = 0
 for target in targets:
   let cmd = case target
     of "nim": "nim c -r" & nim2 & quoteShell(work / "cache-c") & flags & "difftest.nim"
     of "js": "nim js -d:nodejs -r" & nim2 & quoteShell(work / "cache-js") & flags & "difftest.nim"
     else: "nimony c -r" & flags & "difftest.nim"
-  let (ok, output) = run(cmd, user / "tools")
+  var (ok, output) = run(cmd, user / "tools")
   if ok: echo target, ": ", output.strip.splitLines[^1]
+  if ok and target == "nimony":
+    let (joined, said) = run("nimony c -r -d:nimarrayCountLoops" & flags & "oneloopcheck.nim", user / "tools")
+    ok = joined and "one loop" in said
+    if ok: echo target, ": a formula ran as one loop"
+  if ok: discard
   else: inc failed
 echo "installcheck: ", installed.extractFilename.rsplit('-', 1)[0], " installed by nimble, ",
   targets.len - failed, " of ", targets.len, " targets agree with NumPy", (if failed == 0: " (ok)" else: " (FAILED)")

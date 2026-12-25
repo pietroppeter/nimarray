@@ -989,6 +989,29 @@ Nimony does not look where nimble installs, so it needs a copy of the repository
 at the first failure than mark its procedures is built with `-d:nimarrayStop`. The page
 [Nim 2 and Nimony](../two-compilers/) keeps every difference found between the two.
 
+### One loop for a formula, on Nimony
+
+**This is experimental.** `a + b * c` walks through memory twice: all the products, then all the sums. On Nimony a module can ask for one
+walk per formula, with one line after its imports. The formulas do not change:
+"""
+
+example "oneloop/program"
+
+say """
+**The answers are the same, to the last bit.** A formula of twelve operations is about eight times faster on a million numbers and six times on
+ten. One of two operations gains little. On Nim 2 and in a browser the line does nothing, so the program stays one source.
+
+A formula joins when it has two operations or more among `+ - * /`, `x ^ 2`, a minus in front and functions such as `exp`, `log`
+and `sqrt`, and its arrays hold `float64`, have one shape and lie in one block of memory; single numbers may stand beside them. Every other formula
+runs as it is written.
+
+Nimony is young, and two of its faults show in a module that asks. If one stops your program, change that line, or take `oneLoop()` away:
+
+- a procedure whose body turns out empty, with only a `when` that is false, stops the compiler: give the `when` an `else: discard`;
+- a template that says `let v = e`, with `e` untyped, is refused: write the type, `let v: int = e`.
+
+How it works is in the post [A plugin that knows arrays](../devlog/a-plugin-that-knows-arrays/).
+
 ## The words, and their older names
 
 If you come from Fortran or APL you know these things under other names. Each word

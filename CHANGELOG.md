@@ -7,7 +7,7 @@ site's Decisions page).
 ## 0.1.0 (25 December 2026)
 
 The first version: an array for Nim to try, and to argue about. It is an experiment, and names and syntax
-can still change. The post *nimarray 0.1, and a snowflake for you*, on the site's devlog, shows it.
+can still change. The user guide on the site is where to start.
 
 **Measured against:** the Array API standard 2025.12 and NumPy 2.5.5. **Compiles on:** Nim 2.4 or later, for C
 and for a web page (`nim js`), and Nimony at commit `26f2211`.
@@ -20,10 +20,12 @@ and for a web page (`nim js`), and Nimony at commit `26f2211`.
 - **Operators and brackets**, as Nim writes them: `a[1 .. ^1, _]`, masks, lists of positions, writes in place. Views copy nothing.
 - **`randomState`**: NumPy's random numbers, the same from the same seed.
 - **`import nimarray/draw`**: an array as an SVG picture or as text, with its memory if you ask.
+- **One loop for a whole formula**, on Nimony, experimental: a module that says `oneLoop()` gets one loop with no temporary
+  arrays for each long formula, and the same answers to the last bit (`import nimarray/oneloop`; decision 0062).
 - **Backends from outside**: a program can add its own when it is built.
 
 ### What is missing
 
 - Linear algebra beyond products, and Fourier transforms.
-- Speed on large arrays: plain Nim on one thread, slower than NumPy.
+- Speed: plain Nim on one thread, in most cases slower than NumPy on large arrays.
 - A second backend that computes: beside the CPU one there is only a small one that records.

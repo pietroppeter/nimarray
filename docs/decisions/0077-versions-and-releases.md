@@ -26,7 +26,6 @@ Proposed by the thread that prepared 0.1.
   its own and compares the installed copy with NumPy's values on the three targets.
 - **The tag** is `v` and the version, on a commit of `main` where CI is green. Tags, releases and the
   list of nimble's packages wait for Pietro.
-- **A release has a post** of kind `release`: what a user can do now, and what is still missing.
 
 ## Consequences
 
