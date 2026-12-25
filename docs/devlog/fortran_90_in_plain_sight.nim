@@ -385,7 +385,6 @@ Nothing changes in `src/`. The lessons are filed or carried out:
 Two side quests are proposed:
 
 - **Where does a magnet melt?** The repaired Ising cube, warmed slowly until the regions dissolve: a known temperature to find, with nothing but arrays.
-  It takes the free place of the short list.
 - **A diagonal, and other skewed views.** What `IDENTIFY` could name that brackets cannot: diagonals, sliding windows, the blocks of a matrix, all with strides alone, and drawn.
 
 ## Sources

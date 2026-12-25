@@ -805,7 +805,6 @@
       },
       {
         "id": "side-melting-magnet",
-        "next": 4,
         "kind": "side",
         "title": "Where does a magnet melt?",
         "what": "Proposed by Fortran 90, the array language in plain sight, whose data folder has the Ising cube repaired to update one colour of a chessboard at a time (docs/devlog/data/fortran_90_in_plain_sight/ising.nim). Warm it slowly, from all arrows alike to noise, and find the temperature where the regions dissolve: published values exist for the square (Onsager's exact one) and for the cube, so the answer has a referee. It uses the random numbers, masks and rolls as a stranger would, and shows what a long loop of small steps costs.",
