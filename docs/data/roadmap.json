@@ -790,7 +790,8 @@
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "done",
           "owner": "Build nimarray as a static library",
-          "post": "what-a-first-build-costs"
+          "post": "what-a-first-build-costs",
+          "pr": 207
         },
         {
           "id": "wide-product",
@@ -888,6 +889,7 @@
           "owner": "Research array libraries on small devices",
           "status": "started"
         },
+        {
           "id": "arraymancer-bridge",
           "kind": "build",
           "title": "A bridge to Arraymancer",
