@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 W | Milestone M2, and a look back at phase 1 | The array a logistic regression can stand on is here, shown on the page. Then what phase 1 did well, why it was messy, what changes, and whether the split into phases still holds.
+## devlog: 24 Dec 2026 W plan.1 | Milestone M2, and a look back at phase 1 | The array a logistic regression can stand on is here, shown on the page. Then what phase 1 did well, why it was messy, what changes, and whether the split into phases still holds.
 ## kind: plan
 import std/[strutils, strformat, json, os, algorithm, sequtils]
 import nimib

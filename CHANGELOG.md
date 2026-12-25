@@ -4,6 +4,21 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
+## Unreleased
+
+What a user types first is shorter (decision 0094). A program written for 0.1 needs no edit, except where it is named here.
+
+- **A list is written in plain brackets**: `asarray([[1.0, 2.0], [3.0, 4.0]])`, `zeros([2, 3])`, `reshape(a, [2, -1])`, `sum(a, axis = [0, 1])`,
+  `rng.randn([2, 3])`. A seq works as before.
+- **`like = x`** makes a new array with the dtype and the backend of `x`: `asarray`, `zeros`, `ones`, `empty`, `full`, `arange`, `linspace`, `eye`.
+- **A backend may follow the data**, without a dtype before it: `asarray([1.0, 2.0], bkTape)`, `zeros(3, backend(x))`.
+- **`asarray` converts a list to the dtype it is asked for.** `asarray(@[1, 2], dtFloat32)` failed, with a message about 0 floats. A number the
+  dtype cannot hold now fails, as one number did and as in NumPy 2: `asarray(@[1, 300], dtInt8)` was 1 and 44. For numbers that wrap around, `astype`.
+- **A first release build in a third of the time.** The loops of the CPU backend are in nine files in place of one, which the C compiler takes several
+  at a time (the post *What a first build costs*). They are as fast as before.
+- **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on
+  Nimony. C programs can use it too, with `nimarray.h`, also on memory that they already have (the page *Backends*; decision 0087).
+
 ## 0.1.2 (25 December 2026)
 
 A second backend that computes, for a program that asks for it. Nothing that a program types has changed, and no answer

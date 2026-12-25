@@ -1,0 +1,8 @@
+# The start of linear algebra.
+- at: 2026-12-25 17:33
+  phase: 4
+  about: roadmap
+  context: "The usage phase was closed, and the plan of linear algebra waited for his word."
+  decision: "Start linear algebra now."
+  kind: start
+  weight: own

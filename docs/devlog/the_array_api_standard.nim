@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 C | The Array API standard | What the standard nimarray follows is, who wrote it, how it got NumPy, SciPy and scikit-learn to change, and what it leaves out on purpose.
+## devlog: 23 Dec 2026 C research.2 | The Array API standard | What the standard nimarray follows is, who wrote it, how it got NumPy, SciPy and scikit-learn to change, and what it leaves out on purpose.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, options, sequtils]
 import nimib

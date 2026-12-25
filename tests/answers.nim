@@ -7,30 +7,29 @@ import ../tools/referee
 import ../tools/conformance
 import ../examples/scipy/optimize
 
-include nimarray/compat/canfail
 
-proc number*(a: Array): float {.canFail.} = values(a).f[0]
+proc number*(a: Array): float {.raises: ArrayError.} = values(a).f[0]
 
-proc toArray*(a: RefArray; backend: Backend): Array {.canFail.} =
+proc toArray*(a: RefArray; backend: Backend): Array {.raises: ArrayError.} =
   var ok = true
   result = asarray(toValues(a, ok), backend)
   assert ok
 
-proc given*(c: RefCase; name: string; backend: Backend): Array {.canFail.} =
+proc given*(c: RefCase; name: string; backend: Backend): Array {.raises: ArrayError.} =
   toArray(arrayArg(c, name), backend)
 
-proc wanted*(c: RefCase; name: string; backend: Backend): Array {.canFail.} =
+proc wanted*(c: RefCase; name: string; backend: Backend): Array {.raises: ArrayError.} =
   toArray(answer(c, name), backend)
 
 proc toRef*(v: Values): RefArray =
   RefArray(dtype: name(v.dtype), shape: v.shape, f: v.f, i: v.i, u: v.u)
 
-proc columnsOfOnes*(y, classes: Array): Array {.canFail.} =
+proc columnsOfOnes*(y, classes: Array): Array {.raises: ArrayError.} =
   ## A column for each class, with 1 where the row is of that class; for two classes, only the second's.
   let all = astype(expandDims(y, axis = 1) == classes, dtFloat64)
   result = if shape(classes)[0] == 2: all[_, 1 .. 1] else: all
 
-proc lossAndSlope*(X, Y, w: Array; alpha: float; intercept: bool): (Array, Array) {.canFail.} =
+proc lossAndSlope*(X, Y, w: Array; alpha: float; intercept: bool): (Array, Array) {.raises: ArrayError.} =
   ## The loss scikit-learn minimises and its slope, at `w`: a row for each column of `Y`, the intercept last.
   let n = float(shape(X)[0])
   let d = shape(X)[1]
@@ -50,14 +49,14 @@ proc lossAndSlope*(X, Y, w: Array; alpha: float; intercept: bool): (Array, Array
   if intercept: slope = concat([slope, expandDims(sum(P - Y, axis = 0) / n, axis = 1)], axis = 1)
   result = (loss, slope)
 
-proc withIntercept*(c: RefCase; coef, intercept: string; backend: Backend): Array {.canFail.} =
+proc withIntercept*(c: RefCase; coef, intercept: string; backend: Backend): Array {.raises: ArrayError.} =
   result = wanted(c, coef, backend)
   if arg(c, "intercept").boolValue:
     result = concat(@[result, expandDims(wanted(c, intercept, backend), axis = 1)], axis = 1)
 
-proc end1(x: Array): Array {.canFail.} = zeros(@[1], backend = backend(x))
+proc end1(x: Array): Array {.raises: ArrayError.} = zeros(@[1], backend = backend(x))
 
-proc functionAt*(name: string; x: Array): (float, Array) {.canFail.} =
+proc functionAt*(name: string; x: Array): (float, Array) {.raises: ArrayError.} =
   ## The functions of tools/fits.py and their gradients, by the name of the case.
   let n = shape(x)[0]
   if name == "bowl" or name == "at-the-bottom":
@@ -74,7 +73,7 @@ proc functionAt*(name: string; x: Array): (float, Array) {.canFail.} =
     result = (toFloat(sum(100.0 * off ^ 2 + (1.0 - a) ^ 2)),
               concat(@[-400.0 * a * off - 2.0 * (1.0 - a), end1(x)]) + concat(@[end1(x), 200.0 * off]))
 
-proc fitOf*(c: RefCase; tol: float; maxiter: int; backend: Backend): (Descent, Array) {.canFail.} =
+proc fitOf*(c: RefCase; tol: float; maxiter: int; backend: Backend): (Descent, Array) {.raises: ArrayError.} =
   ## The regression of a case fitted with the optimiser of examples/scipy/, at scikit-learn's own settings: the descent, and
   ## the coefficients as `lossAndSlope` has them.
   let X = given(c, "X", backend)

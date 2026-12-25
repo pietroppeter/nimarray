@@ -109,7 +109,7 @@ The post [Why arrays?](../devlog/why-arrays/) builds each of the four from nothi
 example "start/hello"
 
 say """
-`asarray` makes an array from a `seq`. `*` multiplied item by item, and the whole numbers
+`asarray` makes an array from a list. `*` multiplied item by item, and the whole numbers
 became floats on the way, because the other array holds floats. `sum` added everything up:
 its answer is an array too, one with no axes, which prints as a single number.
 
@@ -119,6 +119,9 @@ To run it, install the library with nimble, which comes with Nim:
 nimble install nimarray
 nim r hello.nim
 ```
+
+The first build takes a while, because it compiles nimarray's loops; the next ones take a second or two. They can also be
+[compiled once, as a library](../backends/#the-cpu-backend-as-a-library).
 
 An array knows three things about itself besides its numbers.
 """
@@ -131,21 +134,21 @@ say """
   [More below](#what-an-array-holds-dtypes).
 - Its **backend**: where the numbers live and who computes. There is one for real work so
   far, `bkCpu`: plain memory, plain loops. A program can bring its own when it is built: the
-  page [Backends](../backends/) says how. A procedure of yours that makes an array to use beside
-  its argument `x` makes it there: `arange(n, backend = x.backend)`.
+  page [Backends](../backends/) says how.
 
 `ndim` is how many axes there are, `size` how many items.
 
 ## Making an array
 
-From numbers you already have: a `seq` for one axis, a `seq` of `seq`s for two, and so on up
-to four. A dtype can be asked for.
+From numbers you already have: a list for one axis, a list of rows for two, and so on. A list
+is what Nim writes in brackets, or a `seq` from another part of your program. After it you can
+ask for a dtype.
 """
 
 example "making/from-seq"
 
 say """
-Filled with one value. A shape is a `seq` of lengths, `@[2, 3]`; for one axis a plain number
+Filled with one value. A shape is a list of lengths, `[2, 3]`; for one axis a plain number
 will do. `zeros` and `ones` make floats unless told otherwise.
 """
 
@@ -167,6 +170,15 @@ each point of the grid, the first says the column's mark and the second the row'
 example "making/tables"
 
 say """
+To put beside another array. A procedure of yours is given an `x`, and needs a new array to
+compute with it. `like = x` makes it with the dtype of `x`, on the backend of `x`: without it, `zeros` is
+`float64`, and turns a `float32` program into a `float64` one. When only the place matters, as for
+positions, which are whole numbers whatever `x` holds, give the backend: `arange(n, backend(x))`.
+"""
+
+example "making/like"
+
+say """
 And `reshape` reads the same numbers in another shape. Most examples below start from this
 table of three rows and four columns.
 """
@@ -174,7 +186,7 @@ table of three rows and four columns.
 example "making/reshape"
 
 figure "The table as its shape says: axis 0 runs down the rows, axis 1 along the columns. The line above the tiles is what `shape`, `dtype` and `backend` answer.":
-  let table = reshape(arange(12), @[3, 4])
+  let table = reshape(arange(12), [3, 4])
   draw(table)
 
 say """
@@ -203,7 +215,7 @@ A range takes a part. **`..` includes its end**, as everywhere in Nim: `0 .. 1` 
 example "brackets/ranges"
 
 figure "What `table[1 .. ^1, 1 .. 2]` reads, marked on the table: rows 1 to the last, columns 1 and 2, both ends included.":
-  let table = reshape(arange(12), @[3, 4])
+  let table = reshape(arange(12), [3, 4])
   draw(table, mark = itemsReadBy(table, table[1 .. ^1, 1 .. 2]))
 
 say """
@@ -259,7 +271,7 @@ example "brackets/mask"
 
 say """
 An array of integers is a list of **positions**, in any order and as often as you like. A plain
-`@[2, 0]` works as well.
+`[2, 0]` works as well.
 """
 
 example "brackets/positions"
@@ -317,7 +329,7 @@ into a view writes into the array it came from.
 example "views/row"
 
 figure "A view is a way to read the same memory. The row on top is the memory of `table`, twelve items; the view reads the six that are marked, jumping as the strides say.":
-  let table = reshape(arange(12), @[3, 4])
+  let table = reshape(arange(12), [3, 4])
   draw(table[_, 1 .. 2], memory = true)
 
 say """
@@ -382,8 +394,8 @@ axis of length 1, or a missing one, is repeated to match the other.
 example "computing/broadcast"
 
 figure "A column of three and a row of three make a table of three by three. The pale tiles are the repeats: no memory is spent on them.":
-  let column = reshape(asarray(@[0, 10, 20]), @[3, 1])
-  let line = asarray(@[1, 2, 3])
+  let column = reshape(asarray([0, 10, 20]), [3, 1])
+  let line = asarray([1, 2, 3])
   let both = @[3, 3]
   drawBeside(@[strided(broadcastTo(column, both)),
                strided(broadcastTo(line, both)),
@@ -888,6 +900,23 @@ Nim has no way to write `P.pointsAt(rows, cols) = x`, so the write is a call wit
 `…` is one character because three dots alone are not an expression in Nim. All of this is
 [decision 0048](../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions).
 
+### A list is written in plain brackets
+
+`[1.0, 2.0]` is an array of fixed length in Nim, and `@[1.0, 2.0]` a `seq`. Wherever nimarray takes a
+list (numbers, a shape, several axes) it takes both. A list whose rows are of different lengths can only be written with
+`@`, and fails when the program runs.
+
+The first number says what a list holds, as everywhere in Nim: `[1.0, 2]` is floats, and `[1, 2.5]` does not compile.
+
+### `like` is the dtype and the backend of another array
+
+NumPy's `like=` picks the library that makes the array, and leaves the dtype alone. Here it is
+both, as in `zeros_like`, and as in PyTorch's `x.new_zeros(3)`: whoever makes an array to use with `x` nearly always wants both.
+
+A number is not turned into an array by itself when a procedure of yours wants one. Nim could be told
+to do it, but the number would become a `float64` with nobody looking at what stands beside it. Write
+`asarray(0.5, like = x)` ([decision 0094](../decisions/#0094-the-first-lines-a-user-types)).
+
 ### Names are the standard's, in camelCase, and one is not
 
 `cumulative_sum` is `cumulativeSum`, because Nim writes names so. Arguments keep their names
@@ -913,7 +942,7 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `a[:, None]` | `a[_, newaxis]` |
 | `a[..., 0]` | `a[…, 0]` or `a[ellipsis, 0]` |
 | `z[z < 0] = 0`, `a[mask] += 1` | the same |
-| `a[[2, 0]]` | `a[@[2, 0]]` |
+| `a[[2, 0]]` | the same |
 | `P[rows, cols]` | `P.pointsAt(rows, cols)`; `P[rows, cols]` fails |
 | `P[rows, cols] = x`, `P[rows, cols] += x` | `P.setPointsAt(rows, cols, x)`, `P.pointsAt(rows, cols) += x` |
 | `C[np.ix_(rows, cols)]` | `C.blockAt(rows, cols)` |
@@ -925,13 +954,15 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `(a > 1) & (a < 4)` | `a > 1 and a < 4` |
 | `~mask` | `not mask` |
 | `flags & 4`, `n << 2` | `flags and 4`, `n shl 2` |
-| `np.zeros((2, 3))` | `zeros(@[2, 3])` |
+| `np.asarray([[1, 2], [3, 4]])` | `asarray([[1, 2], [3, 4]])` |
+| `np.zeros((2, 3))` | `zeros([2, 3])` |
+| `np.zeros(3, dtype=x.dtype)`, for an array to use with `x` | `zeros(3, like = x)` |
 | `a.shape` is `(3, 4)` | `a.shape` is `@[3, 4]` |
 | `a.sum(axis=0)` | `a.sum(axis = 0)` or `sum(a, axis = 0)` |
 | `np.var(a)`, `np.std(a, ddof=1)` | `variance(a)`, `std(a, correction = 1)` |
 | `rng = np.random.RandomState(0)` | `let rng = randomState(0)` |
 | `rng.randn(2, 3)`, `rng.randint(0, 10, 5)` | the same |
-| `rng.random_sample((2, 3))` | `rng.randomSample(@[2, 3])` |
+| `rng.random_sample((2, 3))` | `rng.randomSample([2, 3])` |
 | `np.random.rand(3)`, a hidden generator | make one: `randomState(seed).rand(3)` |
 | `np.uint8` | `dtUint8` |
 | `1 + 2j`, `np.exp(-2j * np.pi * t)` | `1 + 2'j`, `exp(-2'j * pi * t)` |
@@ -970,6 +1001,8 @@ One source compiles three ways.
 
 **For speed**, build with `-d:release`: without it the library's loops are several times slower. `-d:lto` beside it lets the C
 compiler look at the whole program at once, which takes a little off every operation on a small array.
+
+Leave `--infChecks` and `--nanChecks` off, as Nim has them: they stop a program at an infinity or a NaN, and arrays compute with both.
 
 **In a browser.** `nim js hello.nim` writes `hello.js` for a web page;
 `echo` goes to the browser's console. [The examples of this page run that way](#run-the-examples-here).

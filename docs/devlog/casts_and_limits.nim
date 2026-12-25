@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 A | Casts, limits, and one way to print a float | What a float becomes as an integer that cannot hold it, where NumPy gives two answers; the limits of a dtype; and arrays that print the same text in a browser.
+## devlog: 25 Dec 2026 A build.11 | Casts, limits, and one way to print a float | What a float becomes as an integer that cannot hold it, where NumPy gives two answers; the limits of a dtype; and arrays that print the same text in a browser.
 ## kind: build
 import std/[strutils, strformat, json, os]
 import nimib

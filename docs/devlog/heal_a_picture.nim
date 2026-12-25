@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 T | Heal a picture | Lose nine pixels in ten and get the picture back, or most of it: each missing pixel becomes the mean of its neighbours, again and again. A picture to damage and heal, why a wide hole takes so long, and what a mean cannot know.
+## devlog: 25 Dec 2026 T side.13 | Heal a picture | Lose nine pixels in ten and get the picture back, or most of it: each missing pixel becomes the mean of its neighbours, again and again. A picture to damage and heal, why a wide hole takes so long, and what a mean cannot know.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

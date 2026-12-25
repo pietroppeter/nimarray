@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AD | nimarray 0.1, a Christmas release | An array interface library for Nim that follows the Python array API standard, with a first backend in plain Nim that gives NumPy's answers for 185 of the standard's 226 functions. For Nim (C and JS) and Nimony.
+## devlog: 25 Dec 2026 AD release.1 | nimarray 0.1, a Christmas release | An array interface library for Nim that follows the Python array API standard, with a first backend in plain Nim that gives NumPy's answers for 185 of the standard's 226 functions. For Nim (C and JS) and Nimony.
 ## kind: release
 import std/[strutils, strformat, json, os]
 import nimib

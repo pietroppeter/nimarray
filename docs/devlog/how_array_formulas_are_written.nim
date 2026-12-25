@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 M | How array formulas are written | What a user types for a product, a slice or the last item in three Nim libraries, NumPy, the standard, Julia, R and Rust; how scikit-learn and SciPy really write them, counted; and thirty-four real formulas, twenty-nine of which nimarray now computes with NumPy's values.
+## devlog: 24 Dec 2026 M research.7 | How array formulas are written | What a user types for a product, a slice or the last item in three Nim libraries, NumPy, the standard, Julia, R and Rust; how scikit-learn and SciPy really write them, counted; and thirty-four real formulas, twenty-nine of which nimarray now computes with NumPy's values.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, sequtils, math]
 import nimib

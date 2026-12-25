@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AA | nimarray for Python | scikit-learn fits a logistic regression on a Nim array today, and with Arraymancer behind it. How nimarray could be released for Python as well as for Nim, what it would allow, and whether to release early, or in parts.
+## devlog: 25 Dec 2026 AA research.12 | nimarray for Python | scikit-learn fits a logistic regression on a Nim array today, and with Arraymancer behind it. How nimarray could be released for Python as well as for Nim, what it would allow, and whether to release early, or in parts.
 ## kind: research
 import std/[json, math, sequtils, strformat, strutils]
 import nimib
@@ -375,12 +375,14 @@ What a release must say on its first line: it is an experiment, it is slower tha
 
 nbNote """
 **The order of the C ABI step**: may it move from phase 5 to right after phase 3? The Python package would come sooner, and linear algebra a little later.
+
+**Pietro's answer**, 25 December 2026: yes, next, with a performance article on build times as its post. It is carried out in [What a first build costs](../what-a-first-build-costs/).
 """, nkQuestion, "For Pietro"
 
 nbText: """
 ## What this changes for nimarray
 
-- Decision 0073 (proposed): the Python package is a C library called with `ctypes`, one package, with the standard's names written in Python.
+- [Decision 0073](../../decisions/#0073-the-python-package-is-a-c-library-called-with-ctypes-and-one-package), accepted by Pietro the same day for now: the Python package is a C library called with `ctypes`, one package, with the standard's names written in Python.
 - Two new steps on the [roadmap](../../roadmap/), in phase 6 until Pietro moves them: the 0.1 for Nim, and the Python package.
 - The C ABI step has two more things to do: lend the address of an array, and let one call in at a time.
 - The steps of phase 4 have scikit-learn's list, with the number of tests that wait for each function.

@@ -223,6 +223,7 @@ body > header { padding: .7rem 0 0; }
 .note.post .num { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; }
 .kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
 .kinds li { margin: 0; font-size: .9rem; color: var(--neutral-8); }
+.kind.ref { letter-spacing: .02em; text-transform: none; font-size: .8rem; }   /* the number of a post, as it is typed: side.16 */
 /* the timeline of the devlog (nbPostDays): a row per day, a tile per post */
 .days { margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; }
 .days li { display: flex; gap: .4rem 1rem; margin: 0; padding: .7rem 0; border-top: 1px solid var(--line); }
@@ -606,6 +607,13 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
 .bench .grid { stroke: var(--neutral-3); stroke-width: 1; } .bench .axis { stroke: var(--neutral-6); stroke-width: 1; }
 .bench text.lab { font-size: 10.5px; } .bench text.name { font: 600 11.5px var(--mono); fill: var(--ink); }
+.app-console { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem 1.2rem; }
+.app-screen { flex: 1 1 280px; min-width: 0; max-width: 480px; width: 100%; height: auto; border: 6px solid var(--neutral-8); border-radius: var(--sheet); }
+.app-crank { flex: 0 0 132px; width: 132px; touch-action: none; cursor: grab; }
+.app-crank circle { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.app-crank path { stroke: var(--neutral-8); stroke-width: 9; stroke-linecap: round; }
+.app-crank g circle { fill: var(--primary); stroke: none; }
+.app-crank path + circle, .app-crank g + circle { fill: var(--primary); stroke: none; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
 .app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }
@@ -616,7 +624,23 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 """
   result = drawCss() & result   # the library's rules first: the page's own may add to them
 
-const css* = fonts & tokens & marks & rules & lookRules & arrayRules()
+func filterRules(): string =
+  ## The filter of the devlog (nbKindFilter): a radio button per kind, and what the page hides while one is on.
+  result = """
+.only { position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+label.kind { cursor: pointer; min-height: 1.9rem; padding: .1rem .7rem; border: 1px solid transparent; }
+.kind.all { --kind: var(--ink); }
+body:has(#only-all:checked) label[for="only-all"] { border-color: var(--ink); }
+body:has(#only-all:focus-visible) label[for="only-all"] { outline: 2px solid var(--secondary); outline-offset: 2px; }
+"""
+  for kind in ["research", "plan", "build", "tooling", "performance", "side", "release"]:
+    let on = "body:has(#only-" & kind & ":checked) "
+    result.add on & ".note.post:not(." & kind & ") { display: none; }\n" &
+      on & ".kind-tile:not(." & kind & ") { opacity: .18; }\n" &
+      on & "label[for=\"only-" & kind & "\"] { border-color: var(--ink); }\n" &
+      "body:has(#only-" & kind & ":focus-visible) label[for=\"only-" & kind & "\"] { outline: 2px solid var(--secondary); outline-offset: 2px; }\n"
+
+const css* = fonts & tokens & marks & rules & lookRules & arrayRules() & filterRules()
   ## All the CSS of a page.
 
 const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="bead" x="3" y="3" width="12" height="12" rx="1.6"/><rect class="bead one" x="17" y="3" width="12" height="12" rx="1.6"/><rect class="bead" x="3" y="17" width="12" height="12" rx="1.6"/><rect class="bead" x="17" y="17" width="12" height="12" rx="1.6"/></svg>"""

@@ -21,8 +21,11 @@ is dated and not rewritten afterwards (a typo or a link gets fixed); what must s
 in the [roadmap](../roadmap/) and the [decisions](../decisions/).
 """
 
-nbText: "Every post has a kind, shown as a tag with its word and its colour:"
-nbKinds()
+nbText: """
+Every post has a number: a code for its kind, and its place among the posts of that kind. So `side.3` is the third side quest, and
+its full reference is `side.3 · 24 Dec 2026`. A number never changes. These are the codes: press one to see only its posts.
+"""
+nbKindFilter(posts, legend = true)
 
 # the numbers below are counted when the page is built, from the posts and from the roadmap
 let phaseOf = postPhases()
@@ -74,13 +77,14 @@ block:
   nbTable t
 
 nbText: """
-A side quest counts in the phase it ran beside. The same posts day by day, each a tile with its letter: press one to open it.
+A side quest counts in the phase it ran beside. The same posts day by day, each a tile with its number, in the colour of its code: press one to open it.
 """
 nbPostDays posts
 
 nbText: "## The posts, newest first"
+nbKindFilter posts
 
 nbCards "the posts, newest first":
   for p in posts:
-    nbPostCard(p.title, p.slug & "/", p.stamp, p.kind, p.lede)
+    nbPostCard(p, "")
 nbSave

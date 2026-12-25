@@ -41,6 +41,13 @@
       "chooses": "On Nimony, whether the formulas of a module that says `oneLoop()` (decision 0062) are counted: how many ran as one loop, and how many step by step. A plugin that stopped joining would still give the right answers, and nobody would notice.",
       "read": "`src/nimarray/compat/onepass.nim`, `tests/test_one_loop.nim`",
       "ci": "the job *nimony*, in the run of the tests with `oneLoop()` in every one"
+    },
+    {
+      "name": "nimarrayLibrary",
+      "set": "`-d:nimarrayLibrary=path/of/libnimarray.a`, by whoever builds the program",
+      "chooses": "Where the CPU backend comes from (decisions 0003 and 0087). Without it, it is compiled from source with the program. With it, the program links the library that `nim r tools/library.nim` has built, and compiles none of the backend's loops. The answers are the same bits, but for `oneLoop()` on Nimony, which then does nothing, and a complex number's `abs` outside an array there. Not for JavaScript.",
+      "read": "`src/nimarray/compat/cpubackend.nim`, `src/nimarray/backends/linked.nim`, `src/nimarray/oneloop.nim`",
+      "ci": "the jobs *nim* and *nimony*, one more run of the tests, and a C program"
     }
   ],
   "combinations": [
@@ -71,6 +78,10 @@
     {
       "what": "Nimony, C, with a backend from outside",
       "command": "NIMONY_FLAGS=\"--path:$PWD/tests/outside -d:nimarrayBackends=tally\" sh tools/nimonytest.sh"
+    },
+    {
+      "what": "C, Nim 2 and Nimony, linked to the library",
+      "command": "sh tools/librarytest.sh"
     }
   ]
 }

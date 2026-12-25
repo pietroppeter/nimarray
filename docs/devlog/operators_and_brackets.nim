@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 K | Operators and brackets | A formula now reads as it does on paper: operators with a number on either side, in-place ones, brackets as Nim writes them, on one new request to the backend. And how the matrix product came to be written `x ∙ w`.
+## devlog: 24 Dec 2026 K build.5 | Operators and brackets | A formula now reads as it does on paper: operators with a number on either side, in-place ones, brackets as Nim writes them, on one new request to the backend. And how the matrix product came to be written `x ∙ w`.
 ## kind: build
 import std/[strutils, strformat, os, json]
 import nimib

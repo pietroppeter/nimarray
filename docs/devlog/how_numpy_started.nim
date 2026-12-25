@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 O | How NumPy started | Python had one array, then two that could not work together, then one again, because one person spent a year and a half joining them. The story from the words of the people in it, the arrays that came after, and what it teaches an array library that starts today.
+## devlog: 24 Dec 2026 O side.5 | How NumPy started | Python had one array, then two that could not work together, then one again, because one person spent a year and a half joining them. The story from the words of the people in it, the arrays that came after, and what it teaches an array library that starts today.
 ## kind: side
 import std/[strutils, strformat, json, os]
 import nimib

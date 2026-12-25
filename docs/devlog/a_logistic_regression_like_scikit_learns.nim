@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AE | A logistic regression like scikit-learn's | The program this library was started for. It takes scikit-learn's steps, ends at its coefficients, and reads handwritten digits with the same mistakes.
+## devlog: 25 Dec 2026 AE build.17 | A logistic regression like scikit-learn's | The program this library was started for. It takes scikit-learn's steps, ends at its coefficients, and reads handwritten digits with the same mistakes.
 ## kind: build
 import std/[strutils, strformat, os, json, math]
 import nimib

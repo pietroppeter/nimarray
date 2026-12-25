@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 E | The referee | NumPy's answers, kept in files, and a program that tells on three targets whether nimarray gives the same ones, to the last bit.
+## devlog: 23 Dec 2026 E tool.2 | The referee | NumPy's answers, kept in files, and a program that tells on three targets whether nimarray gives the same ones, to the last bit.
 ## kind: tooling
 import std/[strutils, strformat, json, os, tables, math]
 import nimib

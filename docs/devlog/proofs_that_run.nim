@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 Z | Proofs that run | In his Turing lecture of 1979 Kenneth Iverson wrote proofs whose every line is a program. We ran them all on random arrays, to see where floats leave the paper, and what such a test finds in a library.
+## devlog: 25 Dec 2026 Z side.15 | Proofs that run | In his Turing lecture of 1979 Kenneth Iverson wrote proofs whose every line is a program. We ran them all on random arrays, to see where floats leave the paper, and what such a test finds in a library.
 ## kind: side
 import std/[strutils, strformat, os, json, sequtils]
 import nimib

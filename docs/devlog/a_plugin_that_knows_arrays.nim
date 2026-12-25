@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 P | A plugin that knows arrays | A small program that the compiler runs on our formulas. It can no longer save an array, since the library already does. It can turn twelve operations into one loop, many times faster, and not change a bit of the answer.
+## devlog: 25 Dec 2026 P side.11 | A plugin that knows arrays | A small program that the compiler runs on our formulas. It can no longer save an array, since the library already does. It can turn twelve operations into one loop, many times faster, and not change a bit of the answer.
 ## kind: side
 import std/[strutils, strformat, json, math, os]
 import nimib

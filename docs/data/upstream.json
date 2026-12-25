@@ -88,7 +88,22 @@
         {"title": "Small gaps in `seq`", "kind": "gap", "state": "ready", "findings": ["seq-insert", "seq-add-seq"],
          "what": "No `insert`, and `add` takes one item, not another seq.",
          "gives": "Loops that become one line.",
-         "here": []}
+         "here": []},
+        {
+          "title": "A list in brackets beside a named argument",
+          "kind": "fault",
+          "state": "ready",
+          "findings": [
+            "list-and-name"
+          ],
+          "what": "`zeros([2], backend = b)` stops the compiler with *[Bug] addArgsInstConverters* when the last overload tried has no argument of that name: the retry with converters overwrites the arguments' order for each candidate, and the call is built with the last one. A program of six lines shows it.",
+          "gives": "`lastnames.nim` goes away, with the overloads nobody can call.",
+          "here": [
+            "src/nimarray/compat/lastnames.nim",
+            "src/nimarray/dispatch.nim",
+            "src/nimarray/random.nim"
+          ]
+        }
       ]
     },
     {
@@ -141,6 +156,20 @@
          "what": "With `-d:release -d:openmp` gcc refuses the C: *invalid branch to/from OpenMP structured block*. With `-d:danger` it compiles. We did not look for the cause.",
          "gives": "Every core, with the checks still on.",
          "here": []}
+      ]
+    },
+    {
+      "name": "nimpy", "url": "https://github.com/yglukhov/nimpy",
+      "why": "Found while trying it as the door of a Python package (the post [nimarray for Python](../devlog/nimarray-for-python/#the-two-doors-compared)), with nimpy 0.2.1. nimlang's modules go through it.",
+      "items": [
+        {"title": "The free-threaded Python", "kind": "fault", "state": "noted",
+         "what": "A module crashes when the Python without a global lock imports it. nimpy knows how Python lays out an object and changes `ob_refcnt` in memory; there the layout is another. That this is the cause is our reading of the code.",
+         "gives": "One door for every Python, in nimlang too.",
+         "here": ["docs/devlog/data/nimarray_for_python/nimpy_door.nim"]},
+        {"title": "Errors that Python does not know", "kind": "question", "state": "noted",
+         "what": "A Nim `ValueError` arrives as `nimpy.ValueError`, a class of its own, and `except ValueError` does not catch it.",
+         "gives": "A Python user catches our errors as any other.",
+         "here": ["docs/devlog/data/nimarray_for_python/nimpy_door.nim"]}
       ]
     },
     {

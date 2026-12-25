@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 W | Which piece of SciPy | Three candidates typed with nimarray and compared with SciPy: a root finder, a solver for things that move, and the gamma distribution. All three work, one gives the same bits, and one says what an array is not for.
+## devlog: 25 Dec 2026 W research.11 | Which piece of SciPy | Three candidates typed with nimarray and compared with SciPy: a root finder, a solver for things that move, and the gamma distribution. All three work, one gives the same bits, and one says what an array is not for.
 ## kind: research
 import std/[strutils, strformat, os, json, math, tables]
 import nimib

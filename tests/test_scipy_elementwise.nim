@@ -10,22 +10,21 @@ import ../reference/scipy/elementwise as answers
 import ../tools/referee
 import ../tools/conformance
 
-include nimarray/compat/canfail
 
 when defined(nimony):
   import std/syncio
 
-proc cubic(x: Array; args: seq[Array]): Array {.canFail.} = x * x * x - 2 * x - args[0]
-proc line(x: Array; args: seq[Array]): Array {.canFail.} = x - args[0]
-proc bump(x: Array; args: seq[Array]): Array {.canFail.} = x * x + args[0]
-proc inverse(x: Array; args: seq[Array]): Array {.canFail.} = 1 / x - args[0]
-proc parabola(x: Array; args: seq[Array]): Array {.canFail.} = (x - args[0]) * (x - args[0]) + 2
-proc quartic(x: Array; args: seq[Array]): Array {.canFail.} = x * x * x * x - args[0] * x * x + x
-proc slide(x: Array; args: seq[Array]): Array {.canFail.} = x * args[0]
-proc kepler(x: Array; args: seq[Array]): Array {.canFail.} = x - args[1] * sin(x) - args[0]
-proc chain(x: Array; args: seq[Array]): Array {.canFail.} = exp(x) - args[0] * x
+proc cubic(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x * x * x - 2 * x - args[0]
+proc line(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x - args[0]
+proc bump(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x * x + args[0]
+proc inverse(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = 1 / x - args[0]
+proc parabola(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = (x - args[0]) * (x - args[0]) + 2
+proc quartic(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x * x * x * x - args[0] * x * x + x
+proc slide(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x * args[0]
+proc kepler(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x - args[1] * sin(x) - args[0]
+proc chain(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = exp(x) - args[0] * x
 
-proc ask(name: string; x: Array; args: seq[Array]): Array {.canFail.} =
+proc ask(name: string; x: Array; args: seq[Array]): Array {.raises: ArrayError.} =
   case name
   of "cubic": cubic(x, args)
   of "line": line(x, args)
@@ -37,7 +36,7 @@ proc ask(name: string; x: Array; args: seq[Array]): Array {.canFail.} =
   of "kepler": kepler(x, args)
   else: chain(x, args)
 
-proc given(c: RefCase; name: string; backend: Backend): Array {.canFail.} =
+proc given(c: RefCase; name: string; backend: Backend): Array {.raises: ArrayError.} =
   if not hasArg(c, name): return notGiven()
   var ok = true
   result = asarray(toValues(arrayArg(c, name), ok), backend)
@@ -51,7 +50,7 @@ type Tally = object
   asked: int                   ## the largest difference in how often a function was asked
   far: float                   ## the largest distance of a place from SciPy's, in parts of its size
 
-proc says(t: var Tally; c: RefCase; name: string; got: Array) {.canFail.} =
+proc says(t: var Tally; c: RefCase; name: string; got: Array) {.raises: ArrayError.} =
   let a = toRef(values(got))
   let b = answer(c, name)
   if a.dtype != b.dtype or a.shape != b.shape:
@@ -85,19 +84,19 @@ proc says(t: var Tally; c: RefCase; name: string; got: Array) {.canFail.} =
     echo "ERROR " & c.function & " " & c.label & " " & name & ": " & $wrong & " items are not SciPy's"
     assert false
 
-proc saysRest(t: var Tally; c: RefCase; success, status, nfev, nit: Array) {.canFail.} =
+proc saysRest(t: var Tally; c: RefCase; success, status, nfev, nit: Array) {.raises: ArrayError.} =
   says(t, c, "success", success)
   says(t, c, "status", status)
   says(t, c, "nfev", nfev)
   says(t, c, "nit", nit)
 
-proc saysBetween(t: var Tally; c: RefCase; bracket, f: Between) {.canFail.} =
+proc saysBetween(t: var Tally; c: RefCase; bracket, f: Between) {.raises: ArrayError.} =
   says(t, c, "left", bracket.left)
   says(t, c, "right", bracket.right)
   says(t, c, "fLeft", f.left)
   says(t, c, "fRight", f.right)
 
-proc saysAround(t: var Tally; c: RefCase; bracket, f: Around) {.canFail.} =
+proc saysAround(t: var Tally; c: RefCase; bracket, f: Around) {.raises: ArrayError.} =
   says(t, c, "left", bracket.left)
   says(t, c, "middle", bracket.middle)
   says(t, c, "right", bracket.right)
@@ -108,9 +107,9 @@ proc saysAround(t: var Tally; c: RefCase; bracket, f: Around) {.canFail.} =
 proc number(c: RefCase; name: string; other: float): float =
   if hasArg(c, name): arg(c, name).floatValue else: other
 
-proc run(t: var Tally; c: RefCase; backend: Backend) {.canFail.} =
+proc run(t: var Tally; c: RefCase; backend: Backend) {.raises: ArrayError.} =
   let name = arg(c, "f").str
-  proc f(x: Array; args: seq[Array]): Array {.closure, canFail.} = ask(name, x, args)
+  proc f(x: Array; args: seq[Array]): Array {.closure, raises: ArrayError.} = ask(name, x, args)
   var args: seq[Array] = @[]
   for k in ["arg0", "arg1"]:
     if hasArg(c, k): args.add given(c, k, backend)
@@ -121,7 +120,7 @@ proc run(t: var Tally; c: RefCase; backend: Backend) {.canFail.} =
   case c.function
   of "findRoot":
     let init: Between = (left: given(c, "left", backend), right: given(c, "right", backend))
-    proc watch(r: Found[Between]): bool {.closure, canFail.} =
+    proc watch(r: Found[Between]): bool {.closure, raises: ArrayError.} =
       seen = seen + 1
       assert shape(r.x) == answer(c, "x").shape
       result = seen == stopAfter
@@ -133,7 +132,7 @@ proc run(t: var Tally; c: RefCase; backend: Backend) {.canFail.} =
   of "findMinimum":
     let init: Around = (left: given(c, "left", backend), middle: given(c, "middle", backend), right: given(c, "right", backend))
     let most = if steps < 0: 100 else: steps
-    proc watch(r: Found[Around]): bool {.closure, canFail.} =
+    proc watch(r: Found[Around]): bool {.closure, raises: ArrayError.} =
       seen = seen + 1
       result = seen == stopAfter
     let r = if stopAfter > 0: findMinimum(f, init, args, near, most, callback = watch) else: findMinimum(f, init, args, near, most)
@@ -153,10 +152,10 @@ proc run(t: var Tally; c: RefCase; backend: Backend) {.canFail.} =
     saysAround(t, c, r.bracket, r.fBracket)
   assert seen == stopAfter
 
-proc twoColumns(x: Array; args: seq[Array]): Array {.canFail.} = stack([x, x])
-proc turning(x: Array; args: seq[Array]): Array {.canFail.} = x * (1 + 2'j)
+proc twoColumns(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = stack([x, x])
+proc turning(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x * (1 + 2'j)
 
-proc main() {.canFail.} =
+proc main() {.raises: ArrayError.} =
   let file = parseReference(elementwiseCases)
   assert file.problems.len == 0 and file.cases.len == 69 and file.scipy.len > 0
   var every = 0

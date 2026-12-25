@@ -19,7 +19,7 @@
 ## never leaves the processor's nearest cache.
 import ../dtypes, ../values, ../scalars, ../ops, ../shapes, ../concepts
 import ../compat/failing
-import cpu
+import ../compat/cpubackend
 include ../compat/canfail
 
 type
@@ -118,7 +118,7 @@ proc dtype*(a: TapeArray): DType =
   ## The dtype the array will have, known without running the tape.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2], dtInt8, bkTape)
+  ## let a = asarray([1, 2], dtInt8, bkTape)
   ## echo dtype(less(a, a))
   ## ```
   ## ```text
@@ -130,7 +130,7 @@ proc shape*(a: TapeArray): seq[int] =
   ## The shape the array will have, known without running the tape.
   ##
   ## ```nim
-  ## echo shape(asarray(@[1.0, 2.0, 3.0], dtFloat64, bkTape))
+  ## echo shape(asarray([1.0, 2.0, 3.0], dtFloat64, bkTape))
   ## ```
   ## ```text
   ## @[3]
@@ -325,7 +325,7 @@ proc values*(a: TapeArray): Values {.canFail.} =
   ## Runs the tape: only now is anything computed.
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0], dtFloat64, bkTape)
+  ## let a = asarray([1.0, 2.0], dtFloat64, bkTape)
   ## echo values(a * a + a)
   ## ```
   ## ```text
@@ -347,7 +347,7 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on the tape. What the operation would refuse is refused now.
   ##
   ## ```nim
-  ## echo unary(uNegative, asarray(@[1.0, 2.0], dtFloat64, bkTape))
+  ## echo unary(uNegative, asarray([1.0, 2.0], dtFloat64, bkTape))
   ## ```
   ## ```text
   ## [-1.0, -2.0]
@@ -364,7 +364,7 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on two arrays.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2], dtInt64, bkTape)
+  ## let a = asarray([1, 2], dtInt64, bkTape)
   ## echo binary(bSubtract, a, a)
   ## ```
   ## ```text
@@ -384,7 +384,7 @@ proc copy*(a: TapeArray): TapeArray {.canFail.} =
   ## The same tape, as an array of its own: a write into one is not seen by the other.
   ##
   ## ```nim
-  ## echo copy(asarray(@[1.0, 2.0], dtFloat64, bkTape))
+  ## echo copy(asarray([1.0, 2.0], dtFloat64, bkTape))
   ## ```
   ## ```text
   ## [1.0, 2.0]
@@ -397,7 +397,7 @@ proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   ## Records a conversion to another dtype.
   ##
   ## ```nim
-  ## echo dtype(astype(asarray(@[1, 2], dtInt8, bkTape), dtFloat32))
+  ## echo dtype(astype(asarray([1, 2], dtInt8, bkTape), dtFloat32))
   ## ```
   ## ```text
   ## dtFloat32
@@ -430,7 +430,7 @@ proc fill*(a: var TapeArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail
   ## Starts a tape with an array of one value: the numbers are made now, as a first step.
   ##
   ## ```nim
-  ## echo zeros(@[3], dtInt8, bkTape)
+  ## echo zeros([3], dtInt8, bkTape)
   ## ```
   ## ```text
   ## [0, 0, 0]
@@ -444,8 +444,8 @@ proc select*(c, a, b: TapeArray): TapeArray {.canFail.} =
   ## Records a choice between two arrays, item by item.
   ##
   ## ```nim
-  ## let x = asarray(@[1, 2, 3], dtInt64, bkTape)
-  ## echo where(less(x, x + x - asarray(@[2], dtInt64, bkTape)), x, -x)
+  ## let x = asarray([1, 2, 3], dtInt64, bkTape)
+  ## echo where(less(x, x + x - asarray([2], dtInt64, bkTape)), x, -x)
   ## ```
   ## ```text
   ## [-1, -2, 3]
@@ -460,7 +460,7 @@ proc reduce*(op: ReduceOp; a: TapeArray; axes: seq[int]; keepdims: bool): TapeAr
   ## Records a reduction. Its shape is known now: the axes named are gone.
   ##
   ## ```nim
-  ## let total = sum(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape), axis = 0)
+  ## let total = sum(asarray([[1, 2], [3, 4]], dtInt64, bkTape), axis = 0)
   ## echo shape(total), " ", total
   ## ```
   ## ```text
@@ -476,7 +476,7 @@ proc scan*(op: ReduceOp; a: TapeArray; axis: int): TapeArray {.canFail.} =
   ## Records a running fold along an axis.
   ##
   ## ```nim
-  ## echo cumulativeSum(asarray(@[1, 2, 3], dtInt64, bkTape))
+  ## echo cumulativeSum(asarray([1, 2, 3], dtInt64, bkTape))
   ## ```
   ## ```text
   ## [1, 3, 6]
@@ -491,7 +491,7 @@ proc join*(parts: seq[TapeArray]; axis: int): TapeArray {.canFail.} =
   ## Records arrays joined along an axis: they are read by one step.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2], dtInt64, bkTape)
+  ## let a = asarray([1, 2], dtInt64, bkTape)
   ## echo concat([a, a + a])
   ## ```
   ## ```text
@@ -510,7 +510,7 @@ proc take*(a, indices: TapeArray; axis: int): TapeArray {.canFail.} =
   ## trues are recorded as positions.
   ##
   ## ```nim
-  ## echo take(asarray(@[10, 20, 30], dtInt64, bkTape), asarray(@[2, 0], dtInt64, bkTape), axis = 0)
+  ## echo take(asarray([10, 20, 30], dtInt64, bkTape), asarray([2, 0], dtInt64, bkTape), axis = 0)
   ## ```
   ## ```text
   ## [30, 10]
@@ -534,7 +534,7 @@ proc sort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} =
   ## Records a sort along an axis.
   ##
   ## ```nim
-  ## echo sort(asarray(@[3, 1, 2], dtInt64, bkTape))
+  ## echo sort(asarray([3, 1, 2], dtInt64, bkTape))
   ## ```
   ## ```text
   ## [1, 2, 3]
@@ -548,7 +548,7 @@ proc argsort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} 
   ## Records the positions a sort would take the items from.
   ##
   ## ```nim
-  ## echo argsort(asarray(@[3, 1, 2], dtInt64, bkTape))
+  ## echo argsort(asarray([3, 1, 2], dtInt64, bkTape))
   ## ```
   ## ```text
   ## [1, 2, 0]
@@ -562,7 +562,7 @@ proc search*(a, probes: TapeArray; right: bool): TapeArray {.canFail.} =
   ## Records a search of probes in a sorted array.
   ##
   ## ```nim
-  ## echo searchsorted(asarray(@[10, 20, 30], dtInt64, bkTape), asarray(@[25], dtInt64, bkTape))
+  ## echo searchsorted(asarray([10, 20, 30], dtInt64, bkTape), asarray([25], dtInt64, bkTape))
   ## ```
   ## ```text
   ## [2]
@@ -577,7 +577,7 @@ proc matrixProduct*(a, b: TapeArray): TapeArray {.canFail.} =
   ## Records a matrix product. Shapes that do not meet are refused now.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape)
+  ## let a = asarray([[1, 2], [3, 4]], dtInt64, bkTape)
   ## echo shape(matmul(a, a)), " ", matmul(a, a)
   ## ```
   ## ```text
@@ -592,7 +592,7 @@ proc reshape*(a: TapeArray; shape: seq[int]; mode: CopyMode): TapeArray {.canFai
   ## `copyAlways` the answer is an array of its own, otherwise a part of `a` (see `writeWhere`).
   ##
   ## ```nim
-  ## echo reshape(asarray(@[1, 2, 3, 4], dtInt64, bkTape), @[2, 2])
+  ## echo reshape(asarray([1, 2, 3, 4], dtInt64, bkTape), [2, 2])
   ## ```
   ## ```text
   ## [[1, 2], [3, 4]]
@@ -605,7 +605,7 @@ proc permute*(a: TapeArray; axes: seq[int]): TapeArray {.canFail.} =
   ## Records the axes in another order.
   ##
   ## ```nim
-  ## echo permuteDims(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape), @[1, 0])
+  ## echo permuteDims(asarray([[1, 2], [3, 4]], dtInt64, bkTape), [1, 0])
   ## ```
   ## ```text
   ## [[1, 3], [2, 4]]
@@ -628,7 +628,7 @@ proc slice*(a: TapeArray; axis, start, stop, step: int): TapeArray {.canFail.} =
   ## Records `start:stop:step` along an axis.
   ##
   ## ```nim
-  ## echo slice(asarray(@[0, 1, 2, 3, 4], dtInt64, bkTape), 0, 1, unset, 2)
+  ## echo slice(asarray([0, 1, 2, 3, 4], dtInt64, bkTape), 0, 1, unset, 2)
   ## ```
   ## ```text
   ## [1, 3]
@@ -646,7 +646,7 @@ proc pick*(a: TapeArray; axis, at: int): TapeArray {.canFail.} =
   ## Records one item along an axis, as a slice of one item and a shape without the axis.
   ##
   ## ```nim
-  ## echo pick(asarray(@[@[1, 2], @[3, 4]], dtInt64, bkTape), 0, 1)
+  ## echo pick(asarray([[1, 2], [3, 4]], dtInt64, bkTape), 0, 1)
   ## ```
   ## ```text
   ## [3, 4]
@@ -664,7 +664,7 @@ proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
   ## Records the array read as a larger shape.
   ##
   ## ```nim
-  ## echo broadcastTo(asarray(@[1, 2], dtInt64, bkTape), @[2, 2])
+  ## echo broadcastTo(asarray([1, 2], dtInt64, bkTape), [2, 2])
   ## ```
   ## ```text
   ## [[1, 2], [1, 2]]
@@ -681,7 +681,7 @@ proc lock*(a: var TapeArray) =
   ## Marks the array read-only, for good: a write through a mask then fails.
   ##
   ## ```nim
-  ## var a = asarray(@[1, 2, 3], backend = bkTape)
+  ## var a = asarray([1, 2, 3], backend = bkTape)
   ## a.writeable = false
   ## echo refuses((a[a > 1] = 0))
   ## ```
@@ -696,10 +696,10 @@ proc writeWhere*(a: var TapeArray; mask, b: TapeArray) {.canFail.} =
   ## part taken before the write fails from now on.
   ##
   ## ```nim
-  ## let a = asarray(@[1, -2, 3], backend = bkTape)
+  ## let a = asarray([1, -2, 3], backend = bkTape)
   ## let first = a[0]
   ## a[a < 0] = 0
-  ## echo a, " ", refuses((a[_ .. 1][asarray(@[true, false], backend = bkTape)] = 5)), " ", fails(first + 1)
+  ## echo a, " ", refuses((a[_ .. 1][asarray([true, false], backend = bkTape)] = 5)), " ", fails(first + 1)
   ## ```
   ## ```text
   ## [1, 0, 3] true true

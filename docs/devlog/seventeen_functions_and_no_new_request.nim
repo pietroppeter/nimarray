@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 E | Seventeen functions and no new request | Rolling, tiling, sets, a place for each row, products over any axes: all written with what a backend could already do, and one old mistake found on the way.
+## devlog: 25 Dec 2026 E build.12 | Seventeen functions and no new request | Rolling, tiling, sets, a place for each row, products over any axes: all written with what a backend could already do, and one old mistake found on the way.
 ## kind: build
 import std/[strutils, strformat]
 import nimib

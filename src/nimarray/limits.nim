@@ -30,7 +30,7 @@ proc finfo*(dtype: DType): FloatInfo {.canFail.} =
   ##
   ## ```nim
   ## echo finfo(dtFloat64).eps, " ", finfo(dtFloat32).bits
-  ## let x = asarray(@[0.5, 0.0], dtFloat32)
+  ## let x = asarray([0.5, 0.0], dtFloat32)
   ## echo finfo(x).eps == finfo(dtFloat32).eps, " ", fails(finfo(dtInt8))
   ## ```
   ## ```text
@@ -54,7 +54,7 @@ proc iinfo*(dtype: DType): IntInfo {.canFail.} =
   ##
   ## ```nim
   ## echo iinfo(dtInt8).min, " ", iinfo(dtInt8).max, " ", iinfo(dtUint64).max
-  ## echo toInt(iinfo(asarray(@[1, 2], dtUint8)).max) + 1, " ", fails(iinfo(dtFloat32))
+  ## echo toInt(iinfo(asarray([1, 2], dtUint8)).max) + 1, " ", fails(iinfo(dtFloat32))
   ## ```
   ## ```text
   ## -128 127 18446744073709551615
@@ -101,7 +101,7 @@ proc canCast*(source: Array; to: DType): bool =
   ## `canCast`, with an array standing for its dtype. Its numbers are not looked at.
   ##
   ## ```nim
-  ## echo canCast(asarray(@[1, 2]), dtInt8), " ", canCast(asarray(@[1, 2]), dtFloat64)
+  ## echo canCast(asarray([1, 2]), dtInt8), " ", canCast(asarray([1, 2]), dtFloat64)
   ## ```
   ## ```text
   ## false true
@@ -115,8 +115,8 @@ proc resultType*(a, b: Array): DType {.canFail.} =
   ## comes last: `resultType(resultType([a, b, c]), 1.5)`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2], dtInt8)
-  ## let x = asarray(@[0.5], dtFloat32)
+  ## let a = asarray([1, 2], dtInt8)
+  ## let x = asarray([0.5], dtFloat32)
   ## echo resultType(a, x), " ", resultType(a, dtInt16), " ", resultType([a, a, x])
   ## echo resultType(a, 1), " ", resultType(a, 1.5), " ", resultType(x, 1.5), " ", resultType(dtBool, 1)
   ## ```

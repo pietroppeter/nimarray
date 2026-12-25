@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 I | The first thirty functions | The functions most libraries call, picked from the ranking and built on both backends from a dozen requests; and what it took to add floats in exactly NumPy's order.
+## devlog: 24 Dec 2026 I build.3 | The first thirty functions | The functions most libraries call, picked from the ranking and built on both backends from a dozen requests; and what it took to add floats in exactly NumPy's order.
 ## kind: build
 import std/[strutils, strformat, json, os]
 import nimib
