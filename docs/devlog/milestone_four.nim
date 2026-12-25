@@ -150,13 +150,13 @@ block:
     if s.id == "milestone-4" or s.post.len == 0: continue
     var took = ""
     for h in history["steps"]:
-      if h["id"].getStr == s.id and h["started"].getStr.len > 0 and h["done"].getStr.len > 0 and s.id != "profile-a-fit":
+      if h["id"].getStr == s.id and h["started"].getStr.len > 0 and h["done"].getStr.len > 0:
         took = $(minutes(h["done"].getStr) - minutes(h["started"].getStr)) & " min"
     steps.add &"| [{s.title}](../{s.post}/) | {s.kind} | {took} |\n"
   nbText: steps & &"""
 
-The time runs from the merge that claimed a step to the merge that finished it. The last one was written in a quarter of an hour, and its merge waits for the tag of version 0.1. All of it is
-{merges.len} merges in less than three hours, on the morning of 25 December, {claims} of them claims.
+The time runs from the merge that claimed a step to the merge that finished it. The last one was written in a quarter of an hour; the rest of its time it waited for the tag of version 0.1. All of it is
+{merges.len} merges in less than four hours, on the morning of 25 December, {claims} of them claims.
 
 The library itself changed four times: `pointsAt` and `blockAt` for two lists between the brackets, `oneLoop()` for a formula on Nimony, version 0.1, and the one that came from measuring a fit: loops on `float64` in a
 browser, which made the fit on the digits {fits["js_before"]["10 64 1797"][0].getFloat / fits["js_after"]["10 64 1797"][0].getFloat:.1f} times faster there.
@@ -217,7 +217,7 @@ The other half of the list is what we found in other people's work. SciPy's opti
 - **Version 0.1 was made before this list was read.** The six awkward lines are in it. They were known, one by one, in the posts, and nobody put them together in time. They can still change in 0.2, but now somebody may have typed them.
 - **We tested ourselves.** The agents who wrote the examples know the library, or can read all of it. That no function was missing is a fact. That it is pleasant to use is something only a stranger can say, and 0.1 on the forum may bring some.
 - **The same functions were written three times.** Each program brought its own `expit` and `softmax`, until the last step gave them a module. The next step then found one `exp` computed twice in them.
-- **A release holds the rest.** Since the version was merged, nothing that changes the library can be until its tag exists. It is the right order, and a finished step has been waiting.
+- **A release holds the rest.** Once the version was merged, nothing that changes the library could be merged until its tag existed. It is the right order, and a finished step waited for three quarters of an hour.
 
 ### The human decisions
 

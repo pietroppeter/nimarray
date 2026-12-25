@@ -305,20 +305,20 @@
    "files": 1
   },
   {
-   "when": "2026-12-25T08:17:00+00:00",
-   "title": "Where a fit spends its time",
-   "pr": 0,
-   "claim": false,
-   "library": true,
-   "files": 21
-  },
-  {
-   "when": "2026-12-25T08:17:04+00:00",
-   "title": "The number of the pull request",
-   "pr": 0,
+   "when": "2026-12-25T08:25:45+00:00",
+   "title": "Claim: milestone M4",
+   "pr": 183,
    "claim": true,
    "library": false,
    "files": 1
+  },
+  {
+   "when": "2026-12-25T09:07:44+00:00",
+   "title": "Where a fit spends its time",
+   "pr": 182,
+   "claim": false,
+   "library": true,
+   "files": 21
   }
  ],
  "steps": [
@@ -360,7 +360,7 @@
   {
    "id": "profile-a-fit",
    "started": "2026-12-25T08:02:51+00:00",
-   "done": "2026-12-25T08:17:00+00:00"
+   "done": "2026-12-25T09:07:44+00:00"
   }
  ],
  "examples": 956,
