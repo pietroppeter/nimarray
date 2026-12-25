@@ -73,6 +73,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   phase it belongs to, not to the one under way, unless the milestone needs it.
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
   build it, or becomes a step of its own with a *done when* (the look back at phase 1).
+- **Before a release, read what users of the library found awkward** (the milestone posts, the steps with what waits) and decide
+  each line that a user types: change it, or say it stays. After a release a spelling is harder to change (the look back at the usage phase:
+  0.1 was made while the list of six awkward lines was still open).
+- **Before proposing to borrow something fast, find out why ours is slow.** In a browser a product in WebAssembly looked three
+  times faster, until ours stopped waiting for function calls; then it was not faster at all.
 - **When threads run at once, devlog letters and decision numbers are given with the task**, so
   that two of them never take the same one. A gap in the numbers is fine.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
@@ -437,6 +442,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   not the formula of a textbook, which overflows.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
+- **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
+  written three times before `examples/scipy/special.nim`.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The API reference
