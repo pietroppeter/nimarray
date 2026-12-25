@@ -51,6 +51,37 @@ proc lists(rng: RandomState; dtype: DType; n: int; backend: Backend) {.canFail.}
     assert same(kinds.values[kinds.inverseIndices], v)
     if isdtype(dtype, "integral"): assert same(min(v), not max(not v))      # De Morgan's law, on numbers
 
+proc questions(rng: RandomState; dtype: DType; n: int; backend: Backend) {.canFail.} =
+  ## Of `any`, `all` and `countNonzero`, which take 128 items at a time and may stop before the end:
+  ## the only item that matters is put last, or in a place of its own.
+  let mask = rng.randint(0, 2, @[n], backend = backend) == 1
+  let k = rng.randint(0, n)
+  assert same(countNonzero(mask) + countNonzero(not mask), asarray(n, dtInt64, backend))
+  assert same(countNonzero(mask), countNonzero(mask[0 ..< k]) + countNonzero(mask[k .. _]))
+  assert same(countNonzero(mask), countNonzero(flip(mask)))
+  assert toInt(countNonzero(ones(@[n], dtype, backend))) == n
+  for place in [n - 1, k]:
+    let one = astype(arange(n, backend = backend) == place, dtype)          # zeros, and a one there
+    assert toBool(any(one)) and toBool(any(flip(one))) and toInt(countNonzero(one)) == 1
+    assert not toBool(any(one[0 ..< place])) and not toBool(any(one[place + 1 .. _]))
+    assert toBool(all(one)) == (n == 1) and not toBool(all(one == 0)) and toBool(all(one[0 ..< place] == 0))
+    let two = stack([one, one * 0], 1)                                    # the same, with gaps
+    assert toBool(any(two[_, 0])) and not toBool(any(two[_, 1])) and same(any(two, 0), asarray(@[true, false], backend))
+
+proc made(rng: RandomState; dtype: DType; n: int; backend: Backend) {.canFail.} =
+  ## Of what is written in one go: `repeat` and `round`.
+  let v = draw(rng, dtype, @[n], backend)
+  let thrice = repeat(v, 3)
+  assert thrice.shape == @[3 * n] and size(repeat(v, 0)) == 0 and same(repeat(v, 1), v)
+  for k in 0 .. 2: assert same(thrice[k .. _ | 3], v)
+  let table = stack([v, v + v])
+  assert same(repeat(table, 2, 0), stack([v, v, v + v, v + v])) and same(repeat(table, 2, 1), stack([repeat(v, 2), repeat(v + v, 2)]))
+  if dtype == dtFloat64 or dtype == dtFloat32:
+    let whole = round(v / 2.0)                                            # halves go to the even neighbour
+    let left = abs(v - whole * 2.0)
+    assert toBool(all((left == 0.0) or ((left == 1.0) and (whole % 2.0 == 0.0))))
+    assert same(round(whole), whole)
+
 proc tables(rng: RandomState; dtype: DType; i, j, k, l: int; backend: Backend) {.canFail.} =
   ## Of two axes: the identities of the matrix product, on tables and on views of them.
   let m = draw(rng, dtype, @[i, j], backend)
@@ -79,6 +110,9 @@ proc main() {.canFail.} =
     for dtype in DType:
       if dtype == dtBool or dtype == dtComplex64: continue
       for n in [0, 1, 2, 9, 130, 1025, 9000]: lists(rng, dtype, n, backend)
+      for n in [1, 127, 128, 129, 300, 1025]:
+        questions(rng, dtype, n, backend)
+        made(rng, dtype, n, backend)
       tables(rng, dtype, 2, 3, 4, 5, backend)
       tables(rng, dtype, 1, 0, 3, 2, backend)
       tables(rng, dtype, 30, 70, 33, 9, backend)      # a product goes 64 items of a row at a time

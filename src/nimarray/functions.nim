@@ -9,7 +9,7 @@
 ## and a subtraction. So a backend writes a few requests and gets every function.
 import std/math
 import dtypes, values, scalars, complexnumbers, shapes, ops, backend
-import compat/single
+import compat/[single, rows, handing]
 import compat/failing
 include compat/canfail
 
@@ -1280,6 +1280,32 @@ proc fullLike*(x: Array; fillValue: Complex[float]): Array {.canFail.} =
 proc fullLike*(x: Array; fillValue: bool): Array {.canFail.} =
   result = filled(dtype(x), shape(x), scalar(fillValue), backend(x))
 
+# A row of numbers is written in one go, into memory of its length: its last number is known to fit
+# before the loop starts, so nothing is checked for each.
+when not defined(nimony):
+  {.push checks: off.}
+
+proc wholeSteps(start, step, n: int): seq[int64] =
+  ## start, start + step, start + 2 * step, ...
+  hand(result, unwritten[int64](n))
+  let row = rowToWrite(result)
+  var k = 0
+  while k < n:
+    row[k] = int64(start + k * step)
+    k = k + 1
+
+proc floatSteps(start, step: float; n: int): seq[float] =
+  ## The same for floats: each is one product and one sum, so that no error is carried along.
+  hand(result, unwritten[float](n))
+  let row = rowToWrite(result)
+  var k = 0
+  while k < n:
+    row[k] = start + float(k) * step
+    k = k + 1
+
+when not defined(nimony):
+  {.pop.}
+
 proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
   ## Evenly spaced numbers from `start` up to `stop`, which is left out, as Python's `range`:
   ## the standard's `arange`. With one number, from 0 up to it. Whole numbers give `int64`,
@@ -1300,12 +1326,15 @@ proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: B
   if step > 0 and stop > start: n = (stop - start + step - 1) div step
   if step < 0 and stop < start: n = (start - stop - step - 1) div (-step)
   var v = emptyValues(dtype, @[n])
+  if kind(dtype) == dkSigned:
+    hand(v.i, wholeSteps(start, step, n))
+    return asarray(v, backend)
   var k = 0
   while k < n:
     let x = start + k * step
     case kind(dtype)
     of dkFloat: v.f.add float(x)
-    of dkSigned: v.i.add int64(x)
+    of dkSigned: discard
     of dkBool: v.i.add (if x != 0: 1'i64 else: 0'i64)
     of dkUnsigned:
       if x < 0: fail("arange of " & $x & " into " & name(dtype))
@@ -1337,13 +1366,14 @@ proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; ba
   var delta = second - first
   if single: delta = toSingle(delta)
   var v = emptyValues(dtype, @[n])
-  var k = 0
-  while k < n:
-    if k == 0: v.f.add first
-    elif k == 1: v.f.add second
-    elif single: v.f.add toSingle(first + toSingle(float(k) * delta))
-    else: v.f.add first + float(k) * delta
-    k = k + 1
+  if single:
+    var k = 0
+    while k < n:
+      v.f.add toSingle(first + toSingle(float(k) * delta))
+      k = k + 1
+  else: hand(v.f, floatSteps(first, delta, n))
+  if n > 0: v.f[0] = first
+  if n > 1: v.f[1] = second
   result = asarray(v, backend)
 
 proc arange*(stop: float; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -1369,6 +1399,11 @@ proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType
   let parts = (if endpoint: num - 1 else: num)
   let delta = stop - start
   var v = emptyValues(dtype, @[num])
+  let even = (if parts > 0: delta / float(parts) else: 0.0)
+  if kind(dtype) == dkFloat and even != 0.0:
+    hand(v.f, floatSteps(start, even, num))
+    if endpoint and num > 1: v.f[num - 1] = stop
+    return asarray(v, backend)
   var k = 0
   while k < num:
     var y = 0.0
@@ -2330,6 +2365,18 @@ proc repeatedIndices(counts: seq[int]; length: int): seq[int] {.canFail.} =
       t = t + 1
     k = k + 1
 
+proc eachRepeated(x: Array; times, ax: int): Array {.canFail.} =
+  ## Every element as many times: read `times` times over along an axis of its own, which takes no
+  ## memory, then copied into numbers of its own.
+  if times < 0: fail("an element repeated " & $times & " times")
+  let each = expandDims(x, ax + 1)
+  var s = shape(each)
+  s[ax + 1] = times
+  let read = copy(broadcastTo(each, s))
+  s = shape(x)
+  s[ax] = s[ax] * times
+  result = reshape(read, s)
+
 proc repeat*(x: Array; repeats: int; axis: int): Array {.canFail.} =
   ## Each element repeated, one after the other, along an axis: the standard's `repeat`.
   ## Without an axis the array is read as one row first, as in NumPy. `repeats` is one
@@ -2344,9 +2391,7 @@ proc repeat*(x: Array; repeats: int; axis: int): Array {.canFail.} =
   ## [1, 1, 2, 2, 3, 3, 4, 4] [[1, 2], [1, 2], [3, 4], [3, 4]]
   ## [7, 7, 9]
   ## ```
-  let ax = axisIndex(axis, shape(x).len)
-  let at = repeatedIndices(@[repeats], shape(x)[ax])
-  result = take(x, asarray(valuesOf(at), backend(x)), ax)
+  result = eachRepeated(x, repeats, axisIndex(axis, shape(x).len))
 
 proc repeat*(x: Array; repeats: int): Array {.canFail.} =
   result = repeat(reshape(x, @[-1]), repeats, 0)
