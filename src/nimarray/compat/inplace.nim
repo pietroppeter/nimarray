@@ -59,11 +59,11 @@ else:
     ## changes `a`, though what a mask reads is a copy. A position named twice is changed once.
     ##
     ## ```nim
-    ## let a = asarray(@[1, 2, 3])
+    ## let a = asarray([1, 2, 3])
     ## let b = a                # shares
     ## a += 10
     ## echo b
-    ## a[0 .. 1] += asarray(@[5, 5])
+    ## a[0 .. 1] += asarray([5, 5])
     ## a[a > 16] += 100
     ## echo b
     ## ```
@@ -81,7 +81,7 @@ else:
     ## Subtracts in place.
     ##
     ## ```nim
-    ## let a = asarray(@[1.0, 2.0])
+    ## let a = asarray([1.0, 2.0])
     ## a -= 0.5
     ## echo a
     ## ```
@@ -98,7 +98,7 @@ else:
     ## Multiplies in place, element by element.
     ##
     ## ```nim
-    ## let a = asarray(@[1.0, 2.0])
+    ## let a = asarray([1.0, 2.0])
     ## a *= a
     ## echo a
     ## ```
@@ -115,7 +115,7 @@ else:
     ## Divides in place, for an array of floats.
     ##
     ## ```nim
-    ## let a = asarray(@[1.0, 2.0])
+    ## let a = asarray([1.0, 2.0])
     ## a /= 4
     ## echo a
     ## ```
@@ -132,7 +132,7 @@ else:
     ## Floor division in place.
     ##
     ## ```nim
-    ## let a = asarray(@[7, -7])
+    ## let a = asarray([7, -7])
     ## a //= 2
     ## echo a
     ## ```
@@ -148,7 +148,7 @@ else:
     ## The remainder in place.
     ##
     ## ```nim
-    ## let a = asarray(@[7, -7])
+    ## let a = asarray([7, -7])
     ## a %= 3
     ## echo a
     ## ```
@@ -164,7 +164,7 @@ else:
     ## A power in place: Python writes `**=`.
     ##
     ## ```nim
-    ## let a = asarray(@[1.0, 2.0, 3.0])
+    ## let a = asarray([1.0, 2.0, 3.0])
     ## a ^= 2
     ## echo a
     ## ```

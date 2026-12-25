@@ -125,6 +125,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The same value is the same bits, the sign of a zero included. A case may carry a tolerance
   in units in the last place (`tol`) only for a function whose NumPy value moves between
   machines, with the measurement kept in the repository (decision 0009).
+- **A decomposition has more than one right answer** (decision 0092): its vectors are never compared with NumPy's digits. `judge(c, parts)` in
+  `tools/decompositions.nim` asks what it must satisfy (the parts give the table back, right angles, the order of the values), in roundings, with one limit for every table. The tables are in
+  `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
+  divides its table by a power of two before it squares anything, and looks for a NaN first.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -307,6 +311,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   - Complex numbers have no order. `supports` (`ops.nim`) says which operations they lack, and `refusal` and
     `castRefusal` hold the two messages: those three are the place where that is said.
   - One number is typed `1 + 2'j`; `complexnumbers.nim` has what a program does with it.
+- **A list a user types is an `openArray`** (decision 0094): numbers, a shape, axes, positions, in a new function too, and the body
+  hands it on with `@`. So `[2, 3]` and `@[2, 3]` both compile. `reshape`, `permuteDims` and `broadcastTo` have a second overload for a seq, because the library
+  calls them for every view and a copy is a piece of memory. Examples are typed with plain brackets.
+- **A function that makes an array from nothing has three forms**: `(…; backend = defaultBackend)`, `(…; dtype; backend = defaultBackend)` and `(…; like: Array)`,
+  which is the dtype and the backend of `like`. Inside a function, `like = x` for an array to compute with, `arange(n, backend(x))` for positions.
+- **On Nimony the last overload of a name has every argument's name**, or a list in brackets beside a named argument stops the compiler.
+  `compat/lastnames.nim` says why. A new function with a list gets its lines in `tests/test_first_lines.nim`, with each argument by name.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
   compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
@@ -460,6 +471,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
+- **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
+  on Nimony with `-d:nimarrayStop`, `canFail` says nothing, and a procedure without a mark may not call one that has it.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The benchmark
@@ -627,7 +640,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - To change a dependency of the pages, change its commit in `deps.lock` (and `nim.cfg` for a new
   one), rerun the setup, build the pages. To move Nimony, change `NIMONY` and `NIMONY_DATE` in
   `reference/PIN`, in a pull request of its own.
-- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
+- `uv run tools/reference.py`, `uv run tools/chains.py`, `uv run tools/orders.py`, `uv run tools/formulas.py`, `uv run tools/fits.py`, `uv run tools/decompositions.py` and `uv run tools/coverage.py` need uv, and pypi.org for NumPy.
   Only a step that adds cases or moves the pin runs them.
 - Network: GitHub is enough (and pypi.org, for the two Python scripts). If a step needs another host, ask Pietro for it by its
   exact name (he wants to be asked every time: 24 December 2026), and carry on with the rest
@@ -668,6 +681,7 @@ src/nimarray/           the library; version.nim has the version
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
                         rows.nim (a row of numbers a loop walks without checks, and new memory), numbers.nim (what holds a buffer's numbers, or borrows them), cpubackend.nim (the CPU backend, from source or from the library), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
   capi.nim, nimarray.h  the CPU backend for C: the functions, and what each does
+  compat/lastnames.nim   Nimony only: overloads nobody can call, so that a list in brackets stands beside a named argument
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
@@ -682,6 +696,7 @@ reference/orders.nim    the order NumPy's answers lie in memory (written by tool
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
 reference/scipy/        SciPy's answers, the same way
+reference/decompositions/ tables that break a solver, with one right answer each (written by tools/decompositions.py)
 reference/differences/  where Nim 2 and Nimony differ: a small program each, with what both compilers answered
 examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
@@ -695,6 +710,8 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
   library.nim           builds the static library; checks that nimarray.h agrees with it
   librarytest.sh        uses the library from C, Nim and Nimony
+  decompositions.py     asks NumPy for the decompositions of hard tables, writes reference/decompositions/ (uv)
+  decompositions.nim    judges a decomposition by what it must satisfy, on the three targets
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
   differences.nim       asks both compilers the programs of reference/differences/ again, and says what changed

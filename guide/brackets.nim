@@ -1,7 +1,7 @@
 ## The guide's examples on reading and writing an array with brackets.
 import nimarray
 
-let table = reshape(arange(12), @[3, 4])
+let table = reshape(arange(12), [3, 4])
 
 # ---- one
 echo table[1]
@@ -27,7 +27,7 @@ echo shape(table[_, 0])
 echo shape(table[_, 0][_, newaxis])
 
 # ---- pairs
-let prices = asarray(@[2, 3, 5])
+let prices = asarray([2, 3, 5])
 let hours = arange(1, 6)
 echo prices[_, newaxis] * hours
 echo maximum(prices[_, newaxis], hours)
@@ -37,23 +37,23 @@ echo fails(table[-1])
 echo fails(table[0 .. 3])
 
 # ---- ellipsis
-let cube = reshape(arange(24), @[2, 3, 4])
+let cube = reshape(arange(24), [2, 3, 4])
 echo cube[…, 0]
 echo cube[ellipsis, 0]
 
 # ---- mask
-let z = asarray(@[1.5, -2.0, 3.0, -0.5])
+let z = asarray([1.5, -2.0, 3.0, -0.5])
 echo z > 0
 echo z[z > 0]
-echo table[_, asarray(@[true, false, false, true])]
+echo table[_, asarray([true, false, false, true])]
 
 # ---- positions
 echo z[argsort(z)]
 echo table[@[2, 0]]
 
 # ---- two-lists
-echo table.pointsAt(@[0, 1, 2], @[3, 0, 1])
-echo table.blockAt(@[2, 0], @[3, 0])
+echo table.pointsAt([0, 1, 2], [3, 0, 1])
+echo table.blockAt([2, 0], [3, 0])
 echo fails(table[@[0, 1, 2], @[3, 0, 1]])
 
 # ---- write-mask
@@ -69,14 +69,14 @@ gains[@[0, 2]] += 100
 echo gains
 
 # ---- write-two-lists
-let seats = zeros(@[3, 4], dtInt64)
-seats.setPointsAt(@[0, 1, 2], @[3, 0, 1], asarray(@[7, 8, 9]))
-seats.setBlockAt(@[0, 2], @[0, 1], 1)
-seats.blockAt(@[1, 2], @[2, 3]) += 5
+let seats = zeros([3, 4], dtInt64)
+seats.setPointsAt([0, 1, 2], [3, 0, 1], asarray([7, 8, 9]))
+seats.setBlockAt([0, 2], [0, 1], 1)
+seats.blockAt([1, 2], [2, 3]) += 5
 echo seats
 
 # ---- write
-let board = zeros(@[3, 4], dtInt64)
+let board = zeros([3, 4], dtInt64)
 board[0] = arange(4)
 board[1 .. 2, ^1] = 7
 board[2, 0] += 100

@@ -11,14 +11,13 @@ import answers
 import ../reference/scipy/special as scipysSpecial
 import ../examples/scipy/special
 
-include nimarray/compat/canfail
 
 when defined(nimony):
   import std/syncio
 
-proc truth(a: Array): bool {.canFail.} = values(a).i[0] != 0
+proc truth(a: Array): bool {.raises: ArrayError.} = values(a).i[0] != 0
 
-proc says(c: RefCase; name: string; got: Array; within: float) {.canFail.} =
+proc says(c: RefCase; name: string; got: Array; within: float) {.raises: ArrayError.} =
   ## `got` is the answer called `name`, as near as `within` (`apart`).
   let d = apart(toRef(values(got)), answer(c, name))
   when defined(showUlps): echo c.label & " " & name & " " & $d
@@ -26,7 +25,7 @@ proc says(c: RefCase; name: string; got: Array; within: float) {.canFail.} =
     echo "ERROR " & c.label & " " & name & ": " & $d & " away, " & $within & " allowed"
     assert false
 
-proc probabilities(X, coef, intercept: Array): Array {.canFail.} =
+proc probabilities(X, coef, intercept: Array): Array {.raises: ArrayError.} =
   let z = X ∙ coef.T + intercept
   if shape(coef)[0] == 1:
     let p = 1.0 / (1.0 + exp(-z))
@@ -35,7 +34,7 @@ proc probabilities(X, coef, intercept: Array): Array {.canFail.} =
     let e = exp(z - max(z, axis = 1, keepdims = true))
     result = e / sum(e, axis = 1, keepdims = true)
 
-proc testRegressions(backend: Backend) {.canFail.} =
+proc testRegressions(backend: Backend) {.raises: ArrayError.} =
   let file = parseReference(logisticRegressionCases)
   assert file.problems.len == 0 and file.cases.len == 9 and file.scikitLearn.len > 0
   for c in file.cases:
@@ -79,7 +78,7 @@ proc testRegressions(backend: Backend) {.canFail.} =
     says(c, "probabilities", P, 1e-13)
     assert truth(all(take(classes, argmax(P, axis = 1)) == wanted(c, "predictions", backend)))
 
-proc testSpecial(backend: Backend) {.canFail.} =
+proc testSpecial(backend: Backend) {.raises: ArrayError.} =
   ## The functions of examples/scipy/special.nim, on ordinary numbers and on the hard ones.
   let file = parseReference(specialCases)
   assert file.problems.len == 0 and file.cases.len == 10
@@ -95,7 +94,7 @@ proc testSpecial(backend: Backend) {.canFail.} =
     assert verdict.ok
     if ndim(x) == 2: assert number(max(abs(softmax(x, axis = 0) - exp(x - logsumexp(x, axis = 0))))) < 1e-15
 
-proc main() {.canFail.} =
+proc main() {.raises: ArrayError.} =
   for backend in Backend:
     testRegressions(backend)
     testSpecial(backend)

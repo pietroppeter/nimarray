@@ -2,7 +2,7 @@
 import nimarray
 
 # ---- pixel
-let pixel = asarray(@[215, 40, 35], dtUint8)
+let pixel = asarray([215, 40, 35], dtUint8)
 echo pixel[0] + pixel[1] + pixel[2]
 echo sum(pixel), " ", dtype(sum(pixel))
 echo mean(pixel)
@@ -12,12 +12,12 @@ let wide = astype(pixel, dtInt64)
 echo wide[0] + wide[1] + wide[2]
 
 # ---- meet
-let small = asarray(@[1, 2, 3], dtInt8)
-echo dtype(small + small), " ", dtype(small + asarray(@[1.5])), " ", dtype(small + 1), " ", dtype(small + 0.5)
+let small = asarray([1, 2, 3], dtInt8)
+echo dtype(small + small), " ", dtype(small + asarray([1.5])), " ", dtype(small + 1), " ", dtype(small + 0.5)
 
 # ---- refuse
 echo fails(small + 300)
-echo fails(asarray(@[1], dtUint64) + asarray(@[1], dtInt64))
+echo fails(asarray([1], dtUint64) + asarray([1], dtInt64))
 var fits = false
 echo promote(dtUint64, dtInt64, fits), " ", fits
 
@@ -26,7 +26,7 @@ echo small / 2
 echo dtype(small / 2), " ", small // 2
 
 # ---- cast
-let measured = asarray(@[1.9, -1.9, 254.6, 300.0, nan])
+let measured = asarray([1.9, -1.9, 254.6, 300.0, nan])
 echo astype(measured, dtInt64)
 echo astype(round(measured), dtInt64)
 echo astype(measured, dtUint8)

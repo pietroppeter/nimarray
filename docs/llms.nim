@@ -25,6 +25,10 @@ Nim 2.4 or later and on Nimony, and runs on Nim's JavaScript backend.
 
 const toKnow = """
 - A program starts with `import nimarray`: it exports everything a user needs.
+- A list is written in plain brackets: `asarray([[1.0, 2.0], [3.0, 4.0]])`, `zeros([2, 3])`,
+  `reshape(a, [2, -1])`, `sum(a, axis = [0, 1])`. A seq (`@[2, 3]`) works too.
+- To make an array to use with `x`, write `zeros(3, like = x)`, `asarray(0.5, like = x)`: the dtype
+  and the backend of `x`. For positions, `arange(n, backend(x))`.
 - Names are the standard's, in camelCase: `unique_values` is `uniqueValues`.
   One is not: `var` is a word of Nim's, so it is `variance`.
 - NumPy says the values: where nimarray and NumPy disagree, nimarray is wrong.
@@ -43,7 +47,7 @@ const toKnow = """
 - The brackets are Nim's: `a[1..2]` includes both ends, `^1` is the last, `_` is a whole axis
   or an end left open (`a[1.._]`).
   What they give is a view, one element included.
-- An array between the brackets is a mask (bools) or positions (integers, or `@[2, 0]`), and
+- An array between the brackets is a mask (bools) or positions (integers, or `[2, 0]`), and
   what it reads is a copy; `a[a < 0] = 0` and `a[mask] += 1` change `a`. Two arrays of positions
   between the brackets fail: NumPy's `P[rows, cols]` (pairs) is `P.pointsAt(rows, cols)`, and
   `P[np.ix_(rows, cols)]` is `P.blockAt(rows, cols)`. To write there, `P.setPointsAt(rows, cols, x)`,

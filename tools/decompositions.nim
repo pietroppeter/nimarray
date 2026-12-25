@@ -1,0 +1,399 @@
+## Judges a decomposition: whether its parts are right for the table they came from, whatever signs
+## and directions they chose (decision 0092; the post *When are two decompositions the same?*).
+##
+## NumPy's own numbers cannot be asked for: a vector may point either way, equal values leave the choice
+## of a whole plane, and the last digits move with the processor. So `judge` asks what a
+## decomposition must satisfy: the parts give the table back, the vectors have length one and stand
+## at right angles, the values are in order and are NumPy's. Each distance is counted as LAPACK's own
+## tests count it, in roundings: divided by the size of the table, the number of its rows or columns
+## and the epsilon of its dtype, so one limit, `allowed`, serves every table.
+##
+## The tables are in reference/decompositions/, written by tools/decompositions.py. Like the referee,
+## this compiles on the three targets and knows nothing of nimarray's arrays: a part is a `RefArray` and a name.
+import referee
+import ../reference/decompositions/cholesky
+import ../reference/decompositions/eig
+import ../reference/decompositions/eigh
+import ../reference/decompositions/qr
+import ../reference/decompositions/svd
+
+type
+  Table* = object
+    ## One table of a stack: row after row, the imaginary parts beside the real ones (zeros for
+    ## real numbers).
+    rows*, cols*: int
+    re*, im*: seq[float]
+
+  Finding* = object
+    ## What `judge` found. The distances are in roundings: `back` is how far the parts are from
+    ## giving the table back, `square` how far the vectors are from length one and right angles, `values` how far the
+    ## eigenvalues or singular values are from NumPy's (for `eig`, their sums from the table's). `problems` says what is wrong.
+    ok*: bool
+    back*, square*, values*: float
+    problems*: seq[string]
+
+const allowed* = 30.0
+  ## How many roundings a part may be away. Right answers stay below 3 on every table of reference/decompositions/.
+
+proc decompositionCases*(): seq[string] =
+  ## The text of each file of reference/decompositions/, for `parseReference`.
+  @[eighCases, svdCases, qrCases, choleskyCases, eigCases]
+
+proc part*(name: string; a: RefArray): RefArg =
+  ## One part of an answer, such as `part("eigenvalues", ...)`.
+  RefArg(name: name, kind: "array", arr: a, intValue: 0, floatValue: 0.0, imagValue: 0.0, boolValue: false, ints: @[], str: "")
+
+proc refused*(): RefArg =
+  ## The answer of a function that failed instead of answering.
+  result = part("raises", RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]))
+  result.kind = "str"
+  result.str = "ArrayError"
+
+# ---------------------------------------------------------------------------------------------
+# a little arithmetic on tables: slow, plain, and sharing nothing with the library it judges
+
+proc newTable(rows, cols: int): Table =
+  result = Table(rows: rows, cols: cols, re: @[], im: @[])
+  var k = 0
+  while k < rows * cols:
+    result.re.add 0.0
+    result.im.add 0.0
+    k = k + 1
+
+proc size(x: float): float = (if x < 0.0: -x else: x)
+
+proc tableAt(a: RefArray; k, rows, cols: int): Table =
+  ## The table number `k` of a stack, each `rows` by `cols`.
+  result = newTable(rows, cols)
+  let wide = isComplexDtype(a.dtype)
+  let first = k * rows * cols
+  var j = 0
+  while j < rows * cols:
+    if wide:
+      result.re[j] = a.f[2 * (first + j)]
+      result.im[j] = a.f[2 * (first + j) + 1]
+    else:
+      result.re[j] = a.f[first + j]
+    j = j + 1
+
+proc product(a, b: Table): Table =
+  result = newTable(a.rows, b.cols)
+  var i = 0
+  while i < a.rows:
+    var j = 0
+    while j < b.cols:
+      var re = 0.0
+      var im = 0.0
+      var k = 0
+      while k < a.cols:
+        let p = i * a.cols + k
+        let q = k * b.cols + j
+        re = re + (a.re[p] * b.re[q] - a.im[p] * b.im[q])
+        im = im + (a.re[p] * b.im[q] + a.im[p] * b.re[q])
+        k = k + 1
+      result.re[i * b.cols + j] = re
+      result.im[i * b.cols + j] = im
+      j = j + 1
+    i = i + 1
+
+proc turnedOver(a: Table): Table =
+  ## Rows for columns, and for complex numbers the conjugate.
+  result = newTable(a.cols, a.rows)
+  var i = 0
+  while i < a.rows:
+    var j = 0
+    while j < a.cols:
+      result.re[j * a.rows + i] = a.re[i * a.cols + j]
+      result.im[j * a.rows + i] = -a.im[i * a.cols + j]
+      j = j + 1
+    i = i + 1
+
+proc norm(a: Table): float =
+  ## The largest sum of a column: how large a table is, without a square root. A complex number counts as the
+  ## sum of its two parts.
+  result = 0.0
+  var j = 0
+  while j < a.cols:
+    var total = 0.0
+    var i = 0
+    while i < a.rows:
+      total = total + size(a.re[i * a.cols + j]) + size(a.im[i * a.cols + j])
+      i = i + 1
+    if total > result or isNaN(total): result = total
+    j = j + 1
+
+proc apart(a, b: Table): float =
+  ## The norm of the difference.
+  var d = a
+  var k = 0
+  while k < d.re.len:
+    d.re[k] = d.re[k] - b.re[k]
+    d.im[k] = d.im[k] - b.im[k]
+    k = k + 1
+  result = norm(d)
+
+proc largest(a, b: Table): float =
+  ## The largest difference between two rows of values.
+  result = 0.0
+  var k = 0
+  while k < a.re.len:
+    let d = size(a.re[k] - b.re[k]) + size(a.im[k] - b.im[k])
+    if d > result or isNaN(d): result = d
+    k = k + 1
+
+proc fromOne(v: Table): float =
+  ## How far the columns of `v` are from length one and right angles: their products with each other should be ones on
+  ## the diagonal and zeros elsewhere.
+  var got = product(turnedOver(v), v)
+  var k = 0
+  while k < got.rows:
+    got.re[k * got.cols + k] = got.re[k * got.cols + k] - 1.0
+    k = k + 1
+  result = norm(got)
+
+proc oneColumn(a: Table; j: int): Table =
+  result = newTable(a.rows, 1)
+  var i = 0
+  while i < a.rows:
+    result.re[i] = a.re[i * a.cols + j]
+    result.im[i] = a.im[i * a.cols + j]
+    i = i + 1
+
+proc columns(a: Table; first: int): Table =
+  ## The first columns of a table.
+  result = newTable(a.rows, first)
+  var i = 0
+  while i < a.rows:
+    var j = 0
+    while j < first:
+      result.re[i * first + j] = a.re[i * a.cols + j]
+      result.im[i * first + j] = a.im[i * a.cols + j]
+      j = j + 1
+    i = i + 1
+
+proc rowsOf(a: Table; first: int): Table =
+  ## The first rows of a table.
+  result = newTable(first, a.cols)
+  var k = 0
+  while k < first * a.cols:
+    result.re[k] = a.re[k]
+    result.im[k] = a.im[k]
+    k = k + 1
+
+proc times(a, values: Table): Table =
+  ## Every column of `a` times its value (`values` is one row).
+  result = a
+  var i = 0
+  while i < a.rows:
+    var j = 0
+    while j < a.cols:
+      let k = i * a.cols + j
+      result.re[k] = a.re[k] * values.re[j] - a.im[k] * values.im[j]
+      result.im[k] = a.re[k] * values.im[j] + a.im[k] * values.re[j]
+      j = j + 1
+    i = i + 1
+
+proc scaled(a: Table; k: int): Table =
+  ## Times two to the `k`: exact, and it keeps a sum of numbers near 1e300 from becoming infinite.
+  result = a
+  var j = 0
+  while j < a.re.len:
+    result.re[j] = scale2(a.re[j], k)
+    result.im[j] = scale2(a.im[j], k)
+    j = j + 1
+
+proc powerNear(a: Table): int =
+  ## The even `k` for which the largest number of `scaled(a, k)` is between 1 and 4; 0 for a table of zeros. Even, so that
+  ## a Cholesky factor, as large as the table's square root, can be scaled by its half.
+  var top = 0.0
+  for x in a.re:
+    if size(x) > top: top = size(x)
+  for x in a.im:
+    if size(x) > top: top = size(x)
+  result = 0
+  if top == 0.0: return
+  while top >= 2.0:
+    top = top / 2.0
+    result = result - 1
+  while top < 1.0:
+    top = top * 2.0
+    result = result + 1
+  if result mod 2 != 0: result = result + 1
+
+proc lowerHalf(a: Table): Table =
+  ## The symmetric table that the lower half says: NumPy reads no more than that.
+  result = a
+  var i = 0
+  while i < a.rows:
+    result.im[i * a.cols + i] = 0.0
+    var j = i + 1
+    while j < a.cols:
+      result.re[i * a.cols + j] = a.re[j * a.cols + i]
+      result.im[i * a.cols + j] = -a.im[j * a.cols + i]
+      j = j + 1
+    i = i + 1
+
+# ---------------------------------------------------------------------------------------------
+# judging
+
+proc allFinite(a: RefArray): bool =
+  result = true
+  for x in a.f:
+    if x - x != 0.0: return false
+
+proc roundings(distance, about: float; n: int; eps: float): float =
+  ## A distance counted in roundings of a table of size `about` with `n` rows or columns. Nothing is
+  ## a rounding of zero, so there any distance is too far.
+  if distance == 0.0: result = 0.0
+  elif about == 0.0 or isNaN(distance): result = farUlp
+  else: result = distance / (about * float(n) * eps)
+
+proc raise1(a: var float; b: float) =
+  if b > a: a = b
+
+proc wrong(f: var Finding; what: string) =
+  f.ok = false
+  for p in f.problems:
+    if p == what: return
+  f.problems.add what
+
+proc partOf*(got: seq[RefArg]; name: string): RefArray =
+  result = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
+  for g in got:
+    if g.name == name: result = g.arr
+
+proc inOrder(values: Table; upwards, fromZero: bool): bool =
+  result = true
+  var k = 0
+  while k < values.cols:
+    if fromZero and not (values.re[k] >= 0.0): return false
+    if k > 0:
+      if upwards and not (values.re[k - 1] <= values.re[k]): return false
+      if not upwards and not (values.re[k - 1] >= values.re[k]): return false
+    k = k + 1
+
+proc isTriangle(a: Table; upper: bool): bool =
+  ## Exact zeros on the other side of the diagonal.
+  result = true
+  var i = 0
+  while i < a.rows:
+    var j = 0
+    while j < a.cols:
+      let other = if upper: j < i else: j > i
+      if other and (a.re[i * a.cols + j] != 0.0 or a.im[i * a.cols + j] != 0.0): return false
+      j = j + 1
+    i = i + 1
+
+proc sums(a, values: Table): float =
+  ## How far the sum of the values, and of their squares, are from the table's: the traces of `a` and of `a` times `a`.
+  ## They find an eigenvalue that was given twice in place of another.
+  result = 0.0
+  let square = product(a, a)
+  var re = 0.0
+  var im = 0.0
+  var re2 = 0.0
+  var im2 = 0.0
+  var k = 0
+  while k < a.cols:
+    let d = k * a.cols + k
+    re = re + (values.re[k] - a.re[d])
+    im = im + (values.im[k] - a.im[d])
+    re2 = re2 + (values.re[k] * values.re[k] - values.im[k] * values.im[k] - square.re[d])
+    im2 = im2 + (2.0 * values.re[k] * values.im[k] - square.im[d])
+    k = k + 1
+  let about = norm(a)
+  result = size(re) + size(im)
+  if about > 0.0: raise1(result, (size(re2) + size(im2)) / about)
+
+proc judge*(c: RefCase; got: seq[RefArg]): Finding =
+  ## Whether `got`, the parts by their names, is a decomposition of the table of `c`. The names are the standard's:
+  ## `eigenvalues` and `eigenvectors`, `U`, `S` and `Vh`, `Q` and `R`; and `L` for `cholesky`, also when the upper one was asked for.
+  ## A function that failed answers `@[refused()]`.
+  result = Finding(ok: true, back: 0.0, square: 0.0, values: 0.0, problems: @[])
+  let x = arrayArg(c, "x")
+  let failed = got.len == 1 and got[0].kind == "str"
+  if not allFinite(x):
+    # NumPy fails for `svd` and `eig` and gives NaN for the others: either will do, a plain number will not
+    var plain = not failed
+    for g in got:
+      if g.kind == "array" and not allFinite(g.arr): plain = false
+    if plain: wrong(result, "finite numbers for a table that holds a NaN or an infinity")
+    return
+  if answerText(c, "raises") != "":
+    if not failed: wrong(result, "NumPy refuses this table")
+    return
+  if failed:
+    wrong(result, "refused, and NumPy has an answer")
+    return
+  for want in c.answers:
+    let g = partOf(got, want.name)
+    if g.dtype != want.arr.dtype or g.shape != want.arr.shape or g.f.len != want.arr.f.len:
+      wrong(result, want.name & " has another dtype or shape")
+    elif not allFinite(g):
+      wrong(result, want.name & " holds a NaN or an infinity")
+  if not result.ok: return
+
+  let nd = x.shape.len
+  let m = x.shape[nd - 2]
+  let n = x.shape[nd - 1]
+  let small = if m < n: m else: n
+  let large = if m < n: n else: m
+  let eps = if isSingle(x.dtype): scale2(1.0, -23) else: scale2(1.0, -52)
+  var tables = 1
+  for k in 0 ..< nd - 2: tables = tables * x.shape[k]
+  for k in 0 ..< tables:
+    var a = tableAt(x, k, m, n)
+    let shift = powerNear(a)                    # everything as large as the table is scaled with it
+    a = scaled(a, shift)
+    if c.function == "eigh" or c.function == "eig":
+      let values = scaled(tableAt(partOf(got, "eigenvalues"), k, 1, n), shift)
+      let v = tableAt(partOf(got, "eigenvectors"), k, n, n)
+      if c.function == "eigh":
+        let numpys = scaled(tableAt(answer(c, "eigenvalues"), k, 1, n), shift)
+        a = lowerHalf(a)
+        if not inOrder(values, true, false): wrong(result, "the values are not in rising order")
+        raise1(result.back, roundings(apart(product(times(v, values), turnedOver(v)), a), norm(a), n, eps))
+        raise1(result.square, roundings(fromOne(v), 1.0, n, eps))
+        raise1(result.values, roundings(largest(values, numpys), norm(a), n, eps))
+      else:
+        raise1(result.back, roundings(apart(product(a, v), times(v, values)), norm(a), n, eps))
+        for j in 0 ..< n:
+          raise1(result.square, roundings(fromOne(oneColumn(v, j)), 1.0, n, eps))
+        raise1(result.values, roundings(sums(a, values), norm(a), n, eps))
+    elif c.function == "svd":
+      let uShape = partOf(got, "U").shape
+      let vShape = partOf(got, "Vh").shape
+      let u = tableAt(partOf(got, "U"), k, m, uShape[nd - 1])
+      let vh = tableAt(partOf(got, "Vh"), k, vShape[nd - 2], n)
+      let s = scaled(tableAt(partOf(got, "S"), k, 1, small), shift)
+      let numpys = scaled(tableAt(answer(c, "S"), k, 1, small), shift)
+      if not inOrder(s, false, true): wrong(result, "the values are not in falling order down to zero")
+      raise1(result.back, roundings(apart(product(times(columns(u, small), s), rowsOf(vh, small)), a), norm(a), large, eps))
+      raise1(result.square, roundings(fromOne(u), 1.0, m, eps))
+      raise1(result.square, roundings(fromOne(turnedOver(vh)), 1.0, n, eps))
+      raise1(result.values, roundings(largest(s, numpys), norm(a), large, eps))
+    elif c.function == "qr":
+      let inner = partOf(got, "Q").shape[nd - 1]
+      let q = tableAt(partOf(got, "Q"), k, m, inner)
+      let r = scaled(tableAt(partOf(got, "R"), k, inner, n), shift)
+      if not isTriangle(r, true): wrong(result, "R is not zero under its diagonal")
+      raise1(result.back, roundings(apart(product(q, r), a), norm(a), large, eps))
+      raise1(result.square, roundings(fromOne(q), 1.0, m, eps))
+    elif c.function == "cholesky":
+      let upper = arg(c, "upper").boolValue
+      var factor = tableAt(partOf(got, "L"), k, n, n)
+      if not isTriangle(factor, upper): wrong(result, "L is not zero on the other side of its diagonal")
+      for j in 0 ..< n:
+        if not (factor.re[j * n + j] > 0.0) or factor.im[j * n + j] != 0.0:
+          wrong(result, "the diagonal of L is not positive")
+      if upper: factor = turnedOver(factor)
+      factor = scaled(factor, shift div 2)      # the factor is as large as the square root of the table
+      a = lowerHalf(a)
+      raise1(result.back, roundings(apart(product(factor, turnedOver(factor)), a), norm(a), n, eps))
+    else:
+      wrong(result, "no way to judge " & c.function)
+  if not (result.back <= allowed): wrong(result, "the parts do not give the table back")
+  if not (result.square <= allowed):
+    wrong(result, if c.function == "eig": "a vector is not of length one" else: "the vectors are not of length one at right angles")
+  if not (result.values <= allowed):
+    wrong(result, if c.function == "eig": "the values do not add up to the table's" else: "the values are not NumPy's")
