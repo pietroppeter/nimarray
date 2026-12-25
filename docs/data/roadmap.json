@@ -768,7 +768,8 @@
           "title": "The slow loops that need nothing borrowed",
           "what": "What the first run of the benchmark found slow for no good reason (the post Is nimarray as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick). The run on a Mac (Two machines, one benchmark) adds `max` and `min`, five times slower than NumPy there and even in the cloud, and says that `inline` pays more there.",
           "done_when": "Each is timed before and after on the three targets with tools/bench/run.py, the referee finds the same bits, and a post of kind performance says what was gained.",
-          "status": "planned"
+          "owner": "Benchmark nimarray against NumPy",
+          "status": "started"
         },
         {
           "id": "wide-product",
