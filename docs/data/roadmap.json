@@ -801,6 +801,15 @@
       ],
       "steps": [
         {
+         "id": "python-release",
+         "kind": "research",
+         "title": "nimarray as a Python package",
+         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own.",
+         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
+         "owner": "Research releasing nimarray for Python",
+         "status": "started"
+        },
+        {
           "id": "browser-test",
           "kind": "tooling",
           "title": "The tests in a real browser",
