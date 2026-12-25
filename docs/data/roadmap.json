@@ -691,7 +691,8 @@
           "title": "Where a fit spends its time",
           "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. The fit is `logisticRegression().fit(X, y)` of examples/scikit_learn/logistic_regression.nim; a real one to start from is the 1797 digits of docs/devlog/data/a_logistic_regression_like_scikit_learns/, 70 steps for 650 coefficients. Its loss takes an `exp` twice for two classes, once in `logaddexp` and once in `expit`. In JavaScript, look also at the copies of lists of positions when a mask or an array of positions picks (`truesOf`, `wholeNumbers`): almost a fifth of the time in Many searches at once. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
           "done_when": "The post ships with the times and how they were taken, and the step What to borrow has the list.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Measure where a fit spends time"
         },
         {
           "id": "milestone-4",
