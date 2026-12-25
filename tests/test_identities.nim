@@ -96,6 +96,39 @@ proc tables(rng: RandomState; dtype: DType; i, j, k, l: int; backend: Backend) {
   assert same(sum(sum(m, 0)), sum(m)) and same(sum(sum(m, 1)), sum(m))
   assert same(sum(q), sum(copy(q)))
 
+proc thin(rng: RandomState; dtype: DType; rows, columns, few: int; backend: Backend) {.canFail.} =
+  ## A table times a vector, or times a few columns: the loops take eight rows together, then four, then two, and a
+  ## table on its side 1024 sums and four columns at a time. Each product is made again in a way that cuts the work
+  ## differently: column by column, with the sum of a broadcast, with a copy of the table and with its rows backwards.
+  let x = draw(rng, dtype, @[rows, columns], backend)
+  let side = draw(rng, dtype, @[columns, rows], backend).T      # the same shape, column after column in memory
+  let gaps = draw(rng, dtype, @[rows, 2 * columns + 1], backend)[_, 1 .. _ | 2]
+  let w = draw(rng, dtype, @[columns], backend)
+  let many = draw(rng, dtype, @[columns, few], backend)
+  let g = draw(rng, dtype, @[rows], backend)
+  for table in [x, side, gaps]:
+    let one = table ∙ w
+    assert same(one, astype(sum(table * w, 1), dtype))
+    assert same(one, copy(table) ∙ w) and same(flip(one), flip(table, 0) ∙ w)
+    assert same(one, flip(table, 1) ∙ flip(w))
+    assert same(one, (w ∙ table.T)) and same(one, (table ∙ w[_, newaxis])[_, 0])
+    let turned = table.T ∙ g
+    assert same(turned, astype(sum(table * g[_, newaxis], 0), dtype))
+    assert same(turned, copy(table.T) ∙ g) and same(turned, g ∙ table)
+    assert same(turned, flip(table, 0).T ∙ flip(g))
+    let several = table ∙ many
+    assert same(several, copy(table) ∙ copy(many.T).T)
+    for c in 0 ..< few: assert same(several[_, c], table ∙ many[_, c])
+    # the table on its side times a few columns is made the other way round, and turned back
+    let across = draw(rng, dtype, @[rows, few], backend)
+    let back = table.T ∙ across
+    assert same(back, copy(table.T) ∙ across) and same(back, (across.T ∙ table).T)
+    for c in 0 ..< few: assert same(back[_, c], table.T ∙ across[_, c])
+    if rows > 0:
+      # each row by itself, where no loop can take rows together
+      let k = rng.randint(0, rows)
+      assert same(one[k], table[k] ∙ w) and same(several[k], table[k] ∙ many)
+
 proc everyOther(rng: RandomState; dtype: DType; backend: Backend) {.canFail.} =
   ## A long table with gaps in memory, whose rows do not follow each other: a sum gathers them
   ## 8192 items at a time. Its copy has no gaps.
@@ -116,6 +149,11 @@ proc main() {.canFail.} =
       tables(rng, dtype, 2, 3, 4, 5, backend)
       tables(rng, dtype, 1, 0, 3, 2, backend)
       tables(rng, dtype, 30, 70, 33, 9, backend)      # a product goes 64 items of a row at a time
+      for rows in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 21]: thin(rng, dtype, rows, 5, 3, backend)
+      thin(rng, dtype, 37, 0, 2, backend)
+      thin(rng, dtype, 1031, 9, 6, backend)           # a table on its side goes 1024 sums at a time
+      thin(rng, dtype, 2055, 2, 7, backend)
+      thin(rng, dtype, 70, 12, 4, backend)
       everyOther(rng, dtype, backend)
 
 when failuresCanBeCaught:
