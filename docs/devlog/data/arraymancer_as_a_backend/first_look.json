@@ -1,0 +1,6 @@
+{
+ "about": "What the post says that the benchmark does not measure. product: milliseconds of a float64 and a float32 product of two 400 x 400 matrices on the Arraymancer backend, fastest of seven, by how the program is built (Xeon at 2.1 GHz, 4 cores, Nim 2.4.5, gcc 13). size: megabytes of C written for the backend's module. suite: seconds to build and run tests/all.nim with the backend, after Arraymancer is fetched.",
+ "product": {"-d:release": [5.0, 6.5], "-d:danger": [3.6, 3.9], "-d:danger -d:avx512": [2.6, 2.9]},
+ "size": {"first": 73.9, "now": 4.0},
+ "suite": [57, 68]
+}

@@ -1,0 +1,18 @@
+# Arraymancer as a backend.
+- at: 2026-12-25 12:37
+  phase: 4
+  about: backends
+  context: "The bridge to Arraymancer was planned for phase 5. The draft of the release post names it as something to come."
+  decision: "Try it now, and see whether it fits in a 0.1."
+  kind: start
+  weight: own
+  toward: wider
+  source: HUmNW3V2Jc8i55SfrgvNYp
+- at: 2026-12-25 12:43
+  phase: 4
+  about: speed
+  context: "The benchmark timed one backend of nimarray beside NumPy."
+  decision: "If the Arraymancer backend works, run the benchmark on it too."
+  kind: steer
+  weight: own
+  source: QfwBnhyb5izutGhNy8KwoU

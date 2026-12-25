@@ -395,6 +395,7 @@ proc run() {.canFail.} =
   of "product": product(size)
   of "calls": calls(size)
   of "curves": curves(size)
+  of "backend": echo name(defaultBackend)   # which one the program times: run.py asks before it starts
   else: quit("no group " & group)
 
 proc main() {.canFail.} =

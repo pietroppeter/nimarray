@@ -84,6 +84,14 @@ jobs:
           wait $js || { cat js.log; exit 1; }
           cat js.log
 
+      # decision 0084: the backend whose arrays are Arraymancer's tensors, against a pinned Arraymancer. The library
+      # does not import it, so nothing else would notice when it stops compiling
+      - name: Tests with the Arraymancer backend
+        if: matrix.part == 'variants'
+        run: |
+          sh tools/arraymancer.sh r --hints:off --warnings:off tests/all.nim
+          sh tools/arraymancer.sh r --hints:off --warnings:off tests/arraymancer/test_arraymancer.nim
+
       # every example of the user guide prints what the page shows (guide/*.txt), built for C
       # and for JavaScript; the job nimony runs the same on Nimony
       - name: The user guide's examples, on Nim and on JavaScript

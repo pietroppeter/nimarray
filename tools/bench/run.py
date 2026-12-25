@@ -8,6 +8,8 @@ It builds tools/bench/bench.nim with Nim 2, with Nimony and for JavaScript, make
 runs them one after the other, never two at once: for each size and group every program takes its turn, and the whole
 is repeated `--passes` times, so that a slow minute of the machine is nobody's. The fastest round of all counts. It
 stops when nimarray and NumPy give different answers. Run it by hand on a quiet machine, a laptop on its charger.
+`--with arraymancer` adds the Arraymancer backend: the same bench.nim, where an array that names no backend is
+Arraymancer's (tools/arraymancer.sh fetches it). It goes to a file of its own (--out), not to the page's.
 Linux or macOS; needs Nim, Nimony, Node and uv. Not run in CI."""
 import argparse
 import datetime
@@ -30,6 +32,8 @@ options.add_argument("--groups", default="")
 options.add_argument("--label", default="", help="the name of the machine: cloud, mac")
 options.add_argument("--out", default="")
 options.add_argument("--without", default="", help="programs to leave out: nimony, js")
+options.add_argument("--with", dest="also", default="", choices=["", "arraymancer"],
+                     help="arraymancer: the same cases on the Arraymancer backend, on one thread and on every core")
 options.add_argument("--check", action="store_true", help="one short pass at the small sizes, nothing written")
 options.add_argument("--no-build", action="store_true")
 asked = options.parse_args()
@@ -76,6 +80,19 @@ if not asked.no_build:
               ["nim", "js", *plain, "-d:nodejs", f"--nimcache:{work}/js", f"-o:{work}/bench.js", source],
               ["nimony", "c", "-d:release", "--path:src", f"-o:{work}/nimony", source],
               ["uv", "venv", "--quiet", "--clear", "--python", "3.13", str(work / "python")]]
+    if asked.also:
+        # a copy of the library whose default backend is Arraymancer: bench.nim itself stays as it is. nim.cfg would put
+        # src/ before the copy, so it is skipped
+        shutil.rmtree(work / "src", ignore_errors=True)
+        shutil.copytree(root / "src", work / "src")
+        default = work / "src" / "nimarray" / "backend.nim"
+        line = "const defaultBackend* = bkCpu"
+        if line not in default.read_text():
+            sys.exit(f"{default} no longer says: {line}")
+        default.write_text(default.read_text().replace(line, "const defaultBackend* = bkArraymancer"))
+        for name, extra in (("arraymancer", []), ("arraymancer_threads", ["-d:openmp"])):
+            builds.append(["sh", "tools/arraymancer.sh", "c", "--skipParentCfg:on", "--hints:off", "--warnings:off", "-d:danger", *extra,
+                           f"--path:{work}/src", f"--nimcache:{work}/{name}_c", f"-o:{work}/{name}", source])
     builds = [b for b in builds if not (b[0] == "nimony" and "nimony" in left_out or b[1] == "js" and "js" in left_out)]
     for one in [subprocess.Popen(b, cwd=root, stdout=subprocess.DEVNULL) for b in builds]:
         if one.wait() != 0:
@@ -98,10 +115,21 @@ programs = {
     "numpy avx2": (python, one | {"NPY_DISABLE_CPU_FEATURES": new, "OPENBLAS_CORETYPE": "Haswell"}),
     "numpy sse": (python, one | {"NPY_DISABLE_CPU_FEATURES": newer, "OPENBLAS_CORETYPE": "Nehalem"}),
 }
+if asked.also:
+    programs["arraymancer"] = ([str(work / "arraymancer")], {})
+    programs["arraymancer threads"] = ([str(work / "arraymancer_threads")], {})
 if not intel:
     del programs["numpy avx2"], programs["numpy sse"]
 for name in left_out:
     del programs[name]
+
+
+for name, (command, extra) in programs.items():
+    if not name.startswith("numpy"):
+        wanted = "arraymancer" if name.startswith("arraymancer") else "cpu"
+        answer = text(*command, "1", "backend")
+        if answer != wanted:
+            sys.exit(f"the program {name} times the backend {answer}, not {wanted}")
 
 
 def takes_part(program, n, group):
