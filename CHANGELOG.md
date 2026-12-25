@@ -6,6 +6,9 @@ site's Decisions page).
 
 ## Unreleased
 
+- **A table times a vector is up to twelve times faster**, and a table times a few columns about twice: the products a fit asks for. A tall table on its
+  side times a vector, `X.T ∙ g`, is level with NumPy's on one thread, and a fit of scikit-learn's on nimarray takes about half the time. In a browser most
+  matrix products gained, a third or more. Every bit of every answer is as before (the post *A table times a vector*).
 - **A first release build in a third of the time.** The loops of the CPU backend are in nine files in place of one, which the C compiler takes several
   at a time (the post *What a first build costs*). They are as fast as before.
 - **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on

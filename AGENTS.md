@@ -268,6 +268,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   gcc does not negate bools many at a time: read them with `asBytes`. Time a loop with gcc and with clang, a Mac's compiler: the loop for `max` that is good for one is bad for the other.
 - **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
   product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
+- **A matrix product has four loops, and one order** (`backends/cpu/product.nim`; the post *A table times a vector*): `rowsMultiplied` chooses by the shape and by how the
+  left side lies in memory, and in each loop every item of the answer takes its products from the first to the last. A new loop keeps that. After a change there, run the
+  post's `bits.nim` on the library before and after (the same text, with gcc, with clang and for JavaScript) and its `measure.sh`, which also times the products the step was
+  not about: the first version made one of those twice as slow. A sum kept in a variable waits for itself, so several rows go together, each with its own.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,
   `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that

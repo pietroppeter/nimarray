@@ -10,13 +10,12 @@ when not defined(js) and not defined(nimony):
   # square roots at a time. No value changes.
   {.localPassC: "-fno-math-errno -fno-trapping-math".}
 
-const
-  fewColumns = (when defined(js): 512 else: 6)
-    ## Up to this many columns on the right, a product keeps a sum for each item (`sumsOfRows`), if it has `enoughRows`.
-    ## With more, a C compiler does better by taking the items of a row several at a time, which a browser's engine
-    ## never does: there the sums win until the right side is too large to walk down its columns. Both are measured
-    ## (the post A table times a vector).
-  enoughRows = (when defined(js): 8 else: 4)
+const fewColumns = (when defined(js): 512 else: 6)
+  ## Up to this many columns on the right, a product keeps a sum for each item (`sumsOfRows`), if it has `enoughRows`.
+  ## With more, a C compiler does better by taking the items of a row several at a time, which a browser's engine
+  ## never does: there the sums win until the right side is too large to walk down its columns. Both are measured
+  ## (the post A table times a vector).
+const enoughRows = (when defined(js): 8 else: 4)
 
 type
   MatPlan* = object
