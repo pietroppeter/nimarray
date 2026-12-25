@@ -90,8 +90,8 @@ OPERATORS = {
 }
 
 
-# The one function of the standard whose name is a word of Nim's (decision 0045).
-RENAMED = {"var": "variance"}
+# `var` is a word of Nim's (decision 0045); a device is a backend here (decisions 0015 and 0063).
+RENAMED = {"var": "variance", "device": "backend", "to_device": "to"}
 
 
 def nim_name(name: str) -> str:

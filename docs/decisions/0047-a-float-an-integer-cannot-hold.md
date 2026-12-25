@@ -3,6 +3,8 @@ title: A float that an integer cannot hold becomes the nearest integer it can
 domain: The reference
 status: proposed
 date: 2026-12-24
+touches: what a user types
+look: 300.0 as an `int8` becomes 127 and a NaN becomes 0, with no error. The other way: fail, so that nothing wrong gets through; a backend that records would then fail later and elsewhere, and a GPU cannot.
 ---
 
 ## Context

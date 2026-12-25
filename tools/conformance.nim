@@ -21,7 +21,7 @@ proc emptyTally*(): Tally =
   result = Tally(functions: 0, compared: 0, withoutCandidate: 0, cases: 0, casesCompared: 0,
                  notYet: 0, lacking: 0, values: 0, errors: 0)
 
-proc toValues(a: RefArray; ok: var bool): Values =
+proc toValues*(a: RefArray; ok: var bool): Values =
   result = emptyValues(dtypeNamed(a.dtype, ok), a.shape)
   result.f = a.f
   result.i = a.i

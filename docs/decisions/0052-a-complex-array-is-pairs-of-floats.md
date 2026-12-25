@@ -3,6 +3,8 @@ title: A complex array is pairs of floats, and its parts are views
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what a user types
+look: A complex number is written `1 + 2'j`, and to compare, sort or cast complex numbers to real ones fails. The other way for the second: compare the real parts first, as NumPy does.
 ---
 
 ## Context
