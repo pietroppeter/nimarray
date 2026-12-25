@@ -395,7 +395,9 @@ say """
 ### In place
 
 `+=`, `-=`, `*=`, `/=` write the answer over the array on their left, and every array that
-shares its numbers sees it. Nothing else in the library changes what it is given.
+shares its numbers sees it. Nothing else in the library changes what it is given. They are also the
+cheapest way to add: when the two arrays have one dtype, no new array is made. A formula takes care of itself:
+in `a + b * c`, the sum is written over the product, which nobody can see.
 """
 
 example "computing/in-place"

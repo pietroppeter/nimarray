@@ -1,3 +1,7 @@
+## Twenty ways to lend an array and use it again in the same breath, the attempts that decided how
+## operands are reused (decision 0058). It prints the same lines on Nim 2 (--mm:orc, --mm:arc), on
+## JavaScript, where nothing is ever reused, and on Nimony. The ones that matter are asserts in
+## tests/test_reuse.nim.
 import nimarray
 when defined(nimony): import std/syncio
 include nimarray/compat/canfail

@@ -409,10 +409,28 @@
       "id": "one-owner",
       "area": "Memory",
       "title": "Asking whether a `ref` has one owner",
-      "nim2": "`isUniqueRef(x)`, with `--mm:orc` or `--mm:arc` on C. An argument of a `sink` parameter that is used again counts one more owner, so inside the procedure the count tells a temporary from an array somebody holds. `x = x + a` hands `x` over. JavaScript has no count.",
-      "nimony": "The count is there, in the first word of the cell, and has no public name at the pin: `cast[ptr int](x)[] == 0`, as `arcIsUnique` does. `sink` counts as on Nim 2, but `x = x + a` does not hand `x` over, so it looks shared.",
-      "do": "Ask in a compatibility module, answer *shared* on JavaScript, and make a new array whenever the answer is not sure (decision 0054, proposed).",
-      "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`"
+      "nim2": "`isUniqueRef(x)`, with `--mm:orc` or `--mm:arc` on C. A procedure is lent its arguments, which adds no owner, so an array with a name says that it has one owner too: the count is half of the answer. JavaScript has no count.",
+      "nimony": "The count is there, in the first word of the cell, and has no public name at the pin: `cast[ptr int](x)[] == 0`, as `arcIsUnique` does. The argument of a `sink` parameter that is used again counts one more owner; `x = x + a` does not hand `x` over, so it looks shared.",
+      "do": "Ask with `alone` (`compat/owners.nim`), which answers *shared* on JavaScript, and only about an operand the program cannot name (decision 0058, proposed).",
+      "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`, and in the step No temporaries (25 December 2026): `tests/test_reuse.nim`"
+    },
+    {
+      "id": "sink-while-lent",
+      "area": "Memory",
+      "title": "A `sink` argument that is also lent in the same call",
+      "nim2": "In `f(t, g(t))`, with `g` taking a `sink` and `t` not used after the line, `t` is lent to `f` and then handed over to `g`. If `g` writes over it, or drops it, `f` reads what is left: a wrong value or freed memory, and no error. Seen with `--mm:orc` and `--mm:arc`; `--mm:refc` and JavaScript do not free or write over it.",
+      "nimony": "`t` is kept: `g` gets one more owner.",
+      "do": "Never take an `Array` as `sink` to write over it, unless the parameter only accepts a call (`T{call}`).",
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026): `docs/devlog/data/an_array_nobody_can_name/toy.nim`"
+    },
+    {
+      "id": "overload-by-call",
+      "area": "Metaprogramming",
+      "title": "An overload for an argument that is written as a call",
+      "nim2": "A parameter `x: T{call}` matches `f(a)` and `a * b`, and not a name, a field, `s[0]` or a call that answers `lent T`. With a second overload `x: T` the compiler chooses by how the argument is written. The type must be a name: `sink T{call}` does not compile, an alias of `sink T` does. Two overloads that differ only in this are the same type, so the name used as a value is ambiguous: one more parameter with a default tells them apart.",
+      "nimony": "Not there: an error.",
+      "do": "`operators.nim` uses it for the four operators, under `when`; Nimony hands an operand over instead.",
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026)"
     },
     {
       "id": "loops-through-refs",
@@ -420,7 +438,7 @@
       "title": "A loop that reads a seq through a `ref`",
       "nim2": "Several times slower than the same loop over an `openArray`: Nim gives gcc `-fno-strict-aliasing`, so a number written might be the address of the row, which is read again at each item, and nothing is done several items at a time.",
       "nimony": "As fast as over an `openArray` for floats. As slow as on Nim 2 for bytes, which in C may overlap anything.",
-      "do": "Write the loop as a small procedure over `openArray` parameters.",
+      "do": "Take the rows out first and give them to a small procedure (`compat/rows.nim`).",
       "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `one_loop.nim` in the post's data folder, `walked` and `strided`; with `--passC:-fstrict-aliasing` Nim 2 has Nimony's times"
     },
     {
@@ -539,6 +557,24 @@
       "nimony": "Works only when it is a `func`. With a `proc`: `cannot call a routine with side effects from a .noSideEffect context`, reported in `system/comparisons.nim`. So two seqs of `Complex[float]` cannot be compared today.",
       "do": "Write the `==` of a type as a `func`.",
       "checked": "here, at the pin, in the side quest A sound as a picture (25 December 2026)"
+    },
+    {
+      "id": "js-narrow-integers",
+      "area": "Targets",
+      "title": "Adding narrow integers on JavaScript",
+      "nim2": "`+%` on `int8`, `int16` and `int32` goes through a BigInt in `nim js`: 30 to 60 ns for one addition, where a 32-bit operation of JavaScript takes 2 to 4. The unsigned types do not.",
+      "nimony": "No JavaScript there.",
+      "do": "`plus`, `minus` and `times` of `compat/wrapping.nim` wrap around on every target.",
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026), in Node"
+    },
+    {
+      "id": "template-type-parameter",
+      "area": "Metaprogramming",
+      "title": "A template that writes procedures for a type it is given",
+      "nim2": "`template make(T: untyped) = proc f(x: T) ...` works, with `T` the name of a type.",
+      "nimony": "Refused in the shape tried here: `not a type`, for the parameter `T`.",
+      "do": "Write a generic procedure over a concept (`Plain` in `cpu.nim`).",
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026)"
     }
   ]
 }
