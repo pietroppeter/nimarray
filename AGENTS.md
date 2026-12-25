@@ -73,6 +73,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   phase it belongs to, not to the one under way, unless the milestone needs it.
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
   build it, or becomes a step of its own with a *done when* (the look back at phase 1).
+- **Before a release, read what users of the library found awkward** (the milestone posts, the steps with what waits) and decide
+  each line that a user types: change it, or say it stays. After a release a spelling is harder to change (the look back at the usage phase:
+  0.1 was made while the list of six awkward lines was still open).
+- **Before proposing to borrow something fast, find out why ours is slow.** In a browser a product in WebAssembly looked three
+  times faster, until ours stopped waiting for function calls; then it was not faster at all.
 - **When threads run at once, devlog letters and decision numbers are given with the task**, so
   that two of them never take the same one. A gap in the numbers is fine.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
@@ -244,6 +249,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+- **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
+  product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
+- **To see where a program's time goes**, build it with the backend that holds a stopwatch,
+  `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
@@ -436,6 +445,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   not the formula of a textbook, which overflows.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
+- **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
+  written three times before `examples/scipy/special.nim`.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The API reference

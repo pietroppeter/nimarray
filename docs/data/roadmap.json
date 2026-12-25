@@ -530,9 +530,6 @@
       "id": "3",
       "title": "Using it: a piece of scikit-learn and a piece of SciPy",
       "goal": "A usage phase, before linear algebra (Pietro, 25 December 2026; decision 0066): the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
-      "open": [
-        "For Pietro: which piece of SciPy. The post of that name tried three and recommends the root finder with its family."
-      ],
       "order": [
         {
           "title": "Know what to compare with",
@@ -691,17 +688,21 @@
           "title": "Where a fit spends its time",
           "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. The fit is `logisticRegression().fit(X, y)` of examples/scikit_learn/logistic_regression.nim; a real one to start from is the 1797 digits of docs/devlog/data/a_logistic_regression_like_scikit_learns/, 70 steps for 650 coefficients. Its loss takes an `exp` twice for two classes, once in `logaddexp` and once in `expit`. In JavaScript, look also at the copies of lists of positions when a mask or an array of positions picks (`truesOf`, `wholeNumbers`): almost a fifth of the time in Many searches at once. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
           "done_when": "The post ships with the times and how they were taken, and the step What to borrow has the list.",
-          "status": "started",
-          "owner": "Measure where a fit spends time"
+          "status": "done",
+          "owner": "Measure where a fit spends time",
+          "post": "where-a-fit-spends-its-time",
+          "pr": "182"
         },
         {
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at the usage phase",
-          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`. From Many searches at once: an argument that may be left out has no value to stand for it (a NaN with no axes does, in examples/scipy/elementwise.nim); and a plain number does not go where a function wants an array, so a start is typed `asarray(0.0)`, which is float64 also beside float32. From A logistic regression like scikit-learn's: classes with names (`cat`, `dog`) cannot be in an array; every new array must be told its backend (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend; `asarray(x, bkTape)` does not compile, because the second place is the dtype; a program that compiles on Nimony both ways includes a file of `compat/`; and `expit`, `logsumexp` and `softmax`, now in examples/scipy/special.nim, were written three times.",
+          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`. From Many searches at once: an argument that may be left out has no value to stand for it (a NaN with no axes does, in examples/scipy/elementwise.nim); and a plain number does not go where a function wants an array, so a start is typed `asarray(0.0)`, which is float64 also beside float32. From A logistic regression like scikit-learn's: classes with names (`cat`, `dog`) cannot be in an array; every new array must be told its backend (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend; `asarray(x, bkTape)` does not compile, because the second place is the dtype; a program that compiles on Nimony both ways includes a file of `compat/`; and `expit`, `logsumexp` and `softmax`, now in examples/scipy/special.nim, were written three times. From Where a fit spends its time: the largest of each short row (`max(z, axis = 1)` on rows of ten) takes 7% of a fit on C, 2.4 ns a number; and in JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until then.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "milestone-four",
+          "pr": "184"
         }
       ]
     },
@@ -724,13 +725,37 @@
           "status": "planned"
         },
         {
+          "id": "first-lines",
+          "kind": "build",
+          "title": "What a user types first",
+          "what": "The awkward lines the usage phase met, all in the first minutes of a program (the post Milestone M4 has the list, each tried again there). `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`, while `stack([a, b])` takes plain brackets. `asarray(x, bkTape)` does not compile, because the second place is the dtype, and the message lists every other way to call it. A new array for a program that runs on any backend is told where it lives each time (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend. A function of the user's wants an array where a plain number would do: `asarray(0.0)` is float64, also beside float32. An argument that may be left out has no value to stand for it: examples/scipy/elementwise.nim uses a NaN with no axes. A program that compiles on Nimony both ways includes a file of `compat/`, a folder no user should have to open. First read how the libraries a user comes from spell each, then type the lines of examples/ with each proposal: they change what a user types, so the record waits for Pietro, and they are cheaper to change before many programs depend on version 0.1.",
+          "done_when": "Each of the six has an answer in a record Pietro has accepted, the examples and the guide are typed the new way, and the post shows the lines before and after.",
+          "status": "planned"
+        },
+        {
+          "id": "every-number",
+          "kind": "build",
+          "title": "A function of one number, for a whole array",
+          "what": "Found by Which piece of SciPy: a special function needs a formula of its own for each number, and written as a loop it was nine times as fast as with arrays, but nimarray has no way to carry a function of one number over an array. NumPy has the ufunc and `vectorize`. To decide: the name, whether the function is known when the program is built (then C can put it in the loop) or is a value, how many arrays it takes and how they broadcast, the dtype of the answer, and what a recording backend does. The special functions of SciPy that more models need, the logarithm of the gamma function first, stand on it.",
+          "done_when": "The incomplete gamma function of docs/devlog/data/which_piece_of_scipy/ is written with it, as fast as the loop typed by hand within a tenth, with broadcasting, on the three targets.",
+          "status": "planned"
+        },
+        {
+          "id": "short-rows",
+          "kind": "build",
+          "title": "Short rows, and the other dtypes in a browser",
+          "what": "Two loops of ours that Where a fit spends its time found slow, and that need nothing borrowed. The largest of each short row, `max(z, axis = 1)` on rows of ten, takes 7% of a fit on C, 2.4 ns a number. In JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until that step made them five times faster. Time them with the backend that holds a stopwatch (docs/devlog/data/where_a_fit_spends_its_time/watch.nim).",
+          "done_when": "Both are timed before and after, and the referee finds the same bits.",
+          "status": "planned"
+        },
+        {
           "id": "borrowing",
           "needs": [
             "profile-a-fit"
           ],
           "kind": "research",
           "title": "What to borrow for linear algebra, and how",
-          "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and with how a decomposition is compared with NumPy's, since two correct answers differ in signs and last bits (decision 0009 allows a tolerance only with a measurement).",
+          "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and with how a decomposition is compared with NumPy's, since two correct answers differ in signs and last bits (decision 0009 allows a tolerance only with a measurement). From Where a fit spends its time, on a logistic regression with ten classes on C: OpenBLAS's product takes 18% to 42% off the fit, and an `exp` on vectors 10% to 18%; an `exp` in plain Nim gives about half of that, within one unit in the last place of the C library's (lent.nim in the post's data folder). With two classes the thin table is one column and nothing is gained: keep small and thin products ours. In a browser a product in WebAssembly, with the numbers copied, is no faster than plain Nim. Decompositions were not measured, and may matter more.",
           "done_when": "The post ships with its sources, Pietro has answered the quiz, and the record says what is borrowed on C and on JavaScript and how the referee compares a decomposition.",
           "status": "planned"
         },
@@ -791,7 +816,7 @@
       "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
         "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
-        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it."
+        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn)."
       ],
       "steps": [
         {

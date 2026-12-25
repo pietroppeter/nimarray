@@ -1,0 +1,368 @@
+{
+ "about": "The usage phase as git has it: its steps when it opened and when it ended, and every merge between. Written by history.py.",
+ "at_the_start": [
+  "plan-4",
+  "optimiser-research",
+  "scipy-piece",
+  "fits-reference",
+  "optimiser",
+  "scipy-function",
+  "logistic-regression",
+  "profile-a-fit",
+  "milestone-5"
+ ],
+ "at_the_end": [
+  "plan-3",
+  "optimiser-research",
+  "scipy-piece",
+  "fits-reference",
+  "optimiser",
+  "scipy-function",
+  "logistic-regression",
+  "one-loop",
+  "profile-a-fit",
+  "milestone-4"
+ ],
+ "merges": [
+  {
+   "when": "2026-12-25T05:34:43+00:00",
+   "title": "The human decisions: enums, a block for the post that ends a phase, decision 0044 accepted",
+   "pr": 146,
+   "claim": false,
+   "library": false,
+   "files": 24
+  },
+  {
+   "when": "2026-12-25T05:38:09+00:00",
+   "title": "Claim the step How an optimiser walks, and when it stops",
+   "pr": 147,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T05:39:48+00:00",
+   "title": "Claim the step fits-reference",
+   "pr": 149,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T05:40:31+00:00",
+   "title": "Claim: Iverson's proofs on random arrays",
+   "pr": 148,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T05:41:35+00:00",
+   "title": "Claim the side quest side-watch-it-learn",
+   "pr": 151,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T05:43:16+00:00",
+   "title": "Claim: which piece of SciPy",
+   "pr": 150,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T05:50:17+00:00",
+   "title": "Milestone M3: the human decisions of the phase, listed and reviewed",
+   "pr": 152,
+   "claim": false,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T05:56:04+00:00",
+   "title": "Which piece of SciPy: three candidates tried, and a recommendation",
+   "pr": 156,
+   "claim": false,
+   "library": false,
+   "files": 28
+  },
+  {
+   "when": "2026-12-25T06:00:19+00:00",
+   "title": "Proofs that run: Iverson's proofs on random arrays, and a test of identities",
+   "pr": 155,
+   "claim": false,
+   "library": false,
+   "files": 16
+  },
+  {
+   "when": "2026-12-25T06:03:12+00:00",
+   "title": "The phases and the milestones are numbered in their order",
+   "pr": 157,
+   "claim": false,
+   "library": false,
+   "files": 15
+  },
+  {
+   "when": "2026-12-25T06:07:49+00:00",
+   "title": "Watch a line learn: a regression that learns from points on the page",
+   "pr": 154,
+   "claim": false,
+   "library": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-25T06:10:15+00:00",
+   "title": "Under an interesting picture, how it was made: the block, the rule, and the Fortran magnet",
+   "pr": 159,
+   "claim": false,
+   "library": false,
+   "files": 4
+  },
+  {
+   "when": "2026-12-25T06:14:17+00:00",
+   "title": "Two answers for every fit: scikit-learn and SciPy to compare with",
+   "pr": 153,
+   "claim": false,
+   "library": false,
+   "files": 18
+  },
+  {
+   "when": "2026-12-25T06:21:11+00:00",
+   "title": "Two answers for every fit: how the picture was made",
+   "pr": 160,
+   "claim": false,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T06:25:09+00:00",
+   "title": "The posts in numbers on the Devlog page: by kind, by phase, by day",
+   "pr": 161,
+   "claim": false,
+   "library": false,
+   "files": 7
+  },
+  {
+   "when": "2026-12-25T06:27:56+00:00",
+   "title": "How the pictures of twenty posts were made",
+   "pr": 162,
+   "claim": false,
+   "library": false,
+   "files": 21
+  },
+  {
+   "when": "2026-12-25T06:31:08+00:00",
+   "title": "How an optimiser stops: which L-BFGS we write, and how a fit is compared",
+   "pr": 158,
+   "claim": false,
+   "library": false,
+   "files": 16
+  },
+  {
+   "when": "2026-12-25T06:33:20+00:00",
+   "title": "Roadmap: the piece of SciPy is started",
+   "pr": 165,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T06:33:49+00:00",
+   "title": "Claim: nimarray as a Python package",
+   "pr": 163,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T06:38:33+00:00",
+   "title": "Pietro's review of the proposed records: 14 accepted, and M3 is reached",
+   "pr": 164,
+   "claim": false,
+   "library": false,
+   "files": 40
+  },
+  {
+   "when": "2026-12-25T06:47:01+00:00",
+   "title": "Claim: the optimiser",
+   "pr": 166,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T06:52:05+00:00",
+   "title": "Two lists between the brackets: pointsAt, blockAt, and a refusal (decision 0048)",
+   "pr": 167,
+   "claim": false,
+   "library": true,
+   "files": 27
+  },
+  {
+   "when": "2026-12-25T06:55:55+00:00",
+   "title": "Many searches at once: SciPy's root finder and its three siblings, on nimarray",
+   "pr": 168,
+   "claim": false,
+   "library": false,
+   "files": 23
+  },
+  {
+   "when": "2026-12-25T07:03:16+00:00",
+   "title": "nimarray for Python: how to release it, and scikit-learn on a Nim array",
+   "pr": 169,
+   "claim": false,
+   "library": false,
+   "files": 30
+  },
+  {
+   "when": "2026-12-25T07:09:32+00:00",
+   "title": "An optimiser beside SciPy's: L-BFGS on nimarray",
+   "pr": 170,
+   "claim": false,
+   "library": false,
+   "files": 22
+  },
+  {
+   "when": "2026-12-25T07:15:10+00:00",
+   "title": "Claim: nimarray 0.1 for Nim",
+   "pr": 171,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T07:16:03+00:00",
+   "title": "Decision 0069 accepted: within 1e-6 is the same fit",
+   "pr": 172,
+   "claim": false,
+   "library": false,
+   "files": 4
+  },
+  {
+   "when": "2026-12-25T07:18:46+00:00",
+   "title": "Decision 0076 accepted: two lists are written with a call",
+   "pr": 173,
+   "claim": false,
+   "library": false,
+   "files": 6
+  },
+  {
+   "when": "2026-12-25T07:24:00+00:00",
+   "title": "Claim: the logistic regression",
+   "pr": 175,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T07:26:00+00:00",
+   "title": "One loop per formula on Nimony, when a module asks: record 0062 accepted",
+   "pr": 174,
+   "claim": false,
+   "library": false,
+   "files": 28
+  },
+  {
+   "when": "2026-12-25T07:31:39+00:00",
+   "title": "Decision 0075 accepted, and what SciPy's tracker knows of it",
+   "pr": 176,
+   "claim": false,
+   "library": false,
+   "files": 6
+  },
+  {
+   "when": "2026-12-25T07:43:39+00:00",
+   "title": "oneLoop(): one loop for a whole formula, on Nimony",
+   "pr": 178,
+   "claim": false,
+   "library": true,
+   "files": 20
+  },
+  {
+   "when": "2026-12-25T07:50:10+00:00",
+   "title": "A logistic regression like scikit-learn's, on nimarray",
+   "pr": 179,
+   "claim": false,
+   "library": false,
+   "files": 19
+  },
+  {
+   "when": "2026-12-25T07:56:05+00:00",
+   "title": "nimarray 0.1.0",
+   "pr": 177,
+   "claim": false,
+   "library": true,
+   "files": 14
+  },
+  {
+   "when": "2026-12-25T08:02:51+00:00",
+   "title": "Claim: where a fit spends its time",
+   "pr": 180,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T08:25:45+00:00",
+   "title": "Claim: milestone M4",
+   "pr": 183,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T09:07:44+00:00",
+   "title": "Where a fit spends its time",
+   "pr": 182,
+   "claim": false,
+   "library": true,
+   "files": 21
+  }
+ ],
+ "steps": [
+  {
+   "id": "optimiser-research",
+   "started": "2026-12-25T05:38:09+00:00",
+   "done": "2026-12-25T06:31:08+00:00"
+  },
+  {
+   "id": "fits-reference",
+   "started": "2026-12-25T05:39:48+00:00",
+   "done": "2026-12-25T06:14:17+00:00"
+  },
+  {
+   "id": "scipy-piece",
+   "started": "2026-12-25T05:43:16+00:00",
+   "done": "2026-12-25T05:56:04+00:00"
+  },
+  {
+   "id": "scipy-function",
+   "started": "2026-12-25T06:33:20+00:00",
+   "done": "2026-12-25T06:55:55+00:00"
+  },
+  {
+   "id": "optimiser",
+   "started": "2026-12-25T06:47:01+00:00",
+   "done": "2026-12-25T07:09:32+00:00"
+  },
+  {
+   "id": "logistic-regression",
+   "started": "2026-12-25T07:24:00+00:00",
+   "done": "2026-12-25T07:50:10+00:00"
+  },
+  {
+   "id": "one-loop",
+   "started": "",
+   "done": "2026-12-25T07:43:39+00:00"
+  },
+  {
+   "id": "profile-a-fit",
+   "started": "2026-12-25T08:02:51+00:00",
+   "done": "2026-12-25T09:07:44+00:00"
+  }
+ ],
+ "examples": 956,
+ "library_changed": "7 files changed, 715 insertions(+), 22 deletions(-)"
+}
