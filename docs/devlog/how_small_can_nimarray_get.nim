@@ -135,12 +135,12 @@ nbText: """
 ## What this changes for nimarray
 
 - **[Decision 0088](../../decisions/)**: our own backends need no package, stay minimal and fast enough, and the interface is the way to more power. The CPU backend must keep compiling for a processor like this one. Nothing is promised about its size.
-- **A new step on the [roadmap](../../roadmap/)**: *Only the loops a program needs*. It turns the experiment into a switch, once the CPU backend is in several files. It would also make every build quicker, on a computer too, because fewer loops are compiled.
+- **A new step on the [roadmap](../../roadmap/)**: *Only the loops a program needs*. It turns the experiment into a switch. It would also make every build quicker, on a computer too, because fewer loops are compiled.
 - **`asarray` does not take a list of `float32`.** Numbers on a small device are `float32` from the start, and today they go through a list of `float64`. This is written in the same step.
 
 ## Sources
 
-""" & &"""- Measured with `measure.py`, at the foot of this page with everything else it was built with: nimarray at commit `{measured["commit"].getStr}` (0.1.2, with the CPU backend split in files by the step on the C ABI, not merged when this was written),
+""" & &"""- Measured with `measure.py`, at the foot of this page with everything else it was built with: nimarray at commit `{measured["commit"].getStr}` (0.1.2, with the CPU backend split in files),
   {measured["gcc"].getStr}, {measured["nim"].getStr.split(" [")[0]}, {measured["qemu"].getStr.split(" (")[0]}.
 - [Inside Playdate with C](https://sdk.play.date/inside-playdate-with-c), Panic's guide, in the version that comes with their SDK 2.5.0: section 8.1 is about `float` and `double`.
 - [Playdate (console)](https://en.wikipedia.org/wiki/Playdate_(console)) on Wikipedia, for the memory.
