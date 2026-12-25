@@ -510,7 +510,7 @@
           "done_when": "Each item is done or has a measurement that says why not, in a post, and the page of measurements the post leaves can be run again.",
           "status": "done",
           "post": "every-loop-over-plain-rows",
-          "pr": "PRNUM",
+          "pr": "131",
           "owner": "Speed up array loops",
           "needs": [
             "speed-research",
