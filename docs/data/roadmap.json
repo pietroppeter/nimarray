@@ -893,7 +893,8 @@
           "title": "When are two decompositions the same?",
           "what": "Research before the first decomposition. An eigenvector may point either way, two equal eigenvalues leave a choice of a whole plane, and the last digits move with the machine, so NumPy's numbers cannot be compared one by one (in the plan's trial, half of the vectors had the other sign). What to check instead: that the parts give the table back, that the vectors are at right angles and of length one, that the values are NumPy's within a measured distance. What to do with the sign: leave it as it falls, or fix it as scikit-learn's svd_flip does afterwards. Which tables break a solver: equal values, values that are almost equal, a table of zeros, very large and very small numbers, more columns than rows, no rows at all. How NumPy, SciPy, the standard's own tests and LAPACK's test for it, from their sources.",
           "done_when": "A record says how the referee compares a decomposition, tools/referee.nim can do it on the three targets, and the hard tables are in reference/values/ with NumPy's answers.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "linalg-products",
