@@ -34,7 +34,7 @@ func times(n: int, what: string): string = $n & " " & what & (if n == 1: "" else
 block:
   type Row = object
     group, what: string
-    all, research, plan, build, tooling, side: int
+    all, research, plan, build, tooling, side, release: int
   func add(r: var Row, kind: string) =
     case kind
     of "research": inc r.research
@@ -42,6 +42,7 @@ block:
     of "build": inc r.build
     of "tooling": inc r.tooling
     of "side": inc r.side
+    of "release": inc r.release
     else: raiseAssert "a kind without a column: " & kind
     inc r.all
   var rows: seq[Row]
@@ -64,7 +65,7 @@ block:
   let t = tabella(rows & days & @[total], rownameCol = "what", groupnameCol = "group"):
     optHorizontalPadding 0.6
     tabOptions(columnLabelsFontSize = "80%")
-    colsWidth {"what": "30%", "all": "10%", "research": "15%", "plan": "9%", "build": "11%", "tooling": "14%", "side": "11%"}
+    colsWidth {"what": "25%", "all": "8%", "research": "15%", "plan": "9%", "build": "10%", "tooling": "13%", "side": "8%", "release": "12%"}
     fmtMarkdown "what"
     subZero zeroText = "·"
     optCssTheme()

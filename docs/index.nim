@@ -34,7 +34,7 @@ nimble install https://github.com/pietroppeter/nimarray
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers
 and drawings. Linear algebra beyond products is still missing, and names and syntax can still change.
-The [user guide](guide/) is where to start.
+[Its post](devlog/nimarray-0-1/) shows it with a snowflake, and the [user guide](guide/) is where to start.
 
 Each step below is a tile: grey when planned, purple while it is built, green when done.
 """

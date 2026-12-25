@@ -22,7 +22,8 @@ echo table[_, ^1 .. 0 | -1]                 # Python's table[:, ::-1]
 echo table ∙ table.T                        # the matrix product
 ```
 
-Start with the [user guide](https://pietroppeter.github.io/nimarray/guide/).
+Start with the [user guide](https://pietroppeter.github.io/nimarray/guide/), or with
+[a snowflake that grows from your name](https://pietroppeter.github.io/nimarray/devlog/nimarray-0-1/).
 
 nimarray is the first step of an experiment: how much of SciPy and scikit-learn can be written
 in Nim. It follows the [Array API standard](https://data-apis.org/array-api/latest/) for which

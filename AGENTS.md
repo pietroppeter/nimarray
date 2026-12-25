@@ -92,7 +92,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   update the page in the pull request that learns something about side quests.
 - **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
-  `main` when Pietro says so.
+  `main` when Pietro says so. Its post, of kind `release`, can come after the tag: what a user
+  can do now, with something to play with, and what is missing. What it says about Pietro is in his words, asked for and
+  never guessed, and he sees it as a private preview before it is on the devlog.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 
@@ -705,7 +707,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   the posts of one day (A, B, C, in the order they were written): take the next free one, also
   counting the posts of open pull requests. Two posts of one day with the same letter fail the
   build.
-- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `side` for a
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `release`, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
   itself show it as a tag with its word and its colour (`kindTag`, `nbPostCard`), and the
   roadmap does the same for a step.

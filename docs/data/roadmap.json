@@ -848,6 +848,7 @@
          "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
          "status": "done",
          "owner": "Release nimarray 0.1 with a Christmas post",
+         "post": "nimarray-0-1",
          "pr": 177
         },
         {
