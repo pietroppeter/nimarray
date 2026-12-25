@@ -632,7 +632,7 @@
           ],
           "kind": "build",
           "title": "An optimiser",
-          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
+          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -920,8 +920,28 @@
         "title": "Proofs that run",
         "what": "Proposed by Iverson's examples, run again. Section 4 of the Turing lecture of 1979 proves identities (dualities, the associativity of the matrix product, products of polynomials) as chains of lines that can each be run. Run every step on random arrays: a kind of test nimarray does not have, which needs no answers from NumPy, and where floats break an identity that holds on paper.",
         "done_when": "The post ships, its code runs when the page is built, and it says whether such tests belong in the library's own.",
-        "status": "started",
-        "owner": "Run Iverson's proofs on random arrays"
+        "status": "done",
+        "owner": "Run Iverson's proofs on random arrays",
+        "post": "proofs-that-run",
+        "pr": "155"
+      },
+      {
+        "id": "side-sums-that-remember",
+        "needs": ["faster-loops"],
+        "kind": "side",
+        "title": "Sums that do not forget",
+        "what": "Proposed by Proofs that run. Adding a million floats loses digits, and how many depends on the order: left to right, in pairs as nimarray and NumPy do, or with the error carried along, as Kahan did. The same numbers added in each way, with the lost digits drawn on the page, and the true sum from whole numbers.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what each way costs and whether nimarray's sum should say more about its error.",
+        "status": "planned"
+      },
+      {
+        "id": "side-numbers-that-hurt",
+        "needs": ["masks"],
+        "kind": "side",
+        "title": "Numbers that hurt",
+        "what": "Proposed by Proofs that run. Random numbers seldom hold the one that breaks a loop. Collect those that do (the ends of a dtype, a zero with a minus, NaN, infinity, a list already sorted, the largest in the last place), and see which identities of an array survive them.",
+        "done_when": "The post ships, its code runs when the page is built, and the numbers worth keeping are in tests/test_identities.nim.",
+        "status": "planned"
       },
       {
         "id": "side-graphs-in-a-matrix",

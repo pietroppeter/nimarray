@@ -117,6 +117,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   in units in the last place (`tol`) only for a function whose NumPy value moves between
   machines, with the measurement kept in the repository (decision 0009).
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
+- **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
+  cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
+  in blocks, or treats the last few items apart, gets an identity whose two sides cut the work
+  differently, at a size past the block. Whole numbers of any size obey them to the bit (they wrap around), and so do
+  floats that are small whole numbers; other floats do not. Random numbers seldom put the worst one in the
+  worst place: put it there (a sorted list has its largest at the end).
 - `uv run tools/coverage.py` rewrites the coverage map from the standard's stubs, keeping
   `status` and `note`; run it when the pin moves.
 
@@ -566,6 +572,7 @@ src/nimarray/           the library; version.nim has the version
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
