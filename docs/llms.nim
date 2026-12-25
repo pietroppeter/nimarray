@@ -120,7 +120,7 @@ Base URL: {siteUrl}
 
 The links of this file are relative to the file itself: `api/index.md` is beside it.
 
-Version {nimarrayVersion}, not released yet: early work that changes every day. It is measured
+Version {nimarrayVersion}, early work: names and syntax can still change before 1.0. It is measured
 against the Array API standard {pin.arrayApi} and NumPy {pin.numpy}; {counts["done"]} of the
 standard's {total} names are done.
 

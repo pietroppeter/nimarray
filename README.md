@@ -4,22 +4,25 @@ An array for [Nim](https://nim-lang.org): one array type whose element type and 
 source compiles on Nim 2.4 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim
 compiler.
 
-**There is an array, and a reference implementation that computes.** One array type, `Array`,
-carries its element type (its dtype) and its backend as values. The CPU backend holds numbers
-at their real width and reads them through strides, so a reshape, a slice, a transposition and
-a broadcast copy nothing; `b = a` shares, `copy` does not, and an array can be marked
-read-only. The elementwise functions broadcast and return NumPy's values on Nim, on Nimony and
-on JavaScript. The [roadmap](https://pietroppeter.github.io/nimarray/roadmap/) says what comes
-next, and the [reference](https://pietroppeter.github.io/nimarray/api/) what there is.
+**It is an experiment, and young.** Version 0.1 has most of the names of the
+[Array API standard](https://data-apis.org/array-api/latest/), with NumPy's values, on Nim, on Nimony and in a web page. Linear
+algebra beyond products is missing, and names and syntax can still change ([changelog](CHANGELOG.md)).
+
+```sh
+nimble install https://github.com/pietroppeter/nimarray
+```
 
 ```nim
 import nimarray
 
 let table = asarray(@[@[1.0, 2.0, 3.0], @[4.0, 5.0, 6.0]])
 echo table + asarray(@[10, 20, 30])         # [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
-echo sqrt(matrixTranspose(table))           # a view, then a function
-echo slice(table, 1, step = -1)             # Python's table[:, ::-1]
+echo sqrt(table.T)                          # a view, then a function
+echo table[_, ^1 .. 0 | -1]                 # Python's table[:, ::-1]
+echo table ∙ table.T                        # the matrix product
 ```
+
+Start with the [user guide](https://pietroppeter.github.io/nimarray/guide/).
 
 nimarray is the first step of an experiment: how much of SciPy and scikit-learn can be written
 in Nim. It follows the [Array API standard](https://data-apis.org/array-api/latest/) for which
@@ -39,10 +42,6 @@ functions exist and NumPy for the values they return (`reference/PIN` has the ve
 - [Switches](https://pietroppeter.github.io/nimarray/switches/): the compile switches, and what is tested.
 - [Decisions](https://pietroppeter.github.io/nimarray/decisions/): every choice, short and dated.
 - [Devlog](https://pietroppeter.github.io/nimarray/devlog/): every step, explained.
-  - [A stage for an array](https://pietroppeter.github.io/nimarray/devlog/a-stage-for-an-array/) (23 Dec 2026)
-  - [The referee](https://pietroppeter.github.io/nimarray/devlog/the-referee/) (23 Dec 2026)
-  - [The reference CPU backend](https://pietroppeter.github.io/nimarray/devlog/the-reference-cpu-backend/) (24 Dec 2026)
-  - [An llms.txt, and the Reference in Markdown](https://pietroppeter.github.io/nimarray/devlog/an-llms-txt/) (24 Dec 2026)
 - [For agents building nimarray](https://pietroppeter.github.io/nimarray/agents/): the working rules (`AGENTS.md`).
 
 ## Working on it
@@ -54,6 +53,7 @@ sh tools/nimonytest.sh    # the tests on Nimony
 nim js -d:nodejs -r tests/all.nim   # the tests on JavaScript (needs Node)
 nim r tools/difftest.nim  # nimarray against NumPy's values (reference/values/)
 nim r tools/guide.nim     # the user guide's examples (guide/), on the three targets
+nim r tools/installcheck.nim   # installs the package with nimble, then compares the installed copy with NumPy
 nim r docs/all.nim        # the pages, and the files for agents (llms.txt, the Reference in Markdown)
 nim r tools/agentfiles.nim   # checks those files: links, length, every page named
 ```

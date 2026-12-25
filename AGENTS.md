@@ -90,6 +90,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   needs and the library lacks is a toy in the post's own data folder. The page *Side quests*
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
   update the page in the pull request that learns something about side quests.
+- **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
+  section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
+  `main` when Pietro says so.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 
@@ -609,7 +612,7 @@ src/nimarray/           the library; version.nim has the version
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
                         rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
-nimarray.nimble         the package, for Nim 2
+nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
@@ -634,6 +637,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   difftest.nim          the comparison, with its self test
   conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
+  installcheck.nim      installs the package with nimble and runs the referee on the installed copy, on the three targets
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named

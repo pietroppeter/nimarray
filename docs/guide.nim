@@ -77,13 +77,13 @@ of them) is run on Nim 2, on JavaScript and on Nimony each time the library chan
 text under each is what it printed. Part of the site of nimarray: [llms.txt](../llms.txt),
 [the Reference](../api/index.md). `import nimarray` starts every example, unless it shows its own imports.
 
-nimarray {nimarrayVersion} is not released: it changes every day.
+nimarray {nimarrayVersion} is early work: names and syntax can still change before 1.0.
 
 """
 
 nbNote(&"""
-nimarray {nimarrayVersion} is not released: it changes every day, and this page changes with
-it. What it cannot do yet is listed [near the end](#not-here-yet). The
+nimarray {nimarrayVersion} is young: names and syntax can still change before 1.0, and this page changes with
+them. What it cannot do yet is listed [near the end](#not-here-yet). The
 [Reference](../api/) has every name with a small example; this page is the way in.
 """, nkWarning, "Early work")
 
@@ -113,11 +113,11 @@ say """
 became floats on the way, because the other array holds floats. `sum` added everything up:
 its answer is an array too, one with no axes, which prints as a single number.
 
-To run it, get the library and tell the compiler where it is:
+To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-git clone https://github.com/pietroppeter/nimarray
-nim r --path:nimarray/src hello.nim
+nimble install https://github.com/pietroppeter/nimarray
+nim r hello.nim
 ```
 
 An array knows three things about itself besides its numbers.
@@ -966,12 +966,12 @@ say """
 
 One source compiles three ways.
 
-**Nim 2.4 or later.** The examples of this page, as they are: `nim r --path:nimarray/src hello.nim`.
+**Nim 2.4 or later.** The examples of this page, as they are: `nim r hello.nim`.
 
 **For speed**, build with `-d:release`: without it the library's loops are several times slower. `-d:lto` beside it lets the C
 compiler look at the whole program at once, which takes a little off every operation on a small array.
 
-**In a browser.** `nim js --path:nimarray/src hello.nim` writes `hello.js` for a web page;
+**In a browser.** `nim js hello.nim` writes `hello.js` for a web page;
 `echo` goes to the browser's console. [The examples of this page run that way](#run-the-examples-here).
 
 **Nimony**, the new implementation of Nim, asks for two more things, and the program below
@@ -984,7 +984,8 @@ browser as it is.
 example "nimony/program"
 
 say """
-It is run with `nimony c -r --path:nimarray/src hello.nim`. A program that would rather stop
+Nimony does not look where nimble installs, so it needs a copy of the repository
+(`git clone https://github.com/pietroppeter/nimarray`) and its path: `nimony c -r --path:nimarray/src hello.nim`. A program that would rather stop
 at the first failure than mark its procedures is built with `-d:nimarrayStop`. The page
 [Nim 2 and Nimony](../two-compilers/) keeps every difference found between the two.
 

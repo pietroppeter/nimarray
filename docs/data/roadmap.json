@@ -846,8 +846,9 @@
          "title": "nimarray 0.1 for Nim",
          "what": "A first version for Nim before the library is complete, as one package (the post nimarray for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
          "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
-         "status": "started",
-         "owner": "Release nimarray 0.1 with a Christmas post"
+         "status": "done",
+         "owner": "Release nimarray 0.1 with a Christmas post",
+         "pr": 177
         },
         {
          "id": "python-package",

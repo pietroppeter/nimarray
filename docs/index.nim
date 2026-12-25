@@ -1,11 +1,15 @@
 ## The home page, docs/index.html: what nimarray is, where it stands, and where to go.
-import std/strformat
+import std/[json, os, strformat]
 import nimib
 import blocks, site
 import nimarray
 
 let phases = loadRoadmap()
 let posts = devlogPosts()
+var done, wanted = 0
+for f in parseFile(docsDir / "data" / "coverage.json")["functions"]:
+  inc wanted
+  if f["status"].getStr == "done": inc done
 
 nbInit
 nb.doc.filename = docsDir / "index.html"
@@ -22,10 +26,17 @@ of an experiment: how much of SciPy and scikit-learn can be written in Nim.
 nbText: &"""
 ## Where it stands
 
-There is a first array, on two toy backends: one type that carries its dtype and its backend
-as values, and the elementwise functions the referee has cases for
-([One array, two backends](devlog/one-array-two-backends/)). Version {nimarrayVersion} is
-still mostly the stage: the rules, the checks and this site. Each step below is a tile: grey when planned, purple while it is built, green when done.
+Version {nimarrayVersion} is the first to install:
+
+```sh
+nimble install https://github.com/pietroppeter/nimarray
+```
+
+It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers
+and drawings. Linear algebra beyond products is still missing, and names and syntax can still change.
+The [user guide](guide/) is where to start.
+
+Each step below is a tile: grey when planned, purple while it is built, green when done.
 """
 
 nbPipeline phases.pipeline("roadmap/")

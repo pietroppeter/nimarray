@@ -952,7 +952,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
       result.compared = result.compared + 1
       if notSame > 0 and not quiet:
         echo "conformance ", name(backend), " ", item[0], ": ", notSame, " values are not NumPy's bits, the farthest ",
-          (if maxUlp >= farUlp: "far" else: $int(maxUlp) & " ulp"), " away (", tolerance, " allowed)"
+          (if maxUlp >= farUlp: "far" else: $int64(maxUlp) & " ulp"), " away (", tolerance, " allowed)"
   if not quiet:
     echo "conformance ", name(backend), ": ", result.compared, " of ", result.functions, " functions compared, ",
       result.casesCompared, " of ", result.cases, " cases, ", result.notYet, " not yet, ", result.lacking, " need a capability it lacks, ", result.values, " values, ",

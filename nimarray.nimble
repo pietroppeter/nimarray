@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.0.1"
+version       = "0.1.0"
 author        = "Pietro Peterlongo"
 description   = "An array for Nim and Nimony: the functions of the Array API standard, with NumPy's values"
 license       = "MIT"

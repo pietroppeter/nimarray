@@ -1,0 +1,35 @@
+# The first release and its post.
+- at: 2026-12-25 06:54
+  phase: 6
+  about: posts
+  context: "nimarray had never been shown outside its own site."
+  decision: "Release 0.1 and announce it on the Nim forum, with a new kind of post for releases: playful, a snowflake for Christmas, more personal than the others, showing all that nimarray does today."
+  kind: start
+  weight: own
+  toward: play
+  source: GegDGCC9e9URkntgEBNRNS
+- at: 2026-12-25 07:07
+  phase: 6
+  about: roadmap
+  context: "The agents proposed to release on Sunday 27 December."
+  decision: "Release and announce today."
+  kind: steer
+  weight: own
+- at: 2026-12-25 07:20
+  phase: 6
+  about: speed
+  context: "The one-loop plugin for Nimony was about to be built as a step of its own."
+  decision: "In 0.1, as a highlight."
+  kind: steer
+  weight: own
+  toward: nim
+  record: "0062"
+  source: XBznpdT2x6Qh5X8TmpHFW3
+- at: 2026-12-25 07:45
+  phase: 6
+  about: roadmap
+  context: "He asked whether the release could go first and its post later. The post waits for his words."
+  decision: "Release now, the post and the announcement later."
+  kind: steer
+  weight: own
+  source: StSnwztxVs7dcnFPQvjouZ
