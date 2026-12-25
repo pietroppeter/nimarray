@@ -359,6 +359,17 @@ proc complexOnes() {.canFail.} =
     let t = z + z
     let e = t + z * 2.0 - t
     assert same(real(e), [2.0, 4.0, 6.0]) and same(imag(t), [20.0, 40.0, 60.0])
+  block:                                        # over a complex operand, and not over a named one
+    let t = z * z
+    let e = z * z + z - t
+    let f = t + z * z
+    assert says(real(e), "[1.0, 2.0, 3.0]") and says(imag(e), "[10.0, 20.0, 30.0]")
+    assert same(real(t), [-99.0, -396.0, -891.0]) and same(real(f), [-198.0, -792.0, -1782.0])
+    var place = onNew
+    discard binaryOver(bAdd, copy(own(z, CpuArray)), own(z, CpuArray), true, false, place)
+    assert (place == onFirst) == ownersAreCounted
+    discard binaryOver(bAdd, own(real(z), CpuArray), own(real(z), CpuArray), true, true, place)
+    assert place == onNew
   block:                                        # in place: over the whole, over one part
     let t = copy(z)
     let u = t

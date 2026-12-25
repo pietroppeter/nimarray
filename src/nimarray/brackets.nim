@@ -244,15 +244,18 @@ proc stepped*(i: Index; step: int): Index {.canFail.} =
 proc plainIndex(a: Array; indices: openArray[Index]): Array {.canFail.} =
   ## The indices that make a view: everything but the ellipsis and the arrays.
   result = a
-  var axis = 0
+  let lengths = shape(a)
+  var axis = 0                 # in `result`
+  var own = 0                  # in `a`
   for i in indices:
     if i.kind == ikNewAxis:
       result = expandDims(result, axis)
       axis = axis + 1
       continue
-    if axis >= ndim(result):
-      fail("too many indices between the brackets for an array of " & $ndim(a) & " axes")
-    let n = shape(result)[axis]
+    if own >= lengths.len:
+      fail("too many indices between the brackets for an array of " & $lengths.len & " axes")
+    let n = lengths[own]
+    own = own + 1
     case i.kind
     of ikOne:
       if i.first < 0:
@@ -262,7 +265,7 @@ proc plainIndex(a: Array; indices: openArray[Index]): Array {.canFail.} =
       if at < 0 or at >= n:
         fail("index " & (if i.firstFromEnd: "^" else: "") & $i.first &
              " is out of bounds for an axis of length " & $n)
-      result = squeeze(slice(result, axis, at, at + 1, 1), axis)
+      result = pick(result, axis, at)
     of ikWhole:
       if i.step != 1: result = slice(result, axis, unset, unset, i.step)
       axis = axis + 1
@@ -387,9 +390,9 @@ proc picked(a: Array; indices: openArray[Index]): Picked {.canFail.} =
         k = k + 1
 
 proc places(p: Picked): Array {.canFail.} =
-  ## Where the items picked are, counted along the axes picked from as if they were one. For a
-  ## mask, where it is true: the one thing here that needs the numbers.
-  if isMask(p.by[0]): return nonzero(reshape(p.by[0], @[-1]))[0]
+  ## Where the items picked are, counted along the axes picked from as if they were one. A mask
+  ## is itself, as one row: the backend looks for its trues.
+  if isMask(p.by[0]): return reshape(p.by[0], @[-1])
   if p.by.len == 1: return p.by[0]
   # in pairs: they broadcast together. `take` from 0, 1, 2, ... counts a negative position from
   # the end and refuses one out of its own axis, also on a backend that computes later
@@ -403,10 +406,14 @@ proc places(p: Picked): Array {.canFail.} =
     else: result = add(multiply(result, filled(dtInt64, @[], scalar(n), by.backend)), own)
     k = k + 1
 
+proc took(x: Array; p: Picked): Array {.canFail.} =
+  if isMask(p.by[0]): result = takeWhere(x, places(p), p.at)
+  else: result = take(x, places(p), p.at)
+
 proc read(p: Picked): Array {.canFail.} =
   ## The items picked, in a new array: `take` along the axes picked from, made one.
   let s = shape(p.part)
-  if p.axes == 1: return take(p.part, places(p), p.at)
+  if p.axes == 1: return took(p.part, p)
   var one: seq[int] = @[]
   var n = 1
   var k = 0
@@ -420,7 +427,7 @@ proc read(p: Picked): Array {.canFail.} =
   while k < s.len:
     one.add s[k]
     k = k + 1
-  result = take(reshape(p.part, one), places(p), p.at)
+  result = took(reshape(p.part, one), p)
 
 proc index*(a: Array; indices: openArray[Index]): Array {.canFail.} =
   ## What the brackets read: `a[i, j]` is `index(a, [toIndex(i), toIndex(j)])`. Each index
@@ -500,7 +507,9 @@ proc writePicked(p: Picked; value: Array) {.canFail.} =
   while k < p.at:
     want.add s[k]
     k = k + 1
-  for n in shape(at): want.add n
+  if isMask(p.by[0]): want.add int(item(countNonzero(at), []).i)
+  else:
+    for n in shape(at): want.add n
   k = p.at + p.axes
   while k < s.len:
     want.add s[k]
@@ -508,7 +517,7 @@ proc writePicked(p: Picked; value: Array) {.canFail.} =
   var fits = false
   discard broadcastStrides(shape(value), rowStrides(shape(value)), want, fits)
   if not fits:
-    fail((if isMask(p.by[0]): "a mask with " & $size(shape(at)) & " trues" else: "the positions between the brackets") &
+    fail((if isMask(p.by[0]): "a mask with " & $want[p.at] & " trues" else: "the positions between the brackets") &
          " picks a shape " & shapeText(want) & ", and the values have the shape " & shapeText(shape(value)))
   scatter(p.part, at, p.at, p.axes, broadcastTo(value, want))
 

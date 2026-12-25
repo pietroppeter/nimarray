@@ -97,7 +97,26 @@ A row is the address of the first number on C, and the array of numbers itself o
 (`compat/rows.nim`). This is the loop that writes over the first operand:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "proc rowsOverFirst", "proc rowsOverSecond")
+nbText: """
+```nim
+proc rowsOverFirst[T: Plain](op: BinaryOp; w: var Walk; x, y: Row[T]; xlen, ylen: int) {.noinline, canFail.} =
+  ## Over the first array's numbers.
+  perPlain(op):
+    var k = 0
+    while nextRun(w):
+      checkRun(w, xlen, ylen)
+      var i = w.i
+      var j = w.j
+      let si = w.si
+      let sj = w.sj
+      let last = k + w.n
+      while k < last:
+        x[i] = plain(theOp, x[i], y[j])
+        i = i + si
+        j = j + sj
+        k = k + 1
+```
+"""
 
 nbText: """
 - `perPlain` compiles the loop once for each operation, so nothing is decided for each item.
@@ -106,7 +125,16 @@ nbText: """
 - The checks of Nim are off in here, in every build. `checkRun` stands in their place, once for each run:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "proc checkRun", "when ")
+nbText: """
+```nim
+proc checkRun(w: Walk; xlen, ylen: int; zlen: int = 0; k: int = 0) {.canFail.} =
+  ## The check that stands in place of one for each item: the two ends of a run, in each row.
+  ## It is made in every build. Only a mistake in the strides of a view could make it fail.
+  if not staysInside(xlen, w.i, w.n, w.si) or not staysInside(ylen, w.j, w.n, w.sj) or
+      (zlen > 0 and not staysInside(zlen, k, w.n, 1)):
+    fail("a loop would leave the numbers of its array: a mistake of nimarray's, please report it")
+```
+"""
 
 nbText: """
 Only the cheap operations have these loops: `+`, `-`, `*`, `/` on floats, the larger and the smaller of two. A power

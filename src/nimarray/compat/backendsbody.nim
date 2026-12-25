@@ -131,10 +131,10 @@ while i < total:
 
 # every backend is Stored
 request(code, list, "dtypeAt(a: Array): DType", "a.bk", "", "result = dtypeOn(a.$f)", "")
-request(code, list, "shapeAt(a: Array): seq[int]", "a.bk", "", "result = shapeOn(a.$f)", "")
+request(code, list, "shapeAt(a: Array): seq[int]", "a.bk", "", "hand(result, shapeOn(a.$f))", "")
 request(code, list, "loadAt(v: Values; b: Backend): Array {.canFail.}", "b", "",
   "result = Array(bk: $K, $f: empty$T())\nloadOn(result.$f, v)", "")
-request(code, list, "valuesAt(a: Array): Values {.canFail.}", "a.bk", "", "result = valuesOn(a.$f)", "")
+request(code, list, "valuesAt(a: Array): Values {.canFail.}", "a.bk", "", "hand(result, valuesOn(a.$f))", "")
 request(code, list, "copyAt(a: Array): Array {.canFail.}", "a.bk", "",
   "result = Array(bk: $K, $f: copyOn(a.$f))", "")
 request(code, list, "filledAt(dtype: DType; shape: seq[int]; s: Scalar; b: Backend): Array {.canFail.}", "b", "",
@@ -156,7 +156,7 @@ request(code, list, "selectAt(c, a, b: Array): Array {.canFail.}", "a.bk", "capE
 
 # Indexed
 request(code, list, "itemAt(a: Array; index: openArray[int]): Scalar {.canFail.}", "a.bk", "capIndexed",
-  "result = itemOn(a.$f, index)",
+  "hand(result, itemOn(a.$f, index))",
   "result = scalar(false)\nlacks($K, \"indexing: read its values first\")")
 request(code, list, "setItemAt(a: Array; index: openArray[int]; s: Scalar) {.canFail.}", "a.bk", "capIndexed",
   "setItemOn(a.$f, index, s)",
@@ -192,6 +192,9 @@ request(code, list, "permuteAt(a: Array; axes: seq[int]): Array {.canFail.}", "a
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "sliceAt(a: Array; axis, start, stop, step: int): Array {.canFail.}", "a.bk", "capShaped",
   "result = Array(bk: $K, $f: sliceOn(a.$f, axis, start, stop, step))",
+  "result = a\nlacks($K, \"other shapes: read its values first\")")
+request(code, list, "pickAt(a: Array; axis, at: int): Array {.canFail.}", "a.bk", "capShaped",
+  "result = Array(bk: $K, $f: pickOn(a.$f, axis, at))",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "broadcastToAt(a: Array; shape: seq[int]): Array {.canFail.}", "a.bk", "capShaped",
   "result = Array(bk: $K, $f: broadcastToOn(a.$f, shape))",

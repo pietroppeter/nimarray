@@ -78,6 +78,8 @@ proc reshape*(a: TallyArray; shape: seq[int]; mode: CopyMode): TallyArray {.canF
 proc permute*(a: TallyArray; axes: seq[int]): TallyArray {.canFail.} = after(permute(a.inner, axes), a.asked)
 proc slice*(a: TallyArray; axis, start, stop, step: int): TallyArray {.canFail.} =
   after(slice(a.inner, axis, start, stop, step), a.asked)
+proc pick*(a: TallyArray; axis, at: int): TallyArray {.canFail.} =
+  after(pick(a.inner, axis, at), a.asked)
 proc broadcastTo*(a: TallyArray; shape: seq[int]): TallyArray {.canFail.} =
   after(broadcastTo(a.inner, shape), a.asked)
 

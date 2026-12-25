@@ -10,8 +10,8 @@
     {
       "name": "js",
       "set": "by `nim js`",
-      "chooses": "What JavaScript does another way than C (decision 0008). The target is the browser. Today: rounding to a float32 with `Math.fround`, which C does by itself.",
-      "read": "`src/nimarray/compat/single.nim`",
+      "chooses": "What JavaScript does another way than C (decision 0008). The target is the browser. Rounding to a float32 with `Math.fround`, integers that wrap around, a row of numbers and new memory for a loop, a result handed on without a copy; and in the CPU backend one loop where C gets one for each step.",
+      "read": "`src/nimarray/compat/` (`single.nim`, `maths.nim`, `rows.nim`, `wrapping.nim`, `handing.nim`), `src/nimarray/backends/cpu.nim`",
       "ci": "the job *nim*, with `nim js`"
     },
     {

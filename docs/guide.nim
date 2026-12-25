@@ -947,6 +947,9 @@ One source compiles three ways.
 
 **Nim 2.4 or later.** The examples of this page, as they are: `nim r --path:nimarray/src hello.nim`.
 
+**For speed**, build with `-d:release`: without it the library's loops are several times slower. `-d:lto` beside it lets the C
+compiler look at the whole program at once, which takes a little off every operation on a small array.
+
 **In a browser.** `nim js --path:nimarray/src hello.nim` writes `hello.js` for a web page;
 `echo` goes to the browser's console. [The examples of this page run that way](#run-the-examples-here).
 

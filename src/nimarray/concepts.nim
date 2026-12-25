@@ -66,6 +66,7 @@ type
     proc reshape(a: Self; shape: seq[int]; mode: CopyMode): Self
     proc permute(a: Self; axes: seq[int]): Self
     proc slice(a: Self; axis, start, stop, step: int): Self
+    proc pick(a: Self; axis, at: int): Self
     proc broadcastTo(a: Self; shape: seq[int]): Self
 
   Reduced* = concept
@@ -80,6 +81,10 @@ type
     ## which is not written here: Nimony at the pin does not match a requirement that takes a
     ## `seq[Self]` (the page Nim 2 and Nimony), so `backend.nim` calls each backend's `join`
     ## by name, and a backend without one still fails to compile there.
+    ##
+    ## The indices of `take` are integers of any shape, or a mask: an array of bools with one
+    ## axis, as long as the one taken from, for the items where it is true. So are the places of
+    ## `scatter`.
     proc take(a, indices: Self; axis: int): Self
     proc sort(a: Self; axis: int; descending: bool): Self
     proc argsort(a: Self; axis: int; descending: bool): Self

@@ -21,9 +21,9 @@ type
 
   ReduceOp* = enum
     ## The functions that fold an axis into one item: what a backend is asked for a reduction
-    ## (`sum`, `prod`, `max`, `min`, `any`, `all`) and for a running total (`cumulative_sum`,
+    ## (`sum`, `prod`, `max`, `min`, `any`, `all`, and `argmax` and `argmin`, which take one axis) and for a running total (`cumulative_sum`,
     ## `cumulative_prod`).
-    rSum, rProd, rMax, rMin, rAny, rAll
+    rSum, rProd, rMax, rMin, rAny, rAll, rArgmax, rArgmin
 
 proc name*(op: UnaryOp): string =
   ## The standard's name of the function an operation is.
@@ -112,6 +112,8 @@ proc name*(op: ReduceOp): string =
   of rMin: result = "min"
   of rAny: result = "any"
   of rAll: result = "all"
+  of rArgmax: result = "argmax"
+  of rArgmin: result = "argmin"
 
 proc isComparison*(op: BinaryOp): bool =
   ## Whether the operation compares: its answer is an array of bools.
@@ -239,7 +241,7 @@ proc supports*(op: BinaryOp; d: DType): bool =
 
 proc supports*(op: ReduceOp; d: DType): bool =
   ## Whether there is such a reduction of the dtype: a complex number is never the largest.
-  result = not isComplex(d) or (op != rMax and op != rMin)
+  result = not isComplex(d) or (op != rMax and op != rMin and op != rArgmax and op != rArgmin)
 
 proc refusal*(what: string; d: DType): string =
   ## What a backend says when it refuses the operation called `what` on a dtype. For the ones
@@ -307,7 +309,7 @@ proc resultDType*(op: UnaryOp; d: DType): DType =
 proc resultDType*(op: ReduceOp; d: DType): DType =
   ## The dtype of a reduction of an array of dtype `d`. A sum or a product of small integers
   ## is an `int64` (of unsigned ones a `uint64`), as in NumPy, so that it does not wrap around
-  ## at once; `max` and `min` keep the dtype; `any` and `all` answer with bools.
+  ## at once; `max` and `min` keep the dtype; `any` and `all` answer with bools, `argmax` and `argmin` with a place.
   ##
   ## ```nim
   ## echo resultDType(rSum, dtInt8), " ", resultDType(rSum, dtFloat32), " ", resultDType(rMax, dtInt8)
@@ -323,3 +325,4 @@ proc resultDType*(op: ReduceOp; d: DType): DType =
     of dkFloat, dkComplex: result = d
   of rMax, rMin: result = d
   of rAny, rAll: result = dtBool
+  of rArgmax, rArgmin: result = dtInt64

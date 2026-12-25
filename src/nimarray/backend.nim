@@ -18,7 +18,7 @@
 ## list of `compat/backendsbody.nim`, and the conformance test (`tools/conformance.nim`)
 ## passing. To add one from another package: the page *Backends*.
 import dtypes, values, scalars, ops, shapes, concepts
-import compat/failing
+import compat/[failing, handing]
 import dispatch
 include compat/canfail
 export concepts.Capability
@@ -112,7 +112,7 @@ proc shape*(a: Array): seq[int] =
   ## ```text
   ## @[3]
   ## ```
-  result = shapeAt(a)
+  hand(result, shapeAt(a))
 
 proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array that holds the values, on a backend. The backend is what the standard calls the
@@ -263,8 +263,7 @@ proc item*(a: Array; index: openArray[int]): Scalar {.canFail.} =
   ## ```text
   ## 6 7 2.5
   ## ```
-  result = scalar(false)
-  result = itemAt(a, index)
+  hand(result, itemAt(a, index))
 
 proc setItem*(a: var Array; index: openArray[int]; s: Scalar) {.canFail.} =
   ## Writes one element, in place: every array that shares the numbers sees it. The scalar
@@ -325,7 +324,8 @@ proc scatter*(a, places: Array; axis, axes: int; b: Array) {.canFail.} =
   ## Writes the numbers of `b` at some positions of `a`, in place: what `a[rows] = b` asks for,
   ## and the other way of `take`. The positions are counted along `axes` axes, from `axis` on, as
   ## if they were one; a negative one counts from the end, and one that comes twice keeps the
-  ## last number. `b` has `a`'s dtype and the shape `take` would answer with.
+  ## last number. `b` has `a`'s dtype and the shape `take` would answer with. The positions may
+  ## also be a mask with one axis, for the places where it is true, in order.
   ##
   ## ```nim
   ## let a = zeros(@[2, 3], dtInt64)
@@ -495,6 +495,18 @@ proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: in
   ## ```
   result = sliceAt(a, axis, start, stop, step)
 
+proc pick*(a: Array; axis, at: int): Array {.canFail.} =
+  ## One item along an axis, which goes: `a[1]` is `pick(a, 0, 1)`. A view, as `slice` gives.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## echo pick(a, 0, 1), " ", pick(a, 1, 0)
+  ## ```
+  ## ```text
+  ## [4, 5, 6] [1, 4]
+  ## ```
+  result = pickAt(a, axis, at)
+
 proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   ## The array read as a larger shape: the standard's `broadcast_to`. A view, and a read-only
   ## one, as in NumPy: one item stands for many.
@@ -590,7 +602,25 @@ proc take*(x, indices: Array; axis: int): Array {.canFail.} =
   ## [[20, 21, 22], [20, 21, 22], [10, 11, 12]]
   ## ```
   sameBackend("take", x, indices)
+  if dtype(indices) == dtBool:
+    fail("an index is a whole number, and this array holds bool: a[mask], or takeWhere, picks with a mask")
   result = takeAt(x, indices, axis)
+
+proc takeWhere*(x, mask: Array; axis: int): Array {.canFail.} =
+  ## The items along an axis where a mask is true, in a new array: `take` with bools, what
+  ## `a[mask]` asks for (NumPy's `compress`). The mask has one axis, with one bool for each
+  ## item. How many there are depends on the numbers, so a backend that records runs the mask here.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[10, 11, 12], @[20, 21, 22]])
+  ## echo takeWhere(a, asarray(@[true, false, true]), axis = 1)
+  ## ```
+  ## ```text
+  ## [[10, 12], [20, 22]]
+  ## ```
+  sameBackend("a mask", x, mask)
+  if dtype(mask) != dtBool: fail("a mask is an array of bools, and this one holds " & name(dtype(mask)))
+  result = takeAt(x, mask, axis)
 
 proc sort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = true): Array {.canFail.} =
   ## The items in order along an axis (the last one, unless another is given), in a new

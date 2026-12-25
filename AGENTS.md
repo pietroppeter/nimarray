@@ -162,7 +162,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   elementwise work a backend has `fill`, `select`, `reduce` (sum, product, largest, smallest,
   any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
   `argsort`, `search`, `matrixProduct`, the four ways to read an array in another shape
-  (`reshape`, `permute`, `slice`, `broadcastTo`), and, for a backend that is indexed, `write`
+  (`reshape`, `permute`, `slice`, `broadcastTo`) and one that takes an item along an axis (`pick`), and, for a backend that is indexed, `write`
   (one array's numbers over another's, in place) and `scatter` (at a list of positions), and
   `writeWhere` (where a mask is true) for one that is masked. Every other function of the standard is
   written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
@@ -174,9 +174,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   tuple with the standard's names in camelCase.
 - Joined arrays have a memory order of their own (`joinedOrder` in `cpu.nim`): NumPy's `concat`
   decides it from the outermost axis, where an elementwise operation starts from the last.
-- A function whose answer's shape depends on the numbers (`nonzero`, `uniqueValues`, `repeat`
-  with an array of counts) reads the numbers out of the backend (`values`), computes in
-  `functions.nim` and puts the answer back on the same backend.
+- **A function whose answer's shape depends on the numbers is written with a mask** (decision 0061,
+  proposed): `take` and `scatter` accept an array of bools with one axis in place of positions, and
+  `takeWhere(x, mask, axis)` is that request. `nonzero` is the mask over 0, 1, 2, ..., and `uniqueValues` is a
+  sort, a comparison of each item with the one before, and the mask. A backend that records runs what leads
+  to the mask. Reading the numbers out (`values`) is the last resort (`repeat` with an array of counts).
 - `join` takes a seq of arrays, and Nimony at the pin does not match a concept's requirement
   with a `seq[Self]` parameter: it is the one request that is not in a concept, and
   `backend.nim` calls each backend's `join` by name.
@@ -199,25 +201,32 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   and an offset, **counted in items** (decision 0021), and is never changed once made: a view
   is a new one on the same buffer. `b = a` and every view share the numbers (decision 0014);
   `copy` does not. `a.writeable = false` marks the buffer read-only, for good (decision 0020).
-- **A loop is chosen once per call.** In `cpu.nim` a loop is written once and compiled once
-  per dtype and per operation, by templates: `floatTrio`/`signedTrio`/`unsignedTrio` choose
-  how the buffers are read and written, `perFloatArithmetic` and its like make the operation a
-  constant, `pairs` walks the items through the strides. A new elementwise operation is a
-  name in `ops.nim`, a branch in a kernel of `kernels.nim` and a branch in the `per...`
-  template of its family. `supports` says for which dtypes it is, `operandDType` what its
-  arguments become first (integers that are divided become `float64`), and a maths function
-  that a target lacks or answers differently goes in `compat/maths.nim`. Keep each procedure that holds loops small (one family): a
-  JavaScript engine does not optimise a function of thousands of lines. A template may not
-  use a name another template injects (Nimony checks it when declared): write the loop in a
-  procedure.
-- **The cheap operations have loops of their own, over plain rows** (`isPlain` in `ops.nim`:
-  `+ - *`, `/` on floats, the larger and the smaller; decision 0054, proposed): `rowsInto`, `rowsOverFirst` and
-  `rowsOverSecond` in `cpu.nim`, generic over the item's type, with their checks off in every
-  build. `checkRun` checks the two ends of each run in their place: never remove it, and a
-  loop that takes a `Row` calls it for each run. Take the rows with `rowOf` and `rowToWrite`
-  (`compat/rows.nim`), not with an `openArray`, which is slow on JavaScript. `carry` is the same loop for a copy
-  and a write. A new cheap operation is a line in `isPlain`, in `perPlain` and in `plain` (`kernels.nim`); integers
-  wrap around with `compat/wrapping.nim`.
+- **A loop is chosen once per call, and runs over plain rows.** In `cpu.nim` a loop is written once and
+  compiled once per dtype and per operation, by templates. `floatTrio`/`signedTrio`/`unsignedTrio`/`complexTrio`
+  take the rows of the buffers (`rowOf`, `rowToWrite` of `compat/rows.nim`, never an `openArray`, which is slow on
+  JavaScript) and name how an item is read: `xget(i)` wide, `xown(i)` at its own width. `perFloatArithmetic`
+  and its like make the operation a constant. Then `pairs` walks the items through the strides, and `quickPairs` does the
+  same for a body so short that C should do several items at a time.
+  - **No index is checked inside a loop, in any build** (decisions 0054 and 0061, proposed). `checkWalk` checks
+    the whole walk before it starts, against the lengths of the rows: `pairs` and `quickPairs` call it, and a loop
+    that does not use them calls it, or `checkPlaces`, by itself. Never remove it.
+  - A new elementwise operation is a name in `ops.nim`, a branch in a kernel of `kernels.nim` and a branch in the
+    `per...` template of its family. One as cheap as an addition is also a line in `isPlain`, in `perPlain` and in
+    `plain` (`plain.nim`); integers wrap around with `compat/wrapping.nim`. `supports` says for which dtypes it is,
+    `operandDType` what its arguments become first (integers that are divided become `float64`), and a maths function
+    that a target lacks or answers differently goes in `compat/maths.nim`.
+  - Keep each procedure that holds loops small (one family): a JavaScript engine does not optimise a function of thousands
+    of lines. A template may not use a name another template injects (Nimony checks it when declared): write the loop
+    in a procedure.
+- **New memory is not zeros.** `newBuffer(dtype, n)` gives numbers the caller must write, every one; ask for
+  `zeros = true` when some stay as they are.
+- **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
+  that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
+  a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+- **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
+  asks for more fails there.
+- **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
+  how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other.
 - **An operand the program cannot name is written over** (decision 0058, proposed). `+ - * /` go through
   `reusing` and the request `binaryOver`; `+=` and its siblings through `update`; both belong to the
   capability `Reused`, and a backend without it is asked for a new array. **Never give an operator or
@@ -306,14 +315,14 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
   includes its end, `^1` is the last, `_` a whole axis or the open end of a range (`1 .. _`), a step goes after a bar, a negative
   number and an index out of the axis fail. Each index becomes an `Index` value (`ix`,
-  `toIndex`) and `index` turns the list into `slice`, `squeeze` and `expandDims`: no backend
+  `toIndex`) and `index` turns the list into `pick`, `slice` and `expandDims`: no backend
   knows the brackets. What they give is a view, one element included (decision 0029).
   Documentation writes `..`, and says where a Python user must watch out.
 - **An array between the brackets picks a copy** (decisions 0048 and 0053, both proposed): bools
   are a mask, integers are positions. `picked` takes the indices apart into a view and the
   arrays that pick from its axes; `places` says where the items are (arrays of integers in
-  pairs; a mask through `nonzero`, the one thing that makes a recording backend run); `read` is
-  `take` there and `writePicked` is `writeWhere` or `scatter`. Those procedures are where a
+  pairs; a mask is itself, and a recording backend runs what leads to it); `read` is
+  `take` or `takeWhere` there and `writePicked` is `writeWhere` or `scatter`. Those procedures are where a
   different answer from Pietro would be carried out.
 - **No write into a copy is lost.** The seven operators in place are in `compat/inplace.nim`: they
   look at their left side, and `a[mask] += x` becomes `updatePart`, which writes the part back.
@@ -530,6 +539,7 @@ src/nimarray/           the library; version.nim has the version
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
+  plain.nim             the cheapest operations and the sum in pairs, over plain rows, at a dtype's own width
   complexkernels.nim    the same for complex numbers (ported)
   complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
@@ -541,7 +551,7 @@ src/nimarray/           the library; version.nim has the version
   compat/               what differs by compiler or target: failing.nim, single.nim, syntax.nim, printing.nim, floattext.nim,
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
-                        rows.nim (a row of numbers a loop walks without checks), owners.nim (who else holds a reference), wrapping.nim (integers that wrap around)
+                        rows.nim (a row of numbers a loop walks without checks, and new memory), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), wrapping.nim (integers that wrap around)
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim
 nimarray.nimble         the package, for Nim 2
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
