@@ -46,7 +46,7 @@ for example, side in widest:
   if side > 200: inc wideExamples
 let shareOfTime = took.sum / 1000 / gallery["seconds"].getFloat
 let nExamples = gallery["examples"].getInt
-let noData = gallery["no_data"].len
+doAssert gallery["no_data"].len == 1
 
 let liteSlower = blas("lite", "eigh", 500) / blas("openblas", "eigh", 500)
 let productSlower = blas("lite", "product", 500) / blas("openblas", "product", 500)
@@ -115,7 +115,7 @@ nbText: &"""
 """
 
 nbNote(&"""
-Examples are made to run quickly, so they are smaller than real work. {noData} of the {nExamples} stopped when they fetched their data, and are not counted. Products are not counted, nor what
+Examples are made to run quickly, so they are smaller than real work. One of the {nExamples} stopped when it fetched its data (the address it asks is gone), and is not counted. Products are not counted, nor what
 scikit-learn's compiled code asks of BLAS directly. So: many programs live at the small end, and this does not say that none needs the large one.
 """, nkWarning, "What this count does not see")
 
