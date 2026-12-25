@@ -1,0 +1,9 @@
+{
+  "about": "Measured once by measure.sh on the machine named in `machine`. Nanoseconds for one step, the fastest of eleven rounds of at least 20 ms each; `frame` is one drawing of the board. Read the ratios.",
+  "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.10GHz, Linux x86_64, 25 December 2026",
+  "ways": [
+    {"target": "nimarray, C", "rows": [{"points": 28, "learn": 4085, "learned": 3238, "loops": 287}, {"points": 28000, "learn": 308580, "learned": 321597, "loops": 221631}], "frame": 366748},
+    {"target": "nimarray, JavaScript, browser", "rows": [{"points": 28, "learn": 13522, "learned": 6879, "loops": 1121}, {"points": 28000, "learn": 2266666, "learned": 2170000, "loops": 689655}], "frame": 2130000},
+    {"target": "NumPy 2.5.5", "rows": [{"points": 28, "learn": 8497}, {"points": 28000, "learn": 143018}]}
+  ]
+}
