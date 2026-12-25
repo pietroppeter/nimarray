@@ -7,7 +7,8 @@ name: CI
 # The jobs run side by side:
 # - nim: the tests on the Nim of reference/PIN, built for C and for JavaScript.
 # - nimony: the tests on the Nimony of reference/PIN, built from source (about six minutes) and
-#   kept in a cache, so only a new pin builds it again.
+#   kept in a cache, so only a new pin builds it again. Two machines share the work, because the
+#   same tests are compiled four times: `library` as it is, `variants` with what a program can add.
 # - pages: builds and checks the site. Deploy waits for this job only.
 on:
   push:
@@ -81,6 +82,10 @@ jobs:
         run: nim r --hints:off tools/guide.nim --target:nim --target:js
 
   nimony:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [library, variants]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -111,22 +116,27 @@ jobs:
           cd "$home" && nim c --hints:off -r src/hastur/hastur build all
 
       - name: Tests on Nimony
+        if: matrix.part == 'library'
         run: sh tools/nimonytest.sh
 
       # decision 0019: a program may choose that a failure stops it instead of raising, and then
       # nothing is marked `raises`; the same tests must compile and pass that way too
       - name: Tests on Nimony, with -d:nimarrayStop
+        if: matrix.part == 'library'
         run: NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh
 
       # decision 0037, on Nimony: the macro that writes the branches is another program there
       - name: Tests on Nimony, with a backend from outside
+        if: matrix.part == 'variants'
         run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
 
       # decision 0062: `oneLoop()` changes no bit of an answer. Every test asks for it here
       - name: Tests on Nimony, with one loop per formula
+        if: matrix.part == 'variants'
         run: sh tools/onelooptest.sh
 
       - name: The user guide's examples, on Nimony
+        if: matrix.part == 'library'
         run: nim r --hints:off tools/guide.nim --target:nimony
 
   pages:

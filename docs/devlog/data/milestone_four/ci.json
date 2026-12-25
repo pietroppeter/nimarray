@@ -1,0 +1,89 @@
+{
+ "about": "The runs of CI from the last check to the end of the usage phase, in seconds. Written by ci.py.",
+ "since": "2026-12-25T02:00",
+ "until": "2026-12-25T08:25",
+ "runs": 153,
+ "finished": 127,
+ "cancelled": 25,
+ "run_again": 0,
+ "failed": [],
+ "first_twenty": {
+  "nim": {
+   "median": 71.5,
+   "longest": 129.0,
+   "steps": {
+    "Tests on Nim": 13.0,
+    "Tests on JavaScript": 11.0,
+    "Tests with a backend from outside, on Nim and on JavaScript": 20.0,
+    "The user guide's examples, on Nim and on JavaScript": 13.0,
+    "Tests on Nim and on JavaScript": 17.0
+   }
+  },
+  "nimony": {
+   "median": 114.5,
+   "longest": 161.0,
+   "steps": {
+    "Tests on Nimony": 29.5,
+    "Tests on Nimony, with -d:nimarrayStop": 21.5,
+    "Tests on Nimony, with a backend from outside": 26.0,
+    "The user guide's examples, on Nimony": 24.0
+   }
+  },
+  "pages": {
+   "median": 117.5,
+   "longest": 144.0,
+   "steps": {
+    "Run sh tools/setup.sh --no-nimony": 10.0,
+    "Compile the pages": 19.0,
+    "Build the pages": 56.5,
+    "Links": 9.0
+   }
+  },
+  "deploy": {
+   "median": 9.0,
+   "longest": 11.0,
+   "steps": {
+    "Run actions/deploy-pages@v4": 6.0
+   }
+  }
+ },
+ "last_twenty": {
+  "nim": {
+   "median": 133.0,
+   "longest": 197.0,
+   "steps": {
+    "Tests on Nim and on JavaScript": 45.5,
+    "Tests with a backend from outside, on Nim and on JavaScript": 46.5,
+    "The user guide's examples, on Nim and on JavaScript": 18.0
+   }
+  },
+  "nimony": {
+   "median": 201.0,
+   "longest": 313.0,
+   "steps": {
+    "Tests on Nimony": 51.0,
+    "Tests on Nimony, with -d:nimarrayStop": 27.0,
+    "Tests on Nimony, with a backend from outside": 39.5,
+    "The user guide's examples, on Nimony": 40.0,
+    "Tests on Nimony, with one loop per formula": 53.0
+   }
+  },
+  "pages": {
+   "median": 160.0,
+   "longest": 225.0,
+   "steps": {
+    "Run sh tools/setup.sh --no-nimony": 7.5,
+    "Compile the pages": 21.0,
+    "Build the pages": 101.0,
+    "Links": 10.0
+   }
+  },
+  "deploy": {
+   "median": 10.0,
+   "longest": 12.0,
+   "steps": {
+    "Run actions/deploy-pages@v4": 6.0
+   }
+  }
+ }
+}
