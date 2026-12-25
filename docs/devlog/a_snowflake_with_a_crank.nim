@@ -110,7 +110,7 @@ sh nimarray/docs/devlog/data/a_snowflake_with_a_crank/console/build.sh "$PWD/pla
 ```
 
 That makes `Snowflake.pdx` in the folder of the script. Open it with the Playdate Simulator. To move it to the console, connect it with its cable, unlock it, and choose *Upload Game to Device*: on a Mac under the Playdate button that appears in the lower right corner of the Simulator, on Linux in the *Device* menu.
-Without a cable, [play.date takes a zip of it](https://help.play.date/games/sideloading/) for a console registered to your account.
+Without a cable, [play.date takes a zip of it](https://help.play.date/games/sideloading/) for a console registered to your account, and sends it over Wi-Fi.
 
 ## Why the page is not the console
 
@@ -129,7 +129,7 @@ and we found none ready for a program of ours. [One site](https://emulators.org/
 
 - Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005.
 - [Inside Playdate with C](https://sdk.play.date/inside-playdate-with-c), Panic's guide, read in the version that comes with their SDK 2.5.0.
-- Panic's help on [the Simulator](https://help.play.date/manual/simulator/) and on [putting your own games on a console](https://help.play.date/games/sideloading/), through a search and not read whole.
+- Panic's help on [the Simulator](https://help.play.date/manual/simulator/) and on [putting your own games on a console](https://help.play.date/games/sideloading/).
 - [playdate-nim](https://github.com/samdze/playdate-nim), read at commit `bd99c51`.
 - [Ordered dithering](https://en.wikipedia.org/wiki/Ordered_dithering), Wikipedia.
 - `numpy_crystals.py`, below, grows the crystals with NumPy 2.5.5.
