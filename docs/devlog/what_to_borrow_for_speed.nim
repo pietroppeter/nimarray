@@ -53,7 +53,7 @@ let productSlower = blas("lite", "product", 500) / blas("openblas", "product", 5
 
 nbText: &"""
 Large tables are where [our plain linear algebra](../the-plan-for-linear-algebra/) falls behind NumPy's. NumPy does not do that work itself: it borrows it. Before we decide whether to borrow too, this post asks who needs it, what is worth
-borrowing, and what each way costs. The choice is Pietro's, and it is not made yet.
+borrowing, and what each way costs. The choice is Pietro's, and his answer is at the end.
 
 ## In short
 
@@ -247,7 +247,10 @@ The ways can be mixed. In all of them the plain version stays, and stays the def
 """
 
 nbNote("""
-Which of these, and for whom? This is a hard decision, costly to take back, so it is made with a decision quiz ([decision 0013](../../decisions/)): a fact, a question, at most three rounds. It is open. His answers go here, and in decision 0093.
+Which of these, and for whom? This is a hard decision, costly to take back, so it is made with a decision quiz ([decision 0013](../../decisions/)): a fact, a question, at most three rounds.
+
+**Pietro's answer**, 25 December 2026: the third option in each of the three rounds. Three to five times slower on the few large tables is fine for now; we send nobody to a faster library yet, and look again when someone asks; and a browser gets
+the same plain code, with no copy of LAPACK. So nimarray borrows nothing for speed for now: [decision 0093](../../decisions/#0093-nothing-is-borrowed-for-speed-yet) has the rounds, and the roadmap's steps for the decompositions build them plain, in blocks on our own product.
 """, nkQuestion, "For Pietro")
 
 nbText: &"""
@@ -257,7 +260,7 @@ nbText: &"""
 - **`linalg-factor` starts from `wider.nim`**, not from the plan's trial, once it is compared with a textbook. The singular values were not tried.
 - **The step *A matrix product as wide as the processor* matters more than we thought**: every decomposition stands on it. It also has a question to settle first. Pietro said today that our own backends stay minimal, and the record of it leaves a processor's own instructions to other backends (decision 0088, in [pull request 211](https://github.com/pietroppeter/nimarray/pull/211)).
 - **No Fourier library and no `exp` is borrowed.**
-- Nothing in `src/`, until the decision.
+- **Nothing is borrowed for speed for now** (decision 0093): no BLAS, no LAPACK, no copy inside, on C and in a browser. The question comes back when someone asks, or at the step that makes ready-made libraries.
 
 ## Sources
 
