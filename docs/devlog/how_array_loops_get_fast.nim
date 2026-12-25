@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 H | How array loops get fast | Eleven libraries and languages avoid temporaries, join loops and use vector instructions, each in its own way. Their ideas measured on nimarray's own loops, the two best tried in a copy of the library, and what to build first.
+## devlog: 25 Dec 2026 H | How array loops get fast | Twelve libraries, languages and engines avoid temporaries, join loops and use vector instructions, each in its own way. Their ideas measured on nimarray's own loops, the two best tried in a copy of the library, and what to build first.
 ## kind: research
 import std/[strutils, strformat, os, json, math]
 import nimib
@@ -99,7 +99,7 @@ There are two questions: what happens to the temporary, and who writes the loop.
 
 nbMermaid("""flowchart LR
   E["a + b * c"] --> R["Reuse: write over the temporary. NumPy, ndarray, Lean, Koka"]
-  E --> B["Blocks: 1024 items at a time. NumExpr"]
+  E --> B["Blocks: 1024 items at a time. NumExpr, MonetDB/X100"]
   E --> J["Join when compiled: Eigen, Julia, Laser"]
   E --> K["Join when run: XLA, PyTorch, MLX"]
 """, "Three ways to avoid the temporary, and who takes each. MLX records and evaluates later; its guide leaves compiling the graph for the future.")
@@ -111,6 +111,7 @@ nbText: """
 | **ndarray** (Rust) | `a + &b` writes into `a`, which is given away | ownership, written in the types |
 | **Lean**, **Koka** | a pure update happens in place when nobody else holds the value | a count of references, and a compiler that moves |
 | **NumExpr** | runs the expression a block at a time, on a small virtual machine | the expression, as text |
+| **MonetDB/X100** | runs a database query a thousand values at a time, with loops compiled beforehand | a list of the loops to compile |
 | **Eigen** (C++) | `a + b * c` is a type; the assignment writes one loop | types that say everything |
 | **Julia** | `a .+ b .* c` is one loop, by the rules of the language | dots, and a compiler at run time |
 | **Arraymancer**, **Laser** | `forEach x in a, y in b, z in c: x += y * z` | the loop's body, written by the user |
@@ -132,7 +133,7 @@ it does it only from 256 KB up.
 
 ### Eigen and Julia know the expression
 
-In Eigen, `mat2 + mat3` computes nothing: it is an object whose C++ type says "a sum of two
+In Eigen, as in the *expression templates* that Todd Veldhuizen described in 1995, `mat2 + mat3` computes nothing: it is an object whose C++ type says "a sum of two
 matrices", and `mat1 = ...` compiles one loop for that type. Julia asks for a dot on every
 operation, and [Steven Johnson's article](https://github.com/JuliaLang/www.julialang.org/blob/85a0f36/blog/2017/01/moredots.md)
 says why: `X + Y` "could send an email or open a plotting window, for all the compiler
@@ -142,12 +143,19 @@ Both need the type of the numbers when the loop is compiled. nimarray's dtype is
 value, by [decision 0011](../../decisions/): one `Array` holds bytes or floats, so there is no
 loop to write yet when `a + b * c` is compiled.
 
-### NumExpr goes in the middle
+### NumExpr and X100 go in the middle
 
 NumExpr's guide describes two extremes: whole arrays, which waste memory, and one item at a
 time, which spends its time deciding what to do. It does "chunks of elements at a time". The
 decision is made once per block, and the temporary is one small block that never leaves the
 nearest cache. (The guide says 4096 items; the source at the commit read has 1024.)
+
+Databases came to the same place. In 2005 Peter Boncz, Marcin Zukowski and Niels Nes compared
+two engines: one takes a query row by row, and spends its time deciding; the other, MonetDB, takes
+whole columns, and waits for memory. Their X100 takes "vectors" of 1024 values. Like nimarray, it
+learns the operation only when the query runs, so its loops are compiled beforehand, one for each
+operation and type. It also compiles a few *joined* ones, for expressions known to matter, such as
+`(x - y)^2 / z`.
 
 ### Laser splits the loop in two
 
@@ -260,13 +268,15 @@ nbText: &"""
 The post on `a + b * c` found that a joined loop gains almost nothing over blocks. That is
 true of two operations. On twelve it is {times(chain("chains_c", million, 12, "blocks_1024"), chain("chains_c", million, 12, "joined"))}
 times faster, because it keeps the numbers in the processor's registers and never writes them down.
+The authors of X100 give the same reason for their joined loops, which "often perform twice as fast".
 
 Reuse is the least of the three on long chains, and still the one to do first. It
 works on ordinary expressions, computed at once, with no recording. Most formulas have two to
 four operations.
 
 **The size of a block** matters little up to 1024 items, and costs more above, when the
-rows no longer fit in the nearest cache:
+rows no longer fit in the nearest cache. X100's authors found the same on the processors of 2005: 1000
+was best, and anything from 128 to 8192 worked well.
 
 | items in a block | 64 | 256 | 1024 | 4096 | 16384 | 65536 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -405,7 +415,8 @@ This is what decision 0054 proposes, in order.
 And what not to try now, with the reason:
 
 - **One loop written by a macro.** The fastest on long chains, but the loop has to be compiled for a dtype
-  that is not known then. Blocks give most of it.
+  that is not known then. Blocks give most of it. If a few expressions turn out to matter, X100's way fits
+  better: their joined loops compiled into the library, for each dtype.
 - **Vector instructions by hand, or chosen when the program runs.** A third, in the nearest cache only.
 - **Typed arrays or WebAssembly in the reference implementation.** Nothing for floats.
 - **Threads.** Not measured. The arrays would have to be large, a count of references is one more thing to
@@ -442,7 +453,10 @@ nbText: """
 - Only gcc, on one processor from Intel, and only Chromium. Apple's processors, clang and MSVC were not tried.
 - Only arrays that lie straight in memory. A transposed or broadcast operand is one short run after another,
   and gains less.
-- What XLA and PyTorch gain was not measured, only read.
+- What XLA, PyTorch and X100 gain was not measured, only read.
+- The thirteen cases miss one, an array used twice in one line: `maximum(t, t + a)` gives wrong numbers on
+  Nim 2 when `+` takes over a named operand. [An array nobody can name](../an-array-nobody-can-name/) has
+  the case, and the rule the library follows.
 
 ## What this changes for nimarray
 
@@ -461,7 +475,10 @@ nbText: """
   [its build options](https://github.com/numpy/numpy/blob/v2.5.5/doc/source/reference/simd/build-options.rst).
 - NumExpr: [how it works](https://github.com/pydata/numexpr/blob/d7c9750/doc/intro.rst) and
   [the size of its blocks](https://github.com/pydata/numexpr/blob/d7c9750/numexpr/numexpr_config.hpp).
-- Eigen: [lazy evaluation and aliasing](https://gitlab.com/libeigen/eigen/-/blob/52aa47b/doc/TopicLazyEvaluation.dox).
+- Peter Boncz, Marcin Zukowski and Niels Nes, [MonetDB/X100: Hyper-Pipelining Query Execution](https://www.cidrdb.org/cidr2005/papers/P19.pdf),
+  CIDR 2005: the two extremes, the joined loops (section 4.2) and the size of a block (section 5.1.1).
+- Eigen: [lazy evaluation and aliasing](https://gitlab.com/libeigen/eigen/-/blob/52aa47b/doc/TopicLazyEvaluation.dox). Veldhuizen's idea is described here after Klaus Iglberger and others,
+  [Expression Templates Revisited](https://arxiv.org/abs/1104.1729); the article of 1995 was not read.
 - Julia: [More Dots: Syntactic Loop Fusion in Julia](https://github.com/JuliaLang/www.julialang.org/blob/85a0f36/blog/2017/01/moredots.md),
   by Steven G. Johnson.
 - Arraymancer's [`forEach`](https://github.com/mratsim/Arraymancer/blob/544515d/src/arraymancer/laser/strided_iteration/foreach.nim) and
