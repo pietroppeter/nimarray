@@ -9,6 +9,7 @@ import ../../tools/referee
 import ../../tools/conformance
 import ../../reference/formulas as formulaValues
 import ../../formulas/formulas
+from ../../tools/humandecisions import readDecisions, count, dwHanded
 
 include nimarray/compat/canfail
 
@@ -37,7 +38,7 @@ proc milestone(id: string): Milestone =
 let two = phase("2")
 let merges = history["merges"].getElems
 let claims = merges.countIt(it["claim"].getBool)
-let handed = that["handed"].getInt      # on the day of the post, so that it does not move later
+let handed = readDecisions().count(phase = 2, weight = dwHanded)   # the count the list below gives
 
 nbText: &"""
 ## The milestone
@@ -217,14 +218,21 @@ Eight ran beside the steps. None of them changes the library: each uses it for s
 - **Claiming a step costs a merge.** {claims} of the {merges.len} merges only wrote a name beside a step. It
   works, no step was done twice, and it is more than a third of the traffic.
 
-### The choices made for Pietro
+### The human decisions
 
-On the evening of 24 December he wrote: "Keep working and take decision yourself. I will review tomorrow". The agents
-made {handed} choices in this phase and logged each one. That kept the night moving, and it has a cost: later steps are
-built on them. The [Decisions](../../decisions/#waiting-for-pietro) page now has them in one list, each with the
-one thing to look at and the other way it could have gone.
+On the evening of 24 December Pietro wrote: "Keep working and take decision yourself. I will review tomorrow". From then on the agents
+chose, and logged each choice. What the record says, taken together:
 
-Most are small, or do what NumPy does. Four were worth a real look, because a program would come to rely on them. Pietro
+- **His own are about how we work**: a phase opens with an article that plans it, mixes research and side quests with the building, and ends
+  with this section. None is about the array. The night's design was left to the agents.
+- **Nothing of theirs was sent back so far.** He has looked at two, and kept both: a cast to the nearest integer, as recommended, and `-x ^ 2` as Nim
+  reads it, where the agents had come to suggest refusing it.
+- **They changed two earlier records.** The plan of the next phase moved out of this post and into an article of its own, and
+  an operator writes over fewer operands than the research had proposed, after the wrong numbers told above.
+- **The rest still waits for him**, and later steps are built on it. That is the cost of a night that kept moving. The
+  [Decisions](../../decisions/#waiting-for-pietro) page lists the records, each with the one thing to look at and the other way it could have gone.
+
+Four of the choices left to the agents were worth a real look, because a program would come to rely on them. Pietro
 answered the first two on 25 December:
 
 | Record | The choice | Why look | Pietro's answer |
@@ -236,6 +244,12 @@ answered the first two on 25 December:
 
 The last two are a few lines to change today.
 
+The whole list:
+"""
+
+nbHumanDecisions 2
+
+nbText: &"""
 ## The checks
 
 CI was looked at again: {ci["runs"].getInt} runs since the last time. {ci["cancelled"].getInt} were cancelled by a newer push, and
