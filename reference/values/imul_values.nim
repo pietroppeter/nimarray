@@ -1030,4 +1030,100 @@ in x float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0
 arg index str _,1,2,rest
 in x2 float64 2 : bfe3e4c5488bf1ec bff3a42d0d6310ea
 out float64 2,3,4 : 3ff96f1fdb0f60b4 3ff612cbcafe2a2e 3ff922278f8449b8 bfea1fb0e75b7e38 3fe2c18d44666d3c 3ff9dc53f1ae21be 3fdb197fbc9e3896 bfff933d7d6b54a4 bfdb4a5f770fd038 bffe05aff6bab4a0 bfed4055567e29bc 3ff4e222c5f1b404 3fb6d1270bde1280 3ff2781a2007543c 3fff3c7e54aa57e6 bfe777cad979d55c bff55b19c63ecd7e bff713607d62505c 3ff058392c4da1a3 3fffc003e0ce64fa 3ff6852d5ef72e08 3ff37db42c0e5c30 bfbc80e62e2a1480 3faf978a27242080
+case complex128/3x4-whole-complex
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str whole
+arg x2 complex 3fe0000000000000 c000000000000000
+out complex128 3,4 : bff1d8117180f9ab 4003423d0183276f 40093cdda635ce09 c003193055d0b55a c007c9dddae1a510 c0017c3992eb6e0e c0011410f30a99da 400c6a7aa87bbf64 bfe2f63b0046f81e c011118e493cdaf7 3fe6567c8aefe492 bffd684767fa4b4c bff80fb8014f86ba bff0501c21e49f29 4012a41d11bd7568 c0000d3cdaffcc6d c009923f9db9a8a4 400b2bffd8016068 400db2cc5cdb935c bfe8c7c1a588bb74 bfed9f8d21b1ba9e 3ffc7c99fee69d59 3ff72462a6fa58aa c0013013c577e802
+case complex128/3x4-whole-real
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str whole
+arg x2 int 3
+out complex128 3,4 : c00e5677526681d9 bfe731bd021c6b28 4011ef584ad90dc9 400ce3a053e42e29 40004a02faa2611d c013e0a6c37d87f0 c0171277b0e0c05e bffc29bb283f0d30 401742a09fda4fd4 c002bda67007c4f5 4006baa6ce2032bb 3fd58e28048f4840 3fed1355137a8f78 c003dcff52334e03 4011e8e9ec249b9f 40177bf11f930935 c017b15669039e0c c00a82b43814adf0 40033a503d14580d 4013decf3e022383 c006b8db09b9ff89 bfe5b678a8d09864 400c595a7f8a2a02 3ff489e6bab26ffe
+case complex128/3x4-whole-array
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str whole
+in x2 complex128 3,4 : bff96abe317136e4 bff8a54073fcdc1a bff3079e4faa10f8 3fbdd2b8ea79dbc0 bfed998678d1166c 3fe23565561c6c0c 3fee56cd487cb914 bfe2b32c392ffe98 3ffe0b2e7a694b60 3fd67544bdf3f3c0 3ff6a50087bc40fa bff8c2f00f5181a6 bff0abd4624ee396 3fe2d3b2acd0c350 bfdd35df626c7c08 bfbd1c88919a92c0 3fc098748a77ace0 bffbc0930a1b5ad2 3fd22ea0edaab440 3fd8f26fe04700e0 3ff8c4f273f2e328 3fdaee3bc53d1c78 3ffec63444d51d3c bffbba9c126e4d68
+out complex128 3,4 : 3ffa2ca39ff593eb 4002a5b75672d9f7 bffeaf648682db0a bff41edf7c7591b8 3fd424ec61a63c52 3ffeb1d0ed44f256 c00153758195f590 3fe2272e847925c8 400f4f4c61140740 bfe9278685b10d73 3ff839aee4b3a047 bff4e8741c0185de 3fc5ef0c5d0dd774 3ff0a614e0379dc0 bfdd5a6ff39365d5 bff101bf31a0afba c00160235fac165d 400a404f1c359ae0 bfdabdf82fa9edf3 3fe90bfbfc528c55 bff5ed7d97896d24 bfe7f3e546c2ced6 40081b9d7b61e96e bff395f33d7496f0
+case complex128/3x4-reversed-complex
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str reversed
+arg x2 complex 3fe0000000000000 c000000000000000
+out complex128 3,4 : c009923f9db9a8a4 400b2bffd8016068 400db2cc5cdb935c bfe8c7c1a588bb74 bfed9f8d21b1ba9e 3ffc7c99fee69d59 3ff72462a6fa58aa c0013013c577e802 bfe2f63b0046f81e c011118e493cdaf7 3fe6567c8aefe492 bffd684767fa4b4c bff80fb8014f86ba bff0501c21e49f29 4012a41d11bd7568 c0000d3cdaffcc6d bff1d8117180f9ab 4003423d0183276f 40093cdda635ce09 c003193055d0b55a c007c9dddae1a510 c0017c3992eb6e0e c0011410f30a99da 400c6a7aa87bbf64
+case complex128/3x4-reversed-real
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str reversed
+arg x2 int 3
+out complex128 3,4 : c017b15669039e0c c00a82b43814adf0 40033a503d14580d 4013decf3e022383 c006b8db09b9ff89 bfe5b678a8d09864 400c595a7f8a2a02 3ff489e6bab26ffe 401742a09fda4fd4 c002bda67007c4f5 4006baa6ce2032bb 3fd58e28048f4840 3fed1355137a8f78 c003dcff52334e03 4011e8e9ec249b9f 40177bf11f930935 c00e5677526681d9 bfe731bd021c6b28 4011ef584ad90dc9 400ce3a053e42e29 40004a02faa2611d c013e0a6c37d87f0 c0171277b0e0c05e bffc29bb283f0d30
+case complex128/3x4-reversed-array
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str reversed
+in x2 complex128 3,4 : bff96abe317136e4 bff8a54073fcdc1a bff3079e4faa10f8 3fbdd2b8ea79dbc0 bfed998678d1166c 3fe23565561c6c0c 3fee56cd487cb914 bfe2b32c392ffe98 3ffe0b2e7a694b60 3fd67544bdf3f3c0 3ff6a50087bc40fa bff8c2f00f5181a6 bff0abd4624ee396 3fe2d3b2acd0c350 bfdd35df626c7c08 bfbd1c88919a92c0 3fc098748a77ace0 bffbc0930a1b5ad2 3fd22ea0edaab440 3fd8f26fe04700e0 3ff8c4f273f2e328 3fdaee3bc53d1c78 3ffec63444d51d3c bffbba9c126e4d68
+out complex128 3,4 : 3ff6f5a1591d3a5d 40132f15b92da8f3 bff255102aa3ef60 bffe047109ccfe2e 3ff0122bb17fe1b9 bfd516b2dcf315ce 3ff5eb4d1445db50 bfd236a6d7e163bc 400f4f4c61140740 bfe9278685b10d73 3ff839aee4b3a047 bff4e8741c0185de 3fc5ef0c5d0dd774 3ff0a614e0379dc0 bfdd5a6ff39365d5 bff101bf31a0afba bfe2a79f46a8b1d6 40014a329996999e bfa6d5f3908299e0 3fed95f06944c498 3ffbf6b0f12f0490 c0023ade56e27afa c012dc0dbf9c5e4a 4001a0fbec4c0710
+case complex128/3x4-every-second-complex
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str every-second
+arg x2 complex 3fe0000000000000 c000000000000000
+out complex128 2,4 : bff1d8117180f9ab 4003423d0183276f 40093cdda635ce09 c003193055d0b55a c007c9dddae1a510 c0017c3992eb6e0e c0011410f30a99da 400c6a7aa87bbf64 c009923f9db9a8a4 400b2bffd8016068 400db2cc5cdb935c bfe8c7c1a588bb74 bfed9f8d21b1ba9e 3ffc7c99fee69d59 3ff72462a6fa58aa c0013013c577e802
+case complex128/3x4-every-second-real
+tol 0
+in x1 complex128 3,4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 3fff0380d523151a bfe8fcddeab5069c 3fee4e33bd8043a4 3fbcbd8ab0bf0b00 3fd36238b7a70a50 bfea7bff18446804 3ff7e137e58624d4 3fff4fec2a19619c bfff971de15a2810 bff1ac7825631ea0 3fe9a315a6c5cabc 3ffa7e69a802da04 bfee4bceb7a2aa0c bfccf34b8bc0cb30 3ff2e63c5506c6ac 3fdb6288f8edeaa8
+arg view str every-second
+arg x2 int 3
+out complex128 2,4 : c00e5677526681d9 bfe731bd021c6b28 4011ef584ad90dc9 400ce3a053e42e29 40004a02faa2611d c013e0a6c37d87f0 c0171277b0e0c05e bffc29bb283f0d30 c017b15669039e0c c00a82b43814adf0 40033a503d14580d 4013decf3e022383 c006b8db09b9ff89 bfe5b678a8d09864 400c595a7f8a2a02 3ff489e6bab26ffe
+case complex64/3x4-whole-complex
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str whole
+arg x2 complex 3fe0000000000000 c000000000000000
+out complex64 3,4 : c06ada1b bf4afd8c bfebb173 c06a7be1 3ff3fa60 bf405426 c0224efe 40654fbb 3f67e4e3 c074b154 bf9f3cfe c056c687 c07851a5 402bd0dc 3e49498a 3ff60410 bf36db3e bf6db906 c0617e76 3fbc36fe 3f2d8b90 bf6342e8 be9be9e8 3f423c3a
+case complex64/3x4-whole-real
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str whole
+arg x2 int 3
+out complex64 3,4 : be33ec8f c0aebbbb 4090b8ba c0792174 3fdddf0f 401b3fe6 c0be8274 c0143544 40b6f473 bd908c86 40898e49 c03c34e3 c0a51a4f c090f6a8 c02937d5 3f74b369 3f878918 bfab06b4 c0547192 c08e90a6 3fbf0ba0 3f24cb89 bf96dd45 be26032c
+case complex64/3x4-whole-array
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str whole
+in x2 complex64 3,4 : 3e82177b bee0f7d8 3ed10cc3 3f72a8a7 3faec34d bfc01ce6 3f25f0f1 be5c0396 3fc53f3f be183e1c bfce4adb bf84740b 3fb5634e bf1fcf80 3f303a77 3ff89788 3f1a25b3 be817555 bf8c16f9 bf5b06e9 bf516576 3f9de8fb 3f49c10d bfe44d96
+out complex64 3,4 : bf508bda bedf9bdc 3fec37da 3f662f6e 40002897 3e727cc8 bfb9e1d2 bd97849c 403bbb1b bea3a204 c054b6ad 3dc6d8a0 c0584ea9 bf887ac8 bf9cdd92 bfbf0522 3dcca041 beb7006d bd7411e0 40249b7e bf2bf201 3ee06300 becfe10c 3f287c95
+case complex64/3x4-reversed-complex
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str reversed
+arg x2 complex 3fe0000000000000 c000000000000000
+out complex64 3,4 : bf36db3e bf6db906 c0617e76 3fbc36fe 3f2d8b90 bf6342e8 be9be9e8 3f423c3a 3f67e4e3 c074b154 bf9f3cfe c056c687 c07851a5 402bd0dc 3e49498a 3ff60410 c06ada1b bf4afd8c bfebb173 c06a7be1 3ff3fa60 bf405426 c0224efe 40654fbb
+case complex64/3x4-reversed-real
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str reversed
+arg x2 int 3
+out complex64 3,4 : 3f878918 bfab06b4 c0547192 c08e90a6 3fbf0ba0 3f24cb89 bf96dd45 be26032c 40b6f473 bd908c86 40898e49 c03c34e3 c0a51a4f c090f6a8 c02937d5 3f74b369 be33ec8f c0aebbbb 4090b8ba c0792174 3fdddf0f 401b3fe6 c0be8274 c0143544
+case complex64/3x4-reversed-array
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str reversed
+in x2 complex64 3,4 : 3e82177b bee0f7d8 3ed10cc3 3f72a8a7 3faec34d bfc01ce6 3f25f0f1 be5c0396 3fc53f3f be183e1c bfce4adb bf84740b 3fb5634e bf1fcf80 3f303a77 3ff89788 3f1a25b3 be817555 bf8c16f9 bf5b06e9 bf516576 3f9de8fb 3f49c10d bfe44d96
+out complex64 3,4 : bdd91e62 be89582d 3f74b4e4 bfd3dc58 3f802b84 bee850ad be88555a 3d4a45a8 403bbb1b bea3a204 c054b6ad 3dc6d8a0 c0584ea9 bf887ac8 bf9cdd92 bfbf0522 befdb04a bf8a639f c030a4cc 3e057248 bfbc2da6 3d5295d0 c03c35a2 403b98b4
+case complex64/3x4-every-second-complex
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str every-second
+arg x2 complex 3fe0000000000000 c000000000000000
+out complex64 2,4 : c06ada1b bf4afd8c bfebb173 c06a7be1 3ff3fa60 bf405426 c0224efe 40654fbb bf36db3e bf6db906 c0617e76 3fbc36fe 3f2d8b90 bf6342e8 be9be9e8 3f423c3a
+case complex64/3x4-every-second-real
+tol 0
+in x1 complex64 3,4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a 3ff3f099 bcc0bb5e 3fb76861 bf7af12f bfdc2314 bfc148e0 bf619fc7 3ea32246 3eb4b6ca bee408f0 bf8da10c bfbe1633 3efeba2a 3e5bba0c bec92707 bd5d5990
+arg view str every-second
+arg x2 int 3
+out complex64 2,4 : be33ec8f c0aebbbb 4090b8ba c0792174 3fdddf0f 401b3fe6 c0be8274 c0143544 3f878918 bfab06b4 c0547192 c08e90a6 3fbf0ba0 3f24cb89 bf96dd45 be26032c
 """

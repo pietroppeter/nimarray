@@ -1,0 +1,19 @@
+# Choices the step `complex` made for Pietro while he was away: open to his review.
+- at: 2026-12-24 23:10
+  phase: 2
+  about: library
+  context: "Research had proposed how complex numbers are stored, how one is typed, and that they have no order; the step had to build something."
+  decision: "Built as proposed: pairs of floats, `1 + 2'j` and `complex(re, im)`, parts that are views, and a failure for `<`, `max`, `sort` and a cast to a real dtype."
+  kind: design
+  weight: handed
+  toward: familiar
+  record: "0052"
+- at: 2026-12-24 23:50
+  phase: 2
+  about: library
+  context: "The unique values of an array are found by sorting, and complex numbers have no order here; NumPy answers in an order of its own."
+  decision: "They fail too, with `isin` and `searchsorted`, rather than show an order that the library says there is not."
+  kind: design
+  weight: handed
+  toward: simple
+  record: "0056"

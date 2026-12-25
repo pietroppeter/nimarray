@@ -5,15 +5,17 @@
 ##
 ## The elements are held wide, as the referee's files hold them: `f` has those of a float dtype
 ## (a float32 as the float64 of the same value, which is exact); `i` those of a signed integer
-## and of a bool (0 or 1); `u` those of an unsigned integer. Complex dtypes have no values yet.
+## and of a bool (0 or 1); `u` those of an unsigned integer. A complex number is two floats that
+## follow each other in `f`, the real part and the imaginary part.
 import dtypes
+import complexnumbers
 import compat/[failing, floattext]
 include compat/canfail
 
 type
   Values* = object
     ## The numbers of an array, outside any backend: a dtype, a shape, and the elements in
-    ## row-major order, in `f`, `i` or `u` by the family of the dtype.
+    ## row-major order, in `f`, `i` or `u` by the family of the dtype (a complex one: two floats each).
     dtype*: DType
     shape*: seq[int]
     f*: seq[float]
@@ -111,7 +113,8 @@ proc flatIndex*(shape, index: seq[int]): int {.canFail.} =
     k = k + 1
 
 proc valuesOf*(x: seq[float]; dtype: DType = dtFloat64): Values =
-  ## The values of a one-dimensional array, from a seq of floats, of integers or of bools.
+  ## The values of a one-dimensional array, from a seq of floats, of integers,
+  ## of bools or of complex numbers.
   ## (A float32 is not rounded here: a backend does it.)
   ##
   ## ```nim
@@ -125,19 +128,32 @@ proc valuesOf*(x: seq[float]; dtype: DType = dtFloat64): Values =
   ## [true, false]
   ## ```
   result = emptyValues(dtype, @[x.len])
-  result.f = x
+  if isComplex(dtype):
+    for v in x:
+      result.f.add v
+      result.f.add 0.0
+  else: result.f = x
+
+proc valuesOf*(x: seq[Complex[float]]; dtype: DType = dtComplex128): Values =
+  result = emptyValues(dtype, @[x.len])
+  for v in x:
+    result.f.add v.re
+    result.f.add v.im
 
 proc valuesOf*(x: seq[int]; dtype: DType = dtInt64): Values =
   result = emptyValues(dtype, @[x.len])
   for v in x:
     if kind(dtype) == dkUnsigned: result.u.add uint64(v)
+    elif isComplex(dtype):
+      result.f.add float(v)
+      result.f.add 0.0
     else: result.i.add int64(v)
 
 proc valuesOf*(x: seq[bool]): Values =
   result = emptyValues(dtBool, @[x.len])
   for v in x: result.i.add (if v: 1'i64 else: 0'i64)
 
-proc elementAt*(v: Values; k: int): Values {.canFail.} =
+proc elementAt*(v: Values; k: int): Values =
   ## The element at the flat position `k`, as values of a shape with no axis.
   ##
   ## ```nim
@@ -151,7 +167,9 @@ proc elementAt*(v: Values; k: int): Values {.canFail.} =
   of dkFloat: result.f.add v.f[k]
   of dkBool, dkSigned: result.i.add v.i[k]
   of dkUnsigned: result.u.add v.u[k]
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex:
+    result.f.add v.f[2 * k]
+    result.f.add v.f[2 * k + 1]
 
 proc setElementAt*(v: var Values; k: int; x: Values) {.canFail.} =
   ## Writes the one element of `x` at the flat position `k`.
@@ -171,7 +189,9 @@ proc setElementAt*(v: var Values; k: int; x: Values) {.canFail.} =
   of dkFloat: v.f[k] = x.f[0]
   of dkBool, dkSigned: v.i[k] = x.i[0]
   of dkUnsigned: v.u[k] = x.u[0]
-  of dkComplex: fail("complex values are not here yet")
+  of dkComplex:
+    v.f[2 * k] = x.f[0]
+    v.f[2 * k + 1] = x.f[1]
 
 proc elementText(v: Values; k: int): string =
   case kind(v.dtype)
@@ -179,7 +199,7 @@ proc elementText(v: Values; k: int): string =
   of dkBool: result = (if v.i[k] != 0'i64: "true" else: "false")
   of dkSigned: result = $v.i[k]
   of dkUnsigned: result = $v.u[k]
-  of dkComplex: result = "?"
+  of dkComplex: result = $complex(v.f[2 * k], v.f[2 * k + 1])
 
 proc nestedText(v: Values; axis: int; start: var int): string =
   if axis == v.shape.len:

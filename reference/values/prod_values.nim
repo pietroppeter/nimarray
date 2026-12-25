@@ -1793,4 +1793,168 @@ arg axis int 1
 arg dtype str bool
 arg keepdims bool 1
 out bool 3,1 : 1 1 1
+case complex128/n1
+tol 0
+in x complex128 1 : bff88aa77bde1a40 bfdb8df25c319578
+out complex128 - : bff88aa77bde1a40 bfdb8df25c319578
+case complex128/n2
+tol 0
+in x complex128 2 : bff209cbf2510d68 3fd982d2dbe4f788 bfdf9b98502c00e0 bff1adc01d86f242
+out complex128 - : 3fefe93753980530 3ff0c7f24985169b
+case complex128/n9
+tol 0
+in x complex128 9 : bfe29f006147db44 3fd9b8dfc3217568 bff9c4fa06615294 bfed5b6ff68436e0 bff3830c0b6e8322 bfe8cfd1b3904abc bfef91fd8fb50558 3fe07ea12851840c bfe020e4b6661558 3fffd49c1bcb6dbc bff0a49a7fd634a0 bfd7593b0f4413e8 3fd10916326e18a0 bff06598b271a2f0 3ff97660c468ce56 3ff5c0322c67108a 3fe8d5c296f5029c bfe022c84ad637a4
+out complex128 - : c0162b6c69c5a908 c0201fe88d7993ad
+case complex128/n0
+tol 0
+in x complex128 0 :
+out complex128 - : 3ff0000000000000 0000000000000000
+case complex128/3x4/axis-all
+tol 0
+in x complex128 3,4 : bff6a255620187fa 3ffa13f03c65bce0 bfe014682ef433e0 bffc2d94df59b5e8 3feded45851430f8 bfd848707e3454a8 3ff492414ba75d76 bfc314d7988a8530 3ffd54e9661a0588 3ffbbb5f59f36500 bfb693d5748d6a00 3ffe390605567638 bfdcc5da1ff89e50 bff63be40b40d406 3fa03dd296274d40 3ffe224227ab3428 3ff2770d260590e2 bffffe307c715c10 3ff60af25aa6cd42 bfec6b73d1ed3814 3ffc1d8b2e5b3e48 3fef91a1e29c777c 3ff0cbaedda8dd78 3fedf7f64520590c
+arg axis none
+out complex128 - : c0361a13a997a760 4086b5204eef66ae
+case complex128/3x4/axis-axis0
+tol 0
+in x complex128 3,4 : bff6a255620187fa 3ffa13f03c65bce0 bfe014682ef433e0 bffc2d94df59b5e8 3feded45851430f8 bfd848707e3454a8 3ff492414ba75d76 bfc314d7988a8530 3ffd54e9661a0588 3ffbbb5f59f36500 bfb693d5748d6a00 3ffe390605567638 bfdcc5da1ff89e50 bff63be40b40d406 3fa03dd296274d40 3ffe224227ab3428 3ff2770d260590e2 bffffe307c715c10 3ff60af25aa6cd42 bfec6b73d1ed3814 3ffc1d8b2e5b3e48 3fef91a1e29c777c 3ff0cbaedda8dd78 3fedf7f64520590c
+arg axis int 0
+out complex128 4 : c014b9a1777273dc 4026e7d8066f9730 400f832597eb43db c010598e8cf73293 bfe1a5f7bf812d4a c00759cf9a1166c8 bffecff8a2349c38 4006b44b7a3fe8f1
+case complex128/3x4/axis-axis1
+tol 0
+in x complex128 3,4 : bff6a255620187fa 3ffa13f03c65bce0 bfe014682ef433e0 bffc2d94df59b5e8 3feded45851430f8 bfd848707e3454a8 3ff492414ba75d76 bfc314d7988a8530 3ffd54e9661a0588 3ffbbb5f59f36500 bfb693d5748d6a00 3ffe390605567638 bfdcc5da1ff89e50 bff63be40b40d406 3fa03dd296274d40 3ffe224227ab3428 3ff2770d260590e2 bffffe307c715c10 3ff60af25aa6cd42 bfec6b73d1ed3814 3ffc1d8b2e5b3e48 3fef91a1e29c777c 3ff0cbaedda8dd78 3fedf7f64520590c
+arg axis int 1
+out complex128 3 : 40149c3269da7e49 bfd51f4e0967ce36 c017f9fec9641dd1 40275a1a38567c16 4023ed19d05eeb8a c00fd3cad6834537
+case complex128/3x4/axis-axis-1
+tol 0
+in x complex128 3,4 : bff6a255620187fa 3ffa13f03c65bce0 bfe014682ef433e0 bffc2d94df59b5e8 3feded45851430f8 bfd848707e3454a8 3ff492414ba75d76 bfc314d7988a8530 3ffd54e9661a0588 3ffbbb5f59f36500 bfb693d5748d6a00 3ffe390605567638 bfdcc5da1ff89e50 bff63be40b40d406 3fa03dd296274d40 3ffe224227ab3428 3ff2770d260590e2 bffffe307c715c10 3ff60af25aa6cd42 bfec6b73d1ed3814 3ffc1d8b2e5b3e48 3fef91a1e29c777c 3ff0cbaedda8dd78 3fedf7f64520590c
+arg axis int -1
+out complex128 3 : 40149c3269da7e49 bfd51f4e0967ce36 c017f9fec9641dd1 40275a1a38567c16 4023ed19d05eeb8a c00fd3cad6834537
+case complex128/3x4/axis-axes0+1
+tol 0
+in x complex128 3,4 : bff6a255620187fa 3ffa13f03c65bce0 bfe014682ef433e0 bffc2d94df59b5e8 3feded45851430f8 bfd848707e3454a8 3ff492414ba75d76 bfc314d7988a8530 3ffd54e9661a0588 3ffbbb5f59f36500 bfb693d5748d6a00 3ffe390605567638 bfdcc5da1ff89e50 bff63be40b40d406 3fa03dd296274d40 3ffe224227ab3428 3ff2770d260590e2 bffffe307c715c10 3ff60af25aa6cd42 bfec6b73d1ed3814 3ffc1d8b2e5b3e48 3fef91a1e29c777c 3ff0cbaedda8dd78 3fedf7f64520590c
+arg axis ints 0,1
+out complex128 - : c0361a13a997a760 4086b5204eef66ae
+case complex128/2x3x4/axis-all
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis none
+out complex128 - : 40a4b2fac0e01272 40a61ebb0192bce0
+case complex128/2x3x4/axis-axis0
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis int 0
+out complex128 3,4 : bfe5b36ed5c8a8a2 40006244159384e9 c00a964198dce2aa c00975afdac632a6 3fb83805a0324280 bff4f3205e7ec226 bff748c52ccd3e1c bffa0817827ad1ca 3ff43aed5e8f566a 4006cc5a8fc78029 bfd8aafa728aa137 3fe54b0f452a63a4 3fbe81046ac2b33e 3fe0746eae176d5a bfe648a701c16a48 bfcdf7f5fd33c542 400bab5760dbd26b c001ddab355a8e0e 3ffb3634e22d884c 3ff753d53c4f540e bff580d33d0d6be9 4008c74860dc6871 3ffa449732bdd047 4011a73fd15f708a
+case complex128/2x3x4/axis-axis1
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis int 1
+out complex128 2,4 : 3ff32f2791f9873e c012b2e026da466a 400c484e2f7c00f2 c01087e04c6d6dde bfb61d1dcc6c5f62 3fe0649625a9ad38 c00bee250c346578 bfc21459a1e4e678 c0124a7e34439e07 c00bba0e03647d04 3fd9dde13818aa5c 3ff667a48a73c775 4011f21c85f05e13 3fd8f9a2ccef3918 3ff80acff4dfa0d2 bff8da5263812a33
+case complex128/2x3x4/axis-axis2
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis int 2
+out complex128 2,3 : 3ff74640a2ba18d1 3fe0f716729e6938 3ffc9b23224e8b2e 3fee0803ff47203d c013f21502c8fbde 402ccd431bf5c602 bff66f97bb3d1d28 403251c5732480ff 3fc03f729e7f839c 3fdc5349369a0528 3ff6339bad1a4872 40230a8c0198de48
+case complex128/2x3x4/axis-axes0+2
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis ints 0,2
+out complex128 3 : c027810b1de29a76 4039e7ab0764fc1f bfc81dc715272fde 3fed2215ea113e6d c06200c795c65e42 c03b7dac2d13f478
+case complex128/2x3x4/axis-axes1+2
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis ints 1,2
+out complex128 2 : c045e6036530e66c 4032c1105236cc14 c03bba6322ab4ade c05321558c39f7d2
+case complex128/2x3x4/axis-axes0+1
+tol 0
+in x complex128 2,3,4 : bff4ac3df438ddf0 bfc6c69100c3a200 3ffca9df33a5ef30 bffa0f9065c29696 bfdc2dcc6692a018 3fd3bb18ba083ed0 3f8198dc8a1b1700 3fed30073aaca740 bff3f77cbdecacd8 bff1fc3831310790 bff68ecc2f020b4c bf9da11717472480 3fc1b9699268da30 bfdd2e68a3a67d38 3feeaa0e408d4dc0 3ff82c8afbc3cf5a bff473f86a1ae4c2 bffcb59852d06482 bff9371db9ad7e1a 3fcd9ecd7ce9f730 3ffcbd5187861b6e 3fee261c426f7e9c 3ffbfa915c734d32 3ff3c4515d9288d8 3fd341801cdfe100 bffa06216da63df0 bfc0d0a6daad4590 bffe55912c68c77e bff8a99d0260017c 3ffe4ff5f558ff62 bffcc71f8a75eed4 3ff941b93c35def8 bffb1e8a47231ac6 bfe8385234bb815c 3fd0de9ff0813798 bfde8d6261b9b880 bfeeb7462e72f404 3fe1b0d86a841a28 bfd46a191e16b9c8 3fd08cd9c0212bd8 bfb5d6fe56fda1a0 3ffdde48abf89474 bfed8cad102962ec bff0f8ba255c24a4 3fbf5e34de0f9540 3ffa8fac4286bb50 3ffd0cedf372a75c 3ff3db64d51f750a
+arg axis ints 0,1
+out complex128 4 : c035af3c83370103 40313875fe2d9155 401cdd0efc8bcd50 400a3dd9d958ef81 bfe2cc711560d5a0 40021de4ba963ea5 c015dcb57d7c50ff 4014d7d41d6c2650
+case complex128/keepdims
+tol 0
+in x complex128 3,4 : 3fe2b410c61eb778 bfff9f2f4a4344b8 3ff48e14aaaff33a bff4ae4c87f874c4 3ff1293292391b70 3ff0a03b1901e1ba 3fd26e65ce388f30 bfd914ab06616378 3ffae955832f21d0 3ff63712ac524c8c 3fdf4006d2723370 bffcfef737dce648 bfff74e9f86dea08 bffceaa49ecc84ee bfe60b51ff784b24 3fbe17e9c74251a0 3fcc1c5feb6ba1b0 bfb45c2a8cb92e60 3fc08d298463cfc0 bff3b43d5a105e1a bffeb1b4d7b3c6b8 3ff06030a6782546 bffd3d36107d618a bfe0d575d0a6a924
+arg axis int 0
+arg keepdims bool 1
+out complex128 1,4 : 3fe3cc71796ac784 bfeb24d23b41db5b c00eedece64a1967 3ffbac2caed2dee1 401211e18f592718 401d9b5118d886f3 3fdc0b3e77011ffc bfde67afc6f80cf8
+case complex64/n1
+tol 0
+in x complex64 1 : 3fe78521 beba8f78
+out complex64 - : 3fe78521 beba8f78
+case complex64/n2
+tol 0
+in x complex64 2 : 3fb9630b 3f80a01d be969235 3e9ae013
+out complex64 - : bf3adad0 3e120248
+case complex64/n9
+tol 0
+in x complex64 9 : bfb5ddbe bf8523cd 3da41cff bfc3d870 3fac4c27 be6abda6 bf813820 3f3ab2d5 bf61a1e3 3fb7c305 bffa5abd bfc2216e bf997f7d 3fe51db4 3ef54e2d 3fb3c788 3fcf1904 3fd74a3d
+out complex64 - : c2a02baa 42ec5003
+case complex64/n0
+tol 0
+in x complex64 0 :
+out complex64 - : 3f800000 00000000
+case complex64/3x4/axis-all
+tol 0
+in x complex64 3,4 : 3dc4fe1b 3fc24ecf 3faf9584 3f532a0b bfdba19f be89cb94 3f07d754 3f1a40bd 3f47b6a1 3fb9f853 bf7171a3 3f86f3d0 beb0eb09 bfacc8d6 3e1bdd4b be7ae7d4 bfe23079 3fcc2792 3fefb96d be45d777 3e10050a bfc8e60c 3d76c88e bd1ab942
+arg axis none
+out complex64 - : 3f9a3fff 3f867f10
+case complex64/3x4/axis-axis0
+tol 0
+in x complex64 3,4 : 3dc4fe1b 3fc24ecf 3faf9584 3f532a0b bfdba19f be89cb94 3f07d754 3f1a40bd 3f47b6a1 3fb9f853 bf7171a3 3f86f3d0 beb0eb09 bfacc8d6 3e1bdd4b be7ae7d4 bfe23079 3fcc2792 3fefb96d be45d777 3e10050a bfc8e60c 3d76c88e bd1ab942
+arg axis int 0
+out complex64 4 : 3fd39778 c0b79b57 c07b0c52 3fd5b58f 40741213 bcb07360 3c49c386 bc332b82
+case complex64/3x4/axis-axis1
+tol 0
+in x complex64 3,4 : 3dc4fe1b 3fc24ecf 3faf9584 3f532a0b bfdba19f be89cb94 3f07d754 3f1a40bd 3f47b6a1 3fb9f853 bf7171a3 3f86f3d0 beb0eb09 bfacc8d6 3e1bdd4b be7ae7d4 bfe23079 3fcc2792 3fefb96d be45d777 3e10050a bfc8e60c 3d76c88e bd1ab942
+arg axis int 1
+out complex64 3 : 40587244 be995690 3f4d9835 3ef7c386 3ef84b72 3e05c3b8
+case complex64/3x4/axis-axis-1
+tol 0
+in x complex64 3,4 : 3dc4fe1b 3fc24ecf 3faf9584 3f532a0b bfdba19f be89cb94 3f07d754 3f1a40bd 3f47b6a1 3fb9f853 bf7171a3 3f86f3d0 beb0eb09 bfacc8d6 3e1bdd4b be7ae7d4 bfe23079 3fcc2792 3fefb96d be45d777 3e10050a bfc8e60c 3d76c88e bd1ab942
+arg axis int -1
+out complex64 3 : 40587244 be995690 3f4d9835 3ef7c386 3ef84b72 3e05c3b8
+case complex64/3x4/axis-axes0+1
+tol 0
+in x complex64 3,4 : 3dc4fe1b 3fc24ecf 3faf9584 3f532a0b bfdba19f be89cb94 3f07d754 3f1a40bd 3f47b6a1 3fb9f853 bf7171a3 3f86f3d0 beb0eb09 bfacc8d6 3e1bdd4b be7ae7d4 bfe23079 3fcc2792 3fefb96d be45d777 3e10050a bfc8e60c 3d76c88e bd1ab942
+arg axis ints 0,1
+out complex64 - : 3f9a3fff 3f867f10
+case complex64/2x3x4/axis-all
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis none
+out complex64 - : c4d373a2 c5ca06e1
+case complex64/2x3x4/axis-axis0
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis int 0
+out complex64 3,4 : 3fc2a110 be5976c8 bffc4a2d 3e802e54 c0109eb2 3e2bfe32 3ffc4ebe c08f517f 3f633b94 3dd13958 3e3b71b0 3fab7ae4 bfb32386 bfd3d720 3fb88c7d 3fa49cf3 3f482b0d bf93ede8 bf376cfe 4028c792 c01f34a0 3fe45bc0 c033c475 3fe8ae50
+case complex64/2x3x4/axis-axis1
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis int 1
+out complex64 2,4 : 3fb46bda bff54139 405ebdcc 409e8233 3fdbfd9c bfa48072 c0284106 404e51d2 3f4d95f2 bd5181b0 3f3347e2 bf7d7580 c099d3d4 c0a3120e 40f1b332 bf6066fc
+case complex64/2x3x4/axis-axis2
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis int 2
+out complex64 2,3 : 400e23d0 c0de3dcb 3eca1375 c0278c46 c0242004 c0c4a875 409061cc bf89ca30 3e8ccf12 3ff209f0 beb0b814 40bb59bb
+case complex64/2x3x4/axis-axes0+2
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis ints 0,2
+out complex64 3 : 4022d92c c206e7d5 40a1e24b 3cd7b880 4213765d c14e4983
+case complex64/2x3x4/axis-axes1+2
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis ints 1,2
+out complex64 2 : c1032fcc 43004a1d c24564cd 4182b7fb
+case complex64/2x3x4/axis-axes0+1
+tol 0
+in x complex64 2,3,4 : 3f5c6fc4 3f5812a5 3fe45820 bf42ca5c bfbf2f5b be9502cf 3f046683 3ffdc853 bdf428e0 3fd688f4 bc65c3ac bfe391f2 bd565d7c 3f47473b bf915df1 bcb450aa bf92e8f2 3e7d2829 bfdc2dc5 3eb3d6db 3fb57a26 3f8f86c9 bf8a9c1c bfb5ff62 3f46fc4f bf81177b bf7c4625 be8f59e4 3fb7dcf6 bec8e131 bfefa3c5 bfbdc461 3cbdc528 bf07ff70 bf41193e 3dc6ad14 bfff82c8 3ff74e79 bfa53f7c bf8dbe7a bf5bbbb2 3f52720c 3f334cdb bfb1eeab beef2fa0 3fd05bb5 3e1280f2 bfeeea72
+arg axis ints 0,1
+out complex64 4 : 3f8458a2 bfce2f5a 40eaee0e 3cbda400 c16cf9fe c0252478 c1883faa 41d53b06
+case complex64/keepdims
+tol 0
+in x complex64 3,4 : 3f3287ed 3f3370fc 3f36ea0d 3fc942b9 3fbb9f13 bfdc88f3 3acb9413 3facc3bc bff0c8c8 bfd66471 3f9fd7bd 3f86d597 3e8058f0 3f6ba79b 3dce70ff 3fe9c47e bf94c48f 3f8bbdd4 3ed06ce3 be0c2e7a bf36bc35 bef9efa4 bfddeac9 be1399a2
+arg axis int 0
+arg keepdims bool 1
+out complex64 1,4 : 4037ff15 402f55e6 3d790e38 3f9aead9 bf725146 bfcde12a 40896398 3dea786e
 """

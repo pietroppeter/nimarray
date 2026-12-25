@@ -260,6 +260,26 @@ proc analyticSignal*(Xf: Array): Array {.canFail.} =
   result[…, 1 .. n div 2 - 1] *= 2.0
   result[…, n div 2 + 1 .. ^1] = 0.0
 
+# formula: low-pass
+proc lowPass*(w: Array): Array {.canFail.} =
+  let s = 1'j * w
+  result = abs(1 / (1 + s))
+
+# formula: roots-of-unity
+proc rootsOfUnity*(n: Array): Array {.canFail.} =
+  let k = arange(toInt(n), backend = backend(n))
+  result = exp(2'j * pi * k / n)
+
+# formula: fourier-by-definition
+proc fourierByDefinition*(x: Array): Array {.canFail.} =
+  let n = arange(size(x), backend = backend(x))
+  let turns = exp(-2'j * pi * (n[_, newaxis] * n) / size(x))
+  result = sum(turns * x, axis = 1)
+
+# formula: cross-spectrum
+proc crossSpectrum*(X, Y: Array): Array {.canFail.} =
+  result = mean(conj(X) * Y, axis = 0)
+
 # ---- By name
 
 proc writes*(name: string): bool =
@@ -326,4 +346,8 @@ proc compute*(name: string; x: seq[Array]; known: var bool): Array {.canFail.} =
   elif name == "last-axis-steps": result = lastAxisSteps(x[0])
   elif name == "columns-of-points": result = columnsOfPoints(x[0])
   elif name == "analytic-signal": result = analyticSignal(x[0])
+  elif name == "low-pass": result = lowPass(x[0])
+  elif name == "roots-of-unity": result = rootsOfUnity(x[0])
+  elif name == "fourier-by-definition": result = fourierByDefinition(x[0])
+  elif name == "cross-spectrum": result = crossSpectrum(x[0], x[1])
   else: known = false

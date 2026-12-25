@@ -627,4 +627,14 @@ in x float64 2,3 : 3ff1b0afc9c3002a bfaec44533e326c0 bfeb49aa6bf4959c bffdd2b59b
 in repeats int64 2 : 3 2
 arg axis int 0
 out float64 5,3 : 3ff1b0afc9c3002a bfaec44533e326c0 bfeb49aa6bf4959c 3ff1b0afc9c3002a bfaec44533e326c0 bfeb49aa6bf4959c 3ff1b0afc9c3002a bfaec44533e326c0 bfeb49aa6bf4959c bffdd2b59bcaee46 bfe21daab94108ac bfffc27f239c3538 bffdd2b59bcaee46 bfe21daab94108ac bfffc27f239c3538
+case complex128/n5
+tol 0
+in x complex128 4 : bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20
+arg repeats int 2
+out complex128 8 : bff439a4e199abe6 bfceecfc02d08ee0 bff439a4e199abe6 bfceecfc02d08ee0 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3ff7e9cb0e76bd0c 3ff3426ae2981ec6 3fe5b803f8d8817c bffa80de59fcb540 3fe5b803f8d8817c bffa80de59fcb540 bffec34a412bab28 bfe2c67cc57f5e20 bffec34a412bab28 bfe2c67cc57f5e20
+case complex64/n5
+tol 0
+in x complex64 4 : bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3f13ea0a 3f4effdd bffe0346 bf459c5a
+arg repeats int 2
+out complex64 8 : bd6fe614 bfe8fa4f bd6fe614 bfe8fa4f 3fc0f64e bfa6164d 3fc0f64e bfa6164d 3f13ea0a 3f4effdd 3f13ea0a 3f4effdd bffe0346 bf459c5a bffe0346 bf459c5a
 """

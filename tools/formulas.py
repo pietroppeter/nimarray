@@ -39,15 +39,16 @@ SCIPY = "4164158"
 FORMULAS = []
 
 
-def formula(name, title, source, inputs, tol=0, link=""):
+def formula(name, title, source, inputs, tol=0, link="", whole=0):
     """Registers a formula. `inputs` maps each argument to a function of a seeded generator;
     `tol` is how many units in the last place nimarray may be away: 4 for a formula with a
     matrix product, an `exp` or a `log`, as the referee gives those functions (decision 0009),
-    and 0, the same bits, for the others. What was measured is in
+    and 0, the same bits, for the others; `whole` is the same for a formula whose answer is
+    complex, in epsilons of the modulus (decision 0052). What was measured is in
     docs/devlog/data/how_array_formulas_are_written/tolerances.txt."""
     def register(f):
         FORMULAS.append({"name": name, "title": title, "source": source, "link": link,
-                         "inputs": inputs, "tol": tol, "f": f})
+                         "inputs": inputs, "tol": tol, "whole": whole, "f": f})
         return f
     return register
 
@@ -65,6 +66,10 @@ def sp(path, line):
 
 def normal(*shape):
     return lambda r: np.round(r.uniform(-2.0, 2.0, size=shape), 3)
+
+
+def complex_normal(*shape):
+    return lambda r: np.round(r.uniform(-2.0, 2.0, size=shape), 3) + 1j * np.round(r.uniform(-2.0, 2.0, size=shape), 3)
 
 
 def positive(*shape):
@@ -502,6 +507,34 @@ def signature(f) -> str:
     return ", ".join(inspect.signature(f).parameters)
 
 
+@formula("low-pass", "How much of each frequency a low-pass filter lets through", "SciPy, `scipy.signal.freqs`",
+         {"w": positive(8)}, tol=4, link=sp("signal/_filter_design.py", 245))
+def low_pass(w):
+    s = 1j * w
+    return np.abs(1 / (1 + s))
+
+
+@formula("roots-of-unity", "Points spread evenly on a circle", "a textbook; the angles of `scipy.signal.czt`",
+         {"n": number(5.0)}, whole=4)
+def roots_of_unity(n):
+    k = np.arange(n)
+    return np.exp(2j * np.pi * k / n)
+
+
+@formula("fourier-by-definition", "A Fourier transform, by its definition", "a textbook",
+         {"x": normal(8)}, whole=16)
+def fourier_by_definition(x):
+    n = np.arange(len(x))
+    turns = np.exp(-2j * np.pi * (n[:, None] * n) / len(x))
+    return (turns * x).sum(axis=1)
+
+
+@formula("cross-spectrum", "The cross spectrum of two signals, averaged over windows", "SciPy, `scipy.signal.csd`",
+         {"X": complex_normal(6, 5), "Y": complex_normal(6, 5)}, whole=4, link=sp("signal/_spectral_py.py", 934))
+def cross_spectrum(X, Y):
+    return (np.conj(X) * Y).mean(axis=0)
+
+
 def build():
     cases, about = [], []
     for item in FORMULAS:
@@ -509,7 +542,7 @@ def build():
         args = {name: make(r) for name, make in item["inputs"].items()}
         with np.errstate(all="ignore"):
             out = item["f"](*[np.array(v, copy=True) for v in args.values()])
-        lines = [f"case {item['name']}", f"tol {item['tol']}"]
+        lines = [f"case {item['name']}", f"tol {item['tol']}"] + ([f"whole {item['whole']}"] if item["whole"] else [])
         lines += [f"in {name} {array_text(value)}" for name, value in args.items()]
         lines.append(f"out {array_text(out)}")
         cases.extend(lines)

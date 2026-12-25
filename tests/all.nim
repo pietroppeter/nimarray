@@ -14,6 +14,7 @@ import test_functions
 import test_operators
 import test_indexing
 import test_elementwise
+import test_complex
 import test_shapes
 import test_referee
 import test_formulas
@@ -23,4 +24,4 @@ import test_random
 import test_reuse
 import test_tape
 
-echo "ok: 19 test files"
+echo "ok: 20 test files"

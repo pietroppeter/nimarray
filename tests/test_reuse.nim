@@ -324,6 +324,42 @@ proc runsOfThree() {.canFail.} =
   none += none
   assert size(none + none * none) == 0
 
+proc says(x: Array; text: string): bool {.canFail.} = $values(x) == text
+
+proc complexOnes() {.canFail.} =
+  ## The parts of a complex array are views of its numbers, one float in two.
+  let z = complex(asarray(@[1.0, 2.0, 3.0]), asarray(@[10.0, 20.0, 30.0]))
+  let one = complex(asarray(@[1.0]), asarray(@[5.0]))
+  block:                                        # a part of an array that has a name
+    let t = z + z
+    let e = real(t) + real(z)
+    let f = imag(t) - 1.0
+    assert says(e, "[3.0, 6.0, 9.0]") and says(f, "[19.0, 39.0, 59.0]")
+    assert same(real(t), [2.0, 4.0, 6.0]) and same(imag(t), [20.0, 40.0, 60.0])
+  block:                                        # parts of one that has none, both in a sum
+    assert says(real(z + z) + imag(z + z), "[22.0, 44.0, 66.0]")
+    assert says(real(one + one) * 3.0, "[6.0]") and same(imag(one), [5.0])
+    assert says(maximum(real(z), real(z) + imag(z)), "[11.0, 22.0, 33.0]")
+  block:                                        # a complex sum, lent and used again
+    let t = z + z
+    let e = t + z * 2.0 - t
+    assert same(real(e), [2.0, 4.0, 6.0]) and same(imag(t), [20.0, 40.0, 60.0])
+  block:                                        # in place: over the whole, over one part
+    let t = copy(z)
+    let u = t
+    t += z
+    t -= 1.0
+    assert same(real(u), [1.0, 3.0, 5.0]) and same(imag(u), [20.0, 40.0, 60.0])
+    var re = real(t)
+    re += imag(t)                               # the other half of the same numbers
+    assert same(real(u), [21.0, 43.0, 65.0]) and same(imag(u), [20.0, 40.0, 60.0])
+    var im = imag(t)
+    im *= 0.5
+    assert same(real(u), [21.0, 43.0, 65.0]) and same(imag(u), [10.0, 20.0, 30.0])
+    t[1 .. 2] += t[0 .. 1]                      # numbers it is about to write
+    assert same(real(u), [21.0, 64.0, 108.0]) and same(imag(u), [10.0, 30.0, 50.0])
+  assert same(real(z), [1.0, 2.0, 3.0]) and same(imag(z), [10.0, 20.0, 30.0])
+
 proc run() {.canFail.} =
   let a = asarray(@[1.0, 2.0, 3.0])
   named(a)
@@ -337,6 +373,7 @@ proc run() {.canFail.} =
   widths()
   isOver(a)
   runsOfThree()
+  complexOnes()
   assert same(a, [1.0, 2.0, 3.0])
 
 when failuresCanBeCaught:

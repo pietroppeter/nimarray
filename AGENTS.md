@@ -95,6 +95,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/referee.nim` reads the files and compares; `tools/conformance.nim` runs every case
   the library can answer on every backend, through the one array type, and checks the
   promotion table against NumPy's `result_type`.
+- **A complex case is compared whole** (decision 0052): `whole` in a case is how many epsilons of its modulus
+  the answer may be away, beside `tol` for real numbers. The complex cases are in
+  `tools/reference_complex.py`, which `tools/reference.py` runs in a process of its own with some of
+  the processor's instructions turned off: NumPy's complex product changes with the processor,
+  and only without them it is the textbook formula, the same bits everywhere.
 - **Cases before code.** A step that builds a function first adds its cases to
   `tools/reference.py` and commits the files it writes, then writes the function against them.
   A function is done when difftest finds NumPy's values on the three targets; its row in
@@ -212,6 +217,22 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   strides and ends with `fresh(buffer, shape, order)`. `reference/orders.nim` (written by
   `uv run tools/orders.py`) has NumPy's strides for 700 operations on views, and
   `tests/test_orders.nim` compares them.
+- **Complex numbers** (decisions 0052 and 0056, both proposed). The buffer of a complex array is a float buffer, real part,
+  imaginary part; the array has its own dtype beside the buffer's, and its shape, strides and
+  offset count complex numbers. In `cpu.nim`, what treats the two parts alike (add, negate, copy, write,
+  join, take) turns the array into floats with one more axis of 2 (`asPairs`, `fromPairs`) and uses the
+  loops there are; what does not has a loop in `complexTrio`. `real` and `imag` are `part`, a view.
+  - The arithmetic is in `complexkernels.nim`, ported from NumPy, for arrays and for one number alike;
+    `std/complex` gives only the type, `Complex[float]`. `compat/contraction.nim` keeps C from fusing a
+    product and a sum.
+  - A short loop is written on the parts (`xre(i)`, `xim(i)`, `opair`), not on a `Number`: in a browser each `Number`
+    is an object made and thrown away, and a product took 300 ns instead of 18.
+  - Complex numbers have no order. `supports` (`ops.nim`) says which operations they lack, and `refusal` and
+    `castRefusal` hold the two messages: those three are the place to change if Pietro decides otherwise.
+  - One number is typed `1 + 2'j`; `complexnumbers.nim` has what a program does with it.
+- **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
+  without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
+  compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
 - One element is a `Scalar` (`src/nimarray/scalars.nim`; decision 0022), read and written
   with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is
   for a whole array entering or leaving a backend.
@@ -260,7 +281,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   time: `int8`, `uint16` and `float32` make `float32`, and pair by pair they make `float64`.
 - `src/nimarray/limits.nim` has what a program asks of a dtype (`finfo`, `iinfo`, `resultType`
   with arrays and numbers) and of the library (`arrayNamespaceInfo()`). **A step that adds what
-  `capabilities` or `dtypes` deny today** (complex numbers) changes
+  `capabilities` or `dtypes` deny today** changes
   their answers in the same pull request.
 - **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
   includes its end, `^1` is the last, `_` a whole axis or the open end of a range (`1 .. _`), a step goes after a bar, a negative
@@ -489,6 +510,8 @@ src/nimarray/           the library; version.nim has the version
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
   backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
   kernels.nim           each operation on one number, with NumPy's answers
+  complexkernels.nim    the same for complex numbers (ported)
+  complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
@@ -511,6 +534,7 @@ formulas/               real formulas: formulas.nim (in nimarray), formulas.json
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
+  reference_complex.py  the cases of complex numbers, run by reference.py in a process of its own
   chains.py             asks NumPy and writes reference/chains.nim (uv)
   orders.py             asks NumPy and writes reference/orders.nim (uv)
   formulas.py           the formulas in NumPy: asks for their values, writes reference/formulas.nim and formulas/formulas.json (uv)

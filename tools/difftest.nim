@@ -85,6 +85,29 @@ proc selfTest*(): int =
   off.f[0] = float64FromHex("3fd3333333333332", ok)
   v = compare(loose, off)
   check(not v.ok and v.maxUlp == 2.0, "two ulp are caught when one is allowed", result)
+  # a complex number is near another when the two are near, whatever its smaller part says
+  let pair = parseReference("nimarray-reference 1\nfunction exp\ncase z\ntol 0\nwhole 2\n" &
+    "arg by complex 3ff0000000000000 8000000000000000\n" &
+    "out complex128 2 : 3ff0000000000000 3c90000000000000 bff0000000000000 0000000000000000\n")
+  check(pair.problems.len == 0 and pair.cases.len == 1 and pair.cases[0].whole == 2 and
+        pair.cases[0].args[0].floatValue == 1.0 and sameBits(pair.cases[0].args[0].imagValue, -0.0),
+        "complex numbers are read", result)
+  if pair.cases.len == 1:
+    let z = pair.cases[0]
+    check(compare(z, z.expected).ok, "a complex answer passes against itself", result)
+    var near = z.expected
+    near.f[1] = 0.0
+    check(compare(z, near).ok, "a small part far off passes beside a large one", result)
+    near.f[1] = 1.0e-15
+    check(not compare(z, near).ok, "a number five epsilons away is caught when two are allowed", result)
+    near = z.expected
+    near.f[3] = -0.0
+    check(not compare(z, near).ok, "the sign of a zero part is caught: it says the side of a cut", result)
+    var strict = z
+    strict.whole = 0
+    near = z.expected
+    near.f[1] = 0.0
+    check(not compare(strict, near).ok, "without the tolerance the same bits are wanted", result)
   # integers
   let ints = parseReference("nimarray-reference 1\nfunction add\ncase i\ntol 0\n" &
     "out int64 2 : 9223372036854775807 -9223372036854775808\n")

@@ -8,7 +8,7 @@ include nimarray/compat/canfail
 
 type Program = enum
   pChain, pTwice, pShared, pStretched, pTransposed, pTurnedOnce, pMixed, pChosen, pBools, pSmall,
-  pOneItem, pMasked, pManySums
+  pOneItem, pMasked, pManySums, pComplex, pParts
 
 proc counted(shape: seq[int]; backend: Backend): Array {.canFail.} =
   var n = 1
@@ -45,6 +45,12 @@ proc answer(p: Program; n: int; backend: Backend): Array {.canFail.} =
     c[c > 1.0] = 0.0
     result = before * c + c
   of pManySums: result = sum(a * b + 1.0) + sum(b * b - a) + variance(a * a)
+  of pComplex:
+    let z = complex(a, b)
+    result = z * z + z - conj(z) * 2.0
+  of pParts:
+    let z = complex(a, b) + 1.0
+    result = real(z) * imag(z) + real(z * z)
 
 proc sameNumbers(x, y: Array): bool {.canFail.} =
   result = dtype(x) == dtype(y) and shape(x) == shape(y)

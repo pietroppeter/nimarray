@@ -10,14 +10,14 @@ type
     uNegative, uAbs, uSqrt, uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos, uLogicalNot,
     uRound, uIsnan, uIsfinite, uIsinf, uSignbit, uSign, uTan, uAsin, uAcos, uAtan, uSinh, uCosh,
     uTanh, uAsinh, uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uBitwiseInvert,
-    uPositive
+    uPositive, uReciprocal, uConj, uReal, uImag
 
   BinaryOp* = enum
     ## The elementwise functions of two arrays.
     bAdd, bSubtract, bMultiply, bDivide, bFloorDivide, bRemainder, bEqual, bLess, bLessEqual,
     bLogicalAnd, bLogicalOr, bLogicalXor, bMaximum, bMinimum, bPow, bAtan2, bHypot, bLogaddexp,
     bCopysign, bNextafter, bBitwiseAnd, bBitwiseOr, bBitwiseXor, bBitwiseLeftShift,
-    bBitwiseRightShift
+    bBitwiseRightShift, bComplex
 
   ReduceOp* = enum
     ## The functions that fold an axis into one item: what a backend is asked for a reduction
@@ -68,6 +68,10 @@ proc name*(op: UnaryOp): string =
   of uLog10: result = "log10"
   of uBitwiseInvert: result = "bitwise_invert"
   of uPositive: result = "positive"
+  of uReciprocal: result = "reciprocal"
+  of uConj: result = "conj"
+  of uReal: result = "real"
+  of uImag: result = "imag"
 
 proc name*(op: BinaryOp): string =
   ## The standard's name of the function.
@@ -97,6 +101,7 @@ proc name*(op: BinaryOp): string =
   of bBitwiseXor: result = "bitwise_xor"
   of bBitwiseLeftShift: result = "bitwise_left_shift"
   of bBitwiseRightShift: result = "bitwise_right_shift"
+  of bComplex: result = "complex"
 
 proc name*(op: ReduceOp): string =
   ## The standard's name of the reduction.
@@ -177,7 +182,8 @@ proc isPlain*(op: BinaryOp; d: DType): bool =
 
 proc operandDType*(op: BinaryOp; d: DType): DType =
   ## The dtype two arrays are converted to before `op`, when they promote to `d`: `d` itself,
-  ## and `float64` for a division of integers or bools, which NumPy answers with floats.
+  ## and `float64` for a division of integers or bools, which NumPy answers with floats, and for
+  ## the parts of a complex number, which are floats.
   ##
   ## ```nim
   ## echo operandDType(bDivide, dtInt8), " ", operandDType(bDivide, dtFloat32), " ", operandDType(bAdd, dtInt8)
@@ -185,7 +191,7 @@ proc operandDType*(op: BinaryOp; d: DType): DType =
   ## ```text
   ## dtFloat64 dtFloat32 dtInt8
   ## ```
-  if op == bDivide and (d == dtBool or isInteger(d)): result = dtFloat64
+  if (op == bDivide or op == bComplex) and (d == dtBool or isInteger(d)): result = dtFloat64
   else: result = d
 
 const negativePower* = "an integer to a negative power is not an integer: write a float, x ^ -1.0"
@@ -193,42 +199,82 @@ const negativePower* = "an integer to a negative power is not an integer: write 
   ## an error too).
 
 proc supports*(op: UnaryOp; d: DType): bool =
-  ## Whether a backend is asked for `op` on the dtype. It is the standard's rule, but for
-  ## complex numbers, which are not here yet. For two arrays, the dtype is the one after
-  ## promotion (`operandDType`).
+  ## Whether a backend is asked for `op` on the dtype: the standard's rule. For two arrays,
+  ## the dtype is the one after promotion (`operandDType`).
   ##
   ## ```nim
   ## echo supports(uSqrt, dtFloat32), " ", supports(uSqrt, dtInt32)
   ## echo supports(bFloorDivide, dtInt8), " ", supports(bLogicalAnd, dtInt8)
+  ## echo supports(bAdd, dtComplex128), " ", supports(bLess, dtComplex128)
   ## ```
   ## ```text
   ## true false
   ## true false
+  ## true false
   ## ```
   case op
-  of uNegative, uPositive, uAbs: result = isInteger(d) or isRealFloat(d)
+  of uNegative, uPositive, uAbs, uRound, uSign: result = isNumeric(d)
   of uSqrt, uExp, uLog, uSin, uCos, uTan, uAsin, uAcos, uAtan, uSinh, uCosh, uTanh, uAsinh,
-     uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uSignbit: result = isRealFloat(d)
-  of uFloor, uCeil, uTrunc, uSign: result = isInteger(d) or isRealFloat(d)
+     uAcosh, uAtanh, uExpm1, uLog1p, uLog2, uLog10, uReciprocal: result = isRealFloat(d) or isComplex(d)
+  of uSignbit: result = isRealFloat(d)
+  of uFloor, uCeil, uTrunc: result = isInteger(d) or isRealFloat(d)
   of uBitwiseInvert: result = d == dtBool or isInteger(d)
   of uLogicalNot: result = d == dtBool
-  of uRound: result = isInteger(d) or isRealFloat(d)
-  of uIsnan, uIsfinite, uIsinf: result = d == dtBool or isInteger(d) or isRealFloat(d)
+  of uIsnan, uIsfinite, uIsinf: result = true
+  of uConj, uReal, uImag: result = isComplex(d)
 
 proc supports*(op: BinaryOp; d: DType): bool =
   ## Whether a backend is asked for `op` on two arrays of the dtype (after promotion).
   case op
-  of bAdd, bSubtract, bMultiply, bFloorDivide, bRemainder, bPow: result = isInteger(d) or isRealFloat(d)
-  of bEqual, bLess, bLessEqual: result = d == dtBool or isInteger(d) or isRealFloat(d)
-  of bDivide, bAtan2, bHypot, bLogaddexp, bCopysign, bNextafter: result = isRealFloat(d)
+  of bAdd, bSubtract, bMultiply, bPow: result = isNumeric(d)
+  of bFloorDivide, bRemainder: result = isInteger(d) or isRealFloat(d)
+  of bEqual: result = true
+  of bLess, bLessEqual: result = not isComplex(d)                # they have no order
+  of bDivide: result = isRealFloat(d) or isComplex(d)
+  of bAtan2, bHypot, bLogaddexp, bCopysign, bNextafter, bComplex: result = isRealFloat(d)
   of bBitwiseAnd, bBitwiseOr, bBitwiseXor: result = d == dtBool or isInteger(d)
   of bBitwiseLeftShift, bBitwiseRightShift: result = isInteger(d)
   of bLogicalAnd, bLogicalOr, bLogicalXor: result = d == dtBool
-  of bMaximum, bMinimum: result = d == dtBool or isInteger(d) or isRealFloat(d)
+  of bMaximum, bMinimum: result = not isComplex(d)
 
 proc supports*(op: ReduceOp; d: DType): bool =
-  ## Whether nimarray has the reduction for the dtype today: every dtype but the complex ones.
-  result = kind(d) != dkComplex
+  ## Whether there is such a reduction of the dtype: a complex number is never the largest.
+  result = not isComplex(d) or (op != rMax and op != rMin)
+
+proc refusal*(what: string; d: DType): string =
+  ## What a backend says when it refuses the operation called `what` on a dtype. For the ones
+  ## that need an order, which complex numbers do not have (decision 0052), it says what to
+  ## write instead.
+  ##
+  ## ```nim
+  ## echo refusal("sort", dtComplex128)
+  ## ```
+  ## ```text
+  ## sort of complex128: complex numbers have no order. Say which number is meant: abs(z) or real(z)
+  ## ```
+  if isComplex(d) and (what == "less" or what == "less_equal" or what == "maximum" or what == "minimum" or
+                       what == "max" or what == "min" or what == "sort" or what == "argsort" or
+                       what == "searchsorted"):
+    result = what & " of " & name(d) & ": complex numbers have no order. Say which number is meant: abs(z) or real(z)"
+  else: result = what & " is not here for " & name(d)
+
+proc castRefusal*(source, to: DType): string =
+  ## What a backend says when it refuses to cast complex numbers to real ones, which would drop
+  ## half of each without a word (decision 0052); empty when there is nothing to refuse. To
+  ## bool is no loss of that kind: whether the number is not zero.
+  ##
+  ## ```nim
+  ## echo castRefusal(dtComplex128, dtFloat64)
+  ## echo castRefusal(dtFloat64, dtComplex128).len
+  ## ```
+  ## ```text
+  ## complex128 to float64 would drop the imaginary part: say which number is meant, real(z), imag(z) or abs(z)
+  ## 0
+  ## ```
+  result = ""
+  if isComplex(source) and not isComplex(to) and to != dtBool:
+    result = name(source) & " to " & name(to) &
+             " would drop the imaginary part: say which number is meant, real(z), imag(z) or abs(z)"
 
 proc resultDType*(op: BinaryOp; d: DType): DType =
   ## The dtype of the answer for two arrays of dtype `d`: a bool for a comparison.
@@ -240,19 +286,22 @@ proc resultDType*(op: BinaryOp; d: DType): DType =
   ## dtInt8 dtBool
   ## ```
   if isComparison(op): result = dtBool
+  elif op == bComplex: result = complexDType(d)
   else: result = d
 
 proc resultDType*(op: UnaryOp; d: DType): DType =
   ## The dtype of the answer of a function of one array of dtype `d`: a bool for a question
-  ## (`isnan`, `signbit`: see `isQuestion`), `d` for the others.
+  ## (`isnan`, `signbit`: see `isQuestion`), the float of the parts for the modulus and the
+  ## parts of a complex number, `d` for the others.
   ##
   ## ```nim
-  ## echo resultDType(uIsnan, dtFloat32), " ", resultDType(uSqrt, dtFloat32)
+  ## echo resultDType(uIsnan, dtFloat32), " ", resultDType(uSqrt, dtFloat32), " ", resultDType(uAbs, dtComplex64)
   ## ```
   ## ```text
-  ## dtBool dtFloat32
+  ## dtBool dtFloat32 dtFloat32
   ## ```
   if isQuestion(op): result = dtBool
+  elif op == uAbs or op == uReal or op == uImag: result = realDType(d)
   else: result = d
 
 proc resultDType*(op: ReduceOp; d: DType): DType =

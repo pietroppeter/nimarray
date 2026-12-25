@@ -15,9 +15,11 @@ proc isReduced[B: Reduced](a: B): bool = true
 proc isArranged[B: Arranged](a: B): bool = true
 proc isMultiplied[B: Multiplied](a: B): bool = true
 proc isMasked[B: Masked](a: B): bool = true
+proc isReused[B: Reused](a: B): bool = true
 assert isStored(emptyCpuArray()) and isElementwise(emptyCpuArray()) and isIndexed(emptyCpuArray())
 assert isViewed(emptyCpuArray()) and isShaped(emptyCpuArray()) and isReduced(emptyCpuArray())
 assert isArranged(emptyCpuArray()) and isMultiplied(emptyCpuArray()) and isMasked(emptyCpuArray())
+assert isReused(emptyCpuArray())
 assert isStored(emptyTapeArray()) and isElementwise(emptyTapeArray())
 assert isShaped(emptyTapeArray()) and isReduced(emptyTapeArray())
 assert isArranged(emptyTapeArray()) and isMultiplied(emptyTapeArray()) and isMasked(emptyTapeArray())

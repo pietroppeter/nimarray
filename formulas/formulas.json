@@ -480,6 +480,42 @@
    "arguments": "Xf",
    "numpy": "n = Xf.shape[-1]\nXf[..., 1: n // 2] *= 2.0\nXf[..., n // 2 + 1:] = 0.0\nreturn Xf",
    "tol": 0
+  },
+  {
+   "name": "low-pass",
+   "title": "How much of each frequency a low-pass filter lets through",
+   "source": "SciPy, `scipy.signal.freqs`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/signal/_filter_design.py#L245",
+   "arguments": "w",
+   "numpy": "s = 1j * w\nreturn np.abs(1 / (1 + s))",
+   "tol": 4
+  },
+  {
+   "name": "roots-of-unity",
+   "title": "Points spread evenly on a circle",
+   "source": "a textbook; the angles of `scipy.signal.czt`",
+   "link": "",
+   "arguments": "n",
+   "numpy": "k = np.arange(n)\nreturn np.exp(2j * np.pi * k / n)",
+   "tol": 0
+  },
+  {
+   "name": "fourier-by-definition",
+   "title": "A Fourier transform, by its definition",
+   "source": "a textbook",
+   "link": "",
+   "arguments": "x",
+   "numpy": "n = np.arange(len(x))\nturns = np.exp(-2j * np.pi * (n[:, None] * n) / len(x))\nreturn (turns * x).sum(axis=1)",
+   "tol": 0
+  },
+  {
+   "name": "cross-spectrum",
+   "title": "The cross spectrum of two signals, averaged over windows",
+   "source": "SciPy, `scipy.signal.csd`",
+   "link": "https://github.com/scipy/scipy/blob/4164158/scipy/signal/_spectral_py.py#L934",
+   "arguments": "X, Y",
+   "numpy": "return (np.conj(X) * Y).mean(axis=0)",
+   "tol": 0
   }
  ]
 }

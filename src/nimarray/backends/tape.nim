@@ -353,10 +353,12 @@ proc unary*(op: UnaryOp; a: TapeArray): TapeArray {.canFail.} =
   ## [-1.0, -2.0]
   ## ```
   refuseStale(a)
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
   let s = newStep(skUnary, @[a.step], resultDType(op, dtype(a)), shape(a))
   s.unaryOp = op
   result = recorded(a, s)
+  # on the CPU backend the parts of a complex number are read where they are
+  if op == uReal or op == uImag: partOf(result, a)
 
 proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   ## Records `op` on two arrays.
@@ -373,7 +375,7 @@ proc binary*(op: BinaryOp; a, b: TapeArray): TapeArray {.canFail.} =
   # what the kernels would refuse when the tape runs is refused when it is recorded
   if dtype(a) != dtype(b):
     fail(name(op) & " of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
   let s = newStep(skBinary, @[a.step, b.step], resultDType(op, dtype(a)), broadcastShapes(shape(a), shape(b)))
   s.binaryOp = op
   result = recorded(a, s)
@@ -403,6 +405,8 @@ proc astype*(a: TapeArray; to: DType; copy: bool): TapeArray {.canFail.} =
   refuseStale(a)
   if dtype(a) == to:
     return (if copy: copy(a) else: a)
+  let refused = castRefusal(dtype(a), to)
+  if refused.len > 0: fail(refused)
   result = recorded(a, newStep(skCast, @[a.step], to, shape(a)))
 
 # ---- The steps the CPU backend runs
@@ -462,7 +466,7 @@ proc reduce*(op: ReduceOp; a: TapeArray; axes: seq[int]; keepdims: bool): TapeAr
   ## ```text
   ## @[2] [4, 6]
   ## ```
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
   let shape = reducedShape(shape(a), axesOf(axes, shape(a).len), keepdims)
   if (op == rMax or op == rMin) and size(shape(a)) == 0 and size(shape) > 0:
     fail(name(op) & " of no item: an empty array has no largest and no smallest")
@@ -478,7 +482,7 @@ proc scan*(op: ReduceOp; a: TapeArray; axis: int): TapeArray {.canFail.} =
   ## [1, 3, 6]
   ## ```
   if op != rSum and op != rProd: fail("a running " & name(op) & " is not here")
-  if not supports(op, dtype(a)): fail(name(op) & " is not here for " & name(dtype(a)))
+  if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
   if shape(a).len == 0: fail("a running " & name(op) & " of an array with no axis")
   discard axisIndex(axis, shape(a).len)
   result = record(cScan, @[a], @[axis], false, op, resultDType(op, dtype(a)), shape(a))
@@ -524,6 +528,7 @@ proc sort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} =
   ## [1, 2, 3]
   ## ```
   if shape(a).len == 0: fail("a sort of an array with no axis")
+  if isComplex(dtype(a)): fail(refusal("sort", dtype(a)))
   discard axisIndex(axis, shape(a).len)
   result = record(cSort, @[a], @[axis], descending, rSum, dtype(a), shape(a))
 
@@ -537,6 +542,7 @@ proc argsort*(a: TapeArray; axis: int; descending: bool): TapeArray {.canFail.} 
   ## [1, 2, 0]
   ## ```
   if shape(a).len == 0: fail("a sort of an array with no axis")
+  if isComplex(dtype(a)): fail(refusal("argsort", dtype(a)))
   discard axisIndex(axis, shape(a).len)
   result = record(cArgsort, @[a], @[axis], descending, rSum, dtInt64, shape(a))
 
@@ -552,6 +558,7 @@ proc search*(a, probes: TapeArray; right: bool): TapeArray {.canFail.} =
   if shape(a).len != 1: fail("searchsorted in an array with " & $shape(a).len & " axes: it takes one")
   if dtype(a) != dtype(probes):
     fail("searchsorted of " & name(dtype(a)) & " and " & name(dtype(probes)) & " without promotion")
+  if isComplex(dtype(a)): fail(refusal("searchsorted", dtype(a)))
   result = record(cSearch, @[a, probes], @[], right, rSum, dtInt64, shape(probes))
 
 proc matrixProduct*(a, b: TapeArray): TapeArray {.canFail.} =

@@ -20,8 +20,11 @@ moves, or when a function gets new cases, and commit what changed.
 from __future__ import annotations
 
 import itertools
+import json
 import math
+import os
 import pathlib
+import subprocess
 import sys
 import warnings
 
@@ -82,6 +85,8 @@ def argument_text(name: str, value) -> str:
         return f"arg {name} int {value}"
     if isinstance(value, float):
         return f"arg {name} float {tokens(np.float64(value))[0]}"
+    if isinstance(value, complex):
+        return f"arg {name} complex {' '.join(tokens(np.complex128(value)))}"
     if isinstance(value, tuple) and all(isinstance(v, int) for v in value):
         return f"arg {name} ints {shape_text(value)}"
     if isinstance(value, str):
@@ -158,22 +163,23 @@ class Cases:
     def __init__(self):
         self.by_function: dict[str, list[str]] = {}
 
-    def add(self, function: str, label: str, args: dict, tol: int = 0):
+    def add(self, function: str, label: str, args: dict, tol: int = 0, whole: int = 0):
         """Calls NumPy and records the call. `tol` is how many units in the last place an
-        implementation may be away (0: the same bits; decision 0009)."""
+        implementation may be away (0: the same bits; decision 0009), `whole` how many epsilons of
+        its modulus a complex number may be (decision 0052)."""
         positional = [v for k, v in args.items() if not k.startswith("=")]
         keywords = {k[1:]: v for k, v in args.items() if k.startswith("=")}
         with np.errstate(all="ignore"):
             out = getattr(np, function)(*positional, **keywords)
-        lines = [f"case {label}", f"tol {tol}"]
+        lines = [f"case {label}", f"tol {tol}"] + ([f"whole {whole}"] if whole else [])
         lines += [argument_text(k.lstrip("="), v) for k, v in args.items()]
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
 
-    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0):
+    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0, whole: int = 0):
         """Records a call that is not one NumPy function: `out` is what NumPy returned for it.
         For a slice, which Python writes with brackets, and a power, which it writes `**`."""
-        lines = [f"case {label}", f"tol {tol}"]
+        lines = [f"case {label}", f"tol {tol}"] + ([f"whole {whole}"] if whole else [])
         lines += [argument_text(k, v) for k, v in args.items()]
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
@@ -452,10 +458,10 @@ def build_casting(c: Cases):
     about = np.__array_namespace_info__()
     for kind, dt in about.default_dtypes().items():
         c.add_call("default_dtypes", kind.replace(" ", "-"), {"kind": kind.replace(" ", "-")}, np.empty(0, dtype=dt))
-    for kind in ["bool", "signed integer", "unsigned integer", "integral", "real floating"]:
-        # one bool per real dtype, in the order of DTYPES
+    for kind in ["bool", "signed integer", "unsigned integer", "integral", "real floating", "complex floating", "numeric"]:
+        # one bool per dtype, in the order of DTYPES
         names = about.dtypes(kind=kind)
-        c.add_call("dtypes", kind.replace(" ", "-"), {"kind": kind.replace(" ", "-")}, np.array([d in names for d in real]))
+        c.add_call("dtypes", kind.replace(" ", "-"), {"kind": kind.replace(" ", "-")}, np.array([d in names for d in DTYPES]))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1702,6 +1708,15 @@ def index_text(functions: list[str]) -> str:
     return "\n".join(out) + "\n"
 
 
+def complex_cases() -> dict[str, list[str]]:
+    """The cases of tools/reference_complex.py, which says why they need a process of their own."""
+    import reference_complex
+    env = dict(os.environ, NPY_DISABLE_CPU_FEATURES=reference_complex.WITHOUT)
+    script = pathlib.Path(__file__).with_name("reference_complex.py")
+    done = subprocess.run([sys.executable, "-W", "ignore", str(script)], env=env, stdout=subprocess.PIPE, text=True, check=True)
+    return json.loads(done.stdout)
+
+
 def main() -> int:
     warnings.simplefilter("ignore", RuntimeWarning)   # a mean of nothing, a float32 that overflows
     check = "--check" in sys.argv[1:]
@@ -1710,6 +1725,8 @@ def main() -> int:
         print(f"ERROR reference/PIN says NumPy {pinned}, this is NumPy {np.__version__}")
         return 1
     cases = build()
+    for f, lines in complex_cases().items():
+        cases.by_function.setdefault(f, []).extend(lines)
     functions = sorted(cases.by_function)
     files = {f"{f}_values.nim": module_text(f, cases.by_function[f]) for f in functions}
     files["index.nim"] = index_text(functions)
