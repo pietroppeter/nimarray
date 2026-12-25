@@ -7,7 +7,7 @@ import nimarray
 import nimarray/draw
 import ../../examples/scipy/elementwise
 import ../../tools/conformance
-import data/nimarray_0_1/[app, check]
+import data/nimarray_0_1/[app, check, states]
 
 nbInit
 nb.usePost(toc = false)     # the snowflake comes first, then the contents
@@ -70,31 +70,41 @@ nbText: """
 Real snowflakes differ because each falls through its own weather. Here the weather is drawn from a text. Write your name, or anything you like, press *grow*, and watch the crystal that belongs to it. The same text
 always grows the same one.
 
-It is nimarray that grows it: Nim, compiled to JavaScript, running in this page. Each crystal you grow also falls down the page, and after a few of them there is more to press.
+It is nimarray that grows it: Nim, compiled to JavaScript, running in this page. Grow at least three, and compare them.
 """
 
-nbInteractive("flake", firstPanel(), """
-**grow** makes the snowflake of your text. **Nim**, **Nimony** and **NumPy** are three texts to try. **copy its link** gives an address that grows the same crystal for someone else.
-[How it works, line by line](#a-snowflake-line-by-line).
-""")
+nbInteractive("flake", firstPanel(), "[How it grows, line by line](#a-snowflake-line-by-line)")
 
-nbHowMade """
-**1. The weather.** The name becomes a seed, and NumPy's random numbers draw how damp the air is at twelve distances from the centre:
+nbFold "How this picture was made":
+  nbText """
+**1. The weather.** The text becomes a seed, and NumPy's random numbers draw how damp the air is at twelve distances from the centre:
 """ & codeOf("flake.nim", "weatherOf") & """
 
-**2. The growth.** One step, repeated until an arm is near the edge. It is explained below:
+**2. The growth.** One step, repeated until an arm is near the edge. It is explained [below](#a-snowflake-line-by-line):
 """ & codeOf("flake.nim", "around", "grow") & """
+
+In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask for it ([7.2](#what-nimony-asks-for-raises)).
 
 **3. The drawing.** A mask picks the cells of ice, arithmetic on arrays places them, and each becomes a hexagon in one of six shades. The more water it holds, the paler it is:
 """ & codeOf("picture.nim", "ice") & """
 
-In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask for it ([7.2](#what-nimony-asks-for-raises)).
+**4. The fall.** All the flakes in the air are arrays too: where they are, and how near. One step moves them all, sixty times a second.
 
-**4. The falling ones.** They are copies of your crystal. The crystals of a batch are new, on a smaller floor, each with a name nobody typed.
+- **Down**, each keeps its speed. Plate-like crystals do: their speed down changes by 1 to 3% while they fall, their speed sideways by much more.
+- **Sideways**, the wind is Perlin's noise, a random number that changes smoothly, here with the height and the time. So flakes at one height feel the same gust.
+- **Each swings** in its own time, leans into its swing, and turns slowly.
+- **Near flakes** are larger, faster and more solid than far ones.
+""" & codeOf("snowfall.nim", "noise", "swing", "fall") & """
 
+**5. What it can be doing.** These are all its states and what moves it from one to the next. The program asks this table, and the diagram is drawn from it:
+"""
+  nbMermaid diagram(), "The states of the figure at the top. Growing one more crystal is always possible until it snows, and changes the state only where an arrow says so."
+  nbText """
 **References**
 
-- The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005. The changing weather is his idea too. Taking it from a name is ours.
+- The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005. The changing weather is his idea too. Taking it from a text is ours.
+- How crystals fall: Masahiro Kajikawa, [*Observations of the Falling Motion of Plate-Like Snow Crystals, Part I*](https://www.jstage.jst.go.jp/article/jmsj1965/70/1/70_1_1/_article/-char/en), 1992. The unsteady ones swing, or turn in a spiral. We read its abstract.
+- The noise: Ken Perlin, [*Improving Noise*](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), 2002, for the smooth way from one slope to the next.
 """
 
 nbText: """
@@ -243,7 +253,7 @@ The questions are **masks**, arrays of true and false, and `where` chooses with 
 
 ### The weather
 
-A real snowflake falls through changing air, and all its arms meet the same changes. Here the changes come from your name. nimarray has NumPy's
+A real snowflake falls through changing air, and all its arms meet the same changes. Here the changes come from your text. nimarray has NumPy's
 `RandomState`, so the same seed draws the same numbers:
 """
 
@@ -474,7 +484,7 @@ Right now it is evolving a lot, so it is not easy to contribute code.
 
 To start, there is the [user guide](../../guide/), whose examples run in the page, and [Coming from NumPy](../../guide/#coming-from-numpy), on what is spelled differently.
 
-And if you like your snowflake, share its link. Merry Christmas! ❄
+And if you grow a snowflake you like, pass its text on: it grows the same one for everybody. Merry Christmas! ❄
 """
 
 nbText: &"""

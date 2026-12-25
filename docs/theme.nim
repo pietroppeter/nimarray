@@ -285,7 +285,8 @@ figure { margin: 1.4rem 0; }
 figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-top: .6rem; }
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
-figure.diagram pre.drawn { margin: .8rem 0 0; }
+/* a drawing and, under its frame, the code that drew it (nbFigure): a code block like any other */
+figure.diagram + pre.drawn { margin-top: -.9rem; }
 /* a diagram drawn by nimaki (nbMermaid): its --pele-* variables read the tokens of the look */
 .pele {
   --pele-bg: var(--surface); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--neutral-7);
@@ -552,12 +553,17 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .flake .ice5 { fill: var(--photo-light); }
 /* the crystals a reader has grown, falling down the page: small masks cut from the ice, in front of the text and never in its way */
 .snowfall { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
-.snowfall span { position: absolute; top: 0; background: color-mix(in oklab, var(--photo-light) 28%, var(--secondary)); opacity: .85; will-change: transform;
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; animation: snowfall linear forwards; }
-@keyframes snowfall {
-  from { transform: translate3d(0, -6rem, 0) rotate(0); }
-  50% { transform: translate3d(var(--sway), 48vh, 0) rotate(90deg); }
-  to { transform: translate3d(0, 104vh, 0) rotate(180deg); } }
+.snowfall.behind { z-index: -1; }
+.snowfall span { position: absolute; top: 0; left: 0; background: color-mix(in oklab, var(--photo-light) 28%, var(--secondary)); will-change: transform;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+/* the crystals a reader has grown, small and side by side, each with its text */
+.app-flakes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .5rem; margin: .5rem 0; }
+.app-flakes:empty { display: none; }
+.app-flakes figure { margin: 0; min-width: 0; }
+.app-flakes span { display: block; aspect-ratio: 1; background: color-mix(in oklab, var(--photo-dark) 82%, var(--secondary)); }
+.app-flakes i { display: block; width: 100%; height: 100%; background: color-mix(in oklab, var(--photo-light) 85%, var(--secondary)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.app-flakes figcaption { margin: .2rem 0 0; font: 600 .8rem/1.3 var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app form[hidden], .app button[hidden] { display: none; }
 @media print { .snowfall { display: none; } }
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
 /* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */

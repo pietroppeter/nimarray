@@ -87,3 +87,18 @@
   decision: "The post is about 0.1.2, with its three backends."
   kind: steer
   weight: own
+- at: 2026-12-25 17:27
+  phase: 6
+  about: figures
+  context: "The snowflake to press had buttons for three names and for a link, and a line that gave away what comes later. The snow fell in straight lines."
+  decision: "An invitation to grow three, without the spoiler. Each crystal stays below, small and with its text. Letting it snow leaves only a way to stop it or to move it to the background, and stopping starts again. The snow has to fall like snow."
+  kind: design
+  weight: own
+- at: 2026-12-25 17:27
+  phase: 6
+  about: figures
+  context: "A drawing of an array showed the code that drew it inside its frame. He had asked for the code below the picture, as nimib writes it, on 24 December."
+  decision: "The code goes outside the figure, on every page."
+  kind: rule
+  weight: own
+  corrects: "nbFigure, which had the code inside its frame"

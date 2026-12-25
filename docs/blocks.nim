@@ -15,7 +15,7 @@
 ##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
 ## - `nbArray a, caption`: a nimarray array, drawn by the library
-## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
+## - `nbFigure caption: code`: a drawing and, under the figure, the code that drew it, as written
 ## - `nbHowMade text`: the fold *How this picture was made* under a drawing: the steps in words, the
 ##   code (`codeOf(file, names)` takes it from the file that has it) and the references
 ## - `nbShown code, printed`: Nim code and what it prints, run elsewhere (the user guide's examples)
@@ -543,9 +543,9 @@ newNbBlock(NbSvg):
   code: string
   toHtml:
     &"""<figure class="diagram">{blk.svg}""" &
+      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>" &
       (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
-       else: "") &
-      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
+       else: "")
 
 proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
   doAssert svg.strip.startsWith("<svg"), "nbSvg: the text must be one <svg> element"
@@ -555,7 +555,7 @@ proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
 template nbSvg*(tsvg: string, tcaption = "", tcode = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
-  ## `tcode` is the Nim that drew it, shown under the drawing.
+  ## `tcode` is the Nim that drew it, shown under the figure, outside its frame.
   nb.addSvg(tsvg, tcaption, tcode)
 
 proc siteDrawing*(options = drawOptions()): DrawOptions =
@@ -570,8 +570,8 @@ template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
   nb.addSvg(draw(a, siteDrawing(options)), tcaption)
 
 template nbFigure*(tcaption: string, body: untyped) =
-  ## A drawing with, under it, the code that drew it, as it is written in the page, and then
-  ## the caption. The code is Nim whose last line gives the SVG text of a drawing, such as
+  ## A drawing with its caption and, under the figure and outside its frame, the code that drew
+  ## it, as it is written in the page: a code block like nimib's own. The code is Nim whose last line gives the SVG text of a drawing, such as
   ## `draw(a, memory = true)`; the page takes the drawing's own colours away and gives it the
   ## colours of the look (`withoutStyle`).
   let figureCode = getCode(body)

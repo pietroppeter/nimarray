@@ -321,8 +321,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   drawing. It writes its own digits for a float, so the three targets draw the same text:
   keep it free of `$` on a float. A drawing has classes and no colour for its tiles;
   `drawCss()` has the rules, on CSS variables, and `docs/theme.nim` maps them to the tokens.
-- A page shows a drawing with `nbFigure "caption": draw(a, memory = true)`: the picture, then
-  the code as it is written in the page, then the caption. `nbArray(a, caption)` is the short
+- A page shows a drawing with `nbFigure "caption": draw(a, memory = true)`: the picture with its
+  caption, then, outside the figure's frame, the code as it is written in the page, as a code block like any
+  other (Pietro, 25 December 2026: the code is never inside a figure). `nbArray(a, caption)` is the short
   form without the code, for a page that is not about drawing. A post keeps a drawing of its
   own only for what the library does not draw.
 - **An operator is a function under another name** (`src/nimarray/operators.nim`): `a + b`
