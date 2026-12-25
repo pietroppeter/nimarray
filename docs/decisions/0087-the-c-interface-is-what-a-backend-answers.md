@@ -32,5 +32,5 @@ memory that already exists comes in, and what happens when several threads call.
 - The enums of `dtypes.nim`, `ops.nim`, `CopyMode` and `Place` only grow at their end. `tools/library.nim` stops when `nimarray.h` has other codes or other functions than the library.
 - A new request to a backend is written in three more places: `capi.nim`, `nimarray.h` and `backends/linked.nim`. The suite, linked to the library, says when one is missing.
 - With the library, `oneLoop()` (decision 0062) does nothing: the one loop would use another mathematical library than the functions it stands for, and change last bits.
-- A Python package can stand on this, or on functions of the standard added beside these. That is the step *The Python package*, and decision 0073 is still open.
+- A Python package can stand on this, or on functions of the standard added beside these. That is the step *The Python package*, with decision 0073.
 - In a browser there is no library: JavaScript always builds from source (decision 0008).
