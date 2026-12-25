@@ -460,7 +460,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - A pull request that makes a loop faster or slower runs `python3 tools/bench/run.py --label cloud` again on a quiet machine (half an hour, nothing else running) and commits the file. Compare the
   ratios with NumPy, which ran in the same half hour, and not the nanoseconds of two machines.
 - **A machine is a label** (Pietro, 25 December 2026, after cicak's benchmark): `--label mac` writes a file of its own, and the page puts the machines side by side by their time beside NumPy's.
-  The cloud's run is the one the page tells in detail. On a new machine run `--check` first (a minute). A machine's name says what it is, never whose: the file has no host name.
+  The cloud's run is the one the page tells in detail. On a new machine run `--check` first (a minute). `--with arraymancer` times that backend too, with its threads only where the C compiler has OpenMP. A machine's name says what it is, never whose: the file has no host name.
 - A new function of the standard that computes gets a case in both files; `docs/benchmark.nim` fails to build when a function
   of the coverage map is neither timed nor in its list of what is not.
 

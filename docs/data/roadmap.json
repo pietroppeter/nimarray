@@ -752,10 +752,21 @@
          "pr": "189"
         },
         {
+         "id": "benchmark-two-machines",
+         "kind": "tooling",
+         "title": "The benchmark on a Mac, and with Arraymancer",
+         "what": "Asked by Pietro (25 December 2026): the benchmark on his Mac as well as on the cloud machine, and then on both with the Arraymancer backend. The page Benchmark shows the machines side by side, and a post says which differences belong to the machine and which to us.",
+         "done_when": "Both runs are in the repository, the page shows them, and the post explains the largest differences.",
+         "owner": "Benchmark nimarray against NumPy",
+         "status": "done",
+         "post": "two-machines-one-benchmark",
+         "pr": "PRNUM"
+        },
+        {
           "id": "slow-loops",
           "kind": "build",
           "title": "The slow loops that need nothing borrowed",
-          "what": "What the first run of the benchmark found slow for no good reason (the post Is nimarray as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick).",
+          "what": "What the first run of the benchmark found slow for no good reason (the post Is nimarray as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick). The run on a Mac (Two machines, one benchmark) adds `max` and `min`, five times slower than NumPy there and even in the cloud, and says that `inline` pays more there.",
           "done_when": "Each is timed before and after on the three targets with tools/bench/run.py, the referee finds the same bits, and a post of kind performance says what was gained.",
           "status": "planned"
         },

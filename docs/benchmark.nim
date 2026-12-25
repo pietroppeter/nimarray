@@ -103,7 +103,7 @@ if run.ran("arraymancer"):
 
 An array can also live on the [Arraymancer backend](../backends/), for a program on Nim 2 that asks for it: the numbers are then a tensor of
 [Arraymancer](https://github.com/mratsim/Arraymancer). The two last rows above are that backend, on one thread and with OpenMP on all {about["cores"].getInt} cores, always beside
-NumPy on one. Beside our own CPU backend the matrix product gains the most, and large arrays gain from the cores; small arrays lose. The post
+NumPy on one. On this machine, beside our own CPU backend, the matrix product gains the most, and large arrays gain from the cores; small arrays lose. The post
 [Arraymancer as a backend](../devlog/arraymancer-as-a-backend/) says why. Nanoseconds for each
 item of a million, and in the products, of side 400, for each multiplication and addition; *ours* is the CPU backend:
 """
@@ -124,6 +124,13 @@ item of a million, and in the products, of side 400, for each multiplication and
       fmtMarkdown "name"
       optCssTheme()
     nbTable t
+  for b in others:
+    if b.ran("arraymancer"):
+      proc beside(name: string): string = short(b.ratio("product", name, 400, "arraymancer", "nim"))
+      nbText: &"""
+On the machine *{b.label}* ({b.data["cpu"].getStr}), one thread, the same products take {beside("matmul(s, r)")} times the time of ours, and {beside("float32: matmul(f, f)")} times for `float32`: Arraymancer's fast
+ones are written for the processors of Intel and AMD ([Two machines, one benchmark](../devlog/two-machines-one-benchmark/)).
+"""
 
 if others.len > 0:
   nbText: """

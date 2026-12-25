@@ -1,0 +1,9 @@
+# The benchmark with Arraymancer, on two machines.
+- at: 2026-12-25 14:18
+  phase: 4
+  about: speed
+  context: "The benchmark had run on the cloud machine and once on his Mac, there without the Arraymancer backend."
+  decision: "Run it again on both, with Arraymancer too."
+  kind: steer
+  weight: own
+  toward: research
