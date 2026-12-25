@@ -318,7 +318,7 @@ nbText: """
 
 - Three new steps on the [roadmap](../../roadmap/), and one more line in the questions of the phase on backends.
 - Three rules in the page for agents.
-- CI shares the tests on Nimony between two machines.
+- CI shares the tests of each compiler between two machines.
 - Nothing in `src/`.
 
 ## Sources
