@@ -872,6 +872,56 @@ proc values*(a: CpuArray): Values {.canFail.} =
     pairs(w): result.i[k] = (if x.b[i]: 1'i64 else: 0'i64)
   of dkComplex: discard
 
+# ---- Numbers carried over as they are
+
+proc checkRun(w: Walk; xlen, ylen: int; zlen: int = 0; k: int = 0) {.canFail.} =
+  ## The check that stands in place of one for each item: the two ends of a run, in each row.
+  ## It is made in every build. Only a mistake in the strides of a view could make it fail.
+  if not staysInside(xlen, w.i, w.n, w.si) or not staysInside(ylen, w.j, w.n, w.sj) or
+      (zlen > 0 and not staysInside(zlen, k, w.n, 1)):
+    fail("a loop would leave the numbers of its array: a mistake of nimarray's, please report it")
+
+when not defined(nimony):
+  {.push checks: off.}
+
+proc rowsCarried[T](w: var Walk; z, x: Row[T]; zlen, xlen: int) {.noinline, canFail.} =
+  while nextRun(w):
+    checkRun(w, zlen, xlen)
+    var i = w.i
+    var j = w.j
+    let si = w.si
+    let sj = w.sj
+    var k = 0
+    let n = w.n
+    while k < n:
+      z[i] = x[j]
+      i = i + si
+      j = j + sj
+      k = k + 1
+
+when not defined(nimony):
+  {.pop.}
+
+proc carried[T](w: var Walk; z: var seq[T]; x: seq[T]) {.canFail.} =
+  if w.runs > 0: rowsCarried(w, rowToWrite(z), rowOf(x), z.len, x.len)
+
+proc carry(w: var Walk; z, x: Buffer) {.canFail.} =
+  ## Writes the numbers `w` finds second, in `x`, where it finds the first, in `z`: two buffers
+  ## of one dtype, and not the same one.
+  case z.dtype
+  of dtBool: carried(w, z.b, x.b)
+  of dtInt8: carried(w, z.i8, x.i8)
+  of dtInt16: carried(w, z.i16, x.i16)
+  of dtInt32: carried(w, z.i32, x.i32)
+  of dtInt64: carried(w, z.i64, x.i64)
+  of dtUint8: carried(w, z.u8, x.u8)
+  of dtUint16: carried(w, z.u16, x.u16)
+  of dtUint32: carried(w, z.u32, x.u32)
+  of dtUint64: carried(w, z.u64, x.u64)
+  of dtFloat32: carried(w, z.f32, x.f32)
+  of dtFloat64: carried(w, z.f64, x.f64)
+  of dtComplex64, dtComplex128: discard
+
 proc copy*(a: CpuArray): CpuArray {.canFail.} =
   ## A new buffer with the items in reading order: an array that shares nothing with `a`, is
   ## one block, and can be written to even when `a` is read-only.
@@ -889,31 +939,8 @@ proc copy*(a: CpuArray): CpuArray {.canFail.} =
   let x = a.buf
   let o = newBuffer(x.dtype, size(a.shape))
   var w = emptyWalk()
-  walk1(w, a)
-  case x.dtype
-  of dtBool:
-    pairs(w): o.b[k] = x.b[i]
-  of dtInt8:
-    pairs(w): o.i8[k] = x.i8[i]
-  of dtInt16:
-    pairs(w): o.i16[k] = x.i16[i]
-  of dtInt32:
-    pairs(w): o.i32[k] = x.i32[i]
-  of dtInt64:
-    pairs(w): o.i64[k] = x.i64[i]
-  of dtUint8:
-    pairs(w): o.u8[k] = x.u8[i]
-  of dtUint16:
-    pairs(w): o.u16[k] = x.u16[i]
-  of dtUint32:
-    pairs(w): o.u32[k] = x.u32[i]
-  of dtUint64:
-    pairs(w): o.u64[k] = x.u64[i]
-  of dtFloat32:
-    pairs(w): o.f32[k] = x.f32[i]
-  of dtFloat64:
-    pairs(w): o.f64[k] = x.f64[i]
-  of dtComplex64, dtComplex128: discard
+  walk2(w, a.shape, rowStrides(a.shape), 0, a.strides, a.offset)
+  carry(w, o, x)
   result = fresh(o, a.shape)
 
 # ---- Elementwise
@@ -1049,13 +1076,6 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
 type Plain = concept
   ## A type of numbers that has the plain operations: `kernels.nim` has them for every dtype.
   proc plain(op: BinaryOp; a, b: Self): Self
-
-proc checkRun(w: Walk; xlen, ylen: int; zlen: int = 0; k: int = 0) {.canFail.} =
-  ## The check that stands in place of one for each item: the two ends of a run, in each row.
-  ## It is made in every build. Only a mistake in the strides of a view could make it fail.
-  if not staysInside(xlen, w.i, w.n, w.si) or not staysInside(ylen, w.j, w.n, w.sj) or
-      (zlen > 0 and not staysInside(zlen, k, w.n, 1)):
-    fail("a loop would leave the numbers of its array: a mistake of nimarray's, please report it")
 
 when not defined(nimony):
   {.push checks: off.}
@@ -1728,30 +1748,7 @@ proc write*(a: var CpuArray; b: CpuArray) {.canFail.} =
   let x = source.buf
   var w = emptyWalk()
   walk2(w, a.shape, a.strides, a.offset, strides, source.offset)
-  case o.dtype
-  of dtBool:
-    pairs(w): o.b[i] = x.b[j]
-  of dtInt8:
-    pairs(w): o.i8[i] = x.i8[j]
-  of dtInt16:
-    pairs(w): o.i16[i] = x.i16[j]
-  of dtInt32:
-    pairs(w): o.i32[i] = x.i32[j]
-  of dtInt64:
-    pairs(w): o.i64[i] = x.i64[j]
-  of dtUint8:
-    pairs(w): o.u8[i] = x.u8[j]
-  of dtUint16:
-    pairs(w): o.u16[i] = x.u16[j]
-  of dtUint32:
-    pairs(w): o.u32[i] = x.u32[j]
-  of dtUint64:
-    pairs(w): o.u64[i] = x.u64[j]
-  of dtFloat32:
-    pairs(w): o.f32[i] = x.f32[j]
-  of dtFloat64:
-    pairs(w): o.f64[i] = x.f64[j]
-  of dtComplex64, dtComplex128: discard
+  carry(w, o, x)
 
 proc update*(op: BinaryOp; a: var CpuArray; b: CpuArray): bool {.canFail.} =
   ## `op` on two arrays, written over the first as it is computed: what `a += b` asks for. No
@@ -1910,7 +1907,9 @@ proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
     of dtFloat32: o.f32[0] = single(v.f)
     of dtFloat64: o.f64[0] = v.f
     of dtComplex64, dtComplex128: discard
-  if n > 0:
+  # new numbers are zeros already
+  let isZero = v.i == 0'i64 and v.u == 0'u64 and v.f == 0.0 and 1.0 / v.f > 0.0 and v.im == 0.0 and 1.0 / v.im > 0.0
+  if n > 0 and not isZero:
     var k = width
     moving(o, o):
       while k < n * width:
