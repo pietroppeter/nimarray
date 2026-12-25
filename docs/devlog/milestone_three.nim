@@ -49,9 +49,10 @@ nbText: &"""
   propose to leave the last one out: it answers a question that only a Python program has.
 - **The phase itself went as planned.** Its {history["at_the_start"].len} steps are the ones it opened with: none was added,
   none was moved. {history["core_done_before"].getInt} names were done when it opened.
-- **It left {handed} choices made for Pietro**, and {that["proposed"].getInt} decision records wait for him. Four
-  deserve a real look, and they are listed below.
-- **What comes next is his to choose.** [Two ways from here](../two-ways-from-here/) shows both orders.
+- **It left {handed} choices made for Pietro**, and {that["proposed"].getInt} decision records waited for him. Four
+  deserved a real look: he has answered two, and all four are below.
+- **What comes next: the library is used**, on a piece of scikit-learn and a piece of SciPy, and linear algebra comes after. Pietro chose
+  this order ([decision 0066](../../decisions/)), and the plan is in [Two ways from here](../two-ways-from-here/).
 
 ## What is missing
 
@@ -171,9 +172,24 @@ than before, `nonzero` among them; that post has the list.
     steps.add &"| [{s.title}](../{s.post}/) | {s.kind} | {took} |\n"
   nbText: steps & &"""
 
-The time, in hours and minutes, runs from the merge that claimed the step to the merge that finished it. Six side quests ran beside them. All of it,
+The time, in hours and minutes, runs from the merge that claimed the step to the merge that finished it. All of it,
 from the plan to the last build step, is {merges.len} merges in three hours and a quarter, on the night
 between 24 and 25 December, with up to four steps under way at once and a side quest beside them.
+
+## The side quests
+
+Eight ran beside the steps. None of them changes the library: each uses it for something, and files what it learned.
+
+| Side quest | What it found |
+| --- | --- |
+| [A Mandelbrot set, broadcast](../a-mandelbrot-set-broadcast/) | A row, a column and two lines draw it. The picture showed how much a chain of operations pays for its temporaries, and that `nonzero` was slow. |
+| [The price of a small array](../the-price-of-a-small-array/) | Adding ten numbers took seventy times what a loop takes. A change of twenty lines made it five times faster in a browser, and the last build step started from it. |
+| [A number that is not there](../a-number-that-is-not-there/) | Missing values stay out of the array: a masked array is a separate type of under forty lines (decision 0057, proposed). |
+| [Iverson's examples, run again](../iversons-examples-run-again/) | Twenty-four programs of 1979, checked against the answers he printed. Factorials and binomials are missing: in Python they are SciPy's. |
+| [A sound as a picture](../a-sound-as-a-picture/) | The first Fourier transform on nimarray, written in the page, with tests that the real one will use. |
+| [A plugin that knows arrays](../a-plugin-that-knows-arrays/) | One loop instead of twelve operations is six times faster, and few formulas are like that. The library carries no plugin (decision 0062, proposed). |
+| [Heal a picture](../heal-a-picture/) | Nine pixels in ten can go and most of the picture comes back. Reading at pairs of positions was found slow, and `-x ^ 2` drew a wall instead of a bell. |
+| [Fortran 90, the array language in plain sight](../fortran-90-in-plain-sight/) | One of the programs printed in its standard does the opposite of what it says. A diagonal should be a view, and the step that builds it now says so. |
 
 ## Looking back
 
@@ -208,16 +224,17 @@ made {handed} choices in this phase and logged each one. That kept the night mov
 built on them. The [Decisions](../../decisions/#waiting-for-pietro) page now has them in one list, each with the
 one thing to look at and the other way it could have gone.
 
-Most are small, or do what NumPy does. Four are worth a real look, because a program would come to rely on them:
+Most are small, or do what NumPy does. Four were worth a real look, because a program would come to rely on them. Pietro
+answered the first two on 25 December:
 
-| Record | The choice | Why look |
-| --- | --- | --- |
-| 0047 | 300.0 as an `int8` becomes 127, and a NaN becomes 0 | A mistake passes without an error |
-| 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's. The author of [Heal a picture](../heal-a-picture/) typed it right after reading the rule, and got a wrong picture without an error. Refuse it when the program is compiled? |
-| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have |
-| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there |
+| Record | The choice | Why look | Pietro's answer |
+| --- | --- | --- | --- |
+| 0047 | 300.0 as an `int8` becomes 127, and a NaN becomes 0 | A mistake passes without an error | "Ok nearest integer": it stays |
+| 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's. The author of [Heal a picture](../heal-a-picture/) typed it right after reading the rule, and got a wrong picture without an error. Refuse it when the program is compiled? | "No refusal": the reading and the parentheses are normal to him |
+| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have | |
+| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there | |
 
-All four are a few lines to change today.
+The last two are a few lines to change today.
 
 ## The checks
 
@@ -255,8 +272,8 @@ Claims stay as they are: that is a fair price for never doing a step twice.
 block:
   var table = "| Phase | What it proves | Still right? |\n| --- | --- | --- |\n"
   for (id, verdict) in {
-      "3": "Yes. Whether it comes next is [the question for Pietro](../two-ways-from-here/).",
-      "4": "Yes, and it could start today: the formulas above need nothing from phase 3 but one `solve`.",
+      "4": "Yes, and **it comes next**, before phase 3: the formulas above need nothing from linear algebra but one `solve`. It has its [plan](../two-ways-from-here/).",
+      "3": "Yes, after phase 4, and planned again then: from what scikit-learn and SciPy called, and from where a fit spent its time.",
       "5": "Yes. DLPack waits there with the C ABI. The recording backend grew up in this phase, and could be the start of a real one.",
       "6": "Yes. It waits for all the others."}:
     let p = phase(id)
@@ -268,13 +285,15 @@ block:
 
 nbText: """
 
-The number of phases and what each proves stay as they are. Only the order of the next two is open.
+The number of phases and what each proves stay as they are. The next two changed places, and kept their numbers, which older
+pages use: the [roadmap](../../roadmap/) shows them in the new order.
 
 ## What this changes for nimarray
 
 - Six more rows of the [coverage map](../../coverage/) are done, with a test that runs on the three targets.
 - Decision 0063 proposes to leave `__array_namespace__` out. Until it is accepted, M3 is one name short.
 - The [Decisions](../../decisions/#waiting-for-pietro) page opens with the records that wait for Pietro.
+- Using the library comes before linear algebra, and has its steps and its side quests on the [roadmap](../../roadmap/).
 - Three rules are new in the page for agents, and CI does two of its builds at once.
 
 ## Sources
