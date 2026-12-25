@@ -17,10 +17,13 @@ delays, and a recommendation: use it first.
 Asked "What comes next: linear algebra, or first using the library on scikit-learn and SciPy?",
 Pietro answered on 25 December 2026: "using".
 
-So phase 4, the usage phase, comes before phase 3.
+The usage phase is phase 3 and ends with milestone M4. Linear algebra is phase 4 and ends with M5.
 
-**Ours, open to Pietro's review.** The steps of the phase and their order, which are in the same post. And
-the phases keep their numbers, though they are no longer in order: posts, records and milestones already name them.
+**The numbers follow the order.** The agents had left the phases their old numbers, because posts and records already named them. Pietro,
+reviewing the post of milestone M3 on the same day: "No, change number of phases and milestones so that it follows the order. Fix where
+appropriate". So the numbers were changed everywhere, in the older posts and records too.
+
+**Ours, open to Pietro's review.** The steps of the phase and their order, which are in the same post.
 
 ## Consequences
 

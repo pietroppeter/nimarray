@@ -44,4 +44,4 @@ milestone post per phase".
 - The rule of 24 December 2026 that the roadmap is reevaluated from time to time stays: the
   milestone step is where the large review happens, the small ones go on as pull requests.
 - One more post per phase, and a phase is not done until it is written.
-- Phases 2 and 3 have their steps from this pull request on; phases 4 to 6 stay outlines.
+- Phase 2 and the phase of linear algebra have their steps from this pull request on; the others stay outlines.

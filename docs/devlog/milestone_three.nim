@@ -286,8 +286,8 @@ Claims stay as they are: that is a fair price for never doing a step twice.
 block:
   var table = "| Phase | What it proves | Still right? |\n| --- | --- | --- |\n"
   for (id, verdict) in {
-      "4": "Yes, and **it comes next**, before phase 3: the formulas above need nothing from linear algebra but one `solve`. It has its [plan](../two-ways-from-here/).",
-      "3": "Yes, after phase 4, and planned again then: from what scikit-learn and SciPy called, and from where a fit spent its time.",
+      "3": "Yes, and **it comes next**: the formulas above need nothing from linear algebra but one `solve`. It has its [plan](../two-ways-from-here/).",
+      "4": "Yes, after phase 3, and planned again then: from what scikit-learn and SciPy called, and from where a fit spent its time.",
       "5": "Yes. DLPack waits there with the C ABI. The recording backend grew up in this phase, and could be the start of a real one.",
       "6": "Yes. It waits for all the others."}:
     let p = phase(id)
@@ -299,8 +299,8 @@ block:
 
 nbText: """
 
-The number of phases and what each proves stay as they are. The next two changed places, and kept their numbers, which older
-pages use: the [roadmap](../../roadmap/) shows them in the new order.
+Two phases changed places, and their numbers with them: using the library is now phase 3, with milestone M4, and linear algebra is
+phase 4, with M5. The [roadmap](../../roadmap/) and the older posts have the new numbers. What each phase proves stays as it is.
 
 ## What this changes for nimarray
 
