@@ -4,6 +4,12 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
+## 0.1.2 (not released)
+
+- **Arraymancer as a backend**, for a program that has it: arrays whose numbers are Arraymancer's tensors, shared without a copy
+  in both directions, and its matrix product (`import nimarray/backends/arraymancer`; the page *Backends*; decision 0084). Nim 2 on C only.
+  nimarray itself still depends on nothing.
+
 ## 0.1.1 (25 December 2026)
 
 A faster matrix product in a web page, and a fresh Nimony. Nothing that a program types has changed, and no answer
