@@ -307,7 +307,7 @@ So **we copy SciPy's choices, all of them**. It is not that they are the best. W
 
 ## How a fit is compared
 
-This is [decision 0069](../../decisions/), proposed:
+This is [decision 0069](../../decisions/):
 
 1. **First the loss and its gradient at one given point.** No walk, so almost no tolerance. A mistake in the formula shows here.
 2. **Then the walk, with scikit-learn's own answer**: as many steps, give or take one, and coefficients within 1e-6 of the largest. For fits that arrive within 100 steps.
@@ -321,6 +321,9 @@ In the measurements the first number has room: the worst we saw between two sett
 nbNote("""
 We propose **1e-6** for "the same coefficients as scikit-learn". It is hundreds of times what we measured, and still a hundred times stricter than the nearest that scikit-learn's own answers come to the lowest
 point. The other way is to compare only predictions or the loss. That is what a user cares about, but it would pass almost any optimiser, a wrong one included.
+
+**Pietro's answer**, 25 December 2026: yes, that is the line for "the same fit". It is in [decision 0069](../../decisions/), and
+the step *A logistic regression, in scikit-learn's style*, on the [roadmap](../../roadmap/), is held to it.
 """, nkQuestion, "For Pietro: is 1e-6 the right line?")
 
 nbText: &"""
