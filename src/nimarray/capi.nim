@@ -11,12 +11,9 @@
 ##   yes or no gives -1, and `nimarray_error` has the message.
 ## - **One call at a time** (as in nimaki, its decision 0026): a view and its array share a count of owners, which two
 ##   threads must not change at once. What only reads an array's shape takes no turn: an array never changes it.
-import std/[importutils, locks]
+import std/locks
 import dtypes, values, scalars, ops, shapes, version
-import backends/cpu {.all.}
-
-privateAccess(CpuArray)
-privateAccess(Buffer)
+import backends/cpu, backends/cpu/buffers
 
 type
   Handle = pointer

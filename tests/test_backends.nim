@@ -3,7 +3,8 @@
 import std/assertions
 import nimarray
 import nimarray/concepts
-import nimarray/backends/[cpu, tape]
+import nimarray/compat/cpubackend
+import nimarray/backends/tape
 
 # the concepts, checked where a reader can see it: a generic over each, used with each backend
 proc isStored[B: Stored](a: B): bool = true

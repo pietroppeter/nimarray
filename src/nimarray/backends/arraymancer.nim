@@ -13,22 +13,17 @@
 ## - **nimarray's own folds** run on the tensor's memory for the sum of floats, whose last bits depend on
 ##   the order (`reduce` in `cpu.nim`), and for `max` and `min`.
 ## - **The CPU backend** answers the rest, on a copy: `onCpu` and `fromCpu` carry the numbers there and back.
-import std/[importutils, complex]
+import std/complex
 import ".."/[dtypes, values, scalars, ops, kernels, plain, shapes, reshaping, concepts]
 import ../compat/[failing, single, rows, owners]
 import cpu {.all.}
+import cpu/[buffers, loops, folds, product]
 import arraymancer/laser/tensor/[datatypes, initialization]
 import arraymancer/laser/strided_iteration/foreach
 import arraymancer/laser/primitives/matrix_multiplication/gemm
 import arraymancer/tensor/[data_structure, init_cpu, accessors]
 import arraymancer/tensor/private/p_accessors
 include ../compat/canfail
-
-privateAccess(CpuArray)
-privateAccess(Buffer)
-privateAccess(Walk)
-privateAccess(Gather)
-privateAccess(MatPlan)
 
 # as in cpu.nim: a C compiler may take several square roots at a time
 {.localPassC: "-fno-math-errno -fno-trapping-math".}
