@@ -1,0 +1,10 @@
+# The benchmark on more than one machine.
+- at: 2026-12-25 12:07
+  phase: 4
+  about: speed
+  context: "The first run was on a cloud machine only, and he had seen elsewhere that such a machine and a Mac give different results."
+  decision: "The benchmark runs on his Mac too, with the runs kept as JSON, as in cicak."
+  kind: steer
+  weight: own
+  toward: research
+  source: B2VL6RAJnUHpyaD2bnrass
