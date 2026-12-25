@@ -1013,7 +1013,8 @@
         "done_when": "The post ships, the healing runs in the page, and it says what it taught nimarray.",
         "owner": "Heal a picture with missing pixels",
         "status": "done",
-        "post": "heal-a-picture"
+        "post": "heal-a-picture",
+        "pr": "134"
       },
       {
         "id": "side-seamless-paste",
