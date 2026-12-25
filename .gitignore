@@ -15,6 +15,7 @@ docs/all
 tests/all
 tests/test_*
 !tests/test_*.nim
+tests/arraymancer/test_arraymancer
 tests/*.js
 tools/*
 !tools/*.nim

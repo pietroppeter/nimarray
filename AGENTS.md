@@ -168,6 +168,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   **From outside**: the page *Backends* (`docs/backends.nim`) says how, and
   `tests/outside/tally.nim` is one, which the tests run with
   (`--path:tests/outside -d:nimarrayBackends=tally`, on the three targets, in CI).
+- **The Arraymancer backend** (`src/nimarray/backends/arraymancer.nim`; decision 0084) is in the package and imported by nothing: its
+  arrays are Arraymancer's tensors. `sh tools/arraymancer.sh r tests/all.nim` fetches Arraymancer at its commit and runs the whole suite on it, as CI
+  does. A new request is written there too: `fromCpu(request(onCpu(a)))` is always a right answer. In a module that `forEach` loops fill, count what is
+  written for C: each is two loops, for each operation and dtype (the first version made a C file of 74 MB).
 - A test does not name a backend where it means a capability: `has(backend, capViews)`, not
   `backend == bkCpu`, so that it holds for a backend it has never heard of.
 - A function of the standard is written once, in `src/nimarray/functions.nim`: it promotes its
@@ -635,7 +639,7 @@ src/nimarray/           the library; version.nim has the version
   concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied, Masked
   backend.nim           every request to a backend under its name, documented; exports Backend and Array
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
-  backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
+  backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks)
   kernels.nim           each operation on one number, with NumPy's answers
   plain.nim             the cheapest operations and the sum in pairs, over plain rows, at a dtype's own width
   complexkernels.nim    the same for complex numbers (ported)
@@ -655,6 +659,7 @@ src/nimarray/           the library; version.nim has the version
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
+tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
@@ -682,6 +687,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   installcheck.nim      installs the package with nimble and runs the referee on the installed copy, on the three targets
   bench/                the benchmark: bench.nim (the cases), bench.py (the same in NumPy), run.py (builds, runs, writes docs/data/bench/<label>.json)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
+  arraymancer.sh        nim with the Arraymancer backend: fetches Arraymancer, gives the flags
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
   humandecisions.nim    reads the human decisions with yammy; --check checks every entry

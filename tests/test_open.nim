@@ -4,7 +4,7 @@
 import std/assertions
 import nimarray
 import nimarray/backends/cpu
-when defined(nimarrayBackends):
+when declared(bkTally):
   import tally
 
 include nimarray/compat/canfail
@@ -19,7 +19,7 @@ proc main() {.canFail.} =
   assert ord(bkCpu) == 0 and ord(bkTape) == 1 and name(bkCpu) == "cpu" and name(bkTape) == "tape"
   var count = 0
   for backend in Backend: count = count + 1
-  when defined(nimarrayBackends):
+  when declared(bkTally):
     assert count == 3 and ord(bkTally) == 2 and name(bkTally) == "tally"
     assert has(bkTally, capIndexed) and has(bkTally, capViews) and has(bkTally, capMultiplied)
     let t = asarray(@[1.0, 2.0, 3.0], dtFloat64, bkTally)
@@ -37,7 +37,7 @@ proc main() {.canFail.} =
     var w = copy(t)
     w[0] = 7.0
     assert $w == "[7.0, 2.0, 3.0]" and $t == "[1.0, 2.0, 3.0]"
-  else:
+  elif not defined(nimarrayBackends):
     assert count == 2
 
 try:
