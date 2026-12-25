@@ -92,7 +92,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   update the page in the pull request that learns something about side quests.
 - **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
-  `main` when Pietro says so. Its post, of kind `release`, can come after the tag: what a user
+  `main` when Pietro says so: he publishes the release on GitHub, which makes the tag. Send him the address of the release page with only the tag and the title in it,
+  and the notes apart, as a block to copy (an address that holds the notes too does not work). Its post, of kind `release`, can come after the tag: what a user
   can do now, with something to play with, and what is missing. What it says about Pietro is in his words, asked for and
   never guessed, and he sees it as a private preview before it is on the devlog.
 - The work must survive a session reset. What a later session needs is in the repository (this
