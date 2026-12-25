@@ -324,7 +324,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - A page shows a drawing with `nbFigure "caption": draw(a, memory = true)`: the code as it is
   written in the page, as a code block like any other, then, under it, the picture with its caption in its
   frame (Pietro, 25 December 2026: the code is never inside a figure, and it comes before what it draws). `nbArray(a, caption)` is the short
-  form without the code, `nbFigureCode` shows the whole call with `nbFigure` and its caption, as nimib's `nimibCode` does, for a page that is not about drawing. A post keeps a drawing of its
+  form without the code, for a page that is not about drawing. `nbFigureCode` shows the whole call, with `nbFigure` and its caption, as nimib's `nimibCode` does. A post keeps a drawing of its
   own only for what the library does not draw.
 - **An operator is a function under another name** (`src/nimarray/operators.nim`): `a + b`
   is `add(a, b)`, and it adds nothing but the spelling. A number on either side becomes an
