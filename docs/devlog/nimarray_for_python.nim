@@ -380,7 +380,7 @@ nbNote """
 nbText: """
 ## What this changes for nimarray
 
-- Decision 0073 (proposed): the Python package is a C library called with `ctypes`, one package, with the standard's names written in Python.
+- [Decision 0073](../../decisions/#0073-the-python-package-is-a-c-library-called-with-ctypes-and-one-package), accepted by Pietro the same day for now: the Python package is a C library called with `ctypes`, one package, with the standard's names written in Python.
 - Two new steps on the [roadmap](../../roadmap/), in phase 6 until Pietro moves them: the 0.1 for Nim, and the Python package.
 - The C ABI step has two more things to do: lend the address of an array, and let one call in at a time.
 - The steps of phase 4 have scikit-learn's list, with the number of tests that wait for each function.

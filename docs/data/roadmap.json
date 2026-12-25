@@ -791,6 +791,14 @@
           "status": "planned"
         },
         {
+          "id": "table-by-vector",
+          "kind": "build",
+          "title": "A tall table times a vector",
+          "what": "Found by the step What other backends changed for SciPy and scikit-learn: scikit-learn's LogisticRegression on nimarray takes about three times as long as on NumPy at 100,000 rows of 20, and most of the difference is the product of the table and a vector, both ways round. On one thread `X @ w` is about 5 times slower than NumPy's and `X.T @ g` about 11 times. Arraymancer does not help, since its backend gives thin products to nimarray's loop. A matrix product as wide as the processor keeps today's loop for thin products, so it does not cover this. The checks are docs/devlog/data/what_a_backend_brings/same_path.py and thin.py.",
+          "done_when": "Both products are timed before and after on C and in JavaScript, the referee finds the same bits, and the fit is timed again.",
+          "status": "planned"
+        },
+        {
           "id": "short-rows",
           "kind": "build",
           "title": "Short rows, and the other dtypes in a browser",
@@ -869,6 +877,15 @@
         "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn)."
       ],
       "steps": [
+        {
+          "id": "backends-impact",
+          "kind": "research",
+          "title": "What other backends changed for SciPy and scikit-learn",
+          "what": "Asked by Pietro (25 December 2026): what the array backends brought to SciPy and scikit-learn, which benchmarks there are, and which people and organisations switched. From the sources, with who measured what on which machine, and a small measurement of our own on one processor, where nimarray and Arraymancer stand.",
+          "done_when": "The post ships, tells measurements from vendors' claims, names who switched with a source for each, and says what it changes for our plans on backends.",
+          "owner": "Research releasing nimarray for Python",
+          "status": "started"
+        },
         {
           "id": "small-devices-research",
           "kind": "research",
@@ -949,6 +966,14 @@
          "status": "done",
          "owner": "Release nimarray 0.1 with a Christmas post",
          "pr": 177
+        },
+        {
+          "id": "python-doors",
+          "kind": "research",
+          "title": "The ways to offer a library to Python",
+          "what": "Asked by Pietro (25 December 2026), as research for uv-add-nimlang: what nimpy gives and costs beside ctypes, and the other ways there are (cffi, Python's stable ABI, HPy, nanobind and what they do that nimpy does not, a door for Nim written on the stable ABI). For each: what one writes, the time of a call, how it follows new versions of Python and the free-threaded one, how errors and arrays cross, how many wheels it takes. It starts from the two doors of the post nimarray for Python and from the two items on nimpy of the page Upstream debt, and looks for the cause of the crash.",
+          "done_when": "The post ships with each way tried on the same small Nim library, says when to take which, and lists what nimlang and nimpy could gain. Nothing is sent without Pietro's yes.",
+          "status": "planned"
         },
         {
          "id": "python-package",
