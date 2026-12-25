@@ -268,7 +268,7 @@ nbText: """
 - The norms that are sums of singular values (`2`, `-2`, `"nuc"`) can be written now: they belong to the step on products and norms, which is under way.
 - `eig`, for a table that is not symmetric, is the next step, and reuses the mirrors and the turns.
 - AGENTS.md has where the decompositions live, and that a walk asks beside its neighbours.
-- The research on what to borrow for speed ran beside this step, and Pietro's answer there was to borrow nothing for now. So the way to go faster is ours: the same mirrors applied in blocks, on our own matrix product. That is a step of its own, behind the same seven names.
+- [The research on what to borrow for speed](../what-to-borrow-for-speed/) ran beside this step, and Pietro's answer there was to borrow nothing for now. So the way to go faster is ours: the same mirrors applied in blocks, on our own matrix product. That is written into the roadmap's step on fast versions, and would sit behind the same seven names.
 
 ## Sources
 

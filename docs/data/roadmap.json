@@ -1005,7 +1005,7 @@
           "kind": "build",
           "needs": ["borrowing"],
           "title": "The fast versions, borrowed",
-          "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches.",
+          "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches. Left by QR, eigenvalues and singular values, for whichever step makes the decompositions faster: the mirrors of src/nimarray/factors.nim go one at a time over the whole table, and applied in blocks on our own matrix product they fit the cache; in JavaScript `svd` at 200 columns takes 4.5 times as long as in C, more than most loops.",
           "done_when": "With the switch on, the linalg and fft cases pass on C and in a browser, and a post shows the times beside the plain versions'.",
           "status": "planned"
         },
