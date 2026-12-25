@@ -149,8 +149,7 @@ nbNote(&"""
 Checked: the timings, on one machine, for `complex128`; {cases["cases"].len} hard cases on NumPy {cases["numpy_version"].getStr}, gcc's C library,
 Nim 2 on C and on JavaScript, and Nimony; {movers.len + still.len} functions of NumPy on four machines, three of them
 simulated; three formulas that give NumPy's numbers to six decimals on the three targets. Not checked:
-the speed of `complex64`; anything on an ARM processor; any browser but Chromium. The C standard itself could not be
-read, so what is said of its rules comes from LLVM's code for them and from what gcc answered.
+the speed of `complex64`; anything on an ARM processor; any browser but Chromium.
 """, nkDone, "What was checked")
 
 nbText: """
@@ -187,6 +186,7 @@ the loop exists.
 
 | Library | Runs in | Stores |
 |---|---|---|
+| C's own complex type | C | pairs: the standard asks for the layout of "an array type containing exactly two elements" |
 | NumPy, PyTorch | C | pairs; the parts are views |
 | numpy-ts | a browser | pairs; the parts are views |
 | stdlib-js | a browser | pairs, in a `Float64Array` |
@@ -256,9 +256,10 @@ says the values (decision 0004).
 ### Infinity and nan
 
 {caseTable(["mul inf", "mul inf nan", "abs inf nan", "exp big", "exp inf", "tanh big", "pow zero"])}
-C has a rule that NumPy does not follow: a number with one infinite part is infinite, whatever the other part
-is, even nan. When a product comes out as nan + nan i, C looks at the operands again and repairs
-it. The array standard allows both, and says that behaviour is "unlikely to be consistent
+C has a rule that NumPy does not follow. In Annex G of its standard, a number with one infinite part "is regarded
+as an infinity (even if its other part is a NaN)", and an infinity times any number but zero (or nan) must be an
+infinity. So when a product comes out as nan + nan i, C looks at the operands again and repairs
+it; the annex prints the code, some thirty lines more than the textbook's. The array standard allows both, and says that behaviour is "unlikely to be consistent
 across implementations". We follow NumPy, which is also the shorter code.
 
 ### Two sides of a line
@@ -271,7 +272,8 @@ near 2i, just below it near −2i.
 
 And on the line itself? Floats have two zeros, `0.0` and `-0.0`, and here the difference has a
 use. −4 + 0i is the upper side and −4 − 0i the lower one. William Kahan made this argument in 1987: with a signed
-zero these functions "can all be continuous up to and onto their boundary slits".
+zero these functions "can all be continuous up to and onto their boundary slits". C made it a rule: its functions are
+"continuous onto both sides of their branch cuts, taking into account the sign of zero".
 
 {caseTable(["sqrt above", "sqrt below", "log above", "log below", "asin above", "asin below", "sqrt thin"])}
 Both compilers' `sqrt` ignores the sign and gives 2i for both sides. Nim 2's `arcsin` gives the
@@ -331,7 +333,8 @@ Without the fused instruction, NumPy's product was the textbook formula to the l
 {product["values"].getInt} products of both dtypes. So the values are to be stored from a NumPy with that instruction switched off (one
 environment variable), and nimarray computes the textbook. Two things can still spoil it.
 
-**A compiler can fuse by itself.** gcc does so when the processor has the instruction. The product
+**A compiler can fuse by itself.** The C standard lets it, unless the program says no; the standard's own
+example of a complex product starts by saying no. gcc fuses when the processor has the instruction. The product
 above, written in Nim and compiled as usual, then with `-mfma`, then with `-mfma -ffp-contract=off`:
 
 ```text
@@ -413,7 +416,11 @@ x = np.array([1.0, np.inf]);  y = np.array([np.inf, 0.0])
 ```
 
 The first number should be 1 + inf i. But `1j` is 0 + 1i, and 0 times infinity is nan. `complex(x, y)` puts the
-two parts side by side and computes nothing, so nimarray should have it, although the standard does not.
+two parts side by side and computes nothing, so nimarray should have it, although the array standard does not.
+
+C met the same trap and has two ways out. One is a macro, `CMPLX(x, y)`, which does what our `complex` does.
+The other is a type for purely imaginary numbers, with no real part to multiply: there infinity times i is just
+infinity i. That type is optional, and gcc does not have it: its `INFINITY * I` is nan + inf i, as in NumPy.
 
 ### Names that mislead
 
@@ -428,7 +435,8 @@ The library has to add a `+` for that.
 
 There is no order of the complex numbers that fits their arithmetic, and the standard defines none. NumPy compares the real parts, then the
 imaginary ones: `np.max` of 1 and 100i is 1. It also turns a complex array into a real one when asked, by dropping the
-imaginary parts with a warning; the standard forbids it.
+imaginary parts with a warning; the array standard forbids it. C is split: `<` on complex numbers does not
+compile, and a cast to a real type drops the imaginary part.
 
 We propose to fail in both cases. A user who wants the largest number means `max(abs(z))` or
 `max(real(z))`, and the message can say so.
@@ -480,7 +488,7 @@ nbText: """
 - The [Array API standard](https://github.com/data-apis/array-api/tree/2025.12), 2025.12: its pages on complex numbers, `multiply`, `divide`, `sqrt` and `log`.
 - [NumPy 2.5.5](https://github.com/numpy/numpy/tree/v2.5.5/numpy/_core/src): `umath/loops.c.src`, `umath/loops_arithm_fp.dispatch.c.src`, `umath/loops_utils.h.src`, `npymath/npy_math_complex.c.src`.
 - William Kahan, [Branch Cuts for Complex Elementary Functions, or Much Ado About Nothing's Sign Bit](https://people.freebsd.org/~das/kahan86branch.pdf), 1987.
-- C's rule for a product with infinities: LLVM's [`muldc3.c`](https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/muldc3.c). We did not read the C standard, whose Annex G has the rule.
+- The C standard, in its public drafts [N1570](https://port70.net/~nsz/c/c11/n1570.html) (C11) and [N3220](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf) (C23): the layout (6.2.5), contracted expressions (6.5), `<complex.h>` (7.3) and Annex G, *IEC 60559-compatible complex arithmetic*. LLVM's code for the product is [`muldc3.c`](https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/muldc3.c).
 - The code of [numpy-ts](https://github.com/dupontcyborg/numpy-ts), [stdlib-js](https://github.com/stdlib-js/stdlib), [TensorFlow.js](https://github.com/tensorflow/tfjs), [jax-js](https://github.com/ekzhang/jax-js), [Arraymancer](https://github.com/mratsim/Arraymancer) and [num-complex](https://github.com/rust-num/num-complex), read on 24 December 2026.
 - PyTorch's page [Complex Numbers](https://docs.pytorch.org/docs/stable/complex_numbers.html); Julia's manual, [Complex and Rational Numbers](https://github.com/JuliaLang/julia/blob/master/doc/src/manual/complex-and-rational-numbers.md); [FFTW](https://github.com/FFTW/fftw3)'s manual, *Interleaved and split arrays*.
 - `std/complex` of Nim 2.4.4 and of Nimony at the pin.
