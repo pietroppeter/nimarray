@@ -1,4 +1,4 @@
-# nimarray
+# ❄️ nimarray
 
 An array for [Nim](https://nim-lang.org): one array type whose element type and backend are values, the functions of the Array API standard, and a reference implementation. One
 source compiles on Nim 2.4 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim
