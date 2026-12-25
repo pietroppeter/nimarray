@@ -9,7 +9,7 @@
 ## and a subtraction. So a backend writes a few requests and gets every function.
 import std/math
 import dtypes, values, scalars, complexnumbers, shapes, ops, backend
-import compat/[single, rows]
+import compat/[single, rows, handing]
 import compat/failing
 include compat/canfail
 
@@ -1287,7 +1287,7 @@ when not defined(nimony):
 
 proc wholeSteps(start, step, n: int): seq[int64] =
   ## start, start + step, start + 2 * step, ...
-  result = unwritten[int64](n)
+  hand(result, unwritten[int64](n))
   let row = rowToWrite(result)
   var k = 0
   while k < n:
@@ -1296,7 +1296,7 @@ proc wholeSteps(start, step, n: int): seq[int64] =
 
 proc floatSteps(start, step: float; n: int): seq[float] =
   ## The same for floats: each is one product and one sum, so that no error is carried along.
-  result = unwritten[float](n)
+  hand(result, unwritten[float](n))
   let row = rowToWrite(result)
   var k = 0
   while k < n:
@@ -1327,7 +1327,7 @@ proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: B
   if step < 0 and stop < start: n = (start - stop - step - 1) div (-step)
   var v = emptyValues(dtype, @[n])
   if kind(dtype) == dkSigned:
-    v.i = wholeSteps(start, step, n)
+    hand(v.i, wholeSteps(start, step, n))
     return asarray(v, backend)
   var k = 0
   while k < n:
@@ -1371,7 +1371,7 @@ proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; ba
     while k < n:
       v.f.add toSingle(first + toSingle(float(k) * delta))
       k = k + 1
-  else: v.f = floatSteps(first, delta, n)
+  else: hand(v.f, floatSteps(first, delta, n))
   if n > 0: v.f[0] = first
   if n > 1: v.f[1] = second
   result = asarray(v, backend)
@@ -1401,7 +1401,7 @@ proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType
   var v = emptyValues(dtype, @[num])
   let even = (if parts > 0: delta / float(parts) else: 0.0)
   if kind(dtype) == dkFloat and even != 0.0:
-    v.f = floatSteps(start, even, num)
+    hand(v.f, floatSteps(start, even, num))
     if endpoint and num > 1: v.f[num - 1] = stop
     return asarray(v, backend)
   var k = 0
