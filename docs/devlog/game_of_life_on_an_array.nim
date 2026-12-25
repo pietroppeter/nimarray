@@ -169,6 +169,22 @@ pattern on the board. *edges* chooses what is past the edge of the board: dead c
 opposite edge, as on a world that is round.
 """)
 
+  nbHowMade """
+**1. The board** is an array of bytes, 42 by 42: the 40 by 40 cells you see and a border. A pattern is written into it from lines of text, and the picture is the library's `draw` of the inside, `board[1 .. ^2, 1 .. ^2]`, without numbers.
+""" & codeOf("life.nim", "board", "place") & """
+
+**2. A generation** is `step`, or `stepRound` for the round world; the rest of the post explains both. While it plays, a clock calls one of them every 120 milliseconds and the picture is drawn again:
+""" & codeOf("app.nim", "advance", "main") & """
+
+**3. A tap** finds the cell from the number of the tile and turns it: `g.board[r, c] = 1 - toInt(g.board[r, c])`.
+
+**References**
+
+- The rules, and the gun that was asked for: Martin Gardner, [*Mathematical Games*](https://www.ibiblio.org/lifepatterns/october1970.html), October 1970.
+- The eight views and the border: Nicolas P. Rougier, [*From Python to NumPy*](https://www.labri.fr/perso/nrougier/from-python-to-numpy/#the-game-of-life).
+- The drawing: [A standard way to draw an array](../a-standard-way-to-draw-an-array/).
+"""
+
 nbText: &"""
 The pattern on the board has a story. Conway guessed that no pattern can grow without
 limit, and in Gardner's column he "offered a prize of $50 to the first person who can

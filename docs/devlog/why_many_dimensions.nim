@@ -127,6 +127,23 @@ The same leaf, in colour: a ladybird. Press **red**, **green** and **blue** to s
 the three numbers alone, and **grey** to go back to the picture above. Tap a tile to read
 its numbers.""")
 
+nbHowMade """
+**1. The ladybird** is five lines of text, a letter for each pixel. The leaf is a rule: green, a little uneven, with a darker vein and one drop of dew. `over`, further down, lays one on the other.
+""" & codeOf("scenes.nim", "sprite", "leafAt", "ladybird", "picture") & """
+
+**2. A button** chooses one step along the axis of the colours, or their mean for the grey:
+""" & codeOf("panels.nim", "sheetPicture") & """
+
+**3. One rule draws every array of this post.** The last two axes are a grid; an axis before them repeats the grid; one before that repeats the line of grids. When the last axis is the colours, it is not laid out: its three numbers are the colour of the tile. That is `draw` of the library, told the names of the axes:
+""" & codeOf("draw.nim", "drawNd") & """
+
+**References**
+
+- The order of the axes of a picture: scikit-image, [A crash course on NumPy for images](https://scikit-image.org/docs/stable/user_guide/numpy_images.html).
+- Laying a picture with alpha over another: [Alpha compositing](https://en.wikipedia.org/wiki/Alpha_compositing).
+- The ladybird and the leaf were made for this post.
+"""
+
 nbText: &"""
 Three things to see:
 
@@ -219,6 +236,18 @@ is gone from the result. Under the buttons: what is left, in words, and its draw
 nbInteractive("clip", slicerPanel(film, everything), """
 The clip, shape (8, 10, 12, 3). Start by pressing **+** on *frames*, then **play the
 frames**.""")
+
+nbHowMade """
+**1. The clip** is eight pictures stacked, the ladybird one column further in each:
+""" & codeOf("scenes.nim", "clip") & """
+
+**2. A choice** for each axis, all of it or one step. `part`, shown below, takes the steps that were chosen, and `picture` keeps the names of the axes that are left, which the drawing needs. If one colour was chosen, the tiles are shades of it:
+""" & codeOf("slicer.nim", "picture") & """
+
+**3. Playing** is pressing **+** on *frames* with a clock. The figure of the room, further down, is the same program with another array.
+
+**References**: the names of the axes are those of [scikit-image's guide](https://scikit-image.org/docs/stable/user_guide/numpy_images.html); the drawing is the one of the ladybird above.
+"""
 
 nbText: """
 Four things to try, each from *all* on every axis:
@@ -371,6 +400,19 @@ nbInteractive("room", slicerPanel(air, everything), """
 The air of a room after the heater is turned on, in degrees Celsius: the stronger the blue,
 the warmer. Each grid is the room seen from the side: the heater is at the bottom left, the
 window on the right wall. Choose a moment and a slice to read the numbers.""")
+
+nbHowMade """
+The rule that moves the air is above. `room` runs it for 64 steps, keeps the air at four moments, and rounds it to whole degrees. The heater and the window are put back after every step, because they do not change:
+""" & codeOf("scenes.nim", "hold", "room") & """
+
+The coldest and the warmest number of the whole array give the scale of the blues, so that the same shade is the same temperature in every drawing:
+""" & codeOf("slicer.nim", "roomScene") & """
+
+**References**
+
+- The idea: George Hadley's cell, in [Hadley cell](https://en.wikipedia.org/wiki/Hadley_cell).
+- Air that is carried and mixes: [Convection–diffusion equation](https://en.wikipedia.org/wiki/Convection%E2%80%93diffusion_equation). Ours is a toy, and was not compared with a real room.
+"""
 
 nbText: """
 Four things to try:

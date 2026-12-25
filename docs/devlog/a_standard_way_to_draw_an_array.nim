@@ -307,6 +307,21 @@ to find it in memory; watch for the reshape that has to copy (try `matrixTranspo
 reshape).
 """)
 
+nbHowMade """
+The figure is a list of real arrays, one for each button pressed; the last is shown. A button has the call it makes, as text and as a number:
+""" & codeOf("app.nim", "offered", "apply") & """
+
+After a press the new array goes at the end of the list, and `render` writes the figure again. The picture is one call, `draw(a, o)`, and the words *a view* or *a copy* are the answer of `sharesMemory`:
+""" & codeOf("app.nim", "render") & """
+
+A tapped tile has its place in the attribute `data-i`, which `draw` writes when it is asked with `tap = true`.
+
+**References**
+
+- The drawing itself, `src/nimarray/draw.nim`, is explained in this post. It was first made for [Pictures of an array](../pictures-of-an-array/), whose sources say where its ideas come from.
+- When a reshape must copy: NumPy's rule, in [`shape.c`](https://github.com/numpy/numpy/blob/65f89ed83667761ae728c513d40aa5642a868583/numpy/_core/src/multiarray/shape.c).
+"""
+
 nbText: """
 ## In a terminal
 

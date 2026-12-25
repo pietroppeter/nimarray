@@ -216,23 +216,33 @@ a digit of the year, as a soroban does: a bead above the bar counts five, each b
 one, and a bead counts when it touches the bar.
 """
 
-block:
-  let digits = [2, 0, 2, 6]
-  var svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" width="330" role="img" aria-label="A soroban showing 2026">"""
-  svg.add """<rect x="6" y="6" width="208" height="138" rx="6" fill="none" stroke="currentColor" stroke-width="5"/>"""
-  svg.add """<path d="M6 46h208" stroke="currentColor" stroke-width="5"/>"""
+proc soroban(digits: openArray[int]): string =
+  result = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" width="330" role="img" aria-label="A soroban showing 2026">"""
+  result.add """<rect x="6" y="6" width="208" height="138" rx="6" fill="none" stroke="currentColor" stroke-width="5"/>"""
+  result.add """<path d="M6 46h208" stroke="currentColor" stroke-width="5"/>"""
   for i, d in digits:
     let x = 38 + i * 48
-    svg.add &"""<path d="M{x} 8v134" stroke="currentColor" stroke-width="2"/>"""
+    result.add &"""<path d="M{x} 8v134" stroke="currentColor" stroke-width="2"/>"""
     # the bead of five: against the bar when the digit is five or more
     let fiveY = if d >= 5: 34 else: 20
-    svg.add &"""<ellipse cx="{x}" cy="{fiveY}" rx="17" ry="9" fill="var(--primary)"/>"""
+    result.add &"""<ellipse cx="{x}" cy="{fiveY}" rx="17" ry="9" fill="var(--primary)"/>"""
     # the four beads of one: the first `d mod 5` are pushed up against the bar
     for k in 0 ..< 4:
       let y = if k < d mod 5: 60 + k * 19 else: 79 + k * 19
-      svg.add &"""<ellipse cx="{x}" cy="{y}" rx="17" ry="9" fill="var(--secondary)"/>"""
-  svg.add "</svg>"
-  nbSvg svg, "`nbSvg`: a soroban showing 2026. Pink beads count five, indigo beads count one."
+      result.add &"""<ellipse cx="{x}" cy="{y}" rx="17" ry="9" fill="var(--secondary)"/>"""
+  result.add "</svg>"
+
+nbSvg soroban([2, 0, 2, 6]), "`nbSvg`: a soroban showing 2026. Pink beads count five, indigo beads count one."
+
+nbHowMade """
+A frame, a bar, and for each digit a rod with five beads. The upper bead moves down to the bar when the digit is five or more, and as many lower beads as are left over move up to it. Everything is SVG text, and the colours are names of the look, so the drawing changes with the mode:
+""" & codeOf("", "soroban") & """
+
+**References**
+
+- How a soroban is read: [Soroban](https://en.wikipedia.org/wiki/Soroban).
+- The shapes: [basic shapes in SVG](https://www.w3.org/TR/SVG2/shapes.html).
+"""
 
 nbText: """
 ### A diagram

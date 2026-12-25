@@ -79,8 +79,12 @@ Each mark below is a document. The post walks down this line.
 
 nbSvg timeline(events), "The documents this post reads, in order. A square is Fortran's family, a diamond is APL's, an open square is another language. Under each name is what the document brought."
 
-nbFold "The code that drew the timeline":
-  nbText: "```nim\n" & readFile(here / "timeline.nim").strip & "\n```\n"
+nbHowMade """
+The documents are data: a year, a family, who, what and what it brought, in `timeline.json`. `timeline` gives each one a row and a mark. The rows are in order and not to scale.
+""" & codeOf("timeline.nim", "loadEvents", "mark", "timeline") & """
+
+**References**: each document is linked where the post reads it, and again in the sources at the end.
+"""
 
 nbText: &"""
 ## 1954 to 1956: Fortran gives the array a place

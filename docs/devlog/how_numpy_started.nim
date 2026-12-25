@@ -239,6 +239,13 @@ belongs to. Where NumPy starts, its line is joined to both of the others, becaus
 Numeric's code and numarray's features.
 """
 
+nbHowMade """
+The events are data: a date, a library, a few words and the page each was read in, in `timeline.json`. The drawing gives each event a row and each library a line, from its first event to its last. Where NumPy has its first event, two curves join it to the others.
+""" & codeOf("draw.nim", "splitDrawing") & """
+
+**References**: every event's source is in the list below. The rows are in order and not to scale.
+"""
+
 var eventList = ""
 for e in timeline["events"]:
   eventList.add &"""- **{e["date"].getStr.human}.** {e["what"].getStr}. Read in [{e["read_in"].getStr}]({e["source"].getStr}).""" & "\n"
@@ -247,9 +254,6 @@ nbFold "Every event of the drawing, and where it was read":
   nbText eventList
 
 nbText: &"""
-The drawing is made by `splitDrawing` in `draw.nim`, from `timeline.json`; both are in the
-fold at the end of this page.
-
 ## One person, a year and a half
 
 In early 2005 Oliphant was on the tenure track at Brigham Young University, in electrical
@@ -289,6 +293,15 @@ Commits in NumPy's repository, month by month, from September 2005 to December 2
 whole bar is everyone's, the coloured part Travis Oliphant's. The bar marked 1.0 is the
 month of version 1.0. Up to it, {hisToOne} of {allToOne} commits are his. Counted by `commits.py`, without merge
 commits; the months before September 2005 were in another repository and are not here.
+"""
+
+nbHowMade """
+**1. Counting.** `commits.py` asks git for the author and the month of every commit in a copy of NumPy's repository, leaves the merges out (`--no-merges`), and writes a count for each month, all of them and Travis Oliphant's, in `commits.json`.
+
+**2. Drawing.** A bar for each month, as high as its commits, with his part at the bottom in colour:
+""" & codeOf("draw.nim", "monthsDrawing") & """
+
+**References**: the commits are those of [NumPy's repository](https://github.com/numpy/numpy).
 """
 
 nbText: &"""

@@ -93,6 +93,24 @@ The same notebook in three layouts of memory. Under each drawing, the walk that 
 question, step by step, and what it cost: how many pointers were followed, and how many
 separate blocks of memory were visited.""")
 
+nbHowMade """
+**1. A small model of memory.** `memory.nim` builds the notebook three times, as blocks of cells: a header, a pointer or a number in each. The blocks of the nested layouts are put in a shuffled order, always the same, because a real program does not choose where they go.
+
+**2. Asking is walking.** To answer a question the program really follows the pointers of the model. Every cell read is written down, so the counts under each drawing are counted and not typed:
+""" & codeOf("memory.nim", "read", "rowOf", "inRow", "ask") & """
+
+**3. The drawing** shows the cells. Those on the list of the walk are framed, the others fade, and an arc goes from each pointer followed to the block it leads to:
+""" & codeOf("draw.nim", "drawHeap") & """
+
+A press of a button asks another question, in the browser, with the same two files.
+
+**References**
+
+- A list and an array side by side: Jake VanderPlas, [Python Data Science Handbook](https://github.com/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/02.01-Understanding-Data-Types.ipynb), and [Why Python is Slow](https://jakevdp.github.io/blog/2014/05/09/why-python-is-slow/).
+- What a Python list holds: [How are lists implemented in CPython?](https://github.com/python/cpython/blob/main/Doc/faq/design.rst)
+- The sizes of real objects were measured by `python_sizes.py`.
+"""
+
 nbText: &"""
 Three things to see:
 
