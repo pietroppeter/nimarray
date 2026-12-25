@@ -575,6 +575,33 @@
       "nimony": "Refused in the shape tried here: `not a type`, for the parameter `T`.",
       "do": "Write a generic procedure over a concept (`Plain` in `cpu.nim`).",
       "checked": "here, at the pin, in the step No temporaries (25 December 2026)"
+    },
+    {
+      "id": "plugin-whole-module",
+      "area": "Metaprogramming",
+      "title": "A program that rewrites a whole module",
+      "nim2": "No. A macro sees the expression or the block it is called on.",
+      "nimony": "`{.plugin: \"name\".}` as a statement hands the whole module to a plugin, after its types are known; a template can hold the pragma, so that a program writes `oneLoop()`. Every operator is there as a symbol, `+.0.ope6dr4gm`: its name, a number among those of that name, and a code for its module, which starts with the first three letters of the file.",
+      "do": "Not used in the library (decision 0062, proposed). The plugin of the post tells nimarray's operators from others by those three letters: enough for a toy.",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `joined.nim` and `overfirst.nim` in the post's data folder"
+    },
+    {
+      "id": "plugin-eqident",
+      "area": "Metaprogramming",
+      "title": "Comparing a name in a macro or a plugin",
+      "nim2": "`eqIdent(node, \"+\")` holds for an identifier and for a symbol.",
+      "nimony": "In a plugin `eqIdent` compares a symbol's whole text, `+.0.ope6dr4gm`, so it is false for `\"+\"`, though the guide to plugins says that it works for both. No error: the plugin just changes nothing.",
+      "do": "`symBasename(n.symId) == \"+\"` for a symbol, `eqIdent` for an identifier.",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `eqIdent` in `src/nimony/lib/plugins.nim`"
+    },
+    {
+      "id": "plugin-then-template",
+      "area": "Metaprogramming",
+      "title": "A template in a module that a plugin has read",
+      "nim2": "No plugins.",
+      "nimony": "The module is checked again after the plugin, and a template that was accepted can be refused: `let v = e`, with `e` an `untyped` parameter, gives `invalid type 'untyped' for a variable`.",
+      "do": "Write the type: `let v: Vec = e`.",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`"
     }
   ]
 }
