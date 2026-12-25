@@ -7,7 +7,6 @@ import nimarray
 import ../tools/[referee, decompositions]
 import answers
 
-include nimarray/compat/canfail
 
 when defined(nimony):
   import std/syncio
@@ -17,7 +16,7 @@ proc allFinite(c: RefCase): bool =
   for x in arrayArg(c, "x").f:
     if x - x != 0.0: result = false
 
-proc answered(c: RefCase; backend: Backend): seq[RefArg] {.canFail.} =
+proc answered(c: RefCase; backend: Backend): seq[RefArg] {.raises: ArrayError.} =
   ## The library's parts for a case, by the standard's names.
   let x = given(c, "x", backend)
   result = @[]
@@ -37,7 +36,7 @@ proc answered(c: RefCase; backend: Backend): seq[RefArg] {.canFail.} =
     result.add part("Q", toRef(values(d.Q)))
     result.add part("R", toRef(values(d.R)))
 
-proc judged(c: RefCase; backend: Backend): Finding {.canFail.} =
+proc judged(c: RefCase; backend: Backend): Finding {.raises: ArrayError.} =
   var got: seq[RefArg] = @[]
   when defined(nimarrayStop):
     # a failure stops the program there, so what must fail is not asked
@@ -65,7 +64,7 @@ proc testDecompositions(backend: Backend): int =
         assert found.back < allowed / 5.0 and found.square < allowed / 5.0 and found.values < allowed / 5.0
         result = result + 1
 
-proc testSingleAnswers(backend: Backend): int {.canFail.} =
+proc testSingleAnswers(backend: Backend): int {.raises: ArrayError.} =
   result = 0
   for text in singleAnswerCases():
     let file = parseReference(text)
@@ -97,7 +96,7 @@ proc testSingleAnswers(backend: Backend): int {.canFail.} =
         assert d <= limit
       result = result + 1
 
-proc testRefusals(backend: Backend) {.canFail.} =
+proc testRefusals(backend: Backend) {.raises: ArrayError.} =
   let row = asarray(@[1.0, 2.0], backend = backend)
   let wide = asarray(@[@[1.0, 2.0, 3.0], @[4.0, 5.0, 6.0]], backend = backend)
   assert fails(qr(row)) and fails(svd(row)) and fails(eigh(row)) and fails(pinv(row)) and fails(matrixRank(row))
