@@ -16,7 +16,7 @@ plugin was rewritten to work on the library's own operators, and tried in two wa
 
 - A formula of twelve operations is many times faster on arrays of any size; one of two operations gains little on large arrays and nothing on small ones.
 - No bit of an answer changes: on the 55 formulas, on some hundred expressions made to break it, and in the library's own tests.
-- The first compilation takes about ten seconds more; after a change there is no difference to see.
+- The first compilation takes five to twelve seconds more; after a change there is no difference to see.
 - On for every program, it works too. But every module that uses an array is then read by a plugin, and Nimony at the pin has two faults with a
   module that any plugin has read, even one that changes nothing: it stops on a procedure with an empty body, and it refuses a template that says
   `let v = e`.

@@ -244,7 +244,7 @@ proc sigmoid(z: Array): Array = 1 / (1 + exp(-z))
 alone, because the loop would read all the arrays first. The rest when the program runs: another dtype, shapes that broadcast, a
 transposed array, the recording backend. Looking costs about {int(round((at("joined", 10, "centred") - at("nimony", 10, "centred")) * 10))} nanoseconds an expression, once, however large the arrays are.
 
-**Compiling** takes about ten seconds more the first time, and after a change we could not tell the difference:
+**Compiling** takes five to twelve seconds more the first time, and after a change we could not tell the difference:
 
 | seconds, Nimony | without | asked for | for every program |
 |---|---:|---:|---:|
@@ -308,10 +308,10 @@ Twelve operations in a row are our own invention. So we ran the plugin over the 
 
 nbMermaid(&"""flowchart LR
   A["{loops + steps} expressions"] --> B["{loops}: ran as one loop"]
-  A --> D["{because("no-axes")}: a number inside an array"]
+  A --> D["{because("no-axes")}: only single numbers"]
   A --> E["{because("shape")}: shapes that broadcast"]
   A --> F["{because("dtype")}: complex or integer"]
-""", "The expressions of two operations or more. Only the first group ran as one loop; the others ran as they do today. A number inside an array is what `mean(x)` or a learning rate is: an array with no axes.")
+""", "The expressions of two operations or more. Only the first group ran as one loop; the others ran as they do today. Single numbers are arrays with no axes, such as what `mean(x)` gives: with nothing longer beside them there is nothing to loop over.")
 
 block:
   var table = "| formula | operations in each loop | arrays today | arrays with the plugin |\n|---|---|---:|---:|\n"
@@ -322,7 +322,8 @@ block:
   nbText: table
 
 nbText: &"""
-In all, {onNimony} arrays become {withPlugin}. No formula makes more.
+In all, {onNimony} arrays become {withPlugin}. One formula, `power-iteration`, makes one more: a loop always writes into a new array,
+while the operators can write over one that nobody needs any more.
 
 Broadcasting would need a loop inside a loop, and `float32` a second copy of every loop. Every such case is one more way to write
 the loop, and the arrays, dtypes and shapes multiply. This is why Eigen and Julia, whose types say all this when the program is compiled, can do it well.
