@@ -789,12 +789,12 @@
       },
       {
         "id": "side-fortran-90",
-        "next": 4,
         "kind": "side",
         "title": "Fortran 90, the array language in plain sight",
         "what": "A historical side quest proposed by The first arrays: the array features of Fortran 90 (whole-array operations, sections with a stride, rank, shape, elemental functions), where the committee found them, from its own papers, and which ones the Array API standard still lacks.",
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
-        "status": "planned"
+        "owner": "Show Fortran 90's array language",
+        "status": "started"
       },
       {
         "id": "side-numeric-to-numpy",
