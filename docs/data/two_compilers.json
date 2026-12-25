@@ -582,7 +582,7 @@
       "title": "A program that rewrites a whole module",
       "nim2": "No. A macro sees the expression or the block it is called on.",
       "nimony": "`{.plugin: \"name\".}` as a statement hands the whole module to a plugin, after its types are known; a template can hold the pragma, so that a program writes `oneLoop()`. Every operator is there as a symbol, `+.0.ope6dr4gm`: its name, a number among those of that name, and a code for its module, which starts with the first three letters of the file.",
-      "do": "Not used in the library (decision 0062, proposed). The plugin of the post tells nimarray's operators from others by those three letters: enough for a toy.",
+      "do": "Decision 0062 (proposed): a module asks for it with `oneLoop()`. In a plugin that imports the library's modules, `bindSym \"exp\"` gives the symbol with its module, so an operator is told from another of the same name for certain.",
       "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `joined.nim` and `overfirst.nim` in the post's data folder"
     },
     {
@@ -599,9 +599,27 @@
       "area": "Metaprogramming",
       "title": "A template in a module that a plugin has read",
       "nim2": "No plugins.",
-      "nimony": "The module is checked again after the plugin, and a template that was accepted can be refused: `let v = e`, with `e` an `untyped` parameter, gives `invalid type 'untyped' for a variable`.",
-      "do": "Write the type: `let v: Vec = e`.",
-      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`"
+      "nimony": "The module is checked again after the plugin, and a template that was accepted can be refused: `let v = e`, with `e` an `untyped` parameter, gives `invalid type 'untyped' for a variable`. A plugin that changes nothing is enough.",
+      "do": "Write the type: `let v: Vec = e`. One of the two reasons why decision 0062 (proposed) does not put a plugin on `Array` for every program.",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`, and `untyped.nim` with `same.nim`"
+    },
+    {
+      "id": "plugin-then-empty",
+      "area": "Metaprogramming",
+      "title": "An empty procedure in a module that a plugin has read",
+      "nim2": "No plugins.",
+      "nimony": "A procedure whose body turns out empty, such as one with only a `when` that is false, stops the compiler with a failed assertion (`nifcore.nim`, `i < b.len`). A plugin that changes nothing is enough.",
+      "do": "Give the `when` an `else: discard`.",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `empty.nim` with `same.nim`; the library's `tests/test_tape.nim` meets it with `-d:nimarrayStop`"
+    },
+    {
+      "id": "plugin-imports",
+      "area": "Metaprogramming",
+      "title": "What a plugin on a type may import",
+      "nim2": "No plugins.",
+      "nimony": "A module that a plugin reads needs every module the plugin imports. A plugin on `Array` that imports `operators` cannot run, because the modules under `operators` use `Array` and are compiled before it: `cannot open: nimcache/ope6dr4gm.s.nif`.",
+      "do": "Two plugins: the one on the type imports nothing, and writes the line that asks for the other in the modules that need it.",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `always.nim` and `joined.nim`"
     },
     {
       "id": "js-copies-what-a-call-gives",

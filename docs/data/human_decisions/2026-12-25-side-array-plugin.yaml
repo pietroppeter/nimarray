@@ -8,3 +8,14 @@
   weight: handed
   toward: simple
   record: "0062"
+- at: 2026-12-25 06:17
+  phase: 3
+  about: speed
+  context: "In the review of the proposed records: the library never rewrites a user's formulas, though a Nimony plugin made a long one six times faster."
+  decision: "Open to the opposite: a plugin is an advantage that Nimony already offers. The record goes back, to be reworked towards using it."
+  kind: review
+  weight: own
+  toward: nim
+  asked: "Agree that the library never rewrites your formulas?"
+  record: "0062"
+  source: HRPwwvyVQAsLc9w5FL1SUq
