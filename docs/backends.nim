@@ -198,6 +198,49 @@ library's backends and for the others alike. The post
 [An open set of backends](../devlog/an-open-set-of-backends/) shows the macro and what a call
 costs before and after, and [decision 0037](../decisions/) is the choice.
 
+## Arraymancer's tensors, as a backend
+
+[Arraymancer](https://github.com/mratsim/Arraymancer) is the tensor library Nim users know. For a program that has it, nimarray has a
+backend whose arrays *are* its tensors: `src/nimarray/backends/arraymancer.nim`, on Nim 2 for C. The library does not import it
+and does not depend on Arraymancer ([decision 0084](../decisions/)).
+
+It is added as any other. The module that lists it is two lines:
+
+```nim
+import nimarray/backends/arraymancer
+export arraymancer
+```
+
+The program is built with `-d:nimarrayBackends=arraymancer` and a few flags for the C compiler, which are in `tools/arraymancer.sh`:
+Arraymancer keeps them in a file that a program using it does not read. In a checkout of nimarray the script does all of it:
+
+```sh
+sh tools/arraymancer.sh c -d:danger -d:openmp myprogram.nim
+```
+
+An array and a tensor share their numbers, in both directions:
+
+```nim
+import nimarray
+import nimarray/backends/arraymancer
+import arraymancer/tensor
+
+var t = [[1.0, 2.0], [3.0, 4.0]].toTensor()
+let a = asarray(fromTensor(t))                    # a nimarray array on the tensor's numbers
+a[0, 0] = 10.0
+echo t[0, 0]                                      # 10.0
+let u = asTensor(own(a.T, ArraymancerArray), float64)   # and a tensor on the array's
+```
+
+What to know before choosing it:
+
+- On an Intel or AMD processor its matrix product is faster than `bkCpu`'s: about 3 times for `float64` and 1.5 times for `float32`, at side 400 on one thread. `-d:openmp` spreads it over
+  the cores. The page [Benchmark](../benchmark/) has the times.
+- On another processor, such as Apple's, Arraymancer has no fast code for the product, and the backend uses nimarray's own. Apple's C compiler has no OpenMP either.
+- `-d:openmp` needs `-d:danger`: with Nim's checks on, the C that Arraymancer gives does not compile.
+- A tensor has at most 6 axes. `-d:LASER_MAXRANK=8` allows more.
+- It does not run on Nimony or in a browser, because Arraymancer does not.
+
 ## Checking a backend
 
 A backend is in when it passes the conformance test: every case NumPy answered, computed on

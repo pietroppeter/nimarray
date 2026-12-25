@@ -171,6 +171,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   **From outside**: the page *Backends* (`docs/backends.nim`) says how, and
   `tests/outside/tally.nim` is one, which the tests run with
   (`--path:tests/outside -d:nimarrayBackends=tally`, on the three targets, in CI).
+- **The Arraymancer backend** (`src/nimarray/backends/arraymancer.nim`; decision 0084) is in the package and imported by nothing: its
+  arrays are Arraymancer's tensors. `sh tools/arraymancer.sh r tests/all.nim` fetches Arraymancer at its commit and runs the whole suite on it, as CI
+  does. A new request is written there too: `fromCpu(request(onCpu(a)))` is always a right answer. In a module that `forEach` loops fill, count what is
+  written for C: each is two loops, for each operation and dtype (the first version made a C file of 74 MB).
 - A test does not name a backend where it means a capability: `has(backend, capViews)`, not
   `backend == bkCpu`, so that it holds for a backend it has never heard of.
 - A function of the standard is written once, in `src/nimarray/functions.nim`: it promotes its
@@ -249,6 +253,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+- **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
+  the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
+- **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
+  gcc does not negate bools many at a time: read them with `asBytes`. Time a loop with gcc and with clang, a Mac's compiler: the loop for `max` that is good for one is bad for the other.
 - **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
   product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,
@@ -459,7 +467,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - A pull request that makes a loop faster or slower runs `python3 tools/bench/run.py --label cloud` again on a quiet machine (half an hour, nothing else running) and commits the file. Compare the
   ratios with NumPy, which ran in the same half hour, and not the nanoseconds of two machines.
 - **A machine is a label** (Pietro, 25 December 2026, after cicak's benchmark): `--label mac` writes a file of its own, and the page puts the machines side by side by their time beside NumPy's.
-  The cloud's run is the one the page tells in detail. On a new machine run `--check` first (a minute). A machine's name says what it is, never whose: the file has no host name.
+  The cloud's run is the one the page tells in detail. On a new machine run `--check` first (a minute). `--with arraymancer` times that backend too, with its threads only where the C compiler has OpenMP. A machine's name says what it is, never whose: the file has no host name.
 - A new function of the standard that computes gets a case in both files; `docs/benchmark.nim` fails to build when a function
   of the coverage map is neither timed nor in its list of what is not.
 
@@ -593,6 +601,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
      script of the cloud environment, which Pietro approves.
 - **A compatibility piece is checked too when the pin moves**: one that upstream now has is removed (it becomes an
   ambiguous call otherwise). A new difference gets its program in `reference/differences/` in the pull request that finds it.
+- **What could go upstream is on the page *Upstream debt*** (decision 0082; `docs/data/upstream.json`), by the project it could go to. A pull request
+  that works around another project where a change there would remove the workaround, or copies a piece from a sister project, adds an
+  item; a file marked `## upstream:` must be in one, or the page does not build. When a pin moves, look at that
+  project's items again: one that landed takes our copy with it. The page only tracks: what is sent is Pietro's choice.
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
@@ -634,7 +646,7 @@ src/nimarray/           the library; version.nim has the version
   concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied, Masked
   backend.nim           every request to a backend under its name, documented; exports Backend and Array
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
-  backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim)
+  backends/             cpu.nim (the reference implementation), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks)
   kernels.nim           each operation on one number, with NumPy's answers
   plain.nim             the cheapest operations and the sum in pairs, over plain rows, at a dtype's own width
   complexkernels.nim    the same for complex numbers (ported)
@@ -654,6 +666,7 @@ src/nimarray/           the library; version.nim has the version
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
+tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
 reference/PIN           what nimarray is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
@@ -681,6 +694,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   installcheck.nim      installs the package with nimble and runs the referee on the installed copy, on the three targets
   bench/                the benchmark: bench.nim (the cases), bench.py (the same in NumPy), run.py (builds, runs, writes docs/data/bench/<label>.json)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
+  arraymancer.sh        nim with the Arraymancer backend: fetches Arraymancer, gives the flags
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
   humandecisions.nim    reads the human decisions with yammy; --check checks every entry
@@ -702,6 +716,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/human_decisions/ his decisions, in YAML: classes.yaml, and a file per step that recorded some
   side_quests.nim       the page Side quests: guidelines, and the planned ones
   two_compilers.nim     the page Nim 2 and Nimony: what differs, as we find it
+  upstream.nim          the page Upstream debt: what could move to another project, from data/upstream.json
   switches.nim          the page Switches: the compile switches the library reads
   backends.nim          the page Backends: the ones there are, what each can do, how a program adds one
   devlog/<slug>.nim     a post; devlog/data/<slug>/ its data and images
@@ -845,7 +860,7 @@ nbSave
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, user guide, roadmap, coverage map, benchmark, reference, backends, side quests, Nim 2 and Nimony, switches, decisions, human decisions, this one)
+- A living page (home, user guide, roadmap, coverage map, benchmark, reference, backends, side quests, Nim 2 and Nimony, upstream debt, switches, decisions, human decisions, this one)
   is kept up to date and reads its data from `docs/data/`. A new living page gets a line in `sitePages` (`docs/site.nim`): its card on the home page and its line in `llms.txt`, in the group of the question a reader brings: *Use it*, *Follow the work* or *How it is made*.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,

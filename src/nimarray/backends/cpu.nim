@@ -736,7 +736,7 @@ template perIntegerDivision(op: BinaryOp; body: untyped) =
     body
   else: discard
 
-template perFloatFunction(op: UnaryOp; body: untyped) =
+template perFloatShort(op: UnaryOp; body: untyped) =
   case op
   of uNegative:
     const theOp {.inject.} = uNegative
@@ -747,6 +747,13 @@ template perFloatFunction(op: UnaryOp; body: untyped) =
   of uSqrt:
     const theOp {.inject.} = uSqrt
     body
+  of uRound:
+    const theOp {.inject.} = uRound
+    body
+  else: discard
+
+template perFloatFunction(op: UnaryOp; body: untyped) =
+  case op
   of uFloor:
     const theOp {.inject.} = uFloor
     body
@@ -767,9 +774,6 @@ template perFloatFunction(op: UnaryOp; body: untyped) =
     body
   of uCos:
     const theOp {.inject.} = uCos
-    body
-  of uRound:
-    const theOp {.inject.} = uRound
     body
   else: discard
 
@@ -1105,11 +1109,18 @@ proc floatQuestion(op: UnaryOp; w: var Walk; x, o: Buffer) {.canFail.} =
     if op == uIsnan:
       quickPairs(w, xlen, ylen, n): answers[k] = xown(i) != xown(i)
     elif op == uIsinf:
-      pairs(w, xlen, ylen, n): answers[k] = askFloat(uIsinf, xget(i))
+      quickPairs(w, xlen, ylen, n): answers[k] = askFloat(uIsinf, xget(i))
     elif op == uSignbit:
-      pairs(w, xlen, ylen, n): answers[k] = askFloat(uSignbit, xget(i))
+      quickPairs(w, xlen, ylen, n): answers[k] = askFloat(uSignbit, xget(i))
     else:
       quickPairs(w, xlen, ylen, n): answers[k] = xown(i) - xown(i) == 0.0
+
+proc floatShort(op: UnaryOp; w: var Walk; x, o: Buffer) {.canFail.} =
+  ## The functions every processor has a few instructions for, that do several items at a time. (Not
+  ## `floor`, `ceil` and `trunc`: an Intel processor older than 2008 has none, and gcc writes for it.)
+  floatTrio(x, x, o):
+    perFloatShort(op):
+      quickPairs(w, xlen, ylen, olen): oput(k, unaryFloat(theOp, xget(i)))
 
 proc floatFunction(op: UnaryOp; w: var Walk; x, o: Buffer) {.canFail.} =
   floatTrio(x, x, o):
@@ -1151,9 +1162,15 @@ proc unsignedFunction(op: UnaryOp; w: var Walk; x, o: Buffer) {.canFail.} =
       pairs(w, xlen, ylen, olen): oput(k, unaryUnsigned(uSign, xget(i), nbits))
 
 proc notOfBools(w: var Walk; x, o: Buffer) {.canFail.} =
-  let xs = rowOf(x.b)
-  let answers = rowToWrite(o.b)
-  quickPairs(w, x.b.len, x.b.len, o.b.len): answers[k] = not xs[i]
+  when defined(js):
+    let xs = rowOf(x.b)
+    let answers = rowToWrite(o.b)
+    pairs(w, x.b.len, x.b.len, o.b.len): answers[k] = not xs[i]
+  else:
+    # as bytes: gcc turns bools around one at a time
+    let xs = asBytes(rowOf(x.b))
+    let answers = asBytes(rowToWrite(o.b))
+    quickPairs(w, x.b.len, x.b.len, o.b.len): answers[k] = 1'u8 - xs[i]
 
 when not defined(nimony):
   {.pop.}
@@ -1189,9 +1206,12 @@ proc complexModulus(w: var Walk; x, o: Buffer) {.canFail.} =
 proc complexFunction(op: UnaryOp; w: var Walk; x, o: Buffer) {.canFail.} =
   # the operation is chosen again for each item: next to an `exp` it costs nothing
   complexTrio(x, x, o):
-    pairs(w, xlen, ylen, olen):
-      let z = unaryComplex(op, xnum(i), narrow)
-      onum(k, z)
+    if op == uConj:
+      quickPairs(w, xlen, ylen, olen): opair(k, xre(i), -xim(i))
+    else:
+      pairs(w, xlen, ylen, olen):
+        let z = unaryComplex(op, xnum(i), narrow)
+        onum(k, z)
 
 when not defined(nimony):
   {.pop.}
@@ -1212,7 +1232,7 @@ proc unaryOfComplex(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
 
 proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
   ## `op` on every element, into a new array. The loop is chosen here, once: by the dtype
-  ## (`floatTrio`), then by the operation (`perFloatFunction`).
+  ## (`floatTrio`), then by the operation (`perFloatShort`).
   ##
   ## ```nim
   ## echo unary(uSqrt, asarray(@[4.0, 9.0], dtFloat64, bkCpu))
@@ -1246,7 +1266,8 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
     case op
     of uTan, uAsin, uAcos, uAtan, uSinh, uCosh, uTanh, uAsinh, uAcosh, uAtanh: floatTrigonometry(op, w, x, o)
     of uSign, uExpm1, uLog1p, uLog2, uLog10, uReciprocal: floatLogarithm(op, w, x, o)
-    else: floatFunction(op, w, x, o)
+    of uFloor, uCeil, uTrunc, uExp, uLog, uSin, uCos: floatFunction(op, w, x, o)
+    else: floatShort(op, w, x, o)
   of dkSigned:
     signedFunction(op, w, x, o)
   of dkUnsigned:
@@ -2117,6 +2138,33 @@ proc broadcastTo*(a: CpuArray; shape: seq[int]): CpuArray {.canFail.} =
 
 # ---- Filled
 
+when not defined(nimony):
+  {.push checks: off.}
+
+proc spread[T](z: var seq[T]; v: T) =
+  ## The same number in every place.
+  let row = rowToWrite(z)
+  let n = z.len
+  var k = 0
+  while k < n:
+    row[k] = v
+    k = k + 1
+
+proc spreadPair[T](z: var seq[T]) =
+  ## The first two numbers, over all the others.
+  let row = rowToWrite(z)
+  let n = z.len
+  let re = row[0]
+  let im = row[1]
+  var k = 2
+  while k < n:
+    row[k] = re
+    row[k + 1] = im
+    k = k + 2
+
+when not defined(nimony):
+  {.pop.}
+
 proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.} =
   ## Makes the array one of the dtype and the shape, with every item the scalar: what `zeros`,
   ## `ones` and `full` ask for. The scalar must fit the dtype (`fit`).
@@ -2133,28 +2181,25 @@ proc fill*(a: var CpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
   let n = size(shape)
   let isZero = v.i == 0'i64 and v.u == 0'u64 and v.f == 0.0 and 1.0 / v.f > 0.0 and v.im == 0.0 and 1.0 / v.im > 0.0
   let o = newBuffer(dtype, n, zeros = isZero)
-  let width = (if isComplex(dtype): 2 else: 1)
-  if isComplex(dtype) and n > 0: putNumber(o, 0, v)
-  elif n > 0:
-    case o.dtype
-    of dtBool: o.b[0] = v.i != 0'i64
-    of dtInt8: o.i8[0] = int8(v.i)
-    of dtInt16: o.i16[0] = int16(v.i)
-    of dtInt32: o.i32[0] = int32(v.i)
-    of dtInt64: o.i64[0] = v.i
-    of dtUint8: o.u8[0] = uint8(v.u)
-    of dtUint16: o.u16[0] = uint16(v.u)
-    of dtUint32: o.u32[0] = uint32(v.u)
-    of dtUint64: o.u64[0] = v.u
-    of dtFloat32: o.f32[0] = single(v.f)
-    of dtFloat64: o.f64[0] = v.f
-    of dtComplex64, dtComplex128: discard
   if n > 0 and not isZero:
-    var k = width
-    moving(o, o):
-      while k < n * width:
-        move(k, k - width)
-        k = k + 1
+    case dtype
+    of dtBool: spread(o.b, v.i != 0'i64)
+    of dtInt8: spread(o.i8, int8(v.i))
+    of dtInt16: spread(o.i16, int16(v.i))
+    of dtInt32: spread(o.i32, int32(v.i))
+    of dtInt64: spread(o.i64, v.i)
+    of dtUint8: spread(o.u8, uint8(v.u))
+    of dtUint16: spread(o.u16, uint16(v.u))
+    of dtUint32: spread(o.u32, uint32(v.u))
+    of dtUint64: spread(o.u64, v.u)
+    of dtFloat32: spread(o.f32, single(v.f))
+    of dtFloat64: spread(o.f64, v.f)
+    of dtComplex64:
+      putNumber(o, 0, v)
+      spreadPair(o.f32)
+    of dtComplex128:
+      putNumber(o, 0, v)
+      spreadPair(o.f64)
   a = freshAs(o, dtype, shape)
 
 # ---- Chosen
@@ -2549,6 +2594,51 @@ template folding(w: var Walk; xlen, zlen: int; z, body: untyped) =
         j = j + sj
         k = k + 1
 
+template asking(op: ReduceOp; w: var Walk; xlen, zlen: int; z, holds: untyped) =
+  ## A question to every item, `holds`, of the item at `i`. With `rSum` the answer is how many say yes,
+  ## with `rAny` a 1 when one of them does, and with `rAll` a 0 when one does not: these two stop
+  ## reading a run there. The items of a run in a row that goes into one are taken 128 at a time, and
+  ## those that say yes are counted in a byte, so that a processor asks sixteen at a time.
+  checkWalk(w, xlen, zlen, uncounted)
+  while nextRun(w):
+    if w.sj == 0 and w.si == 1:
+      var total = z[w.j]
+      let last = w.i + w.n
+      var at = w.i
+      while at < last:
+        let start = at
+        let stop = min(start + 128, last)
+        var yes = 0'u8
+        var i {.inject.} = start
+        while i < stop:
+          yes = yes + (if holds: 1'u8 else: 0'u8)
+          i = i + 1
+        at = stop
+        if op == rSum: total = total + int64(yes)
+        elif op == rAny:
+          if yes > 0'u8:
+            total = 1'i64
+            at = last
+        elif int(yes) < stop - start:
+          total = 0'i64
+          at = last
+      z[w.j] = total
+    else:
+      var i {.inject.} = w.i
+      var j = w.j
+      let si = w.si
+      let sj = w.sj
+      let last = w.n
+      var k = 0
+      while k < last:
+        let yes = holds
+        if op == rSum: z[j] = z[j] + (if yes: 1'i64 else: 0'i64)
+        elif op == rAny: z[j] = (if yes: 1'i64 else: z[j])
+        else: z[j] = (if yes: z[j] else: 0'i64)
+        i = i + si
+        j = j + sj
+        k = k + 1
+
 proc floatProduct(w: var Walk; x, o: Buffer) {.canFail.} =
   floatTrio(x, x, o):
     folding(w, xlen, olen, orow): total = plain(bMultiply, total, xown(i))
@@ -2556,12 +2646,8 @@ proc floatProduct(w: var Walk; x, o: Buffer) {.canFail.} =
 proc floatTruth(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.canFail.} =
   let z = rowToWrite(acc)
   floatTrio(x, x, x):
-    if op == rAny:
-      folding(w, xlen, acc.len, z):
-        if xown(i) != 0.0: total = 1'i64
-    else:
-      folding(w, xlen, acc.len, z):
-        if xown(i) == 0.0: total = 0'i64
+    if op == rAny: asking(rAny, w, xlen, acc.len, z, xown(i) != 0.0)
+    else: asking(rAll, w, xlen, acc.len, z, xown(i) != 0.0)
 
 proc signedFold(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.canFail.} =
   let z = rowToWrite(acc)
@@ -2571,12 +2657,8 @@ proc signedFold(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.can
       folding(w, xlen, acc.len, z): total = total +% xget(i)
     of rProd:
       folding(w, xlen, acc.len, z): total = total *% xget(i)
-    of rAny:
-      folding(w, xlen, acc.len, z):
-        if xown(i) != none: total = 1'i64
-    of rAll:
-      folding(w, xlen, acc.len, z):
-        if xown(i) == none: total = 0'i64
+    of rAny: asking(rAny, w, xlen, acc.len, z, xown(i) != none)
+    of rAll: asking(rAll, w, xlen, acc.len, z, xown(i) != none)
     else: discard
 
 proc unsignedFold(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[uint64]) {.canFail.} =
@@ -2590,23 +2672,16 @@ proc unsignedFold(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[uint64]) {.
 proc unsignedTruth(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.canFail.} =
   let z = rowToWrite(acc)
   unsignedTrio(x, x, x):
-    if op == rAny:
-      folding(w, xlen, acc.len, z):
-        if xown(i) != none: total = 1'i64
-    else:
-      folding(w, xlen, acc.len, z):
-        if xown(i) == none: total = 0'i64
+    if op == rAny: asking(rAny, w, xlen, acc.len, z, xown(i) != none)
+    else: asking(rAll, w, xlen, acc.len, z, xown(i) != none)
 
 proc boolFold(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.canFail.} =
   let z = rowToWrite(acc)
   let xs = rowOf(x.b)
   case op
-  of rSum:
-    folding(w, x.b.len, acc.len, z): total = total + (if xs[i]: 1'i64 else: 0'i64)
-  of rAny, rMax:
-    folding(w, x.b.len, acc.len, z): total = (if xs[i]: 1'i64 else: total)
-  of rProd, rAll, rMin:
-    folding(w, x.b.len, acc.len, z): total = (if xs[i]: total else: 0'i64)
+  of rSum: asking(rSum, w, x.b.len, acc.len, z, xs[i])
+  of rAny, rMax: asking(rAny, w, x.b.len, acc.len, z, xs[i])
+  of rProd, rAll, rMin: asking(rAll, w, x.b.len, acc.len, z, xs[i])
   of rArgmax, rArgmin: discard
 
 proc pairsSummed[T: Plain](w: var Walk; g: Gather; x, z: Row[T]; wide: var seq[T]; none: T) {.noinline.} =

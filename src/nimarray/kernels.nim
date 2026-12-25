@@ -29,11 +29,8 @@ const
   smallNormal32 = 2.350988701644575e-38   # 2 to the -125
   maxFloat32 = 3.4028234663852886e+38
   maxFloat64 = 1.7976931348623157e+308
+  wholeFrom = 4503599627370496.0          # 2 to the 52: from here on every float64 is whole
 
-proc isNegative(x: float): bool =
-  ## The sign bit, also of a zero: 1 / -0.0 is minus infinity.
-  if x == 0.0: result = 1.0 / x < 0.0
-  else: result = x < 0.0
 
 proc logAddExp(a, b: float): float =
   ## log(exp(a) + exp(b)) without computing exp(a) or exp(b), which are infinite above 709:
@@ -68,7 +65,7 @@ proc binaryFloat*(op: BinaryOp; a, b: float): float {.inline.} =
   of bAtan2: result = arctan2(a, b)
   of bHypot: result = hypot(a, b)
   of bLogaddexp: result = logAddExp(a, b)
-  of bCopysign: result = (if isNegative(a) == isNegative(b): a else: -a)
+  of bCopysign: result = withSignOf(a, (if hasMinus(b): -1.0 else: 1.0))
   else: result = 0.0
 
 # Three operations whose answer for two float32 is not the float64 answer rounded: they take
@@ -98,7 +95,7 @@ proc floorDivideFloat*(a, b: float; single: bool): float =
     if quotient - result > 0.5: result = result + 1.0       # it was a whole number, less a rounding
   else:
     result = 0.0
-    if isNegative(a / b): result = -0.0
+    if hasMinus(a / b): result = -0.0
 
 proc remainderFloat*(a, b: float; single: bool): float =
   ## What is left of `a` after `floorDivide`: between zero and `b`, with the sign of `b`.
@@ -113,7 +110,7 @@ proc remainderFloat*(a, b: float; single: bool): float =
   if b == 0.0: return                        # a NaN
   if result != 0.0:
     if (b < 0.0) != (result < 0.0): result = result + b
-  elif isNegative(b): result = -0.0
+  elif hasMinus(b): result = -0.0
   else: result = 0.0
   if single: result = toSingle(result)
 
@@ -163,15 +160,12 @@ proc roundHalfEven*(a: float): float {.inline.} =
   ## ```text
   ## [0.0, 2.0, 2.0, -0.0]
   ## ```
-  let down = floor(a)
-  let rest = a - down
-  if rest > 0.5: result = down + 1.0
-  elif rest == 0.5:
-    # a half: the even neighbour. Half of an even number is whole.
-    if floor(down / 2.0) * 2.0 == down: result = down
-    else: result = down + 1.0
-  else: result = down          # also a NaN and the infinities, whose rest is a NaN
-  if result == 0.0 and isNegative(a): result = -0.0
+  # From 2 to the 52 on, a float64 has no digit left for a fraction. So adding that much to a smaller
+  # number rounds it, to the even one of two as near, and taking it away again leaves the
+  # whole number: an addition and a subtraction, and nothing to choose for each item.
+  let size = abs(a)
+  let whole = (size + wholeFrom) - wholeFrom
+  result = withSignOf((if size < wholeFrom: whole else: size), a)       # a NaN stays one
 
 proc unaryFloat*(op: UnaryOp; a: float): float {.inline.} =
   ## One function of one float.
@@ -223,8 +217,8 @@ proc askFloat*(op: UnaryOp; a: float): bool {.inline.} =
   ## [false, true]
   ## ```
   if op == uIsnan: result = a != a
-  elif op == uIsinf: result = a == a and a - a != 0.0      # an infinity minus itself is a NaN
-  elif op == uSignbit: result = isNegative(a)
+  elif op == uIsinf: result = abs(a) == Inf
+  elif op == uSignbit: result = hasMinus(a)
   else: result = a - a == 0.0
 
 # --- signed integers, held in an int64 -------------------------------------------------------

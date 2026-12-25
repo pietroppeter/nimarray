@@ -49,13 +49,18 @@ type
 
 let root* = currentSourcePath().parentDir.parentDir
 
+const needsAPackage = ["nimarray/backends/arraymancer"]
+  ## Modules that compile only beside a package nimarray does not depend on (decision 0084): left out here, and told
+  ## by hand on the page *Backends*.
+
 proc modules*(): seq[string] =
   ## Every module of the library: `nimarray` and what is under src/nimarray/, sorted.
   result = @["nimarray"]
   var rest: seq[string]
   for f in walkDirRec(root / "src" / "nimarray"):
     if f.endsWith(".nim"):
-      rest.add f.relativePath(root / "src").changeFileExt("").replace('\\', '/')
+      let module = f.relativePath(root / "src").changeFileExt("").replace('\\', '/')
+      if module notin needsAPackage: rest.add module
   rest.sort()
   result.add rest
 

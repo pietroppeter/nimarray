@@ -4,6 +4,24 @@ Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and it
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
+## 0.1.2 (25 December 2026)
+
+A second backend that computes, for a program that asks for it. Nothing that a program types has changed, and no answer
+has: a program written for 0.1.0 needs no edit.
+
+**Measured against:** the Array API standard 2025.12 and NumPy 2.5.5. **Compiles on:** Nim 2.4 or later, for C
+and for a web page (`nim js`), and Nimony at commit `c50870a` (25 December 2026).
+
+- **Arraymancer as a backend**, for a program that has it: arrays whose numbers are Arraymancer's tensors, shared without a copy
+  in both directions, and its matrix product (`import nimarray/backends/arraymancer`; the page *Backends*; decision 0084). Nim 2 on C only.
+  nimarray itself still depends on nothing.
+- **What it is fast at is the matrix product, on Intel and AMD.** At side 400, on an Intel machine and one thread, it is about 3 times faster than the CPU
+  backend for `float64` and 1.5 times for `float32`. On other processors, such as Apple's, Arraymancer has no fast code for it, and the backend uses nimarray's own
+  product. Most other functions are even or slower (the post *Arraymancer as a backend*).
+- **Loops up to 26 times faster**, for the same answers to the last bit. On a million items, on a cloud machine with Nim 2: `round` 20 times, the matrix product of `float32` 26 times (side 400), `repeat` 9 times,
+  `conj` and `copysign` 9 to 10 times, `ones` and `full` 7 times, a sum of `float32` 7 times, `any`, `all` and `countNonzero` 4 to 6 times, `arange` and `linspace` 4 times. The typical operation there
+  takes 1.5 times NumPy's time, where it took 1.8 (the post *The slow loops, one reason each*).
+
 ## 0.1.1 (25 December 2026)
 
 A faster matrix product in a web page, and a fresh Nimony. Nothing that a program types has changed, and no answer

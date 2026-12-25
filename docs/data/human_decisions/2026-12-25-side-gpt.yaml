@@ -1,0 +1,9 @@
+# A side quest for later: Arraymancer's small GPT, through the interface.
+- at: 2026-12-25 14:51
+  phase: 5
+  about: side quests
+  context: "Arraymancer had just become a backend, and a first side quest celebrating it had started."
+  decision: "For later: port to the array interface the GPT that lucidrains wrote for Arraymancer, explain its components, and compare the two ways of writing it."
+  kind: start
+  weight: own
+  source: KGx4xUfkB3LiXP7dY2XiA9

@@ -55,6 +55,11 @@ proc main() {.canFail.} =
     # elementwise
     assert dtype(isnan(floats)) == dtBool and dtype(isfinite(table)) == dtBool
     assert dtype(round(floats)) == dtFloat32 and dtype(round(table)) == dtInt8
+    # `round` around 2 to the 52, where a float64 stops having halves, and at the smallest that are not 0
+    let edges = asarray(@[4503599627370495.5, 4503599627370494.5, 4503599627370497.0, 9007199254740991.0, 1e300, 5e-324, 0.49999999999999994, -0.5], backend = backend)
+    let whole = asarray(@[4503599627370496.0, 4503599627370494.0, 4503599627370497.0, 9007199254740991.0, 1e300, 0.0, 0.0, -0.0], backend = backend)
+    assert toBool(all(round(edges) == whole)) and toBool(all(signbit(round(edges)) == signbit(whole)))
+    assert toBool(all(round(-edges) == -whole)) and toBool(all(signbit(round(-edges)) == signbit(-whole)))
     assert dtype(clip(table, 2, 5)) == dtInt8 and dtype(clip(table, 2.5, 5.5)) == dtFloat64
     assert dtype(clip(floats, 1, 2)) == dtFloat32 and dtype(clip(table, max = 4)) == dtInt8
     assert fails(clip(table, 0, 300))                     # 300 is not an int8

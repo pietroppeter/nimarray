@@ -88,6 +88,9 @@ pull request.
    ([Heal a picture](../devlog/heal-a-picture/)).
    A figure that moves by itself writes again only what changed, and never its buttons: one drawn anew between
    the finger's down and up is never pressed ([Watch a line learn](../devlog/watch-a-line-learn/)).
+   A quest that says why something is slow changes one thing at a time and keeps the rest: a matrix product built the
+   whole recommended way looked like a gift of the cache, and most of it came from wider registers
+   ([A matrix product that fits the cache](../devlog/a-product-that-fits-the-cache/)).
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder

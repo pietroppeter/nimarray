@@ -752,11 +752,41 @@
          "pr": "189"
         },
         {
+         "id": "benchmark-two-machines",
+         "kind": "tooling",
+         "title": "The benchmark on a Mac, and with Arraymancer",
+         "what": "Asked by Pietro (25 December 2026): the benchmark on his Mac as well as on the cloud machine, and then on both with the Arraymancer backend. The page Benchmark shows the machines side by side, and a post says which differences belong to the machine and which to us.",
+         "done_when": "Both runs are in the repository, the page shows them, and the post explains the largest differences.",
+         "owner": "Benchmark nimarray against NumPy",
+         "status": "done",
+         "post": "two-machines-one-benchmark",
+         "pr": "197"
+        },
+        {
           "id": "slow-loops",
           "kind": "build",
           "title": "The slow loops that need nothing borrowed",
-          "what": "What the first run of the benchmark found slow for no good reason (the post Is nimarray as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick).",
+          "what": "What the first run of the benchmark found slow for no good reason (the post Is nimarray as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick). The run on a Mac (Two machines, one benchmark) adds `max` and `min`, five times slower than NumPy there and even in the cloud, and says that `inline` pays more there.",
           "done_when": "Each is timed before and after on the three targets with tools/bench/run.py, the referee finds the same bits, and a post of kind performance says what was gained.",
+          "owner": "Benchmark nimarray against NumPy",
+          "status": "done",
+          "post": "the-slow-loops",
+          "pr": "200"
+        },
+        {
+          "id": "largest-on-a-mac",
+          "kind": "build",
+          "title": "The largest number, quickly with both compilers",
+          "what": "Left by slow-loops: `max` and `min` are five to nine times slower than NumPy on a Mac, and even in the cloud. A loop that keeps the NaNs apart from the comparison is up to twice as fast with clang and up to four times slower with gcc (the post The slow loops, one reason each, and its tried.json). Find a loop that is good with both, or choose it by the compiler in a compatibility module, and time it on a Mac, together with what slow-loops gained there.",
+          "done_when": "max and min are within 1.25 of NumPy's time or close to it with both compilers at a million items, with the same bits, and the Mac's run on the page Benchmark is a new one.",
+          "status": "planned"
+        },
+        {
+          "id": "wide-product",
+          "kind": "build",
+          "title": "A matrix product as wide as the processor",
+          "what": "From the side quest A matrix product that fits the cache, which has the code in its data folder (product.nim, lanes.nim) and the times. nimarray's product already spares the memory; what it lacks is width: it takes two numbers at a time, where most processors of Intel and AMD can take four and some eight. Blocks, copies and a kernel for each width, chosen by asking the processor when the program runs, make a product of two float64 tables with a side of 1000 two to three times faster on one thread. The kernel takes its tile from the answer and goes on from there, so the order of the additions, and every bit, stay as they are. It is for Nim 2 with gcc or clang at first; whether Nimony can compile it was not tried. Small and thin products keep today's loop, from a size that is measured, and so does JavaScript, where blocks bring nothing. float32 needs its own kernels, after the fix of `single` in slow-loops. To decide in it: whether to allow one rounding for a product and its sum, about 1.4 times faster again, with last digits that depend on the processor (the side quest suggests not to). Goes well before or beside borrowing, since it changes what a BLAS would add.",
+          "done_when": "The referee finds the same bits on the three targets, tests/test_identities.nim has shapes around the tile and the block, no size and no thin shape is slower than before, and a post of kind performance shows the times on an Intel or AMD processor and on a Mac.",
           "status": "planned"
         },
         {
@@ -852,7 +882,10 @@
           "title": "A bridge to Arraymancer",
           "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy nimarray's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array nimarray did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post nimarray for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/nimarray_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
           "done_when": "A function written against nimarray's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
-          "status": "planned"
+          "status": "done",
+          "owner": "Try Arraymancer as a backend",
+          "post": "arraymancer-as-a-backend",
+          "pr": "192"
         }
       ]
     },
@@ -1283,7 +1316,6 @@
       },
       {
         "id": "side-matmul-tiles",
-        "next": 6,
         "needs": [
           "cpu-backend",
           "functions"
@@ -1292,7 +1324,11 @@
         "title": "A matrix product that fits the cache",
         "what": "Proposed by Are smaller strides faster?. The three loops of a matrix product read one of the two matrices by columns. Measure nimarray's `matmul` against the loops in another order and against multiplying in tiles that fit a cache, on sizes that are powers of two and on some that are not, and see how far three loops are from a tuned library. The step Faster loops made the product six times faster and left it 15 times slower than NumPy's at 400 by 400; this says how much of that plain Nim can still take.",
         "done_when": "The post ships with its measurements and how they were made.",
-        "status": "planned"
+        "owner": "Show how a fast matrix product works",
+        "status": "done",
+        "beside": "4",
+        "post": "a-product-that-fits-the-cache",
+        "pr": "196"
       },
       {
         "id": "side-which-way",
@@ -1536,11 +1572,47 @@
         "status": "planned"
       },
       {
+        "id": "side-small-pictures",
+        "next": 6,
+        "kind": "side",
+        "title": "A picture made of small pictures",
+        "what": "Proposed by A matrix product that fits the cache. Rebuild a photograph from thousands of tiny ones, each spot with its closest match. Finding all the matches is one very large matrix product, so it shows the Arraymancer backend at its best, on a site whose look is a mosaic. It needs a set of free photographs.",
+        "done_when": "The post ships with the picture, its timings on both backends, and where every photograph comes from.",
+        "status": "planned"
+      },
+      {
+        "id": "side-seven-products",
+        "kind": "side",
+        "title": "Seven products instead of eight",
+        "what": "Proposed by A matrix product that fits the cache. In 1969 Volker Strassen found that two tables of 2 by 2 need seven multiplications, not eight, and so can large tables, cut in four again and again. The story and the trick from scratch, on nimarray's views; from which size it wins, and what it does to the last digits.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-one-product-every-core",
+        "kind": "side",
+        "title": "One product, every core",
+        "what": "Proposed by A matrix product that fits the cache. A matrix product in blocks has five loops, and any of them can be shared between the cores. Which one, why Laser shares two, and what the cores fight over: measured on the product of that post's data folder.",
+        "done_when": "The post ships with its measurements on at least two machines and how they were made.",
+        "status": "planned"
+      },
+      {
         "id": "side-eight",
         "kind": "side",
         "title": "Things that move: an eight for three stars",
         "what": "Proposed by Which piece of SciPy, which has a solver (SciPy's `solve_ivp`, RK45) working in its data folder. Three stars that chase each other along an eight, foxes and rabbits, a swing: computed on the page and moving in it, with something to push. How a solver chooses its steps, seen.",
         "done_when": "The post ships, the motion is computed in the browser by nimarray, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-gpt",
+        "needs": [
+          "arraymancer-bridge"
+        ],
+        "kind": "side",
+        "title": "A small GPT, through the interface",
+        "what": "Asked by Pietro (25 December 2026), for later. Phil Wang (lucidrains) wrote a small GPT for Arraymancer: a character model that learns to write like Shakespeare (examples/ex08_transformer_shakespeare.nim, pull requests 695 and 696, October and November 2026). Write the same model with nimarray's functions, so that it runs on every backend, and explain each piece from scratch: the embedding, attention with its mask, fewer heads for the keys and values, rotary positions, the norm, the gated layer, the cache that makes writing fast, and the choice of the next letter. Then put the two side by side: what a line says in Arraymancer and through the interface, what the interface lacks, and what each costs on the CPU backend and on Arraymancer's. The part to settle first is learning: Arraymancer works out the slopes by itself and nimarray does not. The nearest start is to let Arraymancer train the model and to compare the answers of the two on the same weights; training through the interface needs slopes by hand, or a toy that records the steps (Let it find its own columns and A formula that knows its slope are on the way there).",
+        "done_when": "The post ships, the model written with nimarray gives the same scores as Arraymancer's from the same weights on both backends, within a tolerance the post explains, and it says what it taught nimarray.",
         "status": "planned"
       }
     ]
