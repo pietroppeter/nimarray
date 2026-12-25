@@ -908,7 +908,6 @@
       },
       {
         "id": "side-proofs-that-run",
-        "next": 1,
         "needs": [
           "operators-brackets",
           "random"
@@ -917,7 +916,8 @@
         "title": "Proofs that run",
         "what": "Proposed by Iverson's examples, run again. Section 4 of the Turing lecture of 1979 proves identities (dualities, the associativity of the matrix product, products of polynomials) as chains of lines that can each be run. Run every step on random arrays: a kind of test nimarray does not have, which needs no answers from NumPy, and where floats break an identity that holds on paper.",
         "done_when": "The post ships, its code runs when the page is built, and it says whether such tests belong in the library's own.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Run Iverson's proofs on random arrays"
       },
       {
         "id": "side-graphs-in-a-matrix",
