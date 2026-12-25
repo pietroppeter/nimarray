@@ -3,7 +3,7 @@
 ## (`--path:tests/outside -d:nimarrayBackends=tally`), that backend beside the library's own.
 import std/assertions
 import nimarray
-import nimarray/backends/cpu
+import nimarray/compat/cpubackend
 when declared(bkTally):
   import tally
 

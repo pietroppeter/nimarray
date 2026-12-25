@@ -2,7 +2,7 @@
 ## whether the arrays of an expression can go through one loop, and how the loop reads each.
 ## Only a program built by Nimony has it.
 import ../complexnumbers, ../backend
-import ../backends/cpu
+import cpubackend
 import rows, failing
 include canfail
 
