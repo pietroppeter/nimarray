@@ -1294,7 +1294,8 @@
         "title": "A matrix product that fits the cache",
         "what": "Proposed by Are smaller strides faster?. The three loops of a matrix product read one of the two matrices by columns. Measure nimarray's `matmul` against the loops in another order and against multiplying in tiles that fit a cache, on sizes that are powers of two and on some that are not, and see how far three loops are from a tuned library. The step Faster loops made the product six times faster and left it 15 times slower than NumPy's at 400 by 400; this says how much of that plain Nim can still take.",
         "done_when": "The post ships with its measurements and how they were made.",
-        "status": "planned"
+        "owner": "Show how a fast matrix product works",
+        "status": "started"
       },
       {
         "id": "side-which-way",
@@ -1543,6 +1544,17 @@
         "title": "Things that move: an eight for three stars",
         "what": "Proposed by Which piece of SciPy, which has a solver (SciPy's `solve_ivp`, RK45) working in its data folder. Three stars that chase each other along an eight, foxes and rabbits, a swing: computed on the page and moving in it, with something to push. How a solver chooses its steps, seen.",
         "done_when": "The post ships, the motion is computed in the browser by nimarray, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-gpt",
+        "needs": [
+          "arraymancer-bridge"
+        ],
+        "kind": "side",
+        "title": "A small GPT, through the interface",
+        "what": "Asked by Pietro (25 December 2026), for later. Phil Wang (lucidrains) wrote a small GPT for Arraymancer: a character model that learns to write like Shakespeare (examples/ex08_transformer_shakespeare.nim, pull requests 695 and 696, October and November 2026). Write the same model with nimarray's functions, so that it runs on every backend, and explain each piece from scratch: the embedding, attention with its mask, fewer heads for the keys and values, rotary positions, the norm, the gated layer, the cache that makes writing fast, and the choice of the next letter. Then put the two side by side: what a line says in Arraymancer and through the interface, what the interface lacks, and what each costs on the CPU backend and on Arraymancer's. The part to settle first is learning: Arraymancer works out the slopes by itself and nimarray does not. The nearest start is to let Arraymancer train the model and to compare the answers of the two on the same weights; training through the interface needs slopes by hand, or a toy that records the steps (Let it find its own columns and A formula that knows its slope are on the way there).",
+        "done_when": "The post ships, the model written with nimarray gives the same scores as Arraymancer's from the same weights on both backends, within a tolerance the post explains, and it says what it taught nimarray.",
         "status": "planned"
       }
     ]
