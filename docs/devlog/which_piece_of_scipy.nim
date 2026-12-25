@@ -303,7 +303,7 @@ nbText: &"""
 {survey["nan_policy"]["lines of the wrapper"].getInt} lines goes around {survey["nan_policy"]["functions wrapped"].getInt} functions of `scipy.stats`. The root finder and the solver do not have it at all: to
 them a NaN is a problem that failed, and the answer says so (`status` is -3). scikit-learn skips NaN in {survey["scikit_learn"]["calls that skip NaN"].getInt} calls, each where it is needed.
 
-So none of our candidates needs such formulas, and we propose not to build a place for them ([decision 0070](../../decisions/), proposed). One is written beside the
+So none of our candidates needs such formulas, and there is no place for them ([decision 0070](../../decisions/)). One is written beside the
 estimator or the statistic that skips, with `isnan` and `where`. If a third program needs the same one, they move to a module of their own, outside the library.
 
 ## What this changes for nimarray
@@ -313,7 +313,7 @@ estimator or the statistic that skips, with `isnan` and `where`. If a third prog
 - A function of one number carried over an array is on the list of what the phase found missing, in the step that closes it.
 - The page *Nim 2 and Nimony* has a new difference, `1/3`, and one less doubt: a procedure marked `.closure` does read the variables around it on Nimony.
 - A new side quest: the eight, and other things that move.
-- Decision 0070, proposed.
+- Decision 0070: a formula that skips a missing number is written where it is used.
 
 ## Sources
 

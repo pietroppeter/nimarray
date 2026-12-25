@@ -1,0 +1,51 @@
+# Pietro's review of the decision records the agents had proposed, a few at a time in the project's chat.
+- at: 2026-12-25 06:17
+  phase: 3
+  about: functions
+  context: "`var` is a keyword of Nim's, and a range had no short way to say `to the end`. Built while he was away."
+  decision: "`variance`, with NumPy's meaning, and `a[1 .. _]`."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0045"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: reference
+  context: "`__array_namespace__` was the last name of the standard's core without an answer. In Nim the compiler already knows what it tells."
+  decision: "Left out, and milestone M3 is reached."
+  kind: design
+  weight: ok
+  toward: nim
+  record: "0063"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: scope
+  context: "NumPy put missing values inside its array and took them out within a year. Without them, integers have no missing value."
+  decision: "Missing values stay out of the array; among floats, NaN stands for one."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0057"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: scope
+  context: "NumPy has `nanmean` and `nansum`, and people who come from it will look for them. Nothing planned needs them."
+  decision: "No such functions: the formula is written where it is used."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0070"
+  source: HRPwwvyVQAsLc9w5FL1SUq
+- at: 2026-12-25 06:17
+  phase: 3
+  about: speed
+  context: "The agents recommended that the library never rewrites a program's formulas: a Nimony plugin makes long ones six times faster, short ones gain little, and Nim 2 has no plugins."
+  decision: "Not accepted: open to the other way, because plugins are an advantage Nimony already offers."
+  kind: design
+  weight: own
+  toward: nim
+  record: "0062"
+  source: HRPwwvyVQAsLc9w5FL1SUq

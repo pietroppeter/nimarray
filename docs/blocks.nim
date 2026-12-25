@@ -754,7 +754,8 @@ template nbFontSample*(c: LookCandidate) =
 
 type Status* = enum
   ## How far a step, a stage or a module is.
-  stPlanned = "planned", stStarted = "started", stDone = "done", stBlocked = "blocked"
+  stPlanned = "planned", stStarted = "started", stDone = "done", stBlocked = "blocked",
+  stLeftOut = "left out"  ## of a name of the standard: not here, by a decision
 
 func toStatus*(s: string): Status =
   ## A status from its word; anything unknown is `planned`.
@@ -764,7 +765,7 @@ func toStatus*(s: string): Status =
 
 func status*(s: Status): string =
   ## A status as a table cell or a word in a sentence: `<span class="status done">done</span>`.
-  &"""<span class="status {s}">{s}</span>"""
+  &"""<span class="status {($s).replace(' ', '-')}">{s}</span>"""
 
 newNbBlock(NbPipeline):
   stages: seq[string]

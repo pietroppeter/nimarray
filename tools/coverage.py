@@ -12,7 +12,7 @@ The list is not typed by hand. The standard ships it as Python stubs, one file p
 of the version of reference/PIN with Python's ast module. It fetches them into
 reference/array-api (not committed), or reads $ARRAY_API_REF.
 
-What a person writes is `status` (planned, started, done) and `note`: they are kept when the
+What a person writes is `status` (planned, started, done, left out) and `note`: they are kept when the
 script runs again. The page Coverage map (docs/coverage.nim) shows the file, with the number of
 reference cases each function has in reference/values/.
 """
@@ -167,7 +167,7 @@ def main() -> int:
             })
     result = {
         "about": "Every function, method and constant of the Array API standard, and where nimarray stands on it. "
-                 "Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done) and "
+                 "Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and "
                  "`note` are written by hand and kept. Shown by docs/coverage.nim.",
         "standard": version,
         "source": f"{REPO}/tree/{commit}/src/array_api_stubs/{folder.name}",

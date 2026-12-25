@@ -47,7 +47,7 @@ step takes the small things off that list.
 - **`a[1 .. _]` is NumPy's `a[1:]`.** An `_` at either end of a range leaves it open, as in
   Arraymancer.
 - **`var` cannot be called `var`.** It is a word of Nim's. It is `variance` here, the first name
-  of the standard that nimarray changes ([decision 0045](../../decisions/), proposed).
+  of the standard that nimarray changes ([decision 0045](../../decisions/)).
 - **The variance found something the sums had not.** On a transposed array its last bits were
   not NumPy's. The formula was right: NumPy's intermediate arrays lie in memory in the order of
   their arguments, and nimarray's always lay in rows. Now they do as NumPy's, and as a gift

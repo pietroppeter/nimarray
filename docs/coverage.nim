@@ -25,7 +25,7 @@ for item in referenceValues():
 
 var sections: seq[string]
 var perSection, donePerSection: Table[string, int]
-var done, started, withCases = 0
+var done, started, leftOut, withCases = 0
 for f in functions:
   let s = f["section"].getStr
   if s notin perSection: sections.add s
@@ -35,6 +35,7 @@ for f in functions:
     inc done
     donePerSection.mgetOrPut(s, 0) += 1
   of stStarted: inc started
+  of stLeftOut: inc leftOut
   else: discard
   if f["name"].getStr in cases and f["kind"].getStr == "function": inc withCases
 
@@ -59,6 +60,7 @@ nbText: &"""
   [stubs the standard publishes]({data["source"].getStr}), not typed by hand.
 - nimarray has **{done}** done and {started} started. Started means that it returns NumPy's
   values for a part of what the standard asks of it; its note says what is missing.
+- **{leftOut}** is left out, by a decision that its note names.
 - NumPy {data["numpy"].getStr} has answered **{totalCases}** cases ({totalValues} values) for
   **{withCases}** of the functions. They are in `reference/values/`, and
   [the referee](../devlog/the-referee/) compares nimarray with them on Nim, on Nimony and on
@@ -79,9 +81,9 @@ block:
   nbTable t
 
 nbNote("""
-- **status**: `planned`, `started` or `done`. Done means that the function is in the library
+- **status**: `planned`, `started`, `done` or `left out`. Done means that the function is in the library
   and returns NumPy's values on Nim, on Nimony and on JavaScript, for every case NumPy
-  answered.
+  answered. Left out means that nimarray will not have it, and a decision record says why.
 - **cases**: how many calls NumPy has answered for it in `reference/values/`. A function can
   have cases before it has code: the referee is ahead of the library on purpose.
 - **exact**: the standard asks for a correctly rounded result, so the bits are compared. For
