@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AL | Arraymancer as a backend | A nimarray array whose numbers are an Arraymancer tensor. It gives NumPy's answer in every case we have, multiplies matrices much faster and can use every core. The rest is slower on one thread. What it took, what it cannot do, and the whole benchmark.
+## devlog: 25 Dec 2026 AL | Arraymancer as a backend | A nimarray array whose numbers are an Arraymancer tensor. It gives NumPy's answer in every case we have, multiplies matrices much faster and can use every core. The rest is often slower on one thread. What it took, what it cannot do, and the whole benchmark.
 ## kind: performance
 import std/[json, strformat, strutils]
 import nimib
