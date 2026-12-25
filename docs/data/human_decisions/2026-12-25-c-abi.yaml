@@ -24,3 +24,12 @@
   kind: steer
   weight: ok
   source: 4fUCZUxubDCrJGJcYVbx7k
+- at: 2026-12-25 17:58
+  phase: 4
+  about: backends
+  context: "The C interface was built and measured. Decision 0003 has the library as the default, but nobody has a library to download yet, and a first build from source went from 41 to 16 seconds."
+  decision: "The C interface is accepted, and a program is built from source unless it asks for the library."
+  kind: design
+  weight: ok
+  record: 0087
+  source: EMwPbs7gfBP1UjqBDyPRP1

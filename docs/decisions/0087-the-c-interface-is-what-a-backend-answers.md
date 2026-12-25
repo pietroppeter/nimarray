@@ -1,7 +1,7 @@
 ---
 title: The C interface is what a backend answers, and says what it promises
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
 touches: what a user types
 look: A program still compiles the CPU backend from source unless it is told where the library is, while decision 0003 has the library as the default. The other way is to make the library the default as soon as a release has ready-made ones to download.

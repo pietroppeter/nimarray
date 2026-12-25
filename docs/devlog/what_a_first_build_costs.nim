@@ -246,6 +246,8 @@ Decision 0003 has the library as the default. For now it is not: a default has t
 
 nbNote """
 [Decision 0087](../../decisions/) has what the interface is and what it promises: a number that rises when something in it changes, and from source as the default until a release has libraries to download. Is that right?
+
+**Pietro's answer**, 25 December 2026: accepted, with from source as the default. The step *Ready-made libraries in a release*, on the [roadmap](../../roadmap/), is where the default is looked at again.
 """, nkQuestion, "For Pietro"
 
 nbText: &"""

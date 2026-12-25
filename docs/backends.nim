@@ -216,7 +216,7 @@ Nothing in the program changes, and the same file serves Nim 2 and Nimony. When 
 - **From C**, or from any language that calls C: `nimarray.h` says what each function does, who gives what back, and what is promised about change. An
   array can stand on memory that you already have, without a copy. `tests/library/client.c` uses all of it.
 
-[Decision 0087](../decisions/) has the choices behind the interface, and waits for Pietro. Linux is tested on every change; macOS is written for and not
+[Decision 0087](../decisions/) has the choices behind the interface. Linux is tested on every change; macOS is written for and not
 tried yet; Windows is not there. Releases do not have ready-made libraries yet: that is a later step of the [roadmap](../roadmap/).
 
 ## Arraymancer's tensors, as a backend
