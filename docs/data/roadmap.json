@@ -857,6 +857,17 @@
       ],
       "steps": [
         {
+          "id": "fresh-pin",
+          "kind": "tooling",
+          "title": "A fresh Nimony, and a way to keep it fresh",
+          "what": "Pietro, 25 December 2026: the Nimony pin should be fresh, and moved from time to time. The pin moves to a commit of the day, the known differences between the two compilers become small programs that can be asked again, and AGENTS.md says when and how to do it. Released as 0.1.1.",
+          "done_when": "The tests pass on the new pin on every route CI has, each difference was asked again or says why not, and the habit is written down.",
+          "owner": "Update Nimony for nimarray 0.1.1",
+          "status": "done",
+          "post": "a-fresh-nimony",
+          "pr": "187"
+        },
+        {
           "id": "random-new",
           "needs": ["random"],
           "kind": "build",

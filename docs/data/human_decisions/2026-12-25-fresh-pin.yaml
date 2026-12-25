@@ -1,0 +1,20 @@
+# The Nimony pin, and what the compatibility layer is for.
+- at: 2026-12-25 09:58
+  phase: 6
+  about: targets
+  context: "Nimony was pinned at a commit of 23 December, and nothing said when to move it."
+  decision: "Refresh the pin from time to time, first now, for a 0.1.1."
+  kind: rule
+  weight: own
+  toward: living
+  record: "0081"
+  source: WW3v8gu1z2S9n7USP7gJ5T
+- at: 2026-12-25 09:58
+  phase: 6
+  about: targets
+  context: "The library has compatibility modules for what one of the two compilers lacks."
+  decision: "A library written with agents should aim at both compilers, and its compatibility layer should point out the differences, so that they can be used to bring the two together. How that is done stays outside the library. The release post gets a section on it."
+  kind: steer
+  weight: own
+  toward: nim
+  source: WW3v8gu1z2S9n7USP7gJ5T
