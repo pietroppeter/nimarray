@@ -946,6 +946,8 @@ nbSave
   credit sources and people for their work. nimarray stands on Arraymancer, NumPy and the Array
   API standard: never frame it as competing with them.
 - The site says in its footer that the project is independent. Do not use other projects' logos.
+- nimarray's emoji is the snowflake, ❄️ (Pietro, 25 December 2026): it is the pages' icon in a browser's tab, and it
+  stands before the name in the README's title and in the home page's. The mark beside the name stays the four tiles.
 - Nothing personal about Pietro goes in the repository or on the site, beyond his being the
   author and reviewer.
 
