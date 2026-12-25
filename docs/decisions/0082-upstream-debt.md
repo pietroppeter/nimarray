@@ -1,9 +1,7 @@
 ---
 title: Upstream debt has a page
 domain: How we work
-status: proposed
-touches: how we work
-look: Whether these are the right projects and the right items. The other way was a mark in each file and no page, as before.
+status: accepted
 date: 2026-12-25
 ---
 
@@ -15,7 +13,7 @@ in posts, in the page *Nim 2 and Nimony* and in chats.
 
 Pietro, on 25 December 2026: "We should have an “upstream debt” page to keep updated that will track all the
 things that might be brought upstream (eg nimib review mode, the nim vs Nimony stuff)." He also sees it as an optional
-page of Operetta.
+page of Operetta. He saw a draft of the page the same day and accepted it: "I like it!"
 
 ## Decision
 
