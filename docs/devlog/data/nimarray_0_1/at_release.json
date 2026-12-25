@@ -1,0 +1,21 @@
+{
+  "about": "The numbers of the release post, counted on the tree of the tag v0.1.2 (the posts on the day the post went on the devlog), so that the post keeps saying what was true of 0.1 when the library moves on.",
+  "version": "0.1.2",
+  "done": 185,
+  "wanted": 226,
+  "cases": 14157,
+  "loose": 386,
+  "posts": 83,
+  "differences": 74,
+  "programs": 51,
+  "nim": "2.4.4",
+  "nimonyDate": "25 December 2026",
+  "numpy": "2.5.5",
+  "silent": [
+    {"name": "fraction_of_integers", "nim2": "0.3333333333333333", "nimony": "0.3333333432674408"},
+    {"name": "backwards_end", "nim2": "abc", "nimony": "abcd"},
+    {"name": "cast_that_widens", "nim2": "-1", "nimony": "255"},
+    {"name": "sine", "nim2": "0.5984721441039565", "nimony": "0.5984721441039564"},
+    {"name": "sink_while_lent", "nim2": "6 and 6", "nimony": "5 and 6"}
+  ]
+}

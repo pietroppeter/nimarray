@@ -6,63 +6,37 @@ import ../blocks, ../benchmarks
 import nimarray
 import nimarray/draw
 import ../../examples/scipy/elementwise
-import ../../tools/conformance
 import data/nimarray_0_1/[app, check, states]
 
 nbInit
 nb.usePost(toc = false)     # the snowflake comes first, then the contents
 
-let standard = parseFile(docsDir / "data" / "coverage.json")
-var done, wanted = 0
-proc count(node: JsonNode) =
-  ## Every function of the standard in the coverage map, and the ones that are here.
-  case node.kind
-  of JObject:
-    if node.hasKey("status"):
-      inc wanted
-      if node["status"].getStr == "done": inc done
-    for _, v in node: count(v)
-  of JArray:
-    for v in node: count(v)
-  else: discard
-count(standard)
-let tally = conformance(bkCpu, quiet = true)
-doAssert tally.errors == 0
-var loose = 0                    # the cases that allow a few units in the last place
-for path in walkFiles(docsDir.parentDir / "reference" / "values" / "*.nim"):
-  let text = readFile(path)
-  for mark in ["tol ", "whole "]:
-    var at = text.find(mark)
-    while at >= 0:
-      if text[at + mark.len] in {'1' .. '9'}: inc loose
-      at = text.find(mark, at + 1)
-doAssert loose > 0 and loose < 500
-let posts = devlogPosts()
-let differences = parseFile(docsDir / "data" / "two_compilers.json")["findings"].len
-type Asked = tuple[name, nim2, nimony: string]
-var asked: seq[Asked]            # each program of reference/differences starts with the two answers
-for path in walkFiles(docsDir.parentDir / "reference" / "differences" / "*.nim"):
-  let lines = readFile(path).splitLines
-  asked.add (path.splitFile.name, lines[0].split(": ", 1)[1], lines[1].split(": ", 1)[1])
+let release = parseFile(docsDir / "devlog" / "data" / "nimarray_0_1" / "at_release.json")
+  ## what was true of 0.1.2, counted on its tag: a dated post does not follow the library
+let done = release["done"].getInt
+let wanted = release["wanted"].getInt
+let cases = release["cases"].getInt
+let loose = release["loose"].getInt
+let postsSoFar = release["posts"].getInt
+let differences = release["differences"].getInt
+let programs = release["programs"].getInt
+let nimAtRelease = release["nim"].getStr
+let nimonyAtRelease = release["nimonyDate"].getStr
+let numpyAtRelease = release["numpy"].getStr
 proc silentLine(name, what: string): string =
   ## A line for a program that both compilers run, and that prints two different things.
-  const prints = "prints "
-  for p in asked:
-    if p.name == name:
-      doAssert p.nim2.startsWith(prints) and p.nimony.startsWith(prints) and p.nim2 != p.nimony, name
-      return "- " & what & " ([the program](https://github.com/pietroppeter/nimarray/blob/main/reference/differences/" & name & ".nim)): **" & p.nim2[prints.len .. ^1] & "** on Nim 2, **" & p.nimony[prints.len .. ^1] & "** on Nimony\n"
+  for p in release["silent"]:
+    if p["name"].getStr == name:
+      return "- " & what & " ([the program](https://github.com/pietroppeter/nimarray/blob/492c8a02dcbaeedd7500d05163c879910b796b69/reference/differences/" & name & ".nim)): **" &
+        p["nim2"].getStr & "** on Nim 2, **" & p["nimony"].getStr & "** on Nimony\n"
   doAssert false, name
-var silent = 0
-for p in asked:
-  if p.nim2.startsWith("prints ") and p.nimony.startsWith("prints ") and p.nim2 != p.nimony: inc silent
-doAssert silent == 5             # the list below names them all
 let loops = parseFile(docsDir / "devlog" / "data" / "a_plugin_that_knows_arrays" / "measured.json")
 proc nanoseconds(who, formula: string): string =
   ## What the post on the plugin measured, on a million numbers.
   for row in loops[who]:
     if row["n"].getInt == 1_000_000: return formatFloat(row[formula].getFloat, ffDecimal, 1)
-let bell = readFile(docsDir.parentDir / "guide" / "oneloop.nim").split("\n", 2)[2].strip
-let bellSays = readFile(docsDir.parentDir / "guide" / "oneloop.txt").split("\n", 1)[1].strip
+let bell = readFile(docsDir / "devlog" / "data" / "nimarray_0_1" / "one_loop_example.nim").split("\n", 2)[2].strip
+let bellSays = readFile(docsDir / "devlog" / "data" / "nimarray_0_1" / "one_loop_example.txt").split("\n", 1)[1].strip
 proc thousands(n: int): string = insertSep($n, ',')
 
 let pypi = parseFile(docsDir / "devlog" / "data" / "where_arrays_are_used" / "pypi_deps.json")
@@ -156,7 +130,7 @@ nbText: &"""
 ## In the box, and where it goes
 
 - **One array type**, with NumPy's rules and Nim's syntax. {done} of the {wanted} functions of the standard are here.
-- **NumPy's answers.** {tally.cases.thousands} calls are compared with what NumPy returned, all but {loose} of them to the last bit. Those are calls where NumPy's own answer moves from one machine to another, such as `exp` and `sin`: there a few units in the last place are allowed.
+- **NumPy's answers.** {cases.thousands} calls are compared with what NumPy returned, all but {loose} of them to the last bit. Those are calls where NumPy's own answer moves from one machine to another, such as `exp` and `sin`: there a few units in the last place are allowed.
 - **Three places to run**, from one source: Nim 2.4, Nimony, and a web page.
 - **Three backends.** One in plain Nim, which is the default and runs everywhere. [Arraymancer](../arraymancer-as-a-backend/)'s tensors, on Nim 2 and C, for a program that asks for them. And a small one that
   records what you ask and computes it when you read the numbers: a toy, there to prove that a backend can be lazy. [Others can add theirs](../../backends/). That is also why it is not a part of Arraymancer: it is an interface, and Arraymancer is one of the things behind it.
@@ -201,13 +175,13 @@ With automatic programming you do not look at the code anymore, and you do not l
 do you steer?
 
 **I want to read prose.** Instead of a diff, an article that tells me: I have done this, this is my thinking, this is why I did it. So the library is developed through a series of posts, collected in a
-[devlog](../): {posts.len} so far. The [decisions](../../decisions/) are written down too, and [who took them](../../human-decisions/).
+[devlog](../): {postsSoFar} so far. The [decisions](../../decisions/) are written down too, and [who took them](../../human-decisions/).
 
 **You have to use it.** We do not just build a library, we use it already, and we go on [side quests](../../side-quests/).
 
 I don't need to see the full code. I can more or less trust it, especially with additional guardrails: here, every function is compared with NumPy.
 
-*What those guardrails are, in numbers.* Nobody has read this code line by line. What checks it is NumPy: {tally.cases.thousands} calls, each with the answer NumPy gave, on Nim 2, on Nimony and in JavaScript.
+*What those guardrails are, in numbers.* Nobody has read this code line by line. What checks it is NumPy: {cases.thousands} calls, each with the answer NumPy gave, on Nim 2, on Nimony and in JavaScript.
 They run for every pull request, before it is merged. A bug can still be there, where no case looks. If you find one, an [issue](https://github.com/pietroppeter/nimarray/issues) with the few lines that show it is all it takes.
 
 ### The articles I am excited about
@@ -342,7 +316,7 @@ folder, [`compat/`](https://github.com/pietroppeter/nimarray/tree/main/src/nimar
 
 ### The silent differences
 
-Most rows come with a program of a few lines, {asked.len} of them, so a tool can ask both compilers again when either moves. Usually one compiler refuses the
+Most rows come with a program of a few lines, {programs} of them, so a tool can ask both compilers again when either moves. Usually one compiler refuses the
 program and says why. The dangerous ones are silent: both run, and print different things. These are all we know:
 
 """
@@ -354,7 +328,7 @@ nbText: silentLine("fraction_of_integers", "`let x: float = 1/3`") &
   silentLine("sink_while_lent", "a value lent and given away in one call")
 
 nbText: &"""
-These are the answers of Nim {pin.nim} and of Nimony at its commit of {pin.nimonyDate}, and Nimony changes every day. In the last one we think it is Nim 2 that is wrong; that program has to ask each compiler in its own way
+These are the answers of Nim {nimAtRelease} and of Nimony at its commit of {nimonyAtRelease}, and Nimony changes every day. In the last one we think it is Nim 2 that is wrong; that program has to ask each compiler in its own way
 whether a value has one owner, so read it before you believe us. None of the five has been reported. ([A fresh Nimony, and fifty questions for two compilers](../a-fresh-nimony/) has the whole list.)
 
 One difference a user meets at once: Nimony wants every procedure that can fail to say so, and with arrays almost any call can. The user guide shows
@@ -512,7 +486,7 @@ nbText: &"""
 
 - Clifford A. Reiter, *A local cellular model for snow crystal growth*, Chaos, Solitons & Fractals 23, 2005: [the article](https://www.patarnott.com/pdf/SnowCrystalGrowth.pdf) and
   [its pictures](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html). Our edge is a hexagon, his is a circle.
-- NumPy {pin.numpy}, asked for the same crystals (`numpy_flake.py`).
+- NumPy {numpyAtRelease}, asked for the same crystals (`numpy_flake.py`).
 - The Nim forum, [the thread on yammy](https://forum.nim-lang.org/t/14343), read on 25 December 2026.
 - This repository: [the coverage map](../../coverage/), and the posts linked above.
 """

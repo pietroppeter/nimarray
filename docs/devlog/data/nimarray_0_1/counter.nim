@@ -2,7 +2,7 @@
 ## and counts what it is asked. Nothing else in the program changes: its arrays are made on this backend. app.nim.cfg asks for it.
 import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
 import nimarray/compat/failing
-import nimarray/backends/cpu
+import nimarray/compat/cpubackend
 include nimarray/compat/canfail
 
 type CounterArray* = object
@@ -69,6 +69,8 @@ proc reshape*(a: CounterArray; shape: seq[int]; mode: CopyMode): CounterArray {.
   result = after(reshape(a.inner, shape, mode))
 proc permute*(a: CounterArray; axes: seq[int]): CounterArray {.canFail.} =
   result = after(permute(a.inner, axes))
+proc diagonal*(a: CounterArray; offset: int): CounterArray {.canFail.} =
+  after(diagonal(a.inner, offset))
 proc slice*(a: CounterArray; axis, start, stop, step: int): CounterArray {.canFail.} =
   result = after(slice(a.inner, axis, start, stop, step))
 proc pick*(a: CounterArray; axis, at: int): CounterArray {.canFail.} =
