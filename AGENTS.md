@@ -252,7 +252,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   a function a `sink Array` parameter to write over on Nim 2**: in `maximum(t, t + a)` the array is lent and
   handed over at once, and the numbers are wrong with no error. On Nim 2 only `T{call}` is safe (`overACall` in
   `operators.nim`). Ask `alone` before taking another reference to the array or its buffer (`let x = a.buf`
-  is an owner). A plugin that reads whole expressions adds nothing to this (decision 0062, proposed). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
+  is an owner). A plugin that reads whole expressions adds nothing to this (decision 0062). A change here runs `tests/test_reuse.nim` on the three targets, and on Nim 2 with `--mm:arc` too.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
   NumPy's shape, strides, offset and sharing for 1720 chains of views, and
@@ -343,8 +343,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   recording backend runs what leads to it); `read` is `take` or `takeWhere` there and
   `writePicked` is `writeWhere` or `scatter`.
 - **Two arrays between the brackets fail** (decision 0048): pairs are `P.pointsAt(rows, cols)`, a block is
-  `P.blockAt(rows, cols)`, and they are written with `setPointsAt` and `setBlockAt` (decision 0076,
-  proposed) or updated with `+=`. All go through `index` and `assign`, with the way marked on each index
+  `P.blockAt(rows, cols)`, and they are written with `setPointsAt` and `setBlockAt` (decision 0076) or updated with `+=`. All go through `index` and `assign`, with the way marked on each index
   (`inPairs`, `inBlock`); `crossing` turns a block into pairs that broadcast.
 - **No write into a copy is lost.** The seven operators in place are in `compat/inplace.nim`: they
   look at their left side, and `a[mask] += x` becomes `updatePart`, which writes the part back.

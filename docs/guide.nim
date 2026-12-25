@@ -883,7 +883,7 @@ We can always allow the bracket notation later." It is a departure from the stan
 
 Nim has no way to write `P.pointsAt(rows, cols) = x`, so the write is a call with the value at the end,
 `P.setPointsAt(rows, cols, x)`, as `setItem` is beside `item`
-([decision 0076](../decisions/#0076-two-lists-are-written-with-a-call), proposed).
+([decision 0076](../decisions/#0076-two-lists-are-written-with-a-call)).
 
 `…` is one character because three dots alone are not an expression in Nim. All of this is
 [decision 0048](../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions).

@@ -1,0 +1,5 @@
+# Two programs, as they are and read by a plugin that changes nothing (same.nim). By measure.sh.
+empty | as it is | fine
+empty | -d:read | Error: unhandled exception: nifcore.nim(2026, 3) `i >= 0 and i < b.len`  [AssertionDefect]
+untyped | as it is | 6
+untyped | -d:read | untyped.nim(5, 19) Error: invalid type 'untyped' for a variable

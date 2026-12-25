@@ -1,0 +1,10 @@
+# How close a fit must be to scikit-learn's (decision 0069).
+- at: 2026-12-25 07:12
+  phase: 3
+  about: reference
+  context: "scikit-learn stops short of the lowest point, but always at the same place. The other way was to compare only predictions or the loss."
+  decision: "A fit is the same when its coefficients are within 1e-6 of scikit-learn's."
+  kind: design
+  weight: ok
+  record: "0069"
+  source: Wh7a1SbCA7gkYUvcKxEptj
