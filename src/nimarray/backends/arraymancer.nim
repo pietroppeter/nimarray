@@ -752,7 +752,9 @@ proc search*(a, probes: ArraymancerArray; right: bool): ArraymancerArray {.canFa
 const vectorProduct = defined(amd64) or defined(i386)
   ## Arraymancer takes in its product's fast kernels on these processors only. On another, such as Apple's, what is left is
   ## slower than nimarray's own product (2.6 times on an M3 Pro, float64, side 400), which then does the work.
-const smallProduct = 20 * 20 * 20   ## fewer multiplications than this, and Arraymancer's product is the slower one
+func smallProduct(dt: DType): int = (if dt == dtFloat32: 72 * 72 * 72 else: 20 * 20 * 20)
+  ## Fewer multiplications than this, and Arraymancer's product is the slower one (measured on an Intel machine). It is more for a
+  ## `float32`, which goes through `float64`.
 
 proc matrixProduct*(a, b: ArraymancerArray): ArraymancerArray {.canFail.} =
   if a.dt != b.dt: fail("matmul of " & name(a.dt) & " and " & name(b.dt) & " without promotion")
@@ -781,7 +783,7 @@ proc matrixProduct*(a, b: ArraymancerArray): ArraymancerArray {.canFail.} =
   for t in 0 ..< p.xs.len:
     p.xs[t] += offset(a)
     p.ys[t] += offset(b)
-  if (not vectorProduct or p.n == 1 or p.m == 1 or p.n * p.k * p.m < smallProduct) and (p.m == 1 or p.yc == 1):
+  if (not vectorProduct or p.n == 1 or p.m == 1 or p.n * p.k * p.m < smallProduct(a.dt)) and (p.m == 1 or p.yc == 1):
     # Arraymancer copies both sides into blocks before it multiplies, which a thin or a small product does not repay:
     # nimarray's own loop, on the tensors' memory
     perFloat(a.dt):
