@@ -152,7 +152,8 @@ And it is faster. Nanoseconds for each number, compiled to C, before and after
 
 {table}
 The plain loops are now as fast as NumPy's. The last three rows are not: NumPy has vector code of its own
-for them, which is better borrowed than written again. In a browser a few things became slower
+for them, which is better borrowed than written again. Picking at pairs of positions, `a[rows, cols]`, was found slow after that step: three times a
+`take` on C, nearly four in a browser ([Heal a picture](../heal-a-picture/)). In a browser a few things became slower
 than before, `nonzero` among them; that post has the list.
 
 ## What the phase built
@@ -212,7 +213,7 @@ Most are small, or do what NumPy does. Four are worth a real look, because a pro
 | Record | The choice | Why look |
 | --- | --- | --- |
 | 0047 | 300.0 as an `int8` becomes 127, and a NaN becomes 0 | A mistake passes without an error |
-| 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's |
+| 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's. The author of [Heal a picture](../heal-a-picture/) typed it right after reading the rule, and got a wrong picture without an error. Refuse it when the program is compiled? |
 | 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have |
 | 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there |
 
