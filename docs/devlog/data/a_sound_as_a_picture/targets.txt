@@ -1,0 +1,3 @@
+Nim 2.4.4, C | sound: ok (three transforms, the loops and NumPy; SciPy's spectrogram, three windows; the way back; 8 notes; the tape)
+Nim 2.4.4, JavaScript on Node | sound: ok (three transforms, the loops and NumPy; SciPy's spectrogram, three windows; the way back; 8 notes; the tape)
+Nimony 26f2211 | sound: ok (three transforms, the loops and NumPy; SciPy's spectrogram, three windows; the way back; 8 notes; the tape)

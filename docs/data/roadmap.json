@@ -576,7 +576,7 @@
           "id": "fft",
           "kind": "build",
           "title": "Fourier transforms",
-          "what": "The 14 names of the fft extension, plain Nim: a transform for any length, the real and the Hermitian ones, in n dimensions, `fftfreq`, `rfftfreq`, `fftshift`, `ifftshift`. Complex numbers are there (the post Complex arrays): write the inner loop on the parts, two floats, and never on `Number`, which costs an object an item in a browser.",
+          "what": "The 14 names of the fft extension, plain Nim: a transform for any length, the real and the Hermitian ones, in n dimensions, `fftfreq`, `rfftfreq`, `fftshift`, `ifftshift`. Complex numbers are there (the post Complex arrays): write the inner loop on the parts, two floats, and never on `Number`, which costs an object an item in a browser. From the side quest A sound as a picture (docs/devlog/data/a_sound_as_a_picture/): a transform for powers of two with loops on two seqs of floats (`plain.nim`) takes 9.5 ns a number on C for 125 signals of 512 where NumPy's own takes 6.4, and 54 in a browser; whole arrays (`sound.nim`) take 60. Many signals in one call, along an axis, is the shape a spectrogram asks for. Its `check.nim` is a start for the tests: the definition, the way back and the loops check each other. And make `==` of two `Complex[float]` a `func`: with a `proc`, two seqs of them cannot be compared on Nimony.",
           "done_when": "The rows of the fft extension say done, with NumPy's values within the tolerance the measurement allows.",
           "status": "planned"
         },
@@ -606,6 +606,7 @@
       "open": [
         "Which piece of SciPy: one the estimator needs anyway, or one from another corner (a distribution, an integration, a sparse matrix), which would test more of the array.",
         "Where the two examples live: a folder of this repository for now, or repositories of their own from the start. And how scikit-learn's and SciPy's answers are kept as a reference: the referee's way (values in files) should carry over.",
+        "Or is it `scipy.signal`? The side quest A sound as a picture has a short-time Fourier transform and its way back in about twenty lines that agree with SciPy's, and they need only `fft` and arrays between the brackets.",
         "Factorials, binomials and the gamma function are not in the standard, and Iverson's examples needed them: they are in scipy.special. Is it the piece of SciPy to start from?",
           "Where the formulas that skip a missing number live. scikit-learn writes a missing value as NaN, and SciPy's statistics take nan_policy (propagate, omit, raise). The array has no missing values (decision 0057, proposed), so these are formulas with isnan and where: beside the two examples, or in a module of their own (the side quest A number that is not there)."
       ],
@@ -783,6 +784,7 @@
       },
       {
         "id": "side-fortran-90",
+        "next": 4,
         "kind": "side",
         "title": "Fortran 90, the array language in plain sight",
         "what": "A historical side quest proposed by The first arrays: the array features of Fortran 90 (whole-array operations, sections with a stride, rank, shape, elemental functions), where the committee found them, from its own papers, and which ones the Array API standard still lacks.",
@@ -894,7 +896,6 @@
       },
       {
         "id": "side-spectrogram",
-        "next": 4,
         "needs": [
           "complex"
         ],
@@ -902,8 +903,28 @@
         "title": "A sound as a picture",
         "what": "Proposed by Why so many dimensions?. The tune of that post as a spectrogram, an array of time by pitch, drawn on the page. It needs a Fourier transform, the first piece of SciPy this project would port: as a toy in the post's folder if the library has none yet.",
         "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught nimarray.",
-        "status": "started",
-        "owner": "Draw a spectrogram of a sound"
+        "status": "done",
+        "owner": "Draw a spectrogram of a sound",
+        "post": "a-sound-as-a-picture",
+        "pr": "126"
+      },
+      {
+        "id": "side-telephone-keys",
+        "needs": ["complex"],
+        "kind": "side",
+        "title": "Which keys were pressed?",
+        "what": "Proposed by A sound as a picture. Each key of an old telephone plays two pitches at once. Make the sound of a number being dialled, bury it in noise, and read the number back from the array: how much noise does it take before a key is misread? The transform is in that post's folder, or the library's own by then.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-picture-as-a-sound",
+        "needs": ["complex"],
+        "kind": "side",
+        "title": "A picture as a sound",
+        "what": "Proposed by A sound as a picture. The way back from a spectrogram starts from any picture: take a drawing as the strengths, make the sound that has it, play it, and compute its spectrogram again to see how much of the drawing is left.",
+        "done_when": "The post ships, its sound is computed in the page and plays only when pressed, and it says what it taught nimarray.",
+        "status": "planned"
       },
       {
         "id": "side-photograph",

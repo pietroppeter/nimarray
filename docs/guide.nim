@@ -131,7 +131,8 @@ say """
   [More below](#what-an-array-holds-dtypes).
 - Its **backend**: where the numbers live and who computes. There is one for real work so
   far, `bkCpu`: plain memory, plain loops. A program can bring its own when it is built: the
-  page [Backends](../backends/) says how.
+  page [Backends](../backends/) says how. A procedure of yours that makes an array to use beside
+  its argument `x` makes it there: `arange(n, backend = x.backend)`.
 
 `ndim` is how many axes there are, `size` how many items.
 

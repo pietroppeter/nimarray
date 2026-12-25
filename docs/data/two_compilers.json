@@ -530,6 +530,15 @@
       "nimony": "Not tried: it also compiles through C.",
       "do": "Pass `-ffp-contract=off` to the C compiler where the bits must be NumPy's: with it the answer is the one of the usual build.",
       "checked": "here, on x86, in the step Complex numbers, for two compilers and a browser (25 December 2026); no ARM machine was available"
+    },
+    {
+      "id": "equality-in-a-seq",
+      "area": "Standard library",
+      "title": "`==` on two seqs of a type with its own `==`",
+      "nim2": "Works, whether the type's `==` is a `proc` or a `func`: the compiler finds out by itself that it has no side effects.",
+      "nimony": "Works only when it is a `func`. With a `proc`: `cannot call a routine with side effects from a .noSideEffect context`, reported in `system/comparisons.nim`. So two seqs of `Complex[float]` cannot be compared today.",
+      "do": "Write the `==` of a type as a `func`.",
+      "checked": "here, at the pin, in the side quest A sound as a picture (25 December 2026)"
     }
   ]
 }

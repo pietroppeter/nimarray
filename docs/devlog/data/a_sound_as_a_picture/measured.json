@@ -1,0 +1,9 @@
+{
+  "about": "Measured once by measure.sh on the machine named in `machine`. Nanoseconds for one number of one signal, the fastest of five rounds of at least 20 ms each. Times move from machine to machine: read the ratios.",
+  "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.10GHz, Linux x86_64, 25 December 2026",
+  "ways": [
+    {"target": "C", "sizes": [{"signals": 1, "n": 512, "loops": 9.7, "together": 135.5, "halves": 4384.8, "definition": 18106.2}, {"signals": 125, "n": 128, "loops": 8.1, "together": 34.1, "halves": 65.5, "definition": 167.7}, {"signals": 125, "n": 512, "loops": 9.5, "together": 60.4, "halves": 104.7, "definition": 4418.7}, {"signals": 125, "n": 2048, "loops": 27.4, "together": 129.1}]},
+    {"target": "JavaScript in a browser", "sizes": [{"signals": 1, "n": 512, "loops": 46.6, "together": 2412.7, "halves": 28515.6, "definition": 351562.5}, {"signals": 125, "n": 128, "loops": 44.0, "together": 417.2, "halves": 618.8, "definition": 1900.0}, {"signals": 125, "n": 512, "loops": 53.6, "together": 525.0, "halves": 776.6, "definition": 12676.6}, {"signals": 125, "n": 2048, "loops": 79.3, "together": 846.1}]},
+    {"target": "NumPy 2.5.5", "sizes": [{"signals": 1, "n": 512, "together": 215.2, "own": 14.8}, {"signals": 125, "n": 128, "together": 28.7, "own": 5.2}, {"signals": 125, "n": 512, "together": 46.5, "own": 6.4}, {"signals": 125, "n": 2048, "together": 70.0, "own": 9.1}]}
+  ]
+}
