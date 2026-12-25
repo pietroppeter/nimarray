@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AZ | QR, eigenvalues and singular values | Seven functions of linear algebra in plain Nim, on every backend and in a browser, checked on the tables that break a solver.
+## devlog: 25 Dec 2026 AZ build.20 | QR, eigenvalues and singular values | Seven functions of linear algebra in plain Nim, on every backend and in a browser, checked on the tables that break a solver.
 ## kind: build
 import std/[strutils, strformat, json, os, math]
 import nimib, tabelline, tabelline/nimib
