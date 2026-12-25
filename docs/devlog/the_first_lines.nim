@@ -193,7 +193,8 @@ plain Nim, and compiles on both compilers, with and without the switch that make
 proc logsumexp(x: Array): Array {.raises: ArrayError.} = ...
 ```
 
-All four example programs are written so now.
+All four example programs are written so now. One thing got stricter on Nim 2, where the old word meant nothing: a function handed to `findRoot` may now fail only with an `ArrayError`,
+as it already had to on Nimony. A post of ours raised a `ValueError` in one, and was corrected.
 
 ## What it cost
 

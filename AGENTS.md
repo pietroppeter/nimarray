@@ -471,7 +471,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
-- **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094).
+- **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
+  on Nimony with `-d:nimarrayStop`, `canFail` says nothing, and a procedure without a mark may not call one that has it.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The benchmark

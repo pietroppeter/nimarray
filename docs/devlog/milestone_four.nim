@@ -104,7 +104,7 @@ nbCode:
       of "inverse": 1 / x - args[0]
       of "chain": exp(x) - args[0] * x
       of "kepler": x - args[1] * sin(x) - args[0]
-      else: raise newException(ValueError, "no function " & name)
+      else: raise newException(ArrayError, "no function " & name)
 
   proc number(c: RefCase; name: string; other: float): float =
     if hasArg(c, name): arg(c, name).floatValue else: other

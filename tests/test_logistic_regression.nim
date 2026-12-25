@@ -9,7 +9,6 @@ import ../examples/scikit_learn/logistic_regression
 import ../examples/scipy/optimize
 import answers
 
-include nimarray/compat/canfail
 
 when defined(nimony):
   import std/syncio
@@ -18,14 +17,14 @@ proc check(condition: bool; label, what: string) =
   if not condition: echo "ERROR " & label & ": " & what
   assert condition
 
-proc distance(a, b: Array): float {.canFail.} =
+proc distance(a, b: Array): float {.raises: ArrayError.} =
   assert shape(a) == shape(b)
   result = number(max(abs(a - b)))
 
 proc regressionOf(c: RefCase; tol: float; maxIter: int): LogisticRegression =
   logisticRegression(alpha = arg(c, "alpha").floatValue, fitIntercept = arg(c, "intercept").boolValue, tol = tol, maxIter = maxIter)
 
-proc testFits(backend: Backend) {.canFail.} =
+proc testFits(backend: Backend) {.raises: ArrayError.} =
   let file = parseReference(logisticRegressionCases)
   assert file.cases.len == 9
   var arrived = 0
@@ -58,7 +57,7 @@ proc testFits(backend: Backend) {.canFail.} =
     assert m.score(new, wanted(c, "predictions", backend)) == 1.0
   assert arrived == 8
 
-proc testManners(backend: Backend) {.canFail.} =
+proc testManners(backend: Backend) {.raises: ArrayError.} =
   let X = asarray(@[@[-2.0], @[-1.0], @[0.5], @[-0.5], @[1.0], @[2.0]], backend = backend)
   let y = asarray(@[0, 0, 0, 1, 1, 1], backend = backend)
   let plain = logisticRegression()
@@ -88,7 +87,7 @@ proc testManners(backend: Backend) {.canFail.} =
   assert fails(m.predict(concat([X, X], axis = 1)))
   assert fails(m.score(X, y[0 .. 0]))                                   # it would broadcast, and be wrong
 
-proc main() {.canFail.} =
+proc main() {.raises: ArrayError.} =
   for backend in Backend:
     testFits(backend)
     testManners(backend)
