@@ -107,7 +107,7 @@
       "where": "Paul Dubois, on Python's matrix list, 19 October 1995",
       "source": "matrixsig1995oct",
       "quote": "Scalars broadcast",
-      "before": "*as if the scalar argument were a matching array* (1967); the rule for an axis of length one is David Munro's, from Yorick, on the same list on 10 November 1995"
+      "before": "*as if the scalar argument were a matching array* (1967); *constants should be \"broadcast\"* in a survey by John Rice (January 1980); the rule for an axis of length one is David Munro's, from Yorick, on the same list on 10 November 1995"
     }
   ],
   "sources": {
