@@ -606,8 +606,9 @@ nbNote(&"""
   and of Yorick of those years were not read, so which of the two had it first, and whether
   either took it from somewhere else, is open.
 - **Whether Fortran 90's committee took *rank* and *shape* from APL.** The words are the same
-  and APL had them first. Neither the standard nor the minutes of the international experts say:
-  [Fortran 90, the array language in plain sight](../fortran-90-in-plain-sight/) read them.
+  and APL had them first. The minutes show that the committee looked at APL, and do not say that the
+  words came from it: [Fortran 90, the array language in plain
+  sight](../fortran-90-in-plain-sight/) read them.
 - **Before 1954.** Rutishauser's arrays of 1952 and Laning and Zierler's subscripts are here
   only as Backus reports them. Konrad Zuse's Plankalkül, which is older, was not read.
 - **Who wrote *shape* first.** It is absent from the APL\360 manual of August 1968 and at
