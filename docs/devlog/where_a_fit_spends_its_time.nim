@@ -1,5 +1,5 @@
 ## devlog: 25 Dec 2026 AF | Where a fit spends its time | A stopwatch inside a logistic regression, from a hundred rows to a hundred thousand. Two things were slow for no good reason and are fixed. What is left says what outside code would be worth, and where it would be worth nothing.
-## kind: research
+## kind: performance
 import std/[strutils, strformat, json, math, os]
 import nimib
 import ../blocks

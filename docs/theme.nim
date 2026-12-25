@@ -209,6 +209,7 @@ body > header { padding: .7rem 0 0; }
 .kind.build, .kind-tile.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
 .kind.research, .kind-tile.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
 .kind.side, .kind-tile.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
+.kind.performance, .kind-tile.performance, .note.post.performance { --kind: color-mix(in oklab, var(--primary) 45%, var(--warning)); }  /* how fast, and why: between the purple and the gold */
 .kind.tooling, .kind-tile.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
 .kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
   font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
@@ -556,6 +557,12 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .zero { stroke: var(--neutral-4); stroke-width: 1; }
 .arr .wave { fill: none; stroke: var(--ax); stroke-width: 1; opacity: .55; }
 .arr .dot { fill: var(--ax); }
+/* a run of the benchmark (docs/benchmarks.nim): the sea is nimarray, the purple is NumPy, grey is a tie */
+.bench .ours { fill: var(--secondary); } .bench .theirs { fill: var(--primary); } .bench .same { fill: var(--neutral-5); }
+.bench .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
+.bench .grid { stroke: var(--neutral-3); stroke-width: 1; } .bench .axis { stroke: var(--neutral-6); stroke-width: 1; }
+.bench text.lab { font-size: 10.5px; } .bench text.name { font: 600 11.5px var(--mono); fill: var(--ink); }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
 .app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }

@@ -1,5 +1,5 @@
 ## devlog: 25 Dec 2026 H | How array loops get fast | Twelve libraries, languages and engines avoid temporaries, join loops and use vector instructions, each in its own way. Their ideas measured on nimarray's own loops, the two best tried in a copy of the library, and what to build first.
-## kind: research
+## kind: performance
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks

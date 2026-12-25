@@ -1,5 +1,5 @@
 ## devlog: 24 Dec 2026 T | What does `a + b * c` cost? | An array library computes one operation at a time, and each one makes a whole new array. Measured against the one loop a programmer would write, on C and in a browser, with three ways to get the loop back and Nimony's plugin that removes temporaries.
-## kind: side
+## kind: performance
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks

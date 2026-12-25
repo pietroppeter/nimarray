@@ -20,6 +20,7 @@ tools/*
 !tools/*.nim
 !tools/*.sh
 !tools/*.py
+!tools/bench/
 __pycache__/
 # the standard's stubs, fetched by tools/coverage.py
 reference/array-api/
