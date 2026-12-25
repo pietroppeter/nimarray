@@ -7,7 +7,10 @@
       "nim2": "Compiles it, and **ignores the parent's requirements**: a type that lacks them still satisfies the concept. No warning.",
       "nimony": "Compiles it and checks the parent's requirements. Its own standard library uses it.",
       "do": "Spell out every requirement in each concept. A `when defined(nimony)` branch with `concept of` and a spelled-out one for Nim 2 does compile on both, but it is two definitions to keep equal, for no gain yet.",
-      "checked": "here, at the pin"
+      "checked": "here, at the pin",
+      "programs": [
+        "concept_of"
+      ]
     },
     {
       "id": "generic-bodies",
@@ -16,7 +19,10 @@
       "nim2": "When the generic is used, with the real type.",
       "nimony": "When it is declared, against the concept alone.",
       "do": "An error can show on Nimony alone: fix the code, do not work around the compiler. It finds mistakes Nim 2 would show later.",
-      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+      "checked": "here, at the pin",
+      "programs": [
+        "generic_bodies"
+      ]
     },
     {
       "id": "default",
@@ -25,7 +31,10 @@
       "nim2": "`default(T)` works for any `T`.",
       "nimony": "The concept must ask for it.",
       "do": "A generic that needs a default value asks for it in its concept.",
-      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+      "checked": "here, at the pin",
+      "programs": [
+        "default"
+      ]
     },
     {
       "id": "mixin",
@@ -43,7 +52,10 @@
       "nim2": "Accepts it.",
       "nimony": "Rejects it: an argument may not alias the variable it changes.",
       "do": "Write `x = x + x`, or copy first.",
-      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+      "checked": "here, at the pin",
+      "programs": [
+        "aliasing"
+      ]
     },
     {
       "id": "missing-requirement",
@@ -52,7 +64,10 @@
       "nim2": "A type mismatch, without the requirement that is missing.",
       "nimony": "*does not match constraint*, without the requirement that is missing.",
       "do": "Test each concept with a small type of your own, one requirement at a time.",
-      "checked": "here, at the pin"
+      "checked": "here, at the pin",
+      "programs": [
+        "missing_requirement"
+      ]
     },
     {
       "id": "echo",
@@ -61,7 +76,10 @@
       "nim2": "In `system`, always there.",
       "nimony": "In `std/syncio`.",
       "do": "`when defined(nimony): import std/syncio`.",
-      "checked": "here, at the pin"
+      "checked": "here, at the pin",
+      "programs": [
+        "echo"
+      ]
     },
     {
       "id": "stdlib-moves",
@@ -79,7 +97,10 @@
       "nim2": "Reads `config.nims` and `nim.cfg`; accepts `{.warning[...]: off.}`.",
       "nimony": "Reads neither, and rejects that pragma. It reads `nimony.paths`.",
       "do": "Give Nimony its paths on the command line (`tools/nimonytest.sh`); switch warnings off for Nim 2 in a `config.nims`.",
-      "checked": "here, at the pin"
+      "checked": "here, at the pin",
+      "programs": [
+        "warning_pragma"
+      ]
     },
     {
       "id": "packages",
@@ -133,7 +154,10 @@
       "nim2": "C's maths library on C, the JavaScript engine's `Math` with `nim js`.",
       "nimony": "Its own, written in Nim (`lib/std/math/`).",
       "do": "Three libraries, so the last bit of these functions differs between the targets: of six inputs tried, `sin(2.5)` differs between Nim and Nimony, `cos(0.1)` on JavaScript. The referee compares them within a tolerance (decision 0009).",
-      "checked": "here, at the pin, by the referee"
+      "checked": "here, at the pin, by the referee",
+      "programs": [
+        "sine"
+      ]
     },
     {
       "id": "reading-files",
@@ -142,7 +166,10 @@
       "nim2": "`staticRead` at compile time, `readFile` and `parseFloat` at run time, no ceremony.",
       "nimony": "No `staticRead` found. `readFile` and `parseFloat` are marked `.raises` and must be called inside `try`.",
       "do": "The referee opens no file: NumPy's values are text inside Nim modules (`reference/values/`), read by its own small parser.",
-      "checked": "here, at the pin"
+      "checked": "here, at the pin",
+      "programs": [
+        "static_read"
+      ]
     },
     {
       "id": "style-insensitive",
@@ -151,7 +178,10 @@
       "nim2": "`abs_values` (a module) and `absValues` (a constant in it) are the same identifier: an error where both are in scope.",
       "nimony": "Compiled it.",
       "do": "Do not rely on an underscore or a capital to tell two names apart.",
-      "checked": "here, at the pin"
+      "checked": "here, at the pin",
+      "programs": [
+        "style_insensitive"
+      ]
     },
     {
       "id": "init-proof",
@@ -160,7 +190,10 @@
       "nim2": "`var xs: seq[int]` then `xs.add 1` compiles: a variable starts at its default value. So does a `result` that is only added to.",
       "nimony": "An error: `cannot prove that xs has been initialized` (and the same for `result`). It wants a value on every path before the first use.",
       "do": "Give the value where the variable is declared (`var xs: seq[int] = @[]`), and start a proc that builds its `result` with `result = @[]`.",
-      "checked": "here, at the pin (the toy array of the post Pictures of an array)"
+      "checked": "here, at the pin (the toy array of the post Pictures of an array)",
+      "programs": [
+        "init_proof"
+      ]
     },
     {
       "id": "seq-add-seq",
@@ -169,7 +202,10 @@
       "nim2": "`xs.add ys` with two seqs compiles: `add` takes one item, or an `openArray` of them.",
       "nimony": "An error: `Type mismatch`, since `add` takes one item only. `xs & ys` gives the two joined, on both.",
       "do": "Add the items in a loop (`for y in ys: xs.add y`), or write `xs = xs & ys`.",
-      "checked": "here, at the pin (the memory model of the post Why arrays?)"
+      "checked": "here, at the pin (the memory model of the post Why arrays?)",
+      "programs": [
+        "seq_add_seq"
+      ]
     },
     {
       "id": "seq-insert",
@@ -178,7 +214,10 @@
       "nim2": "`xs.insert(item, at)` puts an item in the middle of a seq.",
       "nimony": "An error: `undeclared identifier: 'insert'`. Its `system` has `add` and no `insert` yet.",
       "do": "Build the seq in order with `add`, as `moveAxis` does in the post Why so many dimensions?.",
-      "checked": "here, at the pin (the toy of the post Why so many dimensions?)"
+      "checked": "here, at the pin (the toy of the post Why so many dimensions?)",
+      "programs": [
+        "seq_insert"
+      ]
     },
     {
       "id": "ref-iteration",
@@ -187,7 +226,10 @@
       "nim2": "`for v in buffer.items`, with `buffer` a `ref object`, compiles and reads the items.",
       "nimony": "An error: `cannot iterate over a location reached through a ref: an alias of the ref could mutate it during the loop`. It names the two ways out: iterate by index, or over `uncheckedBorrow(...)`.",
       "do": "Loop over the indexes (`for i in 0 ..< buffer.items.len`), or over a copy or the result of a proc, which nothing else can change.",
-      "checked": "here, at the pin (the check of the post Why so many dimensions?)"
+      "checked": "here, at the pin (the check of the post Why so many dimensions?)",
+      "programs": [
+        "ref_iteration"
+      ]
     },
     {
       "id": "raises",
@@ -196,7 +238,11 @@
       "nim2": "Any procedure may raise an exception (`raise newException(ValueError, \"...\")`), and a caller may catch it. Errors that can be caught inherit from `CatchableError`.",
       "nimony": "A routine that raises must say so (`{.raises.}` for an `ErrorCode`, or `{.raises: T.}` for one `ref` type that inherits from `Exception`), and so must every caller up to the one that catches. There is no `CatchableError`. `{.raises: [A, B].}` does not compile.",
       "do": "A failure of the library goes through `fail` in `src/nimarray/compat/failing.nim` and raises `ArrayError` on both (decision 0019). A procedure that can fail carries `{.canFail.}`, which is `raises: ArrayError` on Nimony; a user's procedure on Nimony is marked too, or the program is built with `-d:nimarrayStop`. Offer a twin that answers instead of failing.",
-      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)",
+      "programs": [
+        "raises_unmarked",
+        "raises_two"
+      ]
     },
     {
       "id": "quit",
@@ -205,7 +251,10 @@
       "nim2": "In `system`.",
       "nimony": "In `std/syncio`, with `echo`.",
       "do": "`when defined(nimony): import std/syncio`, in a compatibility module.",
-      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)",
+      "programs": [
+        "quit"
+      ]
     },
     {
       "id": "template-names",
@@ -214,7 +263,11 @@
       "nim2": "A template can use a variable of the place it is called from without receiving it, and can receive the name of a field (`a.field`, with `field` a parameter).",
       "nimony": "The body is checked when the template is declared: a variable it does not receive is undeclared, and a parameter is not accepted as the name of a field.",
       "do": "Pass a template everything it uses, and pass the field's value (`a.f64`), not its name.",
-      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)",
+      "programs": [
+        "template_names",
+        "template_field"
+      ]
     },
     {
       "id": "field-and-proc",
@@ -232,7 +285,10 @@
       "nim2": "Accepts it.",
       "nimony": "Rejects it: *unsynchronized access to global variable*. It wants a `.sync` routine, or `{.cast(assumeSync).}`.",
       "do": "Pass the value as a parameter. A registry of backends kept in a global would have to answer this; the closed set of decision 0015 has no registry.",
-      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)",
+      "programs": [
+        "globals"
+      ]
     },
     {
       "id": "variant-objects",
@@ -259,7 +315,10 @@
       "nim2": "`type E = object of CatchableError`, raised with `newException(E, msg)`.",
       "nimony": "`type E = ref object of Exception`, raised with `E(msg: msg)`. `except E as e` and `e.msg` then read the same as on Nim 2.",
       "do": "Declare the type under `when defined(nimony)` in a compatibility module. A pragma made with `{.pragma: name, raises: E.}` works on both, in a file that is included.",
-      "checked": "here, at the pin, in the step The concepts (24 December 2026)"
+      "checked": "here, at the pin, in the step The concepts (24 December 2026)",
+      "programs": [
+        "catchable_error"
+      ]
     },
     {
       "id": "echo-object",
@@ -268,7 +327,11 @@
       "nim2": "`echo x` calls `$x`.",
       "nimony": "`echo x` writes each argument with `write(stdout, x)`, and the standard library has a `write` for strings, numbers, bools and enums only: an object, a `ref` or a `seq` is refused, and `echo $x` works.",
       "do": "`src/nimarray/compat/printing.nim` gives Nimony a `write` for an `Array`, a `Scalar` and the lists the library hands back, so a user writes `echo a` on both. For a type of one's own, write `echo $x` in code that both compile.",
-      "checked": "here, at the pin, in the step The concepts and again in the step A guide for users (24 December 2026): the guide's examples print arrays with `echo a` on the three targets"
+      "checked": "here, at the pin, in the step The concepts and again in the step A guide for users (24 December 2026): the guide's examples print arrays with `echo a` on the three targets",
+      "programs": [
+        "echo_object",
+        "echo_seq"
+      ]
     },
     {
       "id": "macro-own-program",
@@ -277,16 +340,22 @@
       "nim2": "A macro runs inside the compiler and may call any procedure of its module, and of the modules it imports.",
       "nimony": "A macro is compiled into a program of its own. It lives in another module than the one that uses it, and its body saw neither the procedures and constants of its module nor a `seq`: only what it declares itself, strings, and `std/macros`. `parseStmt` works.",
       "do": "Keep a macro in a module of its own, with everything it needs inside its body (an `include` shares a body between the two compilers), and build code as text for `parseStmt`.",
-      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`",
+      "programs": [
+        "macro_own_program"
+      ]
     },
     {
       "id": "macro-arguments",
       "area": "Metaprogramming",
       "title": "A constant given to a macro",
       "nim2": "A `static[string]` parameter receives the value of the constant.",
-      "nimony": "The macro receives the name (`nnkIdent`), not the value, whatever the parameter's type. A `const` with `strdefine` declared inside the macro's body does read the command line.",
+      "nimony": "The macro receives the name (a `NimNode`), not the value, whatever the parameter's type: using it as text is a type mismatch. A `const` with `strdefine` declared inside the macro's body does read the command line.",
       "do": "For a value from a compile switch, let the macro read the switch itself on Nimony.",
-      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`",
+      "programs": [
+        "macro_arguments"
+      ]
     },
     {
       "id": "macro-imports",
@@ -295,7 +364,10 @@
       "nim2": "Works: the module is found and compiled when the macro's code is.",
       "nimony": "The module is not compiled (*cannot open ...s.nif*): the modules of a program are found before macros run. An `import` under `when defined(...)` is found.",
       "do": "Write every `import` in the source, under a `when` if it depends on a switch.",
-      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`"
+      "checked": "here, at the pin, in a prototype of the step The concepts (24 December 2026): `docs/devlog/data/one_array_two_backends/open/`",
+      "programs": [
+        "macro_imports"
+      ]
     },
     {
       "id": "non-nil-refs",
@@ -304,7 +376,10 @@
       "nim2": "Any `ref` can hold `nil`; `result = nil` compiles.",
       "nimony": "A `ref` type is not nil unless it says so: `result = nil` is refused (*expected non-nil value*).",
       "do": "Do not use `nil` as the empty value of a `ref`: make an empty object (`emptyCpuArray()`), which both compilers accept.",
-      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`"
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`",
+      "programs": [
+        "nil_ref"
+      ]
     },
     {
       "id": "injected-names",
@@ -313,7 +388,10 @@
       "nim2": "Works: the name is looked up when the outer template is expanded.",
       "nimony": "Refused when the template is declared (*undeclared identifier*). A body passed from a procedure may use the injected names, and a template may inject a local template.",
       "do": "Write the loop in a procedure and pass it as the body: `floatTrio(x, y, o): pairs(w): oput(k, xget(i) + yget(j))`.",
-      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`"
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`",
+      "programs": [
+        "injected_names"
+      ]
     },
     {
       "id": "generic-newseq",
@@ -322,7 +400,10 @@
       "nim2": "Works for any `T`.",
       "nimony": "`T` must be constrained by `HasDefault`, a name Nim 2 does not have.",
       "do": "The CPU backend has no generic over the element type: its loops are templates expanded once per dtype, and its buffers are made in a `case`.",
-      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`"
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`",
+      "programs": [
+        "generic_newseq"
+      ]
     },
     {
       "id": "js-big-functions",
@@ -340,7 +421,10 @@
       "nim2": "A requirement `proc join(arrays: seq[Self]; axis: int): Self` is accepted, and a type with that procedure satisfies the concept.",
       "nimony": "The same type does not satisfy the concept: a requirement whose parameter is a `seq[Self]` is not matched, though the procedure is there and a call to it compiles.",
       "do": "`join` is not a requirement of the concept `Arranged`: `backend.nim` calls each backend's `join` by name, in its `case`.",
-      "checked": "here, at the pin, in the step The first thirty functions (24 December 2026): `src/nimarray/concepts.nim`, and `docs/devlog/data/the_first_thirty_functions/seq_self.nim`"
+      "checked": "here, at the pin, in the step The first thirty functions (24 December 2026): `src/nimarray/concepts.nim`, and `docs/devlog/data/the_first_thirty_functions/seq_self.nim`",
+      "programs": [
+        "concept_seq_self"
+      ]
     },
     {
       "id": "macro-one-file",
@@ -349,7 +433,7 @@
       "nim2": "A macro runs inside the compiler, once per call.",
       "nimony": "A `macro` is compiled into a program, and each call writes its arguments to one file per macro (`nimcache/macro_<name>.in.nif`) and reads the answer from another. Modules are compiled several at once, so two modules that call the same macro can read each other's answer: one call got the expansion of another, silently, or the build failed with `open failed`. Seen with the brackets: `a[0 .. 6]` in one module came back as an index of another module.",
       "do": "What looks at syntax is a plugin on Nimony (`template ix(i: untyped): untyped {.plugin: \"plugins/index\".}`), a macro on Nim 2, in `src/nimarray/compat/syntax.nim`. A plugin's files are named by a checksum of its input, so calls do not meet. A macro that only the library calls, once, from one module, does not meet this: `declareBackends` (`src/nimarray/compat/backends.nim`) is one.",
-      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimony/macro_plugin.nim`, `runMacroPlugin`, and `tests/all.nim`, which failed one run in two before the plugins"
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimony/macro_plugin.nim`, `runMacroPlugin`, and `tests/all.nim`, which failed one run in two before the plugins. Read again in the source at the new pin (25 December 2026): the same"
     },
     {
       "id": "macro-types-later",
@@ -358,7 +442,10 @@
       "nim2": "Works: what a macro declares at the top level is there for the lines that follow it.",
       "nimony": "The enum and the object type that a macro call declared were `undeclared identifier` for the lines after the call, in the same module; the procedures the same call declared were found. A module that imports that module sees all of them.",
       "do": "A macro that declares types is called in a module of its own, with nothing after it that needs them: `src/nimarray/dispatch.nim` holds what `declareBackends` writes, and `backend.nim` imports it.",
-      "checked": "here, at the pin, in the step An open set of backends (24 December 2026): `backend.nim` called the macro itself at first, and `sh tools/nimonytest.sh` listed `Backend`, `Array` and `bkCpu` as undeclared"
+      "checked": "here, at the pin, in the step An open set of backends (24 December 2026): `backend.nim` called the macro itself at first, and `sh tools/nimonytest.sh` listed `Backend`, `Array` and `bkCpu` as undeclared",
+      "programs": [
+        "macro_types_later"
+      ]
     },
     {
       "id": "macro-helpers",
@@ -367,7 +454,10 @@
       "nim2": "A macro calls any procedure of its module that works on `NimNode`, and `error` to refuse its input with a message.",
       "nimony": "The body is compiled alone: a procedure of the same module is `undeclared`, and so is one imported there. A procedure declared inside the macro's body works. `std/macros` has no `error`; a plugin has `errorTree(message, node)`.",
       "do": "Not needed since the plugins: each is a whole program. Before them, the helper was nested in the macro, and the error was a call to a template whose body is `{.error: \"...\".}`.",
-      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `docs/devlog/data/operators_and_brackets/macro_tryout.nim`"
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `docs/devlog/data/operators_and_brackets/macro_tryout.nim`",
+      "programs": [
+        "macro_own_program"
+      ]
     },
     {
       "id": "dotdotless-backwards",
@@ -376,7 +466,10 @@
       "nim2": "`a ..< ^1` leaves the last item out: it is `a .. ^2`.",
       "nimony": "`0 ..< ^1` is `0 .. ^0`: the end moves the wrong way, and on an array it is out of bounds.",
       "do": "The brackets rewrite `a ..< b` as `a .. before(b)` themselves (`before` in `src/nimarray/brackets.nim`), so it means the same on both.",
-      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`, `a[0, 0, 1 ..< ^1]`"
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`, `a[0, 0, 1 ..< ^1]`",
+      "programs": [
+        "backwards_end"
+      ]
     },
     {
       "id": "export-one-template",
@@ -385,7 +478,10 @@
       "nim2": "`export syntax.ix` exports the one name.",
       "nimony": "`export syntax.ix` is refused for a template: `template 'ix' must be called`.",
       "do": "`export syntax`, the whole module.",
-      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimarray/brackets.nim`"
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimarray/brackets.nim`",
+      "programs": [
+        "export_one_template"
+      ]
     },
     {
       "id": "statement-as-argument",
@@ -412,7 +508,10 @@
       "nim2": "`isUniqueRef(x)`, with `--mm:orc` or `--mm:arc` on C. A procedure is lent its arguments, which adds no owner, so an array with a name says that it has one owner too: the count is half of the answer. JavaScript has no count.",
       "nimony": "The count is there, in the first word of the cell, and has no public name at the pin: `cast[ptr int](x)[] == 0`, as `arcIsUnique` does. The argument of a `sink` parameter that is used again counts one more owner; `x = x + a` does not hand `x` over, so it looks shared.",
       "do": "Ask with `alone` (`compat/owners.nim`), which answers *shared* on JavaScript, and only about an operand the program cannot name (decision 0058).",
-      "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`, and in the step No temporaries (25 December 2026): `tests/test_reuse.nim`"
+      "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`, and in the step No temporaries (25 December 2026): `tests/test_reuse.nim`",
+      "programs": [
+        "unique_ref"
+      ]
     },
     {
       "id": "sink-while-lent",
@@ -421,7 +520,10 @@
       "nim2": "In `f(t, g(t))`, with `g` taking a `sink` and `t` not used after the line, `t` is lent to `f` and then handed over to `g`. If `g` writes over it, or drops it, `f` reads what is left: a wrong value or freed memory, and no error. Seen with `--mm:orc` and `--mm:arc`; `--mm:refc` and JavaScript do not free or write over it.",
       "nimony": "`t` is kept: `g` gets one more owner.",
       "do": "Never take an `Array` as `sink` to write over it, unless the parameter only accepts a call (`T{call}`).",
-      "checked": "here, at the pin, in the step No temporaries (25 December 2026): `docs/devlog/data/an_array_nobody_can_name/toy.nim`"
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026): `docs/devlog/data/an_array_nobody_can_name/toy.nim`",
+      "programs": [
+        "sink_while_lent"
+      ]
     },
     {
       "id": "overload-by-call",
@@ -430,7 +532,10 @@
       "nim2": "A parameter `x: T{call}` matches `f(a)` and `a * b`, and not a name, a field, `s[0]` or a call that answers `lent T`. With a second overload `x: T` the compiler chooses by how the argument is written. The type must be a name: `sink T{call}` does not compile, an alias of `sink T` does. Two overloads that differ only in this are the same type, so the name used as a value is ambiguous: one more parameter with a default tells them apart.",
       "nimony": "Not there: an error.",
       "do": "`operators.nim` uses it for the four operators, under `when`; Nimony hands an operand over instead.",
-      "checked": "here, at the pin, in the step No temporaries (25 December 2026)"
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026)",
+      "programs": [
+        "overload_by_call"
+      ]
     },
     {
       "id": "loops-through-refs",
@@ -466,7 +571,10 @@
       "nim2": "A program's own lines, outside any procedure, may call what raises: an error nobody catches stops the program with its message.",
       "nimony": "Refused: *cannot call a routine marked as `.raises` outside of a `try`..`except` block*. The lines go in a procedure marked `{.raises: ArrayError.}`, called inside a `try`.",
       "do": "The user guide shows the program as Nimony wants it (`guide/nimony.nim`, which compiles on the three targets as it is), and `tools/guide.nim` runs every other example inside a procedure marked `canFail`. A program built with `-d:nimarrayStop` needs neither.",
-      "checked": "here, at the pin, in the step A guide for users (24 December 2026)"
+      "checked": "here, at the pin, in the step A guide for users (24 December 2026)",
+      "programs": [
+        "top_level_raises"
+      ]
     },
     {
       "id": "float-text",
@@ -475,7 +583,10 @@
       "nim2": "`$x` writes the shortest text that reads back as the same float, and on C a small or a large one without an exponent where it can: `$1e-7` is `0.0000001` and `$1e20` is `1e+20`. On JavaScript the same two are `1e-7` and `100000000000000000000.0`. At 0.00001 and at 1e16 the two agree.",
       "nimony": "As Nim 2 on C: `0.0000001`, `1e+20`.",
       "do": "An array and a `Scalar` print the same text on the three targets: the digits come from `$` and `compat/floattext.nim` lays them out as Nim does on C. A plain Nim float (`echo toFloat(a[0])`) and a `seq` of floats are still Nim's own: avoid very small and very large ones in what is compared between targets.",
-      "checked": "here, at the pin, in the steps A guide for users and Casting, the limits of a dtype, and inspection (24 and 25 December 2026): the text of 20000 floats of every size has one checksum on the three targets (`tests/test_casting.nim`)"
+      "checked": "here, at the pin, in the steps A guide for users and Casting, the limits of a dtype, and inspection (24 and 25 December 2026): the text of 20000 floats of every size has one checksum on the three targets (`tests/test_casting.nim`)",
+      "programs": [
+        "float_text"
+      ]
     },
     {
       "id": "expm1-log1p",
@@ -484,7 +595,10 @@
       "nim2": "Not in `std/math`. C has both in `math.h` and JavaScript both in `Math`.",
       "nimony": "Both are in `std/math`.",
       "do": "`compat/maths.nim` borrows them on Nim 2, from C or from JavaScript, and exports Nimony's.",
-      "checked": "here, at the pin, in the step The rest of the elementwise functions (24 December 2026): the referee's cases of `expm1` and `log1p` on the three targets"
+      "checked": "here, at the pin, in the step The rest of the elementwise functions (24 December 2026): the referee's cases of `expm1` and `log1p` on the three targets",
+      "programs": [
+        "expm1"
+      ]
     },
     {
       "id": "js-pow-one",
@@ -518,9 +632,12 @@
       "area": "Types",
       "title": "A constant that holds a `seq` of references",
       "nim2": "Refused, even when the seq is empty.",
-      "nimony": "Not tried.",
+      "nimony": "Accepts it, when the seq is empty.",
       "do": "`wholeAxis`, `newaxis`, `…` and `ellipsis` are templates that make an `Index`, not constants: an index can hold an array.",
-      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `brackets.nim`"
+      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `brackets.nim`",
+      "programs": [
+        "const_with_refs"
+      ]
     },
     {
       "id": "default-of-a-ref",
@@ -529,7 +646,10 @@
       "nim2": "The reference is `nil`.",
       "nimony": "Refused: a `ref` is never `nil` unless its type says so, and there is no default for it.",
       "do": "A backend has a procedure that makes an empty array, `emptyTapeArray()`: call it in place of `default(TapeArray)`.",
-      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `tests/test_backends.nim`"
+      "checked": "here, at the pin, in the step An array between the brackets (25 December 2026): `tests/test_backends.nim`",
+      "programs": [
+        "default_of_a_ref"
+      ]
     },
     {
       "id": "std-complex",
@@ -538,7 +658,10 @@
       "nim2": "`Complex[T]` with the fields `re` and `im`, on C and on JavaScript, with the trigonometric functions. The quotient squares its divisor, so `1 / (1e200 + 1e200i)` is 0; `sqrt` ignores the sign of a zero, and `arcsin` answers for the lower side of its cut on both. `Complex64` is two 64-bit floats, NumPy's `complex128`. A product through its `*` takes 17 ns on C, where the same formula in the loop takes 2.",
       "nimony": "The same type and fields, and fewer functions (`sqrt`, `exp`, `ln`, `pow`, no trigonometry). The same quotient; `sqrt` also loses small parts and overflows near the largest float. Its `*` costs nothing extra.",
       "do": "Use the type for one number, and the library's own arithmetic for arrays (decision 0052).",
-      "checked": "here, at the pin, in the step Complex numbers, for two compilers and a browser (25 December 2026)"
+      "checked": "here, at the pin, in the step Complex numbers, for two compilers and a browser (25 December 2026)",
+      "programs": [
+        "complex_trig"
+      ]
     },
     {
       "id": "fused-product",
@@ -554,9 +677,13 @@
       "area": "Standard library",
       "title": "`==` on two seqs of a type with its own `==`",
       "nim2": "Works, whether the type's `==` is a `proc` or a `func`: the compiler finds out by itself that it has no side effects.",
-      "nimony": "Works only when it is a `func`. With a `proc`: `cannot call a routine with side effects from a .noSideEffect context`, reported in `system/comparisons.nim`. So two seqs of `Complex[float]` cannot be compared today.",
+      "nimony": "Works only when it is a `func`. With a `proc`: `cannot call a routine with side effects from a .noSideEffect context`, reported in `system/comparisons.nim`. Two seqs of `Complex[float]` can be compared.",
       "do": "Write the `==` of a type as a `func`.",
-      "checked": "here, at the pin, in the side quest A sound as a picture (25 December 2026)"
+      "checked": "here, at the pin, in the side quest A sound as a picture (25 December 2026)",
+      "programs": [
+        "equality_in_a_seq",
+        "equality_of_complex"
+      ]
     },
     {
       "id": "js-narrow-integers",
@@ -574,7 +701,10 @@
       "nim2": "`template make(T: untyped) = proc f(x: T) ...` works, with `T` the name of a type.",
       "nimony": "Refused in the shape tried here: `not a type`, for the parameter `T`.",
       "do": "Write a generic procedure over a concept (`Plain` in `cpu.nim`).",
-      "checked": "here, at the pin, in the step No temporaries (25 December 2026)"
+      "checked": "here, at the pin, in the step No temporaries (25 December 2026)",
+      "programs": [
+        "template_type_parameter"
+      ]
     },
     {
       "id": "plugin-whole-module",
@@ -592,7 +722,7 @@
       "nim2": "`eqIdent(node, \"+\")` holds for an identifier and for a symbol.",
       "nimony": "In a plugin `eqIdent` compares a symbol's whole text, `+.0.ope6dr4gm`, so it is false for `\"+\"`, though the guide to plugins says that it works for both. No error: the plugin just changes nothing.",
       "do": "`symBasename(n.symId) == \"+\"` for a symbol, `eqIdent` for an identifier.",
-      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `eqIdent` in `src/nimony/lib/plugins.nim`"
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `eqIdent` in `src/nimony/lib/plugins.nim`. Read again in the source at the new pin (25 December 2026): the same"
     },
     {
       "id": "plugin-then-template",
@@ -601,7 +731,10 @@
       "nim2": "No plugins.",
       "nimony": "The module is checked again after the plugin, and a template that was accepted can be refused: `let v = e`, with `e` an `untyped` parameter, gives `invalid type 'untyped' for a variable`. A plugin that changes nothing is enough.",
       "do": "Write the type: `let v: Vec = e`. One of the two reasons why decision 0062 does not put a plugin on `Array` for every program.",
-      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`, and `untyped.nim` with `same.nim`"
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `toybody.nim`, and `untyped.nim` with `same.nim`",
+      "programs": [
+        "plugin_then_template"
+      ]
     },
     {
       "id": "plugin-then-empty",
@@ -610,7 +743,10 @@
       "nim2": "No plugins.",
       "nimony": "A procedure whose body turns out empty, such as one with only a `when` that is false, stops the compiler with a failed assertion (`nifcore.nim`, `i < b.len`). A plugin that changes nothing is enough.",
       "do": "Give the `when` an `else: discard`.",
-      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `empty.nim` with `same.nim`; the library's `tests/test_tape.nim` meets it with `-d:nimarrayStop`"
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `empty.nim` with `same.nim`; the library's `tests/test_tape.nim` meets it with `-d:nimarrayStop`",
+      "programs": [
+        "plugin_then_empty"
+      ]
     },
     {
       "id": "plugin-imports",
@@ -637,7 +773,10 @@
       "nim2": "Keeps the sign: `cast[int16](-1'i8)` is -1.",
       "nimony": "Fills with zeros: `cast[int16](-1'i8)` is 255.",
       "do": "Convert (`int16(x)`) to a wider type, and `cast` only to one as wide or narrower.",
-      "checked": "here, at the pin, in the step Faster loops (25 December 2026)"
+      "checked": "here, at the pin, in the step Faster loops (25 December 2026)",
+      "programs": [
+        "cast_that_widens"
+      ]
     },
     {
       "id": "proc-inside-a-proc",
@@ -646,7 +785,10 @@
       "nim2": "Compiles: the inner procedure becomes a closure by itself.",
       "nimony": "An error: `cannot access local variable row from another routine; mark the proc with .closure`.",
       "do": "Mark it `{.closure.}`: it then reads the variables around it, also when it is handed to another procedure and can fail (`{.closure, canFail.}`). Or move it out, and give it what it reads as arguments.",
-      "checked": "here, at the pin, in the side quest Heal a picture and in Which piece of SciPy (25 December 2026)"
+      "checked": "here, at the pin, in the side quest Heal a picture and in Which piece of SciPy (25 December 2026)",
+      "programs": [
+        "proc_inside_a_proc"
+      ]
     },
     {
       "id": "fraction-of-integers",
@@ -655,7 +797,10 @@
       "nim2": "A `float` of 64 bits: 0.3333333333333333.",
       "nimony": "A `float32`: 0.33333334. A variable of 64 bits takes it without a word (`let x: float = 1/3` holds 0.3333333432674408), and so do `pow(x, 1/5)` and `2.0 * (1/3)`. In a seq of floats it is an error, and so is `1/n` with an `int` variable.",
       "do": "Write `1.0/3.0`.",
-      "checked": "here, at the pin, in Which piece of SciPy (25 December 2026)"
+      "checked": "here, at the pin, in Which piece of SciPy (25 December 2026)",
+      "programs": [
+        "fraction_of_integers"
+      ]
     },
     {
       "id": "generic-fields",
@@ -664,7 +809,10 @@
       "nim2": "`for a in fields(m)` works in a procedure generic over the type of `m`, with `when a is Array` inside: it is looked at when the type is known.",
       "nimony": "An error where the generic is declared: a generic is checked before its type is known, and then `a` is an `auto` that fits nothing.",
       "do": "Mark the generic `{.untyped.}` on Nimony, which checks it only when it is used. Nim 2 has no such pragma: `when defined(nimony): {.pragma: checkedLater, untyped.}`, and an empty one otherwise (examples/scipy/elementwise.nim).",
-      "checked": "here, at the pin, in Many searches at once (25 December 2026)"
+      "checked": "here, at the pin, in Many searches at once (25 December 2026)",
+      "programs": [
+        "generic_fields"
+      ]
     }
   ]
 }

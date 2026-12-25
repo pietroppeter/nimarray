@@ -566,8 +566,19 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - Something fast that is borrowed (matrix multiplication) has one way in from C and another
   from JavaScript, behind a switch. Its plain version in Nim is always there and is the default;
   the test of the fast one computes the same thing both ways and compares.
-- When `reference/PIN` moves, check each compatibility piece against the new standard
-  libraries: a piece that upstream now has is removed (it becomes an ambiguous call otherwise).
+- **The Nimony pin is kept fresh** (decision 0081; Pietro, 25 December 2026). It moves with every release, and
+  when a phase opens. Nimony changes every day, and a difference that is gone is code we can remove. How:
+  1. Build the newest commit beside the pinned one: clone Nimony into a folder and run `nim c -r src/hastur/hastur build all`
+     there (about four minutes). Every tool here uses the one in `$NIMONY_HOME`.
+  2. `NIMONY_HOME=<folder> nim r tools/differences.nim` asks both compilers every program of `reference/differences/` again
+     (a minute) and prints the answers that changed. For each: its row in `docs/data/two_compilers.json`, the code that
+     worked around it, then `--update` to write the new answer. A difference that is gone leaves with its program.
+  3. Run what CI runs on Nimony with that `NIMONY_HOME`, and a benchmark on both. Empty `nimcache/` between two compilers.
+  4. If something breaks and has no clean way around, take the newest commit that works, and say what broke in the post.
+  5. Tell a thread that is measuring speed before merging. Change `NIMONY` and `NIMONY_DATE` in `reference/PIN`, and the commit in the setup
+     script of the cloud environment, which Pietro approves.
+- **A compatibility piece is checked too when the pin moves**: one that upstream now has is removed (it becomes an
+  ambiguous call otherwise). A new difference gets its program in `reference/differences/` in the pull request that finds it.
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
@@ -637,6 +648,7 @@ reference/orders.nim    the order NumPy's answers lie in memory (written by tool
 reference/formulas.nim  NumPy's values for the formulas (written by tools/formulas.py)
 reference/scikit_learn/ scikit-learn's answers, a module per piece (written by tools/fits.py)
 reference/scipy/        SciPy's answers, the same way
+reference/differences/  where Nim 2 and Nimony differ: a small program each, with what both compilers answered
 examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
@@ -649,6 +661,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
   referee.nim           reads the values and compares, on the three targets
   difftest.nim          the comparison, with its self test
+  differences.nim       asks both compilers the programs of reference/differences/ again, and says what changed
   conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   installcheck.nim      installs the package with nimble and runs the referee on the installed copy, on the three targets
