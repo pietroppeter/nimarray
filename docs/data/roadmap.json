@@ -922,7 +922,7 @@
         "status": "done",
         "owner": "Run Iverson's proofs on random arrays",
         "post": "proofs-that-run",
-        "pr": "PRNUM"
+        "pr": "155"
       },
       {
         "id": "side-sums-that-remember",
