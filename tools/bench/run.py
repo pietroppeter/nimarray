@@ -51,7 +51,7 @@ intel = platform.machine() in ("x86_64", "AMD64")
 pin = dict(line.strip().split("=", 1) for line in open(root / "reference" / "PIN") if "=" in line and line[0] != "#")
 groups = ["elementwise", "comparisons", "reductions", "picking", "sorting", "making", "dtypes", "views", "formulas"]
 turns = [(int(n), group) for n in asked.sizes.split(",") for group in groups]
-turns += [(side, "product") for side in (10, 100, 400)] + [(1, "calls")]
+turns += [(side, "product") for side in (10, 100, 400)] + [(side, "decompositions") for side in (10, 50, 200)] + [(1, "calls")]
 turns += [(n, "curves") for n in (10, 1000, 10_000, 1_000_000, 10_000_000)]
 if asked.check:
     turns = [turn for turn in turns if turn[0] <= 1000 and turn != (400, "product")]
@@ -230,7 +230,7 @@ blas = "import numpy; print(numpy.show_config(mode='dicts')['Build Dependencies'
 found = {
     "about": "Written by tools/bench/run.py, shown by the page Benchmark. times: program, group, case, size, and the "
     "nanoseconds an item of the fastest round. In the group product the size is a side and an item one "
-    "multiplication and one addition; in calls an item is a call. spread: how far apart the passes are, the slowest "
+    "multiplication and one addition; in decompositions it is a side too, and an item a cube of it; in calls an item is a call. spread: how far apart the passes are, the slowest "
     "over the fastest, for the median case and for the one at nine tenths.",
     "label": asked.label, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
     "commit": text("git", "log", "-1", "--format=%h", "--", "src"),

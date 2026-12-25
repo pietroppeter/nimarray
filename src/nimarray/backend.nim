@@ -139,7 +139,7 @@ proc values*(a: Array): Values {.canFail.} =
   ## ```text
   ## dtFloat64 @[2] @[1.0, 2.5]
   ## ```
-  result = valuesAt(a)
+  hand(result, valuesAt(a))
 
 proc copy*(a: Array): Array {.canFail.} =
   ## An array with the same numbers that shares nothing with `a`. In the reference
@@ -533,6 +533,26 @@ proc broadcastTo*(a: Array; shape: openArray[int]): Array {.canFail.} =
 
 proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   result = broadcastToAt(a, shape)
+
+proc diagonal*(x: Array; offset: int = 0): Array {.canFail.} =
+  ## The items where the row and the column are the same: the standard's `linalg.diagonal`. With
+  ## more than two axes, of each table of the last two, and the diagonals are the last axis of the
+  ## answer. `offset` is how far above the main diagonal to read, or below it when negative.
+  ##
+  ## A view, whatever the array is itself a view of: writing into it writes into `x`, where
+  ## NumPy's is read-only.
+  ##
+  ## ```nim
+  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6], @[7, 8, 9]])
+  ## echo diagonal(a), " ", diagonal(a, offset = 1), " ", diagonal(a, offset = -2)
+  ## diagonal(a) += 10
+  ## echo a
+  ## ```
+  ## ```text
+  ## [1, 5, 9] [2, 6] [7]
+  ## [[11, 2, 3], [4, 15, 6], [7, 8, 19]]
+  ## ```
+  result = diagonalAt(x, offset)
 
 # ---- The other requests
 #

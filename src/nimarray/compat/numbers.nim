@@ -3,14 +3,14 @@
 ## are a piece of memory and its length, where a seq would do but for one thing: the numbers of a seq
 ## come after a header of its own, so a seq can never stand on memory that somebody else has made, such as an array of C
 ## or of NumPy. These can (`borrowedNumbers`), and then whoever made the memory is told when nobody reads it any more.
-import rows, failing
+import rows, failing, handing
 include canfail
 
 when defined(js):
   type Numbers*[T] = seq[T]
     ## The numbers of a buffer.
 
-  proc newNumbers*[T](n: int; zeros = false): Numbers[T] = unwritten[T](n, zeros)
+  proc newNumbers*[T](n: int; zeros = false): Numbers[T] =
     ## Numbers for the caller to write, every one; or zeros.
     ##
     ## ```nim
@@ -20,6 +20,8 @@ when defined(js):
     ## ```text
     ## 3
     ## ```
+    # Not `= unwritten[T](n, zeros)`: JavaScript code made by Nim would copy what has just been made, item by item.
+    hand(result, unwritten[T](n, zeros))
 
   proc noNumbers*[T](): Numbers[T] = @[]
     ## The numbers of an array that has none.

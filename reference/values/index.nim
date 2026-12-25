@@ -36,9 +36,11 @@ import copysign_values
 import cos_values
 import cosh_values
 import count_nonzero_values
+import cross_values
 import cumulative_prod_values
 import cumulative_sum_values
 import default_dtypes_values
+import diagonal_values
 import diff_values
 import divide_values
 import dtypes_values
@@ -87,6 +89,8 @@ import logical_not_values
 import logical_or_values
 import logical_xor_values
 import matmul_values
+import matrix_norm_values
+import matrix_power_values
 import matrix_transpose_values
 import max_values
 import maximum_values
@@ -102,6 +106,7 @@ import nonzero_values
 import not_equal_values
 import ones_values
 import ones_like_values
+import outer_values
 import permute_dims_values
 import positive_values
 import pow_values
@@ -148,6 +153,7 @@ import tan_values
 import tanh_values
 import tensordot_values
 import tile_values
+import trace_values
 import tril_values
 import triu_values
 import trunc_values
@@ -158,6 +164,7 @@ import unique_values_values
 import unstack_values
 import var_values
 import vecdot_values
+import vector_norm_values
 import where_values
 import zeros_values
 import zeros_like_values
@@ -202,9 +209,11 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("cos", cosCases))
   result.add (("cosh", coshCases))
   result.add (("count_nonzero", countNonzeroCases))
+  result.add (("cross", crossCases))
   result.add (("cumulative_prod", cumulativeProdCases))
   result.add (("cumulative_sum", cumulativeSumCases))
   result.add (("default_dtypes", defaultDtypesCases))
+  result.add (("diagonal", diagonalCases))
   result.add (("diff", diffCases))
   result.add (("divide", divideCases))
   result.add (("dtypes", dtypesCases))
@@ -253,6 +262,8 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("logical_or", logicalOrCases))
   result.add (("logical_xor", logicalXorCases))
   result.add (("matmul", matmulCases))
+  result.add (("matrix_norm", matrixNormCases))
+  result.add (("matrix_power", matrixPowerCases))
   result.add (("matrix_transpose", matrixTransposeCases))
   result.add (("max", maxCases))
   result.add (("maximum", maximumCases))
@@ -268,6 +279,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("not_equal", notEqualCases))
   result.add (("ones", onesCases))
   result.add (("ones_like", onesLikeCases))
+  result.add (("outer", outerCases))
   result.add (("permute_dims", permuteDimsCases))
   result.add (("positive", positiveCases))
   result.add (("pow", powCases))
@@ -314,6 +326,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("tanh", tanhCases))
   result.add (("tensordot", tensordotCases))
   result.add (("tile", tileCases))
+  result.add (("trace", traceCases))
   result.add (("tril", trilCases))
   result.add (("triu", triuCases))
   result.add (("trunc", truncCases))
@@ -324,6 +337,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("unstack", unstackCases))
   result.add (("var", varCases))
   result.add (("vecdot", vecdotCases))
+  result.add (("vector_norm", vectorNormCases))
   result.add (("where", whereCases))
   result.add (("zeros", zerosCases))
   result.add (("zeros_like", zerosLikeCases))

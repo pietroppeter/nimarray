@@ -364,6 +364,7 @@ def build() -> Cases:
     build_elementwise(c)
     build_formula_gaps(c)
     build_shapes(c)
+    build_products(c)
     build_random(c)
     build_casting(c)
     return c
@@ -1231,6 +1232,122 @@ def build_shapes(c: Cases):
         c.add(f, "mixed/int8+float32", {"x1": x1, "x2": x2})
 
 
+def linalg(c: Cases, function: str, label: str, args: dict, tol: int = 0, whole: int = 0):
+    """A case of a function of `np.linalg`. Asked by that name: NumPy has another `trace`, `diagonal`, `outer`
+    and `cross`, which take the first two axes, or arrays of any shape. A `view` in `args` is made of
+    `x` before the call."""
+    given = {k.lstrip("="): v for k, v in args.items() if k != "view"}
+    keywords = {k[1:]: v for k, v in args.items() if k.startswith("=")}
+    if "view" in args:
+        given["x"] = VIEWS[args["view"]](given["x"])
+    positional = [v for k, v in given.items() if k not in keywords]
+    if "dtype" in keywords:
+        keywords["dtype"] = np.dtype(keywords["dtype"])
+    with np.errstate(all="ignore"):
+        out = getattr(np.linalg, function)(*positional, **keywords)
+    c.add_call(function, label, {k.lstrip("="): v for k, v in args.items()}, out, tol, whole)
+
+
+# The norms of a vector that add, count or compare have NumPy's bits; the others go through a power.
+VECTOR_NORMS = [(0, 0), (1, 0), (2, 0), (math.inf, 0), (-math.inf, 0), (3, 4), (0.5, 4), (-1, 4), (1.5, 4), (-2, 4)]
+MATRIX_NORMS = ["fro", 1, -1, math.inf, -math.inf]
+SINGULAR_NORMS = [2, -2, "nuc"]
+
+
+def build_products(c: Cases):
+    """What the linalg extension has that needs no decomposition (the step Products, norms and
+    what needs no decomposition)."""
+    # ---- diagonals, and their sums
+    for dt in SOME:
+        for shape in [(3, 4), (4, 3), (4, 4), (1, 5), (5, 1), (0, 3), (3, 0), (2, 3, 4), (2, 2, 3, 3), (0, 2, 2)]:
+            x = shaped(f"diagonal/{dt}/{shape}", dt, shape)
+            for offset in [0, 1, -1, 2, -2, 9, -9]:
+                label = f"{dt}/{shape_label(shape)}/{offset}"
+                linalg(c, "diagonal", label, {"x": x, "=offset": offset})
+                if dt != "bool":
+                    linalg(c, "trace", label, {"x": x, "=offset": offset})
+        x = shaped(f"diagonal/{dt}/views", dt, (4, 3, 5))
+        for view in VIEWS:
+            for offset in [0, 1, -2]:
+                label = f"{dt}/4x3x5-{view}/{offset}"
+                linalg(c, "diagonal", label, {"x": x, "view": view, "=offset": offset})
+                if dt != "bool":
+                    linalg(c, "trace", label, {"x": x, "view": view, "=offset": offset})
+    for dt in ["int8", "uint8", "float32", "float64"]:
+        # enough items for the order of the additions to be seen in the last bits
+        x = shaped(f"trace/{dt}/long", dt, (40, 40))
+        linalg(c, "trace", f"{dt}/40x40", {"x": x})
+        for to in ["int8", "int64", "float32", "float64"]:
+            if dt.startswith("float") and to.startswith("int"):
+                continue
+            linalg(c, "trace", f"{dt}/40x40-as-{to}", {"x": x, "=dtype": to})
+
+    # ---- products
+    for dt in ["int8", "int64", "uint8", "uint64", "float32", "float64"]:
+        for n, m in [(3, 4), (1, 1), (4, 1), (0, 3), (3, 0)]:
+            linalg(c, "outer", f"{dt}/{n}+{m}", {"x1": shaped(f"outer/{dt}/1/{n}", dt, (n,)), "x2": shaped(f"outer/{dt}/2/{m}", dt, (m,))})
+        for s1, s2, axis in [((3,), (3,), -1), ((4, 3), (4, 3), -1), ((4, 3), (3,), -1), ((2, 1, 3), (4, 3), -1), ((3, 4), (3, 4), 0),
+                             ((2, 3, 4), (3, 4), -2), ((3, 2, 2), (3, 2, 2), 0), ((0, 3), (0, 3), -1), ((3, 0), (3, 0), 0)]:
+            linalg(c, "cross", f"{dt}/{shape_label(s1)}+{shape_label(s2)}/{axis}",
+                   {"x1": shaped(f"cross/{dt}/1/{s1}", dt, s1), "x2": shaped(f"cross/{dt}/2/{s2}", dt, s2), "=axis": axis})
+    for f in ["outer", "cross"]:
+        linalg(c, f, "mixed/int8+float32", {"x1": shaped(f"{f}/mixed/1", "int8", (3,)), "x2": shaped(f"{f}/mixed/2", "float32", (3,))})
+    for dt in ["bool", "int8", "int64", "uint8", "float32", "float64"]:
+        for shape in [(3, 3), (2, 2, 2), (1, 1), (0, 0), (0, 2, 2)]:
+            whole = shaped(f"power/{dt}/{shape}", "int8" if dt.startswith("float") else dt, shape)
+            if dt.startswith("float"):
+                whole = (whole % 5).astype(dt)            # small, so that every sum is exact
+            for n in [0, 1, 2, 3, 4, 5, 7]:
+                linalg(c, "matrix_power", f"{dt}/{shape_label(shape)}/{n}", {"x": whole, "n": n})
+        if dt.startswith("float"):
+            x = (rng(f"power/{dt}/positive").random_sample(9) + 0.5).astype(dt).reshape(3, 3)
+            for n in [2, 3, 6, 10]:
+                linalg(c, "matrix_power", f"{dt}/positive/{n}", {"x": x, "n": n}, tol=TOLERANCE["matrix_power"])
+
+    # ---- norms
+    for dt in ["float32", "float64", "int8", "uint8", "bool"]:
+        for shape, axes in [((7,), [None, 0]), ((3, 4), [None, 0, 1, (0, 1), (1, 0)]),
+                            ((2, 3, 4), [None, 1, -1, (0, 2), (2, 0), (0, 1, 2), (-1,)]), ((), [None])]:
+            x = shaped(f"norm/{dt}/{shape}", dt, shape)
+            for p, tol in VECTOR_NORMS:
+                for axis in axes:
+                    linalg(c, "vector_norm", f"{dt}/{shape_label(shape)}/{p}/axis-{axis_label(axis)}", {"x": x, "=axis": axis, "=ord": p}, tol)
+        x = shaped(f"norm/{dt}/keep", dt, (2, 3, 4))
+        for axis in [None, 1, (0, 2)]:
+            linalg(c, "vector_norm", f"{dt}/keepdims/axis-{axis_label(axis)}", {"x": x, "=axis": axis, "=keepdims": True})
+        for shape in [(3, 4), (4, 3), (2, 3, 4), (1, 1)]:
+            x = shaped(f"norm/{dt}/matrix/{shape}", dt, shape)
+            for p in MATRIX_NORMS:
+                for keep in [False, True]:
+                    linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}" + ("-keepdims" if keep else ""),
+                           {"x": x, "=ord": p, "=keepdims": keep})
+            # the three that are singular values: NumPy's within rounding, not to the bit (decision 0092)
+            if dt != "bool":
+                for p in SINGULAR_NORMS:
+                    for keep in [False, True]:
+                        linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}" + ("-keepdims" if keep else ""),
+                               {"x": x, "=ord": p, "=keepdims": keep}, tol=TOLERANCE["singular_norm"])
+    for dt in FLOATS:
+        x = shaped(f"norm/{dt}/views", dt, (12, 15))        # long enough for the order of the additions to be seen
+        for view in VIEWS:
+            for axis in [None, 0, (1, 0)]:
+                linalg(c, "vector_norm", f"{dt}/12x15-{view}/axis-{axis_label(axis)}", {"x": x, "view": view, "=axis": axis})
+            for p in ["fro", 1, math.inf]:
+                linalg(c, "matrix_norm", f"{dt}/12x15-{view}/{p}", {"x": x, "view": view, "=ord": p})
+        for p, tol in VECTOR_NORMS:
+            if p != -math.inf:                              # NumPy has no smallest of nothing
+                linalg(c, "vector_norm", f"{dt}/none/{p}", {"x": np.zeros(0, dtype=dt), "=ord": p}, tol)
+                linalg(c, "vector_norm", f"{dt}/3x0/{p}", {"x": np.zeros((3, 0), dtype=dt), "=axis": 1, "=ord": p}, tol)
+            for name, values in {"nan": [1.0, math.nan, -2.0], "infinite": [1.0, -math.inf, 2.0], "zeros": [0.0, -0.0, 0.0],
+                                 "a-zero": [3.0, 0.0, -4.0], "huge": [float(np.finfo(dt).max), 1.0]}.items():
+                linalg(c, "vector_norm", f"{dt}/{name}/{p}", {"x": np.array(values, dtype=dt), "=ord": p}, tol)
+        for p in MATRIX_NORMS:
+            linalg(c, "matrix_norm", f"{dt}/nan/{p}", {"x": np.array([[1.0, math.nan], [2.0, 3.0]], dtype=dt), "=ord": p})
+            if p != -math.inf and p != -1:
+                for shape in [(0, 3), (3, 0), (2, 0, 0)]:
+                    linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}", {"x": np.zeros(shape, dtype=dt), "=ord": p})
+
+
 INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
            "ifloordiv": np.floor_divide, "imod": np.remainder, "ipow": np.power}
 
@@ -1695,8 +1812,10 @@ def build_random(c: Cases):
 # A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
 # away the draw can be three (measured on 100,000 draws on each target, in the post *The same
 # random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4,
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8, "singular_norm": 16,
              "standard_normal": 4, "normal": 4, "exponential": 2}
+# singular_norm: the norms 2, -2 and nuc are singular values, found another way than LAPACK's (decision 0092); difftest measured 8
+# on these cases, and float32 is computed with float64 here and with float32 there.
 # The functions of build_elementwise move by up to 2 as well (docs/devlog/data/
 # the_rest_of_the_elementwise_functions/machines.py).
 TOLERANCE |= {f: 2 for f in APPROXIMATE + APPROXIMATE2}

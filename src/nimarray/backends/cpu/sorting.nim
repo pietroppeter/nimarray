@@ -1,6 +1,6 @@
 ## Internal: the loops that sort, and that search in what is sorted.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, numbers, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping, handing]
 import buffers, loops
 include ../../compat/canfail
 
@@ -161,15 +161,21 @@ when not defined(nimony):
   {.pop.}
 
 proc sortedLanes*[T: Plain](x: var Numbers[T]; n, lane: int; descending: bool) =
-  var first = unwritten[T](lane)
-  var second = unwritten[T](lane)
+  var first: seq[T] = @[]
+  hand(first, unwritten[T](lane))
+  var second: seq[T] = @[]
+  hand(second, unwritten[T](lane))
   lanesSorted(rowToWrite(x), rowToWrite(first), rowToWrite(second), n, lane, descending)
 
 proc orderedLanes*[T: Plain](x: Numbers[T]; z: var Numbers[int64]; n, lane: int; descending: bool) =
-  var first = unwritten[T](lane)
-  var second = unwritten[T](lane)
-  var order = unwritten[int](lane)
-  var others = unwritten[int](lane)
+  var first: seq[T] = @[]
+  hand(first, unwritten[T](lane))
+  var second: seq[T] = @[]
+  hand(second, unwritten[T](lane))
+  var order: seq[int] = @[]
+  hand(order, unwritten[int](lane))
+  var others: seq[int] = @[]
+  hand(others, unwritten[int](lane))
   lanesOrdered(rowOf(x), rowToWrite(first), rowToWrite(second), rowToWrite(order), rowToWrite(others), rowToWrite(z), n, lane,
                descending)
 

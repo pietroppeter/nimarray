@@ -68,6 +68,7 @@ type
     proc slice(a: Self; axis, start, stop, step: int): Self
     proc pick(a: Self; axis, at: int): Self
     proc broadcastTo(a: Self; shape: seq[int]): Self
+    proc diagonal(a: Self; offset: int): Self
 
   Reduced* = concept
     ## A backend that can fold axes away (`sum`, `max`, `any`), and keep a running fold along

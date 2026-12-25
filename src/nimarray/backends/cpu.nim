@@ -132,22 +132,22 @@ proc values*(a: CpuArray): Values {.canFail.} =
   walk1(w, a)
   case kind(x.dtype)
   of dkFloat:
-    result.f = unwritten[float](n)
+    hand(result.f, unwritten[float](n))
     let os = rowToWrite(result.f)
     floatTrio(x, x, x):
       pairs(w, xlen, ylen, n): os[k] = xget(i)
   of dkSigned:
-    result.i = unwritten[int64](n)
+    hand(result.i, unwritten[int64](n))
     let os = rowToWrite(result.i)
     signedTrio(x, x, x):
       pairs(w, xlen, ylen, n): os[k] = xget(i)
   of dkUnsigned:
-    result.u = unwritten[uint64](n)
+    hand(result.u, unwritten[uint64](n))
     let os = rowToWrite(result.u)
     unsignedTrio(x, x, x):
       pairs(w, xlen, ylen, n): os[k] = xget(i)
   of dkBool:
-    result.i = unwritten[int64](n)
+    hand(result.i, unwritten[int64](n))
     let os = rowToWrite(result.i)
     let xs = rowOf(x.b)
     pairs(w, x.b.len, x.b.len, n): os[k] = (if xs[i]: 1'i64 else: 0'i64)
@@ -834,6 +834,33 @@ proc broadcastTo*(a: CpuArray; shape: seq[int]): CpuArray {.canFail.} =
   if not ok: fail("the shape " & shapeText(a.shape) & " does not broadcast to " & shapeText(shape))
   result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides, offset: a.offset, readOnly: true)
 
+proc diagonal*(a: CpuArray; offset: int): CpuArray {.canFail.} =
+  ## The diagonal of each table of the last two axes. Nothing moves: one step along a diagonal is
+  ## one row down and one column to the right, so its stride is the sum of the two strides.
+  ##
+  ## ```nim
+  ## let d = diagonal(reshape(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), @[3, 4]), 1)
+  ## echo d, " ", offset(d), " ", strides(d)
+  ## ```
+  ## ```text
+  ## [1, 6, 11] 1 @[5]
+  ## ```
+  var row = 0
+  var column = 0
+  let shape = diagonalShape(a.shape, offset, row, column)
+  let n = a.shape.len
+  let down = a.strides[n - 2]
+  let across = a.strides[n - 1]
+  var strides = newSeq[int](n - 1)
+  var k = 0
+  while k < n - 2:
+    strides[k] = a.strides[k]
+    k = k + 1
+  strides[n - 2] = down + across
+  result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides,
+                    offset: (if shape[n - 2] > 0: a.offset + row * down + column * across else: a.offset),
+                    readOnly: a.readOnly)
+
 # ---- Filled
 
 when not defined(nimony):
@@ -1290,7 +1317,7 @@ proc truesOf(w: var Walk; x: Buffer): seq[int] {.canFail.} =
   var again = w
   var n = 0
   quickPairs(w, x.b.len, x.b.len, uncounted): n = n + (if xs[i]: 1 else: 0)
-  result = unwritten[int](n + 1)
+  hand(result, unwritten[int](n + 1))
   let z = rowToWrite(result)
   var at = 0
   quickPairs(again, x.b.len, x.b.len, uncounted):
@@ -1368,14 +1395,16 @@ proc wholeNumbers(a: CpuArray; what: string): seq[int] {.canFail.} =
   ## where it is true.
   var w = emptyWalk()
   walk1(w, a)
-  if a.dt == dtBool: return truesOf(w, a.buf)
+  if a.dt == dtBool:
+    hand(result, truesOf(w, a.buf))
+    return
   if not isInteger(a.dt): fail(what & " is a whole number, and this array holds " & name(a.dt))
   if a.dt == dtUint64:
     let v = values(a)
     for e in v.u:
       if e > uint64(high(int)): fail(what & " of " & $e & " is too large")
   let n = size(a.shape)
-  result = unwritten[int](n)
+  hand(result, unwritten[int](n))
   numbersOf(w, a.buf, rowToWrite(result), n)
 
 proc trues*(mask: CpuArray): CpuArray {.canFail.} =

@@ -325,7 +325,29 @@ def product(n):
         "matmul(s, x)": lambda: s @ x,
         "vecdot(s, r)": lambda: np.vecdot(s, r),
         "s + s.T": lambda: s + s.T,
+        "outer(x, x)": lambda: np.linalg.outer(x, x),
+        "vectorNorm(s)": lambda: np.linalg.vector_norm(s),
+        "vectorNorm(s, axis = 1)": lambda: np.linalg.vector_norm(s, axis=1),
+        "matrixNorm(s, ord = 1)": lambda: np.linalg.matrix_norm(s, ord=1),
     }, n**2)
+    put({"matrixPower(s / n, 3)": lambda: np.linalg.matrix_power(s / n, 3)}, 2 * n**3)
+    put({"trace(s)": lambda: np.linalg.trace(s)}, n)
+    put({"cross(s[_, 0 .. 2], r[_, 0 .. 2])": lambda: np.linalg.cross(s[:, :3], r[:, :3])}, 3 * n)
+
+
+def decompositions(n):
+    rng = np.random.RandomState(1)
+    s = rng.uniform(0.5, 2.0, n * n).reshape(n, n)
+    h = s + s.T
+    put({
+        "qr(s)": lambda: np.abs(np.linalg.qr(s).R),
+        "eigh(h)": lambda: np.linalg.eigh(h).eigenvalues,
+        "eigvalsh(h)": lambda: np.linalg.eigvalsh(h),
+        "svd(s)": lambda: np.linalg.svd(s).S,
+        "svdvals(s)": lambda: np.linalg.svdvals(s),
+        "pinv(s)": lambda: np.linalg.pinv(s, rtol=None),
+        "matrixRank(s)": lambda: np.linalg.matrix_rank(s),
+    }, n**3)
 
 
 def calls(n):
@@ -337,6 +359,7 @@ def calls(n):
         "t[_, 1]": lambda: t[:, 1],
         "t[0 .. 1, 1 .. 2]": lambda: t[0:2, 1:3],
         "t.T": lambda: t.T,
+        "diagonal(t)": lambda: np.linalg.diagonal(t),
         "reshape(t, [4, 3])": lambda: t.reshape(4, 3),
         "flip(t)": lambda: np.flip(t),
         "expandDims(t, 0)": lambda: np.expand_dims(t, 0),
