@@ -446,7 +446,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too (two arrays of positions with `setPointsAt` and `setBlockAt`; decision 0076, proposed), with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
+   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too (two arrays of positions with `setPointsAt` and `setBlockAt`; decision 0076), with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
   },
   {
    "name": "__sub__",

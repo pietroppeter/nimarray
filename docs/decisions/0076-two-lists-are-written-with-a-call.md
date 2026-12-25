@@ -1,10 +1,8 @@
 ---
 title: Two lists are written with a call
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: `P.setPointsAt(rows, cols, x)` and `P.setBlockAt(rows, cols, x)` write what NumPy writes as `P[rows, cols] = x`. The other way: allow only that write between the brackets, as pairs.
 ---
 
 ## Context
@@ -16,7 +14,8 @@ no assignment to a call with arguments, so `P.pointsAt(rows, cols) = x` does not
 
 ## Decision
 
-Proposed by the thread that built 0048.
+**Pietro's answer**, 25 December 2026, asked whether `P.setPointsAt(rows, cols, x)` is good for writing, and the same for
+`setBlockAt`: "Yes to the set api".
 
 - **`P.setPointsAt(rows, cols, x)` and `P.setBlockAt(rows, cols, x)`**: the names of the reads with
   `set` in front and the value at the end, as `setItem` is beside `item`.

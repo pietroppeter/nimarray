@@ -339,8 +339,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   recording backend runs what leads to it); `read` is `take` or `takeWhere` there and
   `writePicked` is `writeWhere` or `scatter`.
 - **Two arrays between the brackets fail** (decision 0048): pairs are `P.pointsAt(rows, cols)`, a block is
-  `P.blockAt(rows, cols)`, and they are written with `setPointsAt` and `setBlockAt` (decision 0076,
-  proposed) or updated with `+=`. All go through `index` and `assign`, with the way marked on each index
+  `P.blockAt(rows, cols)`, and they are written with `setPointsAt` and `setBlockAt` (decision 0076) or updated with `+=`. All go through `index` and `assign`, with the way marked on each index
   (`inPairs`, `inBlock`); `crossing` turns a block into pairs that broadcast.
 - **No write into a copy is lost.** The seven operators in place are in `compat/inplace.nim`: they
   look at their left side, and `a[mask] += x` becomes `updatePart`, which writes the part back.

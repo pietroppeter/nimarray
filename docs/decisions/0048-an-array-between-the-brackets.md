@@ -61,7 +61,7 @@ more clarity. We can always allow the bracket notation later." He said nothing a
   from Julia, R or MATLAB with two lists.
 - It departs from the standard, which has `P[rows, cols]` as pairs. The coverage map says so.
 - Allowing two lists between the brackets later breaks no program: today they fail.
-- How two lists are written, `P[rows, cols] = x`, was not in the question: it is decision 0076, proposed.
+- How two lists are written, `P[rows, cols] = x`, was not in the question: it is decision 0076.
 - `+=` and the other operators in place have to look at how their left side is written: a macro
   on Nim 2, a plugin on Nimony. Seeing it was tried on both; the rewrite was not.
 - A mask read on the tape runs the tape more than once. The user guide shows the form with
