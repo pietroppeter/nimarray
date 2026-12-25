@@ -1,0 +1,3 @@
+python/src/nimarray/libnimarray.so
+python/dist/
+__pycache__/

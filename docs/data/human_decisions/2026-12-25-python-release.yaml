@@ -1,0 +1,20 @@
+# What Pietro asked of the first release, recorded by the step `python-release`.
+- at: 2026-12-25 06:14
+  phase: 3
+  about: roadmap
+  context: "Phase 6 planned a first release for Nim only, once the library is complete."
+  decision: "nimarray is released for Python as well as for Nim, with `uv add nimlang` and with nimaki's way; first an article on how, and on what it allows, such as scikit-learn with an Arraymancer backend."
+  kind: start
+  weight: own
+  toward: wider
+  record: "0073"
+  source: MxihEFCPyPyvvXRCmRdwyS
+- at: 2026-12-25 06:14
+  phase: 3
+  about: roadmap
+  context: "While thinking about releases, before the article was written."
+  decision: "Asks whether parts of the library should have been released already, and leans towards yes."
+  kind: steer
+  weight: own
+  toward: living
+  source: Jg118Zqtr1zZqSgErAahr2
