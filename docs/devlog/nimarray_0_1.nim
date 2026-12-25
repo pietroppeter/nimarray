@@ -29,6 +29,7 @@ count(standard)
 let tally = conformance(bkCpu, quiet = true)
 doAssert tally.errors == 0
 let posts = devlogPosts()
+let differences = parseFile(docsDir / "data" / "two_compilers.json")["findings"].len
 let loops = parseFile(docsDir / "devlog" / "data" / "a_plugin_that_knows_arrays" / "measured.json")
 proc nanoseconds(who, formula: string): string =
   ## What the post on the plugin measured, on a million numbers.
@@ -234,11 +235,42 @@ nbText: """
 | [Game of Life on an array](../game-of-life-on-an-array/) | a cousin of the snowflake, to press |
 | [A sound as a picture](../a-sound-as-a-picture/) | a spectrogram, with sound |
 | [Heal a picture](../heal-a-picture/) | missing pixels, filled in from their neighbours |
+"""
 
+nbText: &"""
+## One source for Nim 2 and Nimony
+
+[Nimony](https://github.com/nim-lang/nimony) is the new Nim compiler, and it is still being built. nimarray compiles on both. What differs between them stays in one
+folder, [`compat/`](https://github.com/pietroppeter/nimarray/tree/main/src/nimarray/compat), and every difference we meet gets a row on the page
+[Nim 2 and Nimony](../../two-compilers/): {differences} so far, a few of them about JavaScript.
+
+Some differences are loud: the code does not compile. The ones to write down are quiet. `let x: float = 1/3` compiles on both, but on Nimony the fraction is first
+made with 32 bits, so `x` holds 0.3333333432674408. The page says what to do: write `1.0/3.0`.
+
+Pietro's view is that libraries developed with agents should target both compilers, and have a compatibility layer that points out the differences, so that Nim 2 and
+Nimony can converge. How they converge is decided outside the library. What the library can give is the list, with examples that run.
+
+It has already worked once. On 22 December Pietro [announced yammy](https://forum.nim-lang.org/t/14343), a small YAML parser that compiles on both, with
+[a page on what was missing in Nimony](https://pietroppeter.github.io/yammy/nimony.html#what-is-missing-in-nimony). Fourteen minutes later Araq, the creator of Nim, replied:
+
+> I gave https://pietroppeter.github.io/yammy/nimony.html#what-is-missing-in-nimony to my agent.
+
+Three days later, Nimony covered four of the six gaps, and yammy's compatibility module had no code left. In its place the thread has a new finding: a crash, in a few lines that anyone can run.
+
+nimarray's layer is larger, and will not shrink to nothing as fast. Three pieces of it are already marked with the place they should move to, on both sides:
+
+| What nimarray adds | Where it could live |
+|---|---|
+| `expm1` and `log1p`, which Nimony has | Nim 2, `std/math` |
+| `echo` for a type of your own, which Nim 2 has | Nimony, `std/syncio` |
+| Asking whether a reference has one owner | Nimony, under a public name |
+"""
+
+nbText: """
 ## What it cannot do yet
 
 - **Linear algebra**: no `solve`, `inv` or `svd`, only products. Fourier transforms are missing too.
-- **Speed**: it is plain Nim on one thread. NumPy is usually faster on large arrays, and much faster at large matrix products.
+- **Speed**: it is plain Nim on one thread. On large arrays about half of the operations we timed take as long as NumPy's ([Every loop over plain rows](../every-loop-over-plain-rows/)). A few are far slower: `exp`, `uniqueValues`, large matrix products.
 - **A second real backend**: the design has room for other backends, but only the CPU one computes today.
 - **A promise not to change**: names and syntax can still move before 1.0.
 
@@ -267,6 +299,7 @@ And if you like your snowflake, share its link. Merry Christmas! ❄
 - Clifford A. Reiter, *A local cellular model for snow crystal growth*, Chaos, Solitons & Fractals 23, 2005: [the preprint](https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf) and
   [its pictures](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html). Our edge is a hexagon, his is a circle.
 - NumPy {pin.numpy}, asked for the same crystals (`numpy_flake.py`).
+- The Nim forum, [the thread on yammy](https://forum.nim-lang.org/t/14343), read on 25 December 2026.
 - This repository: [the coverage map](../../coverage/), and the posts linked above.
 """
 
