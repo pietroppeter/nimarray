@@ -618,7 +618,8 @@
           "title": "Answers of scikit-learn and SciPy to compare with",
           "what": "The referee's way, for whole programs: scikit-learn and SciPy at a pinned version fit and compute on small data, and their answers are kept in files that CI reads without running Python. The data (made from a seed, with nothing downloaded), the coefficients, the loss and the number of steps of a logistic regression with a few settings, and a place for the piece of SciPy. It also decides where the examples live, beside src/ and never imported by it, and writes the record.",
           "done_when": "The files are written by a script, a test reads them on the three targets, the pin shows both versions, and the record says where the examples live.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Keep scikit-learn and SciPy answers"
         },
         {
           "id": "optimiser",
