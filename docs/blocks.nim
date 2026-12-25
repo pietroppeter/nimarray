@@ -48,7 +48,7 @@ const
 type Pin* = object
   ## What nimarray is measured against: `reference/PIN`, read when the pages are compiled, so
   ## every page shows the same pin (in its footer) and a new pin is one file to change.
-  arrayApi*, numpy*, nim*, nimony*, nimonyDate*: string
+  arrayApi*, numpy*, scipy*, scikitLearn*, nim*, nimony*, nimonyDate*: string
 
 proc readPin(text: string): Pin =
   for line in text.splitLines:
@@ -57,6 +57,8 @@ proc readPin(text: string): Pin =
     case kv[0]
     of "ARRAY_API": result.arrayApi = kv[1]
     of "NUMPY": result.numpy = kv[1]
+    of "SCIPY": result.scipy = kv[1]
+    of "SCIKIT_LEARN": result.scikitLearn = kv[1]
     of "NIM": result.nim = kv[1]
     of "NIMONY": result.nimony = kv[1]
     of "NIMONY_DATE": result.nimonyDate = kv[1]
@@ -1064,9 +1066,10 @@ func pageFooter(blk: JsonNode, nb: Nb): string =
     (if source.len > 0: &""" from <a href="{repoUrl}/blob/main/{source}">{source}</a>.""" else: ".") & "</p>" &
     &"<p>Measured against the <a href=\"{arrayApiUrl}{pin.arrayApi}/\">Array API standard</a> {pin.arrayApi} and " &
     &"NumPy {pin.numpy}, on Nim {pin.nim} and <a href=\"{nimonyUrl}/tree/{pin.nimony}\">Nimony</a> at " &
-    &"<code>{pin.shortNimony}</code> ({pin.nimonyDate}).</p>" &
+    &"<code>{pin.shortNimony}</code> ({pin.nimonyDate}). Programs written with it are measured against " &
+    &"scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}.</p>" &
     "<p>nimarray is an independent experiment by Pietro Peterlongo with Claude. It is not affiliated with " &
-    "the Consortium for Python Data API Standards, NumPy or the Nim project.</p>" &
+    "the Consortium for Python Data API Standards, NumPy, SciPy, scikit-learn or the Nim project.</p>" &
     nb.doc.context{"built_html"}.getStr &
     (if highlighted.len == 0: "" else:
       """<details class="fold source"><summary>Show the nimib source of this page</summary>""" &
