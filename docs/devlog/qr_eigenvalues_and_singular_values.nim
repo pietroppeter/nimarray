@@ -265,7 +265,7 @@ nbText: """
 - Seven rows of the [coverage map](../../coverage/) say done. The [user guide](../../guide/#decompositions) has a section on them, with the warning about signs.
 - 89 of the 136 tests of scikit-learn that nimarray did not pass stopped at one of these ([nimarray for Python](../nimarray-for-python/)). They are run again in the step
   that builds PCA and linear regression on top.
-- The norms that are sums of singular values (`2`, `-2`, `"nuc"`) can be written now: they belong to the step on products and norms, which is under way.
+- `matrixNorm` has the three norms that are singular values, `2`, `-2` and `"nuc"`, which [the step on products and norms](../products-diagonals-and-norms/) left failing until now. They are NumPy's within 8 units in the last place on the referee's cases.
 - `eig`, for a table that is not symmetric, is the next step, and reuses the mirrors and the turns.
 - AGENTS.md has where the decompositions live, and that a walk asks beside its neighbours.
 - [The research on what to borrow for speed](../what-to-borrow-for-speed/) ran beside this step, and Pietro's answer there was to borrow nothing for now. So the way to go faster is ours: the same mirrors applied in blocks, on our own matrix product. That is written into the roadmap's step on fast versions, and would sit behind the same seven names.

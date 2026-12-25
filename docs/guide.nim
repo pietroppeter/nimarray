@@ -572,7 +572,7 @@ say """
 How long a vector is, is `vectorNorm`: the square root of the sum of the squares, unless `ord`
 says otherwise (1 adds the absolute values, `inf` takes the largest). Along an axis it gives one
 length for each row. `matrixNorm` measures a table: all its squares by default, or with
-`ord = 1` its largest column. The ones that need the singular values (`ord = 2`) are not here yet.
+`ord = 1` its largest column, with `ord = 2` its largest singular value.
 """
 
 example "matrix/norms"

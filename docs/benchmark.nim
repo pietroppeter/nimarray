@@ -23,7 +23,7 @@ const notTimed = {
   "matrixTranspose": "`t.T`", "arrayNamespaceInfo": "no computation", "uniqueAll": "",
   # in tools/bench since the step Products, norms and what needs no decomposition: timed from the next run on
   "diagonal": "next run", "trace": "next run", "outer": "next run", "cross": "next run", "matrixPower": "next run",
-  "vectorNorm": "next run"}
+  "vectorNorm": "next run", "matrixNorm": "next run"}
 const asOperators = {"add": "a + b", "subtract": "a - b", "multiply": "a * b", "divide": "a / b", "floorDivide": "a // b",
   "remainder": "a % b", "pow": "a ^ b", "negative": "-a", "equal": "a == b", "notEqual": "a != b", "less": "a < b",
   "lessEqual": "a <= b", "greater": "a > b", "greaterEqual": "a >= b", "bitwiseAnd": "i and j", "bitwiseOr": "i or j",

@@ -1251,6 +1251,7 @@ def linalg(c: Cases, function: str, label: str, args: dict, tol: int = 0, whole:
 # The norms of a vector that add, count or compare have NumPy's bits; the others go through a power.
 VECTOR_NORMS = [(0, 0), (1, 0), (2, 0), (math.inf, 0), (-math.inf, 0), (3, 4), (0.5, 4), (-1, 4), (1.5, 4), (-2, 4)]
 MATRIX_NORMS = ["fro", 1, -1, math.inf, -math.inf]
+SINGULAR_NORMS = [2, -2, "nuc"]
 
 
 def build_products(c: Cases):
@@ -1320,6 +1321,12 @@ def build_products(c: Cases):
                 for keep in [False, True]:
                     linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}" + ("-keepdims" if keep else ""),
                            {"x": x, "=ord": p, "=keepdims": keep})
+            # the three that are singular values: NumPy's within rounding, not to the bit (decision 0092)
+            if dt != "bool":
+                for p in SINGULAR_NORMS:
+                    for keep in [False, True]:
+                        linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}" + ("-keepdims" if keep else ""),
+                               {"x": x, "=ord": p, "=keepdims": keep}, tol=TOLERANCE["singular_norm"])
     for dt in FLOATS:
         x = shaped(f"norm/{dt}/views", dt, (12, 15))        # long enough for the order of the additions to be seen
         for view in VIEWS:
@@ -1805,8 +1812,10 @@ def build_random(c: Cases):
 # A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
 # away the draw can be three (measured on 100,000 draws on each target, in the post *The same
 # random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8,
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8, "singular_norm": 16,
              "standard_normal": 4, "normal": 4, "exponential": 2}
+# singular_norm: the norms 2, -2 and nuc are singular values, found another way than LAPACK's (decision 0092); difftest measured 8
+# on these cases, and float32 is computed with float64 here and with float32 there.
 # The functions of build_elementwise move by up to 2 as well (docs/devlog/data/
 # the_rest_of_the_elementwise_functions/machines.py).
 TOLERANCE |= {f: 2 for f in APPROXIMATE + APPROXIMATE2}
