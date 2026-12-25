@@ -496,7 +496,7 @@
           "done_when": "`a + b * c` and `a += b` are measured again on the three targets, each item is done or has a number that says why not, and no formula changes its values.",
           "status": "done",
           "post": "an-array-nobody-can-name",
-          "pr": "PRNUM",
+          "pr": "127",
           "owner": "Remove temporaries from array expressions",
           "needs": [
             "speed-research"
