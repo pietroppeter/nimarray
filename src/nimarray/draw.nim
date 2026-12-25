@@ -136,7 +136,7 @@ proc strided*(a: Array): Strided {.canFail.} =
   ##
   ## ```nim
   ## import nimarray/draw
-  ## let s = strided(slice(asarray(@[1, 2, 3, 4, 5, 6]), 0, 1, step = 2))
+  ## let s = strided(slice(asarray([1, 2, 3, 4, 5, 6]), 0, 1, step = 2))
   ## echo s.memory, " ", s.shape, " ", s.strides, " ", s.offset
   ## ```
   ## ```text
@@ -800,7 +800,7 @@ proc draw*(s: Strided; options: DrawOptions): string =
   ##
   ## ```nim
   ## import nimarray/draw
-  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
+  ## let a = reshape(asarray([1, 2, 3, 4, 5, 6]), [2, 3])
   ## let plain = draw(a)
   ## let whole = draw(matrixTranspose(a), memory = true, notes = true)
   ## echo plain[0 ..< 15], " ... ", whole.len > plain.len
@@ -848,7 +848,7 @@ proc itemsReadBy*(a, view: Array): seq[int] {.canFail.} =
   ##
   ## ```nim
   ## import nimarray/draw
-  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
+  ## let a = reshape(asarray([1, 2, 3, 4, 5, 6]), [2, 3])
   ## let column = slice(a, 1, 1, 2)
   ## echo itemsReadBy(a, column), " ", draw(a, mark = itemsReadBy(a, column)).len > 0
   ## ```
@@ -890,7 +890,7 @@ proc withoutStyle*(svg: string): string =
   ##
   ## ```nim
   ## import nimarray/draw
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo withoutStyle(draw(a)) == draw(a, style = false)
   ## ```
   ## ```text
@@ -913,10 +913,10 @@ proc drawBeside*(arrays: seq[Strided]; between: seq[string]; options: DrawOption
   ##
   ## ```nim
   ## import nimarray/draw
-  ## let column = reshape(asarray(@[0, 10, 20]), @[3, 1])
-  ## let row = asarray(@[1, 2, 3])
+  ## let column = reshape(asarray([0, 10, 20]), [3, 1])
+  ## let row = asarray([1, 2, 3])
   ## let sum = column + row
-  ## let svg = drawBeside(@[strided(broadcastTo(column, @[3, 3])), strided(broadcastTo(row, @[3, 3])),
+  ## let svg = drawBeside(@[strided(broadcastTo(column, [3, 3])), strided(broadcastTo(row, [3, 3])),
   ##                        strided(sum)], @["+", "="], drawOptions())
   ## echo svg[0 ..< 15], " ... ", svg.len > 2000
   ## ```
@@ -989,7 +989,7 @@ proc drawText*(s: Strided; memory = false): string =
   ##
   ## ```nim
   ## import nimarray/draw
-  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6, 7, 8]), @[2, 4])
+  ## let a = reshape(asarray([1, 2, 3, 4, 5, 6, 7, 8]), [2, 4])
   ## echo drawText(a)
   ## echo drawText(slice(a, 1, step = 2), memory = true)
   ## ```

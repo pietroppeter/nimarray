@@ -9,6 +9,7 @@ import test_dtypes
 import test_casting
 import test_backends
 import test_views
+import test_first_lines
 import test_orders
 import test_functions
 import test_operators

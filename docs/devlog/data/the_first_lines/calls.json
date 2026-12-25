@@ -1,0 +1,75 @@
+{
+ "about": "Calls of xp.asarray, xp.zeros and the like in scikit-learn 1.10.0 and SciPy 1.18.1, by whether they name a dtype and a device. Written by calls.py.",
+ "libraries": {
+  "scikit-learn": {
+   "both": {
+    "asarray": 62,
+    "zeros": 28,
+    "ones": 7,
+    "empty": 17,
+    "full": 3,
+    "eye": 2,
+    "arange": 1
+   },
+   "device": {
+    "asarray": 54,
+    "zeros": 3,
+    "empty": 2,
+    "full": 3,
+    "arange": 9,
+    "ones": 2
+   },
+   "dtype": {
+    "empty": 1,
+    "asarray": 7,
+    "zeros": 1,
+    "full": 1
+   },
+   "neither": {
+    "eye": 1,
+    "asarray": 46,
+    "arange": 2,
+    "zeros": 1,
+    "full": 1
+   }
+  },
+  "SciPy": {
+   "both": {
+    "full": 3,
+    "asarray": 56,
+    "arange": 32,
+    "zeros": 14,
+    "linspace": 2,
+    "ones": 20,
+    "empty": 5,
+    "eye": 8
+   },
+   "device": {
+    "asarray": 21,
+    "zeros": 3,
+    "ones": 1,
+    "arange": 5,
+    "full": 1
+   },
+   "dtype": {
+    "zeros": 36,
+    "asarray": 116,
+    "arange": 25,
+    "full": 15,
+    "linspace": 7,
+    "empty": 12,
+    "ones": 12,
+    "eye": 1
+   },
+   "neither": {
+    "empty": 10,
+    "asarray": 307,
+    "arange": 17,
+    "zeros": 14,
+    "full": 4,
+    "ones": 6,
+    "eye": 1
+   }
+  }
+ }
+}

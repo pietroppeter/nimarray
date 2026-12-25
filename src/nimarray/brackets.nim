@@ -68,7 +68,7 @@ template wholeAxis*: Index =
   ## A whole axis, as an index: what `_` between the brackets stands for.
   ##
   ## ```nim
-  ## echo index(reshape(arange(4), @[2, 2]), [wholeAxis, toIndex(0)])
+  ## echo index(reshape(arange(4), [2, 2]), [wholeAxis, toIndex(0)])
   ## ```
   ## ```text
   ## [0, 2]
@@ -93,7 +93,7 @@ template `…`*: Index =
   ## character (U+2026), not three dots; `ellipsis` is the same in letters. Python's `...`.
   ##
   ## ```nim
-  ## let a = reshape(arange(24), @[2, 3, 4])
+  ## let a = reshape(arange(24), [2, 3, 4])
   ## echo a[…, 0], " ", shape(a[0, …]), " ", shape(a[…, newaxis])
   ## ```
   ## ```text
@@ -105,7 +105,7 @@ template ellipsis*: Index =
   ## `…`, for a keyboard that does not have it.
   ##
   ## ```nim
-  ## echo reshape(arange(4), @[2, 2])[ellipsis, 0]
+  ## echo reshape(arange(4), [2, 2])[ellipsis, 0]
   ## ```
   ## ```text
   ## [0, 2]
@@ -119,7 +119,7 @@ proc toIndex*(i: int): Index =
   ## It is what the brackets call on each of their indices; `index` takes the values.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
+  ## let a = reshape(arange(12), [3, 4])
   ## echo index(a, [toIndex(1), toIndex(0 .. ^2)])
   ## echo toIndex(^1).firstFromEnd, " ", toIndex(0 ..< 3).last
   ## ```
@@ -153,9 +153,9 @@ proc toIndex*(i: Array): Index {.canFail.} =
   ## that integer: what `order[0]` of an array of positions gives (Python's `__index__`).
   ##
   ## ```nim
-  ## let a = asarray(@[30, 10, 20])
+  ## let a = asarray([30, 10, 20])
   ## echo index(a, [toIndex(a > 15)]), " ", index(a, [toIndex(argsort(a))])
-  ## echo a[argsort(a)[0]], " ", fails(toIndex(asarray(@[1.0])))
+  ## echo a[argsort(a)[0]], " ", fails(toIndex(asarray([1.0])))
   ## ```
   ## ```text
   ## [30, 20] [10, 20, 30]
@@ -504,7 +504,7 @@ proc index*(a: Array; indices: openArray[Index]): Array {.canFail.} =
   ## for it; positions are recorded.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
+  ## let a = reshape(arange(12), [3, 4])
   ## echo index(a, [toIndex(^1), toIndex(1 .. 2)])
   ## echo shape(index(a, [wholeAxis, newaxis, toIndex(0)]))
   ## echo index(a, [toIndex(a > 8)]), " ", index(a, inPairs([toIndex(@[2, 0]), toIndex(@[3, 3])]))
@@ -529,7 +529,7 @@ proc placeToWrite*(a: Array; indices: openArray[Index]): Array {.canFail.} =
   ##
   ## ```nim
   ## let a = arange(6)
-  ## write(placeToWrite(a, [toIndex(0 .. 1)]), asarray(@[9, 9]))
+  ## write(placeToWrite(a, [toIndex(0 .. 1)]), asarray([9, 9]))
   ## echo a, " ", refuses((a[a > 5][0] = 1))
   ## ```
   ## ```text
@@ -554,7 +554,7 @@ proc inPairs*(indices: openArray[Index]): seq[Index] =
   ## `index(a, inPairs([toIndex(i), toIndex(j)]))`.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
+  ## let a = reshape(arange(12), [3, 4])
   ## echo index(a, inPairs([toIndex(@[0, 1]), toIndex(@[3, 0])]))
   ## ```
   ## ```text
@@ -567,7 +567,7 @@ proc inBlock*(indices: openArray[Index]): seq[Index] =
   ## `index(a, inBlock([toIndex(i), toIndex(j)]))`.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
+  ## let a = reshape(arange(12), [3, 4])
   ## echo index(a, inBlock([toIndex(@[0, 1]), toIndex(@[3, 0])]))
   ## ```
   ## ```text
@@ -582,8 +582,8 @@ template pointsAt*(a: Array; i, j: untyped): Array =
   ## The answer is a copy; `a.pointsAt(rows, columns) += 1` still changes `a`, and `setPointsAt` writes.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
-  ## echo a.pointsAt(@[0, 1, 2], @[3, 0, 1])
+  ## let a = reshape(arange(12), [3, 4])
+  ## echo a.pointsAt([0, 1, 2], [3, 0, 1])
   ## echo fails(a[@[0, 1, 2], @[3, 0, 1]])
   ## ```
   ## ```text
@@ -603,9 +603,9 @@ template blockAt*(a: Array; i, j: untyped): Array =
   ## changes `a`, and `setBlockAt` writes.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
-  ## echo a.blockAt(@[2, 0], @[3, 0])
-  ## echo a.blockAt(a[_, 0] > 0, @[1, 2])
+  ## let a = reshape(arange(12), [3, 4])
+  ## echo a.blockAt([2, 0], [3, 0])
+  ## echo a.blockAt(a[_, 0] > 0, [1, 2])
   ## ```
   ## ```text
   ## [[11, 8], [3, 0]]
@@ -671,11 +671,11 @@ proc assign*(a: Array; indices: openArray[Index]; value: Array) {.canFail.} =
   ## One value through a mask can be recorded, so it works on every backend with `capMasked`.
   ##
   ## ```nim
-  ## let a = zeros(@[2, 3], dtInt64)
-  ## assign(a, [toIndex(0)], asarray(@[1, 2, 3]))
+  ## let a = zeros([2, 3], dtInt64)
+  ## assign(a, [toIndex(0)], asarray([1, 2, 3]))
   ## assign(a, [toIndex(1), toIndex(1 .. 2)], 9)
   ## echo a
-  ## assign(a, [toIndex(a == 9)], asarray(@[7, 8]))
+  ## assign(a, [toIndex(a == 9)], asarray([7, 8]))
   ## echo a
   ## ```
   ## ```text
@@ -735,7 +735,7 @@ template `[]`*(a: Array; i: untyped): Array =
   ## `a[_, 0]` and `a[1:]` is `a[1 .. _]`; a range that runs past the end fails, where Python's slice stops quietly.
   ##
   ## ```nim
-  ## let a = reshape(arange(12), @[3, 4])
+  ## let a = reshape(arange(12), [3, 4])
   ## echo a[1], " ", a[1, 2], " ", a[^1, ^1]
   ## echo a[0 .. 1, 1 .. 2], " ", a[0 ..< 2, 1 ..< 3]
   ## echo a[_, 0], " ", a[0 .. ^1, 0]
@@ -767,7 +767,7 @@ template `[]=`*(a: Array; i, value: untyped) =
   ## (`a.writeable = false`).
   ##
   ## ```nim
-  ## let a = zeros(@[3, 4], dtInt64)
+  ## let a = zeros([3, 4], dtInt64)
   ## let b = a                      # shares
   ## a[0] = arange(4)
   ## a[1 .. 2, ^1] = 7
@@ -792,9 +792,9 @@ template setPointsAt*(a: Array; i, j, value: untyped) =
   ## named twice keeps the last. NumPy's `a[rows, columns] = value`.
   ##
   ## ```nim
-  ## let a = zeros(@[3, 4], dtInt64)
-  ## a.setPointsAt(@[0, 1, 2], @[3, 0, 1], asarray(@[7, 8, 9]))
-  ## a.pointsAt(@[0, 1], @[3, 0]) += 10
+  ## let a = zeros([3, 4], dtInt64)
+  ## a.setPointsAt([0, 1, 2], [3, 0, 1], asarray([7, 8, 9]))
+  ## a.pointsAt([0, 1], [3, 0]) += 10
   ## echo a
   ## ```
   ## ```text
@@ -811,9 +811,9 @@ template setBlockAt*(a: Array; i, j, value: untyped) =
   ## Writes where `a.blockAt(i, j)` reads: one value, or an array that broadcasts to the block.
   ##
   ## ```nim
-  ## let a = zeros(@[3, 4], dtInt64)
-  ## a.setBlockAt(@[2, 0], @[3, 0], asarray(@[1, 2]))
-  ## a.blockAt(@[0, 1], @[1, 2]) += 5
+  ## let a = zeros([3, 4], dtInt64)
+  ## a.setBlockAt([2, 0], [3, 0], asarray([1, 2]))
+  ## a.blockAt([0, 1], [1, 2]) += 5
   ## echo a
   ## ```
   ## ```text

@@ -135,7 +135,7 @@ proc accuracy*(y, pred: Array): Array {.canFail.} =
 
 # formula: one-hot
 proc oneHot*(y: Array): Array {.canFail.} =
-  result = astype(y[_, newaxis] == arange(3, backend = backend(y)), dtFloat64)
+  result = astype(y[_, newaxis] == arange(3, like = y), dtFloat64)
 
 # formula: predict-class
 proc predictClass*(P: Array): Array {.canFail.} =
@@ -237,7 +237,7 @@ proc marginalCovariance*(C, dims: Array): Array {.canFail.} =
 
 # formula: cross-entropy
 proc crossEntropy*(P, y: Array): Array {.canFail.} =
-  let rows = arange(shape(P)[0], backend = backend(P))
+  let rows = arange(shape(P)[0], backend(P))
   result = -mean(log(P.pointsAt(rows, y)))
 
 # formula: responsibilities
@@ -251,7 +251,7 @@ proc lastAxisSteps*(w: Array): Array {.canFail.} =
 
 # formula: columns-of-points
 proc columnsOfPoints*(x: Array): Array {.canFail.} =
-  result = x[ellipsis, newaxis] * asarray(@[1.0, 10.0], backend = backend(x))
+  result = x[ellipsis, newaxis] * asarray([1.0, 10.0], like = x)
 
 # formula: analytic-signal
 proc analyticSignal*(Xf: Array): Array {.canFail.} =
@@ -267,12 +267,12 @@ proc lowPass*(w: Array): Array {.canFail.} =
 
 # formula: roots-of-unity
 proc rootsOfUnity*(n: Array): Array {.canFail.} =
-  let k = arange(toInt(n), backend = backend(n))
+  let k = arange(toInt(n), like = n)
   result = exp(2'j * pi * k / n)
 
 # formula: fourier-by-definition
 proc fourierByDefinition*(x: Array): Array {.canFail.} =
-  let n = arange(size(x), backend = backend(x))
+  let n = arange(size(x), like = x)
   let turns = exp(-2'j * pi * (n[_, newaxis] * n) / size(x))
   result = sum(turns * x, axis = 1)
 

@@ -13,6 +13,13 @@ import compat/[single, rows, handing]
 import compat/failing
 include compat/canfail
 
+# A generic over the lists a user types goes down into them. Nimony checks a generic before it knows the
+# type, and then there is nothing to go down into: `untyped` tells it to wait.
+when defined(nimony):
+  {.pragma: checkedLater, untyped.}
+else:
+  {.pragma: checkedLater.}
+
 # ---- Constants
 
 const
@@ -35,8 +42,8 @@ proc apply*(op: BinaryOp; x1, x2: Array): Array {.canFail.} =
   ## `apply(uSqrt, x)`.
   ##
   ## ```nim
-  ## echo apply(bAdd, asarray(@[1, 2], dtInt8), asarray(@[0.5, 0.5]))
-  ## echo apply(uNegative, asarray(@[1, 2]))
+  ## echo apply(bAdd, asarray([1, 2], dtInt8), asarray([0.5, 0.5]))
+  ## echo apply(uNegative, asarray([1, 2]))
   ## ```
   ## ```text
   ## [1.5, 2.5]
@@ -59,9 +66,9 @@ proc add*(x1, x2: Array): Array {.canFail.} =
   ## differ broadcast, as in every function of two arrays: a column and a row make a table.
   ##
   ## ```nim
-  ## echo add(asarray(@[1.0, 2.0]), asarray(@[0.5, 0.5]))
-  ## echo add(asarray(@[127], dtInt8), asarray(@[1], dtInt8))
-  ## echo add(reshape(asarray(@[10, 20]), @[2, 1]), asarray(@[1, 2, 3]))
+  ## echo add(asarray([1.0, 2.0]), asarray([0.5, 0.5]))
+  ## echo add(asarray([127], dtInt8), asarray([1], dtInt8))
+  ## echo add(reshape(asarray([10, 20]), [2, 1]), asarray([1, 2, 3]))
   ## ```
   ## ```text
   ## [1.5, 2.5]
@@ -74,7 +81,7 @@ proc subtract*(x1, x2: Array): Array {.canFail.} =
   ## The difference of each pair of elements.
   ##
   ## ```nim
-  ## echo subtract(asarray(@[1.0, 2.0]), asarray(@[0.5, 0.5]))
+  ## echo subtract(asarray([1.0, 2.0]), asarray([0.5, 0.5]))
   ## ```
   ## ```text
   ## [0.5, 1.5]
@@ -85,7 +92,7 @@ proc multiply*(x1, x2: Array): Array {.canFail.} =
   ## The product of each pair of elements.
   ##
   ## ```nim
-  ## echo multiply(asarray(@[1.0, 2.0]), asarray(@[3, 4]))
+  ## echo multiply(asarray([1.0, 2.0]), asarray([3, 4]))
   ## ```
   ## ```text
   ## [3.0, 8.0]
@@ -97,8 +104,8 @@ proc divide*(x1, x2: Array): Array {.canFail.} =
   ## in NumPy: the standard leaves it open. For a whole quotient, `floorDivide`.
   ##
   ## ```nim
-  ## echo divide(asarray(@[1.0, 2.0]), asarray(@[4.0, 0.0]))
-  ## echo divide(asarray(@[7, 8]), asarray(@[2, 2]))
+  ## echo divide(asarray([1.0, 2.0]), asarray([4.0, 0.0]))
+  ## echo divide(asarray([7, 8]), asarray([2, 2]))
   ## ```
   ## ```text
   ## [0.25, inf]
@@ -112,8 +119,8 @@ proc floorDivide*(x1, x2: Array): Array {.canFail.} =
   ## `floor_divide`.
   ##
   ## ```nim
-  ## echo floorDivide(asarray(@[7, -7, 7]), asarray(@[2, 2, 0]))
-  ## echo floorDivide(asarray(@[7.5, -7.5]), asarray(@[2.0, 2.0]))
+  ## echo floorDivide(asarray([7, -7, 7]), asarray([2, 2, 0]))
+  ## echo floorDivide(asarray([7.5, -7.5]), asarray([2.0, 2.0]))
   ## ```
   ## ```text
   ## [3, -4, 0]
@@ -125,7 +132,7 @@ proc remainder*(x1, x2: Array): Array {.canFail.} =
   ## The remainder of each `floorDivide`, with the sign of the divisor, as Python's `%`.
   ##
   ## ```nim
-  ## echo remainder(asarray(@[7, -7]), asarray(@[3, 3]))
+  ## echo remainder(asarray([7, -7]), asarray([3, 3]))
   ## ```
   ## ```text
   ## [1, 2]
@@ -136,7 +143,7 @@ proc negative*(x: Array): Array {.canFail.} =
   ## Each element with its sign changed.
   ##
   ## ```nim
-  ## echo negative(asarray(@[1.5, -2.0]))
+  ## echo negative(asarray([1.5, -2.0]))
   ## ```
   ## ```text
   ## [-1.5, 2.0]
@@ -148,7 +155,7 @@ proc positive*(x: Array): Array {.canFail.} =
   ## `negative`. For numbers, not for bools.
   ##
   ## ```nim
-  ## let x = asarray(@[1.5, -2.0])
+  ## let x = asarray([1.5, -2.0])
   ## echo positive(x), " ", sharesMemory(positive(x), x)
   ## ```
   ## ```text
@@ -160,7 +167,7 @@ proc abs*(x: Array): Array {.canFail.} =
   ## The absolute value of each element.
   ##
   ## ```nim
-  ## echo abs(asarray(@[1.5, -2.0]))
+  ## echo abs(asarray([1.5, -2.0]))
   ## ```
   ## ```text
   ## [1.5, 2.0]
@@ -174,8 +181,8 @@ proc pow*(x1, x2: Array): Array {.canFail.} =
   ## integer.
   ##
   ## ```nim
-  ## echo pow(asarray(@[2.0, 3.0]), asarray(@[3, 2]))
-  ## echo pow(asarray(@[2, 3]), asarray(@[10, 2])), " ", fails(pow(asarray(@[2]), asarray(@[-1])))
+  ## echo pow(asarray([2.0, 3.0]), asarray([3, 2]))
+  ## echo pow(asarray([2, 3]), asarray([10, 2])), " ", fails(pow(asarray([2]), asarray([-1])))
   ## ```
   ## ```text
   ## [8.0, 9.0]
@@ -187,7 +194,7 @@ proc square*(x: Array): Array {.canFail.} =
   ## Each element times itself: `x * x`, and what `x ^ 2` computes.
   ##
   ## ```nim
-  ## echo square(asarray(@[1.5, -2.0]))
+  ## echo square(asarray([1.5, -2.0]))
   ## ```
   ## ```text
   ## [2.25, 4.0]
@@ -198,7 +205,7 @@ proc reciprocal*(x: Array): Array {.canFail.} =
   ## One divided by each element. For floats.
   ##
   ## ```nim
-  ## echo reciprocal(asarray(@[4.0, -0.5]))
+  ## echo reciprocal(asarray([4.0, -0.5]))
   ## ```
   ## ```text
   ## [0.25, -2.0]
@@ -210,7 +217,7 @@ proc sign*(x: Array): Array {.canFail.} =
   ## array's own dtype.
   ##
   ## ```nim
-  ## echo sign(asarray(@[2.5, -0.1, 0.0])), " ", sign(asarray(@[-7, 7]))
+  ## echo sign(asarray([2.5, -0.1, 0.0])), " ", sign(asarray([-7, 7]))
   ## ```
   ## ```text
   ## [1.0, -1.0, 0.0] [-1, 1]
@@ -223,7 +230,7 @@ proc sqrt*(x: Array): Array {.canFail.} =
   ## The square root of each element. For floats.
   ##
   ## ```nim
-  ## echo sqrt(asarray(@[4.0, 9.0]))
+  ## echo sqrt(asarray([4.0, 9.0]))
   ## ```
   ## ```text
   ## [2.0, 3.0]
@@ -235,7 +242,7 @@ proc exp*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo exp(asarray(@[0.0]))
+  ## echo exp(asarray([0.0]))
   ## ```
   ## ```text
   ## [1.0]
@@ -247,7 +254,7 @@ proc log*(x: Array): Array {.canFail.} =
   ## NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo log(asarray(@[1.0]))
+  ## echo log(asarray([1.0]))
   ## ```
   ## ```text
   ## [0.0]
@@ -259,7 +266,7 @@ proc sin*(x: Array): Array {.canFail.} =
   ## NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo sin(asarray(@[0.0]))
+  ## echo sin(asarray([0.0]))
   ## ```
   ## ```text
   ## [0.0]
@@ -271,7 +278,7 @@ proc cos*(x: Array): Array {.canFail.} =
   ## NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo cos(asarray(@[0.0]))
+  ## echo cos(asarray([0.0]))
   ## ```
   ## ```text
   ## [1.0]
@@ -283,7 +290,7 @@ proc expm1*(x: Array): Array {.canFail.} =
   ## of a small `x`. Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## let x = asarray(@[1e-10])
+  ## let x = asarray([1e-10])
   ## echo expm1(x), " ", exp(x) - 1
   ## ```
   ## ```text
@@ -296,7 +303,7 @@ proc log1p*(x: Array): Array {.canFail.} =
   ## digits of a small `x`. Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo log1p(asarray(@[0.0, -1.0]))
+  ## echo log1p(asarray([0.0, -1.0]))
   ## ```
   ## ```text
   ## [0.0, -inf]
@@ -308,7 +315,7 @@ proc log2*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo log2(asarray(@[8.0, 0.25]))
+  ## echo log2(asarray([8.0, 0.25]))
   ## ```
   ## ```text
   ## [3.0, -2.0]
@@ -320,7 +327,7 @@ proc log10*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo log10(asarray(@[100.0, 1.0]))
+  ## echo log10(asarray([100.0, 1.0]))
   ## ```
   ## ```text
   ## [2.0, 0.0]
@@ -332,8 +339,8 @@ proc logaddexp*(x1, x2: Array): Array {.canFail.} =
   ## infinite above 709: how probabilities kept as logarithms are added.
   ##
   ## ```nim
-  ## echo logaddexp(asarray(@[1000.0]), asarray(@[1000.0]))
-  ## echo log(exp(asarray(@[1000.0])) + exp(asarray(@[1000.0])))
+  ## echo logaddexp(asarray([1000.0]), asarray([1000.0]))
+  ## echo log(exp(asarray([1000.0])) + exp(asarray([1000.0])))
   ## ```
   ## ```text
   ## [1000.6931471805599]
@@ -346,7 +353,7 @@ proc tan*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo tan(asarray(@[0.0]))
+  ## echo tan(asarray([0.0]))
   ## ```
   ## ```text
   ## [0.0]
@@ -359,7 +366,7 @@ proc asin*(x: Array): Array {.canFail.} =
   ## Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo asin(asarray(@[0.0, 2.0]))
+  ## echo asin(asarray([0.0, 2.0]))
   ## ```
   ## ```text
   ## [0.0, nan]
@@ -372,7 +379,7 @@ proc acos*(x: Array): Array {.canFail.} =
   ## Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo acos(asarray(@[1.0, 2.0]))
+  ## echo acos(asarray([1.0, 2.0]))
   ## ```
   ## ```text
   ## [0.0, nan]
@@ -385,7 +392,7 @@ proc atan*(x: Array): Array {.canFail.} =
   ## Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo atan(asarray(@[0.0]))
+  ## echo atan(asarray([0.0]))
   ## ```
   ## ```text
   ## [0.0]
@@ -398,7 +405,7 @@ proc atan2*(x1, x2: Array): Array {.canFail.} =
   ## 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo atan2(asarray(@[0.0, 1.0, 0.0]), asarray(@[1.0, 0.0, -1.0])) / pi
+  ## echo atan2(asarray([0.0, 1.0, 0.0]), asarray([1.0, 0.0, -1.0])) / pi
   ## ```
   ## ```text
   ## [0.0, 0.5, 1.0]
@@ -410,7 +417,7 @@ proc sinh*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo sinh(asarray(@[0.0]))
+  ## echo sinh(asarray([0.0]))
   ## ```
   ## ```text
   ## [0.0]
@@ -422,7 +429,7 @@ proc cosh*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo cosh(asarray(@[0.0]))
+  ## echo cosh(asarray([0.0]))
   ## ```
   ## ```text
   ## [1.0]
@@ -434,7 +441,7 @@ proc tanh*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo tanh(asarray(@[0.0, 100.0]))
+  ## echo tanh(asarray([0.0, 100.0]))
   ## ```
   ## ```text
   ## [0.0, 1.0]
@@ -446,7 +453,7 @@ proc asinh*(x: Array): Array {.canFail.} =
   ## value (decision 0009).
   ##
   ## ```nim
-  ## echo asinh(asarray(@[0.0]))
+  ## echo asinh(asarray([0.0]))
   ## ```
   ## ```text
   ## [0.0]
@@ -459,7 +466,7 @@ proc acosh*(x: Array): Array {.canFail.} =
   ## Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo acosh(asarray(@[1.0, 0.5]))
+  ## echo acosh(asarray([1.0, 0.5]))
   ## ```
   ## ```text
   ## [0.0, nan]
@@ -472,7 +479,7 @@ proc atanh*(x: Array): Array {.canFail.} =
   ## Within 2 units in the last place of NumPy's value (decision 0009).
   ##
   ## ```nim
-  ## echo atanh(asarray(@[0.0, 1.0, 2.0]))
+  ## echo atanh(asarray([0.0, 1.0, 2.0]))
   ## ```
   ## ```text
   ## [0.0, inf, nan]
@@ -484,7 +491,7 @@ proc hypot*(x1, x2: Array): Array {.canFail.} =
   ## `sqrt(x1 ^ 2 + x2 ^ 2)`, without the squares, which can be too large to write. For floats.
   ##
   ## ```nim
-  ## echo hypot(asarray(@[3.0, 1e200]), asarray(@[4.0, 0.0]))
+  ## echo hypot(asarray([3.0, 1e200]), asarray([4.0, 0.0]))
   ## ```
   ## ```text
   ## [5.0, 1e+200]
@@ -496,7 +503,7 @@ proc copysign*(x1, x2: Array): Array {.canFail.} =
   ## A NaN in `x2` counts as positive (NumPy reads the bit of its sign, which not every target can).
   ##
   ## ```nim
-  ## echo copysign(asarray(@[1.0, -2.0]), asarray(@[-0.0, 5.0]))
+  ## echo copysign(asarray([1.0, -2.0]), asarray([-0.0, 5.0]))
   ## ```
   ## ```text
   ## [-1.0, 2.0]
@@ -508,8 +515,8 @@ proc nextafter*(x1, x2: Array): Array {.canFail.} =
   ## between the two, in the array's own dtype.
   ##
   ## ```nim
-  ## echo nextafter(asarray(@[1.0]), asarray(@[2.0]))
-  ## echo nextafter(asarray(@[1.0], dtFloat32), asarray(@[2.0], dtFloat32))
+  ## echo nextafter(asarray([1.0]), asarray([2.0]))
+  ## echo nextafter(asarray([1.0], dtFloat32), asarray([2.0], dtFloat32))
   ## ```
   ## ```text
   ## [1.0000000000000002]
@@ -521,7 +528,7 @@ proc floor*(x: Array): Array {.canFail.} =
   ## Each element rounded down, in the array's own dtype. Integers stay as they are.
   ##
   ## ```nim
-  ## echo floor(asarray(@[1.5, -1.5]))
+  ## echo floor(asarray([1.5, -1.5]))
   ## ```
   ## ```text
   ## [1.0, -2.0]
@@ -532,7 +539,7 @@ proc ceil*(x: Array): Array {.canFail.} =
   ## Each element rounded up, in the array's own dtype. Integers stay as they are.
   ##
   ## ```nim
-  ## echo ceil(asarray(@[1.5, -1.5]))
+  ## echo ceil(asarray([1.5, -1.5]))
   ## ```
   ## ```text
   ## [2.0, -1.0]
@@ -543,7 +550,7 @@ proc trunc*(x: Array): Array {.canFail.} =
   ## Each element rounded towards zero, in the array's own dtype. Integers stay as they are.
   ##
   ## ```nim
-  ## echo trunc(asarray(@[1.5, -1.5]))
+  ## echo trunc(asarray([1.5, -1.5]))
   ## ```
   ## ```text
   ## [1.0, -1.0]
@@ -555,7 +562,7 @@ proc round*(x: Array): Array {.canFail.} =
   ## and Python do: 0.5 becomes 0, 1.5 becomes 2. Integers stay as they are.
   ##
   ## ```nim
-  ## echo round(asarray(@[0.5, 1.5, 2.5, -0.7]))
+  ## echo round(asarray([0.5, 1.5, 2.5, -0.7]))
   ## ```
   ## ```text
   ## [0.0, 2.0, 2.0, -1.0]
@@ -566,7 +573,7 @@ proc maximum*(x1, x2: Array): Array {.canFail.} =
   ## The larger of each pair of elements. A NaN on either side gives a NaN, as in NumPy.
   ##
   ## ```nim
-  ## echo maximum(asarray(@[1, 5, 3]), asarray(@[4, 2, 3]))
+  ## echo maximum(asarray([1, 5, 3]), asarray([4, 2, 3]))
   ## ```
   ## ```text
   ## [4, 5, 3]
@@ -577,7 +584,7 @@ proc minimum*(x1, x2: Array): Array {.canFail.} =
   ## The smaller of each pair of elements. A NaN on either side gives a NaN, as in NumPy.
   ##
   ## ```nim
-  ## echo minimum(asarray(@[1, 5, 3]), asarray(@[4, 2, 3]))
+  ## echo minimum(asarray([1, 5, 3]), asarray([4, 2, 3]))
   ## ```
   ## ```text
   ## [1, 2, 3]
@@ -591,9 +598,9 @@ proc clip*(x: Array; min, max: Array): Array {.canFail.} =
   ## the array keeps its dtype, and one bound may be left out: `clip(x, max = 9)`.
   ##
   ## ```nim
-  ## let x = asarray(@[1, 5, 9])
+  ## let x = asarray([1, 5, 9])
   ## echo clip(x, 2, 7), " ", clip(x, max = 4), " ", clip(x, 2.5, 7.5)
-  ## echo clip(asarray(@[0.2, 1.7]), asarray(@[0.5, 0.5]), asarray(@[1.0, 1.0]))
+  ## echo clip(asarray([0.2, 1.7]), asarray([0.5, 0.5]), asarray([1.0, 1.0]))
   ## ```
   ## ```text
   ## [2, 5, 7] [1, 4, 4] [2.5, 5.0, 7.5]
@@ -625,7 +632,7 @@ proc complex*(re, im: Array): Array {.canFail.} =
   ## either side, and with two numbers it is one number, not an array.
   ##
   ## ```nim
-  ## echo complex(asarray(@[1.0, 2.0]), asarray(@[0.5, -0.5]))
+  ## echo complex(asarray([1.0, 2.0]), asarray([0.5, -0.5]))
   ## echo dtype(complex(ones(2, dtFloat32), ones(2, dtFloat32)))
   ## ```
   ## ```text
@@ -639,7 +646,7 @@ proc real*(x: Array): Array {.canFail.} =
   ## not complex it is the array itself.
   ##
   ## ```nim
-  ## let z = asarray(@[1 + 2'j, 3 - 4'j])
+  ## let z = asarray([1 + 2'j, 3 - 4'j])
   ## real(z)[0] = 10
   ## echo real(z), " ", z
   ## ```
@@ -654,7 +661,7 @@ proc imag*(x: Array): Array {.canFail.} =
   ## are zeros, which are read-only: a write into them could not change `x`.
   ##
   ## ```nim
-  ## let z = asarray(@[1 + 2'j, 3 - 4'j])
+  ## let z = asarray([1 + 2'j, 3 - 4'j])
   ## imag(z) *= 2
   ## echo imag(z), " ", z
   ## ```
@@ -671,7 +678,7 @@ proc conj*(x: Array): Array {.canFail.} =
   ## own, so of an array of them it is a copy.
   ##
   ## ```nim
-  ## echo conj(asarray(@[1 + 2'j, 3 - 4'j]))
+  ## echo conj(asarray([1 + 2'j, 3 - 4'j]))
   ## ```
   ## ```text
   ## [1.0-2.0j, 3.0+4.0j]
@@ -685,7 +692,7 @@ proc equal*(x1, x2: Array): Array {.canFail.} =
   ## Whether each pair of elements is equal: an array of bools.
   ##
   ## ```nim
-  ## echo equal(asarray(@[1, 2]), asarray(@[1.0, 3.0]))
+  ## echo equal(asarray([1, 2]), asarray([1.0, 3.0]))
   ## ```
   ## ```text
   ## [true, false]
@@ -696,7 +703,7 @@ proc less*(x1, x2: Array): Array {.canFail.} =
   ## Whether each element of the first is less than that of the second: an array of bools.
   ##
   ## ```nim
-  ## echo less(asarray(@[1, 2]), asarray(@[2, 2]))
+  ## echo less(asarray([1, 2]), asarray([2, 2]))
   ## ```
   ## ```text
   ## [true, false]
@@ -708,7 +715,7 @@ proc lessEqual*(x1, x2: Array): Array {.canFail.} =
   ## is neither: so it is not `logicalNot(less(x2, x1))`.
   ##
   ## ```nim
-  ## echo lessEqual(asarray(@[1.0, 2.0, nan]), asarray(@[2.0, 2.0, nan]))
+  ## echo lessEqual(asarray([1.0, 2.0, nan]), asarray([2.0, 2.0, nan]))
   ## ```
   ## ```text
   ## [true, true, false]
@@ -720,7 +727,7 @@ proc greater*(x1, x2: Array): Array {.canFail.} =
   ## other way round.
   ##
   ## ```nim
-  ## echo greater(asarray(@[1, 2, 3]), asarray(@[2, 2, 2]))
+  ## echo greater(asarray([1, 2, 3]), asarray([2, 2, 2]))
   ## ```
   ## ```text
   ## [false, false, true]
@@ -731,7 +738,7 @@ proc greaterEqual*(x1, x2: Array): Array {.canFail.} =
   ## Whether each element of `x1` is greater than or equal to its pair in `x2`, as bools.
   ##
   ## ```nim
-  ## echo greaterEqual(asarray(@[1, 2, 3]), asarray(@[2, 2, 2]))
+  ## echo greaterEqual(asarray([1, 2, 3]), asarray([2, 2, 2]))
   ## ```
   ## ```text
   ## [false, true, true]
@@ -743,7 +750,7 @@ proc notEqual*(x1, x2: Array): Array {.canFail.} =
   ## included.
   ##
   ## ```nim
-  ## echo notEqual(asarray(@[1.0, 2.0, nan]), asarray(@[1.0, 3.0, nan]))
+  ## echo notEqual(asarray([1.0, 2.0, nan]), asarray([1.0, 3.0, nan]))
   ## ```
   ## ```text
   ## [false, true, true]
@@ -754,7 +761,7 @@ proc logicalAnd*(x1, x2: Array): Array {.canFail.} =
   ## Whether both elements of each pair are true. For bools. The standard's `logical_and`.
   ##
   ## ```nim
-  ## echo logicalAnd(asarray(@[true, true]), asarray(@[true, false]))
+  ## echo logicalAnd(asarray([true, true]), asarray([true, false]))
   ## ```
   ## ```text
   ## [true, false]
@@ -765,7 +772,7 @@ proc logicalOr*(x1, x2: Array): Array {.canFail.} =
   ## Whether one element of each pair is true. For bools. The standard's `logical_or`.
   ##
   ## ```nim
-  ## echo logicalOr(asarray(@[false, true]), asarray(@[false, false]))
+  ## echo logicalOr(asarray([false, true]), asarray([false, false]))
   ## ```
   ## ```text
   ## [false, true]
@@ -776,7 +783,7 @@ proc logicalXor*(x1, x2: Array): Array {.canFail.} =
   ## Whether exactly one element of each pair is true. For bools. The standard's `logical_xor`.
   ##
   ## ```nim
-  ## echo logicalXor(asarray(@[true, true]), asarray(@[true, false]))
+  ## echo logicalXor(asarray([true, true]), asarray([true, false]))
   ## ```
   ## ```text
   ## [false, true]
@@ -787,7 +794,7 @@ proc logicalNot*(x: Array): Array {.canFail.} =
   ## Each bool turned around. The standard's `logical_not`.
   ##
   ## ```nim
-  ## echo logicalNot(asarray(@[true, false]))
+  ## echo logicalNot(asarray([true, false]))
   ## ```
   ## ```text
   ## [false, true]
@@ -799,7 +806,7 @@ proc isnan*(x: Array): Array {.canFail.} =
   ## A NaN is not equal to itself, so `equal` cannot find one.
   ##
   ## ```nim
-  ## let x = asarray(@[1.0, 0.0]) / asarray(@[0.0, 0.0])
+  ## let x = asarray([1.0, 0.0]) / asarray([0.0, 0.0])
   ## echo x, " ", isnan(x)
   ## ```
   ## ```text
@@ -811,8 +818,8 @@ proc isfinite*(x: Array): Array {.canFail.} =
   ## Whether each element is a number that is not an infinity: an array of bools.
   ##
   ## ```nim
-  ## echo isfinite(asarray(@[1.0, 0.0]) / asarray(@[0.0, 0.0]))
-  ## echo isfinite(asarray(@[1, 2]))
+  ## echo isfinite(asarray([1.0, 0.0]) / asarray([0.0, 0.0]))
+  ## echo isfinite(asarray([1, 2]))
   ## ```
   ## ```text
   ## [false, false]
@@ -824,7 +831,7 @@ proc isinf*(x: Array): Array {.canFail.} =
   ## Whether each element is an infinity, of either sign: an array of bools.
   ##
   ## ```nim
-  ## echo isinf(asarray(@[1.0, -inf, nan]))
+  ## echo isinf(asarray([1.0, -inf, nan]))
   ## ```
   ## ```text
   ## [false, true, false]
@@ -837,7 +844,7 @@ proc signbit*(x: Array): Array {.canFail.} =
   ## reads the bit of its sign, which not every target can).
   ##
   ## ```nim
-  ## let x = asarray(@[-1.5, -0.0, 0.0])
+  ## let x = asarray([-1.5, -0.0, 0.0])
   ## echo signbit(x), " ", x < 0
   ## ```
   ## ```text
@@ -851,8 +858,8 @@ proc where*(condition, x1, x2: Array): Array {.canFail.} =
   ## `x1` and `x2`. The standard's `where`.
   ##
   ## ```nim
-  ## let x = asarray(@[-2.0, 3.0, -1.0])
-  ## echo where(less(x, asarray(@[0.0])), asarray(@[0.0]), x)
+  ## let x = asarray([-2.0, 3.0, -1.0])
+  ## echo where(less(x, asarray([0.0])), asarray([0.0]), x)
   ## ```
   ## ```text
   ## [0.0, 3.0, 0.0]
@@ -871,7 +878,7 @@ proc bitwiseAnd*(x1, x2: Array): Array {.canFail.} =
   ## The standard's `bitwise_and`.
   ##
   ## ```nim
-  ## echo bitwiseAnd(asarray(@[12, 5]), asarray(@[10, 1]))
+  ## echo bitwiseAnd(asarray([12, 5]), asarray([10, 1]))
   ## ```
   ## ```text
   ## [8, 1]
@@ -883,7 +890,7 @@ proc bitwiseOr*(x1, x2: Array): Array {.canFail.} =
   ## The standard's `bitwise_or`.
   ##
   ## ```nim
-  ## echo bitwiseOr(asarray(@[12, 5]), asarray(@[10, 1]))
+  ## echo bitwiseOr(asarray([12, 5]), asarray([10, 1]))
   ## ```
   ## ```text
   ## [14, 5]
@@ -895,7 +902,7 @@ proc bitwiseXor*(x1, x2: Array): Array {.canFail.} =
   ## bool. The standard's `bitwise_xor`.
   ##
   ## ```nim
-  ## echo bitwiseXor(asarray(@[12, 5]), asarray(@[10, 1]))
+  ## echo bitwiseXor(asarray([12, 5]), asarray([10, 1]))
   ## ```
   ## ```text
   ## [6, 4]
@@ -907,7 +914,7 @@ proc bitwiseInvert*(x: Array): Array {.canFail.} =
   ## `-x - 1`; a bool is turned around. The standard's `bitwise_invert`.
   ##
   ## ```nim
-  ## echo bitwiseInvert(asarray(@[0, 5])), " ", bitwiseInvert(asarray(@[0, 5], dtUint8))
+  ## echo bitwiseInvert(asarray([0, 5])), " ", bitwiseInvert(asarray([0, 5], dtUint8))
   ## ```
   ## ```text
   ## [-1, -6] [255, 250]
@@ -921,7 +928,7 @@ proc bitwiseLeftShift*(x1, x2: Array): Array {.canFail.} =
   ## `bitwise_left_shift`.
   ##
   ## ```nim
-  ## echo bitwiseLeftShift(asarray(@[1, 3, 1], dtInt8), asarray(@[2, 1, 7], dtInt8))
+  ## echo bitwiseLeftShift(asarray([1, 3, 1], dtInt8), asarray([2, 1, 7], dtInt8))
   ## ```
   ## ```text
   ## [4, 6, -128]
@@ -934,7 +941,7 @@ proc bitwiseRightShift*(x1, x2: Array): Array {.canFail.} =
   ## standard's `bitwise_right_shift`.
   ##
   ## ```nim
-  ## echo bitwiseRightShift(asarray(@[12, 7, -7]), asarray(@[2, 1, 1]))
+  ## echo bitwiseRightShift(asarray([12, 7, -7]), asarray([2, 1, 1]))
   ## ```
   ## ```text
   ## [3, 3, -4]
@@ -943,174 +950,165 @@ proc bitwiseRightShift*(x1, x2: Array): Array {.canFail.} =
 
 # ---- Creation
 
-proc asarray*(x: seq[float]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
-  ## An array from a seq, or a table from a seq of seqs, in one call: of floats (`float64`
-  ## unless a dtype is given), of integers (`int64`) or of bools. The standard's `asarray`.
-  ## The numbers are copied in. Rows of different lengths fail: an array is a rectangle.
+# What a list of Nim's numbers holds, however deep the lists in it are: asked of the type, so an
+# empty list has an answer too. A generic finds an overloaded name where a program uses it, so a program's own
+# `size` would be called by mistake. These generics call few names, and none that a program would have.
+proc heldByLists(T: typedesc[float]): DType = dtFloat64
+proc heldByLists(T: typedesc[int]): DType = dtInt64
+proc heldByLists(T: typedesc[bool]): DType = dtBool
+proc heldByLists(T: typedesc[Complex[float]]): DType = dtComplex128
+when not defined(nimony):
+  proc heldByLists(T: typedesc): DType {.
+    error: "asarray takes lists of float, int, bool or Complex[float], and lists of those (several arrays: stack)".}
+proc heldByLists[E](T: typedesc[seq[E]]): DType {.checkedLater.} = heldByLists(E)
+proc heldByLists[N, E](T: typedesc[array[N, E]]): DType {.checkedLater.} = heldByLists(E)
+
+proc put(v: var Values; s: Scalar) {.canFail.} =
+  # one number, as the dtype of the values: it fails when that cannot hold it
+  let x = fit(s, v.dtype)
+  case kind(v.dtype)
+  of dkFloat: v.f.add x.f
+  of dkUnsigned: v.u.add x.u
+  of dkBool, dkSigned: v.i.add x.i
+  of dkComplex:
+    v.f.add x.f
+    v.f.add x.im
+
+proc putNumbers(v: var Values; x: openArray[float]) {.canFail.} =
+  if kind(v.dtype) == dkFloat:
+    if v.f.len == 0: v.f = @x
+    else:
+      for y in x: v.f.add y
+  else:
+    for y in x: put(v, scalar(y))
+
+proc putNumbers(v: var Values; x: openArray[int]) {.canFail.} =
+  if v.dtype == dtInt64:
+    for y in x: v.i.add int64(y)
+  else:
+    for y in x: put(v, scalar(y))
+
+proc putNumbers(v: var Values; x: openArray[bool]) {.canFail.} =
+  for y in x: put(v, scalar(y))
+
+proc putNumbers(v: var Values; x: openArray[Complex[float]]) {.canFail.} =
+  for y in x: put(v, scalar(y))
+
+proc notARectangle(row, length, first: int) {.canFail.} =
+  fail("row " & $row & " has " & $length & " items and the first row has " & $first & ": an array is a rectangle")
+
+proc noNumbersYet(dtype: DType): Values = emptyValues(dtype, @[])
+
+proc arrayOfGathered(v: Values; backend: Backend): Array {.canFail.} =
+  if size(v.shape) == 0: result = asarray(emptyValues(v.dtype, v.shape), backend)
+  else: result = asarray(v, backend)
+
+proc gatherLists[T](v: var Values; x: openArray[T]; axis: int) {.canFail, checkedLater.} =
+  ## The numbers of a list, or of lists in it, one after the other, and the length of each axis.
+  if axis == v.shape.len: v.shape.add x.len
+  when T is float or T is int or T is bool or T is Complex[float]:
+    putNumbers(v, x)
+  else:
+    if x.len == 0 and axis + 1 == v.shape.len:
+      let none = default(T)               # no row to ask for its length: its type says how deep it is
+      gatherLists(v, none, axis + 1)
+    for k in 0 ..< x.len:
+      if axis + 1 < v.shape.len and x[k].len != v.shape[axis + 1]:
+        notARectangle(k, x[k].len, v.shape[axis + 1])
+      gatherLists(v, x[k], axis + 1)
+
+proc arrayOfLists[T](x: openArray[T]; dtype: DType; backend: Backend): Array {.canFail, checkedLater.} =
+  var gathered = noNumbersYet(dtype)
+  gatherLists(gathered, x, 0)
+  result = arrayOfGathered(gathered, backend)
+
+proc asarray*[T](x: openArray[T]; backend: Backend = defaultBackend): Array {.canFail, checkedLater.} =
+  ## An array from a list of numbers, or a table from a list of rows, in one call: of floats
+  ## (`float64`), of whole numbers (`int64`), of bools or of complex numbers. The standard's
+  ## `asarray`. A list is what Nim writes in brackets, `[1.0, 2.5]`, or a seq; lists go as deep
+  ## as the array has axes. The numbers are copied in. Rows of different lengths fail: an array
+  ## is a rectangle.
+  ##
+  ## After the list comes a dtype, a backend, or both. A number the dtype cannot hold fails, as
+  ## in `full`. `like = x` takes both from another array: it is how a function that is given
+  ## `x` makes an array to put beside it, wherever `x` lives and whatever it holds.
   ##
   ## ```nim
-  ## echo asarray(@[1.0, 2.5])
-  ## echo asarray(@[1, 2, 3], dtUint8)
-  ## echo asarray(@[@[1, 2, 3], @[4, 5, 6]])
-  ## echo fails(asarray(@[@[1, 2, 3], @[4, 5]]))
-  ## echo backend(asarray(@[true, false], bkTape))
+  ## echo asarray([1.0, 2.5])
+  ## echo asarray([1, 2, 3], dtUint8), " ", asarray([1, 2, 3], dtFloat32)
+  ## echo asarray([[1, 2, 3], [4, 5, 6]])
+  ## echo fails(asarray(@[@[1, 2, 3], @[4, 5]])), " ", fails(asarray([1, 300], dtInt8))
+  ## echo backend(asarray([true, false], bkTape))
+  ## let x = asarray([0.5, 1.5], dtFloat32, bkTape)
+  ## let beside = asarray([10.0, 20.0], like = x)
+  ## echo x + beside, " ", dtype(beside), " ", backend(beside)
   ## ```
   ## ```text
   ## [1.0, 2.5]
-  ## [1, 2, 3]
+  ## [1, 2, 3] [1.0, 2.0, 3.0]
   ## [[1, 2, 3], [4, 5, 6]]
-  ## true
+  ## true true
   ## bkTape
+  ## [10.5, 21.5] dtFloat32 bkTape
   ## ```
-  result = asarray(valuesOf(x, dtype), backend)
+  result = arrayOfLists(x, heldByLists(T), backend)
 
-proc asarray*(x: seq[int]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = asarray(valuesOf(x, dtype), backend)
+proc asarray*[T](x: openArray[T]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail, checkedLater.} =
+  result = arrayOfLists(x, dtype, backend)
 
-proc asarray*(x: seq[bool]; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = asarray(valuesOf(x), backend)
+proc asarray*[T](x: openArray[T]; like: Array): Array {.canFail, checkedLater.} =
+  result = arrayOfLists(x, dtype(like), backend(like))
 
-proc asarray*(x: seq[Complex[float]]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = asarray(valuesOf(x, dtype), backend)
-
-proc asarray*(x: Complex[float]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtype, @[], scalar(x), backend)
-
-proc asarray*(x: float; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc asarray*(x: float; backend: Backend = defaultBackend): Array {.canFail.} =
   ## One number as an array with no axes: of a float (`float64` unless a dtype is given), of a
-  ## whole number (`int64`) or of a bool. It is `full(@[], x)`. An operator and the functions
-  ## of two arrays take the number itself: `a + 0.5`, `maximum(a, 0)`.
+  ## whole number (`int64`), of a bool or of a complex number. It is `full([], x)`. An operator and the functions
+  ## of two arrays take the number itself: `a + 0.5`, `maximum(a, 0)`. A function of yours that
+  ## wants an array is given `asarray(0.5, like = x)`: the dtype and the backend of `x`, so that a
+  ## `float32` stays one.
   ##
   ## ```nim
   ## echo asarray(0.5), " ", shape(asarray(0.5)), " ", dtype(asarray(3)), " ", asarray(true)
+  ## let x = asarray([1.0, 2.0], dtFloat32)
+  ## echo dtype(x * asarray(0.5)), " ", dtype(x * asarray(0.5, like = x))
   ## ```
   ## ```text
   ## 0.5 @[] int64 true
+  ## float64 float32
   ## ```
+  result = filled(dtFloat64, @[], scalar(x), backend)
+
+proc asarray*(x: float; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[], scalar(x), backend)
 
-proc asarray*(x: int; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc asarray*(x: float; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[], scalar(x), backend(like))
+
+proc asarray*(x: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtInt64, @[], scalar(x), backend)
+
+proc asarray*(x: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[], scalar(x), backend)
+
+proc asarray*(x: int; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[], scalar(x), backend(like))
 
 proc asarray*(x: bool; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtBool, @[], scalar(x), backend)
 
-proc rowsLength(count, first, this: int) {.canFail.} =
-  if this != first:
-    fail("row " & $count & " has " & $this & " items and the first row has " & $first &
-         ": an array is a rectangle")
+proc asarray*(x: bool; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @[], scalar(x), backend)
 
-proc asarray*(x: seq[seq[float]]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
-  var flat: seq[float] = @[]
-  let width = (if x.len > 0: x[0].len else: 0)
-  var r = 0
-  while r < x.len:
-    rowsLength(r, width, x[r].len)
-    for v in x[r]: flat.add v
-    r = r + 1
-  var v = valuesOf(flat, dtype)
-  v.shape = @[x.len, width]
-  result = asarray(v, backend)
+proc asarray*(x: bool; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[], scalar(x), backend(like))
 
-proc asarray*(x: seq[seq[int]]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
-  var flat: seq[int] = @[]
-  let width = (if x.len > 0: x[0].len else: 0)
-  var r = 0
-  while r < x.len:
-    rowsLength(r, width, x[r].len)
-    for v in x[r]: flat.add v
-    r = r + 1
-  var v = valuesOf(flat, dtype)
-  v.shape = @[x.len, width]
-  result = asarray(v, backend)
+proc asarray*(x: Complex[float]; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtComplex128, @[], scalar(x), backend)
 
-proc asarray*(x: seq[seq[Complex[float]]]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
-  var flat: seq[Complex[float]] = @[]
-  let width = (if x.len > 0: x[0].len else: 0)
-  var r = 0
-  while r < x.len:
-    rowsLength(r, width, x[r].len)
-    for v in x[r]: flat.add v
-    r = r + 1
-  var v = valuesOf(flat, dtype)
-  v.shape = @[x.len, width]
-  result = asarray(v, backend)
+proc asarray*(x: Complex[float]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @[], scalar(x), backend)
 
-proc asarray*(x: seq[seq[bool]]; backend: Backend = defaultBackend): Array {.canFail.} =
-  var flat: seq[bool] = @[]
-  let width = (if x.len > 0: x[0].len else: 0)
-  var r = 0
-  while r < x.len:
-    rowsLength(r, width, x[r].len)
-    for v in x[r]: flat.add v
-    r = r + 1
-  var v = valuesOf(flat)
-  v.shape = @[x.len, width]
-  result = asarray(v, backend)
-
-template oneLevelLess(x, tables, rows: untyped) =
-  ## The parts of `x` one after the other in `rows`, and in `tables` the length they all have.
-  if x.len > 0: tables = x[0].len
-  for part in x:
-    if part.len != tables:
-      fail("one part has " & $part.len & " rows and the first has " & $tables & ": an array is a rectangle")
-    for r in part: rows.add r
-
-proc stacked(flat: Array; first, second: int): Array {.canFail.} =
-  ## The first axis of `flat` in two: what `oneLevelLess` put together, apart again.
-  var target = @[first, second]
-  let s = shape(flat)
-  var k = 1
-  while k < s.len:
-    target.add s[k]
-    k = k + 1
-  result = reshape(flat, target)
-
-proc asarray*(x: seq[seq[seq[float]]]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
-  ## The same for a deeper nesting, up to four levels: a seq of tables is an array with three
-  ## axes, and a seq of those has four. For more, `reshape` a flat one.
-  ##
-  ## ```nim
-  ## let a = asarray(@[@[@[1, 2], @[3, 4]], @[@[5, 6], @[7, 8]]])
-  ## echo shape(a), " ", a[1, 0]
-  ## ```
-  ## ```text
-  ## @[2, 2, 2] [5, 6]
-  ## ```
-  var rows: seq[seq[float]] = @[]
-  var tables = 0
-  oneLevelLess(x, tables, rows)
-  result = stacked(asarray(rows, dtype, backend), x.len, tables)
-
-proc asarray*(x: seq[seq[seq[int]]]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
-  var rows: seq[seq[int]] = @[]
-  var tables = 0
-  oneLevelLess(x, tables, rows)
-  result = stacked(asarray(rows, dtype, backend), x.len, tables)
-
-proc asarray*(x: seq[seq[seq[bool]]]; backend: Backend = defaultBackend): Array {.canFail.} =
-  var rows: seq[seq[bool]] = @[]
-  var tables = 0
-  oneLevelLess(x, tables, rows)
-  result = stacked(asarray(rows, backend), x.len, tables)
-
-proc asarray*(x: seq[seq[seq[seq[float]]]]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
-  var rows: seq[seq[seq[float]]] = @[]
-  var tables = 0
-  oneLevelLess(x, tables, rows)
-  result = stacked(asarray(rows, dtype, backend), x.len, tables)
-
-proc asarray*(x: seq[seq[seq[seq[int]]]]; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
-  var rows: seq[seq[seq[int]]] = @[]
-  var tables = 0
-  oneLevelLess(x, tables, rows)
-  result = stacked(asarray(rows, dtype, backend), x.len, tables)
-
-proc asarray*(x: seq[seq[seq[seq[bool]]]]; backend: Backend = defaultBackend): Array {.canFail.} =
-  var rows: seq[seq[seq[bool]]] = @[]
-  var tables = 0
-  oneLevelLess(x, tables, rows)
-  result = stacked(asarray(rows, backend), x.len, tables)
+proc asarray*(x: Complex[float]; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[], scalar(x), backend(like))
 
 proc apart(x: Array): Array {.canFail.} = result = copy(x)
 proc holdsDtype(x: Array; d: DType): bool = result = dtype(x) == d
@@ -1122,7 +1120,7 @@ proc asarray*(x: Array): Array =
   ## `copy = false` fails when one would be needed. (The numbers of a seq are always copied.)
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo sharesMemory(a, asarray(a)), " ", sharesMemory(a, asarray(a, copy = true))
   ## echo asarray(a, dtFloat32), " ", fails(asarray(a, dtFloat32, copy = false))
   ## ```
@@ -1147,86 +1145,149 @@ proc asarray*(x: Array; dtype: DType; copy: bool): Array {.canFail.} =
 proc asarray*(x: Array; backend: Backend): Array {.canFail.} =
   result = to(x, backend)
 
-proc zeros*(shape: seq[int]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc asarray*(x, like: Array): Array {.canFail.} =
+  result = astype(to(x, backend(like)), dtype(like), copy = false)
+
+proc zeros*(shape: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array of zeros of a shape: floats (`float64`) unless a dtype is given. The standard's
   ## `zeros`. For one axis, the length is enough: `zeros(3)`.
   ##
   ## ```nim
-  ## echo zeros(@[2, 3])
+  ## echo zeros([2, 3])
   ## echo zeros(3, dtInt8)
   ## ```
   ## ```text
   ## [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
   ## [0, 0, 0]
   ## ```
-  result = filled(dtype, shape, scalar(0), backend)
+  result = filled(dtFloat64, @shape, scalar(0), backend)
 
-proc zeros*(n: int; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc zeros*(shape: openArray[int]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(0), backend)
+
+proc zeros*(shape: openArray[int]; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(0), backend(like))
+
+proc zeros*(n: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtFloat64, @[n], scalar(0), backend)
+
+proc zeros*(n: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[n], scalar(0), backend)
 
-proc ones*(shape: seq[int]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc zeros*(n: int; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[n], scalar(0), backend(like))
+
+proc ones*(shape: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array of ones of a shape: floats (`float64`) unless a dtype is given. The standard's
   ## `ones`.
   ##
   ## ```nim
-  ## echo ones(@[2, 2], dtInt32)
+  ## echo ones([2, 2], dtInt32)
   ## echo ones(3)
   ## ```
   ## ```text
   ## [[1, 1], [1, 1]]
   ## [1.0, 1.0, 1.0]
   ## ```
-  result = filled(dtype, shape, scalar(1), backend)
+  result = filled(dtFloat64, @shape, scalar(1), backend)
 
-proc ones*(n: int; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc ones*(shape: openArray[int]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(1), backend)
+
+proc ones*(shape: openArray[int]; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(1), backend(like))
+
+proc ones*(n: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtFloat64, @[n], scalar(1), backend)
+
+proc ones*(n: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[n], scalar(1), backend)
 
-proc empty*(shape: seq[int]; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc ones*(n: int; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[n], scalar(1), backend(like))
+
+proc empty*(shape: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array of a shape to be written to: the standard's `empty`, which promises nothing
   ## about what it holds. NumPy leaves whatever was in memory; here it holds zeros, because
   ## Nim hands out memory zeroed, so it costs what `zeros` costs.
   ##
   ## ```nim
-  ## echo shape(empty(@[2, 3])), " ", dtype(empty(4, dtUint8))
+  ## echo shape(empty([2, 3])), " ", dtype(empty(4, dtUint8))
   ## ```
   ## ```text
   ## @[2, 3] dtUint8
   ## ```
-  result = filled(dtype, shape, scalar(0), backend)
+  result = filled(dtFloat64, @shape, scalar(0), backend)
 
-proc empty*(n: int; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc empty*(shape: openArray[int]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(0), backend)
+
+proc empty*(shape: openArray[int]; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(0), backend(like))
+
+proc empty*(n: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtFloat64, @[n], scalar(0), backend)
+
+proc empty*(n: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[n], scalar(0), backend)
 
-proc full*(shape: seq[int]; fillValue: float; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc empty*(n: int; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @[n], scalar(0), backend(like))
+
+proc full*(shape: openArray[int]; fillValue: float; backend: Backend = defaultBackend): Array {.canFail.} =
   ## An array of a shape with every element the value given: the standard's `full`. The dtype
   ## follows the value, as in NumPy: a float gives `float64`, a whole number `int64`, a bool
   ## bools. A value that the dtype asked for cannot hold fails.
   ##
   ## ```nim
-  ## echo full(@[2, 2], 2.5), " ", full(@[3], 7), " ", full(@[2], true)
-  ## echo full(@[3], 7, dtFloat32), " ", fails(full(@[3], 300, dtInt8))
+  ## echo full([2, 2], 2.5), " ", full([3], 7), " ", full([2], true)
+  ## echo full([3], 7, dtFloat32), " ", fails(full([3], 300, dtInt8))
   ## ```
   ## ```text
   ## [[2.5, 2.5], [2.5, 2.5]] [7, 7, 7] [true, true]
   ## [7.0, 7.0, 7.0] true
   ## ```
-  result = filled(dtype, shape, scalar(fillValue), backend)
+  result = filled(dtFloat64, @shape, scalar(fillValue), backend)
 
-proc full*(shape: seq[int]; fillValue: int; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtype, shape, scalar(fillValue), backend)
+proc full*(shape: openArray[int]; fillValue: float; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(fillValue), backend)
 
-proc full*(shape: seq[int]; fillValue: Complex[float]; dtype: DType = dtComplex128; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtype, shape, scalar(fillValue), backend)
+proc full*(shape: openArray[int]; fillValue: float; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(fillValue), backend(like))
 
-proc full*(shape: seq[int]; fillValue: bool; dtype: DType = dtBool; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtype, shape, scalar(fillValue), backend)
+proc full*(shape: openArray[int]; fillValue: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtInt64, @shape, scalar(fillValue), backend)
+
+proc full*(shape: openArray[int]; fillValue: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(fillValue), backend)
+
+proc full*(shape: openArray[int]; fillValue: int; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(fillValue), backend(like))
+
+proc full*(shape: openArray[int]; fillValue: Complex[float]; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtComplex128, @shape, scalar(fillValue), backend)
+
+proc full*(shape: openArray[int]; fillValue: Complex[float]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(fillValue), backend)
+
+proc full*(shape: openArray[int]; fillValue: Complex[float]; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(fillValue), backend(like))
+
+proc full*(shape: openArray[int]; fillValue: bool; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtBool, @shape, scalar(fillValue), backend)
+
+proc full*(shape: openArray[int]; fillValue: bool; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = filled(dtype, @shape, scalar(fillValue), backend)
+
+proc full*(shape: openArray[int]; fillValue: bool; like: Array): Array {.canFail.} =
+  result = filled(dtype(like), @shape, scalar(fillValue), backend(like))
 
 proc zerosLike*(x: Array): Array {.canFail.} =
   ## An array of zeros with the shape, the dtype and the backend of `x`: the standard's
   ## `zeros_like`.
   ##
   ## ```nim
-  ## echo zerosLike(asarray(@[@[1, 2], @[3, 4]], dtInt8))
+  ## echo zerosLike(asarray([[1, 2], [3, 4]], dtInt8))
   ## ```
   ## ```text
   ## [[0, 0], [0, 0]]
@@ -1238,7 +1299,7 @@ proc onesLike*(x: Array): Array {.canFail.} =
   ## `ones_like`.
   ##
   ## ```nim
-  ## echo onesLike(asarray(@[1.5, 2.5]))
+  ## echo onesLike(asarray([1.5, 2.5]))
   ## ```
   ## ```text
   ## [1.0, 1.0]
@@ -1250,7 +1311,7 @@ proc emptyLike*(x: Array): Array {.canFail.} =
   ## standard's `empty_like`. It holds zeros (see `empty`).
   ##
   ## ```nim
-  ## let x = asarray(@[1, 2, 3], dtInt16)
+  ## let x = asarray([1, 2, 3], dtInt16)
   ## echo shape(emptyLike(x)), " ", dtype(emptyLike(x))
   ## ```
   ## ```text
@@ -1264,7 +1325,7 @@ proc fullLike*(x: Array; fillValue: float): Array {.canFail.} =
   ## cannot hold it.
   ##
   ## ```nim
-  ## echo fullLike(asarray(@[1, 2, 3], dtInt8), 9), " ", fullLike(asarray(@[1.0, 2.0]), 0.5)
+  ## echo fullLike(asarray([1, 2, 3], dtInt8), 9), " ", fullLike(asarray([1.0, 2.0]), 0.5)
   ## ```
   ## ```text
   ## [9, 9, 9] [0.5, 0.5]
@@ -1345,8 +1406,17 @@ proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: B
     k = k + 1
   result = asarray(v, backend)
 
-proc arange*(stop: int; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc arange*(start, stop: int; step: int = 1; like: Array): Array {.canFail.} =
+  result = arange(start, stop, step, dtype(like), backend(like))
+
+proc arange*(stop: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = arange(0, stop, 1, dtInt64, backend)
+
+proc arange*(stop: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = arange(0, stop, 1, dtype, backend)
+
+proc arange*(stop: int; like: Array): Array {.canFail.} =
+  result = arange(0, stop, 1, dtype(like), backend(like))
 
 proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
   if step == 0.0: fail("arange with a step of 0")
@@ -1376,8 +1446,17 @@ proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; ba
   if n > 1: v.f[1] = second
   result = asarray(v, backend)
 
-proc arange*(stop: float; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc arange*(start, stop: float; step: float = 1.0; like: Array): Array {.canFail.} =
+  result = arange(start, stop, step, dtype(like), backend(like))
+
+proc arange*(stop: float; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = arange(0.0, stop, 1.0, dtFloat64, backend)
+
+proc arange*(stop: float; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = arange(0.0, stop, 1.0, dtype, backend)
+
+proc arange*(stop: float; like: Array): Array {.canFail.} =
+  result = arange(0.0, stop, 1.0, dtype(like), backend(like))
 
 proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType = dtFloat64;
                backend: Backend = defaultBackend): Array {.canFail.} =
@@ -1423,6 +1502,9 @@ proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType
     k = k + 1
   result = asarray(v, backend)
 
+proc linspace*(start, stop: float; num: int; endpoint: bool = true; like: Array): Array {.canFail.} =
+  result = linspace(start, stop, num, endpoint, dtype(like), backend(like))
+
 proc eye*(nRows: int; nCols: int = unset; k: int = 0; dtype: DType = dtFloat64;
           backend: Backend = defaultBackend): Array {.canFail.} =
   ## A table of zeros with ones on a diagonal: the identity matrix, when it is square. The
@@ -1443,6 +1525,9 @@ proc eye*(nRows: int; nCols: int = unset; k: int = 0; dtype: DType = dtFloat64;
   let ones = reshape(arange(k, k + nRows, backend = backend), @[nRows, 1])
   result = astype(equal(ones, arange(columns, backend = backend)), dtype)
 
+proc eye*(nRows: int; nCols: int = unset; k: int = 0; like: Array): Array {.canFail.} =
+  result = eye(nRows, nCols, k, dtype(like), backend(like))
+
 proc triangle(x: Array; k: int; lower: bool): Array {.canFail.} =
   ## `x` where the column minus the row is at most `k` (or at least), and zeros elsewhere.
   let s = shape(x)
@@ -1460,7 +1545,7 @@ proc tril*(x: Array; k: int = 0): Array {.canFail.} =
   ## main one out. With more than two axes, each table of the last two.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6], @[7, 8, 9]])
+  ## let a = asarray([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
   ## echo tril(a), " ", tril(a, k = -1)
   ## ```
   ## ```text
@@ -1473,7 +1558,7 @@ proc triu*(x: Array; k: int = 0): Array {.canFail.} =
   ## standard's `triu`. `k = 1` leaves the main diagonal out.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6], @[7, 8, 9]])
+  ## let a = asarray([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
   ## echo triu(a), " ", triu(a, k = 1)
   ## ```
   ## ```text
@@ -1489,7 +1574,7 @@ proc meshgrid*(arrays: openArray[Array]; indexing: string = "xy"): seq[Array] {.
   ## often needs no grid: `x[newaxis, _]` and `y[_, newaxis]` broadcast, and hold less.
   ##
   ## ```nim
-  ## let grid = meshgrid([asarray(@[1, 2, 3]), asarray(@[10, 20])])
+  ## let grid = meshgrid([asarray([1, 2, 3]), asarray([10, 20])])
   ## echo grid[0], " ", grid[1]
   ## echo grid[0] + grid[1]
   ## ```
@@ -1526,7 +1611,7 @@ proc toFloats*(x: Array): seq[float] {.canFail.} =
   ## and shape. Going back to a seq is one call, as coming from one is.
   ##
   ## ```nim
-  ## echo toFloats(asarray(@[@[1, 2], @[3, 4]]))
+  ## echo toFloats(asarray([[1, 2], [3, 4]]))
   ## ```
   ## ```text
   ## @[1.0, 2.0, 3.0, 4.0]
@@ -1546,7 +1631,7 @@ proc toComplexes*(x: Array): seq[Complex[float]] {.canFail.} =
   ## in its imaginary part.
   ##
   ## ```nim
-  ## echo toComplexes(asarray(@[1 + 2'j, 3 - 4'j]))
+  ## echo toComplexes(asarray([1 + 2'j, 3 - 4'j]))
   ## ```
   ## ```text
   ## @[1.0+2.0j, 3.0-4.0j]
@@ -1566,7 +1651,7 @@ proc toInts*(x: Array): seq[int] {.canFail.} =
   ## Fails for an array of floats: say how to round first.
   ##
   ## ```nim
-  ## echo toInts(asarray(@[1, 2, 3], dtUint8)), " ", fails(toInts(asarray(@[1.5])))
+  ## echo toInts(asarray([1, 2, 3], dtUint8)), " ", fails(toInts(asarray([1.5])))
   ## ```
   ## ```text
   ## @[1, 2, 3] true
@@ -1584,7 +1669,7 @@ proc toBools*(x: Array): seq[bool] {.canFail.} =
   ## The elements of an array of bools as a seq of Nim bools, in reading order.
   ##
   ## ```nim
-  ## echo toBools(less(asarray(@[1, 5]), asarray(@[3, 3])))
+  ## echo toBools(less(asarray([1, 5]), asarray([3, 3])))
   ## ```
   ## ```text
   ## @[true, false]
@@ -1598,7 +1683,7 @@ proc toRows*(x: Array): seq[seq[float]] {.canFail.} =
   ## A table (an array with two axes) as a seq of rows of Nim floats.
   ##
   ## ```nim
-  ## echo toRows(asarray(@[@[1, 2], @[3, 4]]))
+  ## echo toRows(asarray([[1, 2], [3, 4]]))
   ## ```
   ## ```text
   ## @[@[1.0, 2.0], @[3.0, 4.0]]
@@ -1635,7 +1720,7 @@ proc toFloat*(x: Array): float {.canFail.} =
   ## axes, which is what `a[1, 2]` gives, or any array of one element; fails on the others.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## let a = asarray([[1, 2], [3, 4]])
   ## echo toFloat(a[1, 0]) / 2.0, " ", toFloat(sum(a))
   ## ```
   ## ```text
@@ -1647,7 +1732,7 @@ proc toComplex*(x: Array): Complex[float] {.canFail.} =
   ## An array of one element as a complex number: the standard's `__complex__`.
   ##
   ## ```nim
-  ## let z = asarray(@[1 + 2'j, 3 - 4'j])
+  ## let z = asarray([1 + 2'j, 3 - 4'j])
   ## echo toComplex(sum(z)), " ", toComplex(z[0]) * 2
   ## ```
   ## ```text
@@ -1660,7 +1745,7 @@ proc toInt*(x: Array): int {.canFail.} =
   ## is not a whole number, and on an array of more than one element.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## let a = asarray([[1, 2], [3, 4]])
   ## echo toInt(a[1, 0]) + 1, " ", toInt(max(a))
   ## ```
   ## ```text
@@ -1673,7 +1758,7 @@ proc toBool*(x: Array): bool {.canFail.} =
   ## answer, so a comparison of arrays goes through `all` or `any` first.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## if toBool(all(a < 5)): echo "all below 5"
   ## echo toBool(any(a == 7))
   ## ```
@@ -1689,7 +1774,7 @@ proc ndim*(x: Array): int =
   ## How many axes the array has: the standard's `ndim` attribute.
   ##
   ## ```nim
-  ## echo ndim(asarray(@[@[1, 2], @[3, 4]]))
+  ## echo ndim(asarray([[1, 2], [3, 4]]))
   ## ```
   ## ```text
   ## 2
@@ -1700,7 +1785,7 @@ proc size*(x: Array): int =
   ## How many elements the array has: the standard's `size` attribute.
   ##
   ## ```nim
-  ## echo size(asarray(@[@[1, 2, 3], @[4, 5, 6]]))
+  ## echo size(asarray([[1, 2, 3], [4, 5, 6]]))
   ## ```
   ## ```text
   ## 6
@@ -1713,7 +1798,7 @@ proc matrixTranspose*(x: Array): Array {.canFail.} =
   ## The last two axes swapped: rows become columns. The standard's `matrix_transpose`. A view.
   ##
   ## ```nim
-  ## echo matrixTranspose(asarray(@[@[1, 2, 3], @[4, 5, 6]]))
+  ## echo matrixTranspose(asarray([[1, 2, 3], [4, 5, 6]]))
   ## ```
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]]
@@ -1734,7 +1819,7 @@ proc mT*(x: Array): Array {.canFail.} =
   ## two axes swapped. A view.
   ##
   ## ```nim
-  ## echo asarray(@[@[1, 2, 3], @[4, 5, 6]]).mT
+  ## echo asarray([[1, 2, 3], [4, 5, 6]]).mT
   ## ```
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]]
@@ -1747,8 +1832,8 @@ proc T*(x: Array): Array {.canFail.} =
   ## (NumPy reverses all the axes instead; `mT` and `permuteDims` say which axes are meant).
   ##
   ## ```nim
-  ## let x = asarray(@[@[1, 2, 3], @[4, 5, 6]])
-  ## echo x.T, " ", x.T.matmul(x.T.T), " ", fails(asarray(@[1, 2]).T)
+  ## let x = asarray([[1, 2, 3], [4, 5, 6]])
+  ## echo x.T, " ", x.T.matmul(x.T.T), " ", fails(asarray([1, 2]).T)
   ## ```
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]] [[17, 22, 27], [22, 29, 36], [27, 36, 45]] true
@@ -1762,7 +1847,7 @@ proc expandDims*(x: Array; axis: int = 0): Array {.canFail.} =
   ## `expand_dims`. A view. It is how a row becomes a table of one row, or of one column.
   ##
   ## ```nim
-  ## let row = asarray(@[1, 2, 3])
+  ## let row = asarray([1, 2, 3])
   ## echo expandDims(row), " ", expandDims(row, 1)
   ## ```
   ## ```text
@@ -1783,7 +1868,7 @@ proc squeeze*(x: Array; axis: int): Array {.canFail.} =
   ## of one item, it is how a table gives one row: `squeeze(slice(table, 0, 1, 2), 0)`.
   ##
   ## ```nim
-  ## let table = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## let table = asarray([[1, 2, 3], [4, 5, 6]])
   ## echo squeeze(slice(table, 0, 1, 2), 0)
   ## ```
   ## ```text
@@ -1804,9 +1889,9 @@ proc flip*(x: Array): Array {.canFail.} =
   ## standard's `flip`. A view: the stride of the axis changes sign.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## let a = asarray([[1, 2, 3], [4, 5, 6]])
   ## echo flip(a)
-  ## echo flip(a, 1), " ", flip(a, @[0, 1])
+  ## echo flip(a, 1), " ", flip(a, [0, 1])
   ## ```
   ## ```text
   ## [[6, 5, 4], [3, 2, 1]]
@@ -1822,7 +1907,7 @@ proc flip*(x: Array): Array {.canFail.} =
 proc flip*(x: Array; axis: int): Array {.canFail.} =
   result = slice(x, axis, step = -1)
 
-proc flip*(x: Array; axis: seq[int]): Array {.canFail.} =
+proc flip*(x: Array; axis: openArray[int]): Array {.canFail.} =
   let marks = axesOf(axis, ndim(x))
   result = x
   var k = 0
@@ -1830,15 +1915,15 @@ proc flip*(x: Array; axis: seq[int]): Array {.canFail.} =
     if marks[k]: result = slice(result, k, step = -1)
     k = k + 1
 
-proc moveaxis*(x: Array; source, destination: seq[int]): Array {.canFail.} =
+proc moveaxis*(x: Array; source, destination: openArray[int]): Array {.canFail.} =
   ## Some axes moved to other places, the others staying in their order: the standard's
   ## `moveaxis`. A view. It says less than `permuteDims`, which names every axis: pictures kept
   ## as (picture, row, column, colour) become (picture, colour, row, column) with
   ## `moveaxis(x, 3, 1)`.
   ##
   ## ```nim
-  ## let x = zeros(@[10, 32, 48, 3])
-  ## echo shape(moveaxis(x, 3, 1)), " ", shape(moveaxis(x, @[0, 1], @[-1, -2]))
+  ## let x = zeros([10, 32, 48, 3])
+  ## echo shape(moveaxis(x, 3, 1)), " ", shape(moveaxis(x, [0, 1], [-1, -2]))
   ## ```
   ## ```text
   ## @[10, 3, 32, 48] @[48, 3, 32, 10]
@@ -1874,8 +1959,8 @@ proc roll*(x: Array; shift, axis: int): Array {.canFail.} =
   ##
   ## ```nim
   ## echo roll(arange(5), 1), " ", roll(arange(5), -2)
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
-  ## echo roll(a, 1, axis = 1), " ", roll(a, @[1, 1], axis = @[0, 1])
+  ## let a = asarray([[1, 2, 3], [4, 5, 6]])
+  ## echo roll(a, 1, axis = 1), " ", roll(a, [1, 1], axis = [0, 1])
   ## ```
   ## ```text
   ## [4, 0, 1, 2, 3] [2, 3, 4, 0, 1]
@@ -1894,7 +1979,7 @@ proc roll*(x: Array; shift, axis: int): Array {.canFail.} =
 proc roll*(x: Array; shift: int): Array {.canFail.} =
   result = reshape(roll(reshape(x, @[size(x)]), shift, 0), shape(x))
 
-proc roll*(x: Array; shift, axis: seq[int]): Array {.canFail.} =
+proc roll*(x: Array; shift, axis: openArray[int]): Array {.canFail.} =
   if shift.len != axis.len and shift.len != 1:
     fail("roll by " & $shift.len & " shifts along " & $axis.len & " axes")
   if axis.len == 0: result = copy(x)
@@ -1904,7 +1989,7 @@ proc roll*(x: Array; shift, axis: seq[int]): Array {.canFail.} =
     result = roll(result, (if shift.len == 1: shift[0] else: shift[k]), axis[k])
     k = k + 1
 
-proc roll*(x: Array; shift: int; axis: seq[int]): Array {.canFail.} =
+proc roll*(x: Array; shift: int; axis: openArray[int]): Array {.canFail.} =
   result = roll(x, @[shift], axis)
 
 # ---- Reductions
@@ -1951,9 +2036,9 @@ proc sum*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## array of `float32` with less rounding.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## let a = asarray([[1, 2, 3], [4, 5, 6]])
   ## echo sum(a), " ", sum(a, axis = 0), " ", sum(a, axis = 1, keepdims = true)
-  ## let small = asarray(@[100, 100], dtInt8)
+  ## let small = asarray([100, 100], dtInt8)
   ## echo sum(small), " ", dtype(sum(small)), " ", sum(small, dtype = dtInt8)
   ## ```
   ## ```text
@@ -1965,8 +2050,8 @@ proc sum*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc sum*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rSum, x, @[axis], keepdims)
 
-proc sum*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rSum, x, axis, keepdims)
+proc sum*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rSum, x, @axis, keepdims)
 
 proc sum*(x: Array; dtype: DType; keepdims: bool = false): Array {.canFail.} =
   result = foldAs(rSum, x, everyAxis(x), dtype, keepdims)
@@ -1974,8 +2059,8 @@ proc sum*(x: Array; dtype: DType; keepdims: bool = false): Array {.canFail.} =
 proc sum*(x: Array; axis: int; dtype: DType; keepdims: bool = false): Array {.canFail.} =
   result = foldAs(rSum, x, @[axis], dtype, keepdims)
 
-proc sum*(x: Array; axis: seq[int]; dtype: DType; keepdims: bool = false): Array {.canFail.} =
-  result = foldAs(rSum, x, axis, dtype, keepdims)
+proc sum*(x: Array; axis: openArray[int]; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rSum, x, @axis, dtype, keepdims)
 
 proc prod*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## The product of the elements: of all of them, or along the axis or the axes given. The
@@ -1983,7 +2068,7 @@ proc prod*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## another, which the numbers are cast to first. The product of no element is 1.
   ##
   ## ```nim
-  ## echo prod(asarray(@[@[1, 2, 3], @[4, 5, 6]]), axis = 1), " ", prod(asarray(@[2.0, 0.5]))
+  ## echo prod(asarray([[1, 2, 3], [4, 5, 6]]), axis = 1), " ", prod(asarray([2.0, 0.5]))
   ## ```
   ## ```text
   ## [6, 120] 1.0
@@ -1993,8 +2078,8 @@ proc prod*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc prod*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rProd, x, @[axis], keepdims)
 
-proc prod*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rProd, x, axis, keepdims)
+proc prod*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rProd, x, @axis, keepdims)
 
 proc prod*(x: Array; dtype: DType; keepdims: bool = false): Array {.canFail.} =
   result = foldAs(rProd, x, everyAxis(x), dtype, keepdims)
@@ -2002,15 +2087,15 @@ proc prod*(x: Array; dtype: DType; keepdims: bool = false): Array {.canFail.} =
 proc prod*(x: Array; axis: int; dtype: DType; keepdims: bool = false): Array {.canFail.} =
   result = foldAs(rProd, x, @[axis], dtype, keepdims)
 
-proc prod*(x: Array; axis: seq[int]; dtype: DType; keepdims: bool = false): Array {.canFail.} =
-  result = foldAs(rProd, x, axis, dtype, keepdims)
+proc prod*(x: Array; axis: openArray[int]; dtype: DType; keepdims: bool = false): Array {.canFail.} =
+  result = foldAs(rProd, x, @axis, dtype, keepdims)
 
 proc max*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## The largest element: of all of them, or along the axis or the axes given. The standard's
   ## `max`. A NaN among floats gives a NaN, as in NumPy. Fails for an array with no element.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 7, 3], @[4, 5, 6]])
+  ## let a = asarray([[1, 7, 3], [4, 5, 6]])
   ## echo max(a), " ", max(a, axis = 0), " ", fails(max(zeros(0)))
   ## ```
   ## ```text
@@ -2021,15 +2106,15 @@ proc max*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc max*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rMax, x, @[axis], keepdims)
 
-proc max*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rMax, x, axis, keepdims)
+proc max*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rMax, x, @axis, keepdims)
 
 proc min*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## The smallest element: of all of them, or along the axis or the axes given. The
   ## standard's `min`. A NaN among floats gives a NaN. Fails for an array with no element.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 7, 3], @[4, 5, 6]])
+  ## let a = asarray([[1, 7, 3], [4, 5, 6]])
   ## echo min(a), " ", min(a, axis = 1)
   ## ```
   ## ```text
@@ -2040,15 +2125,15 @@ proc min*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc min*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rMin, x, @[axis], keepdims)
 
-proc min*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rMin, x, axis, keepdims)
+proc min*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rMin, x, @axis, keepdims)
 
 proc any*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## Whether one element at least is true (or is not zero): for all of them, or along the
   ## axis or the axes given. The standard's `any`. False for an array with no element.
   ##
   ## ```nim
-  ## let a = asarray(@[@[0, 0, 3], @[0, 0, 0]])
+  ## let a = asarray([[0, 0, 3], [0, 0, 0]])
   ## echo any(a), " ", any(a, axis = 1)
   ## ```
   ## ```text
@@ -2059,15 +2144,15 @@ proc any*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc any*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rAny, x, @[axis], keepdims)
 
-proc any*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rAny, x, axis, keepdims)
+proc any*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rAny, x, @axis, keepdims)
 
 proc all*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## Whether every element is true (or is not zero): for all of them, or along the axis or
   ## the axes given. The standard's `all`. True for an array with no element.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 0, 6]])
+  ## let a = asarray([[1, 2, 3], [4, 0, 6]])
   ## echo all(a), " ", all(a, axis = 0)
   ## ```
   ## ```text
@@ -2078,8 +2163,8 @@ proc all*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc all*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rAll, x, @[axis], keepdims)
 
-proc all*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rAll, x, axis, keepdims)
+proc all*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rAll, x, @axis, keepdims)
 
 proc countAlong(x: Array; axes: seq[int]): int {.canFail.} =
   ## How many elements a reduction over the axes takes for each number it gives.
@@ -2109,8 +2194,8 @@ proc mean*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## mean of no element is a NaN.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
-  ## echo mean(a), " ", mean(a, axis = 0), " ", mean(asarray(@[true, false]))
+  ## let a = asarray([[1, 2, 3], [4, 5, 6]])
+  ## echo mean(a), " ", mean(a, axis = 0), " ", mean(asarray([true, false]))
   ## ```
   ## ```text
   ## 3.5 [2.5, 3.5, 4.5] 0.5
@@ -2120,8 +2205,8 @@ proc mean*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc mean*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = meanOf(x, @[axis], keepdims)
 
-proc mean*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = meanOf(x, axis, keepdims)
+proc mean*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = meanOf(x, @axis, keepdims)
 
 proc varianceOf(x: Array; axes: seq[int]; correction: float; keepdims: bool): Array {.canFail.} =
   ## The sum of the squares of what is left when the mean is taken away, divided by how many
@@ -2147,7 +2232,7 @@ proc variance*(x: Array; correction: float = 0.0; keepdims: bool = false): Array
   ## variance estimated from a sample, which is what pandas, R and Arraymancer give.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 6.0]])
+  ## let a = asarray([[1.0, 2.0], [3.0, 6.0]])
   ## echo variance(a), " ", variance(a, axis = 0), " ", variance(a, axis = 0, correction = 1.0)
   ## ```
   ## ```text
@@ -2158,8 +2243,8 @@ proc variance*(x: Array; correction: float = 0.0; keepdims: bool = false): Array
 proc variance*(x: Array; axis: int; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
   result = varianceOf(x, @[axis], correction, keepdims)
 
-proc variance*(x: Array; axis: seq[int]; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
-  result = varianceOf(x, axis, correction, keepdims)
+proc variance*(x: Array; axis: openArray[int]; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  result = varianceOf(x, @axis, correction, keepdims)
 
 proc std*(x: Array; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
   ## The standard deviation of the elements: the square root of their `variance`, for all of
@@ -2167,8 +2252,8 @@ proc std*(x: Array; correction: float = 0.0; keepdims: bool = false): Array {.ca
   ## `variance`'s: 0 unless another is given, 1 for the estimate from a sample.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 6.0]])
-  ## echo std(a, axis = 0), " ", std(asarray(@[2, 4, 4, 4, 5, 5, 7, 9]))
+  ## let a = asarray([[1.0, 2.0], [3.0, 6.0]])
+  ## echo std(a, axis = 0), " ", std(asarray([2, 4, 4, 4, 5, 5, 7, 9]))
   ## ```
   ## ```text
   ## [1.0, 2.0] 2.0
@@ -2178,15 +2263,15 @@ proc std*(x: Array; correction: float = 0.0; keepdims: bool = false): Array {.ca
 proc std*(x: Array; axis: int; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
   result = sqrt(varianceOf(x, @[axis], correction, keepdims))
 
-proc std*(x: Array; axis: seq[int]; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
-  result = sqrt(varianceOf(x, axis, correction, keepdims))
+proc std*(x: Array; axis: openArray[int]; correction: float = 0.0; keepdims: bool = false): Array {.canFail.} =
+  result = sqrt(varianceOf(x, @axis, correction, keepdims))
 
 proc countNonzero*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## How many elements are not zero (or are true), as an `int64`: of all of them, or along
   ## the axis or the axes given. The standard's `count_nonzero`.
   ##
   ## ```nim
-  ## let a = asarray(@[@[0, 2, 0], @[4, 5, 0]])
+  ## let a = asarray([[0, 2, 0], [4, 5, 0]])
   ## echo countNonzero(a), " ", countNonzero(a, axis = 0)
   ## ```
   ## ```text
@@ -2197,8 +2282,8 @@ proc countNonzero*(x: Array; keepdims: bool = false): Array {.canFail.} =
 proc countNonzero*(x: Array; axis: int; keepdims: bool = false): Array {.canFail.} =
   result = reduce(rSum, astype(x, dtBool, copy = false), @[axis], keepdims)
 
-proc countNonzero*(x: Array; axis: seq[int]; keepdims: bool = false): Array {.canFail.} =
-  result = reduce(rSum, astype(x, dtBool, copy = false), axis, keepdims)
+proc countNonzero*(x: Array; axis: openArray[int]; keepdims: bool = false): Array {.canFail.} =
+  result = reduce(rSum, astype(x, dtBool, copy = false), @axis, keepdims)
 
 # ---- Running totals and differences
 
@@ -2214,8 +2299,8 @@ proc cumulativeSum*(x: Array; axis: int; includeInitial: bool = false): Array {.
   ## dtype is the one `sum` has. Added in order, as NumPy does here.
   ##
   ## ```nim
-  ## echo cumulativeSum(asarray(@[1, 2, 3, 4])), " ", cumulativeSum(asarray(@[1, 2, 3]), includeInitial = true)
-  ## echo cumulativeSum(asarray(@[@[1, 2], @[3, 4]]), axis = 1)
+  ## echo cumulativeSum(asarray([1, 2, 3, 4])), " ", cumulativeSum(asarray([1, 2, 3]), includeInitial = true)
+  ## echo cumulativeSum(asarray([[1, 2], [3, 4]]), axis = 1)
   ## ```
   ## ```text
   ## [1, 3, 6, 10] [0, 1, 3, 6]
@@ -2234,7 +2319,7 @@ proc cumulativeProd*(x: Array; axis: int; includeInitial: bool = false): Array {
   ## it. The standard's `cumulative_prod`. With `includeInitial` the answer starts with a 1.
   ##
   ## ```nim
-  ## echo cumulativeProd(asarray(@[1, 2, 3, 4])), " ", cumulativeProd(asarray(@[2.0, 0.5]), includeInitial = true)
+  ## echo cumulativeProd(asarray([1, 2, 3, 4])), " ", cumulativeProd(asarray([2.0, 0.5]), includeInitial = true)
   ## ```
   ## ```text
   ## [1, 2, 6, 24] [1.0, 2.0, 1.0]
@@ -2254,8 +2339,8 @@ proc diff*(x: Array; axis: int = -1; n: int = 1): Array {.canFail.} =
   ## subtraction: the array without its first element, minus the array without its last.
   ##
   ## ```nim
-  ## echo diff(asarray(@[1, 4, 9, 16])), " ", diff(asarray(@[1, 4, 9, 16]), n = 2)
-  ## echo diff(asarray(@[@[1, 2], @[10, 20]]), axis = 0)
+  ## echo diff(asarray([1, 4, 9, 16])), " ", diff(asarray([1, 4, 9, 16]), n = 2)
+  ## echo diff(asarray([[1, 2], [10, 20]]), axis = 0)
   ## ```
   ## ```text
   ## [3, 5, 7] [2, 2]
@@ -2277,9 +2362,9 @@ proc concat*(arrays: openArray[Array]; axis: int = 0): Array {.canFail.} =
   ## along the other axes are the same, and the answer has the dtype that holds them all.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## let a = asarray([[1, 2], [3, 4]])
   ## echo concat([a, a]), " ", concat([a, a], axis = 1)
-  ## echo concat([asarray(@[1, 2]), asarray(@[0.5])])
+  ## echo concat([asarray([1, 2]), asarray([0.5])])
   ## ```
   ## ```text
   ## [[1, 2], [3, 4], [1, 2], [3, 4]] [[1, 2, 1, 2], [3, 4, 3, 4]]
@@ -2299,7 +2384,7 @@ proc stack*(arrays: openArray[Array]; axis: int = 0): Array {.canFail.} =
   ## new axis with a reshape, then they are joined along it.
   ##
   ## ```nim
-  ## let r = asarray(@[1, 2, 3])
+  ## let r = asarray([1, 2, 3])
   ## echo stack([r, r]), " ", stack([r, r], axis = 1)
   ## ```
   ## ```text
@@ -2331,9 +2416,9 @@ proc diff*(x: Array; prepend: Array; axis: int = -1; n: int = 1): Array {.canFai
   ## for the whole edge. Give them by name.
   ##
   ## ```nim
-  ## let total = cumulativeSum(asarray(@[3, 1, 4, 1, 5]))
+  ## let total = cumulativeSum(asarray([3, 1, 4, 1, 5]))
   ## echo total, " ", diff(total, prepend = asarray(0))
-  ## echo diff(total, append = asarray(@[14, 20])), " ", diff(total, prepend = asarray(0), append = asarray(0))
+  ## echo diff(total, append = asarray([14, 20])), " ", diff(total, prepend = asarray(0), append = asarray(0))
   ## ```
   ## ```text
   ## [3, 4, 8, 9, 14] [3, 1, 4, 1, 5]
@@ -2383,9 +2468,9 @@ proc repeat*(x: Array; repeats: int; axis: int): Array {.canFail.} =
   ## number for all, or an array with one count for each element along the axis.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2], @[3, 4]])
+  ## let a = asarray([[1, 2], [3, 4]])
   ## echo repeat(a, 2), " ", repeat(a, 2, axis = 0)
-  ## echo repeat(asarray(@[7, 8, 9]), asarray(@[2, 0, 1]))
+  ## echo repeat(asarray([7, 8, 9]), asarray([2, 0, 1]))
   ## ```
   ## ```text
   ## [1, 1, 2, 2, 3, 3, 4, 4] [[1, 2], [1, 2], [3, 4], [3, 4]]
@@ -2404,15 +2489,15 @@ proc repeat*(x: Array; repeats: Array; axis: int): Array {.canFail.} =
 proc repeat*(x: Array; repeats: Array): Array {.canFail.} =
   result = repeat(reshape(x, @[-1]), repeats, 0)
 
-proc tile*(x: Array; repetitions: seq[int]): Array {.canFail.} =
+proc tile*(x: Array; repetitions: openArray[int]): Array {.canFail.} =
   ## The whole array repeated, like tiles on a floor: `repetitions` says how many times along
   ## each axis, and one number is for the last axis. The standard's `tile`. An array with
   ## fewer axes than numbers gets axes of length 1 in front, and the other way round the
   ## missing numbers are 1. (`repeat` repeats each element instead.)
   ##
   ## ```nim
-  ## echo tile(asarray(@[1, 2]), 3), " ", repeat(asarray(@[1, 2]), 3)
-  ## echo tile(asarray(@[@[1, 0], @[0, 1]]), @[1, 2])
+  ## echo tile(asarray([1, 2]), 3), " ", repeat(asarray([1, 2]), 3)
+  ## echo tile(asarray([[1, 0], [0, 1]]), [1, 2])
   ## ```
   ## ```text
   ## [1, 2, 1, 2, 1, 2] [1, 1, 1, 2, 2, 2]
@@ -2447,7 +2532,7 @@ proc unstack*(x: Array; axis: int = 0): seq[Array] {.canFail.} =
   ## parts are views.
   ##
   ## ```nim
-  ## for row in unstack(asarray(@[@[1, 2], @[3, 4], @[5, 6]])): echo row
+  ## for row in unstack(asarray([[1, 2], [3, 4], [5, 6]])): echo row
   ## ```
   ## ```text
   ## [1, 2]
@@ -2467,7 +2552,7 @@ proc broadcastArrays*(arrays: openArray[Array]): seq[Array] {.canFail.} =
   ## arrays does this by itself.
   ##
   ## ```nim
-  ## let both = broadcastArrays([asarray(@[1, 2, 3]), asarray(@[@[10], @[20]])])
+  ## let both = broadcastArrays([asarray([1, 2, 3]), asarray([[10], [20]])])
   ## echo both[0], " ", both[1]
   ## ```
   ## ```text
@@ -2481,24 +2566,24 @@ proc broadcastArrays*(arrays: openArray[Array]): seq[Array] {.canFail.} =
 
 # ---- Indexing
 
-proc take*(x: Array; indices: seq[int]; axis: int): Array {.canFail.} =
+proc take*(x: Array; indices: Array): Array {.canFail.} =
   ## `take` with the indices as a seq of ints, or without an axis: the array is then read as
   ## one row first, as in NumPy.
   ##
   ## ```nim
-  ## let a = asarray(@[@[10, 11, 12], @[20, 21, 22]])
-  ## echo take(a, @[-1, 0], axis = 1), " ", take(a, @[5, 0]), " ", take(a, asarray(@[1, 2]))
+  ## let a = asarray([[10, 11, 12], [20, 21, 22]])
+  ## echo take(a, [-1, 0], axis = 1), " ", take(a, [5, 0]), " ", take(a, asarray([1, 2]))
   ## ```
   ## ```text
   ## [[12, 10], [22, 20]] [22, 10] [11, 12]
   ## ```
-  result = take(x, asarray(valuesOf(indices), backend(x)), axis)
-
-proc take*(x: Array; indices: Array): Array {.canFail.} =
   result = take(reshape(x, @[-1]), indices, 0)
 
-proc take*(x: Array; indices: seq[int]): Array {.canFail.} =
-  result = take(reshape(x, @[-1]), asarray(valuesOf(indices), backend(x)), 0)
+proc take*(x: Array; indices: openArray[int]): Array {.canFail.} =
+  result = take(reshape(x, @[-1]), asarray(valuesOf(@indices), backend(x)), 0)
+
+proc take*(x: Array; indices: openArray[int]; axis: int): Array {.canFail.} =
+  result = take(x, asarray(valuesOf(@indices), backend(x)), axis)
 
 proc alongOnly(axis, n, axes: int): seq[int] =
   ## The shape of a row of `n` along one of so many axes: 1 along the others.
@@ -2521,7 +2606,7 @@ proc takeAlongAxis*(x, indices: Array; axis: int = -1): Array {.canFail.} =
   ## broadcast with those of `x`. A negative index counts from the end.
   ##
   ## ```nim
-  ## let a = asarray(@[@[30, 10, 20], @[5, 6, 4]])
+  ## let a = asarray([[30, 10, 20], [5, 6, 4]])
   ## echo takeAlongAxis(a, argsort(a, axis = 1), axis = 1)
   ## echo takeAlongAxis(a, argmax(a, axis = 1, keepdims = true), axis = 1)
   ## ```
@@ -2573,7 +2658,7 @@ proc argmax*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## elements; the first NaN, if there is one, as in NumPy. Fails when there is no element.
   ##
   ## ```nim
-  ## let p = asarray(@[@[0.1, 0.7, 0.2], @[0.5, 0.0, 0.5]])
+  ## let p = asarray([[0.1, 0.7, 0.2], [0.5, 0.0, 0.5]])
   ## echo argmax(p, axis = 1), " ", argmax(p), " ", argmax(p, axis = 0)
   ## ```
   ## ```text
@@ -2590,7 +2675,7 @@ proc argmin*(x: Array; keepdims: bool = false): Array {.canFail.} =
   ## elements; the first NaN, if there is one, as in NumPy. Fails when there is no element.
   ##
   ## ```nim
-  ## let distances = asarray(@[@[2.0, 0.5, 3.0], @[1.0, 4.0, 1.0]])
+  ## let distances = asarray([[2.0, 0.5, 3.0], [1.0, 4.0, 1.0]])
   ## echo argmin(distances, axis = 1), " ", argmin(distances)
   ## ```
   ## ```text
@@ -2608,8 +2693,8 @@ proc searchsorted*(x1, x2: Array; side: string = "left"): Array {.canFail.} =
   ## `sorter` (what `argsort(x1)` gives), `x1` need not be sorted.
   ##
   ## ```nim
-  ## let marks = asarray(@[10, 20, 20, 30])
-  ## echo searchsorted(marks, asarray(@[20, 25, 5])), " ", searchsorted(marks, asarray(@[20]), side = "right")
+  ## let marks = asarray([10, 20, 20, 30])
+  ## echo searchsorted(marks, asarray([20, 25, 5])), " ", searchsorted(marks, asarray([20]), side = "right")
   ## ```
   ## ```text
   ## [1, 3, 0] [3]
@@ -2633,7 +2718,7 @@ proc nonzero*(x: Array): seq[Array] {.canFail.} =
   ## has to run.
   ##
   ## ```nim
-  ## let found = nonzero(asarray(@[@[0, 5], @[7, 0]]))
+  ## let found = nonzero(asarray([[0, 5], [7, 0]]))
   ## echo found[0], " ", found[1]
   ## ```
   ## ```text
@@ -2671,7 +2756,7 @@ proc uniqueValues*(x: Array): Array {.canFail.} =
   ## has to run.
   ##
   ## ```nim
-  ## echo uniqueValues(asarray(@[@[3, 1, 3], @[2, 1, 3]]))
+  ## echo uniqueValues(asarray([[3, 1, 3], [2, 1, 3]]))
   ## ```
   ## ```text
   ## [1, 2, 3]
@@ -2711,7 +2796,7 @@ proc uniqueAll*(x: Array): tuple[values, indices, inverseIndices, counts: Array]
   ## NaN is a value of its own.
   ##
   ## ```nim
-  ## let u = uniqueAll(asarray(@[30, 10, 30, 20, 10, 30]))
+  ## let u = uniqueAll(asarray([30, 10, 30, 20, 10, 30]))
   ## echo u.values, " ", u.counts
   ## echo u.indices, " ", u.inverseIndices
   ## ```
@@ -2728,7 +2813,7 @@ proc uniqueCounts*(x: Array): tuple[values, counts: Array] {.canFail.} =
   ## `unique_counts`.
   ##
   ## ```nim
-  ## let (letters, times) = uniqueCounts(asarray(@[3, 1, 3, 2, 1, 3]))
+  ## let (letters, times) = uniqueCounts(asarray([3, 1, 3, 2, 1, 3]))
   ## echo letters, " ", times
   ## ```
   ## ```text
@@ -2743,7 +2828,7 @@ proc uniqueInverse*(x: Array): tuple[values, inverseIndices: Array] {.canFail.} 
   ## `LabelEncoder` does.
   ##
   ## ```nim
-  ## let u = uniqueInverse(asarray(@[50, 7, 50, 9]))
+  ## let u = uniqueInverse(asarray([50, 7, 50, 9]))
   ## echo u.values, " ", u.inverseIndices, " ", take(u.values, u.inverseIndices, 0)
   ## ```
   ## ```text
@@ -2758,8 +2843,8 @@ proc isin*(x1, x2: Array; invert: bool = false): Array {.canFail.} =
   ## never in: it is equal to nothing. `x2` is sorted, then each element is looked for in it.
   ##
   ## ```nim
-  ## let day = asarray(@[1, 6, 3, 7, 7])
-  ## echo isin(day, asarray(@[6, 7])), " ", isin(day, asarray(@[6, 7]), invert = true)
+  ## let day = asarray([1, 6, 3, 7, 7])
+  ## echo isin(day, asarray([6, 7])), " ", isin(day, asarray([6, 7]), invert = true)
   ## ```
   ## ```text
   ## [false, true, false, true, true] [true, false, true, false, false]
@@ -2787,8 +2872,8 @@ proc matmul*(x1, x2: Array): Array {.canFail.} =
   ## answers agree to a few units in the last place.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
-  ## echo matmul(a, a), " ", matmul(a, asarray(@[1.0, 1.0])), " ", matmul(asarray(@[1, 2]), asarray(@[3, 4]))
+  ## let a = asarray([[1.0, 2.0], [3.0, 4.0]])
+  ## echo matmul(a, a), " ", matmul(a, asarray([1.0, 1.0])), " ", matmul(asarray([1, 2]), asarray([3, 4]))
   ## ```
   ## ```text
   ## [[7.0, 10.0], [15.0, 22.0]] [3.0, 7.0] 11
@@ -2800,7 +2885,7 @@ proc matmul*(x1, x2: Array): Array {.canFail.} =
     let t = resultType(d1, d2)
     result = matrixProduct(astype(x1, t, copy = false), astype(x2, t, copy = false))
 
-proc contracted(x1, x2: Array; axes1, axes2: seq[int]): Array {.canFail.} =
+proc contracted(x1, x2: Array; axes1, axes2: openArray[int]): Array {.canFail.} =
   ## The matrix product a tensordot is: the axes to sum over last in `x1` and first in `x2`,
   ## then each array read as a table.
   let s1 = shape(x1)
@@ -2850,9 +2935,9 @@ proc tensordot*(x1, x2: Array; axes: int = 2): Array {.canFail.} =
   ## of `x2`. Floats as in `matmul`, which does the work.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2], @[3, 4]])
-  ## echo tensordot(a, a), " ", tensordot(a, a, axes = 1), " ", tensordot(asarray(@[1, 2]), asarray(@[3, 4]), axes = 0)
-  ## echo tensordot(a, a, axes = (@[0], @[0]))     # the columns with the columns
+  ## let a = asarray([[1, 2], [3, 4]])
+  ## echo tensordot(a, a), " ", tensordot(a, a, axes = 1), " ", tensordot(asarray([1, 2]), asarray([3, 4]), axes = 0)
+  ## echo tensordot(a, a, axes = ([0], [0]))     # the columns with the columns
   ## ```
   ## ```text
   ## 30 [[7, 10], [15, 22]] [[3, 4], [6, 8]]
@@ -2873,6 +2958,9 @@ proc tensordot*(x1, x2: Array; axes: int = 2): Array {.canFail.} =
 proc tensordot*(x1, x2: Array; axes: (seq[int], seq[int])): Array {.canFail.} =
   result = contracted(x1, x2, axes[0], axes[1])
 
+proc tensordot*[M, N](x1, x2: Array; axes: (array[M, int], array[N, int])): Array {.canFail, checkedLater.} =
+  result = contracted(x1, x2, axes[0], axes[1])
+
 proc vecdot*(x1, x2: Array; axis: int = -1): Array {.canFail.} =
   ## The dot product of the vectors along an axis of two arrays, whose other axes broadcast:
   ## the standard's `vecdot`. For two tables it is a number for each pair of rows, where a
@@ -2880,8 +2968,8 @@ proc vecdot*(x1, x2: Array; axis: int = -1): Array {.canFail.} =
   ## `matmul`: small integers wrap around.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
-  ## echo vecdot(a, a), " ", vecdot(a, asarray(@[1.0, 1.0])), " ", vecdot(a, a, axis = 0)
+  ## let a = asarray([[1.0, 2.0], [3.0, 4.0]])
+  ## echo vecdot(a, a), " ", vecdot(a, asarray([1.0, 1.0])), " ", vecdot(a, a, axis = 0)
   ## ```
   ## ```text
   ## [5.0, 25.0] [3.0, 7.0] [10.0, 20.0]
@@ -2933,3 +3021,5 @@ proc isdtype*(dtype: DType; kinds: openArray[string]): bool {.canFail.} =
 
 proc isdtype*(dtype: DType; other: DType): bool =
   result = dtype == other
+
+when defined(nimony): include compat/lastnames

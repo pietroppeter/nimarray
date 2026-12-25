@@ -86,9 +86,9 @@ else:
     ## statement and answers true.
     ##
     ## ```nim
-    ## var a = asarray(@[1, 2, 3])
+    ## var a = asarray([1, 2, 3])
     ## a.writeable = false
-    ## echo refuses(setItem(a, @[0], scalar(9)))
+    ## echo refuses(setItem(a, [0], scalar(9)))
     ## ```
     ## ```text
     ## true

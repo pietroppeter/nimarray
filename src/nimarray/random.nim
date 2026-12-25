@@ -260,7 +260,7 @@ proc randomState*(seed: uint32): RandomState =
   result = emptyState()
   seedWord(result, seed)
 
-proc randomState*(seed: seq[int]): RandomState {.canFail.} =
+proc randomState*(seed: openArray[int]): RandomState {.canFail.} =
   if seed.len == 0: fail("a seed of several numbers has at least one")
   var words: seq[uint32] = @[]
   for s in seed:
@@ -271,10 +271,10 @@ proc randomState*(seed: seq[int]): RandomState {.canFail.} =
 
 # ---- Floats
 
-proc count(shape: seq[int]): int {.canFail.} =
+proc count(shape: openArray[int]): int {.canFail.} =
   result = 1
   for n in shape:
-    if n < 0: fail("a size has no negative length: " & shapeText(shape))
+    if n < 0: fail("a size has no negative length: " & shapeText(@shape))
     result = result * n
 
 proc randomSample*(rng: RandomState): float =
@@ -285,7 +285,7 @@ proc randomSample*(rng: RandomState): float =
   ## ```nim
   ## let rng = randomState(0)
   ## echo rng.randomSample()
-  ## echo rng.randomSample(@[2, 2])
+  ## echo rng.randomSample([2, 2])
   ## ```
   ## ```text
   ## 0.5488135039273248
@@ -293,9 +293,9 @@ proc randomSample*(rng: RandomState): float =
   ## ```
   result = nextFloat(rng)
 
-proc randomSample*(rng: RandomState; size: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc randomSample*(rng: RandomState; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   let n = count(size)
-  var v = emptyValues(dtFloat64, size)
+  var v = emptyValues(dtFloat64, @size)
   var k = 0
   while k < n:
     v.f.add nextFloat(rng)
@@ -324,7 +324,7 @@ proc rand*(rng: RandomState; n: int; backend: Backend = defaultBackend): Array {
 proc rand*(rng: RandomState; rows, columns: int; backend: Backend = defaultBackend): Array {.canFail.} =
   result = randomSample(rng, @[rows, columns], backend)
 
-proc rand*(rng: RandomState; shape: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc rand*(rng: RandomState; shape: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   result = randomSample(rng, shape, backend)
 
 proc uniform*(rng: RandomState; low: float = 0.0; high: float = 1.0): float {.canFail.} =
@@ -344,11 +344,11 @@ proc uniform*(rng: RandomState; low: float = 0.0; high: float = 1.0): float {.ca
   if range != range or range - range != 0.0: fail("uniform from " & $low & " to " & $high & ": the range is not finite")
   result = low + range * nextFloat(rng)
 
-proc uniform*(rng: RandomState; low, high: float; size: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc uniform*(rng: RandomState; low, high: float; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   let range = high - low
   if range != range or range - range != 0.0: fail("uniform from " & $low & " to " & $high & ": the range is not finite")
   let n = count(size)
-  var v = emptyValues(dtFloat64, size)
+  var v = emptyValues(dtFloat64, @size)
   var k = 0
   while k < n:
     v.f.add low + range * nextFloat(rng)
@@ -377,9 +377,9 @@ proc standardNormal*(rng: RandomState): float =
   ## ```
   result = nextGauss(rng)
 
-proc standardNormal*(rng: RandomState; size: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc standardNormal*(rng: RandomState; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   let n = count(size)
-  var v = emptyValues(dtFloat64, size)
+  var v = emptyValues(dtFloat64, @size)
   var k = 0
   while k < n:
     v.f.add nextGauss(rng)
@@ -408,7 +408,7 @@ proc randn*(rng: RandomState; n: int; backend: Backend = defaultBackend): Array 
 proc randn*(rng: RandomState; rows, columns: int; backend: Backend = defaultBackend): Array {.canFail.} =
   result = standardNormal(rng, @[rows, columns], backend)
 
-proc randn*(rng: RandomState; shape: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc randn*(rng: RandomState; shape: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   result = standardNormal(rng, shape, backend)
 
 proc normal*(rng: RandomState; loc: float = 0.0; scale: float = 1.0): float {.canFail.} =
@@ -425,10 +425,10 @@ proc normal*(rng: RandomState; loc: float = 0.0; scale: float = 1.0): float {.ca
   if scale < 0.0 or scale != scale: fail("normal with a deviation of " & $scale)
   result = loc + scale * nextGauss(rng)
 
-proc normal*(rng: RandomState; loc, scale: float; size: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc normal*(rng: RandomState; loc, scale: float; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   if scale < 0.0 or scale != scale: fail("normal with a deviation of " & $scale)
   let n = count(size)
-  var v = emptyValues(dtFloat64, size)
+  var v = emptyValues(dtFloat64, @size)
   var k = 0
   while k < n:
     v.f.add loc + scale * nextGauss(rng)
@@ -453,10 +453,10 @@ proc exponential*(rng: RandomState; scale: float = 1.0): float {.canFail.} =
   if scale < 0.0 or scale != scale: fail("exponential with a mean of " & $scale)
   result = scale * (-ln(1.0 - nextFloat(rng)))
 
-proc exponential*(rng: RandomState; scale: float; size: seq[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+proc exponential*(rng: RandomState; scale: float; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
   if scale < 0.0 or scale != scale: fail("exponential with a mean of " & $scale)
   let n = count(size)
-  var v = emptyValues(dtFloat64, size)
+  var v = emptyValues(dtFloat64, @size)
   var k = 0
   while k < n:
     v.f.add scale * (-ln(1.0 - nextFloat(rng)))
@@ -535,7 +535,7 @@ proc randint*(rng: RandomState; low, high: int): int {.canFail.} =
   ## let rng = randomState(0)
   ## echo rng.randint(0, 10, 8)
   ## echo rng.randint(1, 7), " ", rng.randint(100)
-  ## echo rng.randint(0, 2, @[2, 3], dtype = dtBool)
+  ## echo rng.randint(0, 2, [2, 3], dtype = dtBool)
   ## ```
   ## ```text
   ## [5, 0, 3, 3, 7, 9, 3, 5]
@@ -548,17 +548,17 @@ proc randint*(rng: RandomState; low, high: int): int {.canFail.} =
 proc randint*(rng: RandomState; high: int): int {.canFail.} =
   result = randint(rng, 0, high)
 
-proc randint*(rng: RandomState; low, high: int; size: seq[int]; dtype: DType = dtInt64;
+proc randint*(rng: RandomState; low, high: int; size: openArray[int]; dtype: DType = dtInt64;
               backend: Backend = defaultBackend): Array {.canFail.} =
-  result = asarray(integers(rng, int64(low), int64(high), size, dtype), backend)
+  result = asarray(integers(rng, int64(low), int64(high), @size, dtype), backend)
 
 proc randint*(rng: RandomState; low, high: int; size: int; dtype: DType = dtInt64;
               backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(integers(rng, int64(low), int64(high), @[size], dtype), backend)
 
-proc randint*(rng: RandomState; high: int; size: seq[int]; dtype: DType = dtInt64;
+proc randint*(rng: RandomState; high: int; size: openArray[int]; dtype: DType = dtInt64;
               backend: Backend = defaultBackend): Array {.canFail.} =
-  result = asarray(integers(rng, 0'i64, int64(high), size, dtype), backend)
+  result = asarray(integers(rng, 0'i64, int64(high), @size, dtype), backend)
 
 # ---- Orders
 
@@ -591,7 +591,7 @@ proc permutation*(rng: RandomState; n: int; backend: Backend = defaultBackend): 
   ## ```nim
   ## let rng = randomState(0)
   ## echo rng.permutation(8)
-  ## echo rng.permutation(asarray(@[@[1, 2], @[3, 4], @[5, 6]]))
+  ## echo rng.permutation(asarray([[1, 2], [3, 4], [5, 6]]))
   ## ```
   ## ```text
   ## [6, 2, 1, 7, 3, 0, 5, 4]
@@ -726,8 +726,8 @@ proc choice*(rng: RandomState; a: int; replace: bool = true): int {.canFail.} =
   ## let rng = randomState(0)
   ## echo rng.choice(10, 5)
   ## echo rng.choice(10, 5, replace = false)
-  ## echo rng.choice(3, 8, p = asarray(@[0.8, 0.1, 0.1]))
-  ## echo rng.choice(asarray(@[1.5, 2.5, 3.5]), 4)
+  ## echo rng.choice(3, 8, p = asarray([0.8, 0.1, 0.1]))
+  ## echo rng.choice(asarray([1.5, 2.5, 3.5]), 4)
   ## ```
   ## ```text
   ## [5, 0, 3, 3, 7]
@@ -740,12 +740,12 @@ proc choice*(rng: RandomState; a: int; replace: bool = true): int {.canFail.} =
 proc choice*(rng: RandomState; a: int; p: Array; replace: bool = true): int {.canFail.} =
   result = chosen(rng, a, 1, replace, checked(p, a), true)[0]
 
-proc choice*(rng: RandomState; a: int; size: seq[int]; replace: bool = true;
+proc choice*(rng: RandomState; a: int; size: openArray[int]; replace: bool = true;
              backend: Backend = defaultBackend): Array {.canFail.} =
-  result = reshape(indexArray(chosen(rng, a, count(size), replace, @[], false), backend), size)
+  result = reshape(indexArray(chosen(rng, a, count(size), replace, @[], false), backend), @size)
 
-proc choice*(rng: RandomState; a: int; size: seq[int]; p: Array; replace: bool = true): Array {.canFail.} =
-  result = reshape(indexArray(chosen(rng, a, count(size), replace, checked(p, a), true), backend(p)), size)
+proc choice*(rng: RandomState; a: int; size: openArray[int]; p: Array; replace: bool = true): Array {.canFail.} =
+  result = reshape(indexArray(chosen(rng, a, count(size), replace, checked(p, a), true), backend(p)), @size)
 
 proc choice*(rng: RandomState; a: int; size: int; replace: bool = true;
              backend: Backend = defaultBackend): Array {.canFail.} =
@@ -766,16 +766,23 @@ proc choice*(rng: RandomState; x: Array; p: Array; replace: bool = true): Array 
   let places = chosen(rng, among(x), 1, replace, checked(p, among(x)), true)
   result = reshape(take(x, indexArray(places, backend(x)), 0), @[])
 
-proc choice*(rng: RandomState; x: Array; size: seq[int]; replace: bool = true): Array {.canFail.} =
+proc choice*(rng: RandomState; x: Array; size: openArray[int]; replace: bool = true): Array {.canFail.} =
   let places = chosen(rng, among(x), count(size), replace, @[], false)
-  result = reshape(take(x, indexArray(places, backend(x)), 0), size)
+  result = reshape(take(x, indexArray(places, backend(x)), 0), @size)
 
-proc choice*(rng: RandomState; x: Array; size: seq[int]; p: Array; replace: bool = true): Array {.canFail.} =
+proc choice*(rng: RandomState; x: Array; size: openArray[int]; p: Array; replace: bool = true): Array {.canFail.} =
   let places = chosen(rng, among(x), count(size), replace, checked(p, among(x)), true)
-  result = reshape(take(x, indexArray(places, backend(x)), 0), size)
+  result = reshape(take(x, indexArray(places, backend(x)), 0), @size)
 
 proc choice*(rng: RandomState; x: Array; size: int; replace: bool = true): Array {.canFail.} =
   result = choice(rng, x, @[size], replace)
 
 proc choice*(rng: RandomState; x: Array; size: int; p: Array; replace: bool = true): Array {.canFail.} =
   result = choice(rng, x, @[size], p, replace)
+
+when defined(nimony):
+  # the last overloads have every argument's name, so that `size = [2, 3]` compiles beside one:
+  # `compat/lastnames.nim` says why
+  type Nothing = object
+  proc randint*(rng, low, high, size, dtype, backend: Nothing) = discard
+  proc choice*(rng, a, size, replace, backend, p, x: Nothing) = discard

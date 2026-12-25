@@ -42,7 +42,7 @@ export dispatch.own
 ##
 ## ```nim
 ## import nimarray/backends/cpu
-## let a = asarray(@[1, 2, 3])
+## let a = asarray([1, 2, 3])
 ## let inside = own(a, CpuArray)
 ## echo shape(inside), " ", asarray(inside) + 1, " ", fails(own(to(a, bkTape), CpuArray))
 ## ```
@@ -83,7 +83,7 @@ proc backend*(a: Array): Backend =
   ## The backend that holds the array's numbers.
   ##
   ## ```nim
-  ## echo backend(asarray(@[1.0, 2.0]))
+  ## echo backend(asarray([1.0, 2.0]))
   ## ```
   ## ```text
   ## bkCpu
@@ -94,8 +94,8 @@ proc dtype*(a: Array): DType =
   ## What the array holds: the standard's `dtype` attribute.
   ##
   ## ```nim
-  ## echo dtype(asarray(@[1.0, 2.0]))
-  ## echo dtype(asarray(@[1, 2], dtInt8))
+  ## echo dtype(asarray([1.0, 2.0]))
+  ## echo dtype(asarray([1, 2], dtInt8))
   ## ```
   ## ```text
   ## dtFloat64
@@ -107,7 +107,7 @@ proc shape*(a: Array): seq[int] =
   ## The length of each axis: the standard's `shape` attribute.
   ##
   ## ```nim
-  ## echo shape(asarray(@[1.0, 2.0, 3.0]))
+  ## echo shape(asarray([1.0, 2.0, 3.0]))
   ## ```
   ## ```text
   ## @[3]
@@ -133,7 +133,7 @@ proc values*(a: Array): Values {.canFail.} =
   ## The numbers of the array, out of its backend, in reading order.
   ##
   ## ```nim
-  ## let v = values(asarray(@[1.0, 2.5]))
+  ## let v = values(asarray([1.0, 2.5]))
   ## echo v.dtype, " ", v.shape, " ", v.f
   ## ```
   ## ```text
@@ -147,11 +147,11 @@ proc copy*(a: Array): Array {.canFail.} =
   ## to have them apart.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## var shared = a
   ## var apart = copy(a)
-  ## setItem(shared, @[0], scalar(7))
-  ## setItem(apart, @[1], scalar(8))
+  ## setItem(shared, [0], scalar(7))
+  ## setItem(apart, [1], scalar(8))
   ## echo a, " ", apart
   ## ```
   ## ```text
@@ -170,7 +170,7 @@ proc unary*(op: UnaryOp; a: Array): Array {.canFail.} =
   ## `op` on every element, on the array's backend.
   ##
   ## ```nim
-  ## echo unary(uAbs, asarray(@[-1.5, 2.0]))
+  ## echo unary(uAbs, asarray([-1.5, 2.0]))
   ## ```
   ## ```text
   ## [1.5, 2.0]
@@ -182,7 +182,7 @@ proc binary*(op: BinaryOp; a, b: Array): Array {.canFail.} =
   ## promote: `apply` does, and the functions of the standard are written with `apply`.
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
+  ## let a = asarray([1.0, 2.0])
   ## echo binary(bLess, a, a + a)
   ## ```
   ## ```text
@@ -200,8 +200,8 @@ proc binaryOver*(op: BinaryOp; a, b: Array; first, second: bool): Array {.canFai
   ## never written to, and in a browser, where nobody counts owners, none is.
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
-  ## let b = binaryOver(bAdd, a, asarray(@[10.0, 20.0]), false, true)
+  ## let a = asarray([1.0, 2.0])
+  ## let b = binaryOver(bAdd, a, asarray([10.0, 20.0]), false, true)
   ## echo a, " ", b
   ## ```
   ## ```text
@@ -217,7 +217,7 @@ proc update*(op: BinaryOp; a, b: Array): bool {.canFail.} =
   ## and writes it after.
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
+  ## let a = asarray([1.0, 2.0])
   ## echo update(bAdd, a, a), " ", a, " ", update(bPow, a, a)
   ## ```
   ## ```text
@@ -238,9 +238,9 @@ proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## zero becomes true as a bool. `canCast` says whether a conversion can lose something.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2], dtInt8)
+  ## let a = asarray([1, 2], dtInt8)
   ## echo astype(a, dtFloat32)
-  ## echo astype(asarray(@[1.9, -1.9, 300.0, nan]), dtUint8)
+  ## echo astype(asarray([1.9, -1.9, 300.0, nan]), dtUint8)
   ## echo sharesMemory(a, astype(a, dtInt8)), " ", sharesMemory(a, astype(a, dtInt8, copy = false))
   ## ```
   ## ```text
@@ -257,8 +257,8 @@ proc item*(a: Array; index: openArray[int]): Scalar {.canFail.} =
   ## is not indexed.
   ##
   ## ```nim
-  ## let a = asarray(@[5, 6, 7])
-  ## echo item(a, @[1]), " ", item(a, @[-1]), " ", toFloat(item(a, @[0])) / 2.0
+  ## let a = asarray([5, 6, 7])
+  ## echo item(a, [1]), " ", item(a, [-1]), " ", toFloat(item(a, [0])) / 2.0
   ## ```
   ## ```text
   ## 6 7 2.5
@@ -271,9 +271,9 @@ proc setItem*(a: var Array; index: openArray[int]; s: Scalar) {.canFail.} =
   ## not indexed.
   ##
   ## ```nim
-  ## var a = asarray(@[5, 6, 7])
-  ## setItem(a, @[1], item(a, @[0]))
-  ## setItem(a, @[2], scalar(0))
+  ## var a = asarray([5, 6, 7])
+  ## setItem(a, [1], item(a, [0]))
+  ## setItem(a, [2], scalar(0))
   ## echo a
   ## ```
   ## ```text
@@ -288,8 +288,8 @@ proc write*(a, b: Array) {.canFail.} =
   ## `a += b`. Fails on an array that is read-only, and on a backend that is not indexed.
   ##
   ## ```nim
-  ## let a = zeros(@[2, 3], dtInt64)
-  ## write(slice(a, 0, 1, 2), asarray(@[7, 8, 9]))
+  ## let a = zeros([2, 3], dtInt64)
+  ## write(slice(a, 0, 1, 2), asarray([7, 8, 9]))
   ## echo a
   ## ```
   ## ```text
@@ -308,7 +308,7 @@ proc writeWhere*(a, mask, b: Array) {.canFail.} =
   ##
   ## ```nim
   ## for backend in [bkCpu, bkTape]:
-  ##   let a = asarray(@[1, -2, 3], backend = backend)
+  ##   let a = asarray([1, -2, 3], backend = backend)
   ##   writeWhere(a, a < 0, asarray(0, backend = backend))
   ##   echo a
   ## ```
@@ -328,10 +328,10 @@ proc scatter*(a, places: Array; axis, axes: int; b: Array) {.canFail.} =
   ## also be a mask with one axis, for the places where it is true, in order.
   ##
   ## ```nim
-  ## let a = zeros(@[2, 3], dtInt64)
-  ## scatter(a, asarray(@[5, 0]), axis = 0, axes = 2, asarray(@[7, 8]))
+  ## let a = zeros([2, 3], dtInt64)
+  ## scatter(a, asarray([5, 0]), axis = 0, axes = 2, asarray([7, 8]))
   ## echo a
-  ## scatter(a, asarray(@[1]), axis = 1, axes = 1, asarray(@[@[1], @[2]]))
+  ## scatter(a, asarray([1]), axis = 1, axes = 1, asarray([[1], [2]]))
   ## echo a
   ## ```
   ## ```text
@@ -348,7 +348,7 @@ proc writeable*(a: Array): bool =
   ## may still take one value through a mask (`has(backend, capMasked)`).
   ##
   ## ```nim
-  ## var a = asarray(@[1, 2, 3])
+  ## var a = asarray([1, 2, 3])
   ## echo a.writeable
   ## a.writeable = false
   ## echo a.writeable
@@ -366,12 +366,12 @@ proc `writeable=`*(a: var Array; value: bool) {.canFail.} =
   ## fails: to write, take a `copy`.
   ##
   ## ```nim
-  ## var a = asarray(@[1, 2, 3])
+  ## var a = asarray([1, 2, 3])
   ## var b = a                      # shares the numbers
   ## a.writeable = false
-  ## echo refuses(setItem(b, @[0], scalar(9)))
+  ## echo refuses(setItem(b, [0], scalar(9)))
   ## var c = copy(a)
-  ## setItem(c, @[0], scalar(9))
+  ## setItem(c, [0], scalar(9))
   ## echo a, " ", c
   ## ```
   ## ```text
@@ -390,8 +390,8 @@ proc strides*(a: Array): seq[int] {.canFail.} =
   ## bytes). Fails on a backend without views.
   ##
   ## ```nim
-  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
-  ## echo strides(a), " ", strides(permuteDims(a, @[1, 0]))
+  ## let a = reshape(asarray([1, 2, 3, 4, 5, 6]), [2, 3])
+  ## echo strides(a), " ", strides(permuteDims(a, [1, 0]))
   ## ```
   ## ```text
   ## @[3, 1] @[1, 3]
@@ -403,7 +403,7 @@ proc offset*(a: Array): int {.canFail.} =
   ## Where the array's first item is among its numbers. Fails on a backend without views.
   ##
   ## ```nim
-  ## echo offset(slice(asarray(@[1, 2, 3, 4]), 0, 2))
+  ## echo offset(slice(asarray([1, 2, 3, 4]), 0, 2))
   ## ```
   ## ```text
   ## 2
@@ -416,8 +416,8 @@ proc sharesMemory*(a, b: Array): bool =
   ## the other. (NumPy's `shares_memory` also checks that they overlap; this does not.)
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3, 4])
-  ## echo sharesMemory(a, reshape(a, @[2, 2])), " ", sharesMemory(a, copy(a))
+  ## let a = asarray([1, 2, 3, 4])
+  ## echo sharesMemory(a, reshape(a, [2, 2])), " ", sharesMemory(a, copy(a))
   ## ```
   ## ```text
   ## true false
@@ -432,7 +432,7 @@ proc memory*(a: Array): Values {.canFail.} =
   ## without views.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3, 4, 5, 6])
+  ## let a = asarray([1, 2, 3, 4, 5, 6])
   ## let v = slice(a, 0, step = 2)
   ## echo v, " reads from ", memory(v)
   ## ```
@@ -444,37 +444,48 @@ proc memory*(a: Array): Values {.canFail.} =
 proc reshaped(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.} =
   result = reshapeAt(a, shape, mode)
 
-proc reshape*(a: Array; shape: seq[int]): Array {.canFail.} =
+proc reshape*(a: Array; shape: openArray[int]): Array {.canFail.} =
   ## The same items in the same reading order, in another shape: the standard's `reshape`.
   ## One length may be `-1`: it is worked out. The answer is a view when it can be, and a copy
   ## when it cannot (after a transposition, for one). With `copy = true` it is always a copy;
   ## with `copy = false` it fails instead of copying.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3, 4, 5, 6])
-  ## let m = reshape(a, @[2, -1])
+  ## let a = asarray([1, 2, 3, 4, 5, 6])
+  ## let m = reshape(a, [2, -1])
   ## echo m, " ", sharesMemory(a, m)
-  ## echo sharesMemory(a, reshape(a, @[3, 2], copy = true))
+  ## echo sharesMemory(a, reshape(a, [3, 2], copy = true))
   ## ```
   ## ```text
   ## [[1, 2, 3], [4, 5, 6]] true
   ## false
   ## ```
+  result = reshaped(a, @shape, copyIfNeeded)
+
+# A list in brackets, or a seq. A seq has an overload of its own, here and below, because it goes to the
+# backend as it is: an `openArray` would be copied into a new one, for every view the library makes.
+proc reshape*(a: Array; shape: seq[int]): Array {.canFail.} =
   result = reshaped(a, shape, copyIfNeeded)
 
 proc reshape*(a: Array; shape: seq[int]; copy: bool): Array {.canFail.} =
   result = reshaped(a, shape, (if copy: copyAlways else: copyNever))
 
-proc permuteDims*(a: Array; axes: seq[int]): Array {.canFail.} =
+proc reshape*(a: Array; shape: openArray[int]; copy: bool): Array {.canFail.} =
+  result = reshaped(a, @shape, (if copy: copyAlways else: copyNever))
+
+proc permuteDims*(a: Array; axes: openArray[int]): Array {.canFail.} =
   ## The axes in another order: the standard's `permute_dims`. A view: nothing moves.
   ##
   ## ```nim
-  ## let a = reshape(asarray(@[1, 2, 3, 4, 5, 6]), @[2, 3])
-  ## echo permuteDims(a, @[1, 0])
+  ## let a = reshape(asarray([1, 2, 3, 4, 5, 6]), [2, 3])
+  ## echo permuteDims(a, [1, 0])
   ## ```
   ## ```text
   ## [[1, 4], [2, 5], [3, 6]]
   ## ```
+  result = permuteAt(a, @axes)
+
+proc permuteDims*(a: Array; axes: seq[int]): Array {.canFail.} =
   result = permuteAt(a, axes)
 
 proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: int = 1): Array {.canFail.} =
@@ -483,10 +494,10 @@ proc slice*(a: Array; axis: int; start: int = unset; stop: int = unset; step: in
   ## negative one counts from the end. A view: a write through it changes `a`.
   ##
   ## ```nim
-  ## var a = asarray(@[0, 1, 2, 3, 4, 5, 6])
+  ## var a = asarray([0, 1, 2, 3, 4, 5, 6])
   ## echo slice(a, 0, 1, 5, 2), " ", slice(a, 0, start = -2), " ", slice(a, 0, step = -3)
   ## var tail = slice(a, 0, 5)
-  ## setItem(tail, @[0], scalar(50))
+  ## setItem(tail, [0], scalar(50))
   ## echo a
   ## ```
   ## ```text
@@ -499,7 +510,7 @@ proc pick*(a: Array; axis, at: int): Array {.canFail.} =
   ## One item along an axis, which goes: `a[1]` is `pick(a, 0, 1)`. A view, as `slice` gives.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])
+  ## let a = asarray([[1, 2, 3], [4, 5, 6]])
   ## echo pick(a, 0, 1), " ", pick(a, 1, 0)
   ## ```
   ## ```text
@@ -507,17 +518,20 @@ proc pick*(a: Array; axis, at: int): Array {.canFail.} =
   ## ```
   result = pickAt(a, axis, at)
 
-proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
+proc broadcastTo*(a: Array; shape: openArray[int]): Array {.canFail.} =
   ## The array read as a larger shape: the standard's `broadcast_to`. A view, and a read-only
   ## one, as in NumPy: one item stands for many.
   ##
   ## ```nim
-  ## let b = broadcastTo(asarray(@[1, 2, 3]), @[2, 3])
+  ## let b = broadcastTo(asarray([1, 2, 3]), [2, 3])
   ## echo b, " ", b.writeable
   ## ```
   ## ```text
   ## [[1, 2, 3], [1, 2, 3]] false
   ## ```
+  result = broadcastToAt(a, @shape)
+
+proc broadcastTo*(a: Array; shape: seq[int]): Array {.canFail.} =
   result = broadcastToAt(a, shape)
 
 # ---- The other requests
@@ -542,7 +556,7 @@ proc select*(c, a, b: Array): Array {.canFail.} =
   ## what `where` is written with.
   ##
   ## ```nim
-  ## echo select(asarray(@[true, false]), asarray(@[1, 2]), asarray(@[10, 20]))
+  ## echo select(asarray([true, false]), asarray([1, 2]), asarray([10, 20]))
   ## ```
   ## ```text
   ## [1, 20]
@@ -556,7 +570,7 @@ proc reduce*(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool = false): Ar
   ## are written with.
   ##
   ## ```nim
-  ## echo reduce(rMax, asarray(@[@[1, 5], @[7, 2]]), @[1])
+  ## echo reduce(rMax, asarray([[1, 5], [7, 2]]), @[1])
   ## ```
   ## ```text
   ## [5, 7]
@@ -568,7 +582,7 @@ proc scan*(op: ReduceOp; a: Array; axis: int): Array {.canFail.} =
   ## written with.
   ##
   ## ```nim
-  ## echo scan(rProd, asarray(@[1, 2, 3, 4]), 0)
+  ## echo scan(rProd, asarray([1, 2, 3, 4]), 0)
   ## ```
   ## ```text
   ## [1, 2, 6, 24]
@@ -580,7 +594,7 @@ proc join*(parts: openArray[Array]; axis: int): Array {.canFail.} =
   ## and `stack` are written with.
   ##
   ## ```nim
-  ## echo join([asarray(@[1, 2]), asarray(@[3])], 0)
+  ## echo join([asarray([1, 2]), asarray([3])], 0)
   ## ```
   ## ```text
   ## [1, 2, 3]
@@ -595,8 +609,8 @@ proc take*(x, indices: Array; axis: int): Array {.canFail.} =
   ## so; the standard leaves it open). It is how rows are picked from a table.
   ##
   ## ```nim
-  ## let a = asarray(@[@[10, 11, 12], @[20, 21, 22]])
-  ## echo take(a, asarray(@[1, 1, 0]), axis = 0)
+  ## let a = asarray([[10, 11, 12], [20, 21, 22]])
+  ## echo take(a, asarray([1, 1, 0]), axis = 0)
   ## ```
   ## ```text
   ## [[20, 21, 22], [20, 21, 22], [10, 11, 12]]
@@ -612,8 +626,8 @@ proc takeWhere*(x, mask: Array; axis: int): Array {.canFail.} =
   ## item. How many there are depends on the numbers, so a backend that records runs the mask here.
   ##
   ## ```nim
-  ## let a = asarray(@[@[10, 11, 12], @[20, 21, 22]])
-  ## echo takeWhere(a, asarray(@[true, false, true]), axis = 1)
+  ## let a = asarray([[10, 11, 12], [20, 21, 22]])
+  ## echo takeWhere(a, asarray([true, false, true]), axis = 1)
   ## ```
   ## ```text
   ## [[10, 12], [20, 22]]
@@ -629,8 +643,8 @@ proc sort*(x: Array; axis: int = -1; descending: bool = false; stable: bool = tr
   ## items keep their order), which `stable = false` allows too.
   ##
   ## ```nim
-  ## echo sort(asarray(@[3.0, 1.0, 2.0]))
-  ## echo sort(asarray(@[@[3, 1], @[0, 2]]), axis = 0, descending = true)
+  ## echo sort(asarray([3.0, 1.0, 2.0]))
+  ## echo sort(asarray([[3, 1], [0, 2]]), axis = 0, descending = true)
   ## ```
   ## ```text
   ## [1.0, 2.0, 3.0]
@@ -643,7 +657,7 @@ proc argsort*(x: Array; axis: int = -1; descending: bool = false; stable: bool =
   ## `sort`. The standard's `argsort`. Equal items keep their order.
   ##
   ## ```nim
-  ## let a = asarray(@[30, 10, 20, 10])
+  ## let a = asarray([30, 10, 20, 10])
   ## let order = argsort(a)
   ## echo order, " ", take(a, order, axis = 0)
   ## ```
@@ -657,7 +671,7 @@ proc search*(a, probes: Array; right: bool): Array {.canFail.} =
   ## written with.
   ##
   ## ```nim
-  ## echo search(asarray(@[10, 20, 30]), asarray(@[20]), false), " ", search(asarray(@[10, 20, 30]), asarray(@[20]), true)
+  ## echo search(asarray([10, 20, 30]), asarray([20]), false), " ", search(asarray([10, 20, 30]), asarray([20]), true)
   ## ```
   ## ```text
   ## [1] [2]
@@ -669,7 +683,7 @@ proc matrixProduct*(a, b: Array): Array {.canFail.} =
   ## The matrix product of two arrays of one dtype: what `matmul` is written with.
   ##
   ## ```nim
-  ## echo matrixProduct(asarray(@[@[1, 2], @[3, 4]]), asarray(@[@[0, 1], @[1, 0]]))
+  ## echo matrixProduct(asarray([[1, 2], [3, 4]]), asarray([[0, 1], [1, 0]]))
   ## ```
   ## ```text
   ## [[2, 1], [4, 3]]
@@ -683,7 +697,7 @@ proc to*(a: Array; backend: Backend): Array {.canFail.} =
   ## The same numbers on another backend (a copy), or the array itself when it is there.
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
+  ## let a = asarray([1.0, 2.0])
   ## echo backend(to(a, bkTape)), " ", to(a, bkTape)
   ## ```
   ## ```text
@@ -696,7 +710,7 @@ proc `$`*(a: Array): string =
   ## The array's numbers as text: nested brackets, one level per axis.
   ##
   ## ```nim
-  ## echo reshape(asarray(@[1.0, 2.5, 3.0, 4.0]), @[2, 2])
+  ## echo reshape(asarray([1.0, 2.5, 3.0, 4.0]), [2, 2])
   ## ```
   ## ```text
   ## [[1.0, 2.5], [3.0, 4.0]]
