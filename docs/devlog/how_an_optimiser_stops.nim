@@ -89,8 +89,7 @@ nbInteractive("valley", firstPanel(), """
 **Rosenbrock's valley, seen from above.** Tap the map to start elsewhere. It is `walk.nim`, the code of this post, on nimarray in your browser.
 """)
 
-nbFold "How this picture is made":
-  nbText: &"""
+nbHowMade &"""
 **The ground** is a function that Howard Rosenbrock made up in 1960 to give optimisers a hard time: `(1 - x)² + 100 (y - x²)²`. Its valley follows
 the curve y = x², and its lowest point is (1, 1). A row of places and a column of places, broadcast, give the whole map in one line, and the logarithm keeps the valley
 visible beside walls a thousand times higher:
@@ -267,8 +266,7 @@ block:
     "largest difference, as a part of the largest coefficient", "For nine fits: the distance to the lowest point, between settings of the machine, and between SciPy's form and the two loops"),
     "**Far from the bottom, and always at the same place.** Left is closer. The dashed line is 1e-6, the bound we propose. The third square is missing where the fit ran out of steps.")
 
-nbFold "How this picture is made":
-  nbText: &"""
+nbHowMade &"""
 The numbers are in `stop.json`, written by `stop.py`: it fits the nine data sets with scikit-learn in four processes, each with other settings of the
 environment, and finds the lowest points with Newton's method (`lowest`, in `fits.py`). The settings are these:
 

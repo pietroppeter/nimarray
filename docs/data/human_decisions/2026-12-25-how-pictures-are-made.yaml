@@ -1,0 +1,11 @@
+# Pietro's review of the post on Fortran 90: the pictures of its magnet.
+- at: 2026-12-25 06:04
+  phase: 3
+  about: figures
+  context: "The post showed six layers of a simulated magnet. Its code was at the end of the page, among the files the page was built with, and nothing under the picture said how it was made."
+  decision: "Under an interesting picture goes a folded explanation of how it was made, with the code and the references: here, and wherever such a picture appears."
+  kind: rule
+  weight: own
+  toward: show
+  corrects: "a picture whose code is only at the end of the page"
+  source: QUFr4h9PyohsiiH4hKdyej

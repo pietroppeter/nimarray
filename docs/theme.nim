@@ -205,11 +205,11 @@ body > header { padding: .7rem 0 0; }
 /* the kind of a post or of a step (kindTag, nbPostCard in blocks.nim): its word on a tag, with
    a small tile in the colour of the kind; the same colour edges the card of a post. The word is
    always there, so the colour is never the only sign. */
-.kind, .note.post { --kind: var(--neutral-6); }
-.kind.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
-.kind.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
-.kind.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
-.kind.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
+.kind, .kind-tile, .note.post { --kind: var(--neutral-6); }
+.kind.build, .kind-tile.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
+.kind.research, .kind-tile.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
+.kind.side, .kind-tile.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
+.kind.tooling, .kind-tile.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
 .kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
   font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
   background: color-mix(in oklab, var(--kind) 16%, var(--paper)); border-radius: var(--sheet); }
@@ -219,6 +219,17 @@ body > header { padding: .7rem 0 0; }
 .note.post .num { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; }
 .kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
 .kinds li { margin: 0; font-size: .9rem; color: var(--neutral-8); }
+/* the timeline of the devlog (nbPostDays): a row per day, a tile per post */
+.days { margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; }
+.days li { display: flex; gap: .4rem 1rem; margin: 0; padding: .7rem 0; border-top: 1px solid var(--line); }
+.days .day { flex: 0 0 6.2rem; font: 600 .82rem/1.9 var(--display); color: var(--muted); }
+.days .day b { display: block; font-size: 1.3rem; line-height: 1.1; color: var(--ink); }
+.days .tiles { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .3rem; }
+.days .quiet { color: var(--muted); font-size: .86rem; font-style: italic; }
+.kind-tile { display: grid; place-items: center; box-sizing: border-box; min-width: 2rem; height: 2rem; padding: 0 .2rem; border-radius: var(--dot);
+  font: 600 .74rem/1 var(--display); color: var(--ink); text-decoration: none; border-bottom: 5px solid var(--kind);
+  background: color-mix(in oklab, var(--kind) 26%, var(--paper)); }
+.kind-tile:hover, .kind-tile:focus-visible { outline: 2px solid var(--secondary); outline-offset: 1px; }
 h1 { font: 760 2.35rem/1.08 var(--display); letter-spacing: -.03em; margin: .25rem 0 .7rem; text-wrap: balance; }
 .lede { font-size: 1.16rem; line-height: 1.5; color: var(--neutral-8); font-style: italic; }
 .lede p { margin: 0 0 .6rem; }

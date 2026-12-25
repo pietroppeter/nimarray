@@ -1,0 +1,19 @@
+# What Pietro asked for in his review of the Devlog page, and the choice it left open.
+- at: 2026-12-25 06:10
+  phase: 3
+  about: docs
+  context: "Review of the Devlog page, version 2: a list of cards by date, with the kinds explained above it and no numbers."
+  decision: "The page gets a table that counts the posts, in total and by kind, and a timeline or totals by day, because the work comes in bursts."
+  kind: review
+  weight: own
+  toward: show
+  source: "HRpXxteiW5S23scZmZpHka"
+- at: 2026-12-25 06:10
+  phase: 3
+  about: docs
+  context: "He was not sure that totals by phase make sense, since a phase is only inferred from the roadmap or needs metadata."
+  decision: "Totals by phase are in: a post takes the phase of its step, and a side quest says on the roadmap which phase it ran beside."
+  kind: design
+  weight: handed
+  toward: show
+  source: "HRpXxteiW5S23scZmZpHka"

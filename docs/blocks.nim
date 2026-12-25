@@ -8,6 +8,7 @@
 ##   `nkDone`, `nkWarning`, `nkQuestion`)
 ## - `nbCards what: nbCard(title, href, small, kind): ...`: a grid of cards; `nbPostCard` is the
 ##   card of a devlog post, `kindTag(kind)` the tag of its kind, `nbKinds` their legend
+## - `nbPostDays posts`: the posts day by day, a tile each in the colour of its kind
 ## - `nbFold label: ...`: blocks folded away under a line to press
 ## - `nbHumanDecisions phase`: the decisions Pietro took in a phase, for the post that ends it
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
@@ -15,6 +16,8 @@
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
 ## - `nbArray a, caption`: a nimarray array, drawn by the library
 ## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
+## - `nbHowMade text`: the fold *How this picture was made* under a drawing: the steps in words, the
+##   code (`codeOf(file, names)` takes it from the file that has it) and the references
 ## - `nbShown code, printed`: Nim code and what it prints, run elsewhere (the user guide's examples)
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
@@ -46,7 +49,7 @@ const
 type Pin* = object
   ## What nimarray is measured against: `reference/PIN`, read when the pages are compiled, so
   ## every page shows the same pin (in its footer) and a new pin is one file to change.
-  arrayApi*, numpy*, nim*, nimony*, nimonyDate*: string
+  arrayApi*, numpy*, scipy*, scikitLearn*, nim*, nimony*, nimonyDate*: string
 
 proc readPin(text: string): Pin =
   for line in text.splitLines:
@@ -55,6 +58,8 @@ proc readPin(text: string): Pin =
     case kv[0]
     of "ARRAY_API": result.arrayApi = kv[1]
     of "NUMPY": result.numpy = kv[1]
+    of "SCIPY": result.scipy = kv[1]
+    of "SCIKIT_LEARN": result.scikitLearn = kv[1]
     of "NIM": result.nim = kv[1]
     of "NIMONY": result.nimony = kv[1]
     of "NIMONY_DATE": result.nimonyDate = kv[1]
@@ -562,6 +567,52 @@ template nbFigure*(tcaption: string, body: untyped) =
     body
   nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
 
+proc declares(line, name: string): bool =
+  ## Whether a line without indentation starts the declaration of `name`, or starts with `name` itself.
+  var rest = line
+  for word in ["proc ", "func ", "template ", "macro ", "iterator ", "let ", "const ", "var ", "type "]:
+    if line.startsWith(word):
+      rest = line[word.len .. ^1]
+      break
+  rest.startsWith(name) and (rest.len == name.len or rest[name.len] notin IdentChars or name[^1] notin IdentChars)
+
+proc declaration(lines: seq[string]; name, file: string): string =
+  ## A declaration of a Nim file, as it is written there, with the lines indented under it.
+  var i = 0
+  while i < lines.len and not lines[i].declares(name): inc i
+  doAssert i < lines.len, "codeOf: " & file & " has no " & name
+  result = lines[i]
+  for j in i + 1 ..< lines.len:
+    if lines[j].len > 0 and lines[j][0] notin {' ', ')', ']', '}'}: break
+    result.add "\n" & lines[j]
+  result = result.strip(leading = false)
+
+proc codeFrom*(notebook, file: string; names: varargs[string]): string =
+  ## What `codeOf` gives, for the notebook at the path `notebook`.
+  let data = notebook.parentDir / "data" / notebook.splitFile.name / file
+  let full = if file.len == 0: notebook elif fileExists(data): data else: repoDir / file
+  doAssert fileExists(full), "codeOf: no file " & file
+  let path = full.relativePath(repoDir).replace('\\', '/')
+  let lines = readFile(full).splitLines
+  var parts: seq[string] = @[]
+  for name in names: parts.add declaration(lines, name, path)
+  let where = if file.len == 0: "In the notebook of this page" else: "In"
+  &"\n{where} [`{path.extractFilename}`]({repoUrl}/blob/main/{path}):\n\n```nim\n" & parts.join("\n\n") & "\n```\n"
+
+template codeOf*(file: string; names: varargs[string]): string =
+  ## Declarations of a Nim file as Markdown: a link to the file and their code, read when the page
+  ## is built, so it is the code that ran. `file` is in the post's data folder, or a path from the
+  ## root of the repository; `""` is the notebook itself. A name is a procedure, a type or a value
+  ## declared at the start of a line.
+  codeFrom(nb.doc.thisFile.string, file, names)
+
+template nbHowMade*(ttext: string) =
+  ## The fold under an interesting picture that says how it was made (Pietro, 25 December 2026):
+  ## Markdown with the steps in words, the code (`codeOf`) and the references. A picture of
+  ## `nbFigure` shows its code already.
+  nbFold "How this picture was made":
+    nbText ttext
+
 newNbBlock(NbShown):
   code: string
   printed: string
@@ -793,7 +844,8 @@ proc devlogPosts*(): seq[Post] =
     if kind != pcFile or not path.endsWith(".nim") or path.splitFile.name == "index": continue
     let p = readPost(path)
     if p.slug.len > 0: result.add p
-  result.sort(proc (a, b: Post): int = cmp((b.day.format("yyyyMMdd"), b.letter), (a.day.format("yyyyMMdd"), a.letter)))
+  result.sort(proc (a, b: Post): int =
+    cmp((b.day.format("yyyyMMdd"), b.letter.len, b.letter), (a.day.format("yyyyMMdd"), a.letter.len, a.letter)))   # AA comes after Z
   for i in 1 ..< result.len:
     doAssert result[i].letter.len > 0 and (result[i].date, result[i].letter) != (result[i - 1].date, result[i - 1].letter),
       result[i].file & " and " & result[i - 1].file & ": two posts of " & result[i].date & " with the letter " &
@@ -802,6 +854,34 @@ proc devlogPosts*(): seq[Post] =
 func stamp*(p: Post): string =
   ## `12 Nov 2026 A`: the date and the letter that orders the posts of a day, as the cards show it.
   p.date & (if p.letter.len > 0: " " & p.letter else: "")
+
+newNbBlock(NbPostDays):
+  items: string
+  toHtml:
+    &"""<ol class="days" aria-label="The posts, day by day">{blk.items}</ol>"""
+
+proc addPostDays*(nb: var Nb, posts: seq[Post]) =
+  var items = ""
+  var i = posts.high               # the posts come newest first, a timeline goes the other way
+  while i >= 0:
+    let day = posts[i].day
+    if i < posts.high:
+      let quiet = (day - posts[i + 1].day).inDays - 1
+      if quiet > 0: items.add "<li class=\"quiet\">" & (if quiet == 1: "a day" else: $quiet & " days") & " without a post</li>"
+    var tiles = ""
+    var n = 0
+    while i >= 0 and posts[i].day == day:
+      let p = posts[i]
+      tiles.add &"""<a class="kind-tile {p.kind}" href="{p.slug}/" title="{esc(p.title)}" aria-label="{esc(p.title)}, {p.kind}">{esc(p.letter)}</a>"""
+      inc n
+      dec i
+    items.add &"""<li><span class="day">{posts[i + 1].date}<b>{n}</b></span><span class="tiles">{tiles}</span></li>"""
+  nb.add newNbPostDays(items = items)
+
+template nbPostDays*(tposts: seq[Post]) =
+  ## The posts as a timeline, for the devlog page: a row per day, the oldest first, and a tile per
+  ## post with its letter, in the colour of its kind and a link to it. Days without a post are one line.
+  nb.addPostDays(tposts)
 
 # -------------------------------------------------------------------------------------- the page
 
@@ -1016,9 +1096,10 @@ func pageFooter(blk: JsonNode, nb: Nb): string =
     (if source.len > 0: &""" from <a href="{repoUrl}/blob/main/{source}">{source}</a>.""" else: ".") & "</p>" &
     &"<p>Measured against the <a href=\"{arrayApiUrl}{pin.arrayApi}/\">Array API standard</a> {pin.arrayApi} and " &
     &"NumPy {pin.numpy}, on Nim {pin.nim} and <a href=\"{nimonyUrl}/tree/{pin.nimony}\">Nimony</a> at " &
-    &"<code>{pin.shortNimony}</code> ({pin.nimonyDate}).</p>" &
+    &"<code>{pin.shortNimony}</code> ({pin.nimonyDate}). Programs written with it are measured against " &
+    &"scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}.</p>" &
     "<p>nimarray is an independent experiment by Pietro Peterlongo with Claude. It is not affiliated with " &
-    "the Consortium for Python Data API Standards, NumPy or the Nim project.</p>" &
+    "the Consortium for Python Data API Standards, NumPy, SciPy, scikit-learn or the Nim project.</p>" &
     nb.doc.context{"built_html"}.getStr &
     (if highlighted.len == 0: "" else:
       """<details class="fold source"><summary>Show the nimib source of this page</summary>""" &

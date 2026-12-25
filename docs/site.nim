@@ -1,7 +1,7 @@
 ## The data the living pages share: the roadmap (`docs/data/roadmap.json`). Pages read it here,
 ## so the home page, the roadmap and the side quests always agree. The coverage map joins it with the reference
 ## (step `reference` of the roadmap).
-import std/[json, os, strutils]
+import std/[json, os, strutils, tables]
 import blocks
 
 type
@@ -11,6 +11,7 @@ type
     doneWhen*: string   ## the test the step must pass, or ""
     owner*: string      ## the thread that claimed the step, or ""
     needs*: seq[string] ## the steps of the phases that must be done first (a step's or a side quest's)
+    beside*: string     ## a side quest with a post: the id of the phase it ran beside
     next*: int          ## a side quest: its place in the short list of the next ones, or 0
     status*: Status
   Stretch* = object
@@ -74,7 +75,7 @@ proc toPhase(p: JsonNode): Phase =
     result.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
                           post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
                           doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr,
-                          next: s{"next"}.getInt)
+                          beside: s{"beside"}.getStr, next: s{"next"}.getInt)
     for n in s{"needs"}.getElems: result.steps[^1].needs.add n.getStr
   for o in p{"order"}.getElems:
     result.order.add Stretch(title: o["title"].getStr, why: o{"why"}.getStr,
@@ -87,6 +88,20 @@ proc loadRoadmap*(): seq[Phase] =
 proc loadAlong*(): Phase =
   ## The side quests (`along` in roadmap.json): steps beside the phases, never in their way.
   toPhase(parseFile(dataDir / "roadmap.json")["along"])
+
+proc postPhases*(): Table[string, string] =
+  ## The phase of every post, by its slug: the one its step belongs to on the roadmap or, for a side
+  ## quest, the one it ran beside (`beside` in roadmap.json).
+  let phases = loadRoadmap()
+  for p in phases:
+    for s in p.steps:
+      if s.post.len > 0: result[s.post] = p.id
+  for s in loadAlong().steps:
+    if s.post.len == 0: continue
+    var known = false
+    for p in phases: known = known or p.id == s.beside
+    doAssert known, "roadmap.json: " & s.id & " has a post, so it needs `beside`: the id of the phase it ran beside"
+    result[s.post] = s.beside
 
 proc loadMilestones*(): seq[Milestone] =
   ## The milestones of the roadmap (`milestones` in roadmap.json), or none.

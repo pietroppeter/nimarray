@@ -46,9 +46,13 @@ type
     whole*: int
     args*: seq[RefArg]
     expected*: RefArray
+    ## A whole program, such as a fit, has several answers, each with a name: a case has these, or
+    ## `expected`, never both (tools/fits.py writes them, `answer` reads one).
+    answers*: seq[RefArg]
 
   RefFile* = object
     numpy*: string
+    scipy*, scikitLearn*: string   ## empty in a file that holds NumPy's answers alone
     function*: string
     cases*: seq[RefCase]
     problems*: seq[string]   ## lines the reader did not understand
@@ -397,16 +401,17 @@ proc parseArray(words: seq[string]; first: int; ok: var bool): RefArray =
 
 proc emptyCase(function: string): RefCase =
   RefCase(function: function, label: "", tol: 0, whole: 0, args: @[],
-          expected: RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]))
+          expected: RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]), answers: @[])
 
 proc emptyArg(name, kind: string): RefArg =
   RefArg(name: name, kind: kind, arr: RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]),
          intValue: 0, floatValue: 0.0, imagValue: 0.0, boolValue: false, ints: @[], str: "")
 
 proc parseReference*(text: string): RefFile =
-  ## Reads the text of one file of reference/values/. A line it does not understand is a
+  ## Reads the text of one file: NumPy's (reference/values/), or scikit-learn's and SciPy's
+  ## (reference/scikit_learn/, reference/scipy/). A line it does not understand is a
   ## problem, never skipped in silence.
-  result = RefFile(numpy: "", function: "", cases: @[], problems: @[])
+  result = RefFile(numpy: "", scipy: "", scikitLearn: "", function: "", cases: @[], problems: @[])
   var current = emptyCase("")
   var open = false
   var number = 0
@@ -420,6 +425,10 @@ proc parseReference*(text: string): RefFile =
       good = good and words[1] == "1"
     elif head == "numpy" and good:
       result.numpy = words[1]
+    elif head == "scipy" and good:
+      result.scipy = words[1]
+    elif head == "scikit-learn" and good:
+      result.scikitLearn = words[1]
     elif head == "function" and good:
       result.function = words[1]
     elif head == "case" and good:
@@ -453,6 +462,19 @@ proc parseReference*(text: string): RefFile =
       current.args.add arg
     elif head == "out" and open:
       current.expected = parseArray(words, 1, good)
+      if current.answers.len > 0: good = false
+      if good: result.cases.add current
+      open = false
+    elif head == "answer" and open:
+      var arg = emptyArg(if good: words[1] else: "", "array")
+      if words.len == 4 and words[2] == "str":
+        arg.kind = "str"
+        arg.str = words[3]
+      else:
+        arg.arr = parseArray(words, 2, good)
+      current.answers.add arg
+    elif line == "end" and open:
+      good = current.answers.len > 0
       if good: result.cases.add current
       open = false
     else:
@@ -480,6 +502,18 @@ proc arg*(c: RefCase; name: string): RefArg =
   else: result = emptyArg(name, "none")
 
 proc arrayArg*(c: RefCase; name: string): RefArray = arg(c, name).arr
+
+proc answer*(c: RefCase; name: string): RefArray =
+  ## The answer called `name`, of a case that has several; an array with no dtype when there is none.
+  result = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
+  for a in c.answers:
+    if a.name == name: result = a.arr
+
+proc answerText*(c: RefCase; name: string): string =
+  ## The answer called `name` when it is a word, such as why a fit stopped; empty when there is none.
+  result = ""
+  for a in c.answers:
+    if a.name == name: result = a.str
 
 # ---------------------------------------------------------------------------------------------
 # the comparison
@@ -574,3 +608,23 @@ proc compare*(c: RefCase; got: RefArray): Verdict =
     result.ok = false
     if result.differing > result.messages.len:
       result.messages.add where & ": " & $result.differing & " of " & $result.elements & " elements differ"
+
+proc apart*(got, want: RefArray): float =
+  ## How far two answers of an optimiser are from each other: the largest difference between their
+  ## numbers, over the largest number of `want`. An optimiser gives all its numbers together, so
+  ## they are measured together: a coefficient near zero is not asked for more digits than its
+  ## neighbours. `farUlp` when a dtype or a shape is another, or a number is not finite.
+  if got.dtype != want.dtype or got.shape != want.shape or not isFloatDtype(want.dtype) or
+     got.f.len != want.f.len: return farUlp
+  result = 0.0
+  var top = 0.0
+  var k = 0
+  while k < want.f.len:
+    let d = got.f[k] - want.f[k]
+    if d - d != 0.0: return farUlp
+    if d > result: result = d
+    if -d > result: result = -d
+    if want.f[k] > top: top = want.f[k]
+    if -want.f[k] > top: top = -want.f[k]
+    k = k + 1
+  if top > 0.0: result = result / top

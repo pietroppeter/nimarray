@@ -354,6 +354,34 @@ After 200 turns: **{share(printedTurns[1])}%**. The magnet has fallen apart into
 nbSvg(slicesPicture(@[("As printed: all arrows at once", printedRun), ("Repaired: one colour of a chessboard, then the other", halvesRun)]),
   &"One layer of a cube of {side} by {side} by {side}, in nimarray. A filled tile is an arrow up, an empty one is down. Under each: how many pairs of neighbours, in the whole cube, agree. Top row: from noise to a chessboard, and one turn later every tile has changed to its opposite. Bottom row: same start, same random numbers, and the arrows gather in regions.")
 
+nbHowMade """
+Three steps: make the cube, turn it, and draw one layer of it.
+
+**1. The cube and its turns.** `draw` fills a cube with random numbers from 0 to 1, and an arrow is up where the number is below a half. Every turn takes
+a new cube of random numbers and one step of the program. `Lehmer` starts from the same seed for both rows, so the start is the same and so is the luck. We keep the start and two later
+turns of each.
+""" & codeOf("", "chance", "printedRun", "halvesRun") & """
+
+`transition` is above the picture, `transitionInHalves` a little below it. The random numbers come from a generator of one multiplication, small enough
+to write in Fortran too, so that both languages get the same ones:
+""" & codeOf("ising.nim", "Lehmer", "lehmer", "draw") & """
+
+**2. The number under each layer.** `roll` moves the cube by one step along an axis, so each arrow lies on its neighbour, and `==` compares all the pairs at once. The cube has no edges: the last
+arrow is a neighbour of the first.
+""" & codeOf("ising.nim", "alikePairs") & codeOf("", "percent") & """
+
+**3. The picture.** `cube[0, _, _]` is the first layer, 24 by 24 bools. The picture is SVG, written as text by the page when it is built: a filled tile is a small rectangle, and tiles that touch in a row
+become one, to keep the text short.
+""" & codeOf("pictures.nim", "sliceOf", "slicesPicture") & """
+
+**References**
+
+- The program: section C.13.2.3 of [the Fortran 90 standard](https://wg5-fortran.org/N001-N1100/N692.pdf).
+- The repair, one colour of the chessboard and then the other: Norman Margolus, [*Crystalline Computation*](https://arxiv.org/abs/comp-gas/9811002).
+- The random numbers, 16807 times the last one, modulo 2³¹ − 1: Stephen Park and Keith Miller, [*Random number generators: good ones are hard to find*](https://doi.org/10.1145/63039.63042), 1988.
+- The shape of the tiles: [paths in SVG](https://www.w3.org/TR/SVG2/paths.html).
+"""
+
 nbText: """
 Why? "All at the same moment" is the trap. Think of two neighbours that disagree, one up and one down, both at odds with most of the arrows around them. Each
 decides to change, at the same moment as the other: they disagree again. A chessboard, where *everybody* disagrees with everybody, turns into its negative at every turn, for ever.
