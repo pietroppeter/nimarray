@@ -17,7 +17,7 @@ text into changes.
 
 - The YAML says which page (`page`, its URL), which notebook builds it (`source`, a path
   in the repository), which `version` was read, the `commit` it was built from (`/4`), and how
-  many `comments` there are. The version is the number of commits that changed the source (`12+`:
+  many `comments` there are. The page shows the version as *Page revision N*: it is the number of commits that changed the source (`12+`:
   built from uncommitted changes; 7 hex characters: built outside git). Check that the
   count matches the `## n.` sections: a long paste can arrive cut short, and the count is how you
   notice. If it does not match, say so.
@@ -31,13 +31,13 @@ text into changes.
   - `Remove` (`Cut` in exports of version 3 and before): remove the quoted text and mend the
     sentence around it.
   A `/3` to `/5` export may still hold one of these, from a comment written on an older version.
-- `From version 7 (commit a1b2c3d).` under a heading (`/5`): the comment was written on an older
+- `From page revision 7 (commit a1b2c3d).` (`From version 7` in older exports) under a heading (`/5`): the comment was written on an older
   version than the export's, and kept in the browser (History's **Export** or **Export
   everything**). Check it before you apply it: see step 2.
 - `> quote` is the exact text the reader selected, as the page shows it, whitespace collapsed.
   `Around it: “…before ⟦quote⟧ after…”` gives the words around it, to tell apart a quote found
   more than once. `(#id)` is the anchor of the heading the quote is under.
-- `Screenshots: review-v2-3-1.jpg, ...` names images that go with the export: the reviewer
+- `Screenshots: review-r2-3-1.jpg, ...` (`review-v2-...` in older exports) names images that go with the export: the reviewer
   pastes the text, then attaches each image (copied with *Copy image* in the export, or from
   the phone's photos), in the same message or the next ones. Look at them before changing
   anything: they often show what the words can't (a layout, a zoom, a colour). If they are
@@ -53,7 +53,7 @@ When the export has a `commit`, first see what changed in the source since it wa
 `git log --oneline <commit>..HEAD -- <source>` and `git diff <commit> -- <source>`. A comment
 on text that changed since may already be done, or need reading again.
 
-A comment from an older version (`From version N`, or an export whose `version` is older than
+A comment from an older version (`From page revision N`, `From version N`, or an export whose `version` is older than
 the page's) needs checking before it is applied, because the page moved on since:
 
 - Diff from the comment's own commit when it has one (`git diff <its commit> -- <source>`),
@@ -81,7 +81,7 @@ The quote is rendered text, not source. Search the notebook for it, and expect:
 ## 3. Make the changes
 
 Change the notebook named in `source`. There are no versions to keep: git keeps them, and the
-commit that holds the changes is the page's next version (its comments start empty).
+commit that holds the changes is the page's next revision (its comments start empty).
 
 A dated devlog post takes review comments like any page: a correction asked in a review is one
 of the edits a post accepts after its date. If a comment asks for something that changes what

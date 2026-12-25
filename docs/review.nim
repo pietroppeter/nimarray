@@ -1,6 +1,8 @@
 ## The review mode of a page: open it with **✎ Review**, select text, comment on it, and export
 ## the comments for a coding agent. One module for now, with its blocks, its styles and its
 ## script (`assets/review.js`), so it can move to nimib as it is.
+## Copied from tabelline and changed here: a reader sees *Page revision*, not *Version*, and a page
+## can name its library (AGENTS.md, *Review mode*).
 import std/[json, os, osproc, strutils, strformat, times, hashes]
 import nimib
 import theme
@@ -140,10 +142,11 @@ proc gitVersion*(file: string): ReviewVersion =
       return reviewVersion(log.strip.splitLines, dirty = status.strip.len > 0)
   reviewVersion([], source = (if fileExists(file): readFile(file) else: file))
 
-func reviewTag*(page, title, source: string, v: ReviewVersion): string =
+func reviewTag*(page, title, source: string, v: ReviewVersion, library = ""): string =
   ## The settings the script reads: an empty `<div id="review">` with them as data attributes.
+  let written = if library.len > 0: &" data-library=\"{esc(library)}\"" else: ""
   &"""<div id="review" hidden data-page="{esc(page)}" data-title="{esc(title)}" data-source="{esc(source)}" """ &
-    &"""data-version="{esc(v.number)}" data-commit="{esc(v.commit)}" data-updated="{esc(v.updated)}"></div>"""
+    &"""data-version="{esc(v.number)}" data-commit="{esc(v.commit)}" data-updated="{esc(v.updated)}"{written}></div>"""
 
 newNbBlock(NbReview):
   page: string
@@ -152,9 +155,10 @@ newNbBlock(NbReview):
   number: string
   commit: string
   updated: string
+  library: string    ## the library and its version, or ""
   script: string     ## the script's address, or "" to inline it
   toHtml:
-    reviewTag(blk.page, blk.title, blk.source, ReviewVersion(number: blk.number, commit: blk.commit, updated: blk.updated)) &
+    reviewTag(blk.page, blk.title, blk.source, ReviewVersion(number: blk.number, commit: blk.commit, updated: blk.updated), blk.library) &
       (if blk.script.len > 0: &"""<script src="{esc(blk.script)}" defer></script>"""
        else: "<script>\ndocument.addEventListener('DOMContentLoaded', function () {\n" & reviewJs & "});\n</script>")
 
@@ -176,7 +180,8 @@ proc reviewSettings*(file, root: string, title: string, page = "", source = ""):
                else: file.extractFilename
   ReviewSettings(page: (if page.len > 0: page else: source), source: source, title: title)
 
-proc review*(nb: var Nb, page = "", title = "", source = "", script = "", css = true) =
+proc review*(nb: var Nb, page = "", title = "", source = "", script = "", css = true,
+             library = "") =
   ## See `nbReview`. `css = false` leaves the styles out, for a site that puts `reviewCss` in
   ## its shared style sheet.
   let file = nb.doc.thisFile.string
@@ -186,17 +191,19 @@ proc review*(nb: var Nb, page = "", title = "", source = "", script = "", css = 
   if css:
     nb.doc.context["stylesheet"] = %(nb.doc.context["stylesheet"].getStr & "\n<style>\n" & reviewCss & "</style>")
   nb.add newNbReview(page = s.page, title = s.title, source = s.source,
-                     number = v.number, commit = v.commit, updated = v.updated, script = script)
+                     number = v.number, commit = v.commit, updated = v.updated,
+                     library = library, script = script)
 
-template nbReview*(tpage = "", ttitle = "", tsource = "", tscript = "") =
+template nbReview*(tpage = "", ttitle = "", tsource = "", tscript = "", tlibrary = "") =
   ## The review mode on this page. Reading is the default: the page shows its version, from git
-  ## (*Version 12 · updated 10 Nov 2026*), under its lede or title, and **✎ Review** beside it,
+  ## (*Page revision 12 · edited 10 Nov 2026*), under its lede or title, and **✎ Review** beside it,
   ## which opens and closes the review mode. With no arguments, everything comes from the
   ## notebook: its source file (named in the export, and the key the comments are kept under in
   ## the browser), its title and its version. `tpage` keeps the key when the file is renamed;
   ## `tscript` is the address of a shared `review.js`: empty, the script is inlined and the page
-  ## stays one file.
-  nb.review(tpage, ttitle, tsource, tscript)
+  ## stays one file. `tlibrary`, such as `"nimarray 0.1.0"`, adds *Written for nimarray 0.1.0*:
+  ## empty, nothing is shown.
+  nb.review(tpage, ttitle, tsource, tscript, library = tlibrary)
 
 newNbBlock(NbVersion):
   toHtml:

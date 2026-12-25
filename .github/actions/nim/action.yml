@@ -1,0 +1,40 @@
+name: Nim
+description: Installs Nim from nim-lang.org or, when that site does not answer, from GitHub.
+# The fallback is the nightly built from the very commit of the release's tag, so it is the same
+# compiler. No checksum is published beside it: the one below was computed when it was added.
+# When NIM moves in reference/PIN, move `nightly` and `sha256` too: the nightly's tag ends with
+# the commit of the release (git ls-remote --tags https://github.com/nim-lang/Nim 'v2.4*').
+inputs:
+  nim-version:
+    description: The version, as in reference/PIN
+    required: true
+  repo-token:
+    description: The token setup-nim-action asks GitHub with
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: site
+      uses: jiro4989/setup-nim-action@v2
+      continue-on-error: true
+      with:
+        nim-version: ${{ inputs.nim-version }}
+        repo-token: ${{ inputs.repo-token }}
+
+    - name: Nim from GitHub
+      if: steps.site.outcome == 'failure'
+      shell: bash
+      env:
+        version: ${{ inputs.nim-version }}
+        nightly: 2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9   # v2.4.4
+        sha256: 8b6b8f7c633d2dd90051dbf22ab3b7cbac24a59d33dcf9a6426dceac2ac4ecd2
+      run: |
+        echo "::warning::Nim $version could not be installed from nim-lang.org: taking it from GitHub"
+        archive="$RUNNER_TEMP/nim.tar.xz"
+        curl -sSfL --retry 5 --retry-all-errors -o "$archive" \
+          "https://github.com/nim-lang/nightlies/releases/download/$nightly/nim-$version-linux_x64.tar.xz"
+        echo "$sha256  $archive" | sha256sum -c
+        tar -xJf "$archive" -C "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/nim-$version/bin" >> "$GITHUB_PATH"
+        echo "$HOME/.nimble/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/nim-$version/bin/nim" -v | head -1 | grep -F "$version"
