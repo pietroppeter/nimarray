@@ -139,3 +139,10 @@
   decision: "Three of Claude's picks go under his own list, marked as Claude's: the optimiser beside SciPy's, the proofs that run, the line that learns."
   kind: review
   weight: chose
+- at: 2026-12-25 23:21
+  phase: 6
+  about: look
+  context: "The release post grows a snow crystal with the library, and the release came out on Christmas day."
+  decision: "The snowflake is the emoji of the library, on the site, the README and the release post."
+  kind: design
+  weight: own

@@ -434,7 +434,7 @@ Right now it is evolving a lot, so it is not easy to contribute code.
 
 To start, there is the [user guide](../../guide/), whose examples run in the page, and [Coming from NumPy](../../guide/#coming-from-numpy), on what is spelled differently.
 
-And if you grow a snowflake you like, pass its text on: it grows the same one for everybody. Merry Christmas! ❄
+And if you grow a snowflake you like, pass its text on: it grows the same one for everybody. From today the snowflake is also nimarray's emoji. Merry Christmas! ❄
 """
 
 nbText: """
