@@ -1,9 +1,9 @@
 ## Expressions that a loop could get wrong, for the post *A plugin that knows arrays*. measure.sh runs it
-## without the plugin and with it (-d:joined): the two must print the same, but for the last line.
+## without the plugin, with it asked for, and with it on by default (-d:counted): the three must print the
+## same, but for the last line.
 import nimarray
-when defined(joined):
-  import onepass
-  oneLoop()
+import operands
+when defined(counted): from nimarray/onepass import joinedLoops, stepByStep
 when defined(nimony): import std/syncio
 include nimarray/compat/canfail
 
@@ -25,6 +25,45 @@ proc failing(a, b: Array) {.canFail.} =
   when failuresCanBeCaught:
     try: echo a * 2.0 + b * a
     except ArrayError as e: echo "  ", e.msg
+
+proc doubled(x: Array): Array {.canFail.} =
+  ## Not a function of the library: it changes its argument.
+  x *= 2.0
+  result = x
+
+proc withDefault(x: Array; y: Array = asarray(@[1.0]) * 2.0 + 1.0): Array {.canFail.} = y - x * 0.5
+
+proc generic[T](x: Array; v: seq[T]): Array {.canFail.} = x * float(v.len) + x
+
+proc others(a, b, c: Array) {.canFail.} =
+  echo "a call that changes an array"
+  let x = copy(a)
+  echo "  ", x * b + doubled(x)
+  echo "  ", x + doubled(x) * b
+  echo "  ", (x * b + c) * 3.0 - doubled(x)
+  echo "in other places"
+  echo "  ", withDefault(a), " ", generic(a, @[1, 2]), " ", generic(a, @[0.5])
+  var y = copy(a)
+  var turns = 0
+  while toBool(any(y * 0.5 + 1.0 > 2.0)):
+    y = y * 0.5 - 0.25
+    turns = turns + 1
+  echo "  ", y, " after ", turns
+  let half = proc (v: Array): Array {.canFail.} = v * 0.5 + 1
+  echo "  ", half(a)
+  echo "  ", (if ndim(a) == 1: a * b + c else: a), " ", [a * b + c, a][0]
+  echo "  ", mean(a * b + c) * a + exp(-(a ^ 2)) / 2, " ", (a * b + c)[a * 2.0 - 1.0 > 0.0]
+  y[1 .. 2] = y[0 .. 1] * 2.0 + y[2 .. 3]
+  y += y * 2.0 + a
+  echo "  ", y
+  echo "the program's own names"
+  echo "  ", (Money(cents: 3) + Money(cents: 4) * 2).cents, " ", match(1, 2), " ", fits(1, 2), " ", noMatch()
+  echo "every function"
+  let p = abs(a) + 0.5
+  echo "  ", sin(p) * cos(p) + tanh(p), " ", log(p) - log1p(p) * expm1(p), " ", sqrt(square(p) + negative(p) / 3)
+  echo "infinities, NaN, minus zero"
+  let odd = asarray(@[Inf, -Inf, NaN, -0.0, 0.0, 1e308])
+  echo "  ", odd * odd - odd, " ", -(odd * 0.0) + odd, " ", abs(-odd) / odd, " ", 1 / (odd * -1.0)
 
 proc main() {.canFail.} =
   let a = asarray(@[1.0, 2.0, 4.0, 8.0, -1.0, 0.5])
@@ -56,7 +95,8 @@ proc main() {.canFail.} =
   echo "in order"
   echo "  ", noted(a, "a") + noted(b, "b") * noted(c, "c")
   failing(a, b[0 .. 3])
-  when defined(joined): echo "one loop: ", joinedLoops, ", step by step: ", stepByStep
+  others a, b, c
+  when defined(counted): echo "one loop: ", joinedLoops, ", step by step: ", stepByStep
 
 when failuresCanBeCaught:
   try: main()
