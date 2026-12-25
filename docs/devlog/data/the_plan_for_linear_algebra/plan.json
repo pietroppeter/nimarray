@@ -1,0 +1,301 @@
+{
+ "about": "The steps of phase 4 and their order as this post planned them, copied from docs/data/roadmap.json so that the post does not move with it; and which step builds which name of the standard.",
+ "order": [
+  {
+   "title": "Say what a right answer is",
+   "steps": [
+    "plan-4",
+    "same-decomposition",
+    "linalg-products",
+    "first-lines"
+   ],
+   "side": [
+    "side-skewed-views"
+   ],
+   "why": "Two correct decompositions differ in signs and last digits, so the way to compare them comes before the first one is built. The products need no decomposition and are what 46 of scikit-learn's own tests wait for. What a user types first is settled now, before more programs are written."
+  },
+  {
+   "title": "The decompositions, and what a fast one adds",
+   "steps": [
+    "linalg-factor",
+    "linalg-solve",
+    "wide-product",
+    "borrowing"
+   ],
+   "side": [
+    "side-few-numbers",
+    "side-settle-faster"
+   ],
+   "why": "The singular values and the eigenvectors of a symmetric table come first, because scikit-learn calls them most; systems share nothing with them and run beside. A plain decomposition does not wait for what we borrow, and the question of what to borrow is better asked beside our own, with a product as wide as the processor."
+  },
+  {
+   "title": "Use them",
+   "steps": [
+    "linalg-beyond",
+    "decomposition-models",
+    "every-number"
+   ],
+   "side": [
+    "side-graphs-in-a-matrix"
+   ],
+   "why": "As in the phase before, a program says what is missing. Two models of scikit-learn stand on the decompositions, and on a least squares that the standard does not have."
+  },
+  {
+   "title": "Waves, and what turns",
+   "steps": [
+    "fft",
+    "linalg-eig"
+   ],
+   "side": [
+    "side-telephone-keys",
+    "side-picture-as-a-sound"
+   ],
+   "why": "The Fourier transforms and the eigenvalues of any table answer in complex numbers. scikit-learn hardly calls them, so they come after what it does. They share nothing with the stretch before, and can run beside it."
+  },
+  {
+   "title": "Make it fast",
+   "steps": [
+    "benchmark",
+    "benchmark-two-machines",
+    "slow-loops",
+    "fast-linalg",
+    "short-rows",
+    "largest-on-a-mac"
+   ],
+   "side": [
+    "side-seven-products",
+    "side-one-product-every-core"
+   ],
+   "why": "The benchmark and the first slow loops are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
+  },
+  {
+   "title": "Close the phase",
+   "steps": [
+    "milestone-5"
+   ],
+   "side": [],
+   "why": "The proof, and the look back."
+  }
+ ],
+ "steps": [
+  {
+   "id": "plan-4",
+   "title": "The plan for phase 4",
+   "kind": "plan",
+   "done": false
+  },
+  {
+   "id": "same-decomposition",
+   "title": "When are two decompositions the same?",
+   "kind": "research",
+   "done": false
+  },
+  {
+   "id": "linalg-products",
+   "title": "Products, norms and what needs no decomposition",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "first-lines",
+   "title": "What a user types first",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "side-skewed-views",
+   "title": "A diagonal, and other skewed views",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "linalg-factor",
+   "title": "QR, eigenvalues and singular values",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "linalg-solve",
+   "title": "Solving a linear system",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "wide-product",
+   "title": "A matrix product as wide as the processor",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "borrowing",
+   "title": "What to borrow for linear algebra, and how",
+   "kind": "research",
+   "done": false
+  },
+  {
+   "id": "side-few-numbers",
+   "title": "A picture in few numbers",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "side-settle-faster",
+   "title": "Settle faster",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "linalg-beyond",
+   "title": "A triangle, a least squares, and who asks for them",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "decomposition-models",
+   "title": "Two models that stand on a decomposition",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "every-number",
+   "title": "A function of one number, for a whole array",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "side-graphs-in-a-matrix",
+   "title": "Graphs in a matrix",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "fft",
+   "title": "Fourier transforms",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "linalg-eig",
+   "title": "The eigenvalues of any table",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "side-telephone-keys",
+   "title": "Which keys were pressed?",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "side-picture-as-a-sound",
+   "title": "A picture as a sound",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "benchmark",
+   "title": "How fast is nimarray beside NumPy?",
+   "kind": "tooling",
+   "done": true
+  },
+  {
+   "id": "benchmark-two-machines",
+   "title": "The benchmark on a Mac, and with Arraymancer",
+   "kind": "tooling",
+   "done": true
+  },
+  {
+   "id": "slow-loops",
+   "title": "The slow loops that need nothing borrowed",
+   "kind": "build",
+   "done": true
+  },
+  {
+   "id": "fast-linalg",
+   "title": "The fast versions, borrowed",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "short-rows",
+   "title": "Short rows, and the other dtypes in a browser",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "largest-on-a-mac",
+   "title": "The largest number, quickly with both compilers",
+   "kind": "build",
+   "done": false
+  },
+  {
+   "id": "side-seven-products",
+   "title": "Seven products instead of eight",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "side-one-product-every-core",
+   "title": "One product, every core",
+   "kind": "side",
+   "done": false
+  },
+  {
+   "id": "milestone-5",
+   "title": "Milestone M5, and a look back at phase 4",
+   "kind": "plan",
+   "done": false
+  }
+ ],
+ "names": {
+  "linalg-products": [
+   "matmul",
+   "matrix_transpose",
+   "tensordot",
+   "vecdot",
+   "outer",
+   "cross",
+   "trace",
+   "diagonal",
+   "vector_norm",
+   "matrix_norm",
+   "matrix_power"
+  ],
+  "linalg-solve": [
+   "solve",
+   "inv",
+   "det",
+   "slogdet",
+   "cholesky"
+  ],
+  "linalg-factor": [
+   "qr",
+   "eigh",
+   "eigvalsh",
+   "svd",
+   "svdvals",
+   "pinv",
+   "matrix_rank"
+  ],
+  "linalg-eig": [
+   "eig",
+   "eigvals"
+  ],
+  "fft": [
+   "fft",
+   "ifft",
+   "fftn",
+   "ifftn",
+   "rfft",
+   "irfft",
+   "rfftn",
+   "irfftn",
+   "hfft",
+   "ihfft",
+   "fftfreq",
+   "rfftfreq",
+   "fftshift",
+   "ifftshift"
+  ]
+ }
+}
