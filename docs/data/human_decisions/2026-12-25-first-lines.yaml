@@ -1,0 +1,10 @@
+# The first lines a user types.
+- at: 2026-12-25 18:39
+  phase: 4
+  about: functions
+  context: "Seven awkward lines of a first program, each shown before and after, with how other libraries write it. The open point was `like = x`: the dtype and the backend of x, where NumPy's `like=` leaves the dtype alone."
+  decision: "Accepted as built: plain brackets for every list, `like` as the dtype and the backend, no number that becomes an array by itself."
+  kind: design
+  weight: ok
+  toward: familiar
+  record: "0094"

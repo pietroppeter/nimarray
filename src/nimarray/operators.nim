@@ -101,7 +101,7 @@ proc `+`*(x1, x2: Operand): Array {.canFail.} =
   ## `add`, as an operator: `a + b`, `a + 1`, `0.5 + a`. A number takes the array's dtype.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3], dtInt8)
+  ## let a = asarray([1, 2, 3], dtInt8)
   ## echo a + a, " ", a + 1, " ", dtype(a + 1)
   ## echo 0.5 + a, " ", dtype(0.5 + a)
   ## echo fails(a + 300)
@@ -139,7 +139,7 @@ proc `-`*(x1, x2: Operand): Array {.canFail.} =
   ## `subtract`, as an operator; with one array, `negative`.
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
+  ## let a = asarray([1.0, 2.0])
   ## echo a - a, " ", 1 - a, " ", -a
   ## ```
   ## ```text
@@ -176,7 +176,7 @@ proc `*`*(x1, x2: Operand): Array {.canFail.} =
   ## `multiply`, as an operator: element by element. The matrix product is `∙`.
   ##
   ## ```nim
-  ## let a = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
+  ## let a = asarray([[1.0, 2.0], [3.0, 4.0]])
   ## echo a * a, " ", 2 * a
   ## ```
   ## ```text
@@ -210,9 +210,9 @@ proc `/`*(x1, x2: Operand): Array {.canFail.} =
   ## `divide`, as an operator. Integers divided by integers give floats (`float64`).
   ##
   ## ```nim
-  ## let a = asarray(@[1.0, 2.0])
+  ## let a = asarray([1.0, 2.0])
   ## echo a / (a + a), " ", a / 4, " ", 1 / a
-  ## echo asarray(@[1, 2]) / 2
+  ## echo asarray([1, 2]) / 2
   ## ```
   ## ```text
   ## [0.5, 0.5] [0.25, 0.5] [1.0, 0.5]
@@ -270,7 +270,7 @@ proc `//`*(x1, x2: Array): Array {.canFail.} =
   ## Nim's `div`, which rounds towards zero: `-7 div 2` is -3, and `-7 // 2` here is -4.
   ##
   ## ```nim
-  ## echo asarray(@[7, -7]) // 2, " ", 7 // asarray(@[2, -2])
+  ## echo asarray([7, -7]) // 2, " ", 7 // asarray([2, -2])
   ## ```
   ## ```text
   ## [3, -4] [3, -4]
@@ -294,7 +294,7 @@ proc `%`*(x1, x2: Array): Array {.canFail.} =
   ## not Nim's `mod`, which has the sign of the dividend: `-7 mod 3` is -1, and `-7 % 3` here is 2.
   ##
   ## ```nim
-  ## echo asarray(@[7, -7]) % 3, " ", 7 % asarray(@[3, -3])
+  ## echo asarray([7, -7]) % 3, " ", 7 % asarray([3, -3])
   ## ```
   ## ```text
   ## [1, 2] [1, -2]
@@ -336,10 +336,10 @@ proc `^`*(x1, x2: Array): Array {.canFail.} =
   ## in NumPy. An integer to a negative power fails: write `x ^ -1.0`.
   ##
   ## ```nim
-  ## let x = asarray(@[1.0, 2.0, 3.0])
+  ## let x = asarray([1.0, 2.0, 3.0])
   ## echo x ^ 2, " ", 2 * x ^ 2, " ", 2 ^ x
   ## echo -x ^ 2, " ", -(x ^ 2)
-  ## echo asarray(@[1, 2, 3]) ^ 2, " ", asarray(@[1, 2, 4]) ^ -1.0
+  ## echo asarray([1, 2, 3]) ^ 2, " ", asarray([1, 2, 4]) ^ -1.0
   ## ```
   ## ```text
   ## [1.0, 4.0, 9.0] [2.0, 8.0, 18.0] [2.0, 4.0, 8.0]
@@ -377,8 +377,8 @@ proc `==`*(x1, x2: Array): Array {.canFail.} =
   ## `sharesMemory`; whether every pair is equal, `toBool(all(a == b))`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
-  ## echo a == asarray(@[1, 0, 3]), " ", a == 2, " ", a != 2
+  ## let a = asarray([1, 2, 3])
+  ## echo a == asarray([1, 0, 3]), " ", a == 2, " ", a != 2
   ## echo toBool(all(a == a))
   ## ```
   ## ```text
@@ -409,8 +409,8 @@ proc `<`*(x1, x2: Array): Array {.canFail.} =
   ## `less`, as an operator. `a > b` comes with it: Nim reads it as `b < a`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
-  ## echo a < 2, " ", a > 2, " ", 2.5 < a, " ", a < asarray(@[3, 2, 1])
+  ## let a = asarray([1, 2, 3])
+  ## echo a < 2, " ", a > 2, " ", 2.5 < a, " ", a < asarray([3, 2, 1])
   ## ```
   ## ```text
   ## [true, false, false] [false, false, true] [false, false, true] [true, false, false]
@@ -433,7 +433,7 @@ proc `<=`*(x1, x2: Array): Array {.canFail.} =
   ## `lessEqual`, as an operator. `a >= b` comes with it: Nim reads it as `b <= a`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo a <= 2, " ", a >= 2
   ## ```
   ## ```text
@@ -465,7 +465,7 @@ proc `not`*(x: Array): Array {.canFail.} =
   ## Python writes `~mask`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo not (a < 2), " ", not a
   ## ```
   ## ```text
@@ -481,7 +481,7 @@ proc `and`*(x1, x2: Array): Array {.canFail.} =
   ## fails.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo a > 1 and a < 3
   ## echo a and 1, " ", (a and 1) == 0, " ", fails(a and a == 0)
   ## ```
@@ -505,7 +505,7 @@ proc `or`*(x1, x2: Array): Array {.canFail.} =
   ## integers (the bits either has): Python writes `|`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo a < 2 or a > 2, " ", a or 4
   ## ```
   ## ```text
@@ -527,7 +527,7 @@ proc `xor`*(x1, x2: Array): Array {.canFail.} =
   ## of integers (the bits exactly one has): Python writes `^`, which here is a power.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo a < 3 xor a > 1, " ", a xor 1
   ## ```
   ## ```text
@@ -549,7 +549,7 @@ proc `shl`*(x1, x2: Array): Array {.canFail.} =
   ## strong as `*`, so `1 + a shl 2` shifts first; Python's `<<` is weaker than `+`.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## echo a shl 2, " ", 1 shl a, " ", 1 + a shl 2
   ## ```
   ## ```text
@@ -568,7 +568,7 @@ proc `shr`*(x1, x2: Array): Array {.canFail.} =
   ## stays negative.
   ##
   ## ```nim
-  ## echo asarray(@[12, 7, -7]) shr 1
+  ## echo asarray([12, 7, -7]) shr 1
   ## ```
   ## ```text
   ## [6, 3, -4]
@@ -594,8 +594,8 @@ proc `∙`*(x1, x2: Array): Array {.canFail.} =
   ## Nim: `x · w` does not compile (the compiler says it cannot call `x`).
   ##
   ## ```nim
-  ## let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
-  ## let w = asarray(@[1.0, 1.0])
+  ## let x = asarray([[1.0, 2.0], [3.0, 4.0]])
+  ## let w = asarray([1.0, 1.0])
   ## echo x ∙ w
   ## echo x ∙ w + 0.5
   ## echo x.T ∙ x ∙ w, " ", x.matmul(w)
@@ -614,7 +614,7 @@ proc maximum*(x1: Array; x2: float): Array {.canFail.} =
   ## operator: `maximum(z, 0)` is what a neural network calls ReLU. The number may come first.
   ##
   ## ```nim
-  ## echo maximum(asarray(@[-1.5, 0.5]), 0), " ", maximum(0.5, asarray(@[0, 1])), " ", minimum(asarray(@[1, 5]), 3)
+  ## echo maximum(asarray([-1.5, 0.5]), 0), " ", maximum(0.5, asarray([0, 1])), " ", minimum(asarray([1, 5]), 3)
   ## ```
   ## ```text
   ## [0.0, 0.5] [0.5, 1.0] [1, 3]
@@ -634,7 +634,7 @@ proc minimum*(x1: Array; x2: float): Array {.canFail.} =
   ## The smaller of each element and a number, as `maximum` does the larger.
   ##
   ## ```nim
-  ## echo minimum(asarray(@[1.5, 0.5]), 1), " ", minimum(2, asarray(@[1, 5]))
+  ## echo minimum(asarray([1.5, 0.5]), 1), " ", minimum(2, asarray([1, 5]))
   ## ```
   ## ```text
   ## [1.0, 0.5] [1, 2]
@@ -654,7 +654,7 @@ proc atan2*(x1: Array; x2: float): Array {.canFail.} =
   ## The angle of each point where the height or the distance to the right is one number.
   ##
   ## ```nim
-  ## echo atan2(asarray(@[0.0, 2.0]), 0) / pi
+  ## echo atan2(asarray([0.0, 2.0]), 0) / pi
   ## ```
   ## ```text
   ## [0.0, 0.5]
@@ -674,7 +674,7 @@ proc hypot*(x1: Array; x2: float): Array {.canFail.} =
   ## The long side of each right triangle where one of the others is one number.
   ##
   ## ```nim
-  ## echo hypot(asarray(@[3.0, 0.0]), 4)
+  ## echo hypot(asarray([3.0, 0.0]), 4)
   ## ```
   ## ```text
   ## [5.0, 4.0]
@@ -694,7 +694,7 @@ proc logaddexp*(x1: Array; x2: float): Array {.canFail.} =
   ## `logaddexp` where one of the two is one number.
   ##
   ## ```nim
-  ## echo logaddexp(asarray(@[0.0]), -inf)
+  ## echo logaddexp(asarray([0.0]), -inf)
   ## ```
   ## ```text
   ## [0.0]
@@ -714,7 +714,7 @@ proc copysign*(x1: Array; x2: float): Array {.canFail.} =
   ## `copysign` where one of the two is one number: `copysign(x, -1)` makes every element negative.
   ##
   ## ```nim
-  ## echo copysign(asarray(@[1.5, -2.0]), -1)
+  ## echo copysign(asarray([1.5, -2.0]), -1)
   ## ```
   ## ```text
   ## [-1.5, -2.0]
@@ -734,7 +734,7 @@ proc nextafter*(x1: Array; x2: float): Array {.canFail.} =
   ## `nextafter` where one of the two is one number: `nextafter(x, inf)` is the next float up.
   ##
   ## ```nim
-  ## echo nextafter(asarray(@[1.0]), inf)
+  ## echo nextafter(asarray([1.0]), inf)
   ## ```
   ## ```text
   ## [1.0000000000000002]
@@ -755,7 +755,7 @@ proc isin*(x1: Array; x2: int; invert: bool = false): Array {.canFail.} =
   ## `x == 3`, and `isin(3, x)` is whether 3 is one of the elements, as an array with no axis.
   ##
   ## ```nim
-  ## let x = asarray(@[1, 3, 5])
+  ## let x = asarray([1, 3, 5])
   ## echo isin(x, 3), " ", toBool(isin(3, x)), " ", toBool(isin(4, x))
   ## ```
   ## ```text
@@ -772,7 +772,7 @@ proc where*(condition, x1: Array; x2: float): Array {.canFail.} =
   ## `float64`, whole numbers `int64`.
   ##
   ## ```nim
-  ## let x = asarray(@[-2.0, 3.0, -1.0])
+  ## let x = asarray([-2.0, 3.0, -1.0])
   ## echo where(x < 0, 0, x), " ", where(x < 0, -1, 1)
   ## ```
   ## ```text
@@ -863,11 +863,11 @@ proc inPlace*(op: BinaryOp; x1, x2: Array) {.canFail.} =
   ## arrays are not written to.
   ##
   ## ```nim
-  ## let a = asarray(@[1, 2, 3])
+  ## let a = asarray([1, 2, 3])
   ## let view = slice(a, 0, 1)
-  ## inPlace(bMultiply, view, asarray(@[10]))
+  ## inPlace(bMultiply, view, asarray([10]))
   ## echo a
-  ## echo refuses(inPlace(bAdd, a, asarray(@[0.5])))
+  ## echo refuses(inPlace(bAdd, a, asarray([0.5])))
   ## ```
   ## ```text
   ## [1, 20, 30]
@@ -940,7 +940,7 @@ proc complex*(re: Array; im: float): Array {.canFail.} =
   ## The complex numbers with these parts, one of them the same number for all.
   ##
   ## ```nim
-  ## echo complex(asarray(@[1.0, 2.0]), 1)
+  ## echo complex(asarray([1.0, 2.0]), 1)
   ## ```
   ## ```text
   ## [1.0+1.0j, 2.0+1.0j]

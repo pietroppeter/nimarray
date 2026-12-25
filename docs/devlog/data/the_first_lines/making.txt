@@ -1,0 +1,17 @@
+old library, new library: nanoseconds a call, two runs (making.nim, gcc, one x86-64 machine of the cloud)
+asarray, 3 floats                   227.         227.
+asarray, 2 rows of 2                295.         276.
+asarray, a million floats       2109359.     2099581.
+asarray, a million ints         6247839.     5677712.
+asarray, 1000 rows of 1000      7020825.     5727938.
+zeros of 2 by 3                     193.         209.
+reshape into 2 by 3                 176.         168.
+sum over two axes                   402.         421.
+asarray, 3 floats                   228.         226.
+asarray, 2 rows of 2                295.         279.
+asarray, a million floats       1836672.     1958789.
+asarray, a million ints         6065332.     5595077.
+asarray, 1000 rows of 1000      6770339.     5831180.
+zeros of 2 by 3                     193.         209.
+reshape into 2 by 3                 175.         169.
+sum over two axes                   399.         421.

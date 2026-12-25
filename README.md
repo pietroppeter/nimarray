@@ -15,8 +15,8 @@ nimble install https://github.com/pietroppeter/nimarray
 ```nim
 import nimarray
 
-let table = asarray(@[@[1.0, 2.0, 3.0], @[4.0, 5.0, 6.0]])
-echo table + asarray(@[10, 20, 30])         # [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
+let table = asarray([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+echo table + asarray([10, 20, 30])         # [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
 echo sqrt(table.T)                          # a view, then a function
 echo table[_, ^1 .. 0 | -1]                 # Python's table[:, ::-1]
 echo table ∙ table.T                        # the matrix product

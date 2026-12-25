@@ -4,7 +4,7 @@ import std/syncio
 import nimarray
 
 proc main() {.raises: ArrayError.} =
-  let table = reshape(arange(12), @[3, 4])
+  let table = reshape(arange(12), [3, 4])
   echo table[_, 0] + 1
   echo sum(table, axis = 0)
 
