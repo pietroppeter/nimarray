@@ -622,7 +622,7 @@
           "status": "done",
           "owner": "Keep scikit-learn and SciPy answers",
           "post": "two-answers-for-every-fit",
-          "pr": "PRNUM"
+          "pr": "153"
         },
         {
           "id": "optimiser",
