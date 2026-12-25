@@ -770,7 +770,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
 - One notebook, `docs/devlog/<slug>.nim` (snake_case; `a_stage_for_an_array.nim` is served at
   `devlog/a-stage-for-an-array/`). `docs/all.nim` finds it: a post adds no line there.
 - Its first line is `## devlog: 26 Dec 2026 17:45 side.17 | Title | One-sentence lede.`: the day, the hour
-  (UTC; it only orders the posts of a day, and no page shows it) and the post's number (decision 0097).
+  (UTC; it only orders the posts of a day, and no page shows it) and the post's number (decision 0098).
 - **A post's number is a code and a number**: `research`, `plan`, `build`, `tool` (kind `tooling`), `perf` (kind
   `performance`), `side` or `release`, then the next free number of that code, also counting the open pull requests.
   **A number never changes**, not even when the post changes kind, and a gap is fine. The full reference is

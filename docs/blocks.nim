@@ -436,7 +436,7 @@ func kindTag*(kind: string): string =
 
 const postCodes* = [("research", "research"), ("plan", "plan"), ("build", "build"), ("tooling", "tool"),
   ("performance", "perf"), ("side", "side"), ("release", "release")]
-  ## Each kind of post and its code, the word before the dot in a post's number (`perf.3`; decision 0097).
+  ## Each kind of post and its code, the word before the dot in a post's number (`perf.3`; decision 0098).
 
 func kindCode*(kind: string): string =
   ## The code of a kind: `tool` for `tooling`.
@@ -843,7 +843,7 @@ type Post* = object
   ## A devlog post, read from the first lines of its source:
   ## `## devlog: 12 Nov 2026 17:45 research.14 | Title | Lede.` and `## kind: research`.
   slug*, date*, title*, lede*, kind*, file*: string
-  reference*: string  ## `research.14`: the code of its kind and its number; never changes (decision 0097)
+  reference*: string  ## `research.14`: the code of its kind and its number; never changes (decision 0098)
   hour*: string       ## what orders the posts of a day, never shown: `17:45` (UTC), or the letter of a post of the first three days
   day*: DateTime
 
