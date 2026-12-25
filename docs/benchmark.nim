@@ -80,8 +80,9 @@ block:
   proc cell(program: string; n: int): string =
     &"{run.count(n, vFaster, program)} · {run.count(n, vEven, program)} · {run.count(n, vSlower, program)}<br>× {short(run.typical(n, program))}"
   var rows: seq[Row]
-  for (program, name) in {"nim": "Nim 2", "nimony": "Nimony", "js": "JavaScript"}:
-    rows.add Row(program: name, ten: cell(program, 10), thousand: cell(program, 1000), million: cell(program, million))
+  for (program, name) in {"nim": "Nim 2", "nimony": "Nimony", "js": "JavaScript", "arraymancer": "Arraymancer",
+      "arraymancer threads": "Arraymancer, all cores"}:
+    if run.ran(program): rows.add Row(program: name, ten: cell(program, 10), thousand: cell(program, 1000), million: cell(program, million))
   let t = tabella(rows, rownameCol = "program"):
     colsLabel {"ten": "10", "thousand": "1,000", "million": "a million"}
     fmtMarkdown "ten"
@@ -94,6 +95,41 @@ nbText: &"""
 The machine: {about["cpu"].getStr}, a virtual machine with {about["cores"].getInt} cores. Nim {about["nim"].getStr} and {about["cc"].getStr}, Nimony at
 `{about["nimony"].getStr}`, Node {about["node"].getStr}; NumPy {about["numpy"].getStr} from pip on Python {about["python"].getStr}, one thread. nimarray at commit
 `{about["commit"].getStr}`.
+"""
+
+if run.ran("arraymancer"):
+  nbText: &"""
+## With Arraymancer's tensors
+
+An array can also live on the [Arraymancer backend](../backends/), for a program on Nim 2 that asks for it: the numbers are then a tensor of
+[Arraymancer](https://github.com/mratsim/Arraymancer). The two last rows above are that backend, on one thread and with OpenMP on all {about["cores"].getInt} cores, always beside
+NumPy on one. On this machine, beside our own CPU backend, the matrix product gains the most, and large arrays gain from the cores; small arrays lose. The post
+[Arraymancer as a backend](../devlog/arraymancer-as-a-backend/) says why. Nanoseconds for each
+item of a million, and in the products, of side 400, for each multiplication and addition; *ours* is the CPU backend:
+"""
+  block:
+    type Row = object
+      name, own, tensor, cores, numpy: string
+    var rows: seq[Row]
+    proc add(title, group, name: string; n: int) =
+      proc cell(program: string): string = (if run.ran(program): short(run.ns(program, group, name, n)) else: "")
+      rows.add Row(name: title, own: cell("nim"), tensor: cell("arraymancer"), cores: cell("arraymancer threads"), numpy: cell("numpy"))
+    add "product", "product", "matmul(s, r)", 400
+    add "product, `float32`", "product", "float32: matmul(f, f)", 400
+    for (group, name) in {"elementwise": "a + b", "elementwise": "sqrt(a)", "elementwise": "exp(s)", "reductions": "sum(a)", "sorting": "sort(a)",
+        "views": "v + v", "formulas": "softmax"}:
+      add &"`{name}`", group, name, million
+    let t = tabella(rows):
+      colsLabel {"name": "", "own": "ours", "tensor": "tensors", "cores": "all cores", "numpy": "NumPy"}
+      fmtMarkdown "name"
+      optCssTheme()
+    nbTable t
+  for b in others:
+    if b.ran("arraymancer"):
+      proc beside(name: string): string = short(b.ratio("product", name, 400, "arraymancer", "nim"))
+      nbText: &"""
+On the machine *{b.label}* ({b.data["cpu"].getStr}), one thread, the same products take {beside("matmul(s, r)")} times the time of ours, and {beside("float32: matmul(f, f)")} times for `float32`: Arraymancer's fast
+ones are written for the processors of Intel and AMD ([Two machines, one benchmark](../devlog/two-machines-one-benchmark/)).
 """
 
 if others.len > 0:
@@ -271,7 +307,7 @@ processor when it starts and takes the newest it has; a C compiler told nothing 
 newer instructions turned off. Held to about those that nimarray uses, NumPy's typical time beside ours at a million is no longer {short(run.typical(million))} but
 {short(run.typical(million, beside = "numpy sse"))}.
 
-**Not measured.** Memory; a processor of another make, such as those of phones and of Apple; a real browser (Node has the engine of Chrome, not Firefox's or Safari's); arrays past the
+**Not measured.** Memory; {(if others.len > 0: "the processor of a phone" else: "a processor of another make, such as those of phones and of Apple")}; a real browser (Node has the engine of Chrome, not Firefox's or Safari's); arrays past the
 memory of the machine; the time to compile a program, or to start Python.
 
 The choices are in [decision 0080](../decisions/).
@@ -287,6 +323,8 @@ sh tools/setup.sh
 python3 tools/bench/run.py --check       # a minute: does it build here, and are the answers NumPy's?
 python3 tools/bench/run.py --label mac   # half an hour, writes docs/data/bench/mac.json
 ```
+
+`--with arraymancer` adds the Arraymancer backend to either, on one thread and, where the C compiler has OpenMP, on all cores. Apple's has none.
 
 It does not run on every change to the library: the numbers of shared machines move too much to compare.
 
