@@ -741,6 +741,15 @@
           "status": "planned"
         },
         {
+         "id": "benchmark",
+         "kind": "tooling",
+         "title": "How fast is nimarray beside NumPy?",
+         "what": "Asked by Pietro (25 December 2026): is the backend that mirrors NumPy as fast as NumPy? A benchmark kept in the repository, not run in CI, and a living page that shows its last run: every function that computes at 10, 1,000 and a million items, ten typical operations at five sizes up to ten million, on Nim 2, on Nimony and in JavaScript, beside NumPy on one thread. Every significant update of the page is published with a post of a new kind, performance, that says where nimarray is slower or faster, and why.",
+         "done_when": "The page is on the site, one command takes the timings again, the answers of both are checked to be equal, and the first post explains the largest differences with a measurement each.",
+         "owner": "Benchmark nimarray against NumPy",
+         "status": "started"
+        },
+        {
           "id": "short-rows",
           "kind": "build",
           "title": "Short rows, and the other dtypes in a browser",

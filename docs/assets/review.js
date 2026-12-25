@@ -1,8 +1,11 @@
 // Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
 // the comments in this browser, export them as Markdown with a YAML block for a coding agent.
 // No dependencies. The page gives its settings on
-// <div id="review" data-page data-title data-source data-version data-commit data-updated>
-// (the version, its commit and its date come from git, when the page is built).
+// <div id="review" data-page data-title data-source data-version data-commit data-updated data-library>
+// (the version, its commit and its date come from git, when the page is built; data-library, such
+// as "nimarray 0.1.0", is there only on a page that sets it).
+// A reader sees the version as the "page revision", so that it is not taken for the library's. The
+// export's `version:` field and the keys of the stored comments keep the older word.
 // Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
 (function () {
   var cfg = document.getElementById('review');
@@ -150,7 +153,8 @@
 
   // part: mode
   // Reading is the default: no bar, no marks, nothing of the review mode but its version line,
-  // *Version 12 · updated 10 Nov 2026*, and one button beside it, Review, under the lede or the
+  // *Page revision 12 · edited 10 Nov 2026* (and *Written for nimarray 0.1.0*, on a page that
+  // names its library), and one button beside it, Review, under the lede or the
   // title (or where the page put `.rv-enter`). It opens the review mode, and closes it. Blocks
   // that only matter while reviewing (`.rv-only`) show only then.
   var slot = document.querySelector('.rv-enter');
@@ -163,8 +167,14 @@
   if (!slot.querySelector('.rv-version')) {
     var line = document.createElement('span');
     line.className = 'rv-version';
-    line.textContent = 'Version ' + page.version + (page.updated ? ' · updated ' + page.updated : '');
+    line.textContent = 'Page revision ' + page.version + (page.updated ? ' · edited ' + page.updated : '');
     slot.prepend(line);
+    if (page.library) {
+      var library = document.createElement('span');
+      library.className = 'rv-library';
+      library.textContent = 'Written for ' + page.library;
+      line.insertAdjacentElement('afterend', library);
+    }
   }
   var toggle = document.createElement('button');
   toggle.type = 'button';
@@ -401,14 +411,14 @@
     return f + 'text\n' + s.trim() + '\n' + f;
   }
   var exportVersion = '';   // the version being exported, when it is not this one
-  function shotName(i, k) { return 'review-v' + (exportVersion || page.version) + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function shotName(i, k) { return 'review-r' + (exportVersion || page.version) + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
   function exportText(list, version, commit) {
     // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title.
     // By default the comments of this version; History exports those of an older one, with the
     // commit they were written on, and says which of them this version no longer has.
     list = list || notes; version = version || page.version;
     commit = commit === undefined ? page.commit || '' : commit;
-    var out = ['# Review of “' + page.title + '”, version ' + version, '',
+    var out = ['# Review of “' + page.title + '”, page revision ' + version, '',
       '```yaml',
       'format: nimib-review/5',
       'title: ' + yaml(page.title),
@@ -424,7 +434,7 @@
                 : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
                 : 'At the top';
       out.push('## ' + (i + 1) + '. ' + where, '');
-      if (n.from && n.from !== version) out.push('From version ' + n.from + (n.commit ? ' (commit ' + n.commit + ')' : '') + '.', '');
+      if (n.from && n.from !== version) out.push('From page revision ' + n.from + (n.commit ? ' (commit ' + n.commit + ')' : '') + '.', '');
       if (n.quote) {
         out.push('> ' + quoted(n.quote), '');
         out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
@@ -530,7 +540,7 @@
   var hist = document.createElement('dialog');
   hist.className = 'rv-sheet rv-history';
   hist.innerHTML =
-    '<form method="dialog"><p class="rv-where">History: the versions of this page</p>' +
+    '<form method="dialog"><p class="rv-where">History: the revisions of this page</p>' +
     '<ol class="rv-versions"></ol>' +
     '<div class="rv-actions"><button value="all" class="rv-left">Export everything</button>' +
     '<button value="export">Export</button><button value="close" class="rv-save" autofocus>Close</button></div></form>';
@@ -616,11 +626,11 @@
       old.querySelector('[value="bring"]').addEventListener('click', function (e) {
         var r = bringHere(v.n);
         openHistory();
-        var said = r.moved + ' brought here' + (r.left ? ', ' + r.left + ' not found: they stay on v' + v.n : '');
+        var said = r.moved + ' brought here' + (r.left ? ', ' + r.left + ' not found: they stay on page revision ' + v.n : '');
         hist.querySelector('.rv-where').textContent = 'History: ' + said;
       });
       old.querySelector('[value="export"]').addEventListener('click', function () { exportOld(v.n); });
-      li.querySelector('b').textContent = 'v' + v.n;
+      li.querySelector('b').textContent = 'Page revision ' + v.n;
       li.querySelector('.rv-date').textContent = here ? (page.updated || '') + ' · this one' : '';
       li.querySelector('.rv-n').textContent = n ? n + (n === 1 ? ' comment' : ' comments') : '';
       var b = li.querySelector('.rv-danger');
@@ -634,7 +644,7 @@
       });
       list.appendChild(li);
     });
-    hist.querySelector('.rv-where').textContent = 'History: the versions of this page';
+    hist.querySelector('.rv-where').textContent = 'History: the revisions of this page';
     if (!hist.open) hist.showModal();
   }
   hist.querySelector('form').addEventListener('submit', function (e) {

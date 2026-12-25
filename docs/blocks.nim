@@ -1126,13 +1126,15 @@ proc agentLinks(pageFile, markdown: string): string =
 
 proc usePage*(nb: var Nb, section = "", cadence = "", title = "", description = "",
               homeHref = "", backLabel = "nimarray", wordmarkHref = "", review = true,
-              reviewPage = "", markdown = "") =
+              reviewPage = "", markdown = "", library = "") =
   ## The page: the look (`theme.nim`), the header (a way back, the mode switch, the wordmark,
   ## then `section`, the part of the site the page belongs to, and `cadence`, how the page lives:
   ## kept up to date, or dated) and the footer. `homeHref` links back, with `backLabel` as its
   ## text; `wordmarkHref` makes the wordmark a link. Every page has the review mode
   ## (`review.nim`): its version line under the lede and **✎ Review**; `review = false` leaves
   ## it out, `reviewPage` keeps the key its comments are stored under when the file is renamed.
+  ## `library`, such as `"nimarray " & nimarrayVersion`, adds *Written for nimarray 0.1.0* beside
+  ## the page's revision, on a page that sets it.
   ## The head names the `llms.txt` that covers the page and, when the page has a twin in
   ## Markdown, `markdown`: the twin's file, beside the page (decision 0031).
   ## Set `nb.doc.filename` before calling it.
@@ -1155,7 +1157,7 @@ proc usePage*(nb: var Nb, section = "", cadence = "", title = "", description = 
   nb.backend.partials["nbText"] = pageText
   nb.backend.partials["left"] = emptyPartial
   nb.backend.partials["right"] = emptyPartial
-  if review: nb.review(page = reviewPage, script = sharedReviewScript(nb), css = false)
+  if review: nb.review(page = reviewPage, script = sharedReviewScript(nb), css = false, library = library)
 
 func longDate*(p: Post): string =
   ## `12 November 2026`
