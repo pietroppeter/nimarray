@@ -1,0 +1,3 @@
+Nim 2.4.5, C | product: ok (8 ways, 7 shapes, the bits of matmul)
+Nim 2.4.5, JavaScript on Node | product: ok (3 ways, 7 shapes, the bits of matmul)
+Nimony c50870a | product: ok (3 ways, 7 shapes, the bits of matmul)
