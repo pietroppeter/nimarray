@@ -404,7 +404,7 @@
           "id": "casting-inspection",
           "kind": "build",
           "title": "Casting, the limits of a dtype, and inspection",
-          "what": "What a program asks about dtypes and about the library: `astype` between all the real dtypes (a float that an integer cannot hold becomes the nearest it can, decision 0047, proposed), `canCast`, `finfo`, `iinfo`, `resultType` with arrays, numbers and lists, the `dtype` argument of `sum` and `prod`, an array of one integer as an index, the constants `e` and `newaxis`, and the standard's inspection (`arrayNamespaceInfo()`: `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets. The rows `astype` and `result_type` stay started for the complex dtypes only, which the step `complex` adds.",
+          "what": "What a program asks about dtypes and about the library: `astype` between all the real dtypes (a float that an integer cannot hold becomes the nearest it can, decision 0047), `canCast`, `finfo`, `iinfo`, `resultType` with arrays, numbers and lists, the `dtype` argument of `sum` and `prod`, an array of one integer as an index, the constants `e` and `newaxis`, and the standard's inspection (`arrayNamespaceInfo()`: `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets. The rows `astype` and `result_type` stay started for the complex dtypes only, which the step `complex` adds.",
           "done_when": "The rows of Data types, Inspection and Constants say done, and `$` of an array is the same text on Nim, Nimony and JavaScript in a test.",
           "owner": "Build casts and dtype limits",
           "status": "done",

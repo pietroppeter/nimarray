@@ -28,3 +28,12 @@
   toward: nim
   record: "0046"
   source: RvLaCt1A1kQhbkdxFHDeaS
+- at: 2026-12-25 05:05
+  phase: 4
+  about: dtypes
+  context: "A float that an integer cannot hold: NumPy's answer moves with the machine and the length of the array. The agents had built the nearest integer, and 0 for a NaN, and recommended to keep it."
+  decision: "The nearest integer, as built."
+  kind: design
+  weight: ok
+  record: "0047"
+  source: 93it8sLA3n24a3T5AuDoVm
