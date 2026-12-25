@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AR | A snowflake with a crank | A snow crystal that grows as you turn a crank, on a screen of black and white pixels. The same code runs in this page and on a Playdate, a small game console, and the crystal is NumPy's to the last bit.
+## devlog: 25 Dec 2026 AR side.17 | A snowflake with a crank | A snow crystal that grows as you turn a crank, on a screen of black and white pixels. The same code runs in this page and on a Playdate, a small game console, and the crystal is NumPy's to the last bit.
 ## kind: side
 import std/[json, math, strformat, strutils]
 import nimib
