@@ -222,8 +222,10 @@ nbCode:
   echo compiles(logisticRegression().fit(X, y).predict(new))
 
 nbNote("""
-[Decision 0078](../../decisions/) proposes it, for this model and for the next ones: settings and fitted model are two types. The line `logisticRegression().fit(X, y).predict(new)` reads as in Python. What
+[Decision 0078](../../decisions/) says it, for this model and for the next ones: settings and fitted model are two types. The line `logisticRegression().fit(X, y).predict(new)` reads as in Python. What
 changes for a Python user is that `model.fit(X, y)` alone on a line does not compile: it is `let fitted = model.fit(X, y)`. The other way is scikit-learn's, one object that `fit` changes.
+
+**Pietro's answer**, 25 December 2026: yes. It is a decision about an example, not about the library, so it now stands in a section of its own on the page [Decisions](../../decisions/#the-examples).
 """, nkQuestion, "For Pietro: does fit give back a new object?")
 
 nbText: &"""
@@ -250,7 +252,7 @@ They go on the list of the [step that closes this phase](../../roadmap/), which 
 ## What this changes for nimarray
 
 - `examples/scikit_learn/logistic_regression.nim`, `examples/scipy/special.nim`, and `tests/test_logistic_regression.nim`. The step *Where a fit spends its time* can start.
-- [Decision 0078](../../decisions/), proposed.
+- [Decision 0078](../../decisions/), accepted, and a section for the examples on the page Decisions.
 - With this and [Many searches at once](../many-searches-at-once/), both halves of milestone M4 have their proof: a piece of scikit-learn and a piece of SciPy.
 
 ## Sources

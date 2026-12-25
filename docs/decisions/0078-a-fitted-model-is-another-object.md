@@ -1,10 +1,8 @@
 ---
 title: A fitted model is another object
-domain: The design of the library
-status: proposed
+domain: The examples
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: "`fit` gives back what was learnt, and `predict` belongs to that. The other way is scikit-learn's own: one object that `fit` changes, and an error when it is asked before it has learnt."
 ---
 
 ## Context

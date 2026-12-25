@@ -1,0 +1,10 @@
+# How a model of scikit-learn's is written in Nim, and where such decisions belong.
+- at: 2026-12-25 07:41
+  phase: 3
+  about: scope
+  context: "The agents built and recommended a `fit` that gives back a new object, where scikit-learn changes the one it is called on. They asked him, as for the library."
+  decision: "Yes. But it is a choice for an example, not important for the library: skip decisions of this kind, or give them a section of their own?"
+  kind: design
+  weight: ok
+  record: "0078"
+  source: 4S4QDuhqC99uDaxMapuY9o
