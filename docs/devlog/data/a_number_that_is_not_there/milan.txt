@@ -1,0 +1,8 @@
+# The warmest and the coldest of each day in Milan, November and December 1788, in tenths of a degree Celsius: four lines of
+# ITE00100554.dly, from the Global Historical Climatology Network daily (NOAA), read on 25 December 2026:
+# https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/ITE00100554.dly. After the station, year, month and name, each day
+# has five characters for its number (-9999 when there is none) and three for its flags; the second of the three is a doubt.
+ITE00100554178811TMAX   89  E  113  E  106  E  106  E  106  E  113  E  108  E  100  E  106  E  100  E  131  E  140  E  141  E  119  E  103 IE   79  E   79  E   78  E   90  E   56  E   78  E   50  E   59  E   63  E   50  E  -13 IE  -15  E   -9  E   -8  E    0 NE-9999   
+ITE00100554178811TMIN   44  E   81  E   34  E   34  E   81  E  100  E   81  E   56  E   75  E   90  E   96  E  100  E   91  E  115 IE   79  E   60  E   65  E   59  E   53  E   25  E   46  E   13  E   25  E   46  E   19 IE  -25  E  -28  E  -21  E  -81  E    0 NE-9999   
+ITE00100554178812TMAX-9999   -9999   -9999   -9999   -9999      63  E   75  E   75  E   75  E   56  E   53  E   50  E   38  E    8  E   13  E   13  E   16  E    9  E   -6  E    0  E    0  E   -8  E    0  E  -25 IE   56  E   16  E  -13 IE  -45 IE  -28  E  -65 IE  -54  E
+ITE00100554178812TMIN   25  E    8  E   13  E   19  E   25  E   33  E   70  E   70  E   63  E   50  E   46  E    8  E    9  E    6  E    0  E    4  E    8  E    0  E  -13  E  -25  E  -34  E  -44  E  -20  E  -50  E   -8 IE    8 IE  -25 IE  -58  E  -50 IE -103  E -105  E
