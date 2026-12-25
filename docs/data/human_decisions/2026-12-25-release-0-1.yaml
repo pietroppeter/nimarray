@@ -118,3 +118,10 @@
   kind: rule
   weight: own
   corrects: "nbFigure, which had the code under the picture"
+- at: 2026-12-25 18:18
+  phase: 6
+  about: figures
+  context: "The release post said in a sentence that a line of code makes the picture under it. The caption and the line are already the body of the block nbFigure."
+  decision: "Show that block as it is written, as nimib does with nimibCode, in place of the sentence. And the post is to be read as by someone who sees it for the first time: an adversarial review in another thread."
+  kind: review
+  weight: own

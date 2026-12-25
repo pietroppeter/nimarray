@@ -125,10 +125,10 @@ nbCode:
   echo part
 
 nbText: """
-An array can also draw itself. With `import nimarray/draw`, this line makes the picture under it:
+With `import nimarray/draw` an array draws itself. This page is a [nimib](https://github.com/pietroppeter/nimib) notebook, and this is all it writes for the figure:
 """
 
-nbFigure "`part`, drawn: a tile for each number, under its shape, its dtype and its backend":
+nbFigureCode "The same array, drawn":
   draw(part)
 
 nbText: """
@@ -177,7 +177,7 @@ So I can be very ambitious now, and a niche language like Nim can get an ecosyst
 
 ### Why an array matters, as we found on the way
 
-*What the research articles say, in short.*
+*This part sums up three posts of the devlog, linked as they come: research done while building, on what an array is for.*
 
 That was the reason to start. While building it we asked [why arrays](../why-arrays/), and speed was not the answer: in Nim a loop over a `seq` is fast already. An array gives four other things:
 

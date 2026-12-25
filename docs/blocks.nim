@@ -578,6 +578,14 @@ template nbFigure*(tcaption: string, body: untyped) =
     body
   nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
 
+template nbFigureCode*(tcaption: string, body: untyped) =
+  ## `nbFigure`, showing the whole call as it is written in the page, `nbFigure` and its caption included, as nimib's
+  ## `nimibCode` does: for a post that shows how its own pictures are asked for.
+  let figureCode = "nbFigure " & astToStr(tcaption) & ":\n" & getCode(body).strip(chars = {'\n'}).indent(2)
+  let figureSvg: string = block:
+    body
+  nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
+
 proc declares(line, name: string): bool =
   ## Whether a line without indentation starts the declaration of `name`, or starts with `name` itself.
   var rest = line
