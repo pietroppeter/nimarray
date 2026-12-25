@@ -532,9 +532,8 @@
       "title": "Using it: a piece of scikit-learn and a piece of SciPy",
       "goal": "A usage phase, before linear algebra (Pietro, 25 December 2026; decision 0066): the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
       "open": [
-        "Which piece of SciPy: the step of that name tries two or three.",
-        "Where the two examples live: the step Answers of scikit-learn and SciPy to compare with decides it, with a record.",
-        "Where the formulas that skip a missing number live. scikit-learn writes a missing value as NaN, and SciPy's statistics take nan_policy (propagate, omit, raise). The array has no missing values (decision 0057, proposed), so these are formulas with isnan and where: beside the two examples, or in a module of their own (the side quest A number that is not there)."
+        "For Pietro: which piece of SciPy. The post of that name tried three and recommends the root finder with its family.",
+        "Where the two examples live: the step Answers of scikit-learn and SciPy to compare with decides it, with a record."
       ],
       "order": [
         {
@@ -612,7 +611,9 @@
           "what": "Two or three candidates, each tried as a formula typed with nimarray before one is chosen: a distribution of scipy.stats with the functions of scipy.special it stands on (the gamma function, which Iverson's examples needed too), an integration from scipy.integrate, and one more the research finds. scipy.signal needs `fft`, so it waits for linear algebra and Fourier transforms. What each would test of the array, how large it is, its licence, and where the formulas that skip a missing number belong (decision 0057, proposed).",
           "done_when": "The post ships with the candidates tried on the three targets, a recommendation, and the choice.",
           "owner": "Choose a first piece of SciPy",
-          "status": "started"
+          "status": "done",
+          "post": "which-piece-of-scipy",
+          "pr": "156"
         },
         {
           "id": "fits-reference",
@@ -643,8 +644,8 @@
           ],
           "kind": "build",
           "title": "A piece of SciPy, on nimarray",
-          "what": "The function the research chose, written on arrays as a user would write it, with SciPy's values.",
-          "done_when": "SciPy's values within the tolerance the research measured, on the three targets, and the post says what the library lacked or made awkward.",
+          "what": "`scipy.optimize.elementwise`, whole: `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum`, with the loop they share, which takes the problems that are done out of the arrays. Recommended by Which piece of SciPy, and Pietro may still choose another. That post has `find_root` working (docs/devlog/data/which_piece_of_scipy/roots.nim): start from it. Written on arrays as a user would write it, with SciPy's values.",
+          "done_when": "On the three targets: SciPy's bits for functions that only use + - * /; with a `sin` or an `exp`, the answers within a few units in the last place (how often it asked may differ by one). The post says what the library lacked or made awkward.",
           "status": "planned"
         },
         {
@@ -673,7 +674,7 @@
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at the usage phase",
-          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases.",
+          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays).",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
           "status": "planned"
         }
@@ -1344,6 +1345,14 @@
         "title": "How deep can a picture go?",
         "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-eight",
+        "kind": "side",
+        "title": "Things that move: an eight for three stars",
+        "what": "Proposed by Which piece of SciPy, which has a solver (SciPy's `solve_ivp`, RK45) working in its data folder. Three stars that chase each other along an eight, foxes and rabbits, a swing: computed on the page and moving in it, with something to push. How a solver chooses its steps, seen.",
+        "done_when": "The post ships, the motion is computed in the browser by nimarray, and it says what it taught nimarray.",
         "status": "planned"
       }
     ]
