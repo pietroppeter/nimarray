@@ -760,7 +760,7 @@
          "owner": "Benchmark nimarray against NumPy",
          "status": "done",
          "post": "two-machines-one-benchmark",
-         "pr": "PRNUM"
+         "pr": "197"
         },
         {
           "id": "slow-loops",
