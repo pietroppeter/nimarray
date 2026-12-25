@@ -791,7 +791,7 @@
           "status": "done",
           "owner": "Build nimarray as a static library",
           "post": "what-a-first-build-costs",
-          "pr": 207
+          "pr": "207"
         },
         {
           "id": "wide-product",
