@@ -187,6 +187,15 @@ So far ours copies. Here it should not.
 outside, so that any optimiser will keep away. We start at 10:
 """
 
+let others = parseJson(readFile(here / "other_methods.json"))
+doAssert others["rows"][0]["success"].getBool and abs(others["rows"][0]["x"].getFloat - 5.0) < 1e-9
+
+proc othersTable(): string =
+  result = "| Method | Ends at | Says success |\n|---|---:|---|\n"
+  for r in others["rows"]:
+    let yes = if r["success"].getBool: "yes" else: "no"
+    result.add "| " & r["method"].getStr & " | " & formatFloat(r["x"].getFloat, ffDecimal, 3) & " | " & yes & " |\n"
+
 let ours = block:
   var places: seq[float]
   var d = lbfgs(asarray(@[10.0]))
@@ -225,6 +234,14 @@ If the function answers NaN instead, luck decides. From 10, SciPy walks on into 
 The question is not new. In 2016 [Andrew Nelson asked](https://www.python.org/pipermail/scipy-dev/2016-June/021382.html) on SciPy's list what optimisers should do with such numbers, since a fit "would appear to
 succeed" and "the output would be garbage". His example, a function that is NaN everywhere, is no longer called a success in the version we tried.
 
+**Is it a bug?** It looks like one. It is older than the C code (SciPy 1.14.1, still in Fortran, stops at the same place), and it belongs to this method. SciPy's others, on the same function from the same start:
+
+{othersTable()}
+
+On SciPy's tracker, [issue 5161](https://github.com/scipy/scipy/issues/5161) of 2015 was about a success reported for NaN, and a [change of 2019](https://github.com/scipy/scipy/pull/10756) repaired that. It does not mention infinity. The question of 2016 is
+[issue 6264](https://github.com/scipy/scipy/issues/6264), still open. We found no issue there about infinity and this method, though our search was not exhaustive. Two other projects met it this year and wrote it down on their own side, [paramrf](https://github.com/gvcallen/paramrf/issues/352) and
+[pyhs3](https://github.com/scipp-atlas/pyhs3/issues/441).
+
 Ours has a rule for it, in the search:
 
 ```nim
@@ -238,8 +255,10 @@ And a start with no number ends the walk at once, with the reason *{lost}*. When
 """
 
 nbNote("""
-[Decision 0075](../../decisions/) proposes this: SciPy's steps wherever there are numbers, and ours where there are none. The other way is to copy SciPy there too. A test beside SciPy would then have no exception to explain, and a
+[Decision 0075](../../decisions/) says this: SciPy's steps wherever there are numbers, and ours where there are none. The other way is to copy SciPy there too. A test beside SciPy would then have no exception to explain, and a
 fit could stop halfway and say it is done.
+
+**Pietro's answer**, 25 December 2026: ours may differ, since this is an example, and it looks like a bug of SciPy's, to be checked there. What we found is above.
 """, nkQuestion, "For Pietro: may ours differ here?")
 
 nbText: &"""
@@ -293,7 +312,7 @@ Nothing was missing that stopped the work, and `src/` did not change.
 
 - `examples/scipy/optimize.nim` and `search.nim`, with `tests/test_optimize.nim`. The step *A logistic regression* can call it.
 - `tools/fits.py` asks SciPy for {searches + 9} more cases, and `reference/scipy/optimize.nim` keeps them.
-- [Decision 0075](../../decisions/), proposed.
+- [Decision 0075](../../decisions/).
 - The [roadmap](../../roadmap/) has the question of *compute this now* under the phase on backends.
 - AGENTS.md: how the optimiser is called, and that a program copies an array it keeps.
 
@@ -303,6 +322,7 @@ Nothing was missing that stopped the work, and `src/` did not change.
 - Jorge J. Moré and David J. Thuente, *Line search algorithms with guaranteed sufficient decrease*, ACM Transactions on Mathematical Software 20(3), 1994, for the search and the six functions. The paper itself was not opened for this post: the
   functions are written from memory of it, and what is compared is our search and SciPy's on them.
 - SciPy-Dev, June 2016, [*what should happen if objective functions return non-finite numbers?*](https://www.python.org/pipermail/scipy-dev/2016-June/021382.html), quoted.
+- SciPy's issues [4793](https://github.com/scipy/scipy/issues/4793), [5161](https://github.com/scipy/scipy/issues/5161) and [6264](https://github.com/scipy/scipy/issues/6264), and pull request [10756](https://github.com/scipy/scipy/pull/10756).
 - The earlier posts [How an optimiser stops](../how-an-optimiser-stops/) and [Two answers for every fit](../two-answers-for-every-fit/).
 """
 
