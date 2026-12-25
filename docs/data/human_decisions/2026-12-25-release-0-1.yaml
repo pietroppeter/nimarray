@@ -57,3 +57,11 @@
   kind: steer
   weight: own
   source: 5CKaCPrQqiJCkeTjZCd9mM
+- at: 2026-12-25 12:11
+  phase: 6
+  about: roadmap
+  context: "The draft was titled nimarray 0.1, and a snowflake for you."
+  decision: "The title is nimarray 0.1, a Christmas release, and its subtitle names the targets, not the snowflake."
+  kind: review
+  weight: own
+  source: 6VnR9kJ6Y3AWqeu1R1ZKBh

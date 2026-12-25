@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AD | nimarray 0.1, and a snowflake for you | An array interface library for Nim that follows the Python array API standard, with a first complete backend that answers like NumPy. Type your name, and it grows you a snow crystal.
+## devlog: 25 Dec 2026 AD | nimarray 0.1, a Christmas release | An array interface library for Nim that follows the Python array API standard, with a first complete backend that answers like NumPy. For Nim (C and JS) and Nimony.
 ## kind: release
 import std/[strutils, strformat, json, os]
 import nimib
