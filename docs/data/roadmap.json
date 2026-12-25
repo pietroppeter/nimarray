@@ -599,8 +599,10 @@
           "title": "How an optimiser walks, and when it stops",
           "what": "scikit-learn's logistic regression calls SciPy's L-BFGS-B. From the sources of both and from the papers: what L-BFGS remembers, how it chooses the length of a step, when it stops, and what scikit-learn asks of it. SciPy's version, in C, uses a Cholesky decomposition and triangular solves on small matrices; the textbook form without bounds should need only products of vectors: check it, and say which one we write. Two correct optimisers stop at different digits: measure how far SciPy's own answer moves with the machine and the tolerance, and say how a fit is compared.",
           "done_when": "The post ships with its sources, says which form the step An optimiser writes, and how close a fit must be to scikit-learn's, with the measurement.",
-          "status": "started",
-          "owner": "Research how an optimiser stops"
+          "status": "done",
+          "owner": "Research how an optimiser stops",
+          "post": "how-an-optimiser-stops",
+          "pr": "158"
         },
         {
           "id": "scipy-piece",
@@ -632,7 +634,7 @@
           ],
           "kind": "build",
           "title": "An optimiser",
-          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). It lives in examples/scipy/ (decision 0067, proposed). reference/scipy/optimize.nim has three such functions with SciPy's own walk, and reference/scikit_learn/logistic_regression.nim the lowest point of nine regressions. From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
+          "what": "L-BFGS on arrays, in the form the research chose (How an optimiser stops; decision 0069, proposed): the textbook's two loops over the last ten steps, with SciPy's own search and stopping rules, no bounds, asked where to look and told what is there. A first draft is docs/devlog/data/how_an_optimiser_stops/walk.nim and search.nim. Beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). It lives in examples/scipy/ (decision 0067, proposed). reference/scipy/optimize.nim has three such functions with SciPy's own walk, and reference/scikit_learn/logistic_regression.nim the lowest point of nine regressions. From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
@@ -646,7 +648,8 @@
           "title": "A piece of SciPy, on nimarray",
           "what": "`scipy.optimize.elementwise`, whole: `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum`, with the loop they share, which takes the problems that are done out of the arrays. Recommended by Which piece of SciPy, and Pietro may still choose another. That post has `find_root` working (docs/devlog/data/which_piece_of_scipy/roots.nim): start from it. Written on arrays as a user would write it, with SciPy's values. It lives in examples/scipy/ (decision 0067, proposed); its cases go in tools/fits.py first.",
           "done_when": "On the three targets: SciPy's bits for functions that only use + - * /; with a `sin` or an `exp`, the answers within a few units in the last place (how often it asked may differ by one). The post says what the library lacked or made awkward.",
-          "status": "planned"
+          "owner": "Build SciPy's root finder family",
+          "status": "started"
         },
         {
           "id": "logistic-regression",
@@ -656,7 +659,7 @@
           "kind": "build",
           "title": "A logistic regression, in scikit-learn's style",
           "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. It lives in examples/scikit_learn/. Its answers are in reference/scikit_learn/logistic_regression.nim: start from `lossAt` and `slopeAt`, which need no optimiser (tests/test_fits.nim has the formula). `expit` and `logsumexp`, with their hard cases, are in reference/scipy/special.nim. scikit-learn 1.10 calls the penalty `alpha`; `C` is on its way out. From the side quest Watch a line learn: the textbook loss, `y * log(p) + (1 - y) * log(1 - p)`, gave NaN in an ordinary fit once a point was very far from the line; `mean(logaddexp(0.0, z) - y * z)` does not. And when a line can part the classes there is no lowest place without a penalty: such points test nothing without one.",
-          "done_when": "scikit-learn's coefficients as close as the research says, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
+          "done_when": "As many steps as scikit-learn and coefficients within 1e-6 of the largest for the fits that arrive within its 100 steps, and no further from the lowest point than the slope and the reach allow (decision 0069, proposed), on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
         {
@@ -804,6 +807,15 @@
           "what": "NumPy's newer generator (`np.random.default_rng`, PCG64) beside the legacy one, which stays: Pietro agreed to it on 25 December 2026 (decision 0041). NumPy recommends it for new code: it is faster for normal and exponential draws, and seeds are turned into starting states with more care. scikit-learn still takes only the old one, and may switch one day. The names (`random`, `integers`, `standardNormal`) do not clash with the ones there are. NumPy may change this stream between versions, so the numbers follow the pin.",
           "done_when": "A seed gives the numbers of NumPy's `default_rng` at the pin on the three targets, within a measured tolerance where a draw goes through a logarithm, and a program can use both generators.",
           "status": "planned"
+        },
+        {
+         "id": "python-release",
+         "kind": "research",
+         "title": "nimarray as a Python package",
+         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own.",
+         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
+         "owner": "Research releasing nimarray for Python",
+         "status": "started"
         },
         {
           "id": "browser-test",
