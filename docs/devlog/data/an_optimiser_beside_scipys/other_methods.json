@@ -1,0 +1,54 @@
+{
+ "about": "SciPy's methods on x - log(x) from 10, written by other_methods.py",
+ "scipy": "1.18.1",
+ "rows": [
+  {
+   "method": "L-BFGS-B",
+   "x": 5.0,
+   "success": true,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  {
+   "method": "BFGS",
+   "x": 1.0000030868156122,
+   "success": true,
+   "message": "Optimization terminated successfully."
+  },
+  {
+   "method": "CG",
+   "x": 1.0,
+   "success": true,
+   "message": "Optimization terminated successfully."
+  },
+  {
+   "method": "SLSQP",
+   "x": 0.9999420753163699,
+   "success": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "method": "trust-constr",
+   "x": 0.9999999999988629,
+   "success": true,
+   "message": "`gtol` termination condition is satisfied."
+  },
+  {
+   "method": "TNC",
+   "x": 10.0,
+   "success": false,
+   "message": "Linear search failed"
+  },
+  {
+   "method": "Nelder-Mead",
+   "x": 1.0,
+   "success": true,
+   "message": "Optimization terminated successfully."
+  },
+  {
+   "method": "Powell",
+   "x": 0.9999999989352467,
+   "success": true,
+   "message": "Optimization terminated successfully."
+  }
+ ]
+}
