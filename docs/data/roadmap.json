@@ -20,16 +20,16 @@
       "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except the three DLPack rows, which wait for the C ABI."
     },
     {
-      "id": "M4",
-      "title": "The extensions",
-      "after": "3",
-      "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy and its fast version checked against the plain one."
-    },
-    {
       "id": "M5",
       "title": "It serves scikit-learn and SciPy",
       "after": "4",
       "proof": "A logistic regression on nimarray gives scikit-learn's coefficients, and a function of SciPy written on nimarray gives SciPy's values, on both compilers; and the list of what the two found missing or wrong is on the roadmap."
+    },
+    {
+      "id": "M4",
+      "title": "The extensions",
+      "after": "3",
+      "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy and its fast version checked against the plain one."
     },
     {
       "id": "M6",
@@ -404,7 +404,7 @@
           "id": "casting-inspection",
           "kind": "build",
           "title": "Casting, the limits of a dtype, and inspection",
-          "what": "What a program asks about dtypes and about the library: `astype` between all the real dtypes (a float that an integer cannot hold becomes the nearest it can, decision 0047, proposed), `canCast`, `finfo`, `iinfo`, `resultType` with arrays, numbers and lists, the `dtype` argument of `sum` and `prod`, an array of one integer as an index, the constants `e` and `newaxis`, and the standard's inspection (`arrayNamespaceInfo()`: `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets. The rows `astype` and `result_type` stay started for the complex dtypes only, which the step `complex` adds.",
+          "what": "What a program asks about dtypes and about the library: `astype` between all the real dtypes (a float that an integer cannot hold becomes the nearest it can, decision 0047), `canCast`, `finfo`, `iinfo`, `resultType` with arrays, numbers and lists, the `dtype` argument of `sum` and `prod`, an array of one integer as an index, the constants `e` and `newaxis`, and the standard's inspection (`arrayNamespaceInfo()`: `capabilities`, `defaultDevice`, `defaultDtypes`, `dtypes`, `devices`). And `$` of an array writes the same text on the three targets. The rows `astype` and `result_type` stay started for the complex dtypes only, which the step `complex` adds.",
           "done_when": "The rows of Data types, Inspection and Constants say done, and `$` of an array is the same text on Nim, Nimony and JavaScript in a test.",
           "owner": "Build casts and dtype limits",
           "status": "done",
@@ -528,11 +528,160 @@
       ]
     },
     {
+      "id": "4",
+      "title": "Using it: a piece of scikit-learn and a piece of SciPy",
+      "goal": "The phase after phase 2 (Pietro, 25 December 2026; decision 0066): it kept its number, 4, so that older pages still mean what they say. A usage phase: the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
+      "open": [
+        "Which piece of SciPy: the step of that name tries two or three.",
+        "Where the two examples live: the step Answers of scikit-learn and SciPy to compare with decides it, with a record.",
+        "Where the formulas that skip a missing number live. scikit-learn writes a missing value as NaN, and SciPy's statistics take nan_policy (propagate, omit, raise). The array has no missing values (decision 0057, proposed), so these are formulas with isnan and where: beside the two examples, or in a module of their own (the side quest A number that is not there)."
+      ],
+      "order": [
+        {
+          "title": "Know what to compare with",
+          "steps": [
+            "plan-4",
+            "optimiser-research",
+            "scipy-piece",
+            "fits-reference"
+          ],
+          "side": [
+            "side-proofs-that-run",
+            "side-watch-it-learn"
+          ],
+          "why": "Two researches and a tool, all at once: none waits for another. The two build steps that follow need the answers. A regression that learns in the page needs only what is there today."
+        },
+        {
+          "title": "Build the two pieces",
+          "steps": [
+            "optimiser",
+            "scipy-function"
+          ],
+          "side": [
+            "side-three-arrays",
+            "side-formula-slope"
+          ],
+          "why": "They share nothing but the way to compare, so they run side by side. A formula that writes its own slope is what an optimiser asks for."
+        },
+        {
+          "title": "A fit, and what it costs",
+          "steps": [
+            "logistic-regression",
+            "profile-a-fit"
+          ],
+          "side": [
+            "side-one-loop-browser",
+            "side-matmul-tiles"
+          ],
+          "why": "The regression stands on the optimiser. Its profile comes after it, and says what is worth borrowing."
+        },
+        {
+          "title": "Close the phase",
+          "steps": [
+            "milestone-5"
+          ],
+          "side": [],
+          "why": "The proof, the list of what was missing, and the look back."
+        }
+      ],
+      "steps": [
+        {
+          "id": "plan-4",
+          "kind": "plan",
+          "title": "The plan: use the library first",
+          "what": "The step that opens the phase (decision 0050): an article with the two orders the road could take, what scikit-learn calls, whether the library is ready to be used, and the steps of this phase. Pietro chose this phase before linear algebra (decision 0066).",
+          "done_when": "The article ships with Pietro's answer in it, and the roadmap shows the order it argues for.",
+          "status": "done",
+          "owner": "Set up the nimarray stage",
+          "post": "two-ways-from-here",
+          "pr": "138"
+        },
+        {
+          "id": "optimiser-research",
+          "kind": "research",
+          "title": "How an optimiser walks, and when it stops",
+          "what": "scikit-learn's logistic regression calls SciPy's L-BFGS-B. From the sources of both and from the papers: what L-BFGS remembers, how it chooses the length of a step, when it stops, and what scikit-learn asks of it. SciPy's version, in C, uses a Cholesky decomposition and triangular solves on small matrices; the textbook form without bounds should need only products of vectors: check it, and say which one we write. Two correct optimisers stop at different digits: measure how far SciPy's own answer moves with the machine and the tolerance, and say how a fit is compared.",
+          "done_when": "The post ships with its sources, says which form the step An optimiser writes, and how close a fit must be to scikit-learn's, with the measurement.",
+          "status": "planned"
+        },
+        {
+          "id": "scipy-piece",
+          "kind": "research",
+          "title": "Which piece of SciPy",
+          "what": "Two or three candidates, each tried as a formula typed with nimarray before one is chosen: a distribution of scipy.stats with the functions of scipy.special it stands on (the gamma function, which Iverson's examples needed too), an integration from scipy.integrate, and one more the research finds. scipy.signal needs `fft`, so it waits for linear algebra and Fourier transforms. What each would test of the array, how large it is, its licence, and where the formulas that skip a missing number belong (decision 0057, proposed).",
+          "done_when": "The post ships with the candidates tried on the three targets, a recommendation, and the choice.",
+          "status": "planned"
+        },
+        {
+          "id": "fits-reference",
+          "kind": "tooling",
+          "title": "Answers of scikit-learn and SciPy to compare with",
+          "what": "The referee's way, for whole programs: scikit-learn and SciPy at a pinned version fit and compute on small data, and their answers are kept in files that CI reads without running Python. The data (made from a seed, with nothing downloaded), the coefficients, the loss and the number of steps of a logistic regression with a few settings, and a place for the piece of SciPy. It also decides where the examples live, beside src/ and never imported by it, and writes the record.",
+          "done_when": "The files are written by a script, a test reads them on the three targets, the pin shows both versions, and the record says where the examples live.",
+          "status": "planned"
+        },
+        {
+          "id": "optimiser",
+          "needs": [
+            "optimiser-research",
+            "fits-reference"
+          ],
+          "kind": "build",
+          "title": "An optimiser",
+          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression.",
+          "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
+          "status": "planned"
+        },
+        {
+          "id": "scipy-function",
+          "needs": [
+            "scipy-piece",
+            "fits-reference"
+          ],
+          "kind": "build",
+          "title": "A piece of SciPy, on nimarray",
+          "what": "The function the research chose, written on arrays as a user would write it, with SciPy's values.",
+          "done_when": "SciPy's values within the tolerance the research measured, on the three targets, and the post says what the library lacked or made awkward.",
+          "status": "planned"
+        },
+        {
+          "id": "logistic-regression",
+          "needs": [
+            "optimiser"
+          ],
+          "kind": "build",
+          "title": "A logistic regression, in scikit-learn's style",
+          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding.",
+          "done_when": "scikit-learn's coefficients as close as the research says, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
+          "status": "planned"
+        },
+        {
+          "id": "profile-a-fit",
+          "needs": [
+            "logistic-regression"
+          ],
+          "kind": "research",
+          "title": "Where a fit spends its time",
+          "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
+          "done_when": "The post ships with the times and how they were taken, and the step What to borrow has the list.",
+          "status": "planned"
+        },
+        {
+          "id": "milestone-5",
+          "kind": "plan",
+          "title": "Milestone M5, and a look back at the usage phase",
+          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases.",
+          "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
       "id": "3",
       "title": "Linear algebra and Fourier transforms",
-      "goal": "The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
+      "goal": "Comes after the usage phase (decision 0066), which says what is called and what is slow. The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
       "open": [
-        "For Pietro: this phase next, or the usage phase first? The article Two ways from here shows both orders.", "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
+        "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo.",
         "How far the plain versions go: a decomposition that is correct and slow, or only what scikit-learn's first estimators call.",
         "Fortran libraries store by columns, as the manual of 1956 said. The side quest The first arrays shows that Fortran's order of an array is nimarray's order of its transpose: can a matrix be handed to a borrowed routine as a transposed view, with no copy, and which routines need the copy anyway?"
       ],
@@ -541,14 +690,15 @@
           "id": "plan-3",
           "kind": "plan",
           "title": "The plan for phase 3",
-          "what": "Its article is written as a proposal: Two ways from here shows this phase first, or the usage phase first, and what each delays. When Pietro has chosen, the phase that comes next gets its order, and this step (or its twin in the other phase) puts the steps in it. The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before phase 2 was built, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
+          "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before the usage phase, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
-          "owner": "Set up the nimarray stage",
-          "status": "started",
-          "post": "two-ways-from-here"
+          "status": "planned"
         },
         {
           "id": "borrowing",
+          "needs": [
+            "profile-a-fit"
+          ],
           "kind": "research",
           "title": "What to borrow for linear algebra, and how",
           "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and with how a decomposition is compared with NumPy's, since two correct answers differ in signs and last bits (decision 0009 allows a tolerance only with a measurement).",
@@ -600,24 +750,10 @@
           "kind": "plan",
           "title": "Milestone M4, and a look back at phase 3",
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 3 the proof is the rows of linalg and fft, and the fast versions against the plain ones.",
-          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and phase 4 has its goal, its milestone and its plan step.",
+          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
           "status": "planned"
         }
       ]
-    },
-    {
-      "id": "4",
-      "title": "Using it: a piece of scikit-learn and a piece of SciPy",
-      "outline": true,
-      "goal": "A usage phase: the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on nimarray: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 34 lines of scikit-learn, SciPy and textbooks written with nimarray and compared with NumPy's values (the post How array formulas are written).",
-      "open": [
-        "Which piece of SciPy: one the estimator needs anyway, or one from another corner (a distribution, an integration, a sparse matrix), which would test more of the array.",
-        "Where the two examples live: a folder of this repository for now, or repositories of their own from the start. And how scikit-learn's and SciPy's answers are kept as a reference: the referee's way (values in files) should carry over.",
-        "Or is it `scipy.signal`? The side quest A sound as a picture has a short-time Fourier transform and its way back in about twenty lines that agree with SciPy's, and they need only `fft` and arrays between the brackets.",
-        "Factorials, binomials and the gamma function are not in the standard, and Iverson's examples needed them: they are in scipy.special. Is it the piece of SciPy to start from?",
-          "Where the formulas that skip a missing number live. scikit-learn writes a missing value as NaN, and SciPy's statistics take nan_policy (propagate, omit, raise). The array has no missing values (decision 0057, proposed), so these are formulas with isnan and where: beside the two examples, or in a module of their own (the side quest A number that is not there)."
-      ],
-      "steps": []
     },
     {
       "id": "5",
@@ -732,7 +868,7 @@
       },
       {
         "id": "side-three-arrays",
-        "next": 2,
+        "next": 3,
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
         "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason nimarray's concepts are split as they are.",
@@ -986,7 +1122,7 @@
       },
       {
         "id": "side-matmul-tiles",
-        "next": 5,
+        "next": 6,
         "needs": [
           "cpu-backend",
           "functions"
@@ -1083,7 +1219,7 @@
       },
       {
         "id": "side-one-loop-browser",
-        "next": 3,
+        "next": 5,
         "kind": "side",
         "title": "One loop in a browser",
         "what": "Proposed by A plugin that knows arrays. Nobody counts the owners of an array in JavaScript, so there every operation still makes a new one. A macro of Nim 2 can read a whole expression, as the Nimony plugin of that post does: write over what an operator has just made, then join the operations in one loop, and measure both in a browser, on ten items and on a million. Its counts on the formulas are in that post: 24 expressions, 9 of one shape and of float64, 7 more if a number inside an array is read once.",
@@ -1158,10 +1294,10 @@
       },
       {
         "id": "side-rule-110",
+        "next": 7,
         "needs": [
           "functions"
         ],
-        "next": 6,
         "kind": "side",
         "title": "Rule 110, a row at a time",
         "what": "Proposed by Game of Life on an array. The game in one dimension: a row of cells, and a rule that looks at a cell and its two neighbours. Three views of the row make a number from 0 to 7 for each cell, and `take` reads the next cell from a table of eight. All 256 rules from one line, each drawn as an array of generations by cells.",
@@ -1170,6 +1306,7 @@
       },
       {
         "id": "side-watch-it-learn",
+        "next": 2,
         "kind": "side",
         "title": "Watch a regression learn",
         "what": "Proposed by Two ways from here. A logistic regression on points the reader puts on the page with a finger: the line moves while it learns, one step of gradient descent at a time, with nimarray compiled for the browser. A small first look at the usage phase.",

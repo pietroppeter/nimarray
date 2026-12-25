@@ -138,6 +138,8 @@ nbNote("""
 that built this chose the nearest one, and it is easy to change: two procedures
 and a test. For it: one rule on every machine and target, and no other function fails on the
 numbers inside an array. Against it: a wrong scale passes in silence, where NumPy at least warns.
+
+**Pietro's answer**, 25 December 2026: "Ok nearest integer". [Decision 0047](../../decisions/) is accepted, and the cast stays as it is.
 """, nkQuestion, "For Pietro: a float that does not fit")
 
 nbText: """

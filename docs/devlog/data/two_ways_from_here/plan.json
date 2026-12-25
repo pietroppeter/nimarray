@@ -1,0 +1,159 @@
+{
+ "about": "The order of the usage phase and the titles of its steps, copied from docs/data/roadmap.json on 25 December 2026, when the phase was planned.",
+ "order": [
+  {
+   "title": "Know what to compare with",
+   "steps": [
+    "plan-4",
+    "optimiser-research",
+    "scipy-piece",
+    "fits-reference"
+   ],
+   "side": [
+    "side-proofs-that-run",
+    "side-watch-it-learn"
+   ],
+   "why": "Two researches and a tool, all at once: none waits for another. The two build steps that follow need the answers. A regression that learns in the page needs only what is there today."
+  },
+  {
+   "title": "Build the two pieces",
+   "steps": [
+    "optimiser",
+    "scipy-function"
+   ],
+   "side": [
+    "side-three-arrays",
+    "side-formula-slope"
+   ],
+   "why": "They share nothing but the way to compare, so they run side by side. A formula that writes its own slope is what an optimiser asks for."
+  },
+  {
+   "title": "A fit, and what it costs",
+   "steps": [
+    "logistic-regression",
+    "profile-a-fit"
+   ],
+   "side": [
+    "side-one-loop-browser",
+    "side-matmul-tiles"
+   ],
+   "why": "The regression stands on the optimiser. Its profile comes after it, and says what is worth borrowing."
+  },
+  {
+   "title": "Close the phase",
+   "steps": [
+    "milestone-5"
+   ],
+   "side": [],
+   "why": "The proof, the list of what was missing, and the look back."
+  }
+ ],
+ "steps": [
+  {
+   "id": "plan-4",
+   "kind": "plan",
+   "title": "The plan: use the library first",
+   "needs": []
+  },
+  {
+   "id": "optimiser-research",
+   "kind": "research",
+   "title": "How an optimiser walks, and when it stops",
+   "needs": []
+  },
+  {
+   "id": "scipy-piece",
+   "kind": "research",
+   "title": "Which piece of SciPy",
+   "needs": []
+  },
+  {
+   "id": "fits-reference",
+   "kind": "tooling",
+   "title": "Answers of scikit-learn and SciPy to compare with",
+   "needs": []
+  },
+  {
+   "id": "optimiser",
+   "kind": "build",
+   "title": "An optimiser",
+   "needs": [
+    "optimiser-research",
+    "fits-reference"
+   ]
+  },
+  {
+   "id": "scipy-function",
+   "kind": "build",
+   "title": "A piece of SciPy, on nimarray",
+   "needs": [
+    "scipy-piece",
+    "fits-reference"
+   ]
+  },
+  {
+   "id": "logistic-regression",
+   "kind": "build",
+   "title": "A logistic regression, in scikit-learn's style",
+   "needs": [
+    "optimiser"
+   ]
+  },
+  {
+   "id": "profile-a-fit",
+   "kind": "research",
+   "title": "Where a fit spends its time",
+   "needs": [
+    "logistic-regression"
+   ]
+  },
+  {
+   "id": "milestone-5",
+   "kind": "plan",
+   "title": "Milestone M5, and a look back at the usage phase",
+   "needs": []
+  },
+  {
+   "id": "side-three-arrays",
+   "kind": "side",
+   "title": "Three arrays from first principles: classic, GPU, tracer",
+   "needs": []
+  },
+  {
+   "id": "side-proofs-that-run",
+   "kind": "side",
+   "title": "Proofs that run",
+   "needs": [
+    "operators-brackets",
+    "random"
+   ]
+  },
+  {
+   "id": "side-matmul-tiles",
+   "kind": "side",
+   "title": "A matrix product that fits the cache",
+   "needs": [
+    "cpu-backend",
+    "functions"
+   ]
+  },
+  {
+   "id": "side-one-loop-browser",
+   "kind": "side",
+   "title": "One loop in a browser",
+   "needs": []
+  },
+  {
+   "id": "side-formula-slope",
+   "kind": "side",
+   "title": "A formula that knows its slope",
+   "needs": []
+  },
+  {
+   "id": "side-watch-it-learn",
+   "kind": "side",
+   "title": "Watch a regression learn",
+   "needs": []
+  }
+ ]
+}

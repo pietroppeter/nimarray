@@ -324,6 +324,9 @@ would have to be one that needs no decomposition.
 
 We lean towards using the library first. The order stays as it is until Pietro says, and
 nothing in phase 2 depends on the answer.
+
+**Pietro's answer**, 25 December 2026: "using", so the usage phase comes first ([decision 0066](../../decisions/)). The plan is in
+[Two ways from here](../two-ways-from-here/).
 """, nkQuestion, "For Pietro: use it before linear algebra?")
 
 nbText: """

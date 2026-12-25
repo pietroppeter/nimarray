@@ -1,10 +1,8 @@
 ---
 title: A float that an integer cannot hold becomes the nearest integer it can
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-24
-touches: what a user types
-look: 300.0 as an `int8` becomes 127 and a NaN becomes 0, with no error. The other way: fail, so that nothing wrong gets through; a backend that records would then fail later and elsewhere, and a GPU cannot.
 ---
 
 ## Context
@@ -30,7 +28,9 @@ Three ways were weighed:
 
 Pietro had handed the choices of the night to the agents ("Keep working and take decision
 yourself. I will review tomorrow", 24 December 2026). This one was made by the thread that built
-the step, and is open to his review.
+the step.
+
+**Pietro's answer**, 25 December 2026, with the ways above and the case against ours in front of him: "Ok nearest integer".
 
 ## Decision
 

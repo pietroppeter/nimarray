@@ -4,7 +4,7 @@ domain: The design of the library
 status: proposed
 date: 2026-12-24
 touches: what a user types
-look: `-x ^ 2` means `(-x) ^ 2`, as Nim reads it, where Python gives `-(x ** 2)`. **Should it be refused when the program is compiled, asking for parentheses?** The author of *Heal a picture* typed it right after reading this rule, and got a wrong picture and no error.
+look: `and`, `or` and `xor` between arrays refuse a bool beside an integer, where NumPy goes on. `-x ^ 2` is settled: Pietro keeps it as Nim reads it (25 December 2026).
 ---
 
 ## Context
@@ -63,6 +63,10 @@ The other ways, for each:
 4. Promote, as NumPy does, and let the mistake pass; refuse in the functions too, which would
    be a difference from the referee's values.
 5. Nim's `arcsin` beside `asin`; `sqrt` of integers gives `float64`.
+
+**Pietro's answer on point 2**, 25 December 2026, asked whether `-x ^ 2` should be refused when a program is compiled, as the
+agents suggested after *Heal a picture*: "for me it is normal that reading and the fact we need parentheses, move on no
+refusal". So point 2 stands as written. He has not spoken of the other points, and the record stays `proposed` for them.
 
 ## Consequences
 

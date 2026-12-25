@@ -288,6 +288,9 @@ nbNote("""
 Decision 0046 is still proposed. It keeps Nim's meaning and refuses nothing; another way it names is to refuse `-x ^ 2`
 when the program is compiled, and ask for the parentheses, as JavaScript does. This is one mistake, made by one writer
 who knew the rule. We changed nothing: it is evidence for your review.
+
+**Pietro's answer**, 25 December 2026: that reading, and the parentheses it asks for, are normal to him; "move on no refusal". It is written in
+[decision 0046](../../decisions/), and nothing changes in the library.
 """, nkQuestion, "For Pietro: should -x ^ 2 be refused?")
 
 nbText: &"""
