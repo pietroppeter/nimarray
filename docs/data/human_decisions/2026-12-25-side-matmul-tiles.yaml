@@ -1,0 +1,17 @@
+# A matrix product that fits the cache.
+- at: 2026-12-25 14:20
+  phase: 4
+  about: side quests
+  context: "The Arraymancer backend was merged and 0.1.1 was published."
+  decision: "Celebrate the backend with a side quest."
+  kind: start
+  weight: own
+  source: 1AxtveCmrXeGUEJ5YWG5Em
+- at: 2026-12-25 14:35
+  phase: 4
+  about: side quests
+  context: "Four candidates: a network that reads digits, a picture made of pictures, a picture from few numbers, and how a fast matrix product works. The agents recommended the first."
+  decision: "Lean to the matrix product, merged with the side quest already planned on it, and possibly improve ours. First read what its author is most proud of."
+  kind: steer
+  weight: own
+  source: U92o3YihktNQtDPqWK3eDj
