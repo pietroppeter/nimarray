@@ -1,0 +1,29 @@
+{
+ "about": "Loops that were tried and left out: nanoseconds an item, a million items, on the cloud machine, the fastest of two rounds of at least 10 ms in two passes. The loop for max and min folds eight at a time with one comparison each, and eight others keep a NaN. trunc is the loop for items in a row.",
+ "max(a)": {
+  "gcc": {
+   "before": 0.321,
+   "after": 1.402
+  },
+  "clang": {
+   "before": 0.462,
+   "after": 0.39
+  }
+ },
+ "float32: max(f)": {
+  "gcc": {
+   "before": 0.302,
+   "after": 1.345
+  },
+  "clang": {
+   "before": 0.347,
+   "after": 0.214
+  }
+ },
+ "trunc(s)": {
+  "gcc": {
+   "before": 0.826,
+   "after": 1.484
+  }
+ }
+}

@@ -19,6 +19,9 @@ and for a web page (`nim js`), and Nimony at commit `c50870a` (25 December 2026)
   time for `float64` and a thirty-fourth for `float32`. On an Apple M3 Pro its `float64` product is 2.6 times slower than the CPU backend's, and the
   `float32` one 3.6 times faster: Arraymancer's fastest code is for Intel and AMD processors. Most other functions are even or slower on both
   (the posts *Arraymancer as a backend* and *Two machines, one benchmark*).
+- **Loops up to 26 times faster**, for the same answers to the last bit. On a million items, on a cloud machine with Nim 2: `round` 20 times, the matrix product of `float32` 26 times (side 400), `repeat` 9 times,
+  `conj` and `copysign` 9 to 10 times, `ones` and `full` 7 times, a sum of `float32` 7 times, `any`, `all` and `countNonzero` 4 to 6 times, `arange` and `linspace` 4 times. The typical operation there
+  takes 1.5 times NumPy's time, where it took 1.8 (the post *The slow loops, one reason each*).
 
 ## 0.1.1 (25 December 2026)
 

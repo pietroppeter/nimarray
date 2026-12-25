@@ -25,3 +25,16 @@ proc power*(x, y: float): float {.inline.} =
     if x == 1.0 or (x == -1.0 and y - y != 0.0 and y == y): result = 1.0
     else: result = pow(x, y)
   else: result = pow(x, y)
+
+proc hasMinus*(x: float): bool {.inline.} =
+  ## Whether there is a minus in front of `x`, also of a zero. Of a NaN, never, whatever its sign:
+  ## two processors give the same NaN different ones.
+  when defined(js): result = (if x == 0.0: 1.0 / x < 0.0 else: x < 0.0)
+  else:
+    # both questions are asked of every number, as bytes, so that a loop has nothing to jump over
+    result = (uint8(x == x) and uint8(copySign(1.0, x) < 0.0)) == 1'u8
+
+proc withSignOf*(x, y: float): float {.inline.} =
+  ## `x` with the sign of `y`, a zero's included. On C it moves one bit, with no test to jump over.
+  when defined(js): result = (if hasMinus(x) == hasMinus(y): x else: -x)
+  else: result = copySign(x, y)
