@@ -218,6 +218,12 @@ The other thing AI is particularly good at is research, and explaining what it f
   explain what it is doing, in a visual and possibly interactive way. Nim and [nimib](https://github.com/pietroppeter/nimib) are particularly good for that.
 - **History.** [APL and the people around it](../the-first-arrays/), [Iverson's examples](../iversons-examples-run-again/), [how NumPy started](../how-numpy-started/). There are tons, and I have read them only partly so far.
 - **[The Mandelbrot set](../a-mandelbrot-set-broadcast/)**, which was my first project in the computing lab at university, in C.
+
+*And three that Claude would pick*, each for something that turned up on the way:
+
+- **[An optimiser beside SciPy's](../an-optimiser-beside-scipys/)**. Ours takes SciPy's steps one for one, and there is one kind of place where SciPy stops halfway and calls it a success.
+- **[Proofs that run](../proofs-that-run/)**. Iverson's proofs of 1979, where every line is a program, run on random arrays to see where floats leave the paper.
+- **[Watch a line learn](../watch-a-line-learn/)**. Put points on the page and a line learns to part them.
 """
 
 nbText: """

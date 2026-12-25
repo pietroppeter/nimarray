@@ -132,3 +132,10 @@
   decision: "Two sentences on automatic programming stay as he said them. The line on Arraymancer's author is softened, Operetta links its first sketch, the opening counts the functions of the first backend, four headings are renamed, the part on raises moves to the user guide and one section is cut short."
   kind: review
   weight: own
+- at: 2026-12-25 19:01
+  phase: 6
+  about: posts
+  context: "He was not sure of his selection of favourite articles in the release post and asked which ones Claude would highlight. Of six named, he liked three."
+  decision: "Three of Claude's picks go under his own list, marked as Claude's: the optimiser beside SciPy's, the proofs that run, the line that learns."
+  kind: review
+  weight: chose
