@@ -1,0 +1,21 @@
+# The page Upstream debt.
+- at: 2026-12-25 12:01
+  phase: 6
+  about: framework
+  context: "What could move to nimib or to the compilers was noted in files, posts and chats."
+  decision: "Have a page, kept up to date, of everything that might be brought upstream. It could be an optional part of Operetta."
+  kind: start
+  weight: own
+  toward: living
+  record: "0082"
+  source: D3v8PEE6ezsEsTRPq7viXh
+- at: 2026-12-25 15:05
+  phase: 6
+  about: framework
+  context: "A draft of the page Upstream debt, with 28 items and the rule that agents send nothing by themselves."
+  decision: "Accepted as drafted."
+  kind: review
+  weight: ok
+  toward: living
+  record: "0082"
+  source: D3v8PEE6ezsEsTRPq7viXh

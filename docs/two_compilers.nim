@@ -117,7 +117,8 @@ concept that must stay equal, and the spelled-out one already works on both.
 - When the pin moves, the programs are run again (decision 0081). A difference that is gone is
   removed, with its program and what the library did about it, and a line in the post of that step.
 - What we find about the compilers stays here and in the devlog: nimarray opens no issues on
-  other projects.
+  other projects. The differences that cost us code, and could change there, are also on
+  [Upstream debt](../upstream/).
 """
 
 nbSave
