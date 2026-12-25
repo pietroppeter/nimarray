@@ -1,14 +1,13 @@
 ## scikit-learn's and SciPy's answers (reference/scikit_learn/ and reference/scipy/, written by
 ## tools/fits.py) are read, and agree with themselves: nimarray draws the same data from the same
 ## seed, computes the same loss and slope at a given point, finds no slope at the lowest point, and
-## the same probabilities from the same coefficients. Nothing is fitted here: that is for the
-## examples (decision 0067), which compare their own answers with these files.
+## the same probabilities from the same coefficients. Nothing is fitted here: tests/test_optimize.nim
+## does, and the examples (decision 0067) compare their own answers with these files.
 import std/assertions
 import nimarray
 import ../tools/referee
-import ../tools/conformance
 import ../reference/scikit_learn/logistic_regression
-import ../reference/scipy/optimize
+import answers
 import ../reference/scipy/special
 
 include nimarray/compat/canfail
@@ -16,22 +15,7 @@ include nimarray/compat/canfail
 when defined(nimony):
   import std/syncio
 
-proc number(a: Array): float {.canFail.} = values(a).f[0]
 proc truth(a: Array): bool {.canFail.} = values(a).i[0] != 0
-
-proc toArray(a: RefArray; backend: Backend): Array {.canFail.} =
-  var ok = true
-  result = asarray(toValues(a, ok), backend)
-  assert ok
-
-proc given(c: RefCase; name: string; backend: Backend): Array {.canFail.} =
-  toArray(arrayArg(c, name), backend)
-
-proc wanted(c: RefCase; name: string; backend: Backend): Array {.canFail.} =
-  toArray(answer(c, name), backend)
-
-proc toRef(v: Values): RefArray =
-  RefArray(dtype: name(v.dtype), shape: v.shape, f: v.f, i: v.i, u: v.u)
 
 proc says(c: RefCase; name: string; got: Array; within: float) {.canFail.} =
   ## `got` is the answer called `name`, as near as `within` (`apart`).
@@ -40,36 +24,6 @@ proc says(c: RefCase; name: string; got: Array; within: float) {.canFail.} =
   if not (d <= within):
     echo "ERROR " & c.label & " " & name & ": " & $d & " away, " & $within & " allowed"
     assert false
-
-proc columnsOfOnes(y, classes: Array): Array {.canFail.} =
-  ## A column for each class, with 1 where the row is of that class; for two classes, only the second's.
-  let all = astype(expandDims(y, axis = 1) == classes, dtFloat64)
-  result = if shape(classes)[0] == 2: all[_, 1 .. 1] else: all
-
-proc lossAndSlope(X, Y, w: Array; alpha: float; intercept: bool): (Array, Array) {.canFail.} =
-  ## The loss scikit-learn minimises and its slope, at `w`: a row for each column of `Y`, the intercept last.
-  let n = float(shape(X)[0])
-  let d = shape(X)[1]
-  let two = shape(Y)[1] == 1
-  let coef = w[_, 0 ..< d]
-  var z = X ∙ coef.T
-  if intercept: z = z + w[_, d]
-  # the log of a sum of exponentials, the largest taken out; for two classes one of them is exp(0)
-  var top = max(z, axis = 1, keepdims = true)
-  if two: top = maximum(top, 0.0)
-  var total = sum(exp(z - top), axis = 1, keepdims = true)
-  if two: total = total + exp(-top)
-  let P = exp(z - top) / total
-  let each = sum(top + log(total), axis = 1) - sum(Y * z, axis = 1)
-  let loss = sum(each) / n + alpha / (2.0 * n) * sum(coef * coef)
-  var slope = (P - Y).T ∙ X / n + alpha / n * coef
-  if intercept: slope = concat([slope, expandDims(sum(P - Y, axis = 0) / n, axis = 1)], axis = 1)
-  result = (loss, slope)
-
-proc withIntercept(c: RefCase; coef, intercept: string; backend: Backend): Array {.canFail.} =
-  result = wanted(c, coef, backend)
-  if arg(c, "intercept").boolValue:
-    result = concat([result, expandDims(wanted(c, intercept, backend), axis = 1)], axis = 1)
 
 proc probabilities(X, coef, intercept: Array): Array {.canFail.} =
   let z = X ∙ coef.T + intercept
@@ -124,27 +78,6 @@ proc testRegressions(backend: Backend) {.canFail.} =
     says(c, "probabilities", P, 1e-13)
     assert truth(all(take(classes, argmax(P, axis = 1)) == wanted(c, "predictions", backend)))
 
-proc bowl(x: Array): Array {.canFail.} =
-  let i = arange(shape(x)[0], backend = backend(x))
-  result = sum(10.0 ^ i * (x - (i + 1)) ^ 2)
-
-proc rosenbrock(x: Array): Array {.canFail.} =
-  let a = x[0 .. ^2]
-  let b = x[1 .. ^1]
-  result = sum(100.0 * (b - a ^ 2) ^ 2 + (1.0 - a) ^ 2)
-
-proc testDescents(backend: Backend) {.canFail.} =
-  let file = parseReference(optimizeCases)
-  assert file.problems.len == 0 and file.cases.len == 3 and file.scipy.len > 0
-  for c in file.cases:
-    let x = wanted(c, "x", backend)
-    let lowest = wanted(c, "lowest", backend)
-    let value = answer(c, "value").f[0]
-    let ours = number(if c.label == "bowl": bowl(x) else: rosenbrock(x))
-    assert abs(ours - value) <= 1e-13            # a value this small is what is left of larger numbers
-    assert number(if c.label == "bowl": bowl(lowest) else: rosenbrock(lowest)) == 0.0
-    says(c, "lowest", x, 1e-4)
-
 proc testSpecial(backend: Backend) {.canFail.} =
   ## The textbook formulas where they hold: far from zero `logExpit` needs its two branches, and
   ## `logsumexp` its infinities, which are for whoever writes them.
@@ -171,7 +104,6 @@ proc testSpecial(backend: Backend) {.canFail.} =
 proc main() {.canFail.} =
   for backend in Backend:
     testRegressions(backend)
-    testDescents(backend)
     testSpecial(backend)
 
 try: main()

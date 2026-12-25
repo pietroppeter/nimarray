@@ -246,20 +246,106 @@ def rosenbrock(x):
     return scipy.optimize.rosen(x), scipy.optimize.rosen_der(x)
 
 
-DESCENTS = [("bowl", bowl, [0.0, 0.0, 0.0, 0.0], [1.0, 2.0, 3.0, 4.0]),
-            ("rosenbrock", rosenbrock, [-1.2, 1.0], [1.0, 1.0]),
-            ("rosenbrock-ten", rosenbrock, [-1.2, 1.0] * 5, [1.0] * 10)]
+def quartic(x):
+    """So flat at its bottom, 0, that a small slope is still far away."""
+    return np.sum(x ** 4), 4 * x ** 3
+
+
+def exponentials(x):
+    """A wall on one side and a gentle slope on the other: lowest at log(3)."""
+    return np.sum(np.exp(x) - 3 * x), np.exp(x) - 3
+
+
+def waves(x):
+    """A wavy bowl: it curves down as often as up, and has many low places."""
+    return np.sum(np.sin(x) + x * x / 50), np.cos(x) + x / 25
+
+
+def barrier(x):
+    """x - log(x), lowest at 1. There is nothing at 0 and below: it answers infinity there."""
+    with np.errstate(all="ignore"):
+        return np.sum(x - np.log(x)) if np.all(x > 0) else np.inf, 1 - 1 / x
+
+
+def low_places(near):
+    """The low places of `waves` nearest to `near`, with 50 digits."""
+    return [float(mpmath.findroot(lambda v: mpmath.cos(v) + v / 25, v)) for v in near]
+
+
+# name, function, start, the lowest point, and what differs from SciPy's defaults
+DESCENTS = [("bowl", bowl, [0.0, 0.0, 0.0, 0.0], [1.0, 2.0, 3.0, 4.0], {}),
+            ("rosenbrock", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {}),
+            ("rosenbrock-ten", rosenbrock, [-1.2, 1.0] * 5, [1.0] * 10, {}),
+            ("quartic", quartic, [1.0, 2.0], [0.0, 0.0], {}),
+            ("exponentials", exponentials, [-20.0, 8.0], [float(mpmath.log(3))] * 2, {}),
+            ("waves", waves, [1.0, 2.0, -9.0, 20.0], low_places([-1.5, 4.5, -7.5, 16.5]), {}),
+            ("at-the-bottom", bowl, [1.0, 2.0], [1.0, 2.0], {}),
+            ("five-steps", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxiter": 5}),
+            ("ten-looks", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxfun": 10}),
+            ("two-tries", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxls": 2}),
+            ("one-try", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxls": 1}),
+            ("barrier", barrier, [10.0], [1.0], {})]
+
+
+def two_hills(b1, b2):
+    g = lambda b: np.sqrt(1 + b * b) - b
+    return lambda a: (g(b1) * np.sqrt((1 - a) ** 2 + b2 * b2) + g(b2) * np.sqrt(a * a + b1 * b1),
+                      g(b1) * (a - 1) / np.sqrt((1 - a) ** 2 + b2 * b2) + g(b2) * a / np.sqrt(a * a + b1 * b1))
+
+
+def bumpy(a):
+    b, turns = 0.01, 39 * np.pi / 2
+    v, s = (1 - a, -1.0) if a <= 1 - b else (a - 1, 1.0) if a >= 1 + b else ((a - 1) ** 2 / (2 * b) + b / 2, (a - 1) / b)
+    return v + 2 * (1 - b) / (39 * np.pi) * np.sin(turns * a), s + (1 - b) * np.cos(turns * a)
+
+
+# the six functions of one variable that Moré and Thuente tried their search on, and two that no search can satisfy
+ALONG = [("slow-return", lambda a: (-a / (a * a + 2), (a * a - 2) / (a * a + 2) ** 2)),
+         ("flat-start", lambda a: ((a + 0.004) ** 5 - 2 * (a + 0.004) ** 4, 5 * (a + 0.004) ** 4 - 8 * (a + 0.004) ** 3)),
+         ("bumpy", bumpy),
+         ("two-hills", two_hills(0.001, 0.001)),
+         ("hill-on-the-right", two_hills(0.01, 0.001)),
+         ("hill-on-the-left", two_hills(0.001, 0.01)),
+         ("forever-down", lambda a: (-a, -1.0)),
+         ("wrong-slope", lambda a: (a * a + a, -2 * a - 1))]
+
+
+def search_cases() -> list[str]:
+    """One step from 0, whose first look is at 1. The function is stretched by `scale`, so that this is far too short, about right or far
+    too long, as in the paper. `looks` is every place SciPy looked at."""
+    lines = ["function search"]
+    for name, f in ALONG:
+        for scale in [1e-3, 1e-1, 10.0, 1e3]:
+            looks = []
+
+            def g(x):
+                looks.append(float(x[0]))
+                v, s = f(scale * x[0])
+                return float(v), np.array([scale * s])
+
+            got = scipy.optimize.minimize(g, np.zeros(1), jac=True, method="L-BFGS-B", options={"maxiter": 1, "gtol": 0, "ftol": 0})
+            lines += program(f"{name}-{scale:g}", {"scale": scale}, {"looks": np.array(looks), "steps": np.int64(got.nit), "x": got.x})
+    return lines
 
 
 def optimize_cases() -> list[str]:
+    """`heights` is the function after each step. SciPy stops at 5 on the barrier, and calls it a success:
+    the case is here because ours does not (decision 0075)."""
     lines = ["function lbfgsb"]
-    for name, f, start, lowest in DESCENTS:
-        got = scipy.optimize.minimize(f, np.array(start), jac=True, method="L-BFGS-B")
-        assert got.success
-        lines += program(name, {"start": np.array(start)},
-                         {"x": got.x, "value": np.float64(got.fun), "steps": np.int64(got.nit),
-                          "evaluations": np.int64(got.nfev), "lowest": np.array(lowest)})
-    return lines
+    for name, f, start, lowest, changes in DESCENTS:
+        heights = []
+        got = scipy.optimize.minimize(f, np.array(start), jac=True, method="L-BFGS-B", options=changes,
+                                      callback=lambda intermediate_result: heights.append(float(intermediate_result.fun)))
+        assert len(heights) == got.nit
+        stop = {"CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL": "slope",
+                "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH": "loss",
+                "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT": "steps",
+                "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT": "looks", "ABNORMAL: ": "stuck"}[got.message]
+        # the value is computed again: when SciPy goes back to where a step started, `fun` is not of `x`
+        lines += program(name, {"start": np.array(start)} | changes,
+                         {"x": got.x, "value": np.float64(f(got.x)[0]), "steps": np.int64(got.nit),
+                          "evaluations": np.int64(got.nfev), "stop": stop, "heights": np.array(heights), "lowest": np.array(lowest)})
+    return lines + search_cases()
 
 
 # ---------------------------------------------------------------------------------------------
