@@ -20,6 +20,7 @@ import test_referee
 import test_attributes
 import test_formulas
 import test_fits
+import test_decompositions
 import test_optimize
 import test_logistic_regression
 import test_scipy_elementwise
@@ -32,4 +33,4 @@ import test_pieces
 import test_identities
 import test_one_loop
 
-echo "ok: 27 test files"
+echo "ok: 28 test files"
