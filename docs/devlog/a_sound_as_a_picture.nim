@@ -167,8 +167,12 @@ nbText: code("fourierInHalves")
 nbText: &"""
 And who gives us the transforms of the halves? The same procedure, on halves of halves, down to one sample, which is its own
 transform. {n} is halved {turnsOf512} times, and each level costs {n div 2} products: {insertSep($byHalves, ',')} instead of
-{insertSep($byDefinition, ',')}. This is the **fast Fourier transform**, published in 1965 by James Cooley and John Tukey. Gauss had found
-it around 1805, working on the orbits of the asteroids Pallas and Juno. It was printed in 1866, after his death.
+{insertSep($byDefinition, ',')}. This is the **fast Fourier transform**, published in 1965 by James Cooley and John Tukey.
+
+Carl Friedrich Gauss had it before them, most likely in the autumn of 1805, two years before Fourier presented the work on waves that carries
+his name. He tried it on the orbit of the asteroid Pallas, with twelve numbers split into smaller groups. His treatise was printed only in 1866, after his death,
+and hardly anybody noticed. The method, he wrote, greatly reduces the tediousness of mechanical calculations, and "success will teach
+the one who tries it".
 
 `x[_, 0 .. _|2]` is a pleasure here: every signal, from place 0 to the end, by twos. It is a view, so taking the halves
 copies nothing.
@@ -404,8 +408,9 @@ Two side quests are proposed:
   version with whole arrays and no recursion.
 - W. Koenig, H. K. Dunn and L. Y. Lacy, [*The Sound Spectrograph*](https://languagelog.ldc.upenn.edu/myl/koenig1946.pdf),
   *Journal of the Acoustical Society of America* 18 (1), July 1946: the machine, its two filters and the wood thrush.
-- Wikipedia, [*Fast Fourier transform*](https://en.wikipedia.org/wiki/Fast_Fourier_transform), for Gauss, Cooley and Tukey, and
-  [*Hann function*](https://en.wikipedia.org/wiki/Hann_function), for the hill and its name.
+- Michael Heideman, Don Johnson and C. Sidney Burrus, [*Gauss and the History of the Fast Fourier Transform*](https://typeset.io/pdf/gauss-and-the-history-of-the-fast-fourier-transform-ypailk11jp.pdf),
+  *IEEE ASSP Magazine*, October 1984: the date of Gauss's treatise, Pallas, and his words, in their translation.
+- Wikipedia, [*Hann function*](https://en.wikipedia.org/wiki/Hann_function), for the hill and its name.
 - SciPy, [`scipy.signal.stft`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html), asked for its values. SciPy calls it
   legacy, and recommends `ShortTimeFFT` for new code.
 - {numpyName}, asked for its values and timed (`numpy_cases.py`, `numpy_fourier.py`).
