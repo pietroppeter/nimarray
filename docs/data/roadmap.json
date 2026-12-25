@@ -1545,6 +1545,17 @@
         "what": "Proposed by Which piece of SciPy, which has a solver (SciPy's `solve_ivp`, RK45) working in its data folder. Three stars that chase each other along an eight, foxes and rabbits, a swing: computed on the page and moving in it, with something to push. How a solver chooses its steps, seen.",
         "done_when": "The post ships, the motion is computed in the browser by nimarray, and it says what it taught nimarray.",
         "status": "planned"
+      },
+      {
+        "id": "side-gpt",
+        "needs": [
+          "arraymancer-bridge"
+        ],
+        "kind": "side",
+        "title": "A small GPT, through the interface",
+        "what": "Asked by Pietro (25 December 2026), for later. Phil Wang (lucidrains) wrote a small GPT for Arraymancer: a character model that learns to write like Shakespeare (examples/ex08_transformer_shakespeare.nim, pull requests 695 and 696, October and November 2026). Write the same model with nimarray's functions, so that it runs on every backend, and explain each piece from scratch: the embedding, attention with its mask, fewer heads for the keys and values, rotary positions, the norm, the gated layer, the cache that makes writing fast, and the choice of the next letter. Then put the two side by side: what a line says in Arraymancer and through the interface, what the interface lacks, and what each costs on the CPU backend and on Arraymancer's. The part to settle first is learning: Arraymancer works out the slopes by itself and nimarray does not. The nearest start is to let Arraymancer train the model and to compare the answers of the two on the same weights; training through the interface needs slopes by hand, or a toy that records the steps (Let it find its own columns and A formula that knows its slope are on the way there).",
+        "done_when": "The post ships, the model written with nimarray gives the same scores as Arraymancer's from the same weights on both backends, within a tolerance the post explains, and it says what it taught nimarray.",
+        "status": "planned"
       }
     ]
   }
