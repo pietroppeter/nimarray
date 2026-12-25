@@ -1022,6 +1022,26 @@
           "pr": "208"
         },
         {
+          "id": "how-small",
+          "kind": "research",
+          "title": "How small can nimarray get?",
+          "what": "Asked by Pietro (25 December 2026): should small devices be kept in mind for our own backends? The smallest program with an array, compiled for a Cortex-M7: how large it is, what makes it so, what a build with fewer dtypes saves, and whether nimarray's tests pass there on an emulated processor. With it, the principle for our own backends (decision 0088).",
+          "done_when": "The sizes are measured, the tests run on an emulated Cortex-M7, and the principle is a decision.",
+          "owner": "Try nimarray on a Playdate",
+          "status": "done",
+          "post": "how-small-can-nimarray-get",
+          "pr": "211"
+        },
+        {
+          "id": "only-needed-loops",
+          "kind": "build",
+          "title": "Only the loops a program needs",
+          "needs": ["c-abi"],
+          "what": "Found by How small can nimarray get?: a program with every dtype is 344 KB on a Cortex-M7, and 137 KB with only float32, because a loop is chosen when the program runs and so all of them are linked. A switch with the list of dtypes a build keeps (-d:nimarrayDtypes=float32), tried there with a script; one check where an array gets its memory, so that a missing loop can never be asked for. Then see whether a list of operations is worth it. In the same step: asarray takes a list of float32, which today goes through float64.",
+          "done_when": "The switch is on the page Switches and tested on both compilers, a build with every dtype is the same as before, a dtype left out fails with a message that says so, and the sizes are measured again.",
+          "status": "planned"
+        },
+        {
           "id": "arraymancer-bridge",
           "kind": "build",
           "title": "A bridge to Arraymancer",
@@ -1785,10 +1805,21 @@
         "id": "side-playdate",
         "kind": "side",
         "title": "nimarray on a Playdate",
-        "what": "Asked by Pietro (25 December 2026), who has one. A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer nimarray has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
+        "what": "Asked by Pietro (25 December 2026). A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer nimarray has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
         "done_when": "The sizes are measured for the Cortex-M7, the snowflake grows the same crystal there (in an emulated processor, or on the console), and the post says how to try it and what it taught nimarray about small devices.",
         "owner": "Try nimarray on a Playdate",
-        "status": "started"
+        "status": "done",
+        "beside": "4",
+        "post": "a-snowflake-with-a-crank",
+        "pr": "211"
+      },
+      {
+        "id": "side-life-crank",
+        "kind": "side",
+        "title": "Life, with a crank that goes back",
+        "what": "Proposed by A snowflake with a crank. Conway's Life on the console's screen of 400 by 240 and in the page: a board of uint8, a crank that turns time forward and back, and the generations kept in one array with an axis for time. How many fit in the memory of a Playdate, and what a step costs there.",
+        "done_when": "The post ships, the board runs in the page and compiles for the console, and it says what it taught nimarray.",
+        "status": "planned"
       }
     ]
   }
