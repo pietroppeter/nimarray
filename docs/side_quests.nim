@@ -77,6 +77,8 @@ pull request.
    A quest that runs a printed text again, a paper or a book, uses the answers printed there as its
    referee, and a disagreement is looked at from both sides: three slips turned out to be in the
    text ([Iverson's examples, run again](../devlog/iversons-examples-run-again/)).
+   A quest that makes a sound plays it only when its button is pressed, and a line on its picture
+   says where the sound is ([A sound as a picture](../devlog/a-sound-as-a-picture/)).
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder
