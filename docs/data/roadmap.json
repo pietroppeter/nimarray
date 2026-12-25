@@ -1061,7 +1061,7 @@
         "id": "side-nan",
         "kind": "side",
         "title": "Not a number, a biography",
-        "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. It needs William Kahan's own notes (people.eecs.berkeley.edu, not reachable when it was proposed).",
+        "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. William Kahan's own notes on IEEE 754 are the place to start: the post read their pages on NaN.",
         "done_when": "The post ships with its sources, and says what it taught nimarray.",
         "status": "planned"
       },

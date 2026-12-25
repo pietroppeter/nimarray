@@ -4,7 +4,7 @@ import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
 import nimarray
-import data/a_number_that_is_not_there/[masked, week, check, luggage]
+import data/a_number_that_is_not_there/[masked, week, check, luggage, milan]
 import data/what_does_a_plus_b_times_c_cost/chart
 
 nbInit
@@ -69,7 +69,7 @@ nbNote(&"""
 - **A sentinel lies when somebody forgets.** One -9999 in a week turns a mean of 22 into about -1410.
 - **NaN speaks up in arithmetic, and goes quiet in a comparison.** It costs nothing to store, and only floats have it.
 - **A mask works for every dtype and keeps what it hides.** The price is a second array, which every operation has to carry.
-- **Two questions hide in "missing".** Is it a number I do not *know*, or one I want to *skip*? NumPy put missing
+- **Two questions hide in "missing".** Is it a number I do not *know*, or one I want to *skip*? A file from Milan, 1788, writes both as -9999. NumPy put missing
   values in its array in August 2011, and took them out ten months later without having agreed.
 - **nimarray needs nothing new.** A masked array is a toy of {toyLines} lines on top of it, and agrees with `numpy.ma` on both
   backends and on the three targets. The proposal is to leave it on top.
@@ -99,6 +99,9 @@ A sentinel also takes a value away. Among whole numbers of 32 bits, R gives up t
 missing integer *is* -2147483648, and every addition of integers in R looks for it, before and after. In
 eight bits there are 256 values, a photograph uses them all, and none can be spared.
 
+And some files give up on numbers altogether. NASA's table of the temperature of the Earth has a column for each month, and
+for December 2026, which is not over, it says `***`. A person reads that at once. An array of numbers cannot hold three stars.
+
 ## Not a number
 
 A float has room for this. Some patterns of its 64 bits are not numbers at all, and all of them
@@ -125,10 +128,16 @@ nbCode:
   echo sum(where(isnan(t), 0, t)) / countNonzero(not isnan(t))
 
 nbText: """
+It was made this way on purpose. William Kahan, who shaped the standard for floats, tells that Konrad Zuse tried something
+similar in the late 1930s, and that Seymour Cray built "Indefinites" into a computer of 1963. Nobody used them, "because they trap when
+touched": the program stopped. A NaN lets the program go on, and be judged at the end. Its rules were settled in 1977, for a
+chip of Intel's. Even `x == x` being false has a reason: it was the one simple way to find a NaN in a language that had no `isnan`.
+
 ### What a NaN carries
 
 Not all NaNs are alike. Eleven of the bits mark it, and most of the others are free.
-R uses them: its missing number, `NA`, is a NaN with **1954** written at the end. The function that
+R uses them: its missing number, `NA`, is a NaN with **1954** written at the end. That is close to what the bits were for: Kahan wanted notes there on where a NaN was born, and
+says that one kind of NaN was meant, among other things, for "data missing from statistical collections". The function that
 makes it is short enough to quote, from R's `arithmetic.c`:
 
 ```c
@@ -236,6 +245,41 @@ it is skipped. Only `numpy.ma` misses that *unknown or true* is true. **R and Ju
 sum with a hole in it is a hole, until you ask to skip (`na.rm = TRUE`, `skipmissing`). pandas has the
 strict answer too, with `skipna=False`.
 """
+
+nbText: """
+## November 1788, in Milan
+
+Here is a real file. Somebody in Milan wrote down the warmest and the coldest of every day, and an archive of the world's weather has
+the numbers since 1763, in tenths of a degree. For a missing one it writes -9999. These are the warmest of November and December
+1788, a cold winter. The first line printed has the last five places of each month, then come two ways to take the mean:
+"""
+
+nbCode:
+  let tenths = asarray(numbers("TMAX"))                # two months, 31 days each
+  echo tenths[_, 26 .. _]                              # the last five
+  echo round(mean(tenths, axis = 1)) / 10              # who forgot the manual?
+
+  let days = masked(tenths, tenths == -9999)
+  echo round(mean(days, @[1]).data) / 10, "  from ", count(days, @[1]), " days"
+
+nbText: """
+December was not 160 degrees below zero: its mean was 1.4. Look closer, and the file has three different holes:
+
+| the day | in the file | what it is |
+|---|---:|---|
+| 31 November | -9999 | There is no such day. Nothing to know: **skip** it. |
+| 1 to 5 December | -9999 | The days were there, and the archive has the coldest of each but not the warmest. It is **unknown**. |
+| 30 November | 0 | The warmest and the coldest are both exactly 0, and the archive marks them as doubtful. |
+
+One sentinel stands for the first two, so a program cannot tell them apart. The third has a number, with a **flag** beside
+it: a letter that says which check it failed. That is a mask, and nothing was thrown away. Whoever computes decides whether to
+believe it, and can change their mind:
+"""
+
+nbCode:
+  let doubted = asarray(doubts("TMAX"))
+  let sure = masked(tenths, tenths == -9999 or doubted)
+  echo round(mean(sure, @[1]).data) / 10, "  from ", count(sure, @[1]), " days"
 
 nbText: "## The ten months of `np.NA`\n\nNumPy has had a masked array beside it from the start. For a while it also had missing values *inside*:"
 
@@ -373,6 +417,11 @@ Three side quests are proposed:
   [commit](https://github.com/numpy/numpy/commit/b272bc605ce7784be5b3edb13ad7afe22b04e71f) that removed `NA`.
 - Travis Oliphant, [Passing the torch of NumPy](https://technicaldiscovery.blogspot.com/2012/12/passing-torch-of-numpy-and-moving-on-to.html), December
   2012, met in [How NumPy started](../how-numpy-started/), which proposed this quest.
+- W. Kahan, [Lecture Notes on the Status of IEEE Standard 754](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF), 1 October
+  1997, pages 7 and 8, for where NaN comes from and what its bits are for.
+- NOAA's Global Historical Climatology Network, daily: [what the files hold](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt), and
+  [the station of Milan](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/ITE00100554.dly). NASA's
+  [table of global temperatures](https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv).
 - R: [`arithmetic.c`](https://github.com/wch/r-source/blob/trunk/src/main/arithmetic.c), quoted without its comment, and the help page
   [`NA`](https://github.com/wch/r-source/blob/trunk/src/library/base/man/NA.Rd).
 - [Apache Arrow's columnar format](https://github.com/apache/arrow/blob/main/docs/source/format/Columnar.rst), on validity bitmaps; the pages on missing data of
