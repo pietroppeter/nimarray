@@ -448,13 +448,15 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## The benchmark
 
-- The page *Benchmark* (`docs/benchmark.nim`) shows the last run of `tools/bench/run.py`, from `docs/data/bench.json`: nimarray on Nim 2,
+- The page *Benchmark* (`docs/benchmark.nim`) shows the last run of `tools/bench/run.py` on each machine, from `docs/data/bench/<label>.json`: nimarray on Nim 2,
   on Nimony and in JavaScript beside NumPy on one thread. `tools/bench/bench.nim` has the cases, `tools/bench/bench.py` the same in NumPy, under the
   same names and on the same numbers; the run stops when the two answers differ. It does not run in CI: numbers of shared machines move too much.
 - **Every significant update of it is published with a devlog post of kind `performance`** (Pietro, 25 December 2026): the results, and why it is slower or faster and
   where, each reason with a measurement. The post keeps a copy of its run in its data folder, so its numbers stay when the page moves on.
-- A pull request that makes a loop faster or slower runs `python3 tools/bench/run.py` again on a quiet machine (half an hour, nothing else running) and commits the file. Compare the
+- A pull request that makes a loop faster or slower runs `python3 tools/bench/run.py --label cloud` again on a quiet machine (half an hour, nothing else running) and commits the file. Compare the
   ratios with NumPy, which ran in the same half hour, and not the nanoseconds of two machines.
+- **A machine is a label** (Pietro, 25 December 2026, after cicak's benchmark): `--label mac` writes a file of its own, and the page puts the machines side by side by their time beside NumPy's.
+  The cloud's run is the one the page tells in detail. On a new machine run `--check` first (a minute). A machine's name says what it is, never whose: the file has no host name.
 - A new function of the standard that computes gets a case in both files; `docs/benchmark.nim` fails to build when a function
   of the coverage map is neither timed nor in its list of what is not.
 
@@ -678,7 +680,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   conformance.nim       the referee's cases on every backend, and the promotion table
   coverage.py           writes docs/data/coverage.json from the standard's stubs (uv)
   installcheck.nim      installs the package with nimble and runs the referee on the installed copy, on the three targets
-  bench/                the benchmark: bench.nim (the cases), bench.py (the same in NumPy), run.py (builds, runs, writes docs/data/bench.json)
+  bench/                the benchmark: bench.nim (the cases), bench.py (the same in NumPy), run.py (builds, runs, writes docs/data/bench/<label>.json)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
@@ -694,7 +696,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   guide.nim             the page User guide: where a user starts; shows the examples of guide/
-  benchmark.nim         the page Benchmark: nimarray beside NumPy, the last run of tools/bench/run.py
+  benchmark.nim         the page Benchmark: nimarray beside NumPy, the last run of tools/bench/run.py on each machine
   benchmarks.nim        reads a run of the benchmark and draws it, for the page and for the posts
   api.nim               the page Reference: every exported name, its doc comment and examples
   human_decisions.nim   the page Human decisions: what Pietro decided, from data/human_decisions/

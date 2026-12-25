@@ -1,5 +1,6 @@
 {
  "about": "Written by tools/bench/run.py, shown by the page Benchmark. times: program, group, case, size, and the nanoseconds an item of the fastest round. In the group product the size is a side and an item one multiplication and one addition; in calls an item is a call. spread: how far apart the passes are, the slowest over the fastest, for the median case and for the one at nine tenths.",
+ "label": "cloud",
  "date": "2026-12-25",
  "commit": "29b7526",
  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
@@ -9,7 +10,8 @@
  "nim": "2.4.4",
  "nimony": "c50870a",
  "numpy": "2.5.5",
- "gcc": "13.3.0",
+ "cc": "gcc 13.3.0",
+ "blas": "scipy-openblas",
  "node": "22.24.0",
  "python": "3.13.18",
  "passes": 5,
