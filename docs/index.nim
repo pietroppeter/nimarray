@@ -16,7 +16,7 @@ nb.doc.filename = docsDir / "index.html"
 nb.usePage(title = "nimarray", cadence = "kept up to date",
            description = "nimarray: an array for Nim and Nimony, with the functions of the Array API standard and a reference implementation.")
 
-nbTitle "An array for scientific Nim", "nimarray: one array interface and a reference implementation, for two compilers", """
+nbTitle "An array for scientific Nim", "❄️ nimarray: one array interface and a reference implementation, for two compilers", """
 nimarray is an array library for [Nim](https://nim-lang.org): an interface that many backends
 can satisfy, and a reference implementation that runs on a CPU. One source compiles on Nim 2.4
 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim compiler. It is the first step

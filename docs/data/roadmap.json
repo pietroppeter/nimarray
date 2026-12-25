@@ -1001,7 +1001,9 @@
           "what": "`eig` and `eigvals`, two names of the linalg extension that belonged to no step until the plan looked. A table that is not symmetric can turn as well as stretch, so its eigenvalues are complex numbers, and the method is another one: a Hessenberg table and the QR walk. scikit-learn never calls them; the standard has them, so the milestone counts them.",
           "done_when": "Their rows say done, checked as the step When are two decompositions the same? says.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+         "post": "the-eigenvalues-of-any-table",
+         "pr": 226
         },
         {
           "id": "fast-linalg",
@@ -1121,8 +1123,8 @@
         {
          "id": "python-release",
          "kind": "research",
-         "title": "nimarray as a Python package",
-         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own.",
+         "title": "Research: how nimarray could be released for Python",
+         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: nimarray for Python is the step `python-package`, which is not done.",
          "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
          "owner": "Research releasing nimarray for Python",
          "status": "done",
@@ -1166,7 +1168,7 @@
          ],
          "kind": "build",
          "title": "The Python package",
-         "what": "nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python.",
+         "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python.",
          "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
          "status": "planned"
         },
@@ -1870,8 +1872,34 @@
         "what": "Asked by Pietro (25 December 2026), after the snowflake of the release post. Four hundred years of asking why snow has six corners, and forty of growing it in a computer: the people (Kepler, Bentley, Nakaya, and the ones who wrote the models), and the models themselves, each written with nimarray on a hexagonal grid and grown in the page: Packard's rule of 1986, sticking particles, Reiter's model of 2005, Gravner and Griffeath's of 2008, and what came after. With pictures, and figures to press.",
         "done_when": "The post ships: every model it tells is grown by nimarray in the page, at least one figure answers when pressed, each claim about a person or a paper links its source, and it says what it taught nimarray.",
         "owner": "Research how snow crystals grow",
-        "status": "started",
-        "beside": "4"
+        "status": "done",
+        "beside": "4",
+        "post": "how-snow-crystals-grow",
+        "pr": "227"
+      },
+      {
+        "id": "side-snow-3d",
+        "kind": "side",
+        "title": "Snow in three dimensions",
+        "what": "Proposed by How snow crystals grow. Gravner and Griffeath's third paper (2007) gives the crystal a thickness: tiles are hexagonal prisms, a tile has eight neighbours, and plates, columns, ridges and hollow prisms come out. Write it with nimarray on an array with three axes, grow a plate and a column, and draw an array with depth so that a phone shows it.",
+        "done_when": "The post ships, a plate and a column are grown by nimarray, the mass is kept, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-falling-crystal",
+        "kind": "side",
+        "title": "A crystal that falls",
+        "what": "Proposed by How snow crystals grow. Nakaya called a snow crystal a letter from the sky: its shape records the weather it fell through. Change the vapour and the melting of Gravner and Griffeath's model while one crystal grows, as a path through a cloud would, and test the two halves of the sentence: do the six arms stay alike, and do two paths give two crystals? In the page, a reader draws the path.",
+        "done_when": "The post ships, a reader can choose the weather while a crystal grows in the page, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-neighbour-sums",
+        "kind": "side",
+        "title": "Neighbours in one walk",
+        "what": "Proposed by How snow crystals grow, where a step of a model made of roll and where went over the floor about a hundred times. The sum of a tile's neighbours written three ways (six rolls, slices of a padded array, a loop by hand as a toy in the post's folder), timed on the three targets and on the recording backend, for Life and for the hexagonal floor. Does a request for it earn its place among the few a backend answers, or do slices do?",
+        "done_when": "The post ships with the timings of the three ways on the three targets, and says whether to propose a request.",
+        "status": "planned"
       }
     ]
   }

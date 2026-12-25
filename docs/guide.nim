@@ -624,6 +624,13 @@ to an inverse that a table of any shape has. `eigvalsh` and `svdvals` give the v
 example "decompositions/rank"
 
 say """
+A table that is not symmetric can turn as well as stretch, and a turn has no direction that it only stretches, unless numbers may be complex. So
+`eig`, for any square table, always answers in complex numbers, in no order. A quarter turn has the eigenvalues `i` and `-i`:
+"""
+
+example "decompositions/eig"
+
+say """
 These are plain Nim, the same on every backend and in a browser. The [Benchmark](../benchmark/#decompositions) has how long they take beside NumPy.
 
 ## What an array holds: dtypes
@@ -1059,7 +1066,7 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- The rest of linear algebra: `solve`, `inv`, `det`, `cholesky`, and the eigenvalues of a table that is not symmetric.
+- The rest of linear algebra: `solve`, `inv`, `det`, `cholesky`.
 - Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
