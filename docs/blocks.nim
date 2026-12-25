@@ -165,9 +165,10 @@ func headingsOf*(markdownText: string): seq[(int, string)] =
 func unescapeHtml(s: string): string =
   s.multiReplace(("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&amp;", "&"))
 
-func addHeadingIds(html: string, up = false): string =
+func addHeadingIds(html: string, up = false, numbered = false): string =
   ## `<h2>Text</h2>` becomes `<h2 id="text">Text</h2>`; on a page with contents (`up`), also a
-  ## way back to them, drawn by CSS so the heading's text stays the same for anchors and quotes.
+  ## way back to them, and its number on a `numbered` page: both drawn by CSS, so the heading's
+  ## text stays the same for anchors and quotes.
   result = html
   for tag in ["h2", "h3"]:
     var res = ""
@@ -180,7 +181,7 @@ func addHeadingIds(html: string, up = false): string =
       let b = result.find(close, a)
       if b < 0: break
       let inner = result[a + open.len ..< b]
-      res.add result[i ..< a] & "<" & tag & " id=\"" & slugify(unescapeHtml(stripInline(inner))) & "\">" & inner &
+      res.add result[i ..< a] & "<" & tag & (if numbered: " class=\"numbered\"" else: "") & " id=\"" & slugify(unescapeHtml(stripInline(inner))) & "\">" & inner &
         (if up: "<a class=\"up\" href=\"#contents\" aria-label=\"Back to the contents\"></a>" else: "") & close
       i = b + close.len
     res.add result[i .. ^1]
@@ -356,13 +357,20 @@ template nbTitle*(tkicker, ttitle: string, tlede = "") =
 
 newNbBlock(NbToc):
   title: string
+  numbered: bool
   toHtml:
     var items = ""
     var openSub = false
+    var section, part = 0
     for b in nb.doc.blocksFlattened:
       if not (b of NbText): continue
       for (level, text) in headingsOf(b.NbText.text):
-        let link = &"""<a href="#{slugify(text)}">{esc(text)}</a>"""
+        if level == 2: (inc section; part = 0)
+        else: inc part
+        let number = if not blk.numbered: ""
+                     elif level == 2: &"""<span class="number">{section}</span> """
+                     else: &"""<span class="number">{section}.{part}</span> """
+        let link = &"""<a href="#{slugify(text)}">{number}{esc(text)}</a>"""
         if level == 2:
           if openSub: (items.add "</ol>"; openSub = false)
           if items.len > 0: items.add "</li>"
@@ -372,15 +380,18 @@ newNbBlock(NbToc):
           items.add "<li>" & link & "</li>"
     if openSub: items.add "</ol>"
     if items.len > 0: items.add "</li>"
-    &"""<nav class="toc" id="contents" aria-label="{blk.title}"><p class="toc-title">{blk.title}</p><ol>{items}</ol></nav>"""
+    &"""<nav class="toc{(if blk.numbered: " numbered" else: "")}" id="contents" aria-label="{blk.title}"><p class="toc-title">{blk.title}</p><ol>{items}</ol></nav>"""
 
-proc addToc*(nb: var Nb, title = "Contents") =
+proc addToc*(nb: var Nb, title = "Contents", numbered = false) =
   nb.doc.context["toc"] = %true   # the headings get their arrow back to it (`addHeadingIds`)
-  nb.add newNbToc(title = title)
+  if numbered: nb.doc.context["numbered"] = %true
+  nb.add newNbToc(title = title, numbered = numbered)
 
-template nbToc*(ttitle = "Contents") =
+template nbToc*(ttitle = "Contents", tnumbered = false) =
   ## The contents of the page: its `##` and `###` headings, found when the page is saved.
-  nb.addToc(ttitle)
+  ## `tnumbered = true` gives every section its number (2, 2.1), here and at its heading, for a
+  ## page whose sections a reader will want to refer to.
+  nb.addToc(ttitle, tnumbered)
 
 # ----------------------------------------------------------------------------------------- notes
 
@@ -937,7 +948,8 @@ const bodyScript = """<script>
 </script>"""
 
 func pageText(blk: JsonNode, nb: Nb): string =
-  wrapTables(highlightFences(swatchCodes(addHeadingIds(markdownToHtml(blk{"text"}.getStr), nb.doc.context{"toc"}.getBool))))
+  wrapTables(highlightFences(swatchCodes(addHeadingIds(markdownToHtml(blk{"text"}.getStr), nb.doc.context{"toc"}.getBool,
+                                                nb.doc.context{"numbered"}.getBool))))
 
 func pageHeader(blk: JsonNode, nb: Nb): string =
   let c = nb.doc.context

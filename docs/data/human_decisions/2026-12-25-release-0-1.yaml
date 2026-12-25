@@ -65,3 +65,25 @@
   kind: review
   weight: own
   source: 6VnR9kJ6Y3AWqeu1R1ZKBh
+- at: 2026-12-25 17:01
+  phase: 6
+  about: roadmap
+  context: "He reviewed the draft of the release post on the site's review mode: sixteen comments. The snowflake came with no introduction, and the reasons before the contents."
+  decision: "The gist of the snowflake first and its details later; then what the library contains, why and how it was made. Grown crystals fall down the page, and unlock a batch of snow. Sections have numbers."
+  kind: review
+  weight: own
+- at: 2026-12-25 17:01
+  phase: 6
+  about: operators
+  context: "The draft listed four choices he was not sure about. Two of them were the underscore for a whole axis and minus x squared."
+  decision: "Those two are settled for him and leave the list. Two lists between the brackets and the symbol of the matrix product stay, and he asks the community for feedback on them."
+  kind: review
+  weight: own
+  toward: nim
+- at: 2026-12-25 17:02
+  phase: 6
+  about: roadmap
+  context: "0.1.2 was ready, and the post spoke of 0.1.1."
+  decision: "The post is about 0.1.2, with its three backends."
+  kind: steer
+  weight: own

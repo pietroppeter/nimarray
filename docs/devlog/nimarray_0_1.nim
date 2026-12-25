@@ -2,7 +2,7 @@
 ## kind: release
 import std/[strutils, strformat, json, os]
 import nimib
-import ../blocks
+import ../blocks, ../benchmarks
 import nimarray
 import nimarray/draw
 import ../../examples/scipy/elementwise
@@ -56,8 +56,26 @@ let bell = readFile(docsDir.parentDir / "guide" / "oneloop.nim").split("\n", 2)[
 let bellSays = readFile(docsDir.parentDir / "guide" / "oneloop.txt").split("\n", 1)[1].strip
 proc thousands(n: int): string = insertSep($n, ',')
 
+let pypi = parseFile(docsDir / "devlog" / "data" / "where_arrays_are_used" / "pypi_deps.json")
+let needNumPy = pypi["watch"]["numpy"]["required"].getInt
+let popular = pypi["packages"].getInt
+doAssert popular div needNumPy == 9          # "one in nine", below
+let speed = readBench(docsDir / "devlog" / "data" / "the_slow_loops" / "after.json")
+proc beside(n: int): string =
+  &"{speed.count(n, vFaster)} operations are faster, {speed.count(n, vEven)} about even and {speed.count(n, vSlower)} slower"
+let oneModule = readFile(docsDir / "devlog" / "data" / "nimarray_0_1" / "raises.nim").split("\n\n", 1)[1].strip
+
+nbText: """
+**Every snowflake is unique**, and in 2005 the mathematician Clifford Reiter found a small model that grows one like nature does: a floor of tiles, damp air, and two rules.
+Real snowflakes differ because each falls through its own weather. Here the weather is drawn from a text. Write your name, or anything you like, press *grow*, and watch the crystal that belongs to it. The same text
+always grows the same one.
+
+It is nimarray that grows it: Nim, compiled to JavaScript, running in this page. Each crystal you grow also falls down the page, and after a few of them there is more to press.
+"""
+
 nbInteractive("flake", firstPanel(), """
-**Type your name and press grow.** The same name always grows the same crystal. *Copy its link* gives a link that grows it for someone else.
+**grow** makes the snowflake of your text. **Nim**, **Nimony** and **NumPy** are three texts to try. **copy its link** gives an address that grows the same crystal for someone else.
+[How it works, line by line](#a-snowflake-line-by-line).
 """)
 
 nbHowMade """
@@ -70,72 +88,121 @@ nbHowMade """
 **3. The drawing.** A mask picks the cells of ice, arithmetic on arrays places them, and each becomes a hexagon in one of six shades. The more water it holds, the paler it is:
 """ & codeOf("picture.nim", "ice") & """
 
+In these files `{.raises: ArrayError.}` is there for Nimony; Nim 2 does not ask for it ([7.2](#what-nimony-asks-for-raises)).
+
+**4. The falling ones.** They are copies of your crystal. The crystals of a batch are new, on a smaller floor, each with a name nobody typed.
+
 **References**
 
 - The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005. The changing weather is his idea too. Taking it from a name is ours.
 """
 
-nbToc
-
-nbText: &"""
+nbText: """
 [nimarray](../../) is an array interface library for [Nim](https://nim-lang.org) that follows the [Python array API standard](https://data-apis.org/array-api/latest/). It works on Nim 2, compiled
 to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony). This first release comes with its first complete backend, a NumPy equivalent for nearly all the required part of the standard.
 
-The crystal above grew with it, in your browser. To use it in your own program:
+To use it in your own program:
 
 ```sh
 nimble install https://github.com/pietroppeter/nimarray
 ```
 
-```nim
-import nimarray
-
-let table = reshape(arange(12), @[3, 4])
-echo table[_, 1 .. 2] * 10 + 0.5
-```
-
-This gets the latest version. [0.1.1](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.1) followed 0.1.0 on the same day, with a faster matrix product in a web page, and
-[a fresh Nimony](../a-fresh-nimony/).
+(`nimble install nimarray` will do once [the list of Nim's packages](https://github.com/nim-lang/packages/pull/3681) has it.) Then `import nimarray`, and:
 """
 
-nbNote(&"""
-- **One array type**, with NumPy's rules and Nim's syntax. {done} of the {wanted} names of the
-  [Python Array API standard](https://data-apis.org/array-api/latest/) are here.
-- **NumPy's answers.** {tally.cases.thousands} calls are compared with what NumPy returned, nearly all of them to the last bit.
-- **Three places to run**, from one source: Nim 2.4, [Nimony](https://github.com/nim-lang/nimony), and a web page.
-- **An experiment.** It is young, often slower than NumPy on large arrays, and has no linear algebra yet beyond the matrix product.
-""", nkInfo, "nimarray 0.1 in four lines")
+nbCode:
+  let table = reshape(arange(12), @[3, 4])
+  let part = table[_, 1 .. 2] * 10 + 0.5      # columns 1 and 2, of every row
+  echo part
+
+nbFigure "The same array, drawn":
+  draw(part)
 
 nbText: """
+This gets [0.1.2](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.2), the third release of the day: [0.1.1](https://github.com/pietroppeter/nimarray/releases/tag/v0.1.1) brought a faster matrix product in a web page and
+[a fresh Nimony](../a-fresh-nimony/), 0.1.2 an [Arraymancer backend](../arraymancer-as-a-backend/) and [faster loops](../the-slow-loops/).
+"""
+
+nbToc("Contents", true)
+
+nbText: &"""
+## What is in it, and where it goes
+
+- **One array type**, with NumPy's rules and Nim's syntax. {done} of the {wanted} names of the standard are here.
+- **NumPy's answers.** {tally.cases.thousands} calls are compared with what NumPy returned, nearly all of them to the last bit.
+- **Three places to run**, from one source: Nim 2.4, Nimony, and a web page.
+- **Three backends.** One in plain Nim, which is the default and runs everywhere. [Arraymancer](../arraymancer-as-a-backend/)'s tensors, on Nim 2 and C, for a program that asks for them. And a small one that
+  records what you ask and computes it when you read the numbers: a toy, there to prove that a backend can be lazy. [Others can add theirs](../../backends/).
+- **Around the array**: NumPy's random numbers, drawings, and on Nimony a formula turned into one loop.
+
+**Where it goes**: linear algebra and Fourier transforms are the next phase of the [roadmap](../../roadmap/). Then SciPy, then scikit-learn: those are the goals. A [Python package](../nimarray-for-python/) is being studied.
+
+It is an experiment, and it is young: [section 8](#what-it-cannot-do-yet) says what is missing.
+
 ## Why I made it
 
-*In Pietro's words, spoken on Christmas morning and tidied up.*
+*In Pietro's words.*
 
-Nim already has array libraries. The main one is [Arraymancer](https://github.com/mratsim/Arraymancer), by Mamy Ratsimbazafy, who is famous for creating yet another array library:
-there is [Laser](https://github.com/numforge/laser), and the most recent is the one behind [Tattletale](https://github.com/mratsim/tattletale), an inference engine. And
-[Flambeau](https://github.com/SciNim/flambeau) has the bindings to PyTorch. An array library was not something I particularly cared about. I made this one for two reasons.
+Nim already has array libraries. The main one is [Arraymancer](https://github.com/mratsim/Arraymancer), by Mamy Ratsimbazafy, who is famous for creating yet another array library: there is
+[Laser](https://github.com/numforge/laser), and now the one inside [Tattletale](https://github.com/mratsim/tattletale), an inference engine. [Flambeau](https://github.com/SciNim/flambeau) has the bindings to PyTorch.
+One more was not something I particularly cared about. Two things changed that.
 
-**The first is a standard.** At the end of November I was at [Compute! Paris](https://compute.events/paris2026/schedule.html), where Lucas Colley gave an interesting talk,
-[The road(map) towards SciPy 2.0](https://pretalx.com/compute-paris-2026/talk/RUCENH/). That is how I discovered the [Python array API standard](https://data-apis.org/array-api/latest/).
-SciPy 2.0 adopts it, and is now a [release candidate](https://pypi.org/project/scipy/2.0.0rc1/). [scikit-learn](https://scikit-learn.org/stable/modules/array_api.html) adopts it too.
+**A standard.** At the end of November, at [Compute! Paris](https://compute.events/paris2026/schedule.html), Lucas Colley gave a talk on
+[the road to SciPy 2.0](https://pretalx.com/compute-paris-2026/talk/RUCENH/), and I discovered the [Python array API standard](https://data-apis.org/array-api/latest/).
+SciPy 2.0, now a [release candidate](https://pypi.org/project/scipy/2.0.0rc1/), adopts it, and so does [scikit-learn](https://scikit-learn.org/stable/modules/array_api.html).
+So an array *interface* library has a perfect reference to build on, and its first backend has one too: NumPy. What is left to find is the part that is idiomatic Nim. And an interface needs at least two backends,
+because just one doesn't cut it.
 
-So I realized that if I build an array *interface* library, I have a perfect reference on how to build it. I still have to build the part that is idiomatic Nim, but the reference is there. And NumPy
-is the reference for the first backend. An interface needs at least two backends, because just one doesn't cut it. That is what we are doing here.
+**The way I program now**: [automatic programming](https://antirez.com/news/159), as Salvatore Sanfilippo calls it. [nanuq](https://pietroppeter.github.io/nanuq/), [tabelline](https://pietroppeter.github.io/tabelline/),
+[nimaki](https://pietroppeter.github.io/nimaki/) and [gleam in nim](https://pietroppeter.github.io/gleam-in-nim/) were each more automated than the one before, with a framework I call Operetta. I am still iterating on it, and
+will tell more when I have an article to share.
 
-**The second is how I program now**: [automatic programming](https://antirez.com/news/159), as Salvatore Sanfilippo calls it, or agentic development. Starting with
-[nanuq](https://pietroppeter.github.io/nanuq/), then [tabelline](https://pietroppeter.github.io/tabelline/), [nimaki](https://pietroppeter.github.io/nimaki/) and
-[gleam in nim](https://pietroppeter.github.io/gleam-in-nim/), I did a number of things that were more and more automated, with a framework that I call
-Operetta. I am still iterating on it, and I will tell more when I have an article to share.
+So I can be very ambitious now, and a niche language like Nim can get an ecosystem. I said, okay, let's try to do scikit-learn. It depends on SciPy, and SciPy depends on NumPy. That's the gist.
 
-So I can do very ambitious things now. For a niche language like Nim, you can build an ecosystem in an easy way. I said, okay, let's try to do scikit-learn. scikit-learn depends on SciPy, and SciPy
-depends on NumPy. That's the gist.
+### Why an array matters, as we found on the way
+
+*What the research articles say, in short.*
+
+That was the reason to start. While building it we asked [why arrays](../why-arrays/), and speed was not the answer: in Nim a loop over a `seq` is fast already. An array gives four other things:
+
+1. **A shape**, always a full rectangle, in as many dimensions as [the thing itself has](../why-many-dimensions/).
+2. **An operation said once**, for all the numbers together.
+3. **A part of it without a copy**: a column, every second row, the table turned around.
+4. **A common currency.** Every library takes and gives the same array, so libraries written by people who never met work together.
+
+The fourth is what makes an ecosystem. In Python one package in nine, among the {popular.thousands} most downloaded, requires NumPy ([Where arrays are used](../where-arrays-are-used/)). SciPy and scikit-learn stand on it,
+and that is why the way to them starts here.
+
+## How I made it
+
+Pietro directs, decides and reviews, mostly from a phone. Claude, Anthropic's AI model, writes the code and these pages. The first commit is from 23 December. The rest is in Pietro's words.
+
+With automatic programming you do not look at the code anymore, and you do not look at pull requests. AI is very good at writing libraries, much better than us, as people would say. So how do you keep in control, and how
+do you steer?
+
+**I want to read prose.** Instead of a diff, an article that tells me: I have done this, this is my thinking, this is why I did it. So the library is developed through a series of posts, collected in a
+[devlog](../): {posts.len} so far. The [decisions](../../decisions/) are written down too, and [who took them](../../human-decisions/).
+
+**You have to use it.** We do not just build a library, we use it already, and we go on [side quests](../../side-quests/).
+
+I don't need to see the full code. I can more or less trust it, especially with additional guardrails: here, every function is compared with NumPy.
+
+### The articles I am excited about
+
+The other thing AI is particularly good at is research, and explaining what it found.
+
+- **Drawing.** I asked how people [draw arrays](../pictures-of-an-array/), and we ended up with [an API to draw them](../a-standard-way-to-draw-an-array/), which can then explain all the other concepts. I think this is critical: use the AI to
+  explain what it is doing, in a visual and possibly interactive way. Nim and [nimib](https://github.com/pietroppeter/nimib) are particularly good for that.
+- **History.** [APL and the people around it](../the-first-arrays/), [Iverson's examples](../iversons-examples-run-again/), [how NumPy started](../how-numpy-started/). There are tons, and I have read them only partly so far.
+- **[The Mandelbrot set](../a-mandelbrot-set-broadcast/)**, which was my first project in the computing lab at university, in C.
 """
 
 nbText: """
 ## A snowflake, line by line
 
-Take a floor of hexagonal tiles in damp air, each tile with a little water. One tile in the middle is ice. In 2005 the mathematician Clifford
-Reiter found that two rules are enough to grow a crystal from it:
+Back to the crystal at the top of the page: this is all of it, and a good way to see what working with arrays is like.
+
+Take a floor of hexagonal tiles in damp air, each tile with a little water. One tile in the middle is ice. Reiter's two rules grow a crystal from it:
 
 1. **Ice, and every tile that touches ice, keeps its water**, and gets a little more from above and below.
 2. **All other water spreads out**, each tile sharing with its six neighbours.
@@ -196,15 +263,37 @@ nbCode:
 nbText: """
 Hundreds of steps on 14,641 tiles, and the sum of all the water is the same to the last bit. It is also the same on Nimony and in JavaScript.
 
-## What else it can do today
+## What it can do today
 
+### Draw what you have
+
+`import nimarray/draw`, and an array is a picture. First the array as it is, with its shape and its dtype:
+"""
+
+nbFigure "Twelve numbers, three rows of four":
+  draw(table)
+
+nbText: """
+Then where its numbers are. Memory is one long row, whatever the shape, and the **strides** say how far to jump for the next row and the next column:
+"""
+
+nbFigure "The same array, and its memory":
+  draw(table, memory = true)
+
+nbText: """
+So a part of an array needs no copy. Every second column is the same memory, read with a longer jump. That is a **view**:
+"""
+
+nbFigure "Every second column: the memory has not changed, the stride along a row is now 2":
+  draw(table[_, 0 .. ^1 | 2], memory = true)
+
+nbText: """
 ### Read and write with Nim's brackets
 
 `_` is a whole axis, `^1` is the last, and `..` includes its end, as everywhere in Nim. What you get is a view: nothing is copied.
 """
 
 nbCode:
-  let table = reshape(arange(12), @[3, 4])
   echo table[^1, _]
   echo table[_, 0 .. ^1 | 2]        # every second column
   let copyOfIt = copy(table)
@@ -212,15 +301,27 @@ nbCode:
   echo copyOfIt
 
 nbText: """
-### Draw what you have
+### Turn a formula into one loop, on Nimony
 
-`import nimarray/draw` shows an array, and where its numbers are in memory. Here is a view of every second column:
+`a + b * c` walks through memory twice: all the products, then all the sums. Nimony lets a library read your code while it compiles, and
+rewrite it. So nimarray can turn a whole formula into one loop, with no arrays in between. A module asks for it with one line, `oneLoop()`, and its formulas stay as they are:
 """
 
-nbFigure "Six numbers of twelve, read with a stride of 2 along a row":
-  draw(table[_, 0 .. ^1 | 2], memory = true)
+nbText: "```nim\n" & bell & "\n```\n\n```text\n" & bellSays & "\n```"
 
-nbText: """
+nbText: &"""
+A formula of twelve operations on a million numbers went from {nanoseconds("nimony", "twelve")} to {nanoseconds("joined", "twelve")} nanoseconds a number, where NumPy takes {nanoseconds("numpy", "twelve")}.
+A formula of two operations gains little: {nanoseconds("nimony", "two")} to {nanoseconds("joined", "two")}. The answers are the same to the last bit.
+
+**It is experimental**, and it joins only `float64` arrays of one shape that lie in one block of memory. The rest runs as written. On Nim 2 and in a browser the line does nothing.
+How it works: [A plugin that knows arrays](../a-plugin-that-knows-arrays/).
+"""
+
+nbText: &"""
+## What you can build with it
+
+These are not in the package: they are programs written with it, to read and to copy. What for? [Where arrays are used](../where-arrays-are-used/) goes through who needs an array, from pictures to the climate.
+
 ### Learn from data
 
 A logistic regression, trained in three lines. `∙` is the matrix product (`matmul` if your keyboard disagrees):
@@ -238,12 +339,12 @@ nbCode:
   echo 1 / (1 + exp(-(X ∙ w + b))) > 0.5
 
 nbText: """
-You can put points on a board and [watch a line learn](../watch-a-line-learn/) from them. In the repository's `examples/` there is also
+You can put points on a board and [watch a line learn](../watch-a-line-learn/) from them. The folder [`examples/`](https://github.com/pietroppeter/nimarray/tree/main/examples) of the repository has
 [a logistic regression like scikit-learn's](../a-logistic-regression-like-scikit-learns/), which ends at the same coefficients.
 
 ### Solve many equations at once
 
-The first piece of SciPy is written with it, as a program in the repository's `examples/`. It finds where a function is zero, for a whole array of problems together. Here are three square roots:
+The first piece of SciPy is an example there too. `findRoot` finds where a function is zero, for a whole array of problems together. Here are three square roots:
 """
 
 nbCode:
@@ -254,29 +355,15 @@ nbCode:
 nbText: """
 Its answers are SciPy's, to the last bit ([Many searches at once](../many-searches-at-once/)).
 
-### Turn a formula into one loop, on Nimony
-
-`a + b * c` walks through memory twice: all the products, then all the sums. Nimony lets a library read your code while it compiles, and
-rewrite it. So nimarray can turn a whole formula into one loop, with no arrays in between. A module asks for it with one line, `oneLoop()`, and its formulas stay as they are:
-"""
-
-nbText: "```nim\n" & bell & "\n```\n\n```text\n" & bellSays & "\n```"
-
-nbText: &"""
-A formula of twelve operations on a million numbers went from {nanoseconds("nimony", "twelve")} to {nanoseconds("joined", "twelve")} nanoseconds a number, where NumPy takes {nanoseconds("numpy", "twelve")}.
-A formula of two operations gains little: {nanoseconds("nimony", "two")} to {nanoseconds("joined", "two")}. The answers are the same to the last bit.
-
-**It is experimental**, and it joins only `float64` arrays of one shape that lie in one block of memory. The rest runs as written. On Nim 2 and in a browser the line does nothing.
-How it works: [A plugin that knows arrays](../a-plugin-that-knows-arrays/).
-"""
-
-nbText: """
 ### And play
+
+Things to press, each explained from scratch:
 
 | | |
 |---|---|
+| [Why so many dimensions?](../why-many-dimensions/) | a ladybird on a leaf, from a grey picture to a clip |
 | [A Mandelbrot set, broadcast](../a-mandelbrot-set-broadcast/) | complex numbers, and a set to zoom into |
-| [Game of Life on an array](../game-of-life-on-an-array/) | a cousin of the snowflake, to press |
+| [Game of Life on an array](../game-of-life-on-an-array/) | a cousin of the snowflake |
 | [A sound as a picture](../a-sound-as-a-picture/) | a spectrogram, with sound |
 | [Heal a picture](../heal-a-picture/) | missing pixels, filled in from their neighbours |
 """
@@ -287,6 +374,8 @@ nbText: &"""
 [Nimony](https://github.com/nim-lang/nimony) is the new Nim compiler, and it is still being built. nimarray compiles on both. What differs between them stays in one
 folder, [`compat/`](https://github.com/pietroppeter/nimarray/tree/main/src/nimarray/compat), and every difference we meet gets a row on the page
 [Nim 2 and Nimony](../../two-compilers/): {differences} so far, a few of them about JavaScript.
+
+### The silent differences
 
 Most rows come with a program of a few lines, {asked.len} of them, so a tool can ask both compilers again when either moves. Usually one compiler refuses the
 program and says why. The dangerous ones are silent: both run, and print different things. These are all we know:
@@ -302,6 +391,19 @@ nbText: silentLine("fraction_of_integers", "`let x: float = 1/3`") &
 nbText: """
 In the last one it is Nim 2 that is wrong. ([A fresh Nimony, and fifty questions for two compilers](../a-fresh-nimony/) has the whole list.)
 
+### What Nimony asks for: raises
+
+Almost any call can fail, because shapes are known only when the program runs: `a + b` raises `ArrayError` when the two do not fit. Nim 2 lets that pass without a word. Nimony wants it said, on
+every procedure that can fail and on every one that calls it. It could be tiresome, so there are two ways to say it once. One line marks a whole module:
+
+""" & "```nim\n" & oneModule & "\n```" & """
+
+
+Or build with `-d:nimarrayStop`: a failure then stops the program with its message, and nothing has to be marked. If you only use Nim 2, you can forget all this
+([decision 0019](../../decisions/)).
+
+### A layer that should shrink
+
 Pietro's view is that libraries developed with agents should target both compilers, and have a compatibility layer that points out the differences, so that Nim 2 and
 Nimony can converge. How they converge is decided outside the library. What the library can give is the list, with examples that run.
 
@@ -312,32 +414,27 @@ It has already worked once. On 22 December Pietro [announced yammy](https://foru
 
 Three days later, Nimony covered four of the six gaps, and yammy's compatibility module had no code left. In its place the thread has a new finding: a crash, in a few lines that anyone can run.
 
-nimarray's layer is larger, and will not shrink to nothing as fast. Three pieces of it are already marked with the place they should move to, on both sides:
-
-| What nimarray adds | Where it could live |
-|---|---|
-| `expm1` and `log1p`, which Nimony has | Nim 2, `std/math` |
-| `echo` for a type of your own, which Nim 2 has | Nimony, `std/syncio` |
-| Asking whether a reference has one owner | Nimony, under a public name |
+nimarray's layer is larger, and will not shrink to nothing as fast. What could move to Nim, to Nimony or to another project is on a page of its own, [Upstream debt](../../upstream/).
 """
 
-nbText: """
+nbText: &"""
 ## What it cannot do yet
 
 - **Linear algebra**: no `solve`, `inv` or `svd`, only products. Fourier transforms are missing too.
-- **Speed**: it is plain Nim on one thread. Beside NumPy on one thread it is faster on ten items, about even on a thousand, and often slower on a million: `exp`, sorting and large matrix products most of all ([Is nimarray as fast as NumPy?](../as-fast-as-numpy/)).
-- **A second real backend**: the design has room for other backends, but only the CPU one computes today.
+- **Win every race.** Beside NumPy on one thread, on a cloud machine: on ten items {beside(10)}. On a million, {beside(1_000_000)}, and the typical one takes {short(benchmarks.typical(speed, 1_000_000))} times as long.
+  The page [Benchmark](../../benchmark/) has every operation, on a Mac too.
+- **Threads**: the default backend uses one. Arraymancer's can use more.
 - **A promise not to change**: names and syntax can still move before 1.0.
 
 Today, for real work in Nim, use [Arraymancer](https://github.com/mratsim/Arraymancer). nimarray learned a lot from it.
 """
 
 nbText: """
-## Four choices I am not sure about
+## Two choices I am not sure about
 
 *Pietro's list and his reasons. What each choice costs comes from its [decision record](../../decisions/).*
 
-The hard part was the indexing, and the choice of a symbol. These four have trade-offs, I am not entirely sure about them, and I would like your feedback.
+The hard part was the indexing, and the choice of a symbol. These two have trade-offs, I am not entirely sure about them, and I would welcome feedback from the community.
 
 ### Two lists between the brackets
 
@@ -363,61 +460,13 @@ nbText: """
 - **What it costs**: `∙` is on no keyboard, and it has lookalikes that do not compile. I picked it because it reads well, and with AI the cost of typing a Unicode operator is zero
   ([decision 0029](../../decisions/)).
 
-### An underscore for a whole axis
-
-- **The choice**: `table[_, 0]` is a column, as in Arraymancer. `1 .. _` goes on to the end.
-- **The other way**: plain Nim only, `table[0 .. ^1, 0]`, which works too.
-- **What it costs**: the brackets have to look at the text of the program, with a macro on Nim 2 and a plugin on Nimony, and a mistake inside them gets a less direct message
-  ([decision 0027](../../decisions/)).
-
-### Minus x squared
-"""
-
-nbCode:
-  let x = asarray(@[1.0, 2.0, 3.0])
-  echo -x ^ 2
-  echo -(x ^ 2)
-
-nbText: """
-- **The choice**: `-x ^ 2` is `(-x) ^ 2`, as for any number in Nim.
-- **The other way**: refuse it when the program is compiled, and ask for the parentheses. A library cannot make Nim read it as Python does, `-(x ** 2)`.
-- **What it costs**: a bell curve copied from Python, `exp(-x ^ 2)`, compiles and gives another answer ([decision 0046](../../decisions/)).
-"""
-
-nbText: &"""
-## How it was made
-
-Pietro Peterlongo directs, decides and reviews, mostly from a phone. Claude, Anthropic's AI model, writes the code and these pages. The first commit is from 23 December.
-
-Code written that fast needs a reason to be trusted, so everything is there to check: NumPy's answers for every function, {posts.len} posts that explain each step
-([Devlog](../)), the [decisions](../../decisions/) with their reasons, and [who took them](../../human-decisions/).
-
-### What I am excited about
-
-*In Pietro's words.*
-
-With automatic programming you do not look at the code anymore, and you do not look at pull requests. AI is very good at writing libraries, much better than us, as people would say. So what do you do? What
-are the checks? How do you keep in control, and how do you steer?
-
-**You have to use it.** We do not just build a library, we use it already, and we also go on side quests.
-
-**And I want to read prose.** Instead of a diff, an article that tells me: I have done this, this is my thinking, this is why I did it. I don't need to see the full code, I can more or less trust it, especially with
-additional guardrails. So the library is developed through a series of posts, collected in a [devlog](../).
-
-The other thing AI is particularly good at is research. I asked how people [draw arrays](../pictures-of-an-array/), and we ended up with [an API to draw them](../a-standard-way-to-draw-an-array/),
-which can then explain all the other concepts. I think this is critical: use the AI to explain what it is doing, in a visual and possibly interactive way. Nim and
-[nimib](https://github.com/pietroppeter/nimib) are particularly good for that.
-
-And there are the articles on the history: [APL and the people around it](../the-first-arrays/), [Iverson's examples](../iversons-examples-run-again/), [how NumPy started](../how-numpy-started/). There are tons, and I have read them only partly so far. Even
-[the Mandelbrot set](../a-mandelbrot-set-broadcast/) is there. It was my first project in the computing lab at university, in C.
-
 ## What you can do with it
 
 *In Pietro's words.*
 
 It is open source, so do whatever you want with it. I just want to share it. If you would like to help:
 
-- **Tell me what you think of the design**, starting from the four choices above.
+- **Tell me what you think of the design**, starting from the two choices above.
 - **Use it for some science**, or have your agent use it. Maybe it finds a bug.
 - **Then show me.** You can open an [issue](https://github.com/pietroppeter/nimarray/issues), or just point me to an article written with it, with nimib or in any other way. Tell me "look at that", and I can have my agent look at it.
 
@@ -425,15 +474,10 @@ Right now it is evolving a lot, so it is not easy to contribute code.
 
 To start, there is the [user guide](../../guide/), whose examples run in the page, and [Coming from NumPy](../../guide/#coming-from-numpy), on what is spelled differently.
 
-## What comes next
-
-- **Linear algebra and Fourier transforms** are the next phase of the [roadmap](../../roadmap/).
-- **An Arraymancer backend** is coming in 0.1.2. An interface needs more than one backend, and others can build theirs too: the page [Backends](../../backends/) says how.
-- **SciPy, then scikit-learn.** Those are the goals. The first small pieces of both are already [written with nimarray](https://github.com/pietroppeter/nimarray/tree/main/examples).
-- **A Python package** is [being studied](../nimarray-for-python/).
-
 And if you like your snowflake, share its link. Merry Christmas! ❄
+"""
 
+nbText: &"""
 ## Sources
 
 - Clifford A. Reiter, *A local cellular model for snow crystal growth*, Chaos, Solitons & Fractals 23, 2005: [the preprint](https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf) and

@@ -309,6 +309,15 @@ figure.diagram pre.drawn { margin: .8rem 0 0; }
 .toc ol ol { font-size: .9rem; }
 .toc a { color: var(--ink); text-decoration: none; }
 .toc a:hover { text-decoration: underline; }
+/* a page whose sections have numbers (nbToc numbered): 2, 2.1 */
+.toc.numbered ol { list-style: none; padding-left: 0; }
+.toc.numbered ol ol { padding-left: 1.6rem; }
+.toc .number { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: .25rem; }
+main { counter-reset: section; }
+h2.numbered { counter-increment: section; counter-reset: part; }
+h3.numbered { counter-increment: part; }
+h2.numbered::before { content: counter(section) "\2002"; color: var(--muted); width: auto; height: auto; margin: 0; background: none; -webkit-mask: none; mask: none; vertical-align: baseline; }
+h3.numbered::before { content: counter(section) "." counter(part) "\2002"; color: var(--muted); }
 
 /* notes and cards: a sheet set apart, with square corners, tinted with the colour of its kind */
 .note { margin: 1.2rem 0; padding: .75rem 1.05rem .15rem; background: var(--surface); border: 1px solid var(--line);
@@ -541,6 +550,15 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .flake .ice3 { fill: color-mix(in oklab, var(--photo-light) 80%, var(--secondary)); }
 .flake .ice4 { fill: color-mix(in oklab, var(--photo-light) 90%, var(--secondary)); }
 .flake .ice5 { fill: var(--photo-light); }
+/* the crystals a reader has grown, falling down the page: small masks cut from the ice, in front of the text and never in its way */
+.snowfall { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.snowfall span { position: absolute; top: 0; background: color-mix(in oklab, var(--photo-light) 28%, var(--secondary)); opacity: .85; will-change: transform;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; animation: snowfall linear forwards; }
+@keyframes snowfall {
+  from { transform: translate3d(0, -6rem, 0) rotate(0); }
+  50% { transform: translate3d(var(--sway), 48vh, 0) rotate(90deg); }
+  to { transform: translate3d(0, 104vh, 0) rotate(180deg); } }
+@media print { .snowfall { display: none; } }
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
 /* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */
 .arr .hdr rect { fill: var(--neutral-2); }

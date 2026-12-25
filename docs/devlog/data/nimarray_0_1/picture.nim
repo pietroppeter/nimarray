@@ -31,6 +31,18 @@ proc ice*(f: Flake): string {.raises: ArrayError.} =
   for s, path in paths:
     if path.len > 0: result.add "<path class=\"ice" & $s & "\" d=\"" & path & "\"/>"
 
+proc cutout*(f: Flake): string {.raises: ArrayError.} =
+  ## The crystal in one colour and few letters, a dot for each cell of ice: the mask of a falling one.
+  let cells = nonzero(f.water >= 1.0)
+  let (row, col) = (cells[0] - f.edge, cells[1] - f.edge)
+  let step = 100.0 / float(2 * f.edge + 1)
+  let x = toFloats((col + row / 2) * step + 50)
+  let y = toFloats(row * (step * sqrt(3.0) / 2) + 50)
+  result = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path stroke='#000' stroke-linecap='round' stroke-width='" &
+    d2(step * 1.25) & "' d='"
+  for i in 0 ..< x.len: result.add "M" & d1(x[i]) & " " & d1(y[i]) & "h0"
+  result.add "'/></svg>"
+
 func sky*(inside, title: string): string =
   ## The night around a crystal.
   "<svg class=\"flake\" viewBox=\"0 0 340 340\" role=\"img\" aria-label=\"" & title & "\">" &
