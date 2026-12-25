@@ -916,7 +916,8 @@
           "title": "Products, norms and what needs no decomposition",
           "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has. A diagonal is a view when the array lies in memory: its stride is the sum of the two axes' strides, as the side quest Fortran 90, the array language in plain sight shows; NumPy gives a read-only view, so decide whether ours can be written through. scikit-learn's own tests wait for these (the post nimarray for Python): 27 stop at `diagonal`, 13 at `trace`, 6 at `outer`.",
           "done_when": "Their rows say done, with NumPy's values on the three targets.",
-          "status": "planned"
+          "owner": "Build the matrix products and views",
+          "status": "started"
         },
         {
           "id": "linalg-solve",
