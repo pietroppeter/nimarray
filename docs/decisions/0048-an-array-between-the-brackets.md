@@ -3,6 +3,8 @@ title: An array between the brackets is a mask or a list of positions
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what a user types
+look: `P[rows, cols]` picks pairs, as in NumPy, and not a block, which is `C[rows][_, cols]`. The other way: a block, as in MATLAB, R and Julia.
 ---
 
 ## Context

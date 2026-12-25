@@ -1,0 +1,10 @@
+# Choices the agents made while they closed phase 2, on what Pietro wrote on the evening of 24
+# December ("Keep working and take decision yourself"). His to review.
+- at: 2026-12-25 02:20
+  phase: 2
+  about: reference
+  context: "The milestone counts the names of the standard's core. One, `__array_namespace__`, answers a question only a Python program asks."
+  decision: "Propose to leave it out, and call the milestone one name short until then."
+  kind: design
+  weight: handed
+  record: "0063"

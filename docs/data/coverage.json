@@ -13,20 +13,20 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "A value of the enum DType."
+   "status": "done",
+   "note": "`dtype(a)`: a value of the enum `DType`. Checked on every array of the referee's files, on both backends and on the three targets."
   },
   {
    "name": "device",
-   "nim": "device",
+   "nim": "backend",
    "section": "The array object",
    "extension": "",
    "kind": "attribute",
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "As `backend(a)`: the backend is what the standard calls the device (decision 0015)."
+   "status": "done",
+   "note": "`backend(a)`: what the standard calls the device is the backend that holds the numbers (decision 0015). Checked on every array of the referee's files, on both backends and on the three targets."
   },
   {
    "name": "mT",
@@ -49,8 +49,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Read from the shape."
+   "status": "done",
+   "note": "`ndim(a)`. Checked on every array of the referee's files, on both backends and on the three targets."
   },
   {
    "name": "shape",
@@ -61,8 +61,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "A seq of the lengths."
+   "status": "done",
+   "note": "`shape(a)`: a seq of the lengths. Checked on every array of the referee's files, on both backends and on the three targets."
   },
   {
    "name": "size",
@@ -73,8 +73,8 @@
    "signature": "",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "Read from the shape."
+   "status": "done",
+   "note": "`size(a)`. Checked on every array of the referee's files, on both backends and on the three targets."
   },
   {
    "name": "T",
@@ -134,7 +134,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import nimarray`, and the compiler finds the functions of an `Array`: proposed to leave out (decision 0063)."
   },
   {
    "name": "__bool__",
@@ -170,7 +170,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "Waits for the C ABI, in the backends phase: it hands memory to another library by its address, which JavaScript does not have."
   },
   {
    "name": "__dlpack_device__",
@@ -182,7 +182,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "Waits for the C ABI, in the backends phase: it hands memory to another library by its address, which JavaScript does not have."
   },
   {
    "name": "__eq__",
@@ -486,15 +486,15 @@
   },
   {
    "name": "to_device",
-   "nim": "toDevice",
+   "nim": "to",
    "section": "The array object",
    "extension": "",
    "kind": "method",
    "signature": "(self: array, device: Device, /, *, stream: Optional[Union[int, Any]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "As `to(a, backend)`."
+   "status": "done",
+   "note": "`to(a, backend)`: a copy on that backend, or the array itself when it is there. No `stream`, which the standard has for the queue of a GPU: no backend has one yet (decision 0063). Checked on every array of the referee's files, on both backends and on the three targets."
   },
   {
    "name": "e",
@@ -626,7 +626,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "planned",
-   "note": ""
+   "note": "Waits for the C ABI, in the backends phase: it hands memory to another library by its address, which JavaScript does not have."
   },
   {
    "name": "full",

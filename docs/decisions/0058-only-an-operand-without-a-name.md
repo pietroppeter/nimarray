@@ -3,6 +3,8 @@ title: Only an operand the program cannot name is written over
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what stays inside
+look: On Nim 2 only an operand written as a call, `b * c` in `a + b * c`, is written over. The other way, to reuse a named array at its last use too, gave wrong numbers there.
 ---
 
 ## Context

@@ -3,6 +3,8 @@ title: Several arrays go in as a list, several answers come back with names
 domain: The design of the library
 status: proposed
 date: 2026-12-24
+touches: what a user types
+look: Several arrays are one list, `meshgrid([x, y])`, as in `concat`. The other way: `meshgrid(x, y)`, as in Python.
 ---
 
 ## Context

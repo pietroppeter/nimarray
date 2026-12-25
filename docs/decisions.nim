@@ -9,8 +9,12 @@ import blocks
 const domains = ["The design of the library", "The reference", "How we work"]
   ## What a decision is about, in the order the page shows them. A new domain is added here.
 
+const touched = ["what a user types", "what stays inside", "how we work"]
+  ## What a proposed record changes, in the order the page lists them.
+
 type Record = object
   number, title, domain, status, date, body: string
+  touches, look: string    ## of a proposed record: what it changes, and the one thing to look at
 
 proc readRecord(path: string): Record =
   result.number = path.extractFilename[0 .. 3]
@@ -24,10 +28,14 @@ proc readRecord(path: string): Record =
       of "status": result.status = pair[1]
       of "domain": result.domain = pair[1]
       of "date": result.date = pair[1]
+      of "touches": result.touches = pair[1]
+      of "look": result.look = pair[1]
       else: discard
   doAssert result.title.len > 0 and result.status.len > 0 and result.date.len > 0,
     path & ": the front matter needs title, status and date"
   doAssert result.domain in domains, path & ": domain must be one of " & domains.join(", ")
+  doAssert result.touches.len == 0 or result.touches in touched,
+    path & ": touches must be one of " & touched.join(", ")
   # The sections of a record sit one level below its title on the page.
   result.body = parts[2].strip.replace("\n## ", "\n##### ")
   if result.body.startsWith("## "): result.body = "###" & result.body
@@ -64,6 +72,31 @@ block:
     nbText: $all.len & " decisions: " & $accepted & " accepted, " & $(all.len - accepted) & " proposed and waiting for Pietro.\n"
 
 nbToc
+
+block:
+  # the proposed records in one list, with what to look at in each: `touches` and `look` of their
+  # own front matter, so that a record and its line are written together
+  var open: seq[Record]
+  for r in all:
+    if r.status == "proposed": open.add r
+  if open.len > 0:
+    nbText: """
+## Waiting for Pietro
+
+The proposed records in one list, with the one thing to look at in each and the other way it
+could have gone. The library already works as each record says, and every one can still be changed.
+"""
+    proc entry(r: Record): string =
+      result = "- **[" & r.number & "](#" & slugify(r.heading) & ") · " & r.title & ".** " & r.look & "\n"
+    for t in touched:
+      var list = ""
+      for r in open:
+        if r.touches == t: list.add entry(r)
+      if list.len > 0: nbText: "### " & t[0].toUpperAscii & t[1 .. ^1] & "\n\n" & list
+    var rest = ""
+    for r in open:
+      if r.touches.len == 0: rest.add entry(r)
+    if rest.len > 0: nbText: "### Not sorted yet\n\n" & rest
 
 for domain in domains:
   var list = "## " & domain & "\n\n| | Decision | Status |\n| --- | --- | --- |\n"

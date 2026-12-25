@@ -55,7 +55,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   discusses what the phase will do and why, before most of it is built. A phase is a mix of
   research, side quests and build steps: a build step that has to choose (a syntax, a way to
   store, what to borrow) has a research step before it, in its `needs`, and every stretch of
-  the work has a side quest beside it. The order is the phase's `order` in the roadmap; a step
+  the work has a side quest beside it. The plan checks that everything the phase's milestone
+  counts belongs to a step: seven names of the core belonged to none in phase 2. The order is the phase's `order` in the roadmap; a step
   added while the phase runs is added there too.
 - **A phase ends with its milestone step** (decision 0042; Pietro, 24 December 2026). The last step of a phase is of kind `plan` and is named
   after the milestone (`milestone-2`). Its post does three things: it shows the milestone
@@ -73,6 +74,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   people, the Array API standard and its history, how other languages do arrays): in-depth
   articles, each from primary sources, each ending with what it changes for nimarray. They are
   steps like any other, claimed on the roadmap.
+- **Research that proposes how to build something tries it on the cases most likely to break it**, on
+  each compiler, and not only on the ones that show its speed (the look back at phase 2: a design for
+  reusing memory was fast, and gave wrong numbers on Nim 2 without an error).
 - **Side quests.** Once building has started, from time to time (after a milestone, or about
   every five build steps) one thread takes a side quest: a post of kind `side` that uses the
   library for something interesting and playful, or tells a piece of the history of arrays. It
@@ -94,7 +98,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `nim js -d:nodejs -r tools/difftest.nim`. The tests run it too (`tests/test_referee.nim`).
   `tools/referee.nim` reads the files and compares; `tools/conformance.nim` runs every case
   the library can answer on every backend, through the one array type, and checks the
-  promotion table against NumPy's `result_type`.
+  promotion table against NumPy's `result_type`. `tests/test_attributes.nim` asks each array of the
+  files for its dtype, shape, `ndim` and `size`, on every backend, and moves it to the others.
 - **A complex case is compared whole** (decision 0052): `whole` in a case is how many epsilons of its modulus
   the answer may be away, beside `tol` for real numbers. The complex cases are in
   `tools/reference_complex.py`, which `tools/reference.py` runs in a process of its own with some of
@@ -603,7 +608,9 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
 - Read the decision records (`docs/decisions/`, the page *Decisions*) before choosing anything
   a later session could choose differently. A new choice of that kind is a new record
   (`docs/decisions/NNNN-slug.md`: front matter with title, domain, status, date; then Context,
-  Decision, Consequences). The page groups records by domain (the list is in
+  Decision, Consequences). A proposed one also has `touches` (`what a user types`, `what stays inside`
+  or `how we work`) and `look`: the one thing Pietro should look at, and the other way it could have
+  gone. The page lists the proposed records with them, under *Waiting for Pietro*. The page groups records by domain (the list is in
   `docs/decisions.nim`). A record is `accepted` only when Pietro decided it in his own words,
   `proposed` until then; once on `main` it is not rewritten, a new one supersedes it.
 - When Pietro decides something in a chat, the thread that hears it writes the record in its

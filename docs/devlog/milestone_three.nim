@@ -1,0 +1,290 @@
+## devlog: 25 Dec 2026 Q | Milestone M3, and a look back at phase 2 | The core of the standard is here, but for one name. What works now, compared with NumPy on the page; what a night of many steps at once did well and badly; and which choices deserve a real look.
+## kind: plan
+import std/[strutils, strformat, json, os, sequtils]
+import nimib
+import ../blocks
+import ../site
+import nimarray
+import ../../tools/referee
+import ../../tools/conformance
+import ../../reference/formulas as formulaValues
+import ../../formulas/formulas
+
+include nimarray/compat/canfail
+
+nbInit
+nb.usePost()
+nb.builtWith("tools/conformance.nim", "The test the page runs: every case of NumPy's, on one backend.")
+nb.builtWith("tests/test_attributes.nim", "What an array says of itself, on every array of NumPy's files. Written for this post.")
+nb.builtWith(".github/workflows/ci.yml", "The checks that run on every push, with the changes of this post.")
+
+let here = docsDir / "devlog" / "data" / "milestone_three"
+let history = parseFile(here / "history.json")
+let ci = parseFile(here / "ci.json")
+let speed = parseFile(docsDir / "devlog" / "data" / "every_loop_over_plain_rows" / "measured.json")
+let that = history["that_day"]
+let phases = loadRoadmap()
+let milestones = loadMilestones()
+
+proc phase(id: string): Phase =
+  for p in phases:
+    if p.id == id: return p
+
+proc milestone(id: string): Milestone =
+  for m in milestones:
+    if m.id == id: return m
+
+let two = phase("2")
+let merges = history["merges"].getElems
+let claims = merges.countIt(it["claim"].getBool)
+let handed = that["handed"].getInt      # on the day of the post, so that it does not move later
+
+nbText: &"""
+## The milestone
+
+**M3 · {milestone("M3").title}.** {milestone("M3").proof}
+
+- **Not quite reached: one name is missing**, `__array_namespace__`. Of the {that["core"].getInt} names of the
+  core, {that["core_done"].getInt} are done, and three are DLPack's, which the milestone leaves for later. We
+  propose to leave the last one out: it answers a question that only a Python program has.
+- **The phase itself went as planned.** Its {history["at_the_start"].len} steps are the ones it opened with: none was added,
+  none was moved. {history["core_done_before"].getInt} names were done when it opened.
+- **It left {handed} choices made for Pietro**, and {that["proposed"].getInt} decision records wait for him. Four
+  deserve a real look, and they are listed below.
+- **What comes next is his to choose.** [Two ways from here](../two-ways-from-here/) shows both orders.
+
+## What is missing
+
+The coverage map was counted before this post was written, and seven rows outside the extensions
+were not done, besides DLPack's three. No step had them.
+
+| Name | What was wrong | Now |
+| --- | --- | --- |
+| `dtype`, `shape`, `ndim`, `size` | In the library since phase 1, and marked as started. No test compared them with NumPy. | Done: a new test asks them of all the arrays in NumPy's files |
+| `device`, `to_device` | Here under other names, `backend(a)` and `to(a, backend)`, since [decision 0015](../../decisions/) | Done, in the same test |
+| `__array_namespace__` | Not here | Missing, and proposed to be left out |
+
+In Python a function can receive an array without knowing which library made it. It asks the array:
+`xp = x.__array_namespace__()`, and then calls `xp.sum(x)`. In Nim the compiler finds the `sum` that
+belongs to an `Array` from its type, so nobody has to ask. The record is 0063. If
+Pietro accepts it the milestone is reached as it stands; if not, the name is one small procedure.
+"""
+
+nbText: """
+## The proof, run on this page
+
+NumPy's answers are kept in files, bit for bit. The code below reads all of them, makes the same
+calls with nimarray on each backend, and compares every number.
+"""
+
+nbCode:
+  for backend in Backend:
+    let t = conformance(backend, quiet = true)
+    echo backend, ": ", t.casesCompared, " calls to ", t.compared, " functions, ", t.values, " numbers, ", t.errors, " wrong"
+    if t.lacking > 0:
+      echo "  ", t.lacking, " calls write into an array, which this backend cannot do"
+    doAssert t.errors == 0
+
+nbNote("""
+Some functions may differ from NumPy in the last digit or two: where NumPy's own answer changes
+from one machine to another, a case carries a tolerance
+([decision 0009](../../decisions/)). This page is built by Nim 2 and compiled to C. The same comparison runs on
+Nimony and on JavaScript, on every push (`tests/test_referee.nim`).
+""", nkDone, "What was checked, and where")
+
+nbText: """
+The second proof is the collection of real formulas from scikit-learn, SciPy and textbooks, typed as a user
+types them.
+"""
+
+nbCode:
+  proc toRef(v: Values): RefArray =
+    RefArray(dtype: name(v.dtype), shape: v.shape, f: v.f, i: v.i, u: v.u)
+
+  proc everyFormula() {.canFail.} =
+    var right = 0
+    for c in parseReference(formulaCases).cases:
+      var ok = true
+      var arguments: seq[Array] = @[]
+      for a in c.args: arguments.add asarray(toValues(a.arr, ok), bkCpu)
+      var known = false
+      let got = compute(c.label, arguments, known)
+      if not known: continue
+      doAssert compare(c, toRef(values(got))).ok, c.label
+      inc right
+    echo right, " formulas give NumPy's values"
+    for (name, waitsFor) in notYet: echo "not yet: ", name, ", which waits for ", waitsFor
+
+  everyFormula()
+
+nbText: """
+## What works now
+
+Six lines that did not work when the phase opened:
+"""
+
+nbCode:
+  proc sixLines() {.canFail.} =
+    var x = asarray(@[3.0, -1.0, 4.0, -1.0, 5.0])
+    x[x < 0.0] = 0                              # write where a condition holds
+    echo x
+    echo x[x > 3.0]                             # read there
+    echo x[argsort(x)]                          # items in the order another array gives
+    echo variance(x), " ", uniqueValues(x)
+    let z = asarray(@[1 + 1'j, 2 - 1'j])
+    echo z * conj(z)                            # complex numbers
+    echo astype(x ^ 2, dtInt32)                 # a power, and a cast
+
+  sixLines()
+
+proc ns(table, what: string): string =
+  let v = speed[table]["1000000"][what].getFloat
+  if v < 10: &"{v:.1f}" else: $int(v + 0.5)
+
+block:
+  var table = "| A million numbers | Before | Now | NumPy |\n| --- | --- | --- | --- |\n"
+  for (what, title) in {"a + b": "`a + b`", "a < b": "`a < b`", "a[mask]": "`a[mask]`", "argmax": "`argmax(a)`",
+                        "sort": "`sort(a)`", "exp": "`exp(a)`", "nonzero": "`nonzero(a)`", "uniqueValues": "`uniqueValues(a)`"}:
+    table.add &"| {title} | {ns(\"c_before\", what)} | {ns(\"c_after\", what)} | {ns(\"numpy\", what)} |\n"
+  nbText: &"""
+And it is faster. Nanoseconds for each number, compiled to C, before and after
+[the last build step](../every-loop-over-plain-rows/) of the phase:
+
+{table}
+The plain loops are now as fast as NumPy's. The last three rows are not: NumPy has vector code of its own
+for them, which is better borrowed than written again. Picking at pairs of positions, `a[rows, cols]`, was found slow after that step: three times a
+`take` on C, nearly four in a browser ([Heal a picture](../heal-a-picture/)). In a browser a few things became slower
+than before, `nonzero` among them; that post has the list.
+
+## What the phase built
+
+"""
+  var steps = "| Step | Kind | Time |\n| --- | --- | --- |\n"
+  proc minutes(s: string): int = parseInt(s[8 .. 9]) * 1440 + parseInt(s[11 .. 12]) * 60 + parseInt(s[14 .. 15])
+  for s in two.steps:
+    if s.id == "milestone-3" or s.post.len == 0: continue
+    var took = ""
+    for h in history["steps"]:
+      if h["id"].getStr == s.id and h["started"].getStr.len > 0:
+        let m = minutes(h["done"].getStr) - minutes(h["started"].getStr)
+        took = &"{m div 60}:{m mod 60:02}"
+    steps.add &"| [{s.title}](../{s.post}/) | {s.kind} | {took} |\n"
+  nbText: steps & &"""
+
+The time, in hours and minutes, runs from the merge that claimed the step to the merge that finished it. Six side quests ran beside them. All of it,
+from the plan to the last build step, is {merges.len} merges in three hours and a quarter, on the night
+between 24 and 25 December, with up to four steps under way at once and a side quest beside them.
+
+## Looking back
+
+### What went well
+
+- **The plan held.** Phase 1 grew from 5 steps to 19 while it ran. This one kept its {history["at_the_start"].len}. The later phases have steps
+  of their own now, so what was found on the way had somewhere to go.
+- **Research before the hard choices.** What NumPy does with two arrays of positions, why its complex
+  product changes with the processor, and where a loop loses its time were known before anyone built on them.
+- **Cases before code.** Every function was written against NumPy's answers, which were already in a file. Nobody had to argue
+  about what was right.
+- **The side quests paid for themselves.** The price of a small array told the last build step what to do for
+  small arrays, and the spectrogram wrote the first Fourier transform, which a later step starts from.
+
+### What went badly
+
+- **A design from research was wrong, and quietly.** The research on speed proposed that an operator
+  write its answer over an operand nobody needs any more. On Nim 2 that made `maximum(t, t + a)` compare the sum with
+  itself: a wrong number and no error. The step that built it
+  [found it](../an-array-nobody-can-name/) by trying the design on hard cases first. The research had tried it on one formula, for its speed.
+- **Two changes that were right alone broke the pages together.** One step added a way to index
+  with an array of one number, and another a page with a helper of the same name. Each was green. CI caught it when the second was brought up to date.
+- **Seven names belonged to nobody.** The milestone counts rows, the plan listed steps, and no one checked that
+  each row had a step. That is why the milestone is one short today.
+- **Claiming a step costs a merge.** {claims} of the {merges.len} merges only wrote a name beside a step. It
+  works, no step was done twice, and it is more than a third of the traffic.
+
+### The choices made for Pietro
+
+On the evening of 24 December he wrote: "Keep working and take decision yourself. I will review tomorrow". The agents
+made {handed} choices in this phase and logged each one. That kept the night moving, and it has a cost: later steps are
+built on them. The [Decisions](../../decisions/#waiting-for-pietro) page now has them in one list, each with the
+one thing to look at and the other way it could have gone.
+
+Most are small, or do what NumPy does. Four are worth a real look, because a program would come to rely on them:
+
+| Record | The choice | Why look |
+| --- | --- | --- |
+| 0047 | 300.0 as an `int8` becomes 127, and a NaN becomes 0 | A mistake passes without an error |
+| 0046 | `-x ^ 2` means `(-x) ^ 2` | It is Nim's rule, and the opposite of Python's. The author of [Heal a picture](../heal-a-picture/) typed it right after reading the rule, and got a wrong picture without an error. Refuse it when the program is compiled? |
+| 0061 | `pick` and `takeWhere` are public | Two names the standard and NumPy do not have |
+| 0051 | `meshgrid([x, y])` takes a list | It is typed often, and Python has no brackets there |
+
+All four are a few lines to change today.
+
+## The checks
+
+CI was looked at again: {ci["runs"].getInt} runs since the last time. {ci["cancelled"].getInt} were cancelled by a newer push, and
+{ci["failed"].len} failed, both for a real reason. None was run again to make it pass, so there is no sign of a test that fails by chance.
+
+It has become slower, because there is more to check. The middle time of twenty runs, in seconds:
+
+"""
+
+block:
+  var table = "| Job | At the start | At the end |\n| --- | --- | --- |\n"
+  for (id, title) in {"nim": "Tests on Nim and JavaScript", "nimony": "Tests on Nimony", "pages": "Building the pages"}:
+    table.add &"| {title} | {int(ci[\"first_twenty\"][id][\"median\"].getFloat)} | {int(ci[\"last_twenty\"][id][\"median\"].getFloat)} |\n"
+  nbText: table & """
+
+The three run side by side, so a push waits about two minutes. Two cheap changes come with this post: the
+tests for C and for JavaScript now run at the same time, and what the compiler says about each module, from which the Reference
+is made, is kept until the library changes.
+
+## What changes in the rules
+
+| What went badly | The rule |
+| --- | --- |
+| Names that belonged to nobody | The plan of a phase checks that everything its milestone counts belongs to a step. |
+| A design that was wrong | Research that proposes how to build something tries it on the cases most likely to break it, on each compiler, and not only on the ones that show its speed. |
+| Choices that pile up | A proposed record carries the one thing to look at and the other way, and the Decisions page lists them. |
+
+Claims stay as they are: that is a fair price for never doing a step twice.
+
+## The split into phases
+
+"""
+
+block:
+  var table = "| Phase | What it proves | Still right? |\n| --- | --- | --- |\n"
+  for (id, verdict) in {
+      "3": "Yes. Whether it comes next is [the question for Pietro](../two-ways-from-here/).",
+      "4": "Yes, and it could start today: the formulas above need nothing from phase 3 but one `solve`.",
+      "5": "Yes. DLPack waits there with the C ABI. The recording backend grew up in this phase, and could be the start of a real one.",
+      "6": "Yes. It waits for all the others."}:
+    let p = phase(id)
+    var proof = ""
+    for m in milestones:
+      if m.after == id: proof = &"**{m.id}.** {m.title}"
+    table.add &"| **{id}.** {p.title} | {proof} | {verdict} |\n"
+  nbText: table
+
+nbText: """
+
+The number of phases and what each proves stay as they are. Only the order of the next two is open.
+
+## What this changes for nimarray
+
+- Six more rows of the [coverage map](../../coverage/) are done, with a test that runs on the three targets.
+- Decision 0063 proposes to leave `__array_namespace__` out. Until it is accepted, M3 is one name short.
+- The [Decisions](../../decisions/#waiting-for-pietro) page opens with the records that wait for Pietro.
+- Three rules are new in the page for agents, and CI does two of its builds at once.
+
+## Sources
+
+- The history of the roadmap and the merges of the night, read from git by `history.py`, and the runs of CI, read by `ci.py` (both in
+  the fold below).
+- The times are from [Every loop over plain rows](../every-loop-over-plain-rows/), which says how they were taken.
+- What went well and badly is read from the posts of the phase, linked above, and from the
+  [human decisions](../../human-decisions/).
+- The [Array API standard](https://data-apis.org/array-api/latest/) says what each name of the core is.
+"""
+
+nbSave

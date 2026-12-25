@@ -3,6 +3,8 @@ title: Random numbers are NumPy's legacy ones, drawn from a generator the progra
 domain: The design of the library
 status: proposed
 date: 2026-12-24
+touches: what a user types
+look: The names are NumPy's older ones (`randn`, `randint`) and come with `import nimarray`. The other way: a module of their own, or the names of NumPy's newer generator.
 ---
 
 ## Context

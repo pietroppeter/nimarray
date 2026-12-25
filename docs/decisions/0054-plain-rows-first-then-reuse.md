@@ -3,6 +3,8 @@ title: A loop runs over plain rows, and an operator writes over an operand nobod
 domain: The design of the library
 status: proposed
 date: 2026-12-25
+touches: what stays inside
+look: The library's loops check the whole walk before it starts, and no index inside it, in any build. The other way: a check for each index in a debug build, and slower loops there.
 ---
 
 ## Context

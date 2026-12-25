@@ -17,7 +17,7 @@ include nimarray/compat/canfail
 
 const notYet* = [
   ("normal-equations", "`linalg.solve`"),
-  ("median-centre", "`sort` as a function, and a median"),
+  ("median-centre", "a median, which the standard does not have"),
 ]
   ## The formulas of `formulas/formulas.json` that nimarray cannot write yet, each with what
   ## it waits for.

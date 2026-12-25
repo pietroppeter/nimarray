@@ -3,6 +3,8 @@ title: The human decisions are recorded, apart from these records
 domain: How we work
 status: proposed
 date: 2026-12-24
+touches: how we work
+look: Each thread writes down the decisions it hears, in its next pull request. The other way: one thread keeps the whole record.
 ---
 
 ## Context
