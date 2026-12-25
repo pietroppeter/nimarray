@@ -191,7 +191,7 @@ In Rust's ndarray the type is part of the array's type. The compiler writes the 
 """
 
 nbNote(&"""
-nimarray is on the side of ulab and Burn: the dtype is a value, read when the program runs (decision [0011](../../decisions/)). It has {dtypes} dtypes where ulab has five or
+nimarray is on the side of ulab and Burn: the dtype is a value, read when the program runs (decision [0011](../../decisions/#0011-the-element-type-of-an-array-is-a-value-its-dtype-not-a-part-of-its-type)). It has {dtypes} dtypes where ulab has five or
 six. It does not write a loop for each *pair*: it first brings both arrays to one dtype, so `+` needs a loop per dtype, plus one shared set of conversions, from every dtype to every other.
 
 Another step of the roadmap, *nimarray on a Playdate*, measured this same calculation while I was writing: {kb(ours)} KB, and {kb(oursFloat32)} KB in an experiment that leaves out every dtype but `float32`. (A Nim program
@@ -316,7 +316,7 @@ nbText: &"""
 ## What this changes for nimarray
 
 1. **Nothing in the interface.** A dtype and a backend that are values were chosen for the person who writes the program, and they stay. ulab shows that such an array is useful on a small device.
-2. **The dtypes a program needs could be a list it gives when it is built,** as the backends already are (`-d:nimarrayBackends`, decision [0037](../../decisions/)). With `float32` alone the
+2. **The dtypes a program needs could be a list it gives when it is built,** as the backends already are (`-d:nimarrayBackends`, decision [0037](../../decisions/#0037-the-set-of-backends-is-closed-when-a-program-is-built-not-when-nimarray-is-written)). With `float32` alone the
    program loses {kb(ours - oursFloat32)} of its {kb(ours)} KB. A list of operations is the next step after that one, and ulab and ExecuTorch show that both are used.
 3. **A backend for small devices would be small in what it answers.** A backend may say which capabilities it has, so one with two dtypes and few requests fits the interface as it is. Its loops could be Arm's, as TensorFlow
    Lite Micro does. That is the principle Pietro described today: ours are minimal, and the interface reaches the stronger ones.

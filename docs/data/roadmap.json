@@ -1002,7 +1002,7 @@
           "owner": "Research array libraries on small devices",
           "status": "done",
           "post": "arrays-on-small-devices",
-          "pr": "206"
+          "pr": "208"
         },
         {
           "id": "c-abi",
