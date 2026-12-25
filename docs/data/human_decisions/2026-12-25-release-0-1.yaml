@@ -125,3 +125,10 @@
   decision: "Show that block as it is written, as nimib does with nimibCode, in place of the sentence. And the post is to be read as by someone who sees it for the first time: an adversarial review in another thread."
   kind: review
   weight: own
+- at: 2026-12-25 18:34
+  phase: 6
+  about: posts
+  context: "A reader new to the project found six points in the release post that touch his own words or its structure, and each was put to him with keep as a possible answer."
+  decision: "Two sentences on automatic programming stay as he said them. The line on Arraymancer's author is softened, Operetta links its first sketch, the opening says a first backend in plain Nim with the count of functions, four headings are renamed, the part on raises moves to the user guide and the summary of three posts is cut short."
+  kind: review
+  weight: own

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AD | nimarray 0.1, a Christmas release | An array interface library for Nim that follows the Python array API standard, with a first complete backend that answers like NumPy. For Nim (C and JS) and Nimony.
+## devlog: 25 Dec 2026 AD | nimarray 0.1, a Christmas release | An array interface library for Nim that follows the Python array API standard, with a first backend in plain Nim that gives NumPy's answers for 185 of the standard's 226 functions. For Nim (C and JS) and Nimony.
 ## kind: release
 import std/[strutils, strformat, json, os]
 import nimib
@@ -68,11 +68,11 @@ proc thousands(n: int): string = insertSep($n, ',')
 let pypi = parseFile(docsDir / "devlog" / "data" / "where_arrays_are_used" / "pypi_deps.json")
 let needNumPy = pypi["watch"]["numpy"]["required"].getInt
 let popular = pypi["packages"].getInt
+doAssert done == 185 and wanted == 226     # typed in the lede and the opening
 doAssert popular div needNumPy == 9          # "one in nine", below
 let speed = readBench(docsDir / "devlog" / "data" / "the_slow_loops" / "after.json")
 proc beside(n: int): string =
   &"{speed.count(n, vFaster)} operations are faster, {speed.count(n, vEven)} about even and {speed.count(n, vSlower)} slower"
-let oneModule = readFile(docsDir / "devlog" / "data" / "nimarray_0_1" / "raises.nim").split("\n\n", 1)[1].strip
 
 nbInteractive("flake", firstPanel(), "[How it grows, line by line](#a-snowflake-line-by-line)")
 
@@ -103,7 +103,7 @@ The crystal itself, its two rules and its weather, is explained in [section 4](#
 The usual unit is the **flop**, one operation on one or two floats. Our calculations are close to it, but they also count comparisons and choices, which a flop leaves out. Flops *per second* is a speed, and this is only a count.
 """ & codeOf("counter.nim", "after", "worked", "binary") & """
 
-In these files `{.raises: ArrayError.}` and `{.canFail.}` are there for Nimony; Nim 2 does not ask for them ([7.2](#what-nimony-asks-for-raises)).
+In these files `{.raises: ArrayError.}` and `{.canFail.}` are there for Nimony; Nim 2 does not ask for them ([the user guide](../../guide/#on-nim-2-on-nimony-in-a-browser) says how a program does it in one line).
 
 **References**
 
@@ -116,7 +116,7 @@ nbText: """
 [nimarray](../../) is an array interface library for [Nim](https://nim-lang.org) that follows the [Python array API standard](https://data-apis.org/array-api/latest/): one agreed list of functions, and how each behaves, so that the same code can
 run on NumPy, PyTorch and other array libraries. It works on Nim 2, compiled to C or JavaScript, and on [Nimony](https://github.com/nim-lang/nimony), the new Nim compiler, which is still being built.
 
-What computes behind the interface is a **backend**. This first release comes with its first complete one, a NumPy equivalent for nearly all the required part of the standard. Two more show that it can be swapped: a toy *tape*, which
+What computes behind the interface is a **backend**. This first release comes with a first one in plain Nim, which gives NumPy's answers for 185 of the standard's 226 functions. Two more show that it can be swapped: a toy *tape*, which
 records what you ask and computes later, and [Arraymancer](../arraymancer-as-a-backend/), through a small bridge.
 
 To use it in your own program:
@@ -153,7 +153,7 @@ nbText: """
 nbToc("Contents", true)
 
 nbText: &"""
-## What is in it, and where it goes
+## In the box, and where it goes
 
 - **One array type**, with NumPy's rules and Nim's syntax. {done} of the {wanted} functions of the standard are here.
 - **NumPy's answers.** {tally.cases.thousands} calls are compared with what NumPy returned, all but {loose} of them to the last bit. Those are calls where NumPy's own answer moves from one machine to another, such as `exp` and `sin`: there a few units in the last place are allowed.
@@ -173,7 +173,7 @@ It is an experiment, and it is young: [section 8](#what-it-cannot-do-yet) says w
 
 *In Pietro's words.*
 
-Nim already has array libraries. The main one is [Arraymancer](https://github.com/mratsim/Arraymancer), by Mamy Ratsimbazafy, who is famous for creating yet another array library: there is
+Nim already has array libraries. The main one is [Arraymancer](https://github.com/mratsim/Arraymancer), by Mamy Ratsimbazafy, who did not stop at one: there is
 [Laser](https://github.com/numforge/laser), and now the one inside [Tattletale](https://github.com/mratsim/tattletale), an inference engine. [Flambeau](https://github.com/SciNim/flambeau) has the bindings to PyTorch.
 One more was not something I particularly cared about. Two things changed that.
 
@@ -184,24 +184,14 @@ So an array *interface* library has a perfect reference to build on, and its fir
 because just one doesn't cut it.
 
 **The way I program now**: [automatic programming](https://antirez.com/news/159), as Salvatore Sanfilippo calls it. [nanuq](https://pietroppeter.github.io/nanuq/), [tabelline](https://pietroppeter.github.io/tabelline/),
-[nimaki](https://pietroppeter.github.io/nimaki/) and [gleam in nim](https://pietroppeter.github.io/gleam-in-nim/) were each more automated than the one before, with a framework I call Operetta. I am still iterating on it, and
+[nimaki](https://pietroppeter.github.io/nimaki/) and [gleam in nim](https://pietroppeter.github.io/gleam-in-nim/) were each more automated than the one before, with a framework I call Operetta ([a first sketch of it](https://pietroppeter.github.io/claude-artifacts/a-month-with-claude/#part-two)). I am still iterating on it, and
 will tell more when I have an article to share.
 
 So I can be very ambitious now, and a niche language like Nim can get an ecosystem. I said, okay, let's try to do scikit-learn. It depends on SciPy, and SciPy depends on NumPy. That's the gist.
 
-### Why an array matters, as we found on the way
-
-*This part sums up three posts of the devlog, linked as they come: research done while building, on what an array is for.*
-
-That was the reason to start. While building it we asked [why arrays](../why-arrays/), and speed was not the answer: in Nim a loop over a `seq` is fast already. An array gives four other things:
-
-1. **A shape**, always a full rectangle, in as many dimensions as [the thing itself has](../why-many-dimensions/).
-2. **An operation said once**, for all the numbers together.
-3. **A part of it without a copy**: a column, every second row, the table turned around.
-4. **A common currency.** Every library takes and gives the same array, so libraries written by people who never met work together.
-
-The fourth is what makes an ecosystem. In Python one package in nine, among the {popular.thousands} most downloaded, requires NumPy ([Where arrays are used](../where-arrays-are-used/)). SciPy and scikit-learn stand on it,
-and that is why the way to them starts here.
+*And one thing we found on the way.* While building it we asked [why arrays](../why-arrays/), and speed was not the answer: in Nim a loop over a `seq` is fast already. An array is a common currency:
+every library takes and gives the same one, so libraries written by people who never met work together. In Python one package in nine, among the {popular.thousands} most downloaded, requires NumPy
+([Where arrays are used](../where-arrays-are-used/)). SciPy and scikit-learn stand on it, and that is why the way to them starts here.
 
 ## How I made it
 
@@ -299,7 +289,7 @@ nbCode:
 nbText: """
 Hundreds of steps on 14,641 tiles, and the sum of all the water is the same to the last bit. It is also the same on Nimony and in JavaScript.
 
-## What it can do today
+## A tour of what it does today
 
 ### Draw what you have
 
@@ -355,7 +345,7 @@ How it works: [A plugin that knows arrays](../a-plugin-that-knows-arrays/).
 """
 
 nbText: &"""
-## What you can build with it
+## Programs written with it
 
 These are not in the package: they are programs written with it, to read and to copy. What for? [Where arrays are used](../where-arrays-are-used/) goes through who needs an array, from pictures to the climate.
 
@@ -429,16 +419,8 @@ nbText: &"""
 These are the answers of Nim {pin.nim} and of Nimony at its commit of {pin.nimonyDate}, and Nimony changes every day. In the last one we think it is Nim 2 that is wrong; that program has to ask each compiler in its own way
 whether a value has one owner, so read it before you believe us. None of the five has been reported. ([A fresh Nimony, and fifty questions for two compilers](../a-fresh-nimony/) has the whole list.)
 
-### What Nimony asks for: raises
-
-Almost any call can fail, because shapes are known only when the program runs: `a + b` raises `ArrayError` when the two do not fit. Nim 2 lets that pass without a word. Nimony wants it said, on
-every procedure that can fail and on every one that calls it. It could be tiresome, so there are two ways to say it once. One line marks a whole module:
-
-""" & "```nim\n" & oneModule & "\n```" & """
-
-
-Or build with `-d:nimarrayStop`: a failure then stops the program with its message, and nothing has to be marked. If you only use Nim 2, you can forget all this
-([decision 0019](../../decisions/#0019-a-failure-raises-arrayerror-on-both-compilers-a-switch-makes-it-stop-the-program-instead)).
+One difference a user meets at once: Nimony wants every procedure that can fail to say so, and with arrays almost any call can. The user guide shows
+[how to say it once for a whole module](../../guide/#on-nim-2-on-nimony-in-a-browser), and Nim 2 asks for nothing.
 
 ### A layer that should shrink
 
@@ -499,7 +481,7 @@ nbText: """
 - **What it costs**: `∙` is on no keyboard, and it has lookalikes that do not compile. I picked it because it reads well, and with AI the cost of typing a Unicode operator is zero
   ([decision 0029](../../decisions/#0029-the-matrix-product-is-and-are-python-s-and-one-element-is-a-view)).
 
-## What you can do with it
+## Over to you
 
 *In Pietro's words.*
 

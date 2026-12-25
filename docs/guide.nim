@@ -986,7 +986,8 @@ example "nimony/program"
 say """
 Nimony does not look where nimble installs, so it needs a copy of the repository
 (`git clone https://github.com/pietroppeter/nimarray`) and its path: `nimony c -r --path:nimarray/src hello.nim`. A program that would rather stop
-at the first failure than mark its procedures is built with `-d:nimarrayStop`. The page
+at the first failure than mark its procedures is built with `-d:nimarrayStop`. A module with many
+procedures can say it once: `{.push raises: ArrayError.}` after its imports marks every procedure under it, until `{.pop.}`. The page
 [Nim 2 and Nimony](../two-compilers/) keeps every difference found between the two.
 
 ### One loop for a formula, on Nimony
