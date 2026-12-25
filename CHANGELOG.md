@@ -15,9 +15,10 @@ and for a web page (`nim js`), and Nimony at commit `c50870a` (25 December 2026)
 - **Arraymancer as a backend**, for a program that has it: arrays whose numbers are Arraymancer's tensors, shared without a copy
   in both directions, and its matrix product (`import nimarray/backends/arraymancer`; the page *Backends*; decision 0084). Nim 2 on C only.
   nimarray itself still depends on nothing.
-- **What it is fast at is the matrix product.** At side 400, on an Intel machine and one thread, it takes a third of the CPU backend's time for
-  `float64` and a thirty-fourth for `float32`. Most other functions are even or slower (the post *Arraymancer as a backend*). ARM and macOS
-  were not tried.
+- **What it is fast at is the matrix product, on Intel and AMD.** At side 400, on an Intel machine and one thread, it takes a third of the CPU backend's
+  time for `float64` and a thirty-fourth for `float32`. On an Apple M3 Pro its `float64` product is 2.6 times slower than the CPU backend's, and the
+  `float32` one 3.6 times faster: Arraymancer's fastest code is for Intel and AMD processors. Most other functions are even or slower on both
+  (the posts *Arraymancer as a backend* and *Two machines, one benchmark*).
 
 ## 0.1.1 (25 December 2026)
 
