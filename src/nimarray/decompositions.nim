@@ -11,7 +11,7 @@
 ## of nimarray. What holds is what the decomposition says: the parts give the table back. The eigenvalues and the singular
 ## values are NumPy's, within rounding.
 import dtypes, values, backend, functions, factors
-import compat/failing
+import compat/[failing, handing]
 include compat/canfail
 
 # ---- Decompositions
@@ -31,8 +31,8 @@ proc stackOf(x: Array; name: string; square: bool): Stack {.canFail.} =
   if s.len < 2: fail(name & " wants a table, or a stack of tables: this array has " & $s.len & " axes")
   let kept = dtype(x)
   let working = if isRealFloat(kept) or isComplex(kept): kept else: dtFloat64
-  result = Stack(v: values(astype(x, working, copy = false)), dtype: working, backend: backend(x), lead: @[],
-                 rows: s[s.len - 2], cols: s[s.len - 1], w: (if isComplex(working): 2 else: 1), count: 1, finite: true)
+  hand(result, Stack(v: values(astype(x, working, copy = false)), dtype: working, backend: backend(x), lead: @[],
+                     rows: s[s.len - 2], cols: s[s.len - 1], w: (if isComplex(working): 2 else: 1), count: 1, finite: true))
   if square and result.rows != result.cols:
     fail(name & " wants a square table: this one has " & $result.rows & " rows and " & $result.cols & " columns")
   var k = 0
@@ -46,7 +46,7 @@ proc stackOf(x: Array; name: string; square: bool): Stack {.canFail.} =
 proc tableAt(s: Stack; k: int; by: var float): Grid =
   ## Table `k`, divided by a power of two, `by`, that brings its largest number near one: no digit changes, and no
   ## square of a number of it is infinite, or nothing.
-  result = newGrid(s.rows, s.cols, s.w)
+  hand(result, newGrid(s.rows, s.cols, s.w))
   let n = s.rows * s.cols * s.w
   var top = 0.0
   var j = 0

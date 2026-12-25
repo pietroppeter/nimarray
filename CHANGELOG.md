@@ -21,6 +21,7 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
   at a time (the post *What a first build costs*). They are as fast as before.
 - **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on
   Nimony. C programs can use it too, with `nimarray.h`, also on memory that they already have (the page *Backends*; decision 0087).
+- **In a browser, reading an array out and picking with a mask copy less.** The numbers were copied once or twice more on the way.
 
 ## 0.1.2 (25 December 2026)
 
