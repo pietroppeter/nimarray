@@ -98,6 +98,30 @@ nbInteractive("lens", lensPanel(theTune(), false, 1), """
 the text under the picture says what to look for.
 """)
 
+nbHowMade """
+**1. The sound.** An array of 16,000 numbers. The tune is the one of an earlier post; the climbing tone is one line:
+""" & codeOf("sound.nim", "climb") & """
+
+**2. The strengths.** `spectrogram`, explained further down, gives an array: a row for each piece, a column for each pitch.
+
+**3. From strengths to greys.** The strengths go from very weak to very strong, so a grey says how many times a strength must be doubled to reach the strongest. That is a logarithm on the whole array. When there are more pitches than fit, pairs of rows keep the stronger one. Then the
+array is turned, so that time runs to the right, and equal neighbours become one rectangle:
+""" & codeOf("picture.nim", "levels", "picture") & """
+
+**4. The sound you hear** is the same array, handed to the browser's loudspeaker. The line over the picture asks the clock of the sound where it is:
+""" & codeOf("audio.nim", "play") & """
+
+The picture with names and the equalizer, further down, are made by the same `picture`.
+
+**References**
+
+- The recipe with whole arrays: Jake VanderPlas, [*Understanding the FFT Algorithm*](https://jakevdp.github.io/blog/2013/08/28/understanding-the-fft/).
+- The first such pictures: W. Koenig, H. K. Dunn and L. Y. Lacy, [*The Sound Spectrograph*](https://languagelog.ldc.upenn.edu/myl/koenig1946.pdf), 1946.
+- The hill: [Hann function](https://en.wikipedia.org/wiki/Hann_function).
+- The loudspeaker: the [Web Audio API](https://www.w3.org/TR/webaudio/).
+- The tune: [Why so many dimensions?](../why-many-dimensions/), file `scenes.nim`.
+"""
+
 nbText: """
 Every picture here is computed in your browser, by nimarray, when you press.
 

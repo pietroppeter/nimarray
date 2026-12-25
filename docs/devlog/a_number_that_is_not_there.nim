@@ -65,6 +65,22 @@ nbInteractive("week", drawWeek(@[false, false, true, false, false, false, false]
 With every day in place, all three agree: the mean is 22. The temperatures are invented.
 """)
 
+nbHowMade """
+**1. One week, three arrays.** The temperatures and the list of lost days become a sentinel, a NaN or a mask with one `where` each. `ask` puts the question to nimarray, and the answer is judged beside the one of the mask. Then the tiles are written, purple where a day is lost:
+""" & codeOf("week.nim", "ask", "drawWeek") & """
+
+`drawWeek` uses two procedures called `ask`: this one, for plain arrays, and one for the masked array of the post, `masked.nim`.
+
+**2. A tap.** The page draws the first week when it is built. In the browser the same `drawWeek`, compiled with `nim js`, runs again after every tap:
+""" & codeOf("app.nim", "render", "for root") & """
+
+**References**
+
+- The masked array follows [`numpy.ma`](https://numpy.org/doc/stable/reference/maskedarray.generic.html).
+- What NaN answers in a sum and in a comparison: W. Kahan, [Lecture Notes on the Status of IEEE Standard 754](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF).
+- The temperatures are invented.
+"""
+
 nbNote(&"""
 - **A sentinel lies when somebody forgets.** One -9999 in a week turns a mean of 22 into about -1410.
 - **NaN speaks up in arithmetic, and goes quiet in a comparison.** It costs nothing to store, and only floats have it.
@@ -365,7 +381,7 @@ Neither asks the array itself to know. `isnan`, `where` and a reduction are enou
 """
 
 nbNote("""
-**Missing values stay out of `Array`** ([decision 0057](../../decisions/), proposed), as names for axes do
+**Missing values stay out of `Array`** ([decision 0057](../../decisions/)), as names for axes do
 ([0024](../../decisions/)). In an array of floats, a missing number is a NaN, and the library treats it as
 any other NaN: it spreads through sums, and is skipped only when the formula says so. nimarray gives no meaning
 to the bits a NaN carries. A masked array is a type of its own that holds two arrays, in another package if
@@ -373,6 +389,8 @@ someone needs it.
 
 The other ways: a masked array as a module of nimarray now, or functions such as `nansum` in the library. Both can
 still come later without changing a line written before.
+
+**Pietro's answer**, 25 December 2026: yes, missing values stay out of the array.
 """, nkQuestion, "For Pietro: where missing values live")
 
 nbText: &"""

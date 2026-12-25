@@ -15,7 +15,8 @@ include nimarray/compat/canfail
 
 type TallyArray* = object
   ## An array of the CPU backend, and how many requests it took to make it. A request that
-  ## reads two arrays adds their tallies: an array used twice is counted twice.
+  ## reads two arrays adds their tallies: an array used twice is counted twice. So a program that
+  ## goes round and round doubles the tally at every turn: it stops at a million (`most`).
   inner: CpuArray
   asked*: int
 
@@ -27,9 +28,12 @@ proc emptyTallyArray*(): TallyArray =
   ## An array with no item, to `load` values into.
   result = TallyArray(inner: emptyCpuArray(), asked: 0)
 
+const most = 1_000_000
+proc upTo(asked: int): int = (if asked > most: most else: asked)
+
 proc after(inner: CpuArray; asked: int): TallyArray =
   ## The answer of a request: what the CPU backend computed, and one more on the tally.
-  result = TallyArray(inner: inner, asked: asked + 1)
+  result = TallyArray(inner: inner, asked: upTo(asked + 1))
 
 # Stored
 proc dtype*(a: TallyArray): DType = dtype(a.inner)
@@ -56,13 +60,13 @@ proc select*(c, a, b: TallyArray): TallyArray {.canFail.} =
 proc item*(a: TallyArray; index: openArray[int]): Scalar {.canFail.} = item(a.inner, index)
 proc setItem*(a: var TallyArray; index: openArray[int]; s: Scalar) {.canFail.} =
   setItem(a.inner, index, s)
-  a.asked = a.asked + 1
+  a.asked = upTo(a.asked + 1)
 proc write*(a: var TallyArray; b: TallyArray) {.canFail.} =
   write(a.inner, b.inner)
-  a.asked = a.asked + b.asked + 1
+  a.asked = upTo(a.asked + b.asked + 1)
 proc scatter*(a: var TallyArray; places: TallyArray; axis, axes: int; b: TallyArray) {.canFail.} =
   scatter(a.inner, places.inner, axis, axes, b.inner)
-  a.asked = a.asked + places.asked + b.asked + 1
+  a.asked = upTo(a.asked + places.asked + b.asked + 1)
 proc writeable*(a: TallyArray): bool = writeable(a.inner)
 proc lock*(a: var TallyArray) = lock(a.inner)
 
@@ -112,4 +116,4 @@ proc matrixProduct*(a, b: TallyArray): TallyArray {.canFail.} =
 # Masked (`lock` is above)
 proc writeWhere*(a: var TallyArray; mask, b: TallyArray) {.canFail.} =
   writeWhere(a.inner, mask.inner, b.inner)
-  a.asked = a.asked + mask.asked + b.asked + 1
+  a.asked = upTo(a.asked + mask.asked + b.asked + 1)

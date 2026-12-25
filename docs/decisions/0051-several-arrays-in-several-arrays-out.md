@@ -1,10 +1,8 @@
 ---
 title: Several arrays go in as a list, several answers come back with names
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-24
-touches: what a user types
-look: Several arrays are one list, `meshgrid([x, y])`, as in `concat`. The other way: `meshgrid(x, y)`, as in Python.
 ---
 
 ## Context
@@ -36,9 +34,11 @@ Nim can take any number of arguments (`varargs`), but then an argument with a na
    NumPy's `unique_values` answers in the order of a hash table, which nobody can rely on, and
    its other three are sorted.
 
-**Chosen by the agents, not by Pietro.** On the evening of 24 December 2026 he left the open
-choices to the threads until his review: "Keep working and take decision yourself. I will
-review tomorrow". This record stays `proposed` until then.
+Chosen by the agents while Pietro was away: on the evening of 24 December 2026 he had left the open
+choices to the threads until his review.
+
+**Pietro's answer**, 25 December 2026, asked about the list, the point a user meets most: "I do read better the one with
+brackets (plus in Nim I can omit parentheses!)". So it can also be typed `meshgrid [x, y]`.
 
 The other ways:
 

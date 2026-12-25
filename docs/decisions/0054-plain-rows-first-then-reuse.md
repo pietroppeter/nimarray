@@ -1,10 +1,8 @@
 ---
 title: A loop runs over plain rows, and an operator writes over an operand nobody else holds
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what stays inside
-look: The library's loops check the whole walk before it starts, and no index inside it, in any build. The other way: a check for each index in a debug build, and slower loops there.
 ---
 
 ## Context
@@ -26,7 +24,9 @@ Three facts weigh on the choice.
 
 ## Decision
 
-Proposed by the thread that did the research, and open to Pietro's review.
+Proposed by the thread that did the research. Decision 0058 changes point 2.
+
+**Pietro's answer**, 25 December 2026, asked about this record and five others with the case against each: "Yes to all" of them but 0048.
 
 1. **A loop of the CPU backend is a small procedure over plain rows** (`openArray`), called once
    per run, with its checks off. Its caller checks the two ends of the run, once. Integers that

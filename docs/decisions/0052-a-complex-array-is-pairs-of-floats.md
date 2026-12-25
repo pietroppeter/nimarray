@@ -1,10 +1,8 @@
 ---
 title: A complex array is pairs of floats, and its parts are views
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: A complex number is written `1 + 2'j`, and to compare, sort or cast complex numbers to real ones fails. The other way for the second: compare the real parts first, as NumPy does.
 ---
 
 ## Context
@@ -27,7 +25,9 @@ three targets.
 
 ## Decision
 
-Proposed by the thread that did the research, and open to Pietro's review.
+Proposed by the thread that did the research.
+
+**Pietro's answer**, 25 December 2026, asked about this record and five others with the case against each: "Yes to all" of them but 0048.
 
 - **Storage.** The buffer of a complex array is the `seq[float32]` or `seq[float64]` that the
   library already has: real, imaginary, real, imaginary. Strides and offset still count items

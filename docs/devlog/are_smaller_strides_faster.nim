@@ -166,6 +166,24 @@ nbSvg(byRows.svg, &"**By rows.** The number in a tile says when it is read, the 
 
 nbSvg(byColumns.svg, &"**By columns.** The same array, the same cache. Going down a column, every item is in another line, and by the time the walk comes back up for the next column, its line has left the cache. {byColumns.fetches} fetches for {byColumns.reads} reads: every read waits.")
 
+nbHowMade """
+**1. The walk.** By rows, step 5 reads item 5. By columns it goes down first, and `place` says which item that is.
+
+**2. The cache.** Every item read is asked of the toy cache, which answers whether its line had to be fetched. It starts empty. (`read`, the part with the idea in it, is shown a little further down.)
+""" & codeOf("cache.nim", "place", "newCache") & """
+
+**3. The picture.** The number of the step and the answer of the cache are kept for each item. Then each item becomes a tile: the shade is the answer, the number the step, the letter its place divided by the items in a line.
+""" & codeOf("picture.nim", "drawWalk") & """
+
+The other pictures of walks on this page are the same call with other numbers.
+
+**References**
+
+- The question, and the cache line: Pauli Virtanen, [Advanced NumPy](https://github.com/scipy-lectures/scientific-python-lectures/blob/main/advanced/advanced_numpy/index.md), section *CPU cache effects*.
+- Shelves, and which line leaves: [Cache placement policies](https://en.wikipedia.org/wiki/Cache_placement_policies) and [least recently used](https://en.wikipedia.org/wiki/Cache_replacement_policies).
+- The toy's counts are checked against [Valgrind](https://valgrind.org/)'s cachegrind, further down.
+"""
+
 nbText: """
 Now give the cache room for 4 lines instead of 2, and walk by columns again:
 """

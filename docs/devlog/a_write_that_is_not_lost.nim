@@ -78,21 +78,21 @@ nbCode:
   echo z
 
 nbText: """
-In a table each array speaks of its own axis. Two lists side by side go **in pairs**: the first of
-one with the first of the other. For a block, take the rows and then the columns.
+In a table each array speaks of its own axis. Two lists can go **in pairs**, the first of
+one with the first of the other, or make a **block**, every row with every column. Each has its name.
 """
 
 nbCode:
   let t = reshape(arange(12), @[3, 4])
   let rows = asarray(@[0, 1, 2])
   let cols = asarray(@[3, 0, 1])
-  echo t[rows, cols]              # the items (0, 3), (1, 0) and (2, 1)
-  echo t[@[2, 0]][_, @[3, 0]]     # rows 2 and 0, then their columns 3 and 0
+  echo t.pointsAt(rows, cols)     # the items (0, 3), (1, 0) and (2, 1)
+  echo t.blockAt(@[2, 0], @[3, 0])  # rows 2 and 0, then their columns 3 and 0
   echo t[…, 0]                    # every axis not named, then the first item
 
 var picked: seq[int]
-for k in 0 ..< 3: picked.add toInt(t[rows, cols][k])   # in `arange` the items are their own places
-nbFigure "The three items that `t[rows, cols]` reads are marked: one in each row, not a block.":
+for k in 0 ..< 3: picked.add toInt(t.pointsAt(rows, cols)[k])   # in `arange` the items are their own places
+nbFigure "The three items that `t.pointsAt(rows, cols)` reads are marked: one in each row, not a block.":
   draw(t, mark = picked)
 
 nbText: """
@@ -275,7 +275,12 @@ These were settled while you were away, as the research proposed. Each is in one
 3. **The ellipsis is `…`**, one character, or `ellipsis` in letters. Only the two names would change.
 
 And the rule of this step: **a write changes the array or fails**
-([decision 0053](../../decisions/), proposed). The other way is NumPy's silence on `a[mask][0] = 1`.
+([decision 0053](../../decisions/)). The other way is NumPy's silence on `a[mask][0] = 1`.
+
+**Pietro's answer**, 25 December 2026: yes to the rule. On the first choice, neither: he expected a block, and was puzzled that the standard picked
+pairs. Two lists between the brackets now fail, and each meaning has a name, `t.pointsAt(rows, cols)` and `t.blockAt(rows, cols)`: "where there was little
+clarity we go with more clarity. We can always allow the bracket notation later." Nothing against the other two. It is [decision 0048](../../decisions/), and the code
+of this page is written the new way.
 """, nkQuestion, "For Pietro: three choices and a rule")
 
 nbText: """

@@ -22,6 +22,7 @@ import bitwise_left_shift_values
 import bitwise_or_values
 import bitwise_right_shift_values
 import bitwise_xor_values
+import block_at_values
 import broadcast_arrays_values
 import broadcast_shapes_values
 import broadcast_to_values
@@ -58,6 +59,7 @@ import greater_values
 import greater_equal_values
 import hypot_values
 import iadd_values
+import iadd_block_at_values
 import ifloordiv_values
 import iinfo_values
 import imag_values
@@ -124,6 +126,7 @@ import result_type_number_values
 import roll_values
 import round_values
 import searchsorted_values
+import set_block_at_values
 import setitem_values
 import setitem_overlap_values
 import sign_values
@@ -185,6 +188,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("bitwise_or", bitwiseOrCases))
   result.add (("bitwise_right_shift", bitwiseRightShiftCases))
   result.add (("bitwise_xor", bitwiseXorCases))
+  result.add (("block_at", blockAtCases))
   result.add (("broadcast_arrays", broadcastArraysCases))
   result.add (("broadcast_shapes", broadcastShapesCases))
   result.add (("broadcast_to", broadcastToCases))
@@ -221,6 +225,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("greater_equal", greaterEqualCases))
   result.add (("hypot", hypotCases))
   result.add (("iadd", iaddCases))
+  result.add (("iadd_block_at", iaddBlockAtCases))
   result.add (("ifloordiv", ifloordivCases))
   result.add (("iinfo", iinfoCases))
   result.add (("imag", imagCases))
@@ -287,6 +292,7 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("roll", rollCases))
   result.add (("round", roundCases))
   result.add (("searchsorted", searchsortedCases))
+  result.add (("set_block_at", setBlockAtCases))
   result.add (("setitem", setitemCases))
   result.add (("setitem_overlap", setitemOverlapCases))
   result.add (("sign", signCases))

@@ -259,12 +259,19 @@ example "brackets/mask"
 
 say """
 An array of integers is a list of **positions**, in any order and as often as you like. A plain
-`@[2, 0]` works as well. Two lists side by side go in pairs, as in NumPy: the third line below
-reads the items at (0, 3), (1, 0) and (2, 1). For the rows 2 and 0 of the columns 3 and 0,
-a block, take the rows and then the columns.
+`@[2, 0]` works as well.
 """
 
 example "brackets/positions"
+
+say """
+**Two lists** of positions could mean two things, so each has a name. `pointsAt` takes them in pairs:
+the first line below reads the items at (0, 3), (1, 0) and (2, 1). `blockAt` takes every row with
+every column: the rows 2 and 0 of the columns 3 and 0. Two lists between plain brackets fail, and
+the message names both.
+"""
+
+example "brackets/two-lists"
 
 say """
 ## Writing through brackets
@@ -281,6 +288,13 @@ Through a mask you write one value for every true, or as many values as there ar
 """
 
 example "brackets/write-mask"
+
+say """
+Two lists are written with `setPointsAt` and `setBlockAt`: the lists, then the value. `+=` works on
+what `pointsAt` and `blockAt` read.
+"""
+
+example "brackets/write-two-lists"
 
 say """
 Which one? The mask reads well when an array is yours to change. `where` never has to count the
@@ -845,8 +859,7 @@ array from two arrays.
 NumPy sorts complex numbers by their real parts, then by their imaginary ones. The standard leaves
 the order undefined, and a comparison that looks sensible and is not is hard to find, so `z < w`,
 `max(z)` and `sort(z)` fail. The unique values of a complex array fail too, for they are found by sorting
-([decision 0052](../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views), taken
-while Pietro was away and open to his review).
+([decision 0052](../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views)).
 
 ### One element is a view
 
@@ -862,13 +875,18 @@ turns that line into a read, an addition and a write. Nim does not, so nimarray'
 its left side when the program is compiled, and writes the part back. What cannot be written
 back fails: `a[mask][0] = 1`, which NumPy accepts and forgets, is an error here.
 
-Two lists of positions go in pairs because a line copied from NumPy should give NumPy's answer or
-fail. Julia and R read a block there. When NumPy itself gives a surprising shape, with a whole
-axis between two arrays, nimarray refuses, and says how to write it in two steps.
+`P[rows, cols]` with two lists means pairs in NumPy and in the Array API standard, and a block in
+Julia, R and MATLAB. Pietro expected the block. Whoever is wrong gets other numbers and no error, so
+nimarray gives neither: the two meanings are `P.pointsAt(rows, cols)` and `P.blockAt(rows, cols)`, and
+the brackets refuse two lists. In his words: "where there was little clarity we go with more clarity.
+We can always allow the bracket notation later." It is a departure from the standard, on purpose.
+
+Nim has no way to write `P.pointsAt(rows, cols) = x`, so the write is a call with the value at the end,
+`P.setPointsAt(rows, cols, x)`, as `setItem` is beside `item`
+([decision 0076](../decisions/#0076-two-lists-are-written-with-a-call), proposed).
 
 `…` is one character because three dots alone are not an expression in Nim. All of this is
-[decision 0048](../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions), taken
-while Pietro was away and open to his review.
+[decision 0048](../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions).
 
 ### Names are the standard's, in camelCase, and one is not
 
@@ -895,9 +913,11 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `a[:, None]` | `a[_, newaxis]` |
 | `a[..., 0]` | `a[…, 0]` or `a[ellipsis, 0]` |
 | `z[z < 0] = 0`, `a[mask] += 1` | the same |
-| `a[[2, 0]]`, `P[rows, cols]` | `a[@[2, 0]]`, `P[rows, cols]` |
-| `C[np.ix_(rows, cols)]` | `C[rows][_, cols]` |
-| `x[rows, :, cols]` | fails: one after the other |
+| `a[[2, 0]]` | `a[@[2, 0]]` |
+| `P[rows, cols]` | `P.pointsAt(rows, cols)`; `P[rows, cols]` fails |
+| `P[rows, cols] = x`, `P[rows, cols] += x` | `P.setPointsAt(rows, cols, x)`, `P.pointsAt(rows, cols) += x` |
+| `C[np.ix_(rows, cols)]` | `C.blockAt(rows, cols)` |
+| `x[rows, :, cols]` | fails: `x.blockAt(rows, _, cols)` is every row with every column |
 | `a[2:99]` stops at the end | fails: write `a[2 .. _]` |
 | `x @ w` | `x ∙ w` or `x.matmul(w)` |
 | `x ** 2` | `x ^ 2` |

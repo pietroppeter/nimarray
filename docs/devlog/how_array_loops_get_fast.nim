@@ -424,9 +424,11 @@ And what not to try now, with the reason:
 """
 
 nbNote("""
-Decision 0054 is **proposed**. Two points deserve a look. The checks inside the library's loops go away in
+Two points of decision 0054 deserve a look. The checks inside the library's loops go away in
 every build, also in one that asked for them, and one check per run stands in their place. And a temporary is recognised by
 counting its owners, which Nim 2 and Nimony can do and JavaScript cannot, so the same formula makes more arrays in a browser.
+
+**Pietro's answer**, 25 December 2026: yes to both.
 """, nkQuestion, "For Pietro: decision 0054")
 
 nbFold "How it was measured":

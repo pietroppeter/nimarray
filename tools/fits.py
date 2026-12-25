@@ -47,6 +47,7 @@ import mpmath
 import numpy as np
 import scipy
 import scipy.optimize
+import scipy.optimize.elementwise
 import scipy.special
 import sklearn
 from sklearn._loss.loss import HalfBinomialLoss, HalfMultinomialLoss
@@ -246,20 +247,106 @@ def rosenbrock(x):
     return scipy.optimize.rosen(x), scipy.optimize.rosen_der(x)
 
 
-DESCENTS = [("bowl", bowl, [0.0, 0.0, 0.0, 0.0], [1.0, 2.0, 3.0, 4.0]),
-            ("rosenbrock", rosenbrock, [-1.2, 1.0], [1.0, 1.0]),
-            ("rosenbrock-ten", rosenbrock, [-1.2, 1.0] * 5, [1.0] * 10)]
+def quartic(x):
+    """So flat at its bottom, 0, that a small slope is still far away."""
+    return np.sum(x ** 4), 4 * x ** 3
+
+
+def exponentials(x):
+    """A wall on one side and a gentle slope on the other: lowest at log(3)."""
+    return np.sum(np.exp(x) - 3 * x), np.exp(x) - 3
+
+
+def waves(x):
+    """A wavy bowl: it curves down as often as up, and has many low places."""
+    return np.sum(np.sin(x) + x * x / 50), np.cos(x) + x / 25
+
+
+def barrier(x):
+    """x - log(x), lowest at 1. There is nothing at 0 and below: it answers infinity there."""
+    with np.errstate(all="ignore"):
+        return np.sum(x - np.log(x)) if np.all(x > 0) else np.inf, 1 - 1 / x
+
+
+def low_places(near):
+    """The low places of `waves` nearest to `near`, with 50 digits."""
+    return [float(mpmath.findroot(lambda v: mpmath.cos(v) + v / 25, v)) for v in near]
+
+
+# name, function, start, the lowest point, and what differs from SciPy's defaults
+DESCENTS = [("bowl", bowl, [0.0, 0.0, 0.0, 0.0], [1.0, 2.0, 3.0, 4.0], {}),
+            ("rosenbrock", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {}),
+            ("rosenbrock-ten", rosenbrock, [-1.2, 1.0] * 5, [1.0] * 10, {}),
+            ("quartic", quartic, [1.0, 2.0], [0.0, 0.0], {}),
+            ("exponentials", exponentials, [-20.0, 8.0], [float(mpmath.log(3))] * 2, {}),
+            ("waves", waves, [1.0, 2.0, -9.0, 20.0], low_places([-1.5, 4.5, -7.5, 16.5]), {}),
+            ("at-the-bottom", bowl, [1.0, 2.0], [1.0, 2.0], {}),
+            ("five-steps", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxiter": 5}),
+            ("ten-looks", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxfun": 10}),
+            ("two-tries", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxls": 2}),
+            ("one-try", rosenbrock, [-1.2, 1.0], [1.0, 1.0], {"maxls": 1}),
+            ("barrier", barrier, [10.0], [1.0], {})]
+
+
+def two_hills(b1, b2):
+    g = lambda b: np.sqrt(1 + b * b) - b
+    return lambda a: (g(b1) * np.sqrt((1 - a) ** 2 + b2 * b2) + g(b2) * np.sqrt(a * a + b1 * b1),
+                      g(b1) * (a - 1) / np.sqrt((1 - a) ** 2 + b2 * b2) + g(b2) * a / np.sqrt(a * a + b1 * b1))
+
+
+def bumpy(a):
+    b, turns = 0.01, 39 * np.pi / 2
+    v, s = (1 - a, -1.0) if a <= 1 - b else (a - 1, 1.0) if a >= 1 + b else ((a - 1) ** 2 / (2 * b) + b / 2, (a - 1) / b)
+    return v + 2 * (1 - b) / (39 * np.pi) * np.sin(turns * a), s + (1 - b) * np.cos(turns * a)
+
+
+# the six functions of one variable that Moré and Thuente tried their search on, and two that no search can satisfy
+ALONG = [("slow-return", lambda a: (-a / (a * a + 2), (a * a - 2) / (a * a + 2) ** 2)),
+         ("flat-start", lambda a: ((a + 0.004) ** 5 - 2 * (a + 0.004) ** 4, 5 * (a + 0.004) ** 4 - 8 * (a + 0.004) ** 3)),
+         ("bumpy", bumpy),
+         ("two-hills", two_hills(0.001, 0.001)),
+         ("hill-on-the-right", two_hills(0.01, 0.001)),
+         ("hill-on-the-left", two_hills(0.001, 0.01)),
+         ("forever-down", lambda a: (-a, -1.0)),
+         ("wrong-slope", lambda a: (a * a + a, -2 * a - 1))]
+
+
+def search_cases() -> list[str]:
+    """One step from 0, whose first look is at 1. The function is stretched by `scale`, so that this is far too short, about right or far
+    too long, as in the paper. `looks` is every place SciPy looked at."""
+    lines = ["function search"]
+    for name, f in ALONG:
+        for scale in [1e-3, 1e-1, 10.0, 1e3]:
+            looks = []
+
+            def g(x):
+                looks.append(float(x[0]))
+                v, s = f(scale * x[0])
+                return float(v), np.array([scale * s])
+
+            got = scipy.optimize.minimize(g, np.zeros(1), jac=True, method="L-BFGS-B", options={"maxiter": 1, "gtol": 0, "ftol": 0})
+            lines += program(f"{name}-{scale:g}", {"scale": scale}, {"looks": np.array(looks), "steps": np.int64(got.nit), "x": got.x})
+    return lines
 
 
 def optimize_cases() -> list[str]:
+    """`heights` is the function after each step. SciPy stops at 5 on the barrier, and calls it a success:
+    the case is here because ours does not (decision 0075)."""
     lines = ["function lbfgsb"]
-    for name, f, start, lowest in DESCENTS:
-        got = scipy.optimize.minimize(f, np.array(start), jac=True, method="L-BFGS-B")
-        assert got.success
-        lines += program(name, {"start": np.array(start)},
-                         {"x": got.x, "value": np.float64(got.fun), "steps": np.int64(got.nit),
-                          "evaluations": np.int64(got.nfev), "lowest": np.array(lowest)})
-    return lines
+    for name, f, start, lowest, changes in DESCENTS:
+        heights = []
+        got = scipy.optimize.minimize(f, np.array(start), jac=True, method="L-BFGS-B", options=changes,
+                                      callback=lambda intermediate_result: heights.append(float(intermediate_result.fun)))
+        assert len(heights) == got.nit
+        stop = {"CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL": "slope",
+                "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH": "loss",
+                "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT": "steps",
+                "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT": "looks", "ABNORMAL: ": "stuck"}[got.message]
+        # the value is computed again: when SciPy goes back to where a step started, `fun` is not of `x`
+        lines += program(name, {"start": np.array(start)} | changes,
+                         {"x": got.x, "value": np.float64(f(got.x)[0]), "steps": np.int64(got.nit),
+                          "evaluations": np.int64(got.nfev), "stop": stop, "heights": np.array(heights), "lowest": np.array(lowest)})
+    return lines + search_cases()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -286,10 +373,164 @@ def special_cases() -> list[str]:
 
 
 # ---------------------------------------------------------------------------------------------
+# SciPy: many small problems at once, in scipy.optimize.elementwise
+
+# The functions, by the name a case calls them. All but the last two only add, subtract, multiply and
+# divide, so every machine gives them the same bits; `exp` and `sin` may differ in the last one.
+ELEMENTWISE = {
+    "cubic": lambda x, c: x * x * x - 2 * x - c,
+    "line": lambda x, c: x - c,
+    "bump": lambda x, c: x * x + c,
+    "inverse": lambda x, c: 1 / x - c,
+    "parabola": lambda x, c: (x - c) * (x - c) + 2,
+    "quartic": lambda x, c: x * x * x * x - c * x * x + x,
+    "slide": lambda x, c: x * c,
+    "kepler": lambda x, M, e: x - e * np.sin(x) - M,
+    "chain": lambda x, c: np.exp(x) - c * x,
+}
+
+
+def elementwise_case(search: str, name: str, f: str, places: dict, args=(), stop_after=None, **settings) -> list[str]:
+    """One call of `search` (find_root, ...): `places` and `settings` by name, arrays or numbers."""
+    call = getattr(scipy.optimize.elementwise, search)
+    given = {"f": f} | {k: np.asarray(v) for k, v in places.items()} | {f"arg{i}": np.asarray(a) for i, a in enumerate(args)}
+    arrays = [k for k in settings if k in ("xl0", "xr0", "xmin", "xmax", "factor")]
+    given |= {k: np.asarray(v) if k in arrays else v for k, v in settings.items()}
+    values = [np.asarray(v) for v in places.values()]
+    finds = search.startswith("find")
+    keywords = {k: np.asarray(v) if k in arrays else v for k, v in settings.items()}
+    if finds:
+        tolerances = {k: keywords.pop(k) for k in ("xatol", "xrtol", "fatol", "frtol") if k in keywords}
+        keywords["tolerances"] = tolerances
+        if stop_after is not None:
+            given["stopAfter"], seen = stop_after, []
+
+            def callback(res):
+                seen.append(res)
+                if len(seen) == stop_after:
+                    raise StopIteration
+
+            keywords["callback"] = callback
+    with np.errstate(all="ignore"):
+        got = call(ELEMENTWISE[f], tuple(values), args=args, **keywords) if finds else call(ELEMENTWISE[f], *values, args=args, **keywords)
+    answers = {"success": got.success, "status": got.status}
+    if finds:
+        answers |= {"x": got.x, "fX": got.f_x}
+    answers |= {"nfev": got.nfev, "nit": got.nit}
+    names = ["left", "right"] if len(got.bracket) == 2 else ["left", "middle", "right"]
+    answers |= dict(zip(names, got.bracket)) | {"f" + n.capitalize(): v for n, v in zip(names, got.f_bracket)}
+    return program(name, given, answers)
+
+
+def elementwise_cases() -> list[str]:
+    nan, inf = np.nan, np.inf
+    r = np.random.RandomState(1)
+    lines = ["function findRoot"]
+
+    def root(name, f, left, right, *args, **settings):
+        nonlocal lines
+        lines += elementwise_case("find_root", name, f, {"left": left, "right": right}, args, **settings)
+
+    several = np.array([[3.0, 4.0, 5.0], [-0.5, 100.0, nan]])       # two with no change of sign, one with a NaN
+    root("several", "cubic", 0.0, np.array([[3.0], [4.0]]), several)
+    root("one", "cubic", 0.0, 3.0, 5.0)
+    root("many", "cubic", r.random_sample(60) * -10 - 3, r.random_sample(60) * 10 + 3, r.random_sample(60) * 8 - 4)
+    root("single-precision", "cubic", np.float32(0), np.float32([2, 3, 4]), np.float32([3, 4, 5]))
+    root("whole-numbers", "cubic", 0, np.array([2, 3, 4]), np.array([3, 4, 5]))
+    root("backwards", "cubic", np.array([3.0, 4.0]), 0.0, 5.0)
+    root("already-there", "line", np.array([1.0, 0.0, 2.0]), np.array([2.0, 2.0, 2.0]), np.array([1.0, 2.0, 2.0]))
+    root("infinite-places", "line", np.array([-inf, 0.0, nan]), np.array([1.0, inf, 1.0]), 0.5)
+    root("a-jump", "inverse", np.array([-1.0, -3.0]), np.array([2.0, 1.0]), 0.0)
+    root("far-apart", "cubic", -1e100, 1e100, np.array([1.0, 1e10]))
+    root("four-steps", "cubic", 0.0, 4.0, np.array([3.0, 4.0, 5.0]), maxiter=4)
+    root("no-steps", "cubic", 0.0, 2.0, np.array([3.0, 4.0, 5.0]), maxiter=0)
+    root("loose-in-x", "cubic", 0.0, 4.0, np.array([3.0, 4.5, 5.0]), xatol=1e-3, xrtol=1e-3)
+    root("loose-in-f", "cubic", 0.0, 4.0, np.array([3.0, 4.5, 5.0]), fatol=1e-2)
+    root("loose-in-f-by-size", "cubic", 0.0, 4.0, np.array([3.0, 4.5, 5.0]), frtol=1e-2)
+    root("stopped", "cubic", 0.0, 3.0, np.array([3.0, 4.0, 5.0]), stop_after=5)
+    root("nothing", "cubic", np.zeros((0, 2)), 3.0, 5.0)
+    root("orbits", "kepler", 0.0, np.pi, np.linspace(0.05, 3.1, 20)[:, None], np.array([0.0167, 0.2056, 0.5, 0.9, 0.967]))
+    root("exponentials", "chain", 1.0, 5.0, np.array([3.0, 4.0, 10.0]))
+
+    lines.append("function findMinimum")
+
+    def minimum(name, f, left, middle, right, *args, **settings):
+        nonlocal lines
+        lines += elementwise_case("find_minimum", name, f, {"left": left, "middle": middle, "right": right}, args, **settings)
+
+    minimum("several", "parabola", -5.0, np.array([[0.0], [1.0]]), 5.0, np.array([1.0, 1.5, 2.0, 7.0, nan]))
+    minimum("one", "parabola", 0.0, 0.5, 1.5, 1.0)
+    minimum("many", "quartic", 0.0, r.random_sample(60) * 0.5 + 1.2, 4.0, r.random_sample(60) * 4 + 3)
+    minimum("single-precision", "quartic", np.float32(0), np.float32(1.4), np.float32(4), np.float32([3, 4, 5]))
+    minimum("whole-numbers", "parabola", 0, 3, 9, np.array([2, 3, 4]))
+    minimum("out-of-order", "parabola", np.array([5.0, 0.0]), np.array([-5.0, 5.0]), np.array([0.0, -5.0]), 1.0)
+    minimum("infinite-places", "parabola", np.array([-inf, 0.0, 0.0]), 1.0, np.array([2.0, inf, nan]), 1.0)
+    minimum("already-there", "parabola", 1.0, 1.0, np.array([1.0, 2.0]), 1.0)
+    minimum("four-steps", "quartic", 0.0, 1.4, 4.0, np.array([3.0, 4.0, 5.0]), maxiter=4)
+    minimum("no-steps", "quartic", 0.0, 1.4, 4.0, np.array([3.0, 4.0, 5.0]), maxiter=0)
+    minimum("loose-in-x", "quartic", 0.0, 1.4, 4.0, np.array([3.0, 4.0, 5.0]), xatol=1e-2, xrtol=1e-2)
+    minimum("loose-in-f", "quartic", 0.0, 1.4, 4.0, np.array([3.0, 4.0, 5.0]), fatol=1e-3, frtol=1e-3)
+    minimum("strict", "quartic", 0.0, 1.4, 4.0, np.array([3.0, 4.0, 5.0]), xatol=0.0, xrtol=0.0, fatol=0.0, frtol=0.0)
+    minimum("stopped", "quartic", 0.0, 1.4, 4.0, np.array([3.0, 4.0, 5.0]), stop_after=5)
+    minimum("nothing", "parabola", np.zeros((0, 2)), 1.0, 2.0, 1.0)
+    minimum("exponentials", "chain", 0.0, 1.0, 5.0, np.array([3.0, 4.0, 10.0]))
+
+    lines.append("function bracketRoot")
+
+    def around_root(name, f, xl0, *args, **settings):
+        nonlocal lines
+        lines += elementwise_case("bracket_root", name, f, {"xl0": xl0}, args, **settings)
+
+    around_root("several", "cubic", 0.0, np.array([3.0, 4.0, 5.0, 1e6, nan]))
+    around_root("one", "cubic", 0.0, 5.0)
+    around_root("many", "cubic", r.random_sample(60) * 40 - 20, r.random_sample(60) * 1000 - 500)
+    around_root("both-ends", "cubic", np.array([[-1.0], [0.0]]), np.array([3.0, 400.0, -90.0]), xr0=np.array([[0.5], [7.0]]))
+    around_root("single-precision", "cubic", np.float32([0, 1]), np.float32(500))
+    around_root("whole-numbers", "cubic", np.array([0, 1, 2]), 500)
+    around_root("limits", "line", np.array([0.0, 1.0, 2.0]), np.array([[0.1], [3.9], [9.0], [-1.0]]), xmin=-0.5, xmax=4.0)
+    around_root("one-limit", "line", np.array([0.0, 1.0]), np.array([[50.0], [-50.0]]), xmin=np.array([-1.0, -100.0]))
+    around_root("at-the-limit", "line", 0.0, np.array([1.0, -1.0]), xmin=-1.0, xmax=1.0)
+    around_root("other-factors", "line", 0.0, 1000.0, factor=np.array([1.5, 3.0, 10.0]))
+    around_root("on-the-root", "line", np.array([1.0, 0.0, 0.5]), 1.0)
+    around_root("both-sides", "bump", np.array([-1.0, -0.5, -2.0]), np.array([-4.0, -4.0, -16.0]), xr0=np.array([1.0, 0.5, 1.0]))
+    around_root("no-root", "bump", 0.0, np.array([1.0, -100.0]))
+    around_root("wrong-start", "line", np.array([0.0, 2.0, -9.0, nan]), 5.0, xr0=1.0, xmin=-5.0)
+    around_root("three-steps", "line", 0.0, np.array([5.0, 500.0]), maxiter=3)
+    around_root("no-steps", "line", 0.0, np.array([0.5, 500.0]), maxiter=0)
+    around_root("nothing", "line", np.zeros((0, 2)), 1.0)
+    around_root("exponentials", "chain", np.array([1.0, 2.0]), np.array([3.0, 40.0]))
+
+    lines.append("function bracketMinimum")
+
+    def around_minimum(name, f, xm0, *args, **settings):
+        nonlocal lines
+        lines += elementwise_case("bracket_minimum", name, f, {"xm0": xm0}, args, **settings)
+
+    around_minimum("several", "parabola", 0.0, np.array([1.0, 1.5, 2.0, -300.0, nan]))
+    around_minimum("one", "parabola", 0.0, 1.0)
+    around_minimum("many", "parabola", r.random_sample(60) * 40 - 20, r.random_sample(60) * 1000 - 500)
+    around_minimum("all-three", "parabola", 0.0, np.array([3.0, 400.0, -90.0]), xl0=-1.0, xr0=np.array([[0.5], [7.0]]))
+    around_minimum("left-only", "parabola", 0.0, np.array([3.0, -90.0]), xl0=-3.0)
+    around_minimum("single-precision", "parabola", np.float32([0, 1]), np.float32(500))
+    around_minimum("whole-numbers", "parabola", np.array([0, 1, 2]), 500)
+    around_minimum("limits", "parabola", np.array([0.0, 1.0, 2.0]), np.array([[0.1], [3.9], [9.0], [-1.0]]), xmin=-0.5, xmax=4.0)
+    around_minimum("one-limit", "parabola", np.array([0.0, 1.0]), np.array([[50.0], [-50.0]]), xmin=np.array([-1.0, -100.0]))
+    around_minimum("other-factors", "parabola", 0.0, 1000.0, factor=np.array([1.5, 3.0, 10.0]))
+    around_minimum("no-minimum", "slide", 0.0, np.array([1.0, -1.0, 0.0]))
+    around_minimum("wrong-start", "parabola", np.array([0.0, 2.0, -9.0, nan]), 5.0, xl0=-1.0, xr0=1.0, xmin=-5.0)
+    around_minimum("three-steps", "parabola", 0.0, np.array([5.0, 500.0]), maxiter=3)
+    around_minimum("no-steps", "parabola", 0.0, np.array([0.1, 500.0]), maxiter=0)
+    around_minimum("nothing", "parabola", np.zeros((0, 2)), 1.0)
+    around_minimum("exponentials", "chain", 0.0, np.array([3.0, 4.0, 1000.0]))
+    return lines
+
+
+# ---------------------------------------------------------------------------------------------
 # writing: where each file goes, the constant it exports, what it holds
 
 FILES = [("scikit_learn/logistic_regression.nim", "logisticRegressionCases", "scikit-learn's logistic regression", regression_cases),
          ("scipy/optimize.nim", "optimizeCases", "SciPy's L-BFGS-B on functions whose lowest point is known", optimize_cases),
+         ("scipy/elementwise.nim", "elementwiseCases", "scipy.optimize.elementwise: roots, minima and where to look for them", elementwise_cases),
          ("scipy/special.nim", "specialCases", "scipy.special: the functions a logistic regression stands on", special_cases)]
 
 

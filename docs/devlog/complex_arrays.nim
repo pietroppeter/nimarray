@@ -186,12 +186,16 @@ nbNote("""
 Built as [decision 0052](../../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views)
 proposes, while you were away. The other ways: `im` as a constant or only the call `complex(re, im)`;
 and NumPy's order, which would let a ported `np.sort(z)` run.
+
+**Pietro's answer**, 25 December 2026: yes to both, `1 + 2'j` and no order.
 """, nkQuestion, "For Pietro: `2'j`, and no order?")
 
 nbNote("""
 The `unique` functions, `isin` and `searchsorted` fail on complex numbers too, since they sort inside. The standard allows
 `unique` on them. It can be added without an order, at the cost of a slower way to count
-([decision 0056](../../decisions/#0056-the-smaller-answers-of-complex-numbers), proposed).
+([decision 0056](../../decisions/#0056-the-smaller-answers-of-complex-numbers)).
+
+**Pietro's answer**, 25 December 2026: yes, they fail.
 """, nkQuestion, "For Pietro: no unique values either?")
 
 nbText: &"""

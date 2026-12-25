@@ -68,6 +68,27 @@ nbInteractive("learn", firstPanel(), """
 lines it is sure at nine in ten, and the tiles are as strong as it is sure. Try *street*, and *ring* with *bend*.
 """)
 
+nbHowMade """
+**1. The points** are two clouds from NumPy's random numbers, with a fixed seed:
+""" & codeOf("points.nim", "cloud", "mixed") & """
+
+**2. The learning** is `learn`, explained below. While it plays, the browser calls it a few times for each frame.
+
+**3. What the line believes.** The board is cut into 20 by 20 tiles. The corners of all the tiles are one array, and one matrix product gives the score of every corner. A tile has the mean of its four corners, and the surer it is, the stronger its colour:
+""" & codeOf("board.nim", "corners", "mosaic") & """
+
+**4. The lines.** The black line is where the score is zero, the dotted ones where the chance is 9 in 10. In each tile, `level` looks for the edges whose ends lie on two sides of that number, and joins the crossings. It does not know that the line is straight, so the same code draws the ring:
+""" & codeOf("board.nim", "level", "belief") & """
+
+The other boards on this page are made by the same `belief`, after other numbers of steps.
+
+**References**
+
+- Finding a line in a grid of numbers this way: [Marching squares](https://en.wikipedia.org/wiki/Marching_squares).
+- A board that shows what is learned: TensorFlow's [Neural Network Playground](https://github.com/tensorflow/playground). None of its code or pictures was used.
+- The learning: [Gradient descent](https://en.wikipedia.org/wiki/Gradient_descent) on a [logistic regression](https://en.wikipedia.org/wiki/Logistic_regression).
+"""
+
 let street = apart()
 let S = columns(street.xy, straight)
 let widest = widestStreet(toFloats(street.xy), toFloats(street.kind))

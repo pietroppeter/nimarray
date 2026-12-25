@@ -83,6 +83,27 @@ nbInteractive("heal", firstPanel(), """
 one to try. Every turn is computed by nimarray in your browser, with the code of this post.
 """)
 
+nbHowMade """
+**1. The bay** is not a photograph. It is painted by nimarray from a column of heights and a row of places, back to front: the sky, the hills, the water, the lighthouse. Each `where` paints one thing over what is there:
+""" & codeOf("scene.nim", "scene") & """
+
+**2. The holes.** A hole is a mask, and a lost pixel is a NaN. A tap makes a disc; *lose 9 in 10* asks a random number for each pixel.
+""" & codeOf("scene.nim", "disc", "grains", "lose") & """
+
+**3. The healing** is `close`, then `settle`, both explained in the post, a turn or a few at each frame:
+""" & codeOf("app.nim", "turn") & """
+
+**4. The picture** has a light ground, and over it a path for each of 24 shades of dark, with one more in purple for what is missing:
+""" & codeOf("picture.nim", "shade", "pixels") & """
+
+**References**
+
+- The idea, and its name: [Inpainting](https://en.wikipedia.org/wiki/Inpainting), and Manuel M. Oliveira and others, [*Fast Digital Image Inpainting*](https://www3.cs.stonybrook.edu/~richard/docs/inpainting.pdf), 2001.
+- Settling: the [Jacobi method](https://en.wikipedia.org/wiki/Jacobi_method).
+- The random numbers are NumPy's: [The same random numbers](../the-same-random-numbers/).
+- The pixels: [paths in SVG](https://www.w3.org/TR/SVG2/paths.html).
+"""
+
 nbNote(&"""
 - **Most of a picture can go.** With nine pixels in ten lost, the sun, the hills and the lighthouse
   come back, blurred. A healed pixel is off by {g(nine.settled)} greys of 256 on average.
@@ -195,6 +216,18 @@ block:
     &"""**From half a picture to almost none.** In the last line {rows * columns - most.lost} pixels of {rows * columns} are left, and you can still tell where the sun is. Closed looks like
 torn paper: each pixel that is left spreads until it meets the next. Settled looks like fog with a bright or dark point at each of them.""")
 
+  nbHowMade """
+These pictures and the three holes above come from the same runs. Each damage is healed once, when the page is built, and both halves of the healing are kept:
+""" & codeOf("", "heals") & """
+
+""" & codeOf("heal.nim", "heal") & """
+
+For the three holes, a square of 22 by 22 pixels is cut out of each result with a slice. Then `panels` puts the pictures side by side, each under its words, with the `pixels` of the first figure:
+""" & codeOf("picture.nim", "panels") & """
+
+**References**: those of the first figure, and `check.nim`, which compares the settled holes with the answer NumPy gives to the same equations.
+"""
+
 proc left(side: int): int =
   ## The share of the error of a square hole, in %, that is left after 100 turns.
   int(round(100.0 * 16.0 / (PI * PI) * pow(cos(PI / float(side + 1)), 100.0)))
@@ -285,7 +318,7 @@ help. The picture did.
 """
 
 nbNote("""
-Decision 0046 is still proposed. It keeps Nim's meaning and refuses nothing; another way it names is to refuse `-x ^ 2`
+Decision 0046 keeps Nim's meaning and refuses nothing; another way it names is to refuse `-x ^ 2`
 when the program is compiled, and ask for the parentheses, as JavaScript does. This is one mistake, made by one writer
 who knew the rule. We changed nothing: it is evidence for your review.
 
@@ -345,8 +378,8 @@ nbText: &"""
 
 Nothing changes in `src/`. The lessons are filed:
 
-1. **Lists of positions go in pairs, and this is a program that needs it.** [Decision 0048](../../decisions/), proposed, reads
-   `p[rows, columns]` as one number for each pair. The other reading, a block, would make a turn of this healing impossible to write so.
+1. **This is a program that needs lists of positions in pairs.** `p.pointsAt(rows, columns)` is one number for each pair
+   ([decision 0048](../../decisions/)). The other reading, a block, would make a turn of this healing impossible to write so.
 2. **`exp(-x ^ 2)`** bites a user who knows the rule. The question above is for decision 0046.
 3. **A read at pairs costs three times a `take` on C**, and nearly four in a browser. It is in the [roadmap](../../roadmap/), for the look back
    at phase 2.

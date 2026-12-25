@@ -1,10 +1,8 @@
 ---
 title: An array between the brackets is a mask or a list of positions
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: `P[rows, cols]` picks pairs, as in NumPy, and not a block, which is `C[rows][_, cols]`. The other way: a block, as in MATLAB, R and Julia.
 ---
 
 ## Context
@@ -29,7 +27,12 @@ Three facts weigh on the choice.
 
 ## Decision
 
-Proposed by the thread that did the research, and open to Pietro's review.
+**Pietro's answer**, 25 December 2026. The record proposed pairs for two lists, as in NumPy. "Honestly I would
+expect blocks", he said, and what puzzled him was that the standard picked pairs. The standard did it to
+agree with NumPy, and its own text says pairs diverge from its rules for ranges; NumPy's proposal of 2015 to give
+the two readings names of their own ([NEP 21](https://numpy.org/neps/nep-0021-advanced-indexing.html)) was deferred. Offered a method for each, with
+the brackets refusing two lists: "Ok let's go with that, where there was little clarity we go with
+more clarity. We can always allow the bracket notation later." He said nothing against the other points.
 
 - **The dtype says what an array between the brackets is**: bools are a mask, integers are
   positions, anything else fails. A `seq` of integers is taken too: `a[@[2, 0]]`. Inside an array
@@ -38,10 +41,11 @@ Proposed by the thread that did the research, and open to Pietro's review.
 - **It indexes its own axis, and the new axis stays in its place**: `X[_, valid]`. A mask of
   several axes covers as many. A mask has exactly the lengths of the axes it covers. The answer
   is a copy, always.
-- **Arrays of integers side by side go in pairs** (they broadcast together, and a number beside
-  them takes part): `P[rows, y]`. A block is written one axis after the other,
-  `C[rows][_, cols]`. Arrays, or an array and a number, with an axis kept between them are refused, and so is
-  a mask beside another array; the message says how to write it.
+- **Two arrays or more between the brackets fail**, and the message names two methods.
+  `P.pointsAt(rows, cols)` takes them in pairs: they broadcast together, and a number beside them takes
+  part. `P.blockAt(rows, cols)` takes every row with every column: a mask of one axis may
+  stand for a list, and an axis may be kept between the lists. In pairs, or with one array and a number, an axis kept
+  between them is refused, and so is a mask in pairs with another array.
 - **A write through a mask** takes one value for every true, or one value per true in order. A write
   through positions named twice keeps the last. `a[m] += x` is `a[m] = a[m] + x`; a form the
   library cannot rewrite so must fail, never be lost.
@@ -53,11 +57,15 @@ Proposed by the thread that did the research, and open to Pietro's review.
 
 ## Consequences
 
-- A line copied from NumPy gives NumPy's answer or fails; none gives another answer.
+- A line copied from NumPy gives NumPy's answer or fails; none gives another answer. The same is now true of a line
+  from Julia, R or MATLAB with two lists.
+- It departs from the standard, which has `P[rows, cols]` as pairs. The coverage map says so.
+- Allowing two lists between the brackets later breaks no program: today they fail.
+- How two lists are written, `P[rows, cols] = x`, was not in the question: it is decision 0076, proposed.
 - `+=` and the other operators in place have to look at how their left side is written: a macro
   on Nim 2, a plugin on Nimony. Seeing it was tried on both; the rewrite was not.
 - A mask read on the tape runs the tape more than once. The user guide shows the form with
   `where` beside the mask, and says that `where` computes both sides.
-- `C[rows][_, cols]` copies twice. A function for the block can come later, if it is needed.
+- `C[rows][_, cols]` still works, and copies twice; `blockAt` copies once.
 - `…` is not on most keyboards, and `...` does not compile in its place, since it is not an
   expression in Nim. The error is the compiler's, not ours.

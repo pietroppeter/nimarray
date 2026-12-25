@@ -17,7 +17,7 @@
       "id": "M3",
       "title": "The core of the standard",
       "after": "2",
-      "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except the three DLPack rows, which wait for the C ABI."
+      "proof": "Every row of the coverage map outside the two extensions says done, NumPy's values on Nim, on Nimony and on JavaScript, except four: the three DLPack rows, which wait for the C ABI, and `__array_namespace__`, which is left out (decision 0063)."
     },
     {
       "id": "M4",
@@ -294,7 +294,6 @@
       "id": "2",
       "title": "The whole standard",
       "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1. Then speed, measured. DLPack (three rows) needs memory that JavaScript does not have and waits for the C ABI in the backends phase.",
-      "open": ["One name of the core is missing, `__array_namespace__`: decision 0063 proposes to leave it out."],
       "order": [
         {
           "title": "Fill in the functions",
@@ -437,7 +436,7 @@
           "id": "masks",
           "kind": "build",
           "title": "An array between the brackets",
-          "what": "Indexing with an array: a mask of bools (`z[z < 0] = 0`, the formula relu-mask), an array of integers and the ellipsis. The plan is decision 0048 (proposed), from the post An array between the brackets: the dtype tells a mask from positions; each speaks of its own axis; arrays of integers side by side go in pairs, and what NumPy answers in a surprising shape is refused; the ellipsis is `…`, or `ellipsis`. First to get right: `a[m] += x`, which a plain `+=` loses in silence, because what a mask reads is a copy (a macro on Nim 2 and a plugin on Nimony can see the brackets; the post's data folder has both). On the tape, one value written through a mask is recorded as `where`, positions are recorded, and reading through a mask runs the tape and goes on, as `nonzero` does. Reading is `take`; only a write through positions wants a new request. The nineteen formulas of the post's try-out (docs/devlog/data/indexing_with_masks/) move into formulas/, and the user guide shows a mask beside its `where`. Found by the side quest A Mandelbrot set, broadcast: a write at a list of places (`count[places] = turn`) is wanted beside the mask; without it `turnsOfTheLiving` sorts the places with `argsort` to put its answers back.",
+          "what": "Indexing with an array: a mask of bools (`z[z < 0] = 0`, the formula relu-mask), an array of integers and the ellipsis. The plan is decision 0048, from the post An array between the brackets: the dtype tells a mask from positions; each speaks of its own axis; arrays of integers side by side go in pairs, and what NumPy answers in a surprising shape is refused; the ellipsis is `…`, or `ellipsis`. First to get right: `a[m] += x`, which a plain `+=` loses in silence, because what a mask reads is a copy (a macro on Nim 2 and a plugin on Nimony can see the brackets; the post's data folder has both). On the tape, one value written through a mask is recorded as `where`, positions are recorded, and reading through a mask runs the tape and goes on, as `nonzero` does. Reading is `take`; only a write through positions wants a new request. The nineteen formulas of the post's try-out (docs/devlog/data/indexing_with_masks/) move into formulas/, and the user guide shows a mask beside its `where`. Found by the side quest A Mandelbrot set, broadcast: a write at a list of places (`count[places] = turn`) is wanted beside the mask; without it `turnsOfTheLiving` sorts the places with `argsort` to put its answers back.",
           "done_when": "The formula relu-mask is written and has NumPy's values, the referee has cases for `getitem` and `setitem` with a mask and with integers, and `capabilities` tells the truth about each backend.",
           "status": "done",
           "post": "a-write-that-is-not-lost",
@@ -600,8 +599,10 @@
           "title": "How an optimiser walks, and when it stops",
           "what": "scikit-learn's logistic regression calls SciPy's L-BFGS-B. From the sources of both and from the papers: what L-BFGS remembers, how it chooses the length of a step, when it stops, and what scikit-learn asks of it. SciPy's version, in C, uses a Cholesky decomposition and triangular solves on small matrices; the textbook form without bounds should need only products of vectors: check it, and say which one we write. Two correct optimisers stop at different digits: measure how far SciPy's own answer moves with the machine and the tolerance, and say how a fit is compared.",
           "done_when": "The post ships with its sources, says which form the step An optimiser writes, and how close a fit must be to scikit-learn's, with the measurement.",
-          "status": "started",
-          "owner": "Research how an optimiser stops"
+          "status": "done",
+          "owner": "Research how an optimiser stops",
+          "post": "how-an-optimiser-stops",
+          "pr": "158"
         },
         {
           "id": "scipy-piece",
@@ -633,9 +634,12 @@
           ],
           "kind": "build",
           "title": "An optimiser",
-          "what": "L-BFGS on arrays, in the form the research chose, beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). It lives in examples/scipy/ (decision 0067, proposed). reference/scipy/optimize.nim has three such functions with SciPy's own walk, and reference/scikit_learn/logistic_regression.nim the lowest point of nine regressions. From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
+          "what": "L-BFGS on arrays, in the form the research chose (How an optimiser stops; decision 0069, proposed): the textbook's two loops over the last ten steps, with SciPy's own search and stopping rules, no bounds, asked where to look and told what is there. A first draft is docs/devlog/data/how_an_optimiser_stops/walk.nim and search.nim. Beside the library and not in it. Tried first on functions whose lowest point is known, then on the loss of a logistic regression. Its slope is a formula: the difference of two close points is only a rough check of it, since its digits cancel (the post Proofs that run measures how many). It lives in examples/scipy/ (decision 0067, proposed). reference/scipy/optimize.nim has three such functions with SciPy's own walk, and reference/scikit_learn/logistic_regression.nim the lowest point of nine regressions. From the side quest Watch a line learn: `w -= step` fails on a backend that is not written to, such as the tape, so a step that should run on any backend is `w = w - step`; and an optimiser that reads the loss needs one that never gives NaN.",
           "done_when": "It finds the known lowest points, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
-          "status": "planned"
+          "owner": "Build the optimiser for a fit",
+          "status": "done",
+          "post": "an-optimiser-beside-scipys",
+          "pr": "170"
         },
         {
           "id": "scipy-function",
@@ -647,7 +651,10 @@
           "title": "A piece of SciPy, on nimarray",
           "what": "`scipy.optimize.elementwise`, whole: `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum`, with the loop they share, which takes the problems that are done out of the arrays. Recommended by Which piece of SciPy, and Pietro may still choose another. That post has `find_root` working (docs/devlog/data/which_piece_of_scipy/roots.nim): start from it. Written on arrays as a user would write it, with SciPy's values. It lives in examples/scipy/ (decision 0067, proposed); its cases go in tools/fits.py first.",
           "done_when": "On the three targets: SciPy's bits for functions that only use + - * /; with a `sin` or an `exp`, the answers within a few units in the last place (how often it asked may differ by one). The post says what the library lacked or made awkward.",
-          "status": "planned"
+          "owner": "Build SciPy's root finder family",
+          "status": "done",
+          "post": "many-searches-at-once",
+          "pr": "168"
         },
         {
           "id": "logistic-regression",
@@ -656,8 +663,8 @@
           ],
           "kind": "build",
           "title": "A logistic regression, in scikit-learn's style",
-          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. It lives in examples/scikit_learn/. Its answers are in reference/scikit_learn/logistic_regression.nim: start from `lossAt` and `slopeAt`, which need no optimiser (tests/test_fits.nim has the formula). `expit` and `logsumexp`, with their hard cases, are in reference/scipy/special.nim. scikit-learn 1.10 calls the penalty `alpha`; `C` is on its way out. From the side quest Watch a line learn: the textbook loss, `y * log(p) + (1 - y) * log(1 - p)`, gave NaN in an ordinary fit once a point was very far from the line; `mean(logaddexp(0.0, z) - y * z)` does not. And when a line can part the classes there is no lowest place without a penalty: such points test nothing without one.",
-          "done_when": "scikit-learn's coefficients as close as the research says, on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
+          "what": "`fit` and `predict` on nimarray: two classes and more, with and without an intercept, with scikit-learn's penalty. The formulas are in formulas/formulas.nim. It runs on the reference CPU backend; whether it also runs on the backend that records is a finding. It lives in examples/scikit_learn/. Its answers are in reference/scikit_learn/logistic_regression.nim: start from `lossAt` and `slopeAt`, which need no optimiser (tests/test_fits.nim has the formula). `expit` and `logsumexp`, with their hard cases, are in reference/scipy/special.nim. scikit-learn 1.10 calls the penalty `alpha`; `C` is on its way out. The optimiser is examples/scipy/optimize.nim, and `fitOf` in tests/answers.nim calls it with scikit-learn's settings on all nine cases. From the side quest Watch a line learn: the textbook loss, `y * log(p) + (1 - y) * log(1 - p)`, gave NaN in an ordinary fit once a point was very far from the line; `mean(logaddexp(0.0, z) - y * z)` does not. And when a line can part the classes there is no lowest place without a penalty: such points test nothing without one.",
+          "done_when": "As many steps as scikit-learn and coefficients within 1e-6 of the largest for the fits that arrive within its 100 steps, and no further from the lowest point than the slope and the reach allow (decision 0069, proposed), on Nim, on Nimony and in JavaScript, and the post says what the library lacked or made awkward.",
           "status": "planned"
         },
         {
@@ -667,7 +674,7 @@
           ],
           "kind": "research",
           "title": "Where a fit spends its time",
-          "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
+          "what": "The logistic regression beside scikit-learn's, from a hundred rows to a hundred thousand: how long, and in which calls. `exp`, the matrix product and `uniqueValues` are known to be slow alone; this says which of them a real program feels. In JavaScript, look also at the copies of lists of positions when a mask or an array of positions picks (`truesOf`, `wholeNumbers`): almost a fifth of the time in Many searches at once. Its answer goes into the step What to borrow, for linear algebra and for `exp`.",
           "done_when": "The post ships with the times and how they were taken, and the step What to borrow has the list.",
           "status": "planned"
         },
@@ -675,7 +682,7 @@
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at the usage phase",
-          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`.",
+          "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`. From Many searches at once: an argument that may be left out has no value to stand for it (a NaN with no axes does, in examples/scipy/elementwise.nim); and a plain number does not go where a function wants an array, so a start is typed `asarray(0.0)`, which is float64 also beside float32.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
           "status": "planned"
         }
@@ -714,7 +721,7 @@
           "id": "linalg-products",
           "kind": "build",
           "title": "Products, norms and what needs no decomposition",
-          "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has. A diagonal is a view when the array lies in memory: its stride is the sum of the two axes' strides, as the side quest Fortran 90, the array language in plain sight shows; NumPy gives a read-only view, so decide whether ours can be written through.",
+          "what": "The names of the linalg extension that are sums and products: `matmul`, `matrixTranspose`, `tensordot`, `vecdot`, `outer`, `cross`, `trace`, `diagonal`, `vectorNorm`, `matrixNorm` where it needs no decomposition, `matrixPower`. Plain Nim, on the requests a backend has. A diagonal is a view when the array lies in memory: its stride is the sum of the two axes' strides, as the side quest Fortran 90, the array language in plain sight shows; NumPy gives a read-only view, so decide whether ours can be written through. scikit-learn's own tests wait for these (the post nimarray for Python): 27 stop at `diagonal`, 13 at `trace`, 6 at `outer`.",
           "done_when": "Their rows say done, with NumPy's values on the three targets.",
           "status": "planned"
         },
@@ -730,7 +737,7 @@
           "id": "linalg-factor",
           "kind": "build",
           "title": "QR, eigenvalues and singular values",
-          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions, as far as the step What to borrow said they go.",
+          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions, as far as the step What to borrow said they go. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
           "status": "planned"
         },
@@ -766,14 +773,15 @@
       "outline": true,
       "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
       "open": [
-        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim."
+        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
+        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it."
       ],
       "steps": [
         {
           "id": "c-abi",
           "kind": "build",
           "title": "The backend behind a C ABI: a static library, or from source",
-          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI.",
+          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI. The post nimarray for Python asks two things of it: the address of an array's numbers, so that Python and Arraymancer read them without a copy (DLPack stands on it), and one call at a time, since four threads on a Python without its lock crash the try-out (nimaki's decision 0026 has a way).",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "planned"
         },
@@ -781,7 +789,7 @@
           "id": "arraymancer-bridge",
           "kind": "build",
           "title": "A bridge to Arraymancer",
-          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy nimarray's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array nimarray did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript.",
+          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy nimarray's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array nimarray did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post nimarray for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/nimarray_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
           "done_when": "A function written against nimarray's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
           "status": "planned"
         }
@@ -797,6 +805,46 @@
         "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. And which library comes next."
       ],
       "steps": [
+        {
+          "id": "random-new",
+          "needs": ["random"],
+          "kind": "build",
+          "title": "NumPy's newer random numbers",
+          "what": "NumPy's newer generator (`np.random.default_rng`, PCG64) beside the legacy one, which stays: Pietro agreed to it on 25 December 2026 (decision 0041). NumPy recommends it for new code: it is faster for normal and exponential draws, and seeds are turned into starting states with more care. scikit-learn still takes only the old one, and may switch one day. The names (`random`, `integers`, `standardNormal`) do not clash with the ones there are. NumPy may change this stream between versions, so the numbers follow the pin.",
+          "done_when": "A seed gives the numbers of NumPy's `default_rng` at the pin on the three targets, within a measured tolerance where a draw goes through a logarithm, and a program can use both generators.",
+          "status": "planned"
+        },
+        {
+         "id": "python-release",
+         "kind": "research",
+         "title": "nimarray as a Python package",
+         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own.",
+         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
+         "owner": "Research releasing nimarray for Python",
+         "status": "done",
+         "post": "nimarray-for-python",
+         "pr": 169
+        },
+        {
+         "id": "release-0-1",
+         "kind": "tooling",
+         "title": "nimarray 0.1 for Nim",
+         "what": "A first version for Nim before the library is complete, as one package (the post nimarray for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
+         "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
+         "status": "planned"
+        },
+        {
+         "id": "python-package",
+         "needs": [
+          "c-abi",
+          "release-0-1"
+         ],
+         "kind": "build",
+         "title": "The Python package",
+         "what": "nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python.",
+         "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
+         "status": "planned"
+        },
         {
           "id": "browser-test",
           "kind": "tooling",
@@ -846,6 +894,7 @@
         "done_when": "The post ships, its drawings are made by Nim when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
         "owner": "Visualize how arrays work",
         "status": "done",
+        "beside": "1",
         "post": "pictures-of-an-array",
         "pr": "25"
       },
@@ -857,6 +906,7 @@
         "done_when": "The post ships, its examples run when the page is built, the interactive one runs in a browser, and it says what it taught nimarray.",
         "owner": "Explain why arrays exist",
         "status": "done",
+        "beside": "1",
         "post": "why-arrays",
         "pr": "32"
       },
@@ -868,6 +918,7 @@
         "done_when": "The post ships, its examples run when the page is built, the interactive ones run in a browser, and it says what it taught nimarray.",
         "owner": "Show why arrays have many dimensions",
         "status": "done",
+        "beside": "1",
         "post": "why-many-dimensions",
         "pr": "42"
       },
@@ -888,6 +939,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Tell the history of the first arrays",
         "status": "done",
+        "beside": "1",
         "post": "the-first-arrays",
         "pr": "73"
       },
@@ -908,6 +960,7 @@
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
         "status": "done",
         "owner": "Run Iverson's examples again",
+        "beside": "2",
         "post": "iversons-examples-run-again",
         "pr": "124"
       },
@@ -923,6 +976,7 @@
         "done_when": "The post ships, its code runs when the page is built, and it says whether such tests belong in the library's own.",
         "status": "done",
         "owner": "Run Iverson's proofs on random arrays",
+        "beside": "3",
         "post": "proofs-that-run",
         "pr": "155"
       },
@@ -961,6 +1015,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Show Fortran 90's array language",
         "status": "done",
+        "beside": "2",
         "post": "fortran-90-in-plain-sight",
         "pr": "135"
       },
@@ -988,6 +1043,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "owner": "Tell how NumPy started",
         "status": "done",
+        "beside": "1",
         "post": "how-numpy-started",
         "pr": "72"
       },
@@ -1000,6 +1056,7 @@
         "done_when": "The post ships and its code runs when the page is built.",
         "owner": "Play Game of Life on an array",
         "status": "done",
+        "beside": "1",
         "post": "game-of-life-on-an-array",
         "pr": "90"
       },
@@ -1012,6 +1069,7 @@
         "done_when": "The post ships and its code runs when the page is built.",
         "owner": "Draw the Mandelbrot set with arrays",
         "status": "done",
+        "beside": "2",
         "post": "a-mandelbrot-set-broadcast",
         "pr": "105"
       },
@@ -1041,6 +1099,7 @@
         "done_when": "The post ships with its measurements and how they were made.",
         "owner": "Measure whether smaller strides are faster",
         "status": "done",
+        "beside": "1",
         "post": "are-smaller-strides-faster",
         "pr": "76"
       },
@@ -1061,6 +1120,7 @@
         "done_when": "The post ships with its measurements and how they were made.",
         "owner": "Measure what a + b * c costs",
         "status": "done",
+        "beside": "1",
         "post": "what-does-a-plus-b-times-c-cost",
         "pr": "85"
       },
@@ -1094,6 +1154,7 @@
         "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught nimarray.",
         "status": "done",
         "owner": "Draw a spectrogram of a sound",
+        "beside": "2",
         "post": "a-sound-as-a-picture",
         "pr": "126"
       },
@@ -1186,6 +1247,7 @@
         "done_when": "The post ships, with its sources, and says what it taught nimarray.",
         "status": "done",
         "owner": "Show how arrays handle missing values",
+        "beside": "2",
         "post": "a-number-that-is-not-there",
         "pr": "121"
       },
@@ -1198,6 +1260,7 @@
         "done_when": "The post ships, the healing runs in the page, and it says what it taught nimarray.",
         "owner": "Heal a picture with missing pixels",
         "status": "done",
+        "beside": "2",
         "post": "heal-a-picture",
         "pr": "134"
       },
@@ -1268,6 +1331,7 @@
         "done_when": "The post ships, the plugin runs on Nimony at the pin, and it says what it taught nimarray and the step faster-loops.",
         "owner": "Try a plugin that sees whole expressions",
         "status": "done",
+        "beside": "2",
         "post": "a-plugin-that-knows-arrays",
         "pr": "130"
       },
@@ -1290,6 +1354,7 @@
         "done_when": "The post ships with its measurements and how they were made.",
         "status": "done",
         "owner": "Measure what a small array costs",
+        "beside": "2",
         "post": "the-price-of-a-small-array",
         "pr": "118"
       },
@@ -1337,6 +1402,7 @@
         "done_when": "The post ships, the regression runs in the page, and it says what it taught nimarray.",
         "owner": "Watch a line learn from points",
         "status": "done",
+        "beside": "3",
         "post": "watch-a-line-learn",
         "pr": "154"
       },

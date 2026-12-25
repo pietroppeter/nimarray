@@ -222,6 +222,22 @@ fractions.
 
 nbSvg(errorChart(errors[0], errors[4], errors[5]), &"""The worst error among 100 points; lower is better. To the right the two points come closer. Line 1 (squares, on top) loses a digit for every step, until it is wrong by {percent(errors[0][^1])}. Line 5 is better and has the same illness. Line 6 (discs, at the bottom) is right to the last digit everywhere, and so are the six lines after it.""")
 
+nbHowMade """
+**1. The errors.** For each distance `y`, from 1 down to 0.000000000000001, `secant` runs the twelve lines on 100 points, and the largest relative error of each line is kept. The points and the coefficients are NumPy's random numbers, with a fixed seed:
+""" & codeOf("slopes.nim", "slopeErrors") & """
+
+The true slopes cannot come from floats. `exact.py` computes them with Python's fractions, and they are read from `exact.json`.
+
+**2. The chart.** Each step down is a tenth of the error, so the scale is a logarithm:
+""" & codeOf("pictures.nim", "down", "errorChart") & """
+
+**References**
+
+- The proof: Kenneth E. Iverson, [*Notation as a Tool of Thought*](https://www.jsoftware.com/papers/tot.htm), section 4.
+- Why line 1 fails: [Loss of significance](https://en.wikipedia.org/wiki/Loss_of_significance).
+- Exact numbers: Python's [`fractions`](https://github.com/python/cpython/blob/main/Doc/library/fractions.rst).
+"""
+
 nbText: """
 Line 6 is where the formula is cured, and its reason is a plain one: "+.× distributes over -". The subtraction moved from two large sums
 that were already rounded to `1 - 1`, which is exactly 0. On paper that step does nothing. In a computer it is the whole point.

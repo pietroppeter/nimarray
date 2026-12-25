@@ -1,15 +1,13 @@
 ---
 title: A formula that skips a missing number is written where it is used
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what stays inside
-look: nimarray gets no `nansum` or `nanmean`, and no module beside it has them yet. The other way: a small module of them now, as NumPy has.
 ---
 
 ## Context
 
-Decision 0057, proposed, says that an array has no missing values and that a NaN stands for one. It left open where
+Decision 0057 says that an array has no missing values and that a NaN stands for one. It left open where
 the formulas that skip a NaN live, until scikit-learn and SciPy were tried. The post
 [Which piece of SciPy](../devlog/which-piece-of-scipy/) looked:
 
@@ -17,6 +15,8 @@ the formulas that skip a NaN live, until scikit-learn and SciPy were tried. The 
   `scipy.stats`. The root finder and the solver for differential equations do not have it. A NaN there is a problem that failed.
 - scikit-learn calls NumPy's functions that skip NaN 20 times, each where an estimator allows a missing value.
 - Neither piece of this phase, a logistic regression and a root finder, needs one.
+
+**Pietro's answer**, 25 December 2026, asked about this record and three others with the case for and against each: "Yes to all 4".
 
 ## Decision
 

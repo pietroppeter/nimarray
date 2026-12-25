@@ -411,7 +411,7 @@
       "title": "Asking whether a `ref` has one owner",
       "nim2": "`isUniqueRef(x)`, with `--mm:orc` or `--mm:arc` on C. A procedure is lent its arguments, which adds no owner, so an array with a name says that it has one owner too: the count is half of the answer. JavaScript has no count.",
       "nimony": "The count is there, in the first word of the cell, and has no public name at the pin: `cast[ptr int](x)[] == 0`, as `arcIsUnique` does. The argument of a `sink` parameter that is used again counts one more owner; `x = x + a` does not hand `x` over, so it looks shared.",
-      "do": "Ask with `alone` (`compat/owners.nim`), which answers *shared* on JavaScript, and only about an operand the program cannot name (decision 0058, proposed).",
+      "do": "Ask with `alone` (`compat/owners.nim`), which answers *shared* on JavaScript, and only about an operand the program cannot name (decision 0058).",
       "checked": "here, at the pin, in the step How array libraries make a loop fast (24 December 2026): `docs/devlog/data/how_array_loops_get_fast/reuse_check.nim`, and in the step No temporaries (25 December 2026): `tests/test_reuse.nim`"
     },
     {
@@ -537,7 +537,7 @@
       "title": "`std/complex`",
       "nim2": "`Complex[T]` with the fields `re` and `im`, on C and on JavaScript, with the trigonometric functions. The quotient squares its divisor, so `1 / (1e200 + 1e200i)` is 0; `sqrt` ignores the sign of a zero, and `arcsin` answers for the lower side of its cut on both. `Complex64` is two 64-bit floats, NumPy's `complex128`. A product through its `*` takes 17 ns on C, where the same formula in the loop takes 2.",
       "nimony": "The same type and fields, and fewer functions (`sqrt`, `exp`, `ln`, `pow`, no trigonometry). The same quotient; `sqrt` also loses small parts and overflows near the largest float. Its `*` costs nothing extra.",
-      "do": "Use the type for one number, and the library's own arithmetic for arrays (decision 0052, proposed).",
+      "do": "Use the type for one number, and the library's own arithmetic for arrays (decision 0052).",
       "checked": "here, at the pin, in the step Complex numbers, for two compilers and a browser (25 December 2026)"
     },
     {
@@ -656,6 +656,15 @@
       "nimony": "A `float32`: 0.33333334. A variable of 64 bits takes it without a word (`let x: float = 1/3` holds 0.3333333432674408), and so do `pow(x, 1/5)` and `2.0 * (1/3)`. In a seq of floats it is an error, and so is `1/n` with an `int` variable.",
       "do": "Write `1.0/3.0`.",
       "checked": "here, at the pin, in Which piece of SciPy (25 December 2026)"
+    },
+    {
+      "id": "generic-fields",
+      "area": "Generics",
+      "title": "`fields` in a generic procedure",
+      "nim2": "`for a in fields(m)` works in a procedure generic over the type of `m`, with `when a is Array` inside: it is looked at when the type is known.",
+      "nimony": "An error where the generic is declared: a generic is checked before its type is known, and then `a` is an `auto` that fits nothing.",
+      "do": "Mark the generic `{.untyped.}` on Nimony, which checks it only when it is used. Nim 2 has no such pragma: `when defined(nimony): {.pragma: checkedLater, untyped.}`, and an empty one otherwise (examples/scipy/elementwise.nim).",
+      "checked": "here, at the pin, in Many searches at once (25 December 2026)"
     }
   ]
 }

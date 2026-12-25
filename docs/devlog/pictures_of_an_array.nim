@@ -58,6 +58,20 @@ The explorer. On top the memory, with one arc per axis: the jump a step along th
 Under it, the array that reads the memory. Strides are counted in items; NumPy counts bytes,
 eight to an item here.""")
 
+nbHowMade """
+The explorer keeps a list of arrays, one for each button pressed, and draws the last. `drawArray` hands the array's memory, shape, strides and offset to the library's `draw`:
+""" & codeOf("draw.nim", "strided", "drawArray") & """
+
+""" & codeOf("explorer.nim", "render") & """
+
+The array is the toy of this post (`toy.nim`), which the section *The toy array* explains, and each button is one of its operations (`ops.nim`). `where` writes the sum that finds the tapped cell. In the browser it is the same Nim, compiled with `nim js`.
+
+**References**
+
+- The arcs, and the memory above the array: Harris and others, [Array programming with NumPy](https://www.nature.com/articles/s41586-020-2649-2), figure 1, and Nicolas P. Rougier, [From Python to NumPy](https://www.labri.fr/perso/nrougier/from-python-to-numpy/), chapter 3. The rest of this post tells what was taken from whom.
+- How `draw` works: [A standard way to draw an array](../a-standard-way-to-draw-an-array/).
+"""
+
 nbText: """
 Three things to try:
 
@@ -334,6 +348,19 @@ nbSvg drawMosaic(fish().reshape(@[8, 24])), "`fish.reshape(8, 24)`: the same ite
 nbSvg drawMosaic(fish().transpose), "`fish.T`"
 nbSvg drawMosaic(fish().slice(1, step = -1).slice(0, step = 2)), "`fish[::2, ::-1]`: every other row, read from the right."
 
+nbHowMade """
+The fish is twelve lines of text. Each letter is a colour, and `fish` turns the letters into 192 numbers in a row, read as 12 rows of 16:
+""" & codeOf("mosaic.nim", "rows", "fish") & """
+
+`drawMosaic` walks through the array in its own reading order and gives each item a tile, coloured by its number. It knows nothing about fish, which is why a reshape tears it:
+""" & codeOf("draw.nim", "drawMosaic") & """
+
+**References**
+
+- Looking at an array instead of its numbers: Alex Rogozhnikov, [*Einops basics*](https://github.com/arogozhnikov/einops/blob/main/docs/1-einops-basics.ipynb).
+- The fish was drawn for this post.
+"""
+
 nbText: """
 ## A picture through a pasta cutter
 
@@ -389,6 +416,18 @@ block:
   for piece in cut(dog(), 2): quarters.add piece.view
   nbSvg drawCut(dog(), two, 1), "`dog[:, 1::2]`, the second pile: the columns it reads stay lit in the dog above."
   nbSvg drawCut(dog(), quarters, 2), "`dog[1::2, 0::2]`: every other column of every other row, from the second row."
+
+  nbHowMade """
+The dog is drawn coarse, 16 by 16, and every tile is doubled both ways. Then eleven single tiles are changed, so that neighbours are alike and not always equal:
+""" & codeOf("dog.nim", "coarse", "details", "dog") & """
+
+`cut` is above. The drawing puts the whole dog on top and the piles under it. When a pile is chosen, `positions` says which places in memory it reads, and the other tiles of the dog are dimmed:
+""" & codeOf("draw.nim", "drawCut") & """
+
+**References**
+
+- The cut: [Kensuke Koike](https://www.kensukekoike.com/)'s collage of a dog, 2018, in [the video](https://www.dailymotion.com/video/x6gk2zm) and in [Lori Dorn's account](https://laughingsquid.com/a-clever-collage-shredding-trick/). No image of his is used.
+"""
 
 nbText: """
 Why are the four still dogs? Because in a picture a tile mostly looks like its neighbour, so

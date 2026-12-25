@@ -27,17 +27,17 @@ proc reading() {.canFail.} =
     assert shape(m[…, @[0]]) == @[2, 3, 1] and shape(m[m > 5]) == @[18]
     assert $m[…, 0] == $m[_, _, 0] and $m[0, …] == $m[0] and $m[ellipsis, 1, 2] == $m[_, 1, 2] and $m[…] == $m
     # side by side they go in pairs, and a block is one after the other
-    assert $m[0, @[0, 2], @[1, -1]] == "[1, 11]" and $m[0][@[0, 2]][_, @[1, -1]] == "[[1, 3], [9, 11]]"
+    assert $m.pointsAt(0, @[0, 2], @[1, -1]) == "[1, 11]" and $m[0][@[0, 2]][_, @[1, -1]] == "[[1, 3], [9, 11]]"
     # an array of one integer with no axes is that integer
     assert $a[argsort(a)[0]] == "-3"
     # what is refused: a mask of another length, another dtype, a position out of its axis
     # also when the pair would fall inside the array, two ellipses, an axis kept in between
     assert fails(a[asarray(@[true, false], backend = backend)]) and fails(a[asarray(@[1.0], backend = backend)])
     assert fails(values(a[@[4]])) and fails(values(a[@[-5]]))
-    assert fails(values(m[0, @[0], @[4]])) and fails(values(m[0, @[0], @[-5]]))
-    assert fails(m[…, …]) and fails(m[0, _, @[0, 1]]) and fails(m[@[0, 1], _, @[0, 1]])
-    assert fails(m[@[0, 1], …, @[0, 1]]) and fails(m[@[0, 1], newaxis, @[0, 1]])
-    assert fails(m[_, asarray(@[true, false, true], backend = backend), @[0, 1]])
+    assert fails(values(m.pointsAt(0, @[0], @[4]))) and fails(values(m.pointsAt(0, @[0], @[-5])))
+    assert fails(m[…, …]) and fails(m[0, _, @[0, 1]]) and fails(m.pointsAt(@[0, 1], _, @[0, 1]))
+    assert fails(m.pointsAt(@[0, 1], …, @[0, 1])) and fails(m.pointsAt(@[0, 1], newaxis, @[0, 1]))
+    assert fails(m.pointsAt(_, asarray(@[true, false, true], backend = backend), @[0, 1]))
     # the two requests behind the brackets: a mask goes to the backend as it is
     let t = asarray(@[true, false, true], backend = backend)
     assert $takeWhere(m[0], t, 0) == "[[0, 1, 2, 3], [8, 9, 10, 11]]" and $takeWhere(m[0] * 2, t, -2) == $(m[0][t] * 2)
@@ -45,6 +45,15 @@ proc reading() {.canFail.} =
     assert fails(takeWhere(m, m > 5, 0)) and $takeWhere(m[1, 0], m[1, 0] < 0, 0) == "[]"
     assert $pick(m[1], 1, 2) == "[14, 18, 22]" and $pick(m[1], -1, 0) == "[12, 16, 20]" and shape(pick(a, 0, 1)).len == 0
     assert fails(pick(m, 0, 2)) and fails(pick(m, 0, -1)) and fails(pick(m, 3, 0))
+    # two arrays in plain brackets could mean pairs or a block: they fail, and the two have names
+    assert fails(m[@[0, 1], @[0, 1]]) and fails(m[0, @[0], @[0]]) and fails(m[@[0], _, @[0]])
+    assert fails(m[_, m[0, _, 0] > 0, @[0, 1]])
+    assert $m[0].blockAt(@[0, 2], @[1, -1]) == "[[1, 3], [9, 11]]" and shape(m.blockAt(@[0, 1, 1], _, @[0, 3])) == @[3, 3, 2]
+    assert $m.blockAt(@[1], _, @[0, 3]) == $m[@[1]][_, _, @[0, 3]] and $m.blockAt(@[1, 0], 2, @[3]) == "[[23], [11]]"
+    assert $m[0].blockAt(m[0, _, 0] > 0, @[0]) == "[[4], [8]]" and shape(m.blockAt(…, @[0, 1], @[2])) == @[2, 2, 1]
+    assert $m[0].blockAt(reshape(asarray(@[0, 1], backend = backend), @[2, 1]), @[3]) == "[[[3]], [[7]]]"
+    assert fails(values(m[0].blockAt(@[3], @[0]))) and fails(m.blockAt(m[_, _, 0] > 0, @[0]))
+    assert fails(m[0].blockAt(asarray(@[true], backend = backend), @[0]))
     assert fails(m[0, 0, 0, @[0]]) and fails(m[0, 0, 0, 0, …]) and fails(a[@[0] | 2])
 
 proc writing() {.canFail.} =
@@ -123,6 +132,18 @@ proc updating() {.canFail.} =
   m.T[@[0]] += 1
   m[…, 0 .. 1][_, @[1]] *= 2
   assert $m == "[[1, 2, 2, 3], [5, 10, 106, 107], [9, 18, 10, 11]]"
+  # two lists of positions: written by name, and refused in plain brackets
+  let g = zeros(@[3, 3], dtInt64)
+  g.setPointsAt(@[0, 1, 2], @[0, 1, 2], asarray(@[1, 2, 3]))
+  g.setBlockAt(@[0, 2], @[1, 2], 5)
+  assert $g == "[[1, 5, 5], [0, 2, 0], [0, 5, 5]]"
+  g.pointsAt(@[0, 1], @[0, 1]) += 10
+  g.blockAt(@[1, 2], @[0, 2]) *= 2
+  g[0 .. 1].blockAt(@[1], @[0, 1]) -= 1
+  assert $g == "[[11, 5, 5], [-1, 11, 0], [0, 5, 10]]"
+  assert refuses((g[@[0, 1], @[0, 1]] = 0)) and refuses(g[@[0, 1], @[0, 1]] += 1)
+  assert refuses((g.pointsAt(@[0], @[0])[0] = 1)) and refuses(g.blockAt(@[0], @[0]).T += 1)
+  assert refuses(g[@[0, 1]].setPointsAt(@[0], @[0], 1)) and $g[0] == "[11, 5, 5]"
   # the mask is worked out once
   asked = 0
   m[counted(m > 100)] -= 100

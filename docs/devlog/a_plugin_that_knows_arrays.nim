@@ -168,6 +168,16 @@ again to add. A plugin can put both in one loop:
 
 nbSvg(walks(), "**When is each number computed?** Each square is one result; the number in it says when it is made. Above, all the products and then all the sums: two walks. Below, each product is followed by its sum: one walk, and a product can stay inside the processor.")
 
+nbHowMade """
+The number in a square is computed, not typed. An operation at a time, item `i` of row `r` is written at step `r * items + i + 1`: a whole row, then the next. In one loop it is step `i * 2 + r + 1`: down, then right. The rest is squares and words, as SVG text.
+""" & codeOf("walks.nim", "grid", "walks") & """
+
+**References**
+
+- Joining two loops into one is *loop fusion*: [Loop fission and fusion](https://en.wikipedia.org/wiki/Loop_fission_and_fusion).
+- The question in this library: [What does `a + b * c` cost?](../what-does-a-plus-b-times-c-cost/).
+"""
+
 nbText: """
 There is a catch. The text says `a + b * c`, but not what the arrays *hold*. For us that is known only when the program
 runs: the dtype, the shape and the backend are values. So the plugin writes **both** ways, and

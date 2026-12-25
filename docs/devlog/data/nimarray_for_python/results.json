@@ -1,0 +1,554 @@
+{
+ "about": "What checks/measure.sh measured: scikit-learn 1.10.0 and the standard's suite on nimarray in Python, and the time of a fit, a product and a call. Written by checks/collect.py.",
+ "sklearn": {
+  "plain": {
+   "passed": 634,
+   "failed": 136,
+   "skipped": 29,
+   "asks": [
+    {
+     "name": "svd",
+     "tests": 70
+    },
+    {
+     "name": "diagonal",
+     "tests": 27
+    },
+    {
+     "name": "trace",
+     "tests": 13
+    },
+    {
+     "name": "eigh",
+     "tests": 9
+    },
+    {
+     "name": "outer",
+     "tests": 6
+    },
+    {
+     "name": "qr",
+     "tests": 4
+    },
+    {
+     "name": "eigvalsh",
+     "tests": 4
+    },
+    {
+     "name": "pinv",
+     "tests": 2
+    },
+    {
+     "name": "slogdet",
+     "tests": 1
+    }
+   ]
+  },
+  "borrowed": {
+   "passed": 770,
+   "failed": 0,
+   "skipped": 29,
+   "asks": []
+  },
+  "name": {
+   "passed": 761,
+   "failed": 9,
+   "skipped": 29,
+   "asks": [
+    {
+     "name": "data",
+     "tests": 9
+    }
+   ]
+  }
+ },
+ "estimators": [
+  {
+   "estimator": "LogisticRegression(solver='lbfgs')",
+   "asks": ""
+  },
+  {
+   "estimator": "LogisticRegression(solver='newton-cg')",
+   "asks": ""
+  },
+  {
+   "estimator": "LogisticRegressionCV(cv=2, solver='lbfgs')",
+   "asks": ""
+  },
+  {
+   "estimator": "PoissonRegressor(solver='lbfgs')",
+   "asks": ""
+  },
+  {
+   "estimator": "PoissonRegressor(solver='newton-cg')",
+   "asks": ""
+  },
+  {
+   "estimator": "GaussianNB()",
+   "asks": ""
+  },
+  {
+   "estimator": "StandardScaler()",
+   "asks": ""
+  },
+  {
+   "estimator": "MinMaxScaler()",
+   "asks": ""
+  },
+  {
+   "estimator": "MaxAbsScaler()",
+   "asks": ""
+  },
+  {
+   "estimator": "Normalizer()",
+   "asks": ""
+  },
+  {
+   "estimator": "Binarizer()",
+   "asks": ""
+  },
+  {
+   "estimator": "PolynomialFeatures()",
+   "asks": ""
+  },
+  {
+   "estimator": "KernelCenterer()",
+   "asks": ""
+  },
+  {
+   "estimator": "Ridge(solver='cholesky')",
+   "asks": "diagonal"
+  },
+  {
+   "estimator": "Ridge(solver='svd')",
+   "asks": "svd"
+  },
+  {
+   "estimator": "RidgeCV()",
+   "asks": "eigh"
+  },
+  {
+   "estimator": "RidgeClassifier(solver='cholesky')",
+   "asks": "diagonal"
+  },
+  {
+   "estimator": "RidgeClassifierCV()",
+   "asks": "eigh"
+  },
+  {
+   "estimator": "PCA(n_components=2, svd_solver='full')",
+   "asks": "svd"
+  },
+  {
+   "estimator": "PCA(n_components=2, svd_solver='covariance_eigh')",
+   "asks": "eigh"
+  },
+  {
+   "estimator": "PCA(n_components=2, power_iteration_normalizer='QR', random_state=0, svd_solver='randomized')",
+   "asks": "qr"
+  },
+  {
+   "estimator": "Nystroem(n_components=5)",
+   "asks": "svd"
+  },
+  {
+   "estimator": "LinearDiscriminantAnalysis()",
+   "asks": "svd"
+  },
+  {
+   "estimator": "LedoitWolf()",
+   "asks": "trace"
+  },
+  {
+   "estimator": "OAS()",
+   "asks": "trace"
+  },
+  {
+   "estimator": "GaussianMixture(init_params='random', n_components=2, random_state=0)",
+   "asks": "diagonal"
+  }
+ ],
+ "standard": {
+  "passed": 1354,
+  "failed": 110,
+  "skipped": 33,
+  "special_in_numpy_too": 24,
+  "special_ours": [
+   "test_unary[acosh(real(x_i) is +0 and imag(x_i) is NaN) -> NaN \\xb1 \\u03c0j/2]",
+   "test_unary[signbit(x_i is -NaN) -> True]",
+   "test_unary[tanh(real(x_i) is +0 and imag(x_i) is +infinity) -> +0 + NaN j]",
+   "test_unary[tanh(real(x_i) is +0 and imag(x_i) is NaN) -> +0 + NaN j]"
+  ],
+  "groups": [
+   {
+    "group": "linalg",
+    "tests": 59
+   },
+   {
+    "group": "special cases",
+    "tests": 28
+   },
+   {
+    "group": "fft",
+    "tests": 14
+   },
+   {
+    "group": "DLPack",
+    "tests": 9
+   }
+  ]
+ },
+ "speed": [
+  {
+   "way": "ctypes",
+   "backend": "cpu",
+   "fits": [
+    {
+     "rows": 100,
+     "numpy_ms": 4.310743999894839,
+     "nimarray_ms": 11.144315000137794,
+     "apart": 3.6559644200906405e-13,
+     "steps_numpy": 10,
+     "steps_nimarray": 10
+    },
+    {
+     "rows": 1000,
+     "numpy_ms": 4.156973000135622,
+     "nimarray_ms": 11.506482000186224,
+     "apart": 1.176836406102666e-14,
+     "steps_numpy": 9,
+     "steps_nimarray": 9
+    },
+    {
+     "rows": 10000,
+     "numpy_ms": 7.955452000032892,
+     "nimarray_ms": 16.756304000182354,
+     "apart": 3.652633751016765e-14,
+     "steps_numpy": 6,
+     "steps_nimarray": 6
+    },
+    {
+     "rows": 100000,
+     "numpy_ms": 41.591994000100385,
+     "nimarray_ms": 131.9051179998496,
+     "apart": 6.394884621840902e-14,
+     "steps_numpy": 7,
+     "steps_nimarray": 7
+    }
+   ],
+   "products": [
+    {
+     "n": 100,
+     "numpy_ms": 0.04868000019087049,
+     "nimarray_ms": 0.3676300000279298
+    },
+    {
+     "n": 300,
+     "numpy_ms": 0.9114429999499407,
+     "nimarray_ms": 4.958730999987893
+    },
+    {
+     "n": 1000,
+     "numpy_ms": 29.207240000005186,
+     "nimarray_ms": 211.69429299993678
+    }
+   ],
+   "calls": [
+    {
+     "items": 10,
+     "call": "x + x",
+     "nimarray_us": 6.84514660001696,
+     "numpy_us": 0.7068335999974806
+    },
+    {
+     "items": 10,
+     "call": "exp(x)",
+     "nimarray_us": 6.2693272000160505,
+     "numpy_us": 0.7822629999736819
+    },
+    {
+     "items": 10,
+     "call": "sum(x, axis=0)",
+     "nimarray_us": 13.434711200034144,
+     "numpy_us": 2.374497600021641
+    },
+    {
+     "items": 10,
+     "call": "asarray, NumPy to nimarray",
+     "nimarray_us": 6.084438000016235,
+     "numpy_us": 0.2196740000272257
+    },
+    {
+     "items": 10,
+     "call": "asarray, nimarray to NumPy",
+     "nimarray_us": 2.9429727999740862,
+     "numpy_us": 0.21028360001764668
+    },
+    {
+     "items": 1000000,
+     "call": "x + x",
+     "nimarray_us": 630.0843499957409,
+     "numpy_us": 758.7661000002299
+    },
+    {
+     "items": 1000000,
+     "call": "exp(x)",
+     "nimarray_us": 6724.088999999367,
+     "numpy_us": 1254.6180999947865
+    },
+    {
+     "items": 1000000,
+     "call": "sum(x, axis=0)",
+     "nimarray_us": 328.90280000401617,
+     "numpy_us": 310.3948500097431
+    },
+    {
+     "items": 1000000,
+     "call": "asarray, NumPy to nimarray",
+     "nimarray_us": 1672.2507000054065,
+     "numpy_us": 605.4300000073454
+    },
+    {
+     "items": 1000000,
+     "call": "asarray, nimarray to NumPy",
+     "nimarray_us": 1675.9485000079621,
+     "numpy_us": 599.6806999974069
+    }
+   ]
+  },
+  {
+   "way": "ctypes",
+   "backend": "mancer",
+   "fits": [
+    {
+     "rows": 100,
+     "numpy_ms": 4.99034299991763,
+     "nimarray_ms": 7.996007999963695,
+     "apart": 3.6559644200906405e-13,
+     "steps_numpy": 10,
+     "steps_nimarray": 10
+    },
+    {
+     "rows": 1000,
+     "numpy_ms": 3.1262380000498524,
+     "nimarray_ms": 8.922453999957725,
+     "apart": 1.176836406102666e-14,
+     "steps_numpy": 9,
+     "steps_nimarray": 9
+    },
+    {
+     "rows": 10000,
+     "numpy_ms": 5.868401000043377,
+     "nimarray_ms": 14.309108999896125,
+     "apart": 3.652633751016765e-14,
+     "steps_numpy": 6,
+     "steps_nimarray": 6
+    },
+    {
+     "rows": 100000,
+     "numpy_ms": 39.38474999995378,
+     "nimarray_ms": 120.3494240000964,
+     "apart": 6.394884621840902e-14,
+     "steps_numpy": 7,
+     "steps_nimarray": 7
+    }
+   ],
+   "products": [
+    {
+     "n": 100,
+     "numpy_ms": 0.07980300006238394,
+     "nimarray_ms": 0.22158299998409348
+    },
+    {
+     "n": 300,
+     "numpy_ms": 1.3245090001419157,
+     "nimarray_ms": 4.910824000035063
+    },
+    {
+     "n": 1000,
+     "numpy_ms": 28.706231999876763,
+     "nimarray_ms": 95.0016859999323
+    }
+   ],
+   "calls": [
+    {
+     "items": 10,
+     "call": "x + x",
+     "nimarray_us": 4.296131599994624,
+     "numpy_us": 0.44206239999766694
+    },
+    {
+     "items": 10,
+     "call": "exp(x)",
+     "nimarray_us": 3.565561400000661,
+     "numpy_us": 0.3944186000353511
+    },
+    {
+     "items": 10,
+     "call": "sum(x, axis=0)",
+     "nimarray_us": 8.62529179999001,
+     "numpy_us": 1.3727918000313366
+    },
+    {
+     "items": 10,
+     "call": "asarray, NumPy to nimarray",
+     "nimarray_us": 5.727736400012873,
+     "numpy_us": 0.2242949999981647
+    },
+    {
+     "items": 10,
+     "call": "asarray, nimarray to NumPy",
+     "nimarray_us": 3.183928999987984,
+     "numpy_us": 0.22039800001039112
+    },
+    {
+     "items": 1000000,
+     "call": "x + x",
+     "nimarray_us": 639.6571500090431,
+     "numpy_us": 821.2052999965636
+    },
+    {
+     "items": 1000000,
+     "call": "exp(x)",
+     "nimarray_us": 6631.957700005842,
+     "numpy_us": 770.955849998245
+    },
+    {
+     "items": 1000000,
+     "call": "sum(x, axis=0)",
+     "nimarray_us": 311.0383999910482,
+     "numpy_us": 319.4251999957487
+    },
+    {
+     "items": 1000000,
+     "call": "asarray, NumPy to nimarray",
+     "nimarray_us": 1758.6534499969275,
+     "numpy_us": 618.9710499938883
+    },
+    {
+     "items": 1000000,
+     "call": "asarray, nimarray to NumPy",
+     "nimarray_us": 1747.5991499964039,
+     "numpy_us": 592.3164500018174
+    }
+   ]
+  },
+  {
+   "way": "nimpy",
+   "backend": "cpu",
+   "fits": [
+    {
+     "rows": 100,
+     "numpy_ms": 2.566881999882753,
+     "nimarray_ms": 6.692529000019931,
+     "apart": 3.6559644200906405e-13,
+     "steps_numpy": 10,
+     "steps_nimarray": 10
+    },
+    {
+     "rows": 1000,
+     "numpy_ms": 3.076568000096813,
+     "nimarray_ms": 6.8645889998606435,
+     "apart": 1.176836406102666e-14,
+     "steps_numpy": 9,
+     "steps_nimarray": 9
+    },
+    {
+     "rows": 10000,
+     "numpy_ms": 6.224391999921863,
+     "nimarray_ms": 12.99983500007329,
+     "apart": 3.652633751016765e-14,
+     "steps_numpy": 6,
+     "steps_nimarray": 6
+    },
+    {
+     "rows": 100000,
+     "numpy_ms": 40.660196999851905,
+     "nimarray_ms": 133.59758299998245,
+     "apart": 6.394884621840902e-14,
+     "steps_numpy": 7,
+     "steps_nimarray": 7
+    }
+   ],
+   "products": [
+    {
+     "n": 100,
+     "numpy_ms": 0.03444699996180134,
+     "nimarray_ms": 0.49101200011136825
+    },
+    {
+     "n": 300,
+     "numpy_ms": 0.8583930000440887,
+     "nimarray_ms": 7.850954999867099
+    },
+    {
+     "n": 1000,
+     "numpy_ms": 29.792295999868657,
+     "nimarray_ms": 316.3099880000573
+    }
+   ],
+   "calls": [
+    {
+     "items": 10,
+     "call": "x + x",
+     "nimarray_us": 3.112755600022865,
+     "numpy_us": 0.7519753999986278
+    },
+    {
+     "items": 10,
+     "call": "exp(x)",
+     "nimarray_us": 2.3833075999846187,
+     "numpy_us": 0.6296894000115572
+    },
+    {
+     "items": 10,
+     "call": "sum(x, axis=0)",
+     "nimarray_us": 9.655024800031242,
+     "numpy_us": 2.445027600015237
+    },
+    {
+     "items": 10,
+     "call": "asarray, NumPy to nimarray",
+     "nimarray_us": 6.104564399993251,
+     "numpy_us": 0.3563245999885112
+    },
+    {
+     "items": 10,
+     "call": "asarray, nimarray to NumPy",
+     "nimarray_us": 4.028606000019863,
+     "numpy_us": 0.33308020001641125
+    },
+    {
+     "items": 1000000,
+     "call": "x + x",
+     "nimarray_us": 976.8549000000348,
+     "numpy_us": 1054.3224000002738
+    },
+    {
+     "items": 1000000,
+     "call": "exp(x)",
+     "nimarray_us": 10234.558549996109,
+     "numpy_us": 1025.9392499960995
+    },
+    {
+     "items": 1000000,
+     "call": "sum(x, axis=0)",
+     "nimarray_us": 452.46399999996356,
+     "numpy_us": 480.47659998928793
+    },
+    {
+     "items": 1000000,
+     "call": "asarray, NumPy to nimarray",
+     "nimarray_us": 2509.40209999726,
+     "numpy_us": 770.3279499992277
+    },
+    {
+     "items": 1000000,
+     "call": "asarray, nimarray to NumPy",
+     "nimarray_us": 2921.200699995552,
+     "numpy_us": 753.0104500006018
+    }
+   ]
+  }
+ ]
+}

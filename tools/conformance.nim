@@ -182,7 +182,8 @@ proc oneIndex(s: string; first, last: int): Index {.canFail.} =
   if bar >= 0: result = stepped(result, step)
 
 proc indices(c: RefCase; backend: Backend; good: var bool): seq[Index] {.canFail.} =
-  ## The indices of a case: `a` and `b` are its arrays, `rest` is the ellipsis.
+  ## The indices of a case: `a` and `b` are its arrays, `rest` is the ellipsis. Two arrays are a
+  ## block in the cases named so, and pairs in the others, which are NumPy's `x[a, b]`.
   let spec = arg(c, "index").str
   result = @[]
   var first = 0
@@ -196,6 +197,8 @@ proc indices(c: RefCase; backend: Backend; good: var bool): seq[Index] {.canFail
       else: result.add oneIndex(spec, first, k - 1)
       first = k + 1
     k = k + 1
+  if c.function == "block_at" or c.function == "set_block_at" or c.function == "iadd_block_at": result = inBlock(result)
+  else: result = inPairs(result)
 
 template byName(f: string; a, b: untyped; y: var Array; known: var bool) =
   ## The operator a function of two arguments is, on an array and a number or two arrays.
@@ -270,13 +273,13 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
   var good = true
   var known = true
   let updates = f.len > 1 and f[0] == 'i' and hasArg(c, "index")
-  let writes = f == "setitem" or f == "setitem_overlap" or updates or (f.len > 1 and f[0] == 'i' and hasArg(c, "view"))
+  let writes = f == "setitem" or f == "set_block_at" or f == "setitem_overlap" or updates or (f.len > 1 and f[0] == 'i' and hasArg(c, "view"))
   if writes and not has(backend, capIndexed) and not (has(backend, capMasked) and isMaskWrite(c)):
     lacking = true
     return true
-  if f == "getitem":
+  if f == "getitem" or f == "block_at":
     y = index(input(c, "x", backend, good), indices(c, backend, good))
-  elif f == "setitem":
+  elif f == "setitem" or f == "set_block_at":
     y = input(c, "x", backend, good)
     let at = indices(c, backend, good)
     let value = arg(c, "value")

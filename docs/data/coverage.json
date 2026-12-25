@@ -1,5 +1,5 @@
 {
- "about": "Every function, method and constant of the Array API standard, and where nimarray stands on it. Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done) and `note` are written by hand and kept. Shown by docs/coverage.nim.",
+ "about": "Every function, method and constant of the Array API standard, and where nimarray stands on it. Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and `note` are written by hand and kept. Shown by docs/coverage.nim.",
  "standard": "2025.12",
  "source": "https://github.com/data-apis/array-api/tree/d016d578040d151707a5b7dd2ba1e55f48a8d511/src/array_api_stubs/_2025_12",
  "numpy": "2.5.5",
@@ -133,8 +133,8 @@
    "signature": "(self: array, /, *, api_version: Optional[str]=None) -> Any",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import nimarray`, and the compiler finds the functions of an `Array`: proposed to leave out (decision 0063)."
+   "status": "left out",
+   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import nimarray`, and the compiler finds the functions of an `Array` (decision 0063)."
   },
   {
    "name": "__bool__",
@@ -242,7 +242,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`, and the ellipsis `…`: a view. An array of bools is a mask and an array of integers is positions, in pairs when there are two: a copy (decision 0048, proposed). On both backends, with the referee's cases on the three targets. An array and another index with an axis kept between them are refused."
+   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`, and the ellipsis `…`: a view. An array of bools is a mask and an array of integers is positions: a copy. Two arrays of positions are refused, where the standard takes them in pairs: `pointsAt` takes pairs and `blockAt` a block (decision 0048). On both backends, with the referee's cases on the three targets. An array and another index with an axis kept between them are refused."
   },
   {
    "name": "__gt__",
@@ -446,7 +446,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too, with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
+   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too (two arrays of positions with `setPointsAt` and `setBlockAt`; decision 0076, proposed), with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
   },
   {
    "name": "__sub__",
