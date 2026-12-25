@@ -834,6 +834,33 @@ proc broadcastTo*(a: CpuArray; shape: seq[int]): CpuArray {.canFail.} =
   if not ok: fail("the shape " & shapeText(a.shape) & " does not broadcast to " & shapeText(shape))
   result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides, offset: a.offset, readOnly: true)
 
+proc diagonal*(a: CpuArray; offset: int): CpuArray {.canFail.} =
+  ## The diagonal of each table of the last two axes. Nothing moves: one step along a diagonal is
+  ## one row down and one column to the right, so its stride is the sum of the two strides.
+  ##
+  ## ```nim
+  ## let d = diagonal(reshape(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), @[3, 4]), 1)
+  ## echo d, " ", offset(d), " ", strides(d)
+  ## ```
+  ## ```text
+  ## [1, 6, 11] 1 @[5]
+  ## ```
+  var row = 0
+  var column = 0
+  let shape = diagonalShape(a.shape, offset, row, column)
+  let n = a.shape.len
+  let down = a.strides[n - 2]
+  let across = a.strides[n - 1]
+  var strides = newSeq[int](n - 1)
+  var k = 0
+  while k < n - 2:
+    strides[k] = a.strides[k]
+    k = k + 1
+  strides[n - 2] = down + across
+  result = CpuArray(buf: a.buf, dt: a.dt, shape: shape, strides: strides,
+                    offset: (if shape[n - 2] > 0: a.offset + row * down + column * across else: a.offset),
+                    readOnly: a.readOnly)
+
 # ---- Filled
 
 when not defined(nimony):

@@ -52,6 +52,9 @@ const toKnow = """
   between the brackets fail: NumPy's `P[rows, cols]` (pairs) is `P.pointsAt(rows, cols)`, and
   `P[np.ix_(rows, cols)]` is `P.blockAt(rows, cols)`. To write there, `P.setPointsAt(rows, cols, x)`,
   `P.setBlockAt(rows, cols, x)` or `P.pointsAt(rows, cols) += x`. The ellipsis is `…` (U+2026) or `ellipsis`.
+- `diagonal(a)` is a view that can be written, where NumPy's is read-only: `diagonal(a) += 1` changes `a`
+  (NumPy's `np.fill_diagonal(a, 0)` is `diagonal(a)[_] = 0`). `vectorNorm` and `matrixNorm` are NumPy's
+  `linalg.vector_norm` and `linalg.matrix_norm`, with `ord = inf` for the largest; there is no `norm` that guesses which.
 - `echo a` prints an array. On Nimony `echo` needs `import std/syncio`, and code that computes
   goes in a procedure marked `{.raises: ArrayError.}`, called inside a `try` (the user guide
   has the program).

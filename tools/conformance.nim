@@ -667,6 +667,28 @@ proc shapesAndSets(c: RefCase; backend: Backend; y: var Array; ok: var bool): bo
     let x2 = input(c, "x2", backend, good)
     if hasArg(c, "axes1"): y = tensordot(x1, x2, (arg(c, "axes1").ints, arg(c, "axes2").ints))
     else: y = tensordot(x1, x2, intOr(arg(c, "axes"), 2))
+  elif f == "diagonal": y = diagonal(viewed(input(c, "x", backend, good), c), intOr(arg(c, "offset"), 0))
+  elif f == "trace":
+    let x = viewed(input(c, "x", backend, good), c)
+    if hasArg(c, "dtype"): y = trace(x, dtypeNamed(arg(c, "dtype").str, good))
+    else: y = trace(x, intOr(arg(c, "offset"), 0))
+  elif f == "outer": y = outer(input(c, "x1", backend, good), input(c, "x2", backend, good))
+  elif f == "cross":
+    y = cross(input(c, "x1", backend, good), input(c, "x2", backend, good), intOr(arg(c, "axis"), -1))
+  elif f == "matrix_power": y = matrixPower(input(c, "x", backend, good), arg(c, "n").intValue)
+  elif f == "vector_norm" or f == "matrix_norm":
+    let x = viewed(input(c, "x", backend, good), c)
+    let keep = arg(c, "keepdims").boolValue
+    let named = arg(c, "ord").kind == "str"
+    var p = 2.0
+    if arg(c, "ord").kind == "int": p = float(arg(c, "ord").intValue)
+    elif arg(c, "ord").kind == "float": p = arg(c, "ord").floatValue
+    let axis = arg(c, "axis")
+    if named: y = matrixNorm(x, arg(c, "ord").str, keep)
+    elif f == "matrix_norm": y = matrixNorm(x, p, keep)
+    elif axis.kind == "int": y = vectorNorm(x, axis.intValue, p, keep)
+    elif axis.kind == "ints": y = vectorNorm(x, axis.ints, p, keep)
+    else: y = vectorNorm(x, p, keep)
   elif f == "vecdot":
     y = vecdot(input(c, "x1", backend, good), input(c, "x2", backend, good), intOr(arg(c, "axis"), -1))
   else: result = false

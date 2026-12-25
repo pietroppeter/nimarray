@@ -290,6 +290,8 @@ proc nimarray_pick(a: Handle; axis: cint; index: int64): Handle {.api.} =
   turn nil: result = give(pick(at a, int(axis), int(index)))
 proc nimarray_broadcast_to(a: Handle; ndim: cint; shape: Ints): Handle {.api.} =
   turn nil: result = give(broadcastTo(at a, list(ndim, shape)))
+proc nimarray_diagonal(a: Handle; offset: int64): Handle {.api.} =
+  turn nil: result = give(diagonal(at a, int(offset)))
 
 # ---- Reduced, arranged, multiplied
 

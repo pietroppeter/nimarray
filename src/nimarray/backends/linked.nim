@@ -60,6 +60,7 @@ proc nimarray_permute(a: Handle; count: cint; axes: Ints): Handle {.importc, cde
 proc nimarray_slice(a: Handle; axis: cint; start, stop, step: int64): Handle {.importc, cdecl.}
 proc nimarray_pick(a: Handle; axis: cint; index: int64): Handle {.importc, cdecl.}
 proc nimarray_broadcast_to(a: Handle; ndim: cint; shape: Ints): Handle {.importc, cdecl.}
+proc nimarray_diagonal(a: Handle; offset: int64): Handle {.importc, cdecl.}
 proc nimarray_reduce(op: cint; a: Handle; count: cint; axes: Ints; keepdims: cint): Handle {.importc, cdecl.}
 proc nimarray_scan(op: cint; a: Handle; axis: cint): Handle {.importc, cdecl.}
 proc nimarray_join(count: cint; parts: ptr UncheckedArray[Handle]; axis: cint): Handle {.importc, cdecl.}
@@ -216,6 +217,7 @@ proc slice*(a: CpuArray; axis, start, stop, step: int): CpuArray {.canFail.} =
 proc pick*(a: CpuArray; axis, at: int): CpuArray {.canFail.} = taken(nimarray_pick(h(a), cint(axis), int64(at)))
 proc broadcastTo*(a: CpuArray; shape: seq[int]): CpuArray {.canFail.} =
   taken(nimarray_broadcast_to(h(a), cint(shape.len), ints(shape)))
+proc diagonal*(a: CpuArray; offset: int): CpuArray {.canFail.} = taken(nimarray_diagonal(h(a), int64(offset)))
 
 # ---- Reduced, arranged, multiplied
 

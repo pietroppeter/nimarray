@@ -193,8 +193,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A backend answers a few requests, and the functions are written with them.** Beyond
   elementwise work a backend has `fill`, `select`, `reduce` (sum, product, largest, smallest,
   any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
-  `argsort`, `search`, `matrixProduct`, the four ways to read an array in another shape
-  (`reshape`, `permute`, `slice`, `broadcastTo`) and one that takes an item along an axis (`pick`), and, for a backend that is indexed, `write`
+  `argsort`, `search`, `matrixProduct`, the five ways to read an array in another shape
+  (`reshape`, `permute`, `slice`, `broadcastTo`, `diagonal`) and one that takes an item along an axis (`pick`), and, for a backend that is indexed, `write`
   (one array's numbers over another's, in place) and `scatter` (at a list of positions), and
   `writeWhere` (where a mask is true) for one that is masked. Every other function of the standard is
   written once in `functions.nim` from those: `mean` is a `reduce` and a division, `stack` a
@@ -223,6 +223,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   (its arrays are not places in memory). It is masked: `a[mask] = 0` turns the array into a
   recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
   (`for backend in Backend`).
+- **The sums and products of the linalg extension are in `linalg.nim`**, and take NumPy's order (`numpy/linalg/_linalg.py`): a norm over
+  several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. What needs the singular values fails
+  through one constant there, `needsSingularValues`, until the decompositions have them.
 - **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
   `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
   runs that do not follow each other in memory are gathered 8192 items at a time. Changing
@@ -289,7 +292,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   the formulas that joined.
 - **Views are checked two ways.** The referee's cases say which values a view has
   (`reference/values/`); `reference/chains.nim` (written by `uv run tools/chains.py`) has
-  NumPy's shape, strides, offset and sharing for 1720 chains of views, and
+  NumPy's shape, strides, offset and sharing for 1991 chains of views, and
   `tests/test_views.nim` compares all of them. A new kind of view adds its operation to both.
 - **A new array lies in memory in the order of its arguments**, as NumPy's `order='K'`
   (`memoryOrder` in `cpu.nim`): the sum of two transposed arrays is a transposed array, and so
@@ -670,6 +673,7 @@ src/nimarray/           the library; version.nim has the version
   complexkernels.nim    the same for complex numbers (ported)
   complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
+  linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written

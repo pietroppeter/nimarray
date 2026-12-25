@@ -1,6 +1,6 @@
 ## The CPU backend's arrays are ways to read a buffer (decisions 0014, 0020 and 0021): what
 ## shares, what copies, what is read-only, and that nothing of it changes a value. The strides
-## are NumPy's on 1720 chains of views (reference/chains.nim); the values of each function are
+## are NumPy's on 1991 chains of views (reference/chains.nim); the values of each function are
 ## the referee's business (tests/test_referee.nim).
 import std/assertions
 import nimarray
@@ -74,6 +74,8 @@ proc step(a: Array; op: string): Array {.canFail.} =
   elif op == "new0": result = a[newaxis]                       # np.expand_dims(a, 0)
   elif op == "pick0": result = a[1]                            # a[1]: one item, the axis goes
   elif op == "pick1": result = a[_, 1]                         # a[:, 1]
+  elif op == "diag0": result = diagonal(a)
+  elif op == "diag1": result = diagonal(a, offset = 1)
   else:
     let axis = ord(op[op.len - 1]) - ord('0')
     if op[0] == 's': result = slice(a, axis, step = 2)          # step0: a[::2]
@@ -114,7 +116,7 @@ proc chains(): int {.canFail.} =
     result = result + 1
 
 proc main() {.canFail.} =
-  assert chains() == 1720
+  assert chains() == 1991
 
   # assignment shares, a view shares, a copy does not (decision 0014)
   let a = asarray(@[@[1, 2, 3], @[4, 5, 6]])

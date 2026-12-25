@@ -16,7 +16,7 @@ A line is a chain and NumPy's answer:
     operations | shape | strides in items | offset in items | shared or apart | items
 The operations: `reshape 3 4`, `T` (the axes reversed), `step0` (`a[::2]` on axis 0), `rev0`
 (`a[::-1]`), `tail0` (`a[1:]`), `pick0` (`a[1, ...]`, one item and the axis goes: nimarray's `a[1]`;
-`pick1` is `a[:, 1, ...]`, nimarray's `a[_, 1]`), `new0` (`np.expand_dims(a, 0)`, nimarray's `a[newaxis]`),
+`pick1` is `a[:, 1, ...]`, nimarray's `a[_, 1]`), `diag1` (`np.linalg.diagonal(a, offset=1)`), `new0` (`np.expand_dims(a, 0)`, nimarray's `a[newaxis]`),
 and `copy`. The chains come from the side quest *Pictures of an
 array* (docs/devlog/data/pictures_of_an_array/numpy_cases.py), where a toy array passed them.
 CI never runs this script: the file is committed.
@@ -44,6 +44,9 @@ def available(a):
     for axis in range(min(a.ndim, 2)):
         if a.shape[axis] > 1:
             ops += [(f"step{axis}", None), (f"rev{axis}", None), (f"tail{axis}", None), (f"pick{axis}", None)]
+    if a.ndim > 1:
+        # only where the diagonal has items: of an empty one, nobody reads the offset
+        ops += [(f"diag{k}", None) for k in (0, 1) if min(a.shape[-2], a.shape[-1] - k) > 0]
     if a.ndim < 3:
         ops.append(("new0", None))
     ops.append(("copy", None))
@@ -63,6 +66,8 @@ def apply(a, op):
         # NumPy's own `a[np.newaxis]` differs in one number nothing reads: it writes a stride
         # of 0 for the new axis, which has one item, where expand_dims writes the reshape's
         return np.expand_dims(a, 0)
+    if name.startswith("diag"):
+        return np.linalg.diagonal(a, offset=int(name[-1]))
     axis = int(name[-1])
     index = [slice(None)] * axis
     if name.startswith("pick"):

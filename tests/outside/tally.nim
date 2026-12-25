@@ -86,6 +86,7 @@ proc pick*(a: TallyArray; axis, at: int): TallyArray {.canFail.} =
   after(pick(a.inner, axis, at), a.asked)
 proc broadcastTo*(a: TallyArray; shape: seq[int]): TallyArray {.canFail.} =
   after(broadcastTo(a.inner, shape), a.asked)
+proc diagonal*(a: TallyArray; offset: int): TallyArray {.canFail.} = after(diagonal(a.inner, offset), a.asked)
 
 # Reduced
 proc reduce*(op: ReduceOp; a: TallyArray; axes: seq[int]; keepdims: bool): TallyArray {.canFail.} =

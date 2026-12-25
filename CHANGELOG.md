@@ -14,6 +14,9 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
 - **A backend may follow the data**, without a dtype before it: `asarray([1.0, 2.0], bkTape)`, `zeros(3, backend(x))`.
 - **`asarray` converts a list to the dtype it is asked for.** `asarray(@[1, 2], dtFloat32)` failed, with a message about 0 floats. A number the
   dtype cannot hold now fails, as one number did and as in NumPy 2: `asarray(@[1, 300], dtInt8)` was 1 and 44. For numbers that wrap around, `astype`.
+- **Seven functions of linear algebra**: `diagonal`, `trace`, `outer`, `cross`, `matrixPower`, `vectorNorm` and `matrixNorm`
+  (Frobenius, 1, -1, `inf`, `-inf`; the norms that need singular values come with the decompositions). They have NumPy's values, on every backend.
+- **A diagonal is a view that can be written**: `diagonal(A) += 0.1` changes `A`, where NumPy's is read-only (decision 0095).
 - **A first release build in a third of the time.** The loops of the CPU backend are in nine files in place of one, which the C compiler takes several
   at a time (the post *What a first build costs*). They are as fast as before.
 - **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on

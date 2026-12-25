@@ -561,6 +561,30 @@ another shape.
 example "matrix/star"
 
 say """
+The diagonal of a table is `diagonal`, and its sum is `trace`. The diagonal is a view: writing
+into it changes the table. NumPy's is read-only, so a program that comes from there may be
+surprised. Adding a little to a diagonal is how a ridge regression starts:
+"""
+
+example "matrix/diagonal"
+
+say """
+How long a vector is, is `vectorNorm`: the square root of the sum of the squares, unless `ord`
+says otherwise (1 adds the absolute values, `inf` takes the largest). Along an axis it gives one
+length for each row. `matrixNorm` measures a table: all its squares by default, or with
+`ord = 1` its largest column. The ones that need the singular values (`ord = 2`) are not here yet.
+"""
+
+example "matrix/norms"
+
+say """
+`outer` multiplies every item of one row with every item of another, `cross` is the cross
+product of vectors of three numbers, and `matrixPower` multiplies a square table with itself:
+"""
+
+example "matrix/products"
+
+say """
 ## What an array holds: dtypes
 
 Every item of an array has the same type, its dtype, and arithmetic happens in that type. A
@@ -879,6 +903,15 @@ the order undefined, and a comparison that looks sensible and is not is hard to 
 number of its own. It is what the standard asks for, and it keeps one rule for every number and
 range between the brackets: what they give can be written to.
 
+### A diagonal is written through
+
+`diagonal(A)` is a view, like a row or a transpose: in memory a diagonal is already there, one
+step down and one to the right each time. So `diagonal(A) += 0.1` changes `A`, and
+`diagonal(A)[_] = 0` empties its diagonal. NumPy's `diagonal` is read-only, for the sake of programs written
+when it was a copy, and its own documentation says that a future release will let it be written. nimarray has no such programs,
+and a view that refuses to be written would be the only one
+([decision 0095](../decisions/#0095-a-diagonal-is-a-view-and-is-written-through)).
+
 ### An array between the brackets
 
 What a mask or a list of positions picks can lie anywhere in memory, so it cannot be a view: it
@@ -949,6 +982,9 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `x[rows, :, cols]` | fails: `x.blockAt(rows, _, cols)` is every row with every column |
 | `a[2:99]` stops at the end | fails: write `a[2 .. _]` |
 | `x @ w` | `x ∙ w` or `x.matmul(w)` |
+| `np.fill_diagonal(A, 0)`, `A.flat[::n + 1] += 0.1` | `diagonal(A)[_] = 0`, `diagonal(A) += 0.1`: the diagonal is written through |
+| `np.linalg.norm(v)`, `np.linalg.norm(A, 1)` | `vectorNorm(v)`, `matrixNorm(A, ord = 1)` |
+| `np.linalg.matrix_power(A, 3)` | `matrixPower(A, 3)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
 | `(a > 1) & (a < 4)` | `a > 1 and a < 4` |
@@ -982,7 +1018,8 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- Linear algebra beyond the matrix product (`linalg.solve` and the rest).
+- The linear algebra that needs a decomposition (`linalg.solve`, `inv`, `svd` and the rest); products,
+  diagonals and norms are here.
 - Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
