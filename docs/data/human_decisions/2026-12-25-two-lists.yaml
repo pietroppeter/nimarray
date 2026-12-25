@@ -1,0 +1,20 @@
+# What two lists of positions between the brackets mean (decision 0048).
+- at: 2026-12-25 06:28
+  phase: 3
+  about: brackets
+  context: "The agents recommended that `P[rows, cols]` picks pairs, as NumPy and the standard do. Julia, R and MATLAB read a block."
+  decision: "Not accepted: he expects a block, and asks whether the two meanings should have methods beside the brackets."
+  kind: design
+  weight: own
+  record: "0048"
+  source: 4BcMba2KH3Y3bjCuRRqZgp
+- at: 2026-12-25 06:36
+  phase: 3
+  about: brackets
+  context: "Offered a method for each meaning, with two lists between the brackets refused. It departs from the standard."
+  decision: "Yes: where there was little clarity, more clarity. The brackets can be allowed later."
+  kind: design
+  weight: ok
+  toward: simple
+  record: "0048"
+  source: PXiq8bjCyPFatu4cyLcuio

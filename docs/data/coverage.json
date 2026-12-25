@@ -242,7 +242,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`, and the ellipsis `…`: a view. An array of bools is a mask and an array of integers is positions, in pairs when there are two: a copy (decision 0048, proposed). On both backends, with the referee's cases on the three targets. An array and another index with an axis kept between them are refused."
+   "note": "The brackets, as Nim writes them (decisions 0026 and 0027): `a[1]`, `a[1, 2]`, `a[0 .. 1]` with its end, `a[^1]`, `a[_, 0]`, a step after a bar, `newaxis`, and the ellipsis `…`: a view. An array of bools is a mask and an array of integers is positions: a copy. Two arrays of positions are refused, where the standard takes them in pairs: `pointsAt` takes pairs and `blockAt` a block (decision 0048). On both backends, with the referee's cases on the three targets. An array and another index with an axis kept between them are refused."
   },
   {
    "name": "__gt__",
@@ -446,7 +446,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too, with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
+   "note": "`a[1, _] = x`, an array that broadcasts or one number, through a mask and through positions too (two arrays of positions with `setPointsAt` and `setBlockAt`; decision 0076, proposed), with the referee's cases on the three targets. On the CPU backend; the tape takes one value through a mask, `a[a < 0] = 0`, and no other write."
   },
   {
    "name": "__sub__",

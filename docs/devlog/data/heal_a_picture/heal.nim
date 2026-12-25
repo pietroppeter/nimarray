@@ -38,9 +38,10 @@ proc settle*(p: Array; at: Places): float {.raises: ArrayError.} =
   ## One turn after the holes have closed: every pixel that was missing becomes the mean of
   ## its four neighbours, all at once. It writes into `p`, and says how far the pixel that
   ## moved most has moved.
-  let next = (p[at.up, at.c] + p[at.down, at.c] + p[at.r, at.left] + p[at.r, at.right]) / 4.0
-  result = toFloat(max(abs(next - p[at.r, at.c])))
-  p[at.r, at.c] = next
+  let next = (p.pointsAt(at.up, at.c) + p.pointsAt(at.down, at.c) + p.pointsAt(at.r, at.left) +
+    p.pointsAt(at.r, at.right)) / 4.0
+  result = toFloat(max(abs(next - p.pointsAt(at.r, at.c))))
+  p.setPointsAt(at.r, at.c, next)
 
 type Healed* = object
   closed*, settled*: Array     ## the picture after each of the two parts
