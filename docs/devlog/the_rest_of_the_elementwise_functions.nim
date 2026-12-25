@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 Z | The rest of the elementwise functions | A power, the bits of integers, the hyperbolic functions and thirty others: what each operator means in Nim, and three functions that are harder than they look.
+## devlog: 24 Dec 2026 Z build.10 | The rest of the elementwise functions | A power, the bits of integers, the hyperbolic functions and thirty others: what each operator means in Nim, and three functions that are harder than they look.
 ## kind: build
 import std/[strutils, strformat, json, tables, os]
 import nimib

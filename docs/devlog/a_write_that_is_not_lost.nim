@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 G | A write that is not lost | Masks, lists of positions and the ellipsis are between nimarray's brackets; and `a[mask] += 1`, which plain Nim would throw away without a word, changes the array.
+## devlog: 25 Dec 2026 G build.13 | A write that is not lost | Masks, lists of positions and the ellipsis are between nimarray's brackets; and `a[mask] += 1`, which plain Nim would throw away without a word, changes the array.
 ## kind: build
 import std/[strutils, strformat, tables, os]
 import nimib

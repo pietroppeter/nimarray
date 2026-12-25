@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 G | Why so many dimensions? | A grey picture has two axes. Colour adds a third, a clip a fourth, a batch of clips a fifth. Each axis arrives because a real thing needs it, and each can be pressed.
+## devlog: 24 Dec 2026 G side.3 | Why so many dimensions? | A grey picture has two axes. Colour adds a third, a clip a fourth, a batch of clips a fifth. Each axis arrives because a real thing needs it, and each can be pressed.
 ## kind: side
 import std/[strutils, strformat, os]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 B | How other languages do arrays | Julia, Rust, C++, Fortran, APL, R, Mojo and Zig asked the same questions: where the array lives, how a new one plugs in, and what each would do differently.
+## devlog: 23 Dec 2026 B research.1 | How other languages do arrays | Julia, Rust, C++, Fortran, APL, R, Mojo and Zig asked the same questions: where the array lives, how a new one plugs in, and what each would do differently.
 ## kind: research
 import std/[strutils, strformat, json, os]
 import nimib

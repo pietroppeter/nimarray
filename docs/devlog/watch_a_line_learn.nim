@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 Y | Watch a line learn | Put points on the page and a line learns to part them, one small step at a time. What a step is, why the best ones are neither small nor big, and why a line that gets everything right never stops learning.
+## devlog: 25 Dec 2026 Y side.14 | Watch a line learn | Put points on the page and a line learns to part them, one small step at a time. What a step is, why the best ones are neither small nor big, and why a line that gets everything right never stops learning.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

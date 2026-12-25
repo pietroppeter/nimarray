@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 I | The price of a small array | Adding ten numbers to ten numbers takes nimarray seventy times what the loop takes. The array is taken apart, each piece is timed, and a change of twenty lines makes a browser five times faster.
+## devlog: 25 Dec 2026 I perf.4 | The price of a small array | Adding ten numbers to ten numbers takes nimarray seventy times what the loop takes. The array is taken apart, each piece is timed, and a change of twenty lines makes a browser five times faster.
 ## kind: performance
 import std/[strutils, strformat, os, json, math, algorithm]
 import nimib

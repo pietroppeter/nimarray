@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 F | Complex numbers, for two compilers and a browser | Three ways to store a complex array, timed on C, on Nimony and in a browser; the hard cases, asked of NumPy, of C and of two standard libraries; a product that NumPy itself does not always give the same; and how to type an imaginary number in Nim.
+## devlog: 25 Dec 2026 F research.9 | Complex numbers, for two compilers and a browser | Three ways to store a complex array, timed on C, on Nimony and in a browser; the hard cases, asked of NumPy, of C and of two standard libraries; a product that NumPy itself does not always give the same; and how to type an imaginary number in Nim.
 ## kind: research
 import std/[json, os, strutils, strformat, sequtils]
 import nimib

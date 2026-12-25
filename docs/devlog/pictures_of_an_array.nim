@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 C | Pictures of an array | How people have drawn the memory, the strides and the stretch of an array, and the same pictures made in Nim, with three you can press.
+## devlog: 24 Dec 2026 C side.1 | Pictures of an array | How people have drawn the memory, the strides and the stretch of an array, and the same pictures made in Nim, with three you can press.
 ## kind: side
 import std/[strutils, strformat, os, sequtils]
 import nimib

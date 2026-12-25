@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 V | The same random numbers | NumPy's old generator, ported: the same seed gives the numbers scikit-learn's tests were written with, to the bit where arithmetic is exact, and within a few last bits where a logarithm is in the way.
+## devlog: 24 Dec 2026 V build.8 | The same random numbers | NumPy's old generator, ported: the same seed gives the numbers scikit-learn's tests were written with, to the bit where arithmetic is exact, and within a few last bits where a logarithm is in the way.
 ## kind: build
 import std/[strutils, strformat, json, os]
 import nimib

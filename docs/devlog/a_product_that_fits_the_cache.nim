@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AM | A matrix product that fits the cache | The matrix product inside Arraymancer, taken apart one idea at a time and built again beside ours. Its author said that you need to know your processor and its memory. Ours already knew the memory.
+## devlog: 25 Dec 2026 AM side.16 | A matrix product that fits the cache | The matrix product inside Arraymancer, taken apart one idea at a time and built again beside ours. Its author said that you need to know your processor and its memory. Ours already knew the memory.
 ## kind: side
 import std/[json, strformat, strutils, math]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AC | An optimiser beside SciPy's | L-BFGS, written with nimarray, looks where SciPy's looks, as many times, until the end. Except in one kind of place, where SciPy stops halfway and calls it a success.
+## devlog: 25 Dec 2026 AC build.16 | An optimiser beside SciPy's | L-BFGS, written with nimarray, looks where SciPy's looks, as many times, until the end. Except in one kind of place, where SciPy stops halfway and calls it a success.
 ## kind: build
 import std/[strutils, strformat, os, json, math, tables]
 import nimib

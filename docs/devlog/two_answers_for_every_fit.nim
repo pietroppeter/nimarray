@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 X | Two answers for every fit | A fit written in Nim has to be compared with scikit-learn's. But scikit-learn stops before the lowest point, so we keep both: where it stopped, and where it was going.
+## devlog: 25 Dec 2026 X tool.7 | Two answers for every fit | A fit written in Nim has to be compared with scikit-learn's. But scikit-learn stops before the lowest point, so we keep both: where it stopped, and where it was going.
 ## kind: tooling
 import std/[strutils, strformat, json, math, os]
 import nimib

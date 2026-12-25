@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 R | Two ways from here | Linear algebra next, or first use the library on scikit-learn and SciPy? Both orders, Pietro's choice to use it first, and the plan that follows.
+## devlog: 25 Dec 2026 R plan.4 | Two ways from here | Linear algebra next, or first use the library on scikit-learn and SciPy? Both orders, Pietro's choice to use it first, and the plan that follows.
 ## kind: plan
 import std/[strutils, strformat, json, os, tables]
 import nimib

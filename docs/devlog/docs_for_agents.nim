@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 L | Docs that agents can read | What llms.txt is and who reads it, what Posit's Great Docs serves to agents and to people, what this site gives an agent today, and four options with a recommendation.
+## devlog: 24 Dec 2026 L research.6 | Docs that agents can read | What llms.txt is and who reads it, what Posit's Great Docs serves to agents and to people, what this site gives an agent today, and four options with a recommendation.
 ## kind: research
 import std/[strutils, strformat, json, os, algorithm]
 import nimib

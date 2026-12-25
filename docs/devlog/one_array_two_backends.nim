@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 A | One array, two backends | The step The concepts: an array is one type that carries its dtype and its backend as values, the concepts check the backends inside the library, and two measurements say what that costs.
+## devlog: 24 Dec 2026 A build.1 | One array, two backends | The step The concepts: an array is one type that carries its dtype and its backend as values, the concepts check the backends inside the library, and two measurements say what that costs.
 ## kind: build
 import std/[strutils, strformat, json, os, tables]
 import nimib

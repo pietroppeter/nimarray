@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 X | The human decisions | Agents write nimarray and one person decides: a short record of what he decided, in YAML, and a look back at every decision of phases 0 and 1.
+## devlog: 24 Dec 2026 X tool.6 | The human decisions | Agents write nimarray and one person decides: a short record of what he decided, in YAML, and a look back at every decision of phases 0 and 1.
 ## kind: tooling
 import std/[algorithm, os, strformat, strutils]
 import nimib

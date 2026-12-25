@@ -220,6 +220,7 @@ body > header { padding: .7rem 0 0; }
 .note.post .num { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .3rem; }
 .kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
 .kinds li { margin: 0; font-size: .9rem; color: var(--neutral-8); }
+.kind.ref { letter-spacing: .02em; text-transform: none; font-size: .8rem; }   /* the number of a post, as it is typed: side.16 */
 /* the timeline of the devlog (nbPostDays): a row per day, a tile per post */
 .days { margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; }
 .days li { display: flex; gap: .4rem 1rem; margin: 0; padding: .7rem 0; border-top: 1px solid var(--line); }
