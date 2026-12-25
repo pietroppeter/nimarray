@@ -76,7 +76,7 @@ for real and answers the second. Nothing was published.
   linear algebra, which is phase 4. With NumPy's linear algebra lent to it, all {tried} pass.
 - **The two ways are better together.** nimaki's way decides what is in the package (a C library, called from Python), and nimlang can build that same library for
   Linux, macOS and Windows from one Linux machine. That combination was tried and it builds.
-- **An early release: yes, for Nim, soon.** nimarray already installs with `nimble`. **Separate packages for its parts: no.** The parts
+- **An early release: yes, for Nim, and now.** nimarray already installs with `nimble`. **Separate packages for its parts: no.** The parts
   can be imported alone already, and splitting them has a cost at every release.
 
 ## What a Python package of a Nim library is
@@ -364,7 +364,8 @@ One by one:
 
 ## What we recommend
 
-1. **nimarray 0.1 for Nim, soon**: at the end of phase 3, with a logistic regression to show. One package.
+1. **nimarray 0.1 for Nim, now**, as one package. While this post was being written Pietro asked for exactly that: a 0.1 with a Christmas post to
+   announce it. The day is being planned with him.
 2. **Then the C ABI step**, brought forward from phase 5, because the Python package and the bridge to Arraymancer both wait for it.
 3. **nimarray 0.x for Python** after that: the C library as the door, nimlang as the builder once it has the first two updates, and a check on each system. It can come before phase 4 if it borrows NumPy's linear algebra and says so.
 4. **No package for a part.** If we want something small in Python first, the drawing is the one.
@@ -373,16 +374,14 @@ What a release must say on its first line: it is an experiment, it is slower tha
 """
 
 nbNote """
-**When should 0.1 for Nim come?** At the end of phase 3, with a logistic regression to show (our proposal); right away; or only when the library is complete, as phase 6 says today. The version and the day are Pietro's.
-
-**The order of the C ABI step**: may it move from phase 5 to right after phase 3?
+**The order of the C ABI step**: may it move from phase 5 to right after phase 3? The Python package would come sooner, and linear algebra a little later.
 """, nkQuestion, "For Pietro"
 
 nbText: """
 ## What this changes for nimarray
 
 - Decision 0073 (proposed): the Python package is a C library called with `ctypes`, one package, with the standard's names written in Python.
-- Two new steps on the [roadmap](../../roadmap/), in phase 6 until Pietro moves them: a first 0.1 for Nim, and the Python package.
+- Two new steps on the [roadmap](../../roadmap/), in phase 6 until Pietro moves them: the 0.1 for Nim, and the Python package.
 - The C ABI step has two more things to do: lend the address of an array, and let one call in at a time.
 - The steps of phase 4 have scikit-learn's list, with the number of tests that wait for each function.
 - The bridge to Arraymancer knows what was in the way.

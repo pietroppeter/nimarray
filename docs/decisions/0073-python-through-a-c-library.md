@@ -30,4 +30,4 @@ ways and gave the result to scikit-learn.
 
 - The step *The backend behind a C ABI* comes before the package: it lends the address of an array, so that numbers are not copied, and lets one call in at a time.
 - The module calls itself `nim_array` inside: SciPy takes any module with `marray` in its name for another library's.
-- When to release, and with which version, is Pietro's.
+- The Nim package comes first: Pietro asked for a 0.1 on the same day. When to release for Python is Pietro's to say.
