@@ -195,6 +195,10 @@ block:
     &"""**From half a picture to almost none.** In the last line {rows * columns - most.lost} pixels of {rows * columns} are left, and you can still tell where the sun is. Closed looks like
 torn paper: each pixel that is left spreads until it meets the next. Settled looks like fog with a bright or dark point at each of them.""")
 
+proc left(side: int): int =
+  ## The share of the error of a square hole, in %, that is left after 100 turns.
+  int(round(100.0 * 16.0 / (PI * PI) * pow(cos(PI / float(side + 1)), 100.0)))
+
 block:
   var table = "| | lost | average grey | closed | settled |\n|---|---:|---:|---:|---:|\n"
   for c in [sky, sun, tower, scratches, half, nine, most]:
@@ -294,11 +298,24 @@ nbText: &"""
 
 Restorers of paintings call it *inpainting*, and in 2000 Marcelo Bertalmio, Guillermo Sapiro, Vicent Caselles and Coloma Ballester
 gave a paper that name: *Image Inpainting*. Their way continues the lines that arrive at the edge of the hole into it, which is just what
-a mean cannot do. What people use today is close to this post, with better means:
+a mean cannot do. It took minutes for a small area.
 
-- **OpenCV** has two ways. One, by Alexandru Telea, is a close relative of `close`: it "starts from the boundary of this region and goes inside the region
-  gradually", and a pixel becomes a "weighted sum of all the known pixels in the neighbourhood". The weights favour pixels that are near, and that lie along the edges of the
-  picture. The other takes its equations from the flow of fluids.
+A year later Manuel Oliveira, Brian Bowen, Richard McKenna and Yu-Sung Chang asked how far the simple way goes, and **their *Fast Digital Image Inpainting* is
+the settling of this post**: clear the hole, then give every pixel in it a weighted mean of its neighbours, again and again. They use all eight neighbours, and
+never the pixel itself. A cracked portrait of Abraham Lincoln from 1865 took them 0.61 seconds. They say what we found, and why it is often enough: one can hope for "a plausible rather than an
+exact reconstruction", the holes must be small, and the eye forgives some blur away from sharp edges.
+
+- **For the edges they ask the user.** A line drawn across the hole, two pixels wide, stops the greys of one side from mixing with those of the other. They call it a *diffusion
+  barrier*. One along the rim of our sun would keep it sharp.
+- **They stop when no pixel changes by more than a threshold, or after a number of turns**, and used 100 for every picture in the paper. That is right for scratches. With our mean of four, a
+  square hole 10 wide still has {left(10)}% of its error after 100 turns, and one 20 wide has {left(20)}%.
+
+What people use today has better means:
+
+- **OpenCV** has two ways. One, published by Alexandru Telea in 2004, is a close relative of `close`: it goes from the edge of the hole inwards, nearest pixels first, once.
+  A pixel becomes a weighted mean of the known ones around it, up to some pixels away, and each of them also says how the grey is changing where it is, so a slope is carried on
+  into the hole. The weights favour pixels that are near and that lie straight across the edge of the hole. Telea finds the simple way visibly more blurred in holes thicker than six pixels, and says that this one
+  blurs too beyond 10 to 15. OpenCV's other way takes its equations from the flow of fluids.
 - **scikit-image** has `inpaint_biharmonic`. It asks for more than our soap film: a thin plate that bends. The film meets the edge of the hole at any angle; a plate has to
   go through it smoothly.
 
@@ -322,7 +339,7 @@ nbText: &"""
 - The timings were taken once, on {measured["machine"].getStr}. Read the ratios. Why a read at pairs costs three or four times
   a `take` was not looked into.
 - One picture was healed, and a drawn one. A real photograph has grain, which the greys in the table would show.
-- The paper of 2000 was not read: what is said of it is from Wikipedia. OpenCV and scikit-image were read, not run.
+- The paper of 2000 was not read: what is said of it is from the paper of 2001 and from Wikipedia. The ways of others were read, not run, and the barrier was not tried.
 
 ## What this taught nimarray
 
@@ -348,7 +365,10 @@ Two side quests are proposed:
 - Wikipedia, [*Inpainting*](https://en.wikipedia.org/wiki/Inpainting), for the restorers and the paper of 2000 (M. Bertalmio, G. Sapiro,
   V. Caselles, C. Ballester, *Image Inpainting*, SIGGRAPH 2000, pages 417 to 424); [*Harmonic function*](https://en.wikipedia.org/wiki/Harmonic_function), for the highest and lowest points;
   [*Jacobi method*](https://en.wikipedia.org/wiki/Jacobi_method) and [*Relaxation (iterative method)*](https://en.wikipedia.org/wiki/Relaxation_(iterative_method)).
-- OpenCV, the tutorial [*Image Inpainting*](https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_photo/py_inpainting/py_inpainting.markdown), quoted.
+- Manuel M. Oliveira, Brian Bowen, Richard McKenna and Yu-Sung Chang, [*Fast Digital Image Inpainting*](https://www3.cs.stonybrook.edu/~richard/docs/inpainting.pdf),
+  VIIP 2001, quoted.
+- Alexandru Telea, [*An Image Inpainting Technique Based on the Fast Marching Method*](https://webspace.science.uu.nl/~telea001/uploads/PAPERS/JGT04/paper.pdf), Journal of Graphics Tools 9(1), 2004.
+- OpenCV, the tutorial [*Image Inpainting*](https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_photo/py_inpainting/py_inpainting.markdown), for the two ways it offers.
 - scikit-image, the example [*Fill in defects with inpainting*](https://github.com/scikit-image/scikit-image/blob/main/doc/examples/filters/plot_inpaint.py), and
   the documentation of `inpaint_biharmonic`.
 - NumPy 2.5.5, asked for the answer of the equations (`oracle.py`) and timed (`numpy_heal.py`).

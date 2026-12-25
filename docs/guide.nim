@@ -500,7 +500,8 @@ is a tuple whose parts have names, so it can be taken apart as here or read as
 example "functions/sets"
 
 say """
-`roll` moves the items round, and those that fall off one end come back at the other. `tile`
+`roll` moves the items round, to the right when the number is positive (Fortran's `CSHIFT` goes to
+the left), and those that fall off one end come back at the other. `tile`
 repeats the whole array. `diff` takes the steps between neighbours, and with a number put in
 front there are as many steps as items.
 """

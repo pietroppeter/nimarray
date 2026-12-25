@@ -509,10 +509,12 @@ the same from further away: the design "was informed by other powerful interacti
 programming languages for scientific computing such as Basis, Yorick, R, and APL, as well as
 commercial languages and environments like IDL and MATLAB".
 
-**Broadcasting** is the one word of this post that neither Fortran nor Iverson has. APL's
-rule of 1967 stretches a scalar, without a name for it. The name, and the rule we use today,
-can be followed week by week in the [archive of Python's matrix list]({src("matrixsig1995oct")}),
-where the first array for Python was designed in the autumn of 1995. Both came from two
+**Broadcasting** is a word Iverson does not have. APL's rule of 1967 stretches a scalar,
+without a name for it. John Rice has the name in a [survey of January
+1980](https://archive.org/details/DTIC_ADA083815), where constants "should be 'broadcast'", and
+Fortran 90 uses it in its notes, again for a scalar. How the name came to Python, with the rule
+we use today, can be followed week by week in the [archive of Python's matrix
+list]({src("matrixsig1995oct")}), where the first array for Python was designed in the autumn of 1995. Both came from two
 languages made at Lawrence Livermore National Laboratory: Basis, of Paul Dubois, and Yorick,
 of David Munro.
 
@@ -604,8 +606,9 @@ nbNote(&"""
   and of Yorick of those years were not read, so which of the two had it first, and whether
   either took it from somewhere else, is open.
 - **Whether Fortran 90's committee took *rank* and *shape* from APL.** The words are the same
-  and APL had them first. The standard does not say, and the committee's own papers were not
-  read.
+  and APL had them first. The minutes show that the committee looked at APL, and do not say that the
+  words came from it: [Fortran 90, the array language in plain
+  sight](../fortran-90-in-plain-sight/) read them.
 - **Before 1954.** Rutishauser's arrays of 1952 and Laning and Zierler's subscripts are here
   only as Backus reports them. Konrad Zuse's Plankalkül, which is older, was not read.
 - **Who wrote *shape* first.** It is absent from the APL\360 manual of August 1968 and at

@@ -1,0 +1,18 @@
+{
+  "about": "What minutes, reports and the standard say about arrays, in order. N numbers are the documents of WG5, the international group; BCS is the Fortran group of the British Computer Society, whose minutes carry the reports of its members from X3J3, the American committee that wrote the text.",
+  "events": [
+    {"when": "November 1978", "where": "London", "n": "N3", "url": "https://wg5-fortran.org/N001-N1100/N003.pdf", "what": "Arrays are on the agenda: a paper on extensions by Richard Hendrickson, and a questionnaire presented by Alan Wilson."},
+    {"when": "September 1979", "where": "London", "n": "BCS", "url": "https://fortran.bcs.org/1979/min790903.html", "what": "Alan Wilson, of ICL, reports on the American committee. Whole arrays, item by item, have passed. The driving force is \"the need to exploit parallel architectures\", and `WHERE` is \"a very powerful tool\"."},
+    {"when": "November 1979", "where": "Turin", "n": "N25", "url": "https://wg5-fortran.org/N001-N1100/N025.pdf", "what": "Should `A = A / A(1)` see the new `A(1)`? \"Better to define array operations as parallel operations\", says Brian Meek. And someone asks: \"Can we get some ideas from APL?\""},
+    {"when": "October 1980", "where": "Fort Lauderdale", "n": "BCS", "url": "https://fortran.bcs.org/1980/min801028.html", "what": "Wilson proposes sections and functions that shift and make arrays. Passed."},
+    {"when": "April 1981", "where": "London", "n": "BCS", "url": "https://fortran.bcs.org/1981/min810406.html", "what": "The draft so far, in a summary by Mike Metcalf: `A(0:-4:2,1:7:2)`, `WHERE` with `OTHERWISE`, `MAXVAL`, `SPREAD`, `MERGE`, `CSHIFT`, `EOSHIFT`, and a scalar that is \"'broadcast' as necessary\"."},
+    {"when": "June 1982", "where": "Vienna", "n": "N55", "url": "https://wg5-fortran.org/N001-N1100/N055.pdf", "what": "\"I am against the enormous number of array intrinsics\", says Jan Snoek. Meinholf Munchhausen: \"It will be nice to be able to write loop free programs.\""},
+    {"when": "May 1983", "where": "Urbana", "n": "BCS", "url": "https://fortran.bcs.org/1983/min830606.html", "what": "John Reid presents `FORALL`, an assignment with indices, after \"the precedent of mathematical notation\"."},
+    {"when": "April 1984", "where": "Geneva", "n": "N80", "url": "https://wg5-fortran.org/N001-N1100/N080.pdf", "what": "George Paul presents the array extensions. Writing through a list of positions with one named twice worries many."},
+    {"when": "August 1984", "where": "Jackson", "n": "BCS", "url": "https://fortran.bcs.org/1984/min840910.html", "what": "Reid asks to delete `OTHERWISE`. The committee keeps it and renames it `ELSEWHERE`. Lists get their brackets, `(/` and `/)`."},
+    {"when": "August 1986", "where": "Halifax", "n": "N382", "url": "https://wg5-fortran.org/N001-N1100/N382.pdf", "what": "A compromise makes the language smaller. Out go `FORALL`, `IDENTIFY`, lists of positions and several functions."},
+    {"when": "September 1988", "where": "Paris", "n": "N330", "url": "https://wg5-fortran.org/N001-N1100/N330.txt", "what": "After the public comments, five of the member countries ask to remove `RANGE` and `IDENTIFY` (by then `ALIAS`), and six to add pointers."},
+    {"when": "Late 1988", "where": "Boston", "n": "BCS", "url": "https://fortran.bcs.org/1988/min881006.html", "what": "Guy Steele asks for lists of positions and `FORALL` back. The first return, 35 to 4. `IDENTIFY` goes, 34 to 1."},
+    {"when": "1991", "where": "the standard", "n": "N692", "url": "https://wg5-fortran.org/N001-N1100/N692.pdf", "what": "Fortran 90, with lists of positions, and no repeats in them on the left of `=`."}
+  ]
+}

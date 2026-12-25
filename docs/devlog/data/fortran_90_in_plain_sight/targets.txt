@@ -1,0 +1,3 @@
+Nim 2.4.4, C | Fortran 90: ok (28 examples and 200 turns of the Ising cube, as gfortran)
+Nim 2.4.4, JavaScript on Node | Fortran 90: ok (28 examples and 200 turns of the Ising cube, as gfortran)
+Nimony 26f2211 | Fortran 90: ok (28 examples and 200 turns of the Ising cube, as gfortran)
