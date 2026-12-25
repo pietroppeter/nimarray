@@ -86,14 +86,26 @@
    }
   }
  },
- "after": {
-  "commit": "39964ada5e8d0a6bef6d77c37f515e0157b247c5",
-  "seconds": {
-   "pages": 184.0,
-   "nimony (library)": 131.0,
-   "nim (library)": 80.0,
-   "nimony (variants)": 128.0,
-   "nim (variants)": 89.0
+ "after": [
+  {
+   "commit": "39964ada5e8d0a6bef6d77c37f515e0157b247c5",
+   "seconds": {
+    "pages": 184.0,
+    "nimony (library)": 131.0,
+    "nim (library)": 80.0,
+    "nimony (variants)": 128.0,
+    "nim (variants)": 89.0
+   }
+  },
+  {
+   "commit": "4332677dc83cb4d5235a69395ead62cc8048b249",
+   "seconds": {
+    "nim (variants)": 95.0,
+    "pages": 144.0,
+    "nimony (library)": 192.0,
+    "nim (library)": 65.0,
+    "nimony (variants)": 127.0
+   }
   }
- }
+ ]
 }

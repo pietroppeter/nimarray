@@ -1,7 +1,7 @@
 # How long CI takes, and what failed: reads the finished runs of the workflow between two times with
 # `gh api` and writes ci.json beside this file.
 # Run: python3 docs/devlog/data/milestone_four/ci.py 2026-12-25T02:00 2026-12-25T08:25
-# and, for one run after CI was changed, by its commit: python3 docs/devlog/data/milestone_four/ci.py after COMMIT
+# and, for the runs after CI was changed, by their commits: python3 docs/devlog/data/milestone_four/ci.py after COMMIT ...
 import json, os, statistics, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -19,10 +19,12 @@ def seconds(j): return (at(j["completed_at"]) - at(j["started_at"])).total_secon
 
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci.json")
 if since == "after":
-    run = next(r for r in api(f"{repo}?head_sha={until}")["workflow_runs"] if r["name"] == "CI")
     out = json.load(open(here))
-    out["after"] = {"commit": until, "seconds": {j["name"]: seconds(j) for j in api(f"{repo}/{run['id']}/jobs")["jobs"]
-                                                 if j["conclusion"] == "success"}}
+    out["after"] = []
+    for commit in sys.argv[2:]:
+        run = next(r for r in api(f"{repo}?head_sha={commit}")["workflow_runs"] if r["name"] == "CI")
+        out["after"].append({"commit": commit, "seconds": {j["name"]: seconds(j) for j in api(f"{repo}/{run['id']}/jobs")["jobs"]
+                                                           if j["conclusion"] == "success"}})
     json.dump(out, open(here, "w"), indent=1)
     raise SystemExit(out["after"])
 
