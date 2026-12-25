@@ -75,8 +75,8 @@ pull request.
    backend: the tape took a game no test had played, and could not finish it
    ([Game of Life on an array](../devlog/game-of-life-on-an-array/)).
    A quest that runs a printed text again, a paper or a book, uses the answers printed there as its
-   referee, and a disagreement is looked at from both sides: three slips turned out to be in the
-   text ([Iverson's examples, run again](../devlog/iversons-examples-run-again/)).
+   referee, and a disagreement is looked at from both sides: three slips turned out to be in
+   web copies, and the scan of a printed page settled two ([Iverson's examples, run again](../devlog/iversons-examples-run-again/)).
    A quest that makes a sound plays it only when its button is pressed, and a line on its picture
    says where the sound is ([A sound as a picture](../devlog/a-sound-as-a-picture/)).
    A quest that repeats a step until nothing moves says how far it still is from its rest, not only how
