@@ -652,7 +652,7 @@
           "owner": "Build SciPy's root finder family",
           "status": "done",
           "post": "many-searches-at-once",
-          "pr": "PRNUM"
+          "pr": "168"
         },
         {
           "id": "logistic-regression",
