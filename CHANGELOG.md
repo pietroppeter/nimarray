@@ -6,6 +6,9 @@ site's Decisions page).
 
 ## Unreleased
 
+- **Seven functions of linear algebra**: `diagonal`, `trace`, `outer`, `cross`, `matrixPower`, `vectorNorm` and `matrixNorm`
+  (Frobenius, 1, -1, `inf`, `-inf`; the norms that need singular values come with the decompositions). They have NumPy's values, on every backend.
+- **A diagonal is a view that can be written**: `diagonal(A) += 0.1` changes `A`, where NumPy's is read-only (decision 0095).
 - **A first release build in a third of the time.** The loops of the CPU backend are in nine files in place of one, which the C compiler takes several
   at a time (the post *What a first build costs*). They are as fast as before.
 - **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on

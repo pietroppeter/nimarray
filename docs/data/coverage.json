@@ -2269,8 +2269,8 @@
    "signature": "(x1: array, x2: array, /, *, axis: int=-1) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Vectors of three numbers along `axis`, the other axes broadcast. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "det",
@@ -2293,8 +2293,8 @@
    "signature": "(x: array, /, *, offset: int=0) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "A view on the CPU backend, also of a view: its stride is the sum of the two axes' strides. It can be written through, where NumPy's is read-only (decision 0095). The tape records it. On both backends, with the referee's cases on the three targets. NumPy's strides and offsets on 271 chains of views."
   },
   {
    "name": "eigh",
@@ -2377,8 +2377,8 @@
    "signature": "(x: array, /, *, keepdims: bool=False, ord: Optional[Union[int, float, Literal[inf, -inf, 'fro', 'nuc']]]='fro') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "started",
+   "note": "`\"fro\"`, 1, -1, `inf` and `-inf` are there, with NumPy's bits. 2, -2 and `\"nuc\"` need the singular values and fail until the step *QR, the symmetric eigenproblem and the SVD*. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "matrix_power",
@@ -2389,8 +2389,8 @@
    "signature": "(x: array, n: int, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Powers from 0 up, with NumPy's order of products: whole numbers to the bit, other floats within 8 units in the last place. A negative power waits for `inv`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "matrix_rank",
@@ -2425,8 +2425,8 @@
    "signature": "(x1: array, x2: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "Two arrays of one axis each; for more, `tensordot(x1, x2, axes = 0)`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "pinv",
@@ -2509,8 +2509,8 @@
    "signature": "(x1: array, x2: array, /, *, axes: Union[int, Tuple[Sequence[int], Sequence[int]]]=2) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The same function as `tensordot`."
   },
   {
    "name": "trace",
@@ -2521,8 +2521,8 @@
    "signature": "(x: array, /, *, offset: int=0, dtype: Optional[dtype]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`sum` of the diagonal, so added in NumPy's order, with `dtype` as in `sum`. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "vecdot",
@@ -2533,8 +2533,8 @@
    "signature": "(x1: array, x2: array, /, *, axis: int=-1) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "The same function as `vecdot`."
   },
   {
    "name": "vector_norm",
@@ -2545,8 +2545,8 @@
    "signature": "(x: array, /, *, axis: Optional[Union[int, Tuple[int, ...]]]=None, keepdims: bool=False, ord: Union[int, float, Literal[inf, -inf]]=2) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`ord` is a number: 2, 1, 0, `inf`, `-inf` and any other power; over all the items, an axis or several. To the bit for 0, 1, 2 and the infinities, within 4 units in the last place through a power. Squares of very large numbers overflow, as in NumPy. On both backends, with the referee's cases on the three targets."
   },
   {
    "name": "fft",

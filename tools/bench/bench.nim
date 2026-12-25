@@ -332,6 +332,13 @@ proc product(n: int) {.canFail.} =
   put "matmul(s, x)", n * n, matmul(s, x)
   put "vecdot(s, r)", n * n, vecdot(s, r)
   put "s + s.T", n * n, s + s.T
+  put "outer(x, x)", n * n, outer(x, x)
+  put "vectorNorm(s)", n * n, vectorNorm(s)
+  put "vectorNorm(s, axis = 1)", n * n, vectorNorm(s, axis = 1)
+  put "matrixNorm(s, ord = 1)", n * n, matrixNorm(s, ord = 1)
+  put "matrixPower(s / n, 3)", 2 * cube, matrixPower(s / float(n), 3)
+  put "trace(s)", n, trace(s)
+  put "cross(s[_, 0 .. 2], r[_, 0 .. 2])", 3 * n, cross(s[_, 0 .. 2], r[_, 0 .. 2])
 
 proc calls(n: int) {.canFail.} =
   ## What takes the same time whatever the size: views and single numbers. An item is a call.
@@ -342,6 +349,7 @@ proc calls(n: int) {.canFail.} =
   put "t[_, 1]", 1, t[_, 1]
   put "t[0 .. 1, 1 .. 2]", 1, t[0 .. 1, 1 .. 2]
   put "t.T", 1, t.T
+  put "diagonal(t)", 1, diagonal(t)
   put "reshape(t, [4, 3])", 1, reshape(t, @[4, 3])
   put "flip(t)", 1, flip(t)
   put "expandDims(t, 0)", 1, expandDims(t, 0)

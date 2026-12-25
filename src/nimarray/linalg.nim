@@ -1,9 +1,14 @@
+## port-part-of: numpy/linalg/_linalg.py
 ## Linear algebra beyond the matrix product: the functions of the standard's `linalg` extension
 ## that are sums and products (`outer`, `cross`, `trace`, `matrixPower`) and the norms. Each is
 ## written once, with the functions and the requests there are, so every backend has them.
 ##
 ## The others of the extension that need no decomposition are elsewhere: `matmul`, `tensordot` and `vecdot` in
 ## `functions.nim`, `matrixTranspose` too, and `diagonal`, a view that a backend gives, in `backend.nim`.
+##
+## The order of the sums and the products is NumPy's, so that the bits are: which axes a norm reads as one row,
+## which products a power takes (`norm`, `vector_norm` and `matrix_power` there, and `cross` of
+## `numpy/_core/numeric.py`). NumPy is BSD-3-Clause: see NOTICE at the root.
 import dtypes, values, shapes, ops, backend, functions
 import compat/failing
 include compat/canfail
