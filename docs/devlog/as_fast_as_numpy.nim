@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AH | Is nimarray as fast as NumPy? | 176 operations timed beside NumPy at three sizes, and ten of them at five. On ten items nimarray is faster, on a million it is often even and often slower. Where, and why, each reason with a measurement.
+## devlog: 25 Dec 2026 AH perf.8 | Is nimarray as fast as NumPy? | 176 operations timed beside NumPy at three sizes, and ten of them at five. On ten items nimarray is faster, on a million it is often even and often slower. Where, and why, each reason with a measurement.
 ## kind: performance
 import std/[json, math, os, strformat, strutils]
 import nimib

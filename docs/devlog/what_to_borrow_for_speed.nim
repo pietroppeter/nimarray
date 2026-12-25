@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AV | What to borrow for speed | What a fast linear algebra library has that ours lacks, how large the tables are that programs give it, and four ways to borrow.
+## devlog: 25 Dec 2026 AV research.17 | What to borrow for speed | What a fast linear algebra library has that ours lacks, how large the tables are that programs give it, and four ways to borrow.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, math, sets]
 import nimib

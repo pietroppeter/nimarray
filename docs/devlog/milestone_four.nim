@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AG | Milestone M4, and a look back at using the library | A piece of scikit-learn and a piece of SciPy run on nimarray, with the originals' answers. What was missing, what was only awkward, and what to decide before linear algebra.
+## devlog: 25 Dec 2026 AG plan.5 | Milestone M4, and a look back at using the library | A piece of scikit-learn and a piece of SciPy run on nimarray, with the originals' answers. What was missing, what was only awkward, and what to decide before linear algebra.
 ## kind: plan
 import std/[strutils, strformat, json, os, sequtils]
 import nimib

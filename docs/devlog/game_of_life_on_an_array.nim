@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 U | Game of Life on an array | Conway's Game of Life in a few lines of nimarray: eight views of one board, added. Drawn by the library, played in this page, checked against two plain loops, timed, and a list of what the game asked for and did not find.
+## devlog: 24 Dec 2026 U side.6 | Game of Life on an array | Conway's Game of Life in a few lines of nimarray: eight views of one board, added. Drawn by the library, played in this page, checked against two plain loops, timed, and a list of what the game asked for and did not find.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AS | The plan for linear algebra | What a decomposition is, how far plain Nim goes beside LAPACK, and the order in which we build 37 names of the standard.
+## devlog: 25 Dec 2026 AS plan.6 | The plan for linear algebra | What a decomposition is, how far plain Nim goes beside LAPACK, and the order in which we build 37 names of the standard.
 ## kind: plan
 import std/[strutils, strformat, json, os, tables, math, algorithm]
 import nimib

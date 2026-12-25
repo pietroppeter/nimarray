@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 O | Every loop over plain rows | Comparing, summing, sorting, picking with a mask: every loop of the library was rewritten, and timed before and after beside NumPy, on C and in a browser. Many now take NumPy's time on C. What did not get faster, and what got slower, is here too.
+## devlog: 25 Dec 2026 O perf.6 | Every loop over plain rows | Comparing, summing, sorting, picking with a mask: every loop of the library was rewritten, and timed before and after beside NumPy, on C and in a browser. Many now take NumPy's time on C. What did not get faster, and what got slower, is here too.
 ## kind: performance
 import std/[strutils, strformat, json, math]
 import nimib

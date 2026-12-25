@@ -78,7 +78,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   0.1 was made while the list of six awkward lines was still open).
 - **Before proposing to borrow something fast, find out why ours is slow.** In a browser a product in WebAssembly looked three
   times faster, until ours stopped waiting for function calls; then it was not faster at all.
-- **When threads run at once, devlog letters and decision numbers are given with the task**, so
+- **When threads run at once, the numbers of devlog posts and of decisions are given with the task**, so
   that two of them never take the same one. A gap in the numbers is fine.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
@@ -786,9 +786,14 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
 
 - One notebook, `docs/devlog/<slug>.nim` (snake_case; `a_stage_for_an_array.nim` is served at
   `devlog/a-stage-for-an-array/`). `docs/all.nim` finds it: a post adds no line there.
-- Its first line is `## devlog: 23 Dec 2026 A | Title | One-sentence lede.` The letter orders
-  the posts of one day (A, B, C, in the order they were written): take the next free one, also
-  counting the posts of open pull requests. Two posts of one day with the same letter fail the
+- Its first line is `## devlog: 26 Dec 2026 17:45 side.17 | Title | One-sentence lede.`: the day, the hour
+  (UTC; it only orders the posts of a day, and no page shows it) and the post's number (decision 0098).
+- **A post's number is a code and a number**: `research`, `plan`, `build`, `tool` (kind `tooling`), `perf` (kind
+  `performance`), `side` or `release`, then the next free number of that code, also counting the open pull requests.
+  **A number never changes**, not even when the post changes kind, and a gap is fine. The full reference is
+  `side.17 · 26 Dec 2026`; the address of a post has no number in it, and `devlog/#side.17` leads to its card. The posts of
+  the first three days have a letter in place of the hour. A post begun with a letter alone still builds if it is dated
+  25 December 2026 or before, and gets its number in the next pull request that touches it. Two posts with one number fail the
   build.
 - Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `performance` for one that is mainly about speed, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
@@ -798,7 +803,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   contents and the review mode. Then Markdown and blocks, then `nbSave`.
 
 ```nim
-## devlog: 23 Dec 2026 B | Broadcasting, explained | How two shapes become one.
+## devlog: 23 Dec 2026 17:45 build.7 | Broadcasting, explained | How two shapes become one.
 ## kind: build
 import nimib
 import ../blocks

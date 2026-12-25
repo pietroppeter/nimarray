@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 A | A stage for an array | Where nimarray starts: two compilers checked on every change, the shape borrowed from nimaki, and a look called Abaco.
+## devlog: 23 Dec 2026 A tool.1 | A stage for an array | Where nimarray starts: two compilers checked on every change, the shape borrowed from nimaki, and a look called Abaco.
 ## kind: tooling
 import std/[strutils, strformat, json, os]
 import nimib

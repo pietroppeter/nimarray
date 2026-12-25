@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 J | A standard way to draw an array | One call draws any nimarray array: its memory, its strides as jumps, and the array that reads it, as SVG or as text, on Nim, on Nimony and in the browser. The older posts now draw with it.
+## devlog: 24 Dec 2026 J build.4 | A standard way to draw an array | One call draws any nimarray array: its memory, its strides as jumps, and the array that reads it, as SVG or as text, on Nim, on Nimony and in the browser. The older posts now draw with it.
 ## kind: build
 import std/[strutils, strformat, json, os]
 import nimib

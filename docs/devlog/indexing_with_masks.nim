@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 B | An array between the brackets | How libraries and languages index with a mask, with a list of positions and with an ellipsis; what scikit-learn and SciPy really write, counted; nineteen formulas typed in a try-out; and what a backend that only records can do when a shape depends on the numbers.
+## devlog: 25 Dec 2026 B research.8 | An array between the brackets | How libraries and languages index with a mask, with a list of positions and with an ellipsis; what scikit-learn and SciPy really write, counted; nineteen formulas typed in a try-out; and what a backend that only records can do when a shape depends on the numbers.
 ## kind: research
 import std/[strutils, strformat, json, os, math]
 import nimib

@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 P | Are smaller strides faster? | The same array summed by rows and by columns, on C and in a browser, with a count of what the processor fetches: yes once the array is big, no while it is small, and 1024 is much worse than 1000.
+## devlog: 24 Dec 2026 P perf.1 | Are smaller strides faster? | The same array summed by rows and by columns, on C and in a browser, with a count of what the processor fetches: yes once the array is big, no while it is small, and 1024 is much worse than 1000.
 ## kind: performance
 import std/[strutils, strformat, os, json, math]
 import nimib

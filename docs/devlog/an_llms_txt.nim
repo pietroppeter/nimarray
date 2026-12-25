@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 Q | An llms.txt, and the Reference in Markdown | The site now serves a small map for coding agents and the Reference as Markdown and JSON, a file per module; all of it is rebuilt from the source, and a check fails when a file is too long to be read whole.
+## devlog: 24 Dec 2026 Q tool.5 | An llms.txt, and the Reference in Markdown | The site now serves a small map for coding agents and the Reference as Markdown and JSON, a file per module; all of it is rebuilt from the source, and a check fails when a file is too long to be read whole.
 ## kind: tooling
 import std/[strutils, strformat, os, tables, sequtils]
 import nimib

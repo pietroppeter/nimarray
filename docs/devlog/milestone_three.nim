@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 Q | Milestone M3, and a look back at phase 2 | The core of the standard is here. What works now, compared with NumPy on the page; what a night of many steps at once did well and badly; and which choices deserve a real look.
+## devlog: 25 Dec 2026 Q plan.3 | Milestone M3, and a look back at phase 2 | The core of the standard is here. What works now, compared with NumPy on the page; what a night of many steps at once did well and badly; and which choices deserve a real look.
 ## kind: plan
 import std/[strutils, strformat, json, os, sequtils]
 import nimib

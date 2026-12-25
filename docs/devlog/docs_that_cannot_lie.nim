@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 B | Docs that cannot lie | The API reference is made from the source, and every example in it is run on every push.
+## devlog: 24 Dec 2026 B tool.4 | Docs that cannot lie | The API reference is made from the source, and every example in it is run on every push.
 ## kind: tooling
 import std/[strutils, strformat, os]
 import nimib

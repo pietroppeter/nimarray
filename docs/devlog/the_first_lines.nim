@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AW | The first lines a user types | Plain brackets for every list, a new array made like another one, and nothing of ours to include. Seven awkward lines, how others write them, and what each became.
+## devlog: 25 Dec 2026 AW build.18 | The first lines a user types | Plain brackets for every list, a new array made like another one, and nothing of ours to include. Seven awkward lines, how others write them, and what each became.
 ## kind: build
 import std/[json, strformat, strutils]
 import nimib

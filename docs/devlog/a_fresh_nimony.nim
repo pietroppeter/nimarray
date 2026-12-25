@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AI | A fresh Nimony, and fifty questions for two compilers | The pin moves to a Nimony of today and nothing breaks. What differs between Nim 2 and Nimony is now a folder of small programs, so that next time it takes a minute to ask again.
+## devlog: 25 Dec 2026 AI tool.8 | A fresh Nimony, and fifty questions for two compilers | The pin moves to a Nimony of today and nothing breaks. What differs between Nim 2 and Nimony is now a folder of small programs, so that next time it takes a minute to ask again.
 ## kind: tooling
 import std/[algorithm, json, os, strformat, strutils]
 import nimib
