@@ -59,7 +59,7 @@ const sitePages* = [
   SitePage(group: "How it is made", title: "Nim 2 and Nimony", href: "two-compilers/", cadence: "kept up to date", kind: nkDone,
            what: "What we found that differs between the two compilers, and what nimarray does about each."),
   SitePage(group: "How it is made", title: "Upstream debt", href: "upstream/", cadence: "kept up to date", kind: nkDone,
-           what: "What nimarray carries and another project could have: nimib, the two compilers, SciPy. What each is, and where it stands."),
+           what: "What nimarray carries and another project could have: nimib, the two compilers, Arraymancer, SciPy. What each is, and where it stands."),
   SitePage(group: "How it is made", title: "Switches", href: "switches/", cadence: "kept up to date", kind: nkDone,
            what: "The compile switches the library reads, and the combinations that are tested."),
   SitePage(group: "How it is made", title: "For agents building nimarray", href: "agents/", cadence: "kept up to date", kind: nkDone,
