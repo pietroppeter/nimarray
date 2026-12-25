@@ -1,6 +1,6 @@
 ## Internal: the loops of the reductions and of the running folds, and the plan of their walk.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, numbers, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping, handing]
 import buffers, loops
 include ../../compat/canfail
 
@@ -405,12 +405,14 @@ when not defined(nimony):
   {.pop.}
 
 proc summed*[T: Plain](w: var Walk; g: Gather; x: Numbers[T]; z: var Numbers[T]; none: T) {.canFail.} =
-  var wide = unwritten[T](g.core.len * min(g.chunk, g.rows))
+  var wide: seq[T] = @[]
+  hand(wide, unwritten[T](g.core.len * min(g.chunk, g.rows)))
   if g.core.len == 0: checkWalk(w, x.len, z.len, uncounted)
   rowsSummed(w, g, rowOf(x), rowToWrite(z), wide, none)
 
 proc pairSummed*[T: Plain](w: var Walk; g: Gather; x: Numbers[T]; z: var Numbers[T]; none: T) {.canFail.} =
-  var wide = unwritten[T](2 * g.core.len * min(g.chunk, g.rows))
+  var wide: seq[T] = @[]
+  hand(wide, unwritten[T](2 * g.core.len * min(g.chunk, g.rows)))
   if g.core.len == 0: checkWalk(w, x.len div 2, z.len div 2, uncounted)
   pairsSummed(w, g, rowOf(x), rowToWrite(z), wide, none)
 

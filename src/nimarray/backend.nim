@@ -139,7 +139,7 @@ proc values*(a: Array): Values {.canFail.} =
   ## ```text
   ## dtFloat64 @[2] @[1.0, 2.5]
   ## ```
-  result = valuesAt(a)
+  hand(result, valuesAt(a))
 
 proc copy*(a: Array): Array {.canFail.} =
   ## An array with the same numbers that shares nothing with `a`. In the reference

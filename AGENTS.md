@@ -264,7 +264,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `zeros = true` when some stay as they are.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
-  a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+  a `var` object field by field. `tests/test_copies.nim` counts the copies
+  of 1,000 items or more and wants none: a new operation goes in it.
 - **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
   the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
@@ -689,6 +690,7 @@ src/nimarray/           the library; version.nim has the version
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library

@@ -31,8 +31,9 @@ import test_random
 import test_reuse
 import test_tape
 import test_pieces
+import test_copies
 import test_identities
 import test_linalg
 import test_one_loop
 
-echo "ok: 28 test files"
+echo "ok: 29 test files"

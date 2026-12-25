@@ -132,22 +132,22 @@ proc values*(a: CpuArray): Values {.canFail.} =
   walk1(w, a)
   case kind(x.dtype)
   of dkFloat:
-    result.f = unwritten[float](n)
+    hand(result.f, unwritten[float](n))
     let os = rowToWrite(result.f)
     floatTrio(x, x, x):
       pairs(w, xlen, ylen, n): os[k] = xget(i)
   of dkSigned:
-    result.i = unwritten[int64](n)
+    hand(result.i, unwritten[int64](n))
     let os = rowToWrite(result.i)
     signedTrio(x, x, x):
       pairs(w, xlen, ylen, n): os[k] = xget(i)
   of dkUnsigned:
-    result.u = unwritten[uint64](n)
+    hand(result.u, unwritten[uint64](n))
     let os = rowToWrite(result.u)
     unsignedTrio(x, x, x):
       pairs(w, xlen, ylen, n): os[k] = xget(i)
   of dkBool:
-    result.i = unwritten[int64](n)
+    hand(result.i, unwritten[int64](n))
     let os = rowToWrite(result.i)
     let xs = rowOf(x.b)
     pairs(w, x.b.len, x.b.len, n): os[k] = (if xs[i]: 1'i64 else: 0'i64)
@@ -1317,7 +1317,7 @@ proc truesOf(w: var Walk; x: Buffer): seq[int] {.canFail.} =
   var again = w
   var n = 0
   quickPairs(w, x.b.len, x.b.len, uncounted): n = n + (if xs[i]: 1 else: 0)
-  result = unwritten[int](n + 1)
+  hand(result, unwritten[int](n + 1))
   let z = rowToWrite(result)
   var at = 0
   quickPairs(again, x.b.len, x.b.len, uncounted):
@@ -1395,14 +1395,16 @@ proc wholeNumbers(a: CpuArray; what: string): seq[int] {.canFail.} =
   ## where it is true.
   var w = emptyWalk()
   walk1(w, a)
-  if a.dt == dtBool: return truesOf(w, a.buf)
+  if a.dt == dtBool:
+    hand(result, truesOf(w, a.buf))
+    return
   if not isInteger(a.dt): fail(what & " is a whole number, and this array holds " & name(a.dt))
   if a.dt == dtUint64:
     let v = values(a)
     for e in v.u:
       if e > uint64(high(int)): fail(what & " of " & $e & " is too large")
   let n = size(a.shape)
-  result = unwritten[int](n)
+  hand(result, unwritten[int](n))
   numbersOf(w, a.buf, rowToWrite(result), n)
 
 proc trues*(mask: CpuArray): CpuArray {.canFail.} =
