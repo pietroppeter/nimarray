@@ -14,6 +14,7 @@
 import std/locks
 import dtypes, values, scalars, ops, shapes, version
 import backends/cpu, backends/cpu/buffers
+import compat/numbers
 
 type
   Handle = pointer
@@ -32,6 +33,32 @@ proc remember(msg: string) =
   for k in 0 ..< n: lastError[k] = msg[k]
   lastError[n] = '\0'
 
+type
+  Loan = object
+    ## Memory that a program lent, and what to call when nobody reads it any more.
+    release: Release
+    owner: pointer
+    next: ptr Loan
+
+var ended: ptr Loan        # the loans that are over, to be told when the turn is
+
+proc loanEnds(loan: pointer) {.cdecl, raises: [].} =
+  let loan = cast[ptr Loan](loan)
+  loan.next = ended
+  ended = loan
+
+proc endTurn() =
+  ## Lets the next thread in, and only then tells the lenders: what they do then may take a lock of their own, as
+  ## Python's, which the next thread may be holding.
+  var loan = ended
+  ended = nil
+  release turnLock
+  while loan != nil:
+    let next = loan.next
+    if loan.release != nil: loan.release(loan.owner)
+    deallocShared(loan)
+    loan = next
+
 template turn(failure, body: untyped) =
   ## `body`, when no other thread is in the library. Whatever goes wrong gives `failure`.
   acquire turnLock
@@ -42,7 +69,7 @@ template turn(failure, body: untyped) =
   # An error is the one object here that could be part of a cycle: the thread's list of those is emptied, since
   # another thread may come next.
   if result == failure: GC_fullCollect()
-  release turnLock
+  endTurn()
 
 template at(h: Handle): CpuArray = cast[CpuArray](h)
 
@@ -66,20 +93,20 @@ proc oneOf[T: enum](code: cint; what: string): T =
 proc firstNumber(a: CpuArray): pointer =
   ## The address of the array's first item; nil when it has none.
   if size(a.shape) == 0: return nil
-  template at(s: untyped): pointer = addr s[(if isComplex(a.dt): 2 * a.offset else: a.offset)]
+  let first = (if isComplex(a.dt): 2 * a.offset else: a.offset)
   let b = a.buf
   case b.dtype
-  of dtBool: result = at(b.b)
-  of dtInt8: result = at(b.i8)
-  of dtInt16: result = at(b.i16)
-  of dtInt32: result = at(b.i32)
-  of dtInt64: result = at(b.i64)
-  of dtUint8: result = at(b.u8)
-  of dtUint16: result = at(b.u16)
-  of dtUint32: result = at(b.u32)
-  of dtUint64: result = at(b.u64)
-  of dtFloat32: result = at(b.f32)
-  of dtFloat64: result = at(b.f64)
+  of dtBool: result = at(b.b, first)
+  of dtInt8: result = at(b.i8, first)
+  of dtInt16: result = at(b.i16, first)
+  of dtInt32: result = at(b.i32, first)
+  of dtInt64: result = at(b.i64, first)
+  of dtUint8: result = at(b.u8, first)
+  of dtUint16: result = at(b.u16, first)
+  of dtUint32: result = at(b.u32, first)
+  of dtUint64: result = at(b.u64, first)
+  of dtFloat32: result = at(b.f32, first)
+  of dtFloat64: result = at(b.f64, first)
   of dtComplex64, dtComplex128: result = nil          # a buffer is never complex
 
 proc itemSize(d: DType): int =
@@ -113,7 +140,7 @@ proc nimarray_free(a: Handle) {.api.} =
   if a != nil:
     acquire turnLock
     GC_unref(at a)
-    release turnLock
+    endTurn()
 
 # ---- Stored
 
@@ -140,6 +167,37 @@ proc nimarray_load(dtype, ndim: cint; shape: Ints; numbers: pointer): Handle {.a
     var a = emptyCpuArray()
     load(a, v)
     result = give(a)
+
+proc nimarray_new(dtype, ndim: cint; shape: Ints): Handle {.api.} =
+  turn nil:
+    let d = oneOf[DType](dtype, "dtype")
+    let shape = list(ndim, shape)
+    result = give(freshAs(newBuffer(d, size(shape)), d, shape))
+
+proc nimarray_borrow(dtype, ndim: cint; shape, strides: Ints; numbers: pointer; writeable: cint;
+                     release: Release; owner: pointer): Handle {.api.} =
+  turn nil:
+    let d = oneOf[DType](dtype, "dtype")
+    let shape = list(ndim, shape)
+    let steps = (if strides == nil: rowStrides(shape) else: list(ndim, strides))
+    # the numbers from the lowest place that is read to the highest, which strides below zero put before the first
+    var low, high = 0
+    if size(shape) == 0: high = -1
+    else:
+      for k in 0 ..< shape.len:
+        let far = (shape[k] - 1) * steps[k]
+        if far < 0: low += far
+        else: high += far
+    let parts = (if isComplex(d): 2 else: 1)
+    let n = (high - low + 1) * parts
+    if n > 0 and numbers == nil: raise newException(ValueError, "no memory to borrow: the address of the numbers is 0")
+    let start = cast[pointer](cast[int](numbers) + low * itemSize(d))
+    let loan = cast[ptr Loan](allocShared0(sizeof(Loan)))
+    loan.release = release
+    loan.owner = owner
+    let buf = borrowedBuffer(d, start, n, loanEnds, loan)
+    buf.frozen = writeable == 0
+    result = give(CpuArray(buf: buf, dt: d, shape: shape, strides: steps, offset: -low, readOnly: false))
 
 proc nimarray_values(a: Handle; numbers: pointer): cint {.api.} =
   turn -1:

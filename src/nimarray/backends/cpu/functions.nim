@@ -1,6 +1,6 @@
 ## Internal: the loops of the functions of one array.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping]
 import buffers, loops
 include ../../compat/canfail
 

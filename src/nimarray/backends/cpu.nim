@@ -16,7 +16,7 @@
 ## The loops are in modules of their own (`cpu/`), one for each kind of work, and each becomes a C file of its own:
 ## in one file they took a C compiler forty seconds, one after the other.
 import ../dtypes, ../values, ../scalars, ../ops, ../kernels, ../complexkernels, ../shapes, ../reshaping, ../concepts
-import ../compat/[failing, single, rows, owners, wrapping, handing]
+import ../compat/[failing, single, numbers, rows, owners, wrapping, handing]
 import cpu/[buffers, loops, functions, arithmetic, comparisons, casts, folds, sorting, product]
 include ../compat/canfail
 
@@ -41,7 +41,7 @@ proc emptyCpuArray*(): CpuArray =
   ## ```text
   ## @[0]
   ## ```
-  result = CpuArray(buf: Buffer(frozen: false, dtype: dtFloat64, f64: @[]), dt: dtFloat64, shape: @[0],
+  result = CpuArray(buf: Buffer(frozen: false, dtype: dtFloat64, f64: noNumbers[float64]()), dt: dtFloat64, shape: @[0],
                     strides: @[1], offset: 0, readOnly: false)
 
 proc dtype*(a: CpuArray): DType =
@@ -164,7 +164,7 @@ proc rowsCarried[T](w: var Walk; z, x: Row[T]; zlen, xlen: int) {.noinline, canF
 when not defined(nimony):
   {.pop.}
 
-proc carried[T](w: var Walk; z: var seq[T]; x: seq[T]) {.canFail.} =
+proc carried[T](w: var Walk; z: var Numbers[T]; x: Numbers[T]) {.canFail.} =
   if w.runs > 0: rowsCarried(w, rowToWrite(z), rowOf(x), z.len, x.len)
 
 proc carry(w: var Walk; z, x: Buffer) {.canFail.} =
@@ -839,7 +839,7 @@ proc broadcastTo*(a: CpuArray; shape: seq[int]): CpuArray {.canFail.} =
 when not defined(nimony):
   {.push checks: off.}
 
-proc spread[T](z: var seq[T]; v: T) =
+proc spread[T](z: var Numbers[T]; v: T) =
   ## The same number in every place.
   let row = rowToWrite(z)
   let n = z.len
@@ -848,7 +848,7 @@ proc spread[T](z: var seq[T]; v: T) =
     row[k] = v
     k = k + 1
 
-proc spreadPair[T](z: var seq[T]) =
+proc spreadPair[T](z: var Numbers[T]) =
   ## The first two numbers, over all the others.
   let row = rowToWrite(z)
   let n = z.len
@@ -921,10 +921,10 @@ proc rowsWrittenWhere[T](w: var Walk; c: Row[bool]; at: int; z, x: Row[T]; zlen,
 when not defined(nimony):
   {.pop.}
 
-proc chosen[T](w: var Walk; c: Row[bool]; at: int; z: var seq[T]; x, y: seq[T]) {.canFail.} =
+proc chosen[T](w: var Walk; c: Row[bool]; at: int; z: var Numbers[T]; x, y: Numbers[T]) {.canFail.} =
   rowsChosen(w, c, at, rowToWrite(z), rowOf(x), rowOf(y), z.len, x.len, y.len)
 
-proc writtenWhere[T](w: var Walk; c: Row[bool]; at: int; z: var seq[T]; x: seq[T]; clen: int) {.canFail.} =
+proc writtenWhere[T](w: var Walk; c: Row[bool]; at: int; z: var Numbers[T]; x: Numbers[T]; clen: int) {.canFail.} =
   rowsWrittenWhere(w, c, at, rowToWrite(z), rowOf(x), z.len, x.len, clen)
 
 proc inOneBlock(c: CpuArray; shape, strides: seq[int]): CpuArray {.canFail.} =
@@ -1156,7 +1156,7 @@ proc reduce*(op: ReduceOp; a: CpuArray; axes: seq[int]; keepdims: bool): CpuArra
     v.i = filledInts(n, (if op == rProd or op == rAll or op == rMin: 1'i64 else: 0'i64))
     case kind(a.dt)
     of dkFloat: floatTruth(op, w, x, v.i)
-    of dkSigned: signedFold(op, w, x, v.i)
+    of dkSigned: signedFold(op, w, x, rowToWrite(v.i), v.i.len)
     of dkUnsigned: unsignedTruth(op, w, x, v.i)
     of dkBool: boolFold(op, w, x, v.i)
     of dkComplex: discard
@@ -1422,11 +1422,11 @@ proc checkPlaces(length, start: int; before, at, after: seq[int]) {.canFail.} =
   if low < 0 or high >= length:
     fail("a loop would leave the numbers of its array: a mistake of nimarray's, please report it")
 
-proc taken[T](z: var seq[T]; x: seq[T]; before, at, after: seq[int]; start: int) {.canFail.} =
+proc taken[T](z: var Numbers[T]; x: Numbers[T]; before, at, after: seq[int]; start: int) {.canFail.} =
   checkPlaces(x.len, start, before, at, after)
   rowsTaken(rowToWrite(z), rowOf(x), rowOf(before), rowOf(at), rowOf(after), before.len, at.len, after.len, start)
 
-proc scattered[T](z: var seq[T]; x: seq[T]; before, at, after: seq[int]; start, first: int) {.canFail.} =
+proc scattered[T](z: var Numbers[T]; x: Numbers[T]; before, at, after: seq[int]; start, first: int) {.canFail.} =
   checkPlaces(z.len, start, before, at, after)
   if first < 0 or first + before.len * at.len * after.len > x.len: fail("fewer items than places to write them")
   rowsScattered(rowToWrite(z), rowOf(x), rowOf(before), rowOf(at), rowOf(after), before.len, at.len, after.len, start, first)
@@ -1728,7 +1728,7 @@ when defined(nimony):
 
   proc numbersOf*(a: CpuArray): Row[float64] =
     ## The address of the first number.
-    result = cast[Row[float64]](addr a.buf.f64[a.offset])
+    result = cast[Row[float64]](at(a.buf.f64, a.offset))
 
   proc newLike*(a: CpuArray): CpuArray {.canFail.} =
     ## A new array of the shape of `a`, for the loop to fill, every item.

@@ -1,6 +1,6 @@
 ## Internal: the templates that write the loops of the CPU backend, for each dtype and for each operation.
 import ../../dtypes, ../../ops, ../../kernels, ../../complexkernels, ../../compat/wrapping
-import ../../compat/[single, rows]
+import ../../compat/[single, numbers, rows]
 import buffers
 
 # ---- One loop per dtype and per operation

@@ -1,6 +1,6 @@
 ## Internal: the loops that sort, and that search in what is sorted.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping]
 import buffers, loops
 include ../../compat/canfail
 
@@ -160,12 +160,12 @@ proc rowsSearched*[T: Plain](x, probes: Row[T]; n, count: int; right: bool; z: R
 when not defined(nimony):
   {.pop.}
 
-proc sortedLanes*[T: Plain](x: var seq[T]; n, lane: int; descending: bool) =
+proc sortedLanes*[T: Plain](x: var Numbers[T]; n, lane: int; descending: bool) =
   var first = unwritten[T](lane)
   var second = unwritten[T](lane)
   lanesSorted(rowToWrite(x), rowToWrite(first), rowToWrite(second), n, lane, descending)
 
-proc orderedLanes*[T: Plain](x: seq[T]; z: var seq[int64]; n, lane: int; descending: bool) =
+proc orderedLanes*[T: Plain](x: Numbers[T]; z: var Numbers[int64]; n, lane: int; descending: bool) =
   var first = unwritten[T](lane)
   var second = unwritten[T](lane)
   var order = unwritten[int](lane)
@@ -173,7 +173,7 @@ proc orderedLanes*[T: Plain](x: seq[T]; z: var seq[int64]; n, lane: int; descend
   lanesOrdered(rowOf(x), rowToWrite(first), rowToWrite(second), rowToWrite(order), rowToWrite(others), rowToWrite(z), n, lane,
                descending)
 
-proc searched*[T: Plain](x, probes: seq[T]; right: bool; z: var seq[int64]) =
+proc searched*[T: Plain](x, probes: Numbers[T]; right: bool; z: var Numbers[int64]) =
   rowsSearched(rowOf(x), rowOf(probes), x.len, probes.len, right, rowToWrite(z))
 
 proc sortLanes*(x: Buffer; n, lane: int; descending: bool) =

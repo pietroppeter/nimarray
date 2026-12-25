@@ -1,6 +1,6 @@
 ## Internal: the loops of the reductions and of the running folds, and the plan of their walk.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping]
 import buffers, loops
 include ../../compat/canfail
 
@@ -325,25 +325,23 @@ proc floatTruth*(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.ca
     if op == rAny: asking(rAny, w, xlen, acc.len, z, xown(i) != 0.0)
     else: asking(rAll, w, xlen, acc.len, z, xown(i) != 0.0)
 
-proc signedFold*(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.canFail.} =
-  let z = rowToWrite(acc)
+proc signedFold*(op: ReduceOp; w: var Walk; x: Buffer; z: Row[int64]; zlen: int) {.canFail.} =
   signedTrio(x, x, x):
     case op
     of rSum:
-      folding(w, xlen, acc.len, z): total = total +% xget(i)
+      folding(w, xlen, zlen, z): total = total +% xget(i)
     of rProd:
-      folding(w, xlen, acc.len, z): total = total *% xget(i)
-    of rAny: asking(rAny, w, xlen, acc.len, z, xown(i) != none)
-    of rAll: asking(rAll, w, xlen, acc.len, z, xown(i) != none)
+      folding(w, xlen, zlen, z): total = total *% xget(i)
+    of rAny: asking(rAny, w, xlen, zlen, z, xown(i) != none)
+    of rAll: asking(rAll, w, xlen, zlen, z, xown(i) != none)
     else: discard
 
-proc unsignedFold*(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[uint64]) {.canFail.} =
-  let z = rowToWrite(acc)
+proc unsignedFold*(op: ReduceOp; w: var Walk; x: Buffer; z: Row[uint64]; zlen: int) {.canFail.} =
   unsignedTrio(x, x, x):
     if op == rSum:
-      folding(w, xlen, acc.len, z): total = total + xget(i)
+      folding(w, xlen, zlen, z): total = total + xget(i)
     else:
-      folding(w, xlen, acc.len, z): total = total * xget(i)
+      folding(w, xlen, zlen, z): total = total * xget(i)
 
 proc unsignedTruth*(op: ReduceOp; w: var Walk; x: Buffer; acc: var seq[int64]) {.canFail.} =
   let z = rowToWrite(acc)
@@ -406,12 +404,12 @@ proc complexProduct*(w: var Walk; x, o: Buffer) {.canFail.} =
 when not defined(nimony):
   {.pop.}
 
-proc summed*[T: Plain](w: var Walk; g: Gather; x: seq[T]; z: var seq[T]; none: T) {.canFail.} =
+proc summed*[T: Plain](w: var Walk; g: Gather; x: Numbers[T]; z: var Numbers[T]; none: T) {.canFail.} =
   var wide = unwritten[T](g.core.len * min(g.chunk, g.rows))
   if g.core.len == 0: checkWalk(w, x.len, z.len, uncounted)
   rowsSummed(w, g, rowOf(x), rowToWrite(z), wide, none)
 
-proc pairSummed*[T: Plain](w: var Walk; g: Gather; x: seq[T]; z: var seq[T]; none: T) {.canFail.} =
+proc pairSummed*[T: Plain](w: var Walk; g: Gather; x: Numbers[T]; z: var Numbers[T]; none: T) {.canFail.} =
   var wide = unwritten[T](2 * g.core.len * min(g.chunk, g.rows))
   if g.core.len == 0: checkWalk(w, x.len div 2, z.len div 2, uncounted)
   pairsSummed(w, g, rowOf(x), rowToWrite(z), wide, none)
@@ -470,7 +468,7 @@ proc firstPlacesIn*(op: BinaryOp; x: Buffer; lanes: seq[int]; n, step: int; z: R
   of dtFloat64: firstPlaces(op, rowOf(x.f64), lanes, n, step, z)
   of dtBool, dtComplex64, dtComplex128: discard
 
-proc largest*[T: Plain](op: ReduceOp; w: var Walk; x: seq[T]; z: var seq[T]) {.canFail.} =
+proc largest*[T: Plain](op: ReduceOp; w: var Walk; x: Numbers[T]; z: var Numbers[T]) {.canFail.} =
   checkWalk(w, x.len, z.len, uncounted)
   rowsLargest((if op == rMax: bMaximum else: bMinimum), w, rowOf(x), rowToWrite(z))
 
@@ -586,5 +584,5 @@ proc foldNumbers*(op: ReduceOp; w: var Walk; g: Gather; isPairs: bool; x, o: Buf
       of dtUint32: largest(op, w, x.u32, o.u32)
       of dtUint64: largest(op, w, x.u64, o.u64)
       else: discard
-    elif kind(x.dtype) == dkSigned: signedFold(op, w, x, o.i64)
-    else: unsignedFold(op, w, x, o.u64)
+    elif kind(x.dtype) == dkSigned: signedFold(op, w, x, rowToWrite(o.i64), o.i64.len)
+    else: unsignedFold(op, w, x, rowToWrite(o.u64), o.u64.len)

@@ -1,7 +1,7 @@
 ## Internal: the loops that turn one dtype into another, a small procedure for each pair of families: inside each, a loop for each pair
 ## of dtypes.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping]
 import buffers, loops
 include ../../compat/canfail
 

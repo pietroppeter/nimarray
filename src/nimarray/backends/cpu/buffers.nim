@@ -1,28 +1,28 @@
 ## Internal: what every module of the CPU backend stands on: the buffer, the array (a way to read a buffer), the order
 ## a new answer lies in memory, and the walk over the items. `cpu.nim` says how they fit together.
 import ../../dtypes, ../../values, ../../shapes
-import ../../compat/[failing, rows]
+import ../../compat/[failing, numbers, rows]
 include ../../compat/canfail
 
 type
   Buffer* = ref object
-    ## The numbers: one seq of the dtype's own type. A complex number is two floats that follow
+    ## The numbers, one after the other, of the dtype's own type. A complex number is two floats that follow
     ## each other, so a buffer is never complex: it is one of floats, twice as long.
     ## `frozen` is the read-only mark, on the
     ## numbers and not on an array, so that it holds through every name (decision 0020).
     frozen*: bool
     case dtype*: DType
-    of dtBool: b*: seq[bool]
-    of dtInt8: i8*: seq[int8]
-    of dtInt16: i16*: seq[int16]
-    of dtInt32: i32*: seq[int32]
-    of dtInt64: i64*: seq[int64]
-    of dtUint8: u8*: seq[uint8]
-    of dtUint16: u16*: seq[uint16]
-    of dtUint32: u32*: seq[uint32]
-    of dtUint64: u64*: seq[uint64]
-    of dtFloat32: f32*: seq[float32]
-    of dtFloat64: f64*: seq[float64]
+    of dtBool: b*: Numbers[bool]
+    of dtInt8: i8*: Numbers[int8]
+    of dtInt16: i16*: Numbers[int16]
+    of dtInt32: i32*: Numbers[int32]
+    of dtInt64: i64*: Numbers[int64]
+    of dtUint8: u8*: Numbers[uint8]
+    of dtUint16: u16*: Numbers[uint16]
+    of dtUint32: u32*: Numbers[uint32]
+    of dtUint64: u64*: Numbers[uint64]
+    of dtFloat32: f32*: Numbers[float32]
+    of dtFloat64: f64*: Numbers[float64]
     of dtComplex64, dtComplex128: discard
 
   CpuArray* = ref object
@@ -50,19 +50,37 @@ type
 proc newBuffer*(dtype: DType; n: int; zeros = false): Buffer {.canFail.} =
   ## A buffer for `n` items of the dtype, which the caller writes, every one; or `n` zeros.
   case dtype
-  of dtBool: result = Buffer(frozen: false, dtype: dtBool, b: unwritten[bool](n, zeros))
-  of dtInt8: result = Buffer(frozen: false, dtype: dtInt8, i8: unwritten[int8](n, zeros))
-  of dtInt16: result = Buffer(frozen: false, dtype: dtInt16, i16: unwritten[int16](n, zeros))
-  of dtInt32: result = Buffer(frozen: false, dtype: dtInt32, i32: unwritten[int32](n, zeros))
-  of dtInt64: result = Buffer(frozen: false, dtype: dtInt64, i64: unwritten[int64](n, zeros))
-  of dtUint8: result = Buffer(frozen: false, dtype: dtUint8, u8: unwritten[uint8](n, zeros))
-  of dtUint16: result = Buffer(frozen: false, dtype: dtUint16, u16: unwritten[uint16](n, zeros))
-  of dtUint32: result = Buffer(frozen: false, dtype: dtUint32, u32: unwritten[uint32](n, zeros))
-  of dtUint64: result = Buffer(frozen: false, dtype: dtUint64, u64: unwritten[uint64](n, zeros))
-  of dtFloat32: result = Buffer(frozen: false, dtype: dtFloat32, f32: unwritten[float32](n, zeros))
-  of dtFloat64: result = Buffer(frozen: false, dtype: dtFloat64, f64: unwritten[float64](n, zeros))
-  of dtComplex64: result = Buffer(frozen: false, dtype: dtFloat32, f32: unwritten[float32](2 * n, zeros))
-  of dtComplex128: result = Buffer(frozen: false, dtype: dtFloat64, f64: unwritten[float64](2 * n, zeros))
+  of dtBool: result = Buffer(frozen: false, dtype: dtBool, b: newNumbers[bool](n, zeros))
+  of dtInt8: result = Buffer(frozen: false, dtype: dtInt8, i8: newNumbers[int8](n, zeros))
+  of dtInt16: result = Buffer(frozen: false, dtype: dtInt16, i16: newNumbers[int16](n, zeros))
+  of dtInt32: result = Buffer(frozen: false, dtype: dtInt32, i32: newNumbers[int32](n, zeros))
+  of dtInt64: result = Buffer(frozen: false, dtype: dtInt64, i64: newNumbers[int64](n, zeros))
+  of dtUint8: result = Buffer(frozen: false, dtype: dtUint8, u8: newNumbers[uint8](n, zeros))
+  of dtUint16: result = Buffer(frozen: false, dtype: dtUint16, u16: newNumbers[uint16](n, zeros))
+  of dtUint32: result = Buffer(frozen: false, dtype: dtUint32, u32: newNumbers[uint32](n, zeros))
+  of dtUint64: result = Buffer(frozen: false, dtype: dtUint64, u64: newNumbers[uint64](n, zeros))
+  of dtFloat32: result = Buffer(frozen: false, dtype: dtFloat32, f32: newNumbers[float32](n, zeros))
+  of dtFloat64: result = Buffer(frozen: false, dtype: dtFloat64, f64: newNumbers[float64](n, zeros))
+  of dtComplex64: result = Buffer(frozen: false, dtype: dtFloat32, f32: newNumbers[float32](2 * n, zeros))
+  of dtComplex128: result = Buffer(frozen: false, dtype: dtFloat64, f64: newNumbers[float64](2 * n, zeros))
+
+when not defined(js):
+  proc borrowedBuffer*(dtype: DType; first: pointer; n: int; release: Release; owner: pointer): Buffer =
+    ## A buffer on `n` numbers that are already there (`numbers.nim`), a complex number being two of them.
+    case dtype
+    of dtBool: result = Buffer(frozen: false, dtype: dtBool, b: borrowedNumbers[bool](first, n, release, owner))
+    of dtInt8: result = Buffer(frozen: false, dtype: dtInt8, i8: borrowedNumbers[int8](first, n, release, owner))
+    of dtInt16: result = Buffer(frozen: false, dtype: dtInt16, i16: borrowedNumbers[int16](first, n, release, owner))
+    of dtInt32: result = Buffer(frozen: false, dtype: dtInt32, i32: borrowedNumbers[int32](first, n, release, owner))
+    of dtInt64: result = Buffer(frozen: false, dtype: dtInt64, i64: borrowedNumbers[int64](first, n, release, owner))
+    of dtUint8: result = Buffer(frozen: false, dtype: dtUint8, u8: borrowedNumbers[uint8](first, n, release, owner))
+    of dtUint16: result = Buffer(frozen: false, dtype: dtUint16, u16: borrowedNumbers[uint16](first, n, release, owner))
+    of dtUint32: result = Buffer(frozen: false, dtype: dtUint32, u32: borrowedNumbers[uint32](first, n, release, owner))
+    of dtUint64: result = Buffer(frozen: false, dtype: dtUint64, u64: borrowedNumbers[uint64](first, n, release, owner))
+    of dtFloat32: result = Buffer(frozen: false, dtype: dtFloat32, f32: borrowedNumbers[float32](first, n, release, owner))
+    of dtFloat64: result = Buffer(frozen: false, dtype: dtFloat64, f64: borrowedNumbers[float64](first, n, release, owner))
+    of dtComplex64: result = Buffer(frozen: false, dtype: dtFloat32, f32: borrowedNumbers[float32](first, n, release, owner))
+    of dtComplex128: result = Buffer(frozen: false, dtype: dtFloat64, f64: borrowedNumbers[float64](first, n, release, owner))
 
 proc fresh*(buf: Buffer; shape: seq[int]): CpuArray =
   result = CpuArray(buf: buf, dt: buf.dtype, shape: shape, strides: rowStrides(shape), offset: 0, readOnly: false)

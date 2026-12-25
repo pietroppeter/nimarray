@@ -1,6 +1,6 @@
 ## Internal: the loops of the arithmetic on two arrays, and of the maths functions of two.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping]
 import buffers, loops
 include ../../compat/canfail
 
@@ -31,7 +31,7 @@ proc rowsOverSecond*[T: Plain](op: BinaryOp; w: var Walk; x, y: Row[T]; xlen, yl
 when not defined(nimony):
   {.pop.}
 
-proc arithmetic*[T: Plain](op: BinaryOp; w: var Walk; place: Place; z: var seq[T]; x, y: seq[T]) {.canFail.} =
+proc arithmetic*[T: Plain](op: BinaryOp; w: var Walk; place: Place; z: var Numbers[T]; x, y: Numbers[T]) {.canFail.} =
   ## `z` is where the answer goes: new numbers, or `x` or `y` again.
   if w.runs <= 0: return
   case place

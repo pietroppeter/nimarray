@@ -1,6 +1,6 @@
 ## Internal: the loops of the matrix product.
 import ../../dtypes, ../../ops, ../../kernels, ../../plain, ../../complexkernels, ../../shapes
-import ../../compat/[failing, single, rows, wrapping]
+import ../../compat/[failing, single, numbers, rows, wrapping]
 import buffers, loops
 include ../../compat/canfail
 
@@ -152,7 +152,7 @@ proc boolMatmul*(p: MatPlan; x, y, o: Buffer) =
 when not defined(nimony):
   {.pop.}
 
-proc multiplied*[T: Plain](p: MatPlan; x, y: seq[T]; z: var seq[T]; none: T) {.canFail.} =
+proc multiplied*[T: Plain](p: MatPlan; x, y: Numbers[T]; z: var Numbers[T]; none: T) {.canFail.} =
   rowsMultiplied(p, rowOf(x), rowOf(y), rowToWrite(z), none)
 
 proc multiply*(p: MatPlan; isPairs: bool; x, y, o: Buffer) {.canFail.} =
