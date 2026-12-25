@@ -243,12 +243,22 @@ CI ran {ci["runs"].getInt} times since the last look: {ci["cancelled"].getInt} r
 """
 
 block:
-  var table = "| Job | At the start | At the end |\n| --- | ---: | ---: |\n"
+  let after = ci["after"]["seconds"]
+  proc slowest(id: string): int =
+    ## the slowest of the machines that share a job, after the change
+    for name, time in after:
+      if name == id or name.startsWith(id & " ("): result = max(result, int(time.getFloat))
+  var table = "| Job | At the start | At the end | After the change below |\n| --- | ---: | ---: | ---: |\n"
   for (id, title) in {"nim": "Tests on Nim and JavaScript", "nimony": "Tests on Nimony", "pages": "Building the pages"}:
-    table.add &"| {title} | {int(ci[\"first_twenty\"][id][\"median\"].getFloat)} | {int(ci[\"last_twenty\"][id][\"median\"].getFloat)} |\n"
+    table.add &"| {title} | {int(ci[\"first_twenty\"][id][\"median\"].getFloat)} | {int(ci[\"last_twenty\"][id][\"median\"].getFloat)} | {slowest(id)} |\n"
   nbText: table & """
 
-A push waits for the slowest. The examples are tested four times on Nimony, with four settings, and the pages now run fits of their own. CICHANGE
+A push waits for the slowest. The examples are tested four times on Nimony, with four settings, and the pages now run fits of their own. So two things changed here, and everything that was checked still is.
+
+- **Two machines for each compiler.** One runs the tests as they are, the other the same tests with what a program can add: a backend from outside, one loop for a formula. It costs two more machines on every push.
+- **The pages are built without stack traces.** On our machine the build went from 128 seconds to 78. A page that fails still says which line, but not which calls led there; building it by hand does.
+
+The last column is one run, the slower machine of each pair.
 
 ## What changes in the rules
 

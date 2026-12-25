@@ -1,6 +1,7 @@
 # How long CI takes, and what failed: reads the finished runs of the workflow between two times with
 # `gh api` and writes ci.json beside this file.
 # Run: python3 docs/devlog/data/milestone_four/ci.py 2026-12-25T02:00 2026-12-25T08:25
+# and, for one run after CI was changed, by its commit: python3 docs/devlog/data/milestone_four/ci.py after COMMIT
 import json, os, statistics, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -15,6 +16,15 @@ def api(path):
     raise SystemExit(r.stderr)
 def at(s): return datetime.fromisoformat(s.replace("Z", "+00:00"))
 def seconds(j): return (at(j["completed_at"]) - at(j["started_at"])).total_seconds()
+
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci.json")
+if since == "after":
+    run = next(r for r in api(f"{repo}?head_sha={until}")["workflow_runs"] if r["name"] == "CI")
+    out = json.load(open(here))
+    out["after"] = {"commit": until, "seconds": {j["name"]: seconds(j) for j in api(f"{repo}/{run['id']}/jobs")["jobs"]
+                                                 if j["conclusion"] == "success"}}
+    json.dump(out, open(here, "w"), indent=1)
+    raise SystemExit(out["after"])
 
 runs, page = [], 1
 while True:
@@ -45,6 +55,6 @@ out = {"about": "The runs of CI from the last check to the end of the usage phas
                    "jobs": [j["name"] for j in js if j["conclusion"] == "failure"]}
                   for r, js in zip(finished, jobs) if r["conclusion"] == "failure"],
        "first_twenty": medians(jobs[:20]), "last_twenty": medians(jobs[-20:])}
-json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci.json"), "w"), indent=1)
+json.dump(out, open(here, "w"), indent=1)
 print(out["runs"], out["finished"], out["cancelled"], out["run_again"], out["failed"])
 for when in ("first_twenty", "last_twenty"): print(when, {n: (v["median"], v["longest"]) for n, v in out[when].items()})

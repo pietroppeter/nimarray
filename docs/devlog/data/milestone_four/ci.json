@@ -85,5 +85,15 @@
     "Run actions/deploy-pages@v4": 6.0
    }
   }
+ },
+ "after": {
+  "commit": "39964ada5e8d0a6bef6d77c37f515e0157b247c5",
+  "seconds": {
+   "pages": 184.0,
+   "nimony (library)": 131.0,
+   "nim (library)": 80.0,
+   "nimony (variants)": 128.0,
+   "nim (variants)": 89.0
+  }
  }
 }
