@@ -19,7 +19,7 @@
 ## never leaves the processor's nearest cache.
 import ../dtypes, ../values, ../scalars, ../ops, ../shapes, ../concepts
 import ../compat/failing
-import cpu
+import ../compat/cpubackend
 include ../compat/canfail
 
 type

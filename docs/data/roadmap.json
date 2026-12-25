@@ -769,6 +769,7 @@
             "benchmark",
             "benchmark-two-machines",
             "slow-loops",
+            "c-abi",
             "fast-linalg",
             "short-rows",
             "largest-on-a-mac"
@@ -777,7 +778,7 @@
             "side-seven-products",
             "side-one-product-every-core"
           ],
-          "why": "The benchmark and the first slow loops are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
+          "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
         },
         {
           "title": "Close the phase",
@@ -810,7 +811,8 @@
           "title": "What a user types first",
           "what": "The awkward lines the usage phase met, all in the first minutes of a program (the post Milestone M4 has the list, each tried again there). `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`, while `stack([a, b])` takes plain brackets; `reshape(a, [2, 2])` does not compile either, and wants `@[2, 2]`. `asarray(x, bkTape)` does not compile, because the second place is the dtype, and the message lists every other way to call it. A new array for a program that runs on any backend is told where it lives each time (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend. A function of the user's wants an array where a plain number would do: `asarray(0.0)` is float64, also beside float32. An argument that may be left out has no value to stand for it: examples/scipy/elementwise.nim uses a NaN with no axes. A program that compiles on Nimony both ways includes a file of `compat/`, a folder no user should have to open. First read how the libraries a user comes from spell each, then type the lines of examples/ with each proposal: they change what a user types, so the record waits for Pietro, and they are cheaper to change before many programs depend on version 0.1.",
           "done_when": "Each of the six has an answer in a record Pietro has accepted, the examples and the guide are typed the new way, and the post shows the lines before and after.",
-          "status": "planned"
+          "owner": "Smooth the first lines users type",
+          "status": "started"
         },
         {
           "id": "every-number",
@@ -862,6 +864,17 @@
           "status": "planned"
         },
         {
+          "id": "c-abi",
+          "kind": "build",
+          "title": "The backend behind a C ABI: a static library, or from source",
+          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI. The post nimarray for Python asks two things of it: the address of an array's numbers, so that Python and Arraymancer read them without a copy (DLPack stands on it), and one call at a time, since four threads on a Python without its lock crash the try-out (nimaki's decision 0026 has a way).",
+          "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
+          "status": "done",
+          "owner": "Build nimarray as a static library",
+          "post": "what-a-first-build-costs",
+          "pr": "207"
+        },
+        {
           "id": "wide-product",
           "kind": "build",
           "title": "A matrix product as wide as the processor",
@@ -875,7 +888,8 @@
           "title": "A table on its side, times a vector",
           "what": "Found by the step What other backends changed for SciPy and scikit-learn: scikit-learn's LogisticRegression on nimarray takes about three times as long as on NumPy at 100,000 rows of 20, and most of the difference is one product, `X.T @ g`, a tall table turned on its side times a vector: about 12 times slower than NumPy's on one thread, where `X @ w` is about 1.4 times. The likely reason is that the loop goes along the rows of the turned table, which jump in memory; the same additions can be made in the order the numbers lie. Arraymancer does not help, since its backend gives thin products to nimarray's loop. A matrix product as wide as the processor keeps today's loop for thin products, so it does not cover this. The checks are docs/devlog/data/what_a_backend_brings/same_path.py and thin.py.",
           "done_when": "Both `X @ w` and `X.T @ g` are timed before and after on C and in JavaScript, the referee finds the same bits, and the fit is timed again.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Speed up table times vector"
         },
         {
           "id": "short-rows",
@@ -894,16 +908,19 @@
           "title": "What to borrow for linear algebra, and how",
           "what": "Research before the phase's hard decision, which is the first package dependency of src/: how NumPy, SciPy, Arraymancer, Julia and the browser reach BLAS, LAPACK and an FFT (the system's library, one compiled with the program, WebAssembly), what each costs to install and to build, and what stays plain Nim. It ends with a decision quiz for Pietro (decision 0013) and its record, and how a decomposition is compared is a step of its own, When are two decompositions the same? The plan's trial says that a plain `eigh` in Nim is as fast as LAPACK on one thread up to about 50 columns and four to six times slower at 200 and 500: start by asking how large the tables are that programs decompose. From Where a fit spends its time, on a logistic regression with ten classes on C: OpenBLAS's product takes 18% to 42% off the fit, and an `exp` on vectors 10% to 18%; an `exp` in plain Nim gives about half of that, within one unit in the last place of the C library's (lent.nim in the post's data folder). With two classes the thin table is one column and nothing is gained: keep small and thin products ours. In a browser a product in WebAssembly, with the numbers copied, is no faster than plain Nim. Decompositions were not measured, and may matter more.",
           "done_when": "The post ships with its sources, Pietro has answered the quiz, and the record says what is borrowed on C and on JavaScript, and from which size.",
-          "status": "planned"
+          "owner": "Research what to borrow for speed",
+          "status": "started"
         },
         {
           "id": "same-decomposition",
           "kind": "research",
           "title": "When are two decompositions the same?",
           "what": "Research before the first decomposition. An eigenvector may point either way, two equal eigenvalues leave a choice of a whole plane, and the last digits move with the machine, so NumPy's numbers cannot be compared one by one (in the plan's trial, half of the vectors had the other sign). What to check instead: that the parts give the table back, that the vectors are at right angles and of length one, that the values are NumPy's within a measured distance. What to do with the sign: leave it as it falls, or fix it as scikit-learn's svd_flip does afterwards. Which tables break a solver: equal values, values that are almost equal, a table of zeros, very large and very small numbers, more columns than rows, no rows at all. How NumPy, SciPy, the standard's own tests and LAPACK's test for it, from their sources.",
-          "done_when": "A record says how the referee compares a decomposition, tools/referee.nim can do it on the three targets, and the hard tables are in reference/values/ with NumPy's answers.",
+          "done_when": "A record says how the referee compares a decomposition, tools/decompositions.nim can do it on the three targets, and the hard tables are in reference/decompositions/ with NumPy's answers.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "when-two-decompositions-are-the-same",
+          "pr": "214"
         },
         {
           "id": "linalg-products",
@@ -926,7 +943,7 @@
           "kind": "build",
           "needs": ["same-decomposition"],
           "title": "QR, eigenvalues and singular values",
-          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`.",
+          "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
           "status": "planned"
         },
@@ -1026,14 +1043,6 @@
           "pr": "208"
         },
         {
-          "id": "c-abi",
-          "kind": "build",
-          "title": "The backend behind a C ABI: a static library, or from source",
-          "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI. The post nimarray for Python asks two things of it: the address of an array's numbers, so that Python and Arraymancer read them without a copy (DLPack stands on it), and one call at a time, since four threads on a Python without its lock crash the try-out (nimaki's decision 0026 has a way).",
-          "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
-          "status": "planned"
-        },
-        {
           "id": "arraymancer-bridge",
           "kind": "build",
           "title": "A bridge to Arraymancer",
@@ -1104,6 +1113,17 @@
           "what": "Asked by Pietro (25 December 2026), as research for uv-add-nimlang: what nimpy gives and costs beside ctypes, and the other ways there are (cffi, Python's stable ABI, HPy, nanobind and what they do that nimpy does not, a door for Nim written on the stable ABI). For each: what one writes, the time of a call, how it follows new versions of Python and the free-threaded one, how errors and arrays cross, how many wheels it takes. It starts from the two doors of the post nimarray for Python and from the two items on nimpy of the page Upstream debt, and looks for the cause of the crash.",
           "done_when": "The post ships with each way tried on the same small Nim library, says when to take which, and lists what nimlang and nimpy could gain. Nothing is sent without Pietro's yes.",
           "status": "planned"
+        },
+        {
+         "id": "ready-made-libraries",
+         "needs": [
+          "c-abi"
+         ],
+         "kind": "tooling",
+         "title": "Ready-made libraries in a release",
+         "what": "Pietro, on 25 December 2026, said yes to libraries to download with each release, as nanuq has them, once the C interface is stable (the post What a first build costs). A workflow that runs when a release is published, builds `libnimarray.a` and `nimarray.h` for Linux and macOS, on Intel and on ARM, runs the C program of `tests/library/` against each, and attaches them. Windows needs another way to keep the two Nim runtimes apart. A nimble package should be able to build the library too: today `tools/library.nim` is only in a checkout. Then look at decision 0087 again: whether the library becomes the default, as decision 0003 has it.",
+         "done_when": "A release has the files, each tested on its own system, and the page Backends says how a program uses one.",
+         "status": "planned"
         },
         {
          "id": "python-package",

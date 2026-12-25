@@ -10,7 +10,7 @@
 ## which is compiled after it.
 import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
 import nimarray/compat/failing
-import nimarray/backends/cpu
+import nimarray/compat/cpubackend
 include nimarray/compat/canfail
 
 type TallyArray* = object

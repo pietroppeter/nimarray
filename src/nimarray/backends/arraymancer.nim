@@ -13,22 +13,17 @@
 ## - **nimarray's own folds** run on the tensor's memory for the sum of floats, whose last bits depend on
 ##   the order (`reduce` in `cpu.nim`), and for `max` and `min`.
 ## - **The CPU backend** answers the rest, on a copy: `onCpu` and `fromCpu` carry the numbers there and back.
-import std/[importutils, complex]
+import std/complex
 import ".."/[dtypes, values, scalars, ops, kernels, plain, shapes, reshaping, concepts]
-import ../compat/[failing, single, rows, owners]
+import ../compat/[failing, single, numbers, rows, owners]
 import cpu {.all.}
+import cpu/[buffers, loops, folds, product]
 import arraymancer/laser/tensor/[datatypes, initialization]
 import arraymancer/laser/strided_iteration/foreach
 import arraymancer/laser/primitives/matrix_multiplication/gemm
 import arraymancer/tensor/[data_structure, init_cpu, accessors]
 import arraymancer/tensor/private/p_accessors
 include ../compat/canfail
-
-privateAccess(CpuArray)
-privateAccess(Buffer)
-privateAccess(Walk)
-privateAccess(Gather)
-privateAccess(MatPlan)
 
 # as in cpu.nim: a C compiler may take several square roots at a time
 {.localPassC: "-fno-math-errno -fno-trapping-math".}
@@ -234,7 +229,7 @@ proc fromTensor*[T](t: Tensor[T]): ArraymancerArray {.canFail.} =
 
 proc address(b: Buffer): pointer =
   ## Where the numbers of a buffer start.
-  template first(s: untyped): pointer = (if s.len == 0: nil else: cast[pointer](addr s[0]))
+  template first(s: untyped): pointer = (if s.len == 0: nil else: at(s, 0))
   case b.dtype
   of dtBool: result = first(b.b)
   of dtInt8: result = first(b.i8)
@@ -703,7 +698,7 @@ proc binaryOver*(op: BinaryOp; a, b: ArraymancerArray; first, second: bool; plac
 
 proc shell(a: ArraymancerArray): CpuArray =
   ## How the array lies in memory, without its numbers: what the CPU backend plans a fold from.
-  CpuArray(buf: Buffer(frozen: false, dtype: dtFloat64, f64: @[]), dt: a.dt, shape: shape(a), strides: strides(a),
+  CpuArray(buf: Buffer(frozen: false, dtype: dtFloat64, f64: noNumbers[float64]()), dt: a.dt, shape: shape(a), strides: strides(a),
            offset: offset(a), readOnly: true)
 
 proc reduce*(op: ReduceOp; a: ArraymancerArray; axes: seq[int]; keepdims: bool): ArraymancerArray {.canFail.} =
