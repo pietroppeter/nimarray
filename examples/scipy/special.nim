@@ -30,3 +30,19 @@ proc softmax*(x: Array; axis: int): Array {.canFail.} =
   ## The numbers along an axis as probabilities: each is positive, and together they are 1.
   let e = exp(x - largest(x, axis))
   result = e / sum(e, axis = axis, keepdims = true)
+
+# ---- two answers for one exp
+
+proc logsumexpAndSoftmax*(x: Array; axis: int): tuple[total, chances: Array] {.canFail.} =
+  ## `logsumexp`, with its axis kept as 1, and `softmax`. Together they take the exponentials once: a loss needs one of
+  ## them and its slope the other, and in a fit the exponentials are what costs.
+  let top = largest(x, axis)
+  let e = exp(x - top)
+  let all = sum(e, axis = axis, keepdims = true)
+  result = (total: log(all) + top, chances: e / all)
+
+proc logaddexpAndExpit*(x: Array): tuple[total, chances: Array] {.canFail.} =
+  ## `logaddexp(0, x)` and `expit(x)`, from one exponential, of a number that is never above 0.
+  let e = exp(-abs(x))
+  let whole = 1.0 + e
+  result = (total: maximum(x, 0.0) + log1p(e), chances: where(x > 0.0, 1.0, e) / whole)
