@@ -33,7 +33,7 @@ options.add_argument("--label", default="", help="the name of the machine: cloud
 options.add_argument("--out", default="")
 options.add_argument("--without", default="", help="programs to leave out: nimony, js")
 options.add_argument("--with", dest="also", default="", choices=["", "arraymancer"],
-                     help="arraymancer: the same cases on the Arraymancer backend, on one thread and on every core")
+                     help="arraymancer: the same cases on the Arraymancer backend, on one thread and, where the C compiler has OpenMP, on every core")
 options.add_argument("--check", action="store_true", help="one short pass at the small sizes, nothing written")
 options.add_argument("--no-build", action="store_true")
 asked = options.parse_args()
@@ -63,6 +63,14 @@ def text(*command):
     return subprocess.run(command, check=True, capture_output=True, text=True, cwd=root).stdout.strip()
 
 
+def has_openmp():
+    """Whether the C compiler Nim calls has OpenMP, the threads of Arraymancer: Apple's clang comes without it."""
+    tried = subprocess.run(["clang" if mac else "gcc", "-fopenmp", "-x", "c", "-", "-o", str(work / "openmp")],
+                           input="#include <omp.h>\nint main(void) { return omp_get_max_threads() < 1; }\n",
+                           capture_output=True, text=True)
+    return tried.returncode == 0
+
+
 work.mkdir(parents=True, exist_ok=True)
 nimony_home = os.environ.get("NIMONY_HOME", os.path.expanduser("~/.local/nimony"))
 os.environ["PATH"] = ":".join([nimony_home + "/bin", os.environ["PATH"], os.path.expanduser("~/.local/nim/bin")])
@@ -73,6 +81,9 @@ if mac:
     subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])  # a Mac left alone goes to sleep
     if "Battery Power" in text("pmset", "-g", "batt"):
         print("on battery, where a Mac may run slower: plug it in for a run to keep", file=sys.stderr)
+threads = bool(asked.also) and has_openmp()
+if asked.also and not threads:
+    print("this C compiler has no OpenMP: Arraymancer runs on one thread only", file=sys.stderr)
 if not asked.no_build:
     plain = ["--hints:off", "--warnings:off", "-d:release"]
     source = "tools/bench/bench.nim"
@@ -90,7 +101,7 @@ if not asked.no_build:
         if line not in default.read_text():
             sys.exit(f"{default} no longer says: {line}")
         default.write_text(default.read_text().replace(line, "const defaultBackend* = bkArraymancer"))
-        for name, extra in (("arraymancer", []), ("arraymancer_threads", ["-d:openmp"])):
+        for name, extra in [("arraymancer", [])] + [("arraymancer_threads", ["-d:openmp"])] * threads:
             builds.append(["sh", "tools/arraymancer.sh", "c", "--skipParentCfg:on", "--hints:off", "--warnings:off", "-d:danger", *extra,
                            f"--path:{work}/src", f"--nimcache:{work}/{name}_c", f"-o:{work}/{name}", source])
     builds = [b for b in builds if not (b[0] == "nimony" and "nimony" in left_out or b[1] == "js" and "js" in left_out)]
@@ -117,6 +128,7 @@ programs = {
 }
 if asked.also:
     programs["arraymancer"] = ([str(work / "arraymancer")], {})
+if threads:
     programs["arraymancer threads"] = ([str(work / "arraymancer_threads")], {})
 if not intel:
     del programs["numpy avx2"], programs["numpy sse"]
