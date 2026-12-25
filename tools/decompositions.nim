@@ -16,6 +16,8 @@ import ../reference/decompositions/eig
 import ../reference/decompositions/eigh
 import ../reference/decompositions/qr
 import ../reference/decompositions/svd
+import ../reference/decompositions/pinv
+import ../reference/decompositions/matrix_rank
 
 type
   Table* = object
@@ -38,6 +40,10 @@ const allowed* = 30.0
 proc decompositionCases*(): seq[string] =
   ## The text of each file of reference/decompositions/, for `parseReference`.
   @[eighCases, svdCases, qrCases, choleskyCases, eigCases]
+
+proc singleAnswerCases*(): seq[string] =
+  ## The cases of `pinv` and `matrix_rank`, which have one right answer each, `out`: they are compared with NumPy's.
+  @[pinvCases, matrixRankCases]
 
 proc part*(name: string; a: RefArray): RefArg =
   ## One part of an answer, such as `part("eigenvalues", ...)`.

@@ -64,6 +64,42 @@ in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float32 1,1 : 406e0d8a
+case float32/3x4/2
+tol 16
+in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a3 bfe98196 bfd9b3dd bff8946a bfaac237 bfc80858
+arg ord int 2
+arg keepdims bool 0
+out float32 - : 4081ffb8
+case float32/3x4/2-keepdims
+tol 16
+in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a3 bfe98196 bfd9b3dd bff8946a bfaac237 bfc80858
+arg ord int 2
+arg keepdims bool 1
+out float32 1,1 : 4081ffb8
+case float32/3x4/-2
+tol 16
+in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a3 bfe98196 bfd9b3dd bff8946a bfaac237 bfc80858
+arg ord int -2
+arg keepdims bool 0
+out float32 - : 3f872dab
+case float32/3x4/-2-keepdims
+tol 16
+in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a3 bfe98196 bfd9b3dd bff8946a bfaac237 bfc80858
+arg ord int -2
+arg keepdims bool 1
+out float32 1,1 : 3f872dab
+case float32/3x4/nuc
+tol 16
+in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a3 bfe98196 bfd9b3dd bff8946a bfaac237 bfc80858
+arg ord str nuc
+arg keepdims bool 0
+out float32 - : 40e6d2d3
+case float32/3x4/nuc-keepdims
+tol 16
+in x float32 3,4 : be77a606 befaf430 3fbc478a bfc221bc bf7315b6 bed98768 bfb2a4a3 bfe98196 bfd9b3dd bff8946a bfaac237 bfc80858
+arg ord str nuc
+arg keepdims bool 1
+out float32 1,1 : 40e6d2d3
 case float32/4x3/fro
 tol 0
 in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
@@ -124,6 +160,42 @@ in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d9
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float32 1,1 : 3fc8f94a
+case float32/4x3/2
+tol 16
+in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
+arg ord int 2
+arg keepdims bool 0
+out float32 - : 405aeb45
+case float32/4x3/2-keepdims
+tol 16
+in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
+arg ord int 2
+arg keepdims bool 1
+out float32 1,1 : 405aeb45
+case float32/4x3/-2
+tol 16
+in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
+arg ord int -2
+arg keepdims bool 0
+out float32 - : 3f98dd4a
+case float32/4x3/-2-keepdims
+tol 16
+in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
+arg ord int -2
+arg keepdims bool 1
+out float32 1,1 : 3f98dd4a
+case float32/4x3/nuc
+tol 16
+in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
+arg ord str nuc
+arg keepdims bool 0
+out float32 - : 40d5a35a
+case float32/4x3/nuc-keepdims
+tol 16
+in x float32 4,3 : bff33674 3f8e12e7 3ff7ccd2 be805ff2 beefd5df 3f59d7ad bfa32d92 3fb66d76 bf02d027 3d9cfa23 3ff7585a 3eb2a3dc
+arg ord str nuc
+arg keepdims bool 1
+out float32 1,1 : 40d5a35a
 case float32/2x3x4/fro
 tol 0
 in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
@@ -184,6 +256,42 @@ in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float32 2,1,1 : 402c646c 4089c9c1
+case float32/2x3x4/2
+tol 16
+in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
+arg ord int 2
+arg keepdims bool 0
+out float32 2 : 4086771b 40718c81
+case float32/2x3x4/2-keepdims
+tol 16
+in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
+arg ord int 2
+arg keepdims bool 1
+out float32 2,1,1 : 4086771b 40718c81
+case float32/2x3x4/-2
+tol 16
+in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
+arg ord int -2
+arg keepdims bool 0
+out float32 2 : 3f47d0fa 3fa98e87
+case float32/2x3x4/-2-keepdims
+tol 16
+in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
+arg ord int -2
+arg keepdims bool 1
+out float32 2,1,1 : 3f47d0fa 3fa98e87
+case float32/2x3x4/nuc
+tol 16
+in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
+arg ord str nuc
+arg keepdims bool 0
+out float32 2 : 40c540a3 40e430c5
+case float32/2x3x4/nuc-keepdims
+tol 16
+in x float32 2,3,4 : bfa4b1e1 bfd7064f 3fd75d5a bf5cb9db 3f33ff13 3e5eee87 bfd18f1b be0ae314 3fef2ef8 3f61a1dd bfb2669a 3fbc1349 3f384637 3fb373b0 3fd648b6 3fcdde44 bf8ccf3f 3f8bcbb8 bf2976d1 3fb9d0a4 3fb047a7 bfcf767c bfb9c97e bf529968
+arg ord str nuc
+arg keepdims bool 1
+out float32 2,1,1 : 40c540a3 40e430c5
 case float32/1x1/fro
 tol 0
 in x float32 1,1 : 3f8d052c
@@ -242,6 +350,42 @@ case float32/1x1/-inf-keepdims
 tol 0
 in x float32 1,1 : 3f8d052c
 arg ord float fff0000000000000
+arg keepdims bool 1
+out float32 1,1 : 3f8d052c
+case float32/1x1/2
+tol 16
+in x float32 1,1 : 3f8d052c
+arg ord int 2
+arg keepdims bool 0
+out float32 - : 3f8d052c
+case float32/1x1/2-keepdims
+tol 16
+in x float32 1,1 : 3f8d052c
+arg ord int 2
+arg keepdims bool 1
+out float32 1,1 : 3f8d052c
+case float32/1x1/-2
+tol 16
+in x float32 1,1 : 3f8d052c
+arg ord int -2
+arg keepdims bool 0
+out float32 - : 3f8d052c
+case float32/1x1/-2-keepdims
+tol 16
+in x float32 1,1 : 3f8d052c
+arg ord int -2
+arg keepdims bool 1
+out float32 1,1 : 3f8d052c
+case float32/1x1/nuc
+tol 16
+in x float32 1,1 : 3f8d052c
+arg ord str nuc
+arg keepdims bool 0
+out float32 - : 3f8d052c
+case float32/1x1/nuc-keepdims
+tol 16
+in x float32 1,1 : 3f8d052c
+arg ord str nuc
 arg keepdims bool 1
 out float32 1,1 : 3f8d052c
 case float64/3x4/fro
@@ -304,6 +448,42 @@ in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d0529
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 1,1 : 401397df1d56a230
+case float64/3x4/2
+tol 16
+in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d052986bf54 bffd3ef9a6d51ee0 3ffab9a98b7e829a 3ff2bd82a4b65764 bfcd4ab4f2847ef0 3fe198ce6ba952ac bff81db02922d2b6 3ff9abee90e86dcc bffeda90f50a03f0
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 400c74f5e7422e58
+case float64/3x4/2-keepdims
+tol 16
+in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d052986bf54 bffd3ef9a6d51ee0 3ffab9a98b7e829a 3ff2bd82a4b65764 bfcd4ab4f2847ef0 3fe198ce6ba952ac bff81db02922d2b6 3ff9abee90e86dcc bffeda90f50a03f0
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 400c74f5e7422e58
+case float64/3x4/-2
+tol 16
+in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d052986bf54 bffd3ef9a6d51ee0 3ffab9a98b7e829a 3ff2bd82a4b65764 bfcd4ab4f2847ef0 3fe198ce6ba952ac bff81db02922d2b6 3ff9abee90e86dcc bffeda90f50a03f0
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 4000bd62d12cb8ae
+case float64/3x4/-2-keepdims
+tol 16
+in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d052986bf54 bffd3ef9a6d51ee0 3ffab9a98b7e829a 3ff2bd82a4b65764 bfcd4ab4f2847ef0 3fe198ce6ba952ac bff81db02922d2b6 3ff9abee90e86dcc bffeda90f50a03f0
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 4000bd62d12cb8ae
+case float64/3x4/nuc
+tol 16
+in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d052986bf54 bffd3ef9a6d51ee0 3ffab9a98b7e829a 3ff2bd82a4b65764 bfcd4ab4f2847ef0 3fe198ce6ba952ac bff81db02922d2b6 3ff9abee90e86dcc bffeda90f50a03f0
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 4020defb66969ff4
+case float64/3x4/nuc-keepdims
+tol 16
+in x float64 3,4 : bffec7aadf10f29e 3fe96a0dd6cc4908 bff63975e91b7046 bff73d052986bf54 bffd3ef9a6d51ee0 3ffab9a98b7e829a 3ff2bd82a4b65764 bfcd4ab4f2847ef0 3fe198ce6ba952ac bff81db02922d2b6 3ff9abee90e86dcc bffeda90f50a03f0
+arg ord str nuc
+arg keepdims bool 1
+out float64 1,1 : 4020defb66969ff4
 case float64/4x3/fro
 tol 0
 in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
@@ -364,6 +544,42 @@ in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 1,1 : 40014dffa77ef725
+case float64/4x3/2
+tol 16
+in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 400b40abec2012f2
+case float64/4x3/2-keepdims
+tol 16
+in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 400b40abec2012f2
+case float64/4x3/-2
+tol 16
+in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 3ffeb5a061ae622b
+case float64/4x3/-2-keepdims
+tol 16
+in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 3ffeb5a061ae622b
+case float64/4x3/nuc
+tol 16
+in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 401d843739cb43ca
+case float64/4x3/nuc-keepdims
+tol 16
+in x float64 4,3 : 3fffbe0bf902c6ca 3fc3190704388f80 3fcc5e3658b4dea0 3ffd82dc48403bbc bffcd32e937f82f4 bfe94751ba9d7f30 bfe6ee7b46fc7864 3fe6b589849c9c80 bffcfe115b93530a 3fc2f232b2fe51b0 bfff9a4e3fa5e8f6 3fa46d571f0763c0
+arg ord str nuc
+arg keepdims bool 1
+out float64 1,1 : 401d843739cb43ca
 case float64/2x3x4/fro
 tol 0
 in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
@@ -424,6 +640,42 @@ in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 2,1,1 : 400950b2283c06e6 40065574c26a1ec2
+case float64/2x3x4/2
+tol 16
+in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
+arg ord int 2
+arg keepdims bool 0
+out float64 2 : 4009a6956c088f90 400a950bcf6df2d7
+case float64/2x3x4/2-keepdims
+tol 16
+in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
+arg ord int 2
+arg keepdims bool 1
+out float64 2,1,1 : 4009a6956c088f90 400a950bcf6df2d7
+case float64/2x3x4/-2
+tol 16
+in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
+arg ord int -2
+arg keepdims bool 0
+out float64 2 : 3ff067e31084cbf0 3ff45d85d9d84034
+case float64/2x3x4/-2-keepdims
+tol 16
+in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
+arg ord int -2
+arg keepdims bool 1
+out float64 2,1,1 : 3ff067e31084cbf0 3ff45d85d9d84034
+case float64/2x3x4/nuc
+tol 16
+in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
+arg ord str nuc
+arg keepdims bool 0
+out float64 2 : 401bd376ab4afc6e 401b2c91f6ea83d0
+case float64/2x3x4/nuc-keepdims
+tol 16
+in x float64 2,3,4 : 3fbfd9aa2f1ff260 bfee0ad5ec3a053c bff14e97631cc220 bff04fc7544c49e8 bff2ae3405544ada bff2560382d63cbc bffbfc8d304f3d70 3fffdde81ab71798 bff78541ccfef29a 3ffad24afadd4964 3fec2ac1b2f5bc90 3fdcbccaaaef8158 bff65241fd983f48 3fea06636c2b99bc 3fec9fd09eb19918 bfedd4e1f568e6e8 bfebd4e47c7353f8 3ff0fcac698be854 bfa39727a29b20c0 3fea4e233ff3a45c bffb1d41eaa2692c bfffea5c9c7a3b50 bfe2bfa859a69390 3ffdc3143ffb44ea
+arg ord str nuc
+arg keepdims bool 1
+out float64 2,1,1 : 401bd376ab4afc6e 401b2c91f6ea83d0
 case float64/1x1/fro
 tol 0
 in x float64 1,1 : 3fd647ccb0b3fef8
@@ -482,6 +734,42 @@ case float64/1x1/-inf-keepdims
 tol 0
 in x float64 1,1 : 3fd647ccb0b3fef8
 arg ord float fff0000000000000
+arg keepdims bool 1
+out float64 1,1 : 3fd647ccb0b3fef8
+case float64/1x1/2
+tol 16
+in x float64 1,1 : 3fd647ccb0b3fef8
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 3fd647ccb0b3fef8
+case float64/1x1/2-keepdims
+tol 16
+in x float64 1,1 : 3fd647ccb0b3fef8
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 3fd647ccb0b3fef8
+case float64/1x1/-2
+tol 16
+in x float64 1,1 : 3fd647ccb0b3fef8
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 3fd647ccb0b3fef8
+case float64/1x1/-2-keepdims
+tol 16
+in x float64 1,1 : 3fd647ccb0b3fef8
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 3fd647ccb0b3fef8
+case float64/1x1/nuc
+tol 16
+in x float64 1,1 : 3fd647ccb0b3fef8
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 3fd647ccb0b3fef8
+case float64/1x1/nuc-keepdims
+tol 16
+in x float64 1,1 : 3fd647ccb0b3fef8
+arg ord str nuc
 arg keepdims bool 1
 out float64 1,1 : 3fd647ccb0b3fef8
 case int8/3x4/fro
@@ -544,6 +832,42 @@ in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 1,1 : 4066c00000000000
+case int8/3x4/2
+tol 16
+in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 40671e8b4ed2a789
+case int8/3x4/2-keepdims
+tol 16
+in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 40671e8b4ed2a789
+case int8/3x4/-2
+tol 16
+in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 40413a71ce7dec0a
+case int8/3x4/-2-keepdims
+tol 16
+in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 40413a71ce7dec0a
+case int8/3x4/nuc
+tol 16
+in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 40789f8e19aff8a8
+case int8/3x4/nuc-keepdims
+tol 16
+in x int8 3,4 : 127 -128 23 -25 -80 -70 -89 -47 63 74 35 10
+arg ord str nuc
+arg keepdims bool 1
+out float64 1,1 : 40789f8e19aff8a8
 case int8/4x3/fro
 tol 0
 in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
@@ -604,6 +928,42 @@ in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 1,1 : 4065800000000000
+case int8/4x3/2
+tol 16
+in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 406c95f13a4c7a98
+case int8/4x3/2-keepdims
+tol 16
+in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 406c95f13a4c7a98
+case int8/4x3/-2
+tol 16
+in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 40511e5e13a952f4
+case int8/4x3/-2-keepdims
+tol 16
+in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 40511e5e13a952f4
+case int8/4x3/nuc
+tol 16
+in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 407d1047e9c1d75b
+case int8/4x3/nuc-keepdims
+tol 16
+in x int8 4,3 : 127 -128 13 60 -70 -78 100 98 -70 100 -16 -56
+arg ord str nuc
+arg keepdims bool 1
+out float64 1,1 : 407d1047e9c1d75b
 case int8/2x3x4/fro
 tol 0
 in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
@@ -664,6 +1024,42 @@ in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 2,1,1 : 4068a00000000000 4064000000000000
+case int8/2x3x4/2
+tol 16
+in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
+arg ord int 2
+arg keepdims bool 0
+out float64 2 : 40699a9ad0f71449 40652595129d8391
+case int8/2x3x4/2-keepdims
+tol 16
+in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
+arg ord int 2
+arg keepdims bool 1
+out float64 2,1,1 : 40699a9ad0f71449 40652595129d8391
+case int8/2x3x4/-2
+tol 16
+in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
+arg ord int -2
+arg keepdims bool 0
+out float64 2 : 40533e6a528354c0 4036265d7b52ea5b
+case int8/2x3x4/-2-keepdims
+tol 16
+in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
+arg ord int -2
+arg keepdims bool 1
+out float64 2,1,1 : 40533e6a528354c0 4036265d7b52ea5b
+case int8/2x3x4/nuc
+tol 16
+in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
+arg ord str nuc
+arg keepdims bool 0
+out float64 2 : 4078e35f1da96ea8 40720562d5a19254
+case int8/2x3x4/nuc-keepdims
+tol 16
+in x int8 2,3,4 : 127 -128 5 14 -49 35 -91 -53 74 30 6 87 -15 60 59 26 -100 -61 -16 51 78 22 -13 -85
+arg ord str nuc
+arg keepdims bool 1
+out float64 2,1,1 : 4078e35f1da96ea8 40720562d5a19254
 case int8/1x1/fro
 tol 0
 in x int8 1,1 : 127
@@ -722,6 +1118,42 @@ case int8/1x1/-inf-keepdims
 tol 0
 in x int8 1,1 : 127
 arg ord float fff0000000000000
+arg keepdims bool 1
+out float64 1,1 : 405fc00000000000
+case int8/1x1/2
+tol 16
+in x int8 1,1 : 127
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 405fc00000000000
+case int8/1x1/2-keepdims
+tol 16
+in x int8 1,1 : 127
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 405fc00000000000
+case int8/1x1/-2
+tol 16
+in x int8 1,1 : 127
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 405fc00000000000
+case int8/1x1/-2-keepdims
+tol 16
+in x int8 1,1 : 127
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 405fc00000000000
+case int8/1x1/nuc
+tol 16
+in x int8 1,1 : 127
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 405fc00000000000
+case int8/1x1/nuc-keepdims
+tol 16
+in x int8 1,1 : 127
+arg ord str nuc
 arg keepdims bool 1
 out float64 1,1 : 405fc00000000000
 case uint8/3x4/fro
@@ -784,6 +1216,42 @@ in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 1,1 : 4059c00000000000
+case uint8/3x4/2
+tol 16
+in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 407067ac056041e2
+case uint8/3x4/2-keepdims
+tol 16
+in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 407067ac056041e2
+case uint8/3x4/-2
+tol 16
+in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 404105dddb81b78c
+case uint8/3x4/-2-keepdims
+tol 16
+in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 404105dddb81b78c
+case uint8/3x4/nuc
+tol 16
+in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 4077a3112c64d130
+case uint8/3x4/nuc-keepdims
+tol 16
+in x uint8 3,4 : 255 0 15 31 42 23 25 48 5 8 69 21
+arg ord str nuc
+arg keepdims bool 1
+out float64 1,1 : 4077a3112c64d130
 case uint8/4x3/fro
 tol 0
 in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
@@ -844,6 +1312,42 @@ in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 1,1 : 4064e00000000000
+case uint8/4x3/2
+tol 16
+in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 4072415166c9d7d3
+case uint8/4x3/2-keepdims
+tol 16
+in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 4072415166c9d7d3
+case uint8/4x3/-2
+tol 16
+in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 403452af64519ee3
+case uint8/4x3/-2-keepdims
+tol 16
+in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 403452af64519ee3
+case uint8/4x3/nuc
+tol 16
+in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 407b75f92255a8e3
+case uint8/4x3/nuc-keepdims
+tol 16
+in x uint8 4,3 : 255 0 9 67 36 94 99 31 38 39 54 74
+arg ord str nuc
+arg keepdims bool 1
+out float64 1,1 : 407b75f92255a8e3
 case uint8/2x3x4/fro
 tol 0
 in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
@@ -904,6 +1408,42 @@ in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 7
 arg ord float fff0000000000000
 arg keepdims bool 1
 out float64 2,1,1 : 4068400000000000 4064e00000000000
+case uint8/2x3x4/2
+tol 16
+in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
+arg ord int 2
+arg keepdims bool 0
+out float64 2 : 407244e8c21b7a29 40679454fa916a08
+case uint8/2x3x4/2-keepdims
+tol 16
+in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
+arg ord int 2
+arg keepdims bool 1
+out float64 2,1,1 : 407244e8c21b7a29 40679454fa916a08
+case uint8/2x3x4/-2
+tol 16
+in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
+arg ord int -2
+arg keepdims bool 0
+out float64 2 : 4042d38125cde3bf 403cde367cec8b17
+case uint8/2x3x4/-2-keepdims
+tol 16
+in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
+arg ord int -2
+arg keepdims bool 1
+out float64 2,1,1 : 4042d38125cde3bf 403cde367cec8b17
+case uint8/2x3x4/nuc
+tol 16
+in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
+arg ord str nuc
+arg keepdims bool 0
+out float64 2 : 407ba0349b54ea1c 4070e7cd7c2bfa26
+case uint8/2x3x4/nuc-keepdims
+tol 16
+in x uint8 2,3,4 : 255 0 48 64 30 99 59 26 89 18 20 67 82 11 17 57 89 37 49 12 75 39 46 88
+arg ord str nuc
+arg keepdims bool 1
+out float64 2,1,1 : 407ba0349b54ea1c 4070e7cd7c2bfa26
 case uint8/1x1/fro
 tol 0
 in x uint8 1,1 : 255
@@ -962,6 +1502,42 @@ case uint8/1x1/-inf-keepdims
 tol 0
 in x uint8 1,1 : 255
 arg ord float fff0000000000000
+arg keepdims bool 1
+out float64 1,1 : 406fe00000000000
+case uint8/1x1/2
+tol 16
+in x uint8 1,1 : 255
+arg ord int 2
+arg keepdims bool 0
+out float64 - : 406fe00000000000
+case uint8/1x1/2-keepdims
+tol 16
+in x uint8 1,1 : 255
+arg ord int 2
+arg keepdims bool 1
+out float64 1,1 : 406fe00000000000
+case uint8/1x1/-2
+tol 16
+in x uint8 1,1 : 255
+arg ord int -2
+arg keepdims bool 0
+out float64 - : 406fe00000000000
+case uint8/1x1/-2-keepdims
+tol 16
+in x uint8 1,1 : 255
+arg ord int -2
+arg keepdims bool 1
+out float64 1,1 : 406fe00000000000
+case uint8/1x1/nuc
+tol 16
+in x uint8 1,1 : 255
+arg ord str nuc
+arg keepdims bool 0
+out float64 - : 406fe00000000000
+case uint8/1x1/nuc-keepdims
+tol 16
+in x uint8 1,1 : 255
+arg ord str nuc
 arg keepdims bool 1
 out float64 1,1 : 406fe00000000000
 case bool/3x4/fro

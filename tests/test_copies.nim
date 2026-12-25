@@ -68,6 +68,15 @@ when defined(js):
     noCopy t ∙ t.T
     noCopy arange(float(many))
     noCopy linspace(0.0, 1.0, many)
+    let square = reshape(sin(arange(1024.0)), @[32, 32])
+    noCopy matrixPower(square, 3)
+    noCopy matrixNorm(square)
+    noCopy vectorNorm(a)
+    noCopy outer(a, a)
+    noCopy qr(square)
+    noCopy eigh(square + square.T)
+    noCopy svd(square)
+    noCopy pinv(square)
     let z = astype(a, dtComplex128)
     noCopy z + z
     noCopy z * z

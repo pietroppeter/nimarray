@@ -2305,8 +2305,8 @@
    "signature": "(x: array, /) -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "the vectors are judged by what they must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "eigvalsh",
@@ -2317,7 +2317,7 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2377,8 +2377,8 @@
    "signature": "(x: array, /, *, keepdims: bool=False, ord: Optional[Union[int, float, Literal[inf, -inf, 'fro', 'nuc']]]='fro') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "started",
-   "note": "`\"fro\"`, 1, -1, `inf` and `-inf` are there, with NumPy's bits. 2, -2 and `\"nuc\"` need the singular values and fail until the step *QR, the symmetric eigenproblem and the SVD*. On both backends, with the referee's cases on the three targets."
+   "status": "done",
+   "note": "`\"fro\"`, 1, -1, `inf` and `-inf` have NumPy's bits. 2, -2 and `\"nuc\"` are singular values, and are NumPy's within rounding (16 units in the last place allowed, 8 measured)."
   },
   {
    "name": "matrix_power",
@@ -2401,8 +2401,8 @@
    "signature": "(x: array, /, *, rtol: Optional[Union[float, array]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`rtol` is one float, not an array"
   },
   {
    "name": "matrix_transpose",
@@ -2437,8 +2437,8 @@
    "signature": "(x: array, /, *, rtol: Optional[Union[float, array]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "`rtol` is one float, not an array"
   },
   {
    "name": "qr",
@@ -2449,8 +2449,8 @@
    "signature": "(x: array, /, *, mode: Literal['reduced', 'complete']='reduced') -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "slogdet",
@@ -2485,8 +2485,8 @@
    "signature": "(x: array, /, *, full_matrices: bool=True) -> Tuple[array, array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "the vectors are judged by what they must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "svdvals",
@@ -2497,7 +2497,7 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {

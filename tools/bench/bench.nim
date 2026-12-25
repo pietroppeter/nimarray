@@ -340,6 +340,21 @@ proc product(n: int) {.canFail.} =
   put "trace(s)", n, trace(s)
   put "cross(s[_, 0 .. 2], r[_, 0 .. 2])", 3 * n, cross(s[_, 0 .. 2], r[_, 0 .. 2])
 
+proc decompositions(n: int) {.canFail.} =
+  ## The size is a side, and an item a cube of it, as in the product. A vector may point either way (decision 0092), so what is
+  ## summed is what has one right answer: the values, or the numbers without their signs.
+  let rng = randomState(1)
+  let s = reshape(rng.uniform(0.5, 2.0, n * n), @[n, n])
+  let h = s + s.T
+  let cube = n * n * n
+  put "qr(s)", cube, abs(qr(s).R)
+  put "eigh(h)", cube, eigh(h).eigenvalues
+  put "eigvalsh(h)", cube, eigvalsh(h)
+  put "svd(s)", cube, svd(s).S
+  put "svdvals(s)", cube, svdvals(s)
+  put "pinv(s)", cube, pinv(s)
+  put "matrixRank(s)", cube, matrixRank(s)
+
 proc calls(n: int) {.canFail.} =
   ## What takes the same time whatever the size: views and single numbers. An item is a call.
   let rng = randomState(1)
@@ -401,6 +416,7 @@ proc run() {.canFail.} =
   of "views": views(size)
   of "formulas": formulas(size)
   of "product": product(size)
+  of "decompositions": decompositions(size)
   of "calls": calls(size)
   of "curves": curves(size)
   of "backend": echo name(defaultBackend)   # which one the program times: run.py asks before it starts

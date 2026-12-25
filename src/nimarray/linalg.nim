@@ -9,7 +9,7 @@
 ## The order of the sums and the products is NumPy's, so that the bits are: which axes a norm reads as one row,
 ## which products a power takes (`norm`, `vector_norm` and `matrix_power` there, and `cross` of
 ## `numpy/_core/numeric.py`). NumPy is BSD-3-Clause: see NOTICE at the root.
-import dtypes, values, shapes, ops, backend, functions
+import dtypes, values, shapes, ops, backend, functions, decompositions
 import compat/failing
 include compat/canfail
 
@@ -182,34 +182,34 @@ proc vectorNorm*(x: Array; axis: seq[int]; ord: float = 2.0; keepdims: bool = fa
 proc tablesOnly(x: Array) {.canFail.} =
   if ndim(x) < 2: fail("matrixNorm of an array with " & $ndim(x) & " axes: it takes at least two (vectorNorm takes any)")
 
-const needsSingularValues = " needs the singular values of the table, which are not here yet: " &
-                            "\"fro\", 1, -1, inf and -inf are"
-
 proc matrixNorm*(x: Array; ord: string = "fro"; keepdims: bool = false): Array {.canFail.} =
   ## How large a table is: the standard's `matrix_norm`, of each table of the last two axes. `ord` says how it is
   ## measured: `"fro"`, the default, is the square root of the sum of all the squares (Frobenius); `1` the largest sum of
-  ## absolute values of a column and `inf` of a row, `-1` and `-inf` the smallest. The ones that need the
-  ## singular values (`2`, `-2`, `"nuc"`) are not here yet, and fail.
+  ## absolute values of a column and `inf` of a row, `-1` and `-inf` the smallest; `2` is the largest singular value of the
+  ## table, `-2` the smallest and `"nuc"` their sum (the nuclear norm). Those three compute the singular values, and are NumPy's within rounding.
   ##
   ## ```nim
   ## let a = asarray(@[@[1.0, -2.0], @[2.0, 4.0]])
-  ## echo matrixNorm(a), " ", matrixNorm(a, ord = 1), " ", matrixNorm(a, ord = inf), " ", fails(matrixNorm(a, ord = 2))
+  ## echo matrixNorm(a), " ", matrixNorm(a, ord = 1), " ", matrixNorm(a, ord = inf), " ", round(matrixNorm(a, ord = 2) * 1000.0) / 1000.0
   ## ```
   ## ```text
-  ## 5.0 6.0 6.0 true
+  ## 5.0 6.0 6.0 4.702
   ## ```
   tablesOnly(x)
-  if ord == "nuc": fail("matrixNorm with ord = \"nuc\"" & needsSingularValues)
-  elif ord != "fro": fail("matrixNorm with ord = \"" & ord & "\": it is \"fro\", or a number")
-  result = sqrt(sum(squares(inFloats(x)), axis = @[-2, -1], keepdims = keepdims))
+  if ord == "nuc":
+    result = sum(svdvals(x), axis = -1)
+    if keepdims: result = expandDims(expandDims(result, -1), -1)
+  elif ord != "fro": fail("matrixNorm with ord = \"" & ord & "\": it is \"fro\", \"nuc\", or a number")
+  else: result = sqrt(sum(squares(inFloats(x)), axis = @[-2, -1], keepdims = keepdims))
 
 proc matrixNorm*(x: Array; ord: float; keepdims: bool = false): Array {.canFail.} =
   tablesOnly(x)
-  if ord == 2.0 or ord == -2.0: fail("matrixNorm with ord = " & (if ord > 0.0: "2" else: "-2") & needsSingularValues)
   let sizes = abs(inFloats(x))
-  if ord == 1.0: result = largestOf(sum(sizes, axis = -2), -1)
+  if ord == 2.0: result = max(svdvals(x), axis = -1)
+  elif ord == -2.0: result = min(svdvals(x), axis = -1)
+  elif ord == 1.0: result = largestOf(sum(sizes, axis = -2), -1)
   elif ord == inf: result = largestOf(sum(sizes, axis = -1), -1)
   elif ord == -1.0: result = min(sum(sizes, axis = -2), axis = -1)
   elif ord == -inf: result = min(sum(sizes, axis = -1), axis = -1)
-  else: fail("matrixNorm with an ord that is not one of 1, -1, inf, -inf (or \"fro\")")
+  else: fail("matrixNorm with an ord that is not one of 1, -1, 2, -2, inf, -inf (or \"fro\", \"nuc\")")
   if keepdims: result = expandDims(expandDims(result, -1), -1)

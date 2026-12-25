@@ -214,6 +214,14 @@ def calls():
     for label, a in rectangles().items():
         for mode in ("reduced", "complete"):
             yield "qr", f"{label}-{mode}", {"x": a, "mode": mode}, ("Q", "R"), la.qr
+    # these two have one right answer, and are compared with NumPy's: only tables whose values are well apart from
+    # the limit under which a value counts as zero, where a rounding would decide
+    for label, a in rectangles().items():
+        if label not in ("hilbert", "falling-to-eps", "lauchli"):
+            yield "matrix_rank", label, {"x": a}, ("out",), lambda x: (la.matrix_rank(x),)
+            yield "pinv", label, {"x": a}, ("out",), lambda x: (la.pinv(x, rtol=None),)
+    yield "matrix_rank", "a-looser-limit", {"x": np.diag([1.0, 1e-3, 1e-9]), "rtol": 1e-6}, ("out",), lambda x, rtol: (la.matrix_rank(x, rtol=rtol),)
+    yield "pinv", "a-looser-limit", {"x": np.diag([1.0, 1e-3, 1e-9]), "rtol": 1e-6}, ("out",), lambda x, rtol: (la.pinv(x, rtol=rtol),)
     for label, a in cholesky_tables().items():
         for upper in (False, True):
             yield "cholesky", label + ("-upper" if upper else ""), {"x": a, "upper": upper}, ("L",), la.cholesky
@@ -253,10 +261,15 @@ def build() -> dict[str, str]:
     for function, label, given, names, call in calls():
         lines.setdefault(function, []).extend(case(label, given, answered(names, call, given)))
     return {function: "\n".join([
-        f"## Tables that are hard for {function}, with NumPy's answers: written by tools/decompositions.py, do not edit.",
+        f"## Tables that are hard for {function.replace('_', ' ')}, with NumPy's answers: written by tools/decompositions.py, do not edit.",
         "## The text is in the referee's format (tools/referee.nim); tools/decompositions.nim judges an answer.",
-        f'const {function}Cases* = """', f"nimarray-reference {FORMAT}", f"numpy {np.__version__}",
+        f'const {camel(function)}Cases* = """', f"nimarray-reference {FORMAT}", f"numpy {np.__version__}",
         f"function {function}", *body, '"""', ""]) for function, body in lines.items()}
+
+
+def camel(name: str) -> str:
+    first, *rest = name.split("_")
+    return first + "".join(word.capitalize() for word in rest)
 
 
 def tables_of(text: str) -> list[str]:

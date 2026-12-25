@@ -22,6 +22,7 @@ import test_attributes
 import test_formulas
 import test_fits
 import test_decompositions
+import test_factors
 import test_optimize
 import test_logistic_regression
 import test_scipy_elementwise
@@ -36,4 +37,4 @@ import test_identities
 import test_linalg
 import test_one_loop
 
-echo "ok: 29 test files"
+echo "ok: 33 test files"
