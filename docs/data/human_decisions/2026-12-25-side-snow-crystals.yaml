@@ -1,0 +1,10 @@
+# The side quest `side-snow-crystals`: how snow crystals grow.
+- at: 2026-12-25 18:54
+  phase: 4
+  about: side quests
+  context: "The release post has a snowflake grown with Reiter's model, from an article he found interesting."
+  decision: "A side quest on how snow crystals grow: the models, their history and the people, with pictures and figures to press."
+  kind: start
+  weight: own
+  toward: play
+  source: UKEXX3a2n13NG5Acv7HKjp

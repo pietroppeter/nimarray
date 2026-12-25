@@ -71,6 +71,9 @@ pull request.
    When the work depends on the numbers, every size is timed on the same picture: a wider
    window on the Mandelbrot set looked slow only because it showed more of the set
    ([A Mandelbrot set, broadcast](../devlog/a-mandelbrot-set-broadcast/)).
+   A check that a model keeps a symmetry compares what the model decides (which tiles are ice),
+   not its floats: a sum of six neighbours in a fixed order differs in its last bit from the
+   same six in another order ([How snow crystals grow](../devlog/how-snow-crystals-grow/)).
    A quest whose code runs in a loop, each turn feeding the next, runs that loop on every
    backend: the tape took a game no test had played, and could not finish it
    ([Game of Life on an array](../devlog/game-of-life-on-an-array/)).

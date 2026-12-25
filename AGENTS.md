@@ -282,7 +282,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
-  how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other.
+  how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other. A change to what
+  the loops read (the buffer, the rows) or to the files they are in is a change to every loop: `a + b` became six times slower on JavaScript that way, and C did not move (the post *How snow crystals grow*).
 - **An operand the program cannot name is written over** (decision 0058). `+ - * /` go through
   `reusing` and the request `binaryOver`; `+=` and its siblings through `update`; both belong to the
   capability `Reused`, and a backend without it is asked for a new array. **Never give an operator or
@@ -746,6 +747,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   site.nim              the data the living pages share; sitePages, the list of the living pages
   llms.nim              writes llms.txt, the Reference in Markdown and JSON, the coverage map in Markdown
   review.nim            the review mode (tabelline's, changed here), assets/review.js
+  assets/katex/         KaTeX, for nbMath: its VERSION says where it comes from
   data/roadmap.json     the roadmap
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
@@ -874,7 +876,8 @@ nbSave
 
 - **Blocks, not HTML.** A page is Markdown in `nbText`, nimib's blocks, tabelline's `nbTable`
   and the blocks of `docs/blocks.nim`: `nbTitle`, `nbToc`, `nbNote(text, kind, title)`,
-  `nbCards`/`nbCard`, `nbFold`, `nbHumanDecisions`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`, and
+  `nbCards`/`nbCard`, `nbFold`, `nbHumanDecisions`, `nbSvg`, `nbArray`, `nbFigure`, `nbMermaid`, `nbPipeline`, `status`,
+  `nbMath(latex, caption)` for a formula on a line of its own (KaTeX from `docs/assets/katex/`, never nimib's `useLatex`, which takes it from another site), and
   `nbInteractive` with `nbAppScript` for a figure that answers when pressed: its code is Nim,
   compiled with `nim js` when the page is built and inlined, never JavaScript written by hand. No HTML tags in `nbText`, no CSS
   and no colours in a page. What is needed a second time becomes a block in `docs/blocks.nim`,

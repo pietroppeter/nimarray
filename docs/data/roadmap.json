@@ -1870,8 +1870,34 @@
         "what": "Asked by Pietro (25 December 2026), after the snowflake of the release post. Four hundred years of asking why snow has six corners, and forty of growing it in a computer: the people (Kepler, Bentley, Nakaya, and the ones who wrote the models), and the models themselves, each written with nimarray on a hexagonal grid and grown in the page: Packard's rule of 1986, sticking particles, Reiter's model of 2005, Gravner and Griffeath's of 2008, and what came after. With pictures, and figures to press.",
         "done_when": "The post ships: every model it tells is grown by nimarray in the page, at least one figure answers when pressed, each claim about a person or a paper links its source, and it says what it taught nimarray.",
         "owner": "Research how snow crystals grow",
-        "status": "started",
-        "beside": "4"
+        "status": "done",
+        "beside": "4",
+        "post": "how-snow-crystals-grow",
+        "pr": "227"
+      },
+      {
+        "id": "side-snow-3d",
+        "kind": "side",
+        "title": "Snow in three dimensions",
+        "what": "Proposed by How snow crystals grow. Gravner and Griffeath's third paper (2007) gives the crystal a thickness: tiles are hexagonal prisms, a tile has eight neighbours, and plates, columns, ridges and hollow prisms come out. Write it with nimarray on an array with three axes, grow a plate and a column, and draw an array with depth so that a phone shows it.",
+        "done_when": "The post ships, a plate and a column are grown by nimarray, the mass is kept, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-falling-crystal",
+        "kind": "side",
+        "title": "A crystal that falls",
+        "what": "Proposed by How snow crystals grow. Nakaya called a snow crystal a letter from the sky: its shape records the weather it fell through. Change the vapour and the melting of Gravner and Griffeath's model while one crystal grows, as a path through a cloud would, and test the two halves of the sentence: do the six arms stay alike, and do two paths give two crystals? In the page, a reader draws the path.",
+        "done_when": "The post ships, a reader can choose the weather while a crystal grows in the page, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-neighbour-sums",
+        "kind": "side",
+        "title": "Neighbours in one walk",
+        "what": "Proposed by How snow crystals grow, where a step of a model made of roll and where went over the floor about a hundred times. The sum of a tile's neighbours written three ways (six rolls, slices of a padded array, a loop by hand as a toy in the post's folder), timed on the three targets and on the recording backend, for Life and for the hexagonal floor. Does a request for it earn its place among the few a backend answers, or do slices do?",
+        "done_when": "The post ships with the timings of the three ways on the three targets, and says whether to propose a request.",
+        "status": "planned"
       }
     ]
   }
