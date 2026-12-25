@@ -563,6 +563,13 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
 .bench .grid { stroke: var(--neutral-3); stroke-width: 1; } .bench .axis { stroke: var(--neutral-6); stroke-width: 1; }
 .bench text.lab { font-size: 10.5px; } .bench text.name { font: 600 11.5px var(--mono); fill: var(--ink); }
+.app-console { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem 1.2rem; }
+.app-screen { flex: 1 1 280px; min-width: 0; max-width: 480px; width: 100%; height: auto; border: 6px solid var(--neutral-8); border-radius: var(--sheet); }
+.app-crank { flex: 0 0 132px; width: 132px; touch-action: none; cursor: grab; }
+.app-crank circle { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.app-crank path { stroke: var(--neutral-8); stroke-width: 9; stroke-linecap: round; }
+.app-crank g circle { fill: var(--primary); stroke: none; }
+.app-crank path + circle, .app-crank g + circle { fill: var(--primary); stroke: none; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
 .app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }
