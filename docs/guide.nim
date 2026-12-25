@@ -131,7 +131,8 @@ say """
   [More below](#what-an-array-holds-dtypes).
 - Its **backend**: where the numbers live and who computes. There is one for real work so
   far, `bkCpu`: plain memory, plain loops. A program can bring its own when it is built: the
-  page [Backends](../backends/) says how.
+  page [Backends](../backends/) says how. A procedure of yours that makes an array to use beside
+  its argument `x` makes it there: `arange(n, backend = x.backend)`.
 
 `ndim` is how many axes there are, `size` how many items.
 
@@ -225,6 +226,13 @@ rows, which is what [broadcasting](#shapes-that-differ-broadcasting) often needs
 """
 
 example "brackets/newaxis"
+
+say """
+A column beside a list gives a table of every pair: each item of one with each item of the
+other. Any function of two arrays fills it.
+"""
+
+example "brackets/pairs"
 
 say """
 An index outside the axis fails, as on a `seq`, and so does a negative one. `fails` answers

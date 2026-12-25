@@ -26,6 +26,12 @@ echo table[^1 .. 0 | -1, 0]
 echo shape(table[_, 0])
 echo shape(table[_, 0][_, newaxis])
 
+# ---- pairs
+let prices = asarray(@[2, 3, 5])
+let hours = arange(1, 6)
+echo prices[_, newaxis] * hours
+echo maximum(prices[_, newaxis], hours)
+
 # ---- outside
 echo fails(table[-1])
 echo fails(table[0 .. 3])
