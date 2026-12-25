@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AY | A table times a vector | The product a fit asks for most was twelve times slower than NumPy's when the table lay on its side. It is level now, with every bit of every answer as before, and most products in a browser gained too.
+## devlog: 25 Dec 2026 AY perf.13 | A table times a vector | The product a fit asks for most was twelve times slower than NumPy's when the table lay on its side. It is level now, with every bit of every answer as before, and most products in a browser gained too.
 ## kind: performance
 import std/[json, strformat, strutils]
 import nimib
