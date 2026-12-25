@@ -722,7 +722,8 @@
           "title": "The plan for phase 4",
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before the usage phase, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "first-lines",
@@ -868,6 +869,15 @@
         "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn)."
       ],
       "steps": [
+        {
+          "id": "small-devices-research",
+          "kind": "research",
+          "title": "Arrays on small devices",
+          "what": "Pietro asked (25 December 2026) whether nimarray should keep embedded in mind for its backends, and for research, starting from nothing: what a small device is, which array and tensor libraries run on one, and how they fit (ulab for MicroPython, Arm's CMSIS-DSP and CMSIS-NN, TensorFlow Lite Micro, ExecuTorch, Rust's ndarray and Burn without the standard library). Read from their source, with sizes where they can be measured. The trial of nimarray's own size on a Playdate is another step.",
+          "done_when": "An article explains it from scratch, says what each library gives up and why, and ends with what nimarray should keep in mind.",
+          "owner": "Research array libraries on small devices",
+          "status": "started"
+        },
         {
           "id": "c-abi",
           "kind": "build",
@@ -1614,6 +1624,15 @@
         "what": "Asked by Pietro (25 December 2026), for later. Phil Wang (lucidrains) wrote a small GPT for Arraymancer: a character model that learns to write like Shakespeare (examples/ex08_transformer_shakespeare.nim, pull requests 695 and 696, October and November 2026). Write the same model with nimarray's functions, so that it runs on every backend, and explain each piece from scratch: the embedding, attention with its mask, fewer heads for the keys and values, rotary positions, the norm, the gated layer, the cache that makes writing fast, and the choice of the next letter. Then put the two side by side: what a line says in Arraymancer and through the interface, what the interface lacks, and what each costs on the CPU backend and on Arraymancer's. The part to settle first is learning: Arraymancer works out the slopes by itself and nimarray does not. The nearest start is to let Arraymancer train the model and to compare the answers of the two on the same weights; training through the interface needs slopes by hand, or a toy that records the steps (Let it find its own columns and A formula that knows its slope are on the way there).",
         "done_when": "The post ships, the model written with nimarray gives the same scores as Arraymancer's from the same weights on both backends, within a tolerance the post explains, and it says what it taught nimarray.",
         "status": "planned"
+      },
+      {
+        "id": "side-playdate",
+        "kind": "side",
+        "title": "nimarray on a Playdate",
+        "what": "Asked by Pietro (25 December 2026), who has one. A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer nimarray has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
+        "done_when": "The sizes are measured for the Cortex-M7, the snowflake grows the same crystal there (in an emulated processor, or on the console), and the post says how to try it and what it taught nimarray about small devices.",
+        "owner": "Try nimarray on a Playdate",
+        "status": "started"
       }
     ]
   }
