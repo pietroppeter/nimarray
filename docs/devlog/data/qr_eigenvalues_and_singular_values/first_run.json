@@ -1,0 +1,35 @@
+{
+ "about": "Written by tools/bench/run.py, shown by the page Benchmark. times: program, group, case, size, and the nanoseconds an item of the fastest round. In the group product the size is a side and an item one multiplication and one addition; in decompositions it is a side too, and an item a cube of it; in calls an item is a call. spread: how far apart the passes are, the slowest over the fastest, for the median case and for the one at nine tenths.",
+ "label": "cloud",
+ "date": "2026-12-25",
+ "commit": "3609d3c",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "cores": 4,
+ "system": "Linux x86_64",
+ "caches": ["48K","2048K","516096K"],
+ "nim": "2.4.4",
+ "nimony": "26f2211",
+ "cc": "gcc 13.3.0",
+ "numpy": "2.5.5",
+ "blas": "scipy-openblas",
+ "node": "22.24.0",
+ "python": "3.13.18",
+ "passes": 5,
+ "rounds": 3,
+ "spread": {"nim":[1.493,1.847],"nimony":[1.382,1.685],"js":[1.5,1.78],"numpy":[1.461,1.55],"numpy avx2":[1.331,1.375],"numpy sse":[1.04,1.133]},
+ "times": {
+  "nim": {
+   "decompositions": {"qr(s)":{"10":3.641,"50":1.178,"200":0.7898},"eigh(h)":{"10":7.084,"50":2.647,"200":1.891},"eigvalsh(h)":{"10":5.403,"50":1.134,"200":0.5522},"svd(s)":{"10":10.01,"50":4.349,"200":3.211},"svdvals(s)":{"10":6.715,"50":1.794,"200":0.9092},"pinv(s)":{"10":15.15,"50":4.556,"200":3.384},"matrixRank(s)":{"10":8.2,"50":1.807,"200":0.9029}}},
+  "nimony": {
+   "decompositions": {"qr(s)":{"10":2.862,"50":0.5297,"200":0.4093},"eigh(h)":{"10":5.836,"50":1.372,"200":0.8582},"eigvalsh(h)":{"10":4.827,"50":0.8364,"200":0.3025},"svd(s)":{"10":8.095,"50":2.21,"200":1.505},"svdvals(s)":{"10":6.011,"50":1.239,"200":0.5382},"pinv(s)":{"10":11.63,"50":2.412,"200":1.624},"matrixRank(s)":{"10":6.968,"50":1.291,"200":0.5364}}},
+  "js": {
+   "decompositions": {"qr(s)":{"10":86.03,"50":28.85,"200":20.39},"eigh(h)":{"10":119.8,"50":58.07,"200":40.44},"eigvalsh(h)":{"10":42.93,"50":10.01,"200":5.91},"svd(s)":{"10":214.7,"50":79.07,"200":72.6},"svdvals(s)":{"10":61.41,"50":16.8,"200":17.8},"pinv(s)":{"10":200.6,"50":73.53,"200":76.3},"matrixRank(s)":{"10":79.63,"50":17.56,"200":16.25}}},
+  "numpy": {
+   "decompositions": {"qr(s)":{"10":14.5,"50":0.4514,"200":0.1716},"eigh(h)":{"10":12.02,"50":1.346,"200":0.3708},"eigvalsh(h)":{"10":7.035,"50":0.6227,"200":0.1558},"svd(s)":{"10":17.45,"50":2.196,"200":0.6719},"svdvals(s)":{"10":10.1,"50":0.8305,"200":0.2816},"pinv(s)":{"10":28.0,"50":2.369,"200":0.7413},"matrixRank(s)":{"10":15.45,"50":0.8889,"200":0.284}}},
+  "numpy threads": {
+},
+  "numpy avx2": {
+   "decompositions": {"qr(s)":{"200":0.1818},"eigh(h)":{"200":0.3766},"eigvalsh(h)":{"200":0.1564},"svd(s)":{"200":0.6896},"svdvals(s)":{"200":0.2661},"pinv(s)":{"200":0.7503},"matrixRank(s)":{"200":0.2685}}},
+  "numpy sse": {
+   "decompositions": {"qr(s)":{"200":0.3113},"eigh(h)":{"200":0.5444},"eigvalsh(h)":{"200":0.197},"svd(s)":{"200":1.074},"svdvals(s)":{"200":0.3785},"pinv(s)":{"200":1.215},"matrixRank(s)":{"200":0.3761}}}}
+}

@@ -64,6 +64,9 @@ const toKnow = """
 - Random numbers are NumPy's legacy ones: `let rng = randomState(42)`, then `rng.randn(2, 3)`,
   `rng.randint(0, 10, 5)`, `rng.permutation(8)`, `rng.choice(10, 3, replace = false)`: the
   same seed gives NumPy's `RandomState` numbers. There is no hidden global generator.
+- Decompositions: `svd(x).U`, `.S`, `.Vh`, `eigh(x).eigenvalues`, `.eigenvectors`, `qr(x).Q`, `.R`, and `svdvals`,
+  `eigvalsh`, `pinv`, `matrixRank`. A vector may point either way, as in NumPy: compare what the parts give
+  back, or `abs`, never the vectors with NumPy's.
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
   A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over

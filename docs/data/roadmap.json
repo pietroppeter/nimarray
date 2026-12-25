@@ -953,7 +953,9 @@
           "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post nimarray for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`. Better, start from wider.nim of the post What to borrow for speed: the same method in an order that spares the memory, about half the trial's time at 500 columns. Nothing is borrowed for speed (decision 0093): the documentation of each decomposition says that large tables are several times slower than NumPy's. Left by the step Products, norms and what needs no decomposition: `matrixNorm` with `ord` 2, -2 and `\"nuc\"`, which are the largest, the smallest and the sum of the singular values; they fail through `needsSingularValues` in `linalg.nim` until then, and their cases go in `MATRIX_NORMS` of tools/reference.py.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "qr-eigenvalues-and-singular-values",
+          "pr": "221"
         },
         {
           "id": "linalg-beyond",

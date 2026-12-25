@@ -585,6 +585,47 @@ product of vectors of three numbers, and `matrixPower` multiplies a square table
 example "matrix/products"
 
 say """
+## Decompositions
+
+A decomposition writes a table as a product of simpler ones. The singular value decomposition, `svd`, writes any table as a
+turn, a stretch along the axes and another turn; the stretches, `S`, are its singular values, the largest first. The names of the
+parts are the standard's, capitals included.
+"""
+
+example "decompositions/svd"
+
+say """
+`eigh` is for a symmetric table: its eigenvalues, the smallest first, and its eigenvectors, one in each column. The table
+times a column is that column times its value, so the second line is all zeros.
+"""
+
+example "decompositions/eigh"
+
+say """
+**A vector may point either way.** A column of `eigenvectors` times -1 is as right as the column, and NumPy, another
+processor or the next version of nimarray may give the other one. What does not change is what the decomposition says: the
+parts give the table back. So a program compares that, or the vectors without their signs:
+"""
+
+example "decompositions/signs"
+
+say """
+`qr` writes a table as `Q`, whose columns have length one and stand at right angles, times `R`, a triangle. Here too a column
+of `Q` and its row of `R` may change sign together.
+"""
+
+example "decompositions/qr"
+
+say """
+Two functions stand on the singular values: `matrixRank`, how many of them are not nothing, and `pinv`, the nearest thing
+to an inverse that a table of any shape has. `eigvalsh` and `svdvals` give the values alone, which is faster.
+"""
+
+example "decompositions/rank"
+
+say """
+These are plain Nim, the same on every backend and in a browser. The [Benchmark](../benchmark/#decompositions) has how long they take beside NumPy.
+
 ## What an array holds: dtypes
 
 Every item of an array has the same type, its dtype, and arithmetic happens in that type. A
@@ -1018,8 +1059,7 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- The linear algebra that needs a decomposition (`linalg.solve`, `inv`, `svd` and the rest); products,
-  diagonals and norms are here.
+- The rest of linear algebra: `solve`, `inv`, `det`, `cholesky`, and the eigenvalues of a table that is not symmetric.
 - Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make

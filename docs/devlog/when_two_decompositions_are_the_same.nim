@@ -300,6 +300,8 @@ So we leave the sign alone, and say so in the documentation of the functions. sc
 
 nbNote("""
 Decision [0092](../../decisions/#0092-a-decomposition-is-judged-by-what-it-must-satisfy) is proposed: how a decomposition is judged, and that nimarray does not fix the sign. The first part is about how we work. The second is what a user sees, and is easy to add later and hard to take away, so nothing waits for the answer.
+
+**Pietro's answer** (25 December 2026): leave it as it falls. The record is accepted, and [`qr`, `eigh` and `svd`](../qr-eigenvalues-and-singular-values/) say so in their documentation.
 """, nkQuestion, "For Pietro: is it fine to leave the sign as it falls?")
 
 nbText: &"""

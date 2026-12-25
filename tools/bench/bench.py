@@ -335,6 +335,21 @@ def product(n):
     put({"cross(s[_, 0 .. 2], r[_, 0 .. 2])": lambda: np.linalg.cross(s[:, :3], r[:, :3])}, 3 * n)
 
 
+def decompositions(n):
+    rng = np.random.RandomState(1)
+    s = rng.uniform(0.5, 2.0, n * n).reshape(n, n)
+    h = s + s.T
+    put({
+        "qr(s)": lambda: np.abs(np.linalg.qr(s).R),
+        "eigh(h)": lambda: np.linalg.eigh(h).eigenvalues,
+        "eigvalsh(h)": lambda: np.linalg.eigvalsh(h),
+        "svd(s)": lambda: np.linalg.svd(s).S,
+        "svdvals(s)": lambda: np.linalg.svdvals(s),
+        "pinv(s)": lambda: np.linalg.pinv(s, rtol=None),
+        "matrixRank(s)": lambda: np.linalg.matrix_rank(s),
+    }, n**3)
+
+
 def calls(n):
     rng = np.random.RandomState(1)
     t = rng.uniform(0.5, 2.0, 12).reshape(3, 4)

@@ -1,7 +1,7 @@
 ---
 title: A decomposition is judged by what it must satisfy
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-25
 touches: what a user types
 look: Whether nimarray leaves the sign of an eigenvector as it falls, as NumPy does. The other way is to fix it inside, as scikit-learn's svd_flip does afterwards.
