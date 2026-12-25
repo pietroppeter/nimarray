@@ -1,0 +1,20 @@
+# The calculation of the post with Rust's ndarray and no standard library: what cargo is told.
+[package]
+name="nd"
+version="0.1.0"
+edition="2021"
+[dependencies]
+ndarray={version="0.17",default-features=false}
+cortex-m-rt="0.7"
+cortex-m-semihosting="0.5"
+embedded-alloc="0.6"
+cortex-m={version="0.7",features=["critical-section-single-core"]}
+[profile.release]
+opt-level="s"
+lto=true
+panic="abort"
+codegen-units=1
+debug=false
+
+[features]
+arr=[]

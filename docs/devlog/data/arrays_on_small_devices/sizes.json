@@ -1,0 +1,14 @@
+{
+  "about": "What measure.sh printed on 25 December 2026: bytes of code and constants of each program. The four small programs are for a Cortex-M4F, the firmwares for a Cortex-M7, with gcc 13.2.1 (-Os) and rustc 1.100.1 (opt-level s, lto).",
+  "programs": {"dsp": 644, "still": 1668, "rust_alone": 1440, "ndarray": 8672, "burn": 276616},
+  "nimarray": {"about": "Measured by the step *nimarray on a Playdate*: the same calculation for a Cortex-M7, --opt:size, at commit 883af4e (0.1.2 with the CPU backend split in files). The build with float32 alone is an experiment of that step, not a switch of the library.", "every_dtype": 379636, "float32": 139644, "nim_alone": 12600},
+  "firmware": {"alone": 243944, "one_axis": 319592, "two_axes": 361196, "four_axes": 406228, "few": 262664, "one_function": 249880},
+  "versions": {"ndarray": "0.17.2", "burn": "0.22.1"},
+  "commits": {
+    "v923z/micropython-ulab": "3b56168", "micropython/micropython": "1befe93",
+    "ARM-software/CMSIS-DSP": "6c27d38", "ARM-software/CMSIS_6": "840f74e", "ARM-software/CMSIS-NN": "8101bfd",
+    "tensorflow/tflite-micro": "0afb624", "pytorch/executorch": "06870ff", "tracel-ai/burn": "696b17b",
+    "rust-ndarray/ndarray": "53df84a", "dimforge/nalgebra": "3142794", "sipeed/TinyMaix": "0532ece"
+  },
+  "ulab_switches": 179
+}
