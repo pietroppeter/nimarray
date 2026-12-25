@@ -19,6 +19,8 @@ proc readBench*(path: string): Bench = Bench(data: parseFile(path))
 
 proc label*(b: Bench): string = b.data["label"].getStr   ## the name of its machine
 
+proc ran*(b: Bench; program: string): bool = b.data["times"].hasKey(program)   ## whether the run has this program
+
 proc has*(b: Bench; program, group, name: string; size: int): bool =
   b.data["times"]{program, group, name, $size} != nil
 

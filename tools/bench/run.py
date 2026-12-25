@@ -9,7 +9,7 @@ runs them one after the other, never two at once: for each size and group every 
 is repeated `--passes` times, so that a slow minute of the machine is nobody's. The fastest round of all counts. It
 stops when nimarray and NumPy give different answers. Run it by hand on a quiet machine, a laptop on its charger.
 `--with arraymancer` adds the Arraymancer backend: the same bench.nim, where an array that names no backend is
-Arraymancer's (tools/arraymancer.sh fetches it). It goes to a file of its own (--out), not to the page's.
+Arraymancer's (tools/arraymancer.sh fetches it). The page shows it when the file has it.
 Linux or macOS; needs Nim, Nimony, Node and uv. Not run in CI."""
 import argparse
 import datetime

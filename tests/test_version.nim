@@ -2,4 +2,4 @@
 import std/assertions
 import nimarray
 
-assert nimarrayVersion == "0.1.1"
+assert nimarrayVersion == "0.1.2"
