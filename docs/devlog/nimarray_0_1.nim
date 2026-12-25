@@ -107,7 +107,7 @@ In these files `{.raises: ArrayError.}` and `{.canFail.}` are there for Nimony; 
 
 **References**
 
-- The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html), 2005. The changing weather is his idea too. Taking it from a text is ours.
+- The model: Clifford A. Reiter, [*A Local Cellular Model for Snow Crystal Growth*](https://www.patarnott.com/pdf/SnowCrystalGrowth.pdf), 2005. The changing weather is his idea too. Taking it from a text is ours.
 - How crystals fall: Masahiro Kajikawa, [*Observations of the Falling Motion of Plate-Like Snow Crystals, Part I*](https://www.jstage.jst.go.jp/article/jmsj1965/70/1/70_1_1/_article/-char/en), 1992. The speeds are in its section 3.3, the ways to fall in 3.1.
 - The noise: Ken Perlin, [*Improving Noise*](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), 2002. The smooth way from one slope to the next is the curve of its section 3, 6t⁵ − 15t⁴ + 10t³, which starts and ends without a jolt.
 """
@@ -502,7 +502,7 @@ And if you grow a snowflake you like, pass its text on: it grows the same one fo
 nbText: &"""
 ## Sources
 
-- Clifford A. Reiter, *A local cellular model for snow crystal growth*, Chaos, Solitons & Fractals 23, 2005: [the preprint](https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf) and
+- Clifford A. Reiter, *A local cellular model for snow crystal growth*, Chaos, Solitons & Fractals 23, 2005: [the article](https://www.patarnott.com/pdf/SnowCrystalGrowth.pdf) and
   [its pictures](https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html). Our edge is a hexagon, his is a circle.
 - NumPy {pin.numpy}, asked for the same crystals (`numpy_flake.py`).
 - The Nim forum, [the thread on yammy](https://forum.nim-lang.org/t/14343), read on 25 December 2026.
