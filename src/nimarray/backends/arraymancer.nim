@@ -492,6 +492,7 @@ template mappedPairs(R: typedesc; t, u: untyped; body: untyped) =
   return r
 
 proc floatsMapped[T: SomeFloat](op: UnaryOp; t: Tensor[T]): Tensor[T] {.canFail.} =
+  perFloatShort(op): mapped(T, t, T(unaryFloat(theOp, float(x))))
   perFloatFunction(op): mapped(T, t, T(unaryFloat(theOp, float(x))))
   perFloatTrigonometry(op): mapped(T, t, T(unaryFloat(theOp, float(x))))
   perFloatLogarithm(op): mapped(T, t, T(unaryFloat(theOp, float(x))))

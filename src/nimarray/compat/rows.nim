@@ -90,6 +90,10 @@ else:
     ## ```
     result = (if s.len == 0: cast[ptr UncheckedArray[T]](nowhere) else: cast[ptr UncheckedArray[T]](addr s[0]))
 
+when not defined(js):
+  proc asBytes*(r: Row[bool]): Row[uint8] {.inline.} = cast[Row[uint8]](r)
+    ## A row of bools as the bytes they are, 1 for true and 0 for false.
+
 func staysInside*(len, first, n, step: int): bool =
   ## Whether a run of `n` items from `first`, `step` apart, stays in a row of `len` numbers: one
   ## question for a whole run, in place of one for each item. Between its two ends a run cannot
