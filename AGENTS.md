@@ -250,6 +250,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What `nim js` copies.** `result = f(x)` copies the seq or the object `f` has just made, field by field; so does an `if`
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there.
+- **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
+  the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
+- **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
+  gcc does not negate bools many at a time: read them with `asBytes`. Time a loop with gcc and with clang, a Mac's compiler: the loop for `max` that is good for one is bad for the other.
 - **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
   product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,

@@ -29,7 +29,7 @@ proc power*(x, y: float): float {.inline.} =
 proc hasMinus*(x: float): bool {.inline.} =
   ## Whether there is a minus in front of `x`, also of a zero. Of a NaN, never, whatever its sign:
   ## two processors give the same NaN different ones.
-  when defined(js): result = x < 0.0 or (x == 0.0 and 1.0 / x < 0.0)
+  when defined(js): result = (if x == 0.0: 1.0 / x < 0.0 else: x < 0.0)
   else:
     # both questions are asked of every number, as bytes, so that a loop has nothing to jump over
     result = (uint8(x == x) and uint8(copySign(1.0, x) < 0.0)) == 1'u8
