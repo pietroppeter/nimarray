@@ -1116,7 +1116,7 @@
           "id": "gpu-first",
           "kind": "build",
           "title": "A first backend on a GPU, as small as it can be",
-          "what": "Proposed by the post A GPU for nimarray: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro may prefer MLX, for speed on a Mac: the question is in the post, and the phase's plan takes the answer.",
+          "what": "Proposed by the post A GPU for nimarray: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
           "done_when": "The conformance test passes for what the backend says it has, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), and a post shows from which size it is faster than the CPU backend.",
           "needs": ["gpu-research"],
           "status": "planned"
@@ -2009,7 +2009,9 @@
        "title": "A planet lost, and found with least squares",
        "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "owner": "Find a lost planet with least squares",
+       "status": "started",
+       "beside": "4"
       },
       {
        "id": "side-sand-on-a-plate",
@@ -2087,7 +2089,8 @@
        "title": "Roots that fly",
        "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "status": "started",
+       "owner": "Watch the roots of a polynomial fly"
       },
       {
        "id": "side-circles-that-draw",
