@@ -890,7 +890,9 @@
           "title": "A table on its side, times a vector",
           "what": "Found by the step What other backends changed for SciPy and scikit-learn: scikit-learn's LogisticRegression on nimarray takes about three times as long as on NumPy at 100,000 rows of 20, and most of the difference is one product, `X.T @ g`, a tall table turned on its side times a vector: about 12 times slower than NumPy's on one thread, where `X @ w` is about 1.4 times. The likely reason is that the loop goes along the rows of the turned table, which jump in memory; the same additions can be made in the order the numbers lie. Arraymancer does not help, since its backend gives thin products to nimarray's loop. A matrix product as wide as the processor keeps today's loop for thin products, so it does not cover this. The checks are docs/devlog/data/what_a_backend_brings/same_path.py and thin.py.",
           "done_when": "Both `X @ w` and `X.T @ g` are timed before and after on C and in JavaScript, the referee finds the same bits, and the fit is timed again.",
-          "status": "started",
+          "status": "done",
+          "post": "a-table-times-a-vector",
+          "pr": "222",
           "owner": "Speed up table times vector"
         },
         {
