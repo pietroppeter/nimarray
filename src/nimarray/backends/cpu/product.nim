@@ -10,6 +10,17 @@ when not defined(js) and not defined(nimony):
   # square roots at a time. No value changes.
   {.localPassC: "-fno-math-errno -fno-trapping-math".}
 
+const wideHere* = defined(amd64) and (defined(gcc) or defined(clang)) and not defined(js) and not defined(nimony) and
+                 not defined(nimarrayPlainProduct)
+  ## Whether the product of two tables can go in blocks with a kernel as wide as the processor (`wide.nim`).
+when wideHere:
+  import wide
+  export wide.wideLanes, wide.setWideLanes
+
+const wideFrom {.intdefine.} = 1728
+  ## From this many multiplications on, a product of two tables goes in blocks (measured: the post A product as wide
+  ## as the processor).
+
 const fewColumns = (when defined(js): 16 else: 6)
   ## Up to this many columns on the right, a product keeps a sum for each item (`sumsOfRows`), if it has `enoughRows`.
   ## With more, a C compiler does better by taking the items of a row several at a time, which a browser's engine
@@ -281,7 +292,12 @@ proc rowsMultiplied*[T: Plain](p: MatPlan; x, y, z: Row[T]; none: T) =
     if all and m == 1 and p.xr == 1 and p.n >= 8: sumsTogether(p, t, x, y, z, none)
     elif m == 1 or (all and few and p.xc == 1): sumsOfRows(p, t, x, y, z, none)
     elif all and few and p.xr == 1 and p.n >= 8: turned(p, t, x, y, z, none)
-    else: rowsTogether(p, t, t * p.n * m, x, y, z, none)
+    else:
+      when wideHere and (T is float64 or T is float32):
+        if p.n >= wideTall() and p.k >= 2 and p.n * p.k * m >= wideFrom:
+          wideProduct(p.n, p.k, m, x, p.xs[t], p.xr, p.xc, y, p.ys[t], p.yr, p.yc, z, t * p.n * m)
+        else: rowsTogether(p, t, t * p.n * m, x, y, z, none)
+      else: rowsTogether(p, t, t * p.n * m, x, y, z, none)
     t = t + 1
 
 proc complexMatmul*(p: MatPlan; x, y, o: Buffer) =

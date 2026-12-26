@@ -137,6 +137,24 @@ proc everyOther(rng: RandomState; dtype: DType; backend: Backend) {.canFail.} =
   assert same(sum(gaps, 0), sum(gaps.T, 1))
   assert same(gaps + 1, copy(gaps) + 1)
 
+proc wide(rng: RandomState; dtype: DType; n, k, m: int; backend: Backend) {.canFail.} =
+  ## A table times a table, which goes in blocks of 256 steps and 96 rows where the processor has wide registers, a
+  ## tile of 6 by 8 or of 12 by 16 items at a time. Each product is made again in ways that cut the work
+  ## differently: column by column and row by row, which are thin products with loops of their own, the other way
+  ## round, with copies, and in two halves of the steps.
+  let y = draw(rng, dtype, @[k, m], backend)
+  let lying = draw(rng, dtype, @[m, k], backend).T
+  for left in [draw(rng, dtype, @[n, k], backend), draw(rng, dtype, @[k, n], backend).T,
+               draw(rng, dtype, @[n, 2 * k + 1], backend)[_, 1 .. _ | 2]]:
+    for right in [y, lying]:
+      let whole = left ∙ right
+      assert same(whole, copy(left) ∙ copy(right)) and same(whole, (right.T ∙ left.T).T)
+      assert same(flip(whole, 0), flip(left, 0) ∙ right) and same(flip(whole, 1), left ∙ flip(right, 1))
+      for c in [0, m div 2, m - 1]: assert same(whole[_, c], left ∙ right[_, c])
+      for r in [0, n div 2, n - 1]: assert same(whole[r], left[r] ∙ right)
+      let half = k div 2
+      assert same(whole, astype(left[_, 0 .. half - 1] ∙ right[0 .. half - 1] + left[_, half .. _] ∙ right[half .. _], dtype))
+
 proc main() {.canFail.} =
   let rng = randomState(1979)
   for backend in Backend:
@@ -154,6 +172,10 @@ proc main() {.canFail.} =
       thin(rng, dtype, 1031, 9, 6, backend)           # a table on its side goes 1024 sums at a time
       thin(rng, dtype, 2055, 2, 7, backend)
       thin(rng, dtype, 70, 12, 4, backend)
+      # around a tile (6 and 12 rows, 8 and 16 columns), a block of rows (96) and a block of steps (256)
+      for shape in [[11, 3, 7], [12, 2, 12], [13, 5, 17], [25, 7, 33], [48, 3, 12], [49, 4, 31], [97, 2, 9]]:
+        wide(rng, dtype, shape[0], shape[1], shape[2], backend)
+      wide(rng, dtype, 50, 258, 19, backend)
       everyOther(rng, dtype, backend)
 
 when failuresCanBeCaught:
