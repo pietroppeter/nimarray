@@ -1,6 +1,6 @@
 ## devlog: 26 Dec 2026 03:47 research.18 | Array libraries in JavaScript | There are many, and they work in three ways: views over a typed array in plain JavaScript, arrays that live inside WebAssembly, and handles to memory on a graphics card. How each is made, which projects depend on it, ten of them timed beside nimarray, and which one to wrap as a backend.
 ## kind: research
-import std/[json, os, strformat, strutils, tables, algorithm, sequtils]
+import std/[json, os, strformat, strutils, tables, algorithm, sequtils, math]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
