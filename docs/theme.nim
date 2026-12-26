@@ -571,6 +571,35 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-crank path { stroke: var(--neutral-8); stroke-width: 9; stroke-linecap: round; }
 .app-crank g circle { fill: var(--primary); stroke: none; }
 .app-crank path + circle, .app-crank g + circle { fill: var(--primary); stroke: none; }
+/* two drums (the post Two drums that sound the same): purple is up, blue is down, a wall is ink */
+svg.drum { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.drum-skin { fill: var(--surface); stroke: none; }
+.drum-edge { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.drum-fold { fill: none; stroke: var(--neutral-5); stroke-width: 1; stroke-dasharray: 3 3; }
+.drum-up { fill: var(--primary); } .drum-down { fill: var(--secondary); }
+.drum-tile { fill: var(--primary); fill-opacity: 0; } .drum-tile.drum-below { fill: var(--secondary); }
+.drum-pull { stroke: var(--secondary); stroke-width: 3; }
+.drum-point { fill: var(--secondary); }
+.drum text { fill: var(--ink); font: 500 11px var(--display); }
+.drum .drum-name { font-weight: 600; font-size: 12px; }
+.drum .drum-number { font: 600 14px var(--mono); }
+.drum .drum-sum { font: 600 10.5px var(--mono); }
+.drum .drum-index { font: 600 11px var(--mono); fill: var(--paper); }
+.drum .drum-small { font-size: 10px; fill: var(--neutral-8); }
+.drum-bar { fill: var(--neutral-8); } .drum-axis { stroke: var(--neutral-6); stroke-width: 1; }
+.drum-mark { fill: none; stroke: var(--ink); stroke-width: 2; }
+.drum-hit { cursor: pointer; touch-action: manipulation; }
+.surface { stroke: var(--paper); stroke-width: .5; stroke-linejoin: round; }
+.surface-0 { fill: color-mix(in oklab, var(--primary) 0%, var(--secondary)); }
+.surface-1 { fill: color-mix(in oklab, var(--primary) 11%, var(--secondary)); }
+.surface-2 { fill: color-mix(in oklab, var(--primary) 22%, var(--secondary)); }
+.surface-3 { fill: color-mix(in oklab, var(--primary) 33%, var(--secondary)); }
+.surface-4 { fill: color-mix(in oklab, var(--primary) 44%, var(--secondary)); }
+.surface-5 { fill: color-mix(in oklab, var(--primary) 55%, var(--secondary)); }
+.surface-6 { fill: color-mix(in oklab, var(--primary) 66%, var(--secondary)); }
+.surface-7 { fill: color-mix(in oklab, var(--primary) 77%, var(--secondary)); }
+.surface-8 { fill: color-mix(in oklab, var(--primary) 88%, var(--secondary)); }
+.surface-9 { fill: color-mix(in oklab, var(--primary) 99%, var(--secondary)); }
 /* snow crystals (the post How snow crystals grow): a round window on the night, the same in both modes, as a photograph */
 svg.snow { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
 .snow-sky { fill: var(--photo-dark); }
