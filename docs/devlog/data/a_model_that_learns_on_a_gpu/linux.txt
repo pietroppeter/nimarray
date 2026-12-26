@@ -1,0 +1,57 @@
+regression | 1000 | 32 | 2 | cpu float32 | 0.66 | 9 | 0 | 0 | 0
+regression | 1000 | 32 | 2 | cpu float64 | 0.66 | 9 | 0 | 0 | 0
+regression | 1000 | 32 | 2 | gpu float32 | 10.81 | 9 | 15 | 163 | 6
+regression | 1000 | 32 | 2 | gpu float32, the trip too | 12.78 | 9 | 16 | 163 | 6
+pca | 1000 | 32 | 0 | cpu float32 | 0.18 | 8 | 0 | 0 | 0
+pca | 1000 | 32 | 0 | gpu float32 | 2.18 | 8 | 6 | 16 | 3
+regression | 1000 | 32 | 8 | cpu float32 | 3.99 | 17 | 0 | 0 | 0
+regression | 1000 | 32 | 8 | cpu float64 | 4.23 | 17 | 0 | 0 | 0
+regression | 1000 | 32 | 8 | gpu float32 | 43.24 | 17 | 24 | 414 | 6
+regression | 1000 | 32 | 8 | gpu float32, the trip too | 38.70 | 17 | 25 | 414 | 6
+regression | 1000 | 256 | 2 | cpu float32 | 3.07 | 15 | 0 | 0 | 0
+regression | 1000 | 256 | 2 | cpu float64 | 3.83 | 15 | 0 | 0 | 0
+regression | 1000 | 256 | 2 | gpu float32 | 26.37 | 15 | 21 | 269 | 6
+regression | 1000 | 256 | 2 | gpu float32, the trip too | 26.37 | 15 | 22 | 269 | 6
+pca | 1000 | 256 | 0 | cpu float32 | 174.22 | 8 | 0 | 0 | 0
+pca | 1000 | 256 | 0 | gpu float32 | 220.72 | 8 | 5 | 16 | 3
+regression | 10000 | 32 | 2 | cpu float32 | 6.53 | 10 | 0 | 0 | 0
+regression | 10000 | 32 | 2 | cpu float64 | 9.32 | 10 | 0 | 0 | 0
+regression | 10000 | 32 | 2 | gpu float32 | 25.73 | 10 | 17 | 217 | 6
+regression | 10000 | 32 | 2 | gpu float32, the trip too | 25.13 | 10 | 18 | 217 | 6
+pca | 10000 | 32 | 0 | cpu float32 | 1.18 | 8 | 0 | 0 | 0
+pca | 10000 | 32 | 0 | gpu float32 | 3.77 | 8 | 6 | 18 | 3
+regression | 10000 | 32 | 8 | cpu float32 | 27.89 | 15 | 0 | 0 | 0
+regression | 10000 | 32 | 8 | cpu float64 | 33.46 | 15 | 0 | 0 | 0
+regression | 10000 | 32 | 8 | gpu float32 | 87.32 | 15 | 21 | 383 | 6
+regression | 10000 | 32 | 8 | gpu float32, the trip too | 88.16 | 15 | 22 | 383 | 6
+regression | 10000 | 256 | 2 | cpu float32 | 22.93 | 12 | 0 | 0 | 0
+regression | 10000 | 256 | 2 | cpu float64 | 32.56 | 12 | 0 | 0 | 0
+regression | 10000 | 256 | 2 | gpu float32 | 53.70 | 12 | 18 | 248 | 6
+regression | 10000 | 256 | 2 | gpu float32, the trip too | 61.99 | 12 | 19 | 248 | 6
+pca | 10000 | 256 | 0 | cpu float32 | 36.84 | 8 | 0 | 0 | 0
+pca | 10000 | 256 | 0 | gpu float32 | 91.27 | 8 | 6 | 19 | 3
+regression | 100000 | 32 | 2 | cpu float32 | 54.53 | 10 | 0 | 0 | 0
+regression | 100000 | 32 | 2 | cpu float64 | 67.84 | 10 | 0 | 0 | 0
+regression | 100000 | 32 | 2 | gpu float32 | 92.82 | 10 | 22 | 234 | 6
+regression | 100000 | 32 | 2 | gpu float32, the trip too | 87.95 | 10 | 22 | 234 | 6
+pca | 100000 | 32 | 0 | cpu float32 | 7.11 | 8 | 0 | 0 | 0
+pca | 100000 | 32 | 0 | gpu float32 | 22.92 | 8 | 6 | 21 | 3
+regression | 100000 | 32 | 8 | cpu float32 | 453.90 | 15 | 0 | 0 | 0
+regression | 100000 | 32 | 8 | cpu float64 | 496.22 | 15 | 0 | 0 | 0
+regression | 100000 | 32 | 8 | gpu float32 | 733.01 | 15 | 28 | 458 | 6
+regression | 100000 | 32 | 8 | gpu float32, the trip too | 756.56 | 15 | 28 | 458 | 6
+regression | 100000 | 256 | 2 | cpu float32 | 526.59 | 13 | 0 | 0 | 0
+regression | 100000 | 256 | 2 | cpu float64 | 878.55 | 13 | 0 | 0 | 0
+regression | 100000 | 256 | 2 | gpu float32 | 431.06 | 13 | 25 | 308 | 6
+regression | 100000 | 256 | 2 | gpu float32, the trip too | 459.47 | 13 | 25 | 308 | 6
+pca | 100000 | 256 | 0 | cpu float32 | 229.12 | 8 | 0 | 0 | 0
+pca | 100000 | 256 | 0 | gpu float32 | 601.64 | 8 | 6 | 20 | 3
+regression | 1000000 | 32 | 2 | cpu float32 | 777.62 | 9 | 0 | 0 | 0
+regression | 1000000 | 32 | 2 | gpu float32 | 689.88 | 9 | 21 | 214 | 6
+regression | 1000000 | 32 | 2 | gpu float32, the trip too | 816.39 | 9 | 21 | 214 | 6
+pca | 1000000 | 32 | 0 | cpu float32 | 119.19 | 8 | 0 | 0 | 0
+pca | 1000000 | 32 | 0 | gpu float32 | 177.76 | 8 | 6 | 21 | 3
+regression | 1000000 | 32 | 8 | cpu float32 | 3898.59 | 15 | 0 | 0 | 0
+regression | 1000000 | 32 | 8 | gpu float32 | 6056.45 | 15 | 28 | 458 | 6
+regression | 1000000 | 32 | 8 | gpu float32, the trip too | 6206.88 | 15 | 28 | 458 | 6
+llvmpipe (LLVM 20.1.2, 256 bits), through Vulkan

@@ -1,0 +1,28 @@
+# The workflow that ran the programs of this folder on GitHub's Mac, on 26 December 2026. It was removed after the trial.
+name: Fits on a GPU
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  fits:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          mkdir -p ~/.local/nim
+          curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-macosx_arm64.tar.xz"
+          tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
+          export PATH="$HOME/.local/nim/bin:$PATH"
+          D=docs/devlog/data/a_model_that_learns_on_a_gpu
+          mkdir -p build/fits
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install numpy scipy scikit-learn==1.10.0 torch
+          sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:fits $D/fits.nim
+          for run in 1 2; do echo "===== begin $run"; ./fits; SCIPY_ARRAY_API=1 /tmp/v/bin/python $D/sklearns.py; done
+          # the same program with the library and the examples as they were before this step
+          git worktree add -q old 75964ceee91e62c9d12f680e7af62da9428b41a4
+          mkdir -p old/$D; cp $D/fits.nim old/$D/; ln -s "$PWD/deps" old/deps
+          cd old; sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:fits $D/fits.nim
+          for run in 1 2; do echo "===== before $run"; ./fits; done
+          echo "===== end"

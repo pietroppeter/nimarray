@@ -1,10 +1,8 @@
 ---
 title: In a page, the heavy loops come along in WebAssembly
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what stays inside
-look: "narry gets no WebAssembly backend. The CPU backend of a page carries a file of 1.5 KB with the matrix product and the sort, and a program changes nothing. The other way is a backend whose arrays live in WebAssembly: `exp` and additions become faster too, but a page that computes without a pause can run out of memory."
 ---
 
 ## Context

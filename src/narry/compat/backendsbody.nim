@@ -140,6 +140,11 @@ request(code, list, "loadAt(v: Values; b: Backend): Array {.canFail.}", "b", "",
 request(code, list, "valuesAt(a: Array): Values {.canFail.}", "a.bk", "", "hand(result, valuesOn(a.$f))", "")
 request(code, list, "copyAt(a: Array): Array {.canFail.}", "a.bk", "",
   "let made = copyOn(a.$f)\nresult = Array(bk: $K, $f: made)", "")
+# between a backend and the CPU backend: straight, when the backend's module says how, or else through `Values`
+request(code, list, "toCpuAt(a: Array): Array {.canFail.}", "a.bk", "",
+  "when declared($fFromCpu):\n  let made = $fToCpu(a.$f)\n  result = Array(bk: bkCpu, cpu: made)\nelse: result = loadAt(valuesAt(a), bkCpu)", "")
+request(code, list, "fromCpuAt(a: Array; b: Backend): Array {.canFail.}", "b", "",
+  "when declared($fFromCpu):\n  let made = $fFromCpu(a.cpu)\n  result = Array(bk: $K, $f: made)\nelse: result = loadAt(valuesAt(a), $K)", "")
 request(code, list, "filledAt(dtype: DType; shape: seq[int]; s: Scalar; b: Backend): Array {.canFail.}", "b", "",
   "result = Array(bk: $K, $f: empty$T())\nfillOn(result.$f, dtype, shape, s)", "")
 

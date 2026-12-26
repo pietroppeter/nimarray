@@ -1,10 +1,8 @@
 ---
 title: On a GPU a product is made in blocks, and a long one in pieces
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what stays inside
-look: "A product with a small answer and a long way to go, such as `X.T ∙ e` of a fit with 100,000 rows, adds its numbers in pieces of 512. The last digits are not those of adding from the first to the last: they are nearer to the exact answer. It is the same exchange as for a long sum, to which Pietro said yes. The other way is to keep the order, and be about ten times slower there."
 ---
 
 ## Context

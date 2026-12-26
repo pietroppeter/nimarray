@@ -40,8 +40,9 @@ proc converged*(m: FittedLogisticRegression): bool = m.why == slope or m.why == 
 
 # ---- the loss
 
-proc lossAndSlope(X, Y, w: Array; s: LogisticRegression): (float, Array) {.raises: ArrayError.} =
-  ## How surprised the coefficients `w` are by the classes, plus the penalty, and the slope. `Y` has a 1 where a row
+proc slopesAndLoss(X, Y, w: Array; s: LogisticRegression): Array {.raises: ArrayError.} =
+  ## How surprised the coefficients `w` are by the classes, plus the penalty: the slope along each of them, and the loss
+  ## itself last. In one array, because on a GPU each array that is read is a wait. `Y` has a 1 where a row
   ## is of a class; `w` has a row for each column of `Y`, the intercept last.
   let n = float(shape(X)[0])
   let d = shape(X)[1]
@@ -57,7 +58,7 @@ proc lossAndSlope(X, Y, w: Array; s: LogisticRegression): (float, Array) {.raise
   var slopes = (off.T ∙ X + s.alpha * coef) / n
   if s.fitIntercept:
     slopes = concat([slopes, sum(off, axis = 0, keepdims = true).T / n], axis = 1)
-  result = (toFloat(value), slopes)
+  result = concat([reshape(slopes, [-1]), reshape(value, [1])])
 
 # ---- learning
 
@@ -71,28 +72,29 @@ proc fit*(s: LogisticRegression; X, y: Array): FittedLogisticRegression {.raises
   if ndim(y) != 1: fail("y has " & $ndim(y) & " axes, and must have one: a class for each row")
   if shape(y)[0] != shape(X)[0]: fail("X has " & $shape(X)[0] & " rows, and y has " & $shape(y)[0] & " classes")
   if isdtype(dtype(y), "real floating") and not toBool(all(y == round(y))): fail("y has fractions: these are not classes")
-  let labels = uniqueInverse(y)
-  let found = shape(labels.values)[0]
+  let classes = uniqueValues(y)
+  let found = shape(classes)[0]
   if found < 2: fail("y must have two classes or more, and has " & $found)
   let rows = astype(X, floatOf(X))
   # a column for each class, with a 1 in the rows of that class; two classes need only one, the second's
   let first = if found == 2: 1 else: 0
-  let Y = astype(expandDims(labels.inverseIndices, axis = 1) == arange(first, found, like = labels.inverseIndices), dtype(rows))
+  let Y = astype(expandDims(y, axis = 1) == classes[first .. _], dtype(rows))
   let d = shape(X)[1]
   let (k, p) = (found - first, if s.fitIntercept: d + 1 else: d)
 
-  var w = lbfgs(zeros(k * p, like = rows), gtol = s.tol, ftol = 64.0 * 2.220446049250313e-16,
+  # the optimiser reads its few numbers all the time, so they stay with the processor; the rows stay where they are
+  var w = lbfgs(zeros(k * p, dtype(rows), bkCpu), gtol = s.tol, ftol = 64.0 * 2.220446049250313e-16,
                 maxiter = s.maxIter, maxls = 50)
   while w.why == walking:
-    let (value, slopes) = lossAndSlope(rows, Y, reshape(w.x, [k, p]), s)
-    w.tell(value, reshape(slopes, [k * p]))
+    let seen = to(slopesAndLoss(rows, Y, to(reshape(w.x, [k, p]), backend(rows)), s), bkCpu)
+    w.tell(toFloat(seen[^1]), seen[0 ..< k * p])
 
-  let learnt = reshape(w.x, [k, p])
+  let learnt = to(reshape(w.x, [k, p]), backend(rows))
   var intercept = zeros(k, like = rows)
   if s.fitIntercept:
     intercept = learnt[_, d]
     if k > 1: intercept = intercept - mean(intercept)      # the same number added to every class changes nothing
-  result = FittedLogisticRegression(settings: s, classes: labels.values, coef: learnt[_, 0 ..< d], intercept: intercept,
+  result = FittedLogisticRegression(settings: s, classes: classes, coef: learnt[_, 0 ..< d], intercept: intercept,
                                     nIter: w.nit, why: w.why)
 
 # ---- answering

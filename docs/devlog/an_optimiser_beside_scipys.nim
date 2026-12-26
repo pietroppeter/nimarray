@@ -104,7 +104,7 @@ The post [How an optimiser stops](../how-an-optimiser-stops/) explains the metho
 `examples/scipy/`, {readFile(repoDir / "examples/scipy/optimize.nim").countLines} lines, plus {readFile(repoDir / "examples/scipy/search.nim").countLines} for the search along a direction. Three of its procedures do the work.
 
 **Which way.** Downhill, corrected by what the last ten steps told about how the ground curves:
-{codeOf("examples/scipy/optimize.nim", "downhill")}
+{codeOf("optimize_that_day.nim", "downhill")}
 Each remembered step is a pair: `s`, the step, and `y`, what it did to the gradient. Their products are kept with them, since every later step asks for them.
 
 `q = q - ...` makes a new array where `q -= ...` would write into the old one. It is on purpose: a backend that records cannot be written to, and this way the same lines
@@ -112,12 +112,12 @@ run on it.
 
 **How far.** The search is given the height and slope along the line and says which length to try. It is plain numbers with no arrays, a port of SciPy's C.
 When it is satisfied, the step is taken; when it has looked twenty times and is not, the walk goes back to where the step began:
-{codeOf("examples/scipy/optimize.nim", "giveUp")}
+{codeOf("optimize_that_day.nim", "giveUp")}
 The draft did not have this part. What an optimiser remembers can be wrong for the ground it has reached. So it forgets everything and tries straight down
 once more, and only if that fails too does it say `stuck`.
 
 **What to do with an answer.** `tell` is the procedure a program calls. It ends with SciPy's rules, in SciPy's order:
-{codeOf("examples/scipy/optimize.nim", "tell")}
+{codeOf("optimize_that_day.nim", "tell")}
 The order matters. A fit that arrives exactly at its last permitted step is *out of steps* for SciPy, and so for scikit-learn, which then warns. The draft had it the other way round, and would
 have disagreed on that one step.
 

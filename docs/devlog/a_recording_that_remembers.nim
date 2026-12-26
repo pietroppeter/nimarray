@@ -210,7 +210,7 @@ A tape has a bad side too. Write one number, read one number, and so on, in an a
 ## What this changes for narry
 
 - The tape has every capability but two: it has no strides to show, and does not write over an operand. A backend on a GPU can start from it.
-- [Decision 0116](../../decisions/#0116-a-backend-that-records-remembers-what-it-computed-and-records-every-write) says all this, and replaces what 0053 and 0058 said about the tape. It is proposed.
+- [Decision 0116](../../decisions/#0116-a-backend-that-records-remembers-what-it-computed-and-records-every-write) says all this, and replaces what 0053 and 0058 said about the tape.
 - The examples may write `w -= step` again: the rule against it is gone from [the page for agents](../../agents/).
 - The next step of the phase that waits for nobody is *What is a right answer in float32?*
 

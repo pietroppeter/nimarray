@@ -219,6 +219,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
     it found a zero of the wrong sign on its first run.
   - **A matrix product has two kernels** (decision 0123): `blockKernel`, and `productKernel`, the plain one, kept as its check (`gpuPlainProducts(true)`). A change to the first runs `products` in `tests/gpu/test_gpu.nim`, on a Mac too, and is timed there with
     `docs/devlog/data/a_product_in_blocks/products.nim`: what wins on the Linux stand-in says nothing about a GPU. A new kernel is tried first on its own, with `gen.py` and `try.c` of that folder.
+  - `to` between this backend and the CPU backend is `gpuToCpu` and `gpuFromCpu`, straight from memory to memory; other pairs of backends go through `Values`.
   - The address of a text's letters is good only while the variable lives: Nimony keeps a short text inside it (`textStart` is a template for that).
   - A new elementwise operation is a line in `formula` there, and an empty text sends it to the processor. A new request is `sent(request(byProcessor(a)))` until it has a kernel.
   - A kernel never reads and writes one room under two names (`writeOver`), is told everything in one row of whole numbers, so that it is compiled once and not for each shape, and cannot fail: what must fail is checked before.
@@ -553,6 +554,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
   no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
   `fitOf` in `tests/answers.nim` fits a regression with scikit-learn's settings.
+- **Rows where the caller put them, the optimiser on `bkCpu`** (decision 0124): the coefficients go to the rows with `to`, and the slopes and the loss come back in one array, so on a GPU a look is one wait (`aFitWaitsOnceALook` in `tests/gpu/test_gpu.nim`). In `float32`, and only there, the walk asks the slopes when the loss cannot tell a small step, so its steps are not always SciPy's.
 - `examples/scikit_learn/pca.nim` and `linear_regression.nim` stand on the decompositions; `checks.nim` has what every model asks of `X` first. A direction may point either way: `pointed` turns it as scikit-learn
   does (`svd_flip`), and only then is it compared with the exact one. The value of an enum of an example must not be the name of a function of the library: on Nimony `full` is then taken for the other.
 - **scikit-learn's own tests** run on our arrays with `bash docs/devlog/data/a_pca_and_a_line/python/again.sh OUT` (a minute; needs uv). All 770 pass; run it after a change to what a function of the standard answers.

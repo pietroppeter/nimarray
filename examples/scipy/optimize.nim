@@ -116,6 +116,15 @@ proc remember(w: var Descent; t, bend: float) {.raises: ArrayError.} =
   w.memory.add Pair(s: t * w.d, y: y, sy: bend, yy: dot(y, y))
   if w.memory.len > w.maxcor: w.memory.delete(0)
 
+proc seen(w: Descent; fun, t, slopeHere: float): float {.raises: ArrayError.} =
+  ## The function at the end of a step of length `t`. With `float32` numbers a step near the bottom changes the function by less than its
+  ## last digits can say, and the search would believe that the ground is flat. The slopes at both ends still know
+  ## how far down it went: the mean of the two, times the length. With `float64` it is what it was told, as in SciPy.
+  result = fun
+  let digits = finfo(dtype(w.x)).eps
+  if digits > 1e-10 and abs(fun - w.fun0) <= 16.0 * digits * max(abs(fun), abs(w.fun0)):
+    result = w.fun0 + t * (w.slope0 + slopeHere) / 2.0
+
 proc tell*(w: var Descent; fun: float; jac: Array) {.raises: ArrayError.} =
   ## At `w.x` the function is `fun` and its gradient `jac`. Either the descent is over (`w.why`), or `w.x` is the
   ## next place to look. `jac` is copied, so the function may write its next gradient over it.
@@ -133,7 +142,8 @@ proc tell*(w: var Descent; fun: float; jac: Array) {.raises: ArrayError.} =
     return
   let t = w.search.t
   let slopeHere = dot(w.jac, w.d)
-  w.search.tell(fun, slopeHere)
+  w.fun = seen(w, fun, t, slopeHere)
+  w.search.tell(w.fun, slopeHere)
   inc w.tries
   if not w.search.done:
     if w.tries >= w.maxls: giveUp(w)
@@ -143,7 +153,7 @@ proc tell*(w: var Descent; fun: float; jac: Array) {.raises: ArrayError.} =
   if w.nit >= w.maxiter: w.why = steps
   elif w.nfev > w.maxfun: w.why = looks
   elif largest(w.jac) <= w.gtol: w.why = slope
-  elif w.fun0 - fun <= w.ftol * max(max(abs(w.fun0), abs(fun)), 1.0): w.why = loss
+  elif w.fun0 - w.fun <= w.ftol * max(max(abs(w.fun0), abs(w.fun)), 1.0): w.why = loss
   else:
     remember(w, t, (slopeHere - w.slope0) * t)
     setOut(w)

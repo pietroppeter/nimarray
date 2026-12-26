@@ -12,7 +12,6 @@ import data/a_logistic_regression_like_scikit_learns/[digits, pictures]
 
 nbInit
 nb.usePost()
-nb.builtWith("examples/scikit_learn/logistic_regression.nim", "The regression, whole.")
 nb.builtWith("examples/scipy/special.nim", "The functions between scores and probabilities.")
 nb.builtWith("tests/test_logistic_regression.nim", "The test beside scikit-learn, on the three targets.")
 nb.builtWith("reference/scikit_learn/logistic_regression.nim", "scikit-learn's answers for the nine fits.")
@@ -93,7 +92,7 @@ are now a module of their own, `examples/scipy/special.nim`:
 The formulas fit in a line. What `largest` does is what makes them safe: `exp(1000)` is too big for a float, so the largest score of a row is subtracted first, which changes no probability.
 
 **Learning** is to look for the coefficients that make the known classes least surprising. The post [Watch a line learn](../watch-a-line-learn/) explains it from the start, with points you can place. Here it is, for any number of classes:
-{codeOf("examples/scikit_learn/logistic_regression.nim", "lossAndSlope")}
+{codeOf("regression_that_day.nim", "lossAndSlope")}
 `surprise` is one number for each row. The last part of `value` is the **penalty**, which grows with the square of the coefficients and keeps them small; `alpha` says how much. The intercept is left out of it, as in scikit-learn.
 
 Two details are there because of what we found before:
@@ -102,7 +101,7 @@ Two details are there because of what we found before:
 - The slope is `off`, how wrong each probability is, carried back to the coefficients by a matrix product. One line serves two classes and ten.
 
 **Fitting** checks what it was given, counts the classes and hands the walk to [the optimiser](../an-optimiser-beside-scipys/):
-{codeOf("examples/scikit_learn/logistic_regression.nim", "fit")}
+{codeOf("regression_that_day.nim", "fit")}
 `uniqueInverse` turns classes such as 10, 20, 30 into 0, 1, 2. Comparing that column with `arange` gives `Y`, a column for each class.
 For two classes, one column is enough. The settings of the optimiser (`ftol`, 50 looks) are the ones scikit-learn passes to SciPy, since other ones would stop somewhere else.
 
@@ -210,7 +209,7 @@ scikit-learn answers {parseFloat(saysAt(2.0)):.4f}, {parseFloat(saysAt(30.0)):.4
 so near 1 that a float cannot tell them apart, the other is 0, and its logarithm minus infinity. It matters to whoever adds up logarithms of probabilities: a single such row makes the sum infinite.
 
 Ours never subtracts from 1. The score of the first class is the second's with the sign changed, so each is computed by itself:
-{codeOf("examples/scikit_learn/logistic_regression.nim", "predictProba", "predictLogProba")}
+{codeOf("regression_that_day.nim", "predictProba", "predictLogProba")}
 
 ## Settings, and what was learnt
 

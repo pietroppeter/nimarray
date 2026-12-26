@@ -673,6 +673,18 @@ proc onCpu(a: GpuArray): CpuArray {.canFail.} =
   let w = a.way
   result = CpuArray(buf: fetched(a.buf.numbers), dt: w.dt, shape: w.shape, strides: w.strides, offset: w.offset, readOnly: true)
 
+proc gpuToCpu*(a: GpuArray): CpuArray {.canFail.} =
+  ## The numbers on the CPU backend, for whoever asked to write as they like. This waits for the GPU.
+  let c = onCpu(a)
+  if a.buf.numbers.here.len == 0 and c.offset == 0 and size(c.shape) == bufferLen(c.buf):      # nobody else has these
+    result = CpuArray(buf: c.buf, dt: c.dt, shape: c.shape, strides: c.strides, offset: 0, readOnly: false)
+  else: result = copy(c)
+
+proc gpuFromCpu*(c: CpuArray): GpuArray {.canFail.} =
+  ## An array of the CPU backend, copied into the GPU's memory.
+  result = sent(c)
+  if result.buf.numbers.here.len > 0: result.buf.numbers.here = @[]      # `sent` may have kept the caller's own buffer, which can be written
+
 proc byProcessor(a: GpuArray): CpuArray {.canFail.} =
   ## The same, for a request that has no kernel.
   countProcessor()

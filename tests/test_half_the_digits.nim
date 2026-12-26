@@ -45,10 +45,14 @@ proc testFits(backend: Backend) {.raises: ArrayError.} =
     let m = logisticRegression(alpha = arg(c, "alpha").floatValue, fitIntercept = arg(c, "intercept").boolValue,
                                tol = arg(c, "tol").floatValue, maxIter = arg(c, "maxSteps").intValue).fit(X, y)
     let new = single(arrayArg(c, "new"), backend)
-    # where the loss is flat for a float32 before the ground is, the fit stops earlier (the post The plan for a GPU)
+    # uneven columns: the loss is flat for a float32 long before the ground is, and scikit-learn stops 3 parts in 1000 from the lowest
+    # point. Ours goes on by the slopes (the post A model that learns on a GPU), as near as it gets with float64
     let flat = c.label == "uneven-columns"
     when defined(showUlps): echo c.label & " " & $m.nIter & " steps, scikit-learn " & $answer(c, "steps").i[0] & ", " & $m.why
-    near(c.label & " coef", m.coef, single(answer(c, "coef"), backend), (if flat: 0.2 else: 1.0e-3))
+    near(c.label & " coef", m.coef, single(answer(c, "coef"), backend), 1.0e-3)
+    if flat:
+      near(c.label & " lowest", m.coef, single(answer(c, "lowestCoef"), backend), 2.0e-4)
+      assert m.why == slope
     near(c.label & " probabilities", m.predictProba(new), single(answer(c, "probabilities"), backend), 1.0e-3)
     assert dtype(m.intercept) == dtFloat32 and dtype(m.predict(new)) == dtype(y)
 
@@ -64,6 +68,11 @@ proc testDirections(backend: Backend) {.raises: ArrayError.} =
     let m = pca().fit(single(arrayArg(c, "X"), backend))
     assert dtype(m.components) == dtFloat32 and dtype(m.mean) == dtFloat32
     near(c.label & " mean", m.mean, single(answer(c, "mean"), backend), 1.0e-5)
+    let wanted = single(answer(c, "explainedVariance"), backend)
+    near(c.label & " spread", m.explainedVariance[0 ..< shape(wanted)[0]], wanted, 1.0e-4)
+    # the directions themselves, beside those of the CPU backend in float32
+    let there = pca().fit(single(arrayArg(c, "X"), bkCpu))
+    near(c.label & " directions", m.components, to(there.components, backend), 1.0e-3)
 
 proc cubic(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = x * x * x - 2 * x - args[0]
 proc valley(x: Array; args: seq[Array]): Array {.raises: ArrayError.} = (x - args[0]) * (x - args[0]) + 2

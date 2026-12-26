@@ -139,6 +139,7 @@ that lists it, and a switch.
 | `emptyTallyArray()` | an array with no item, to load values into |
 | `tallyCapabilities` | a set of `Capability`: the concepts it says it satisfies |
 | `tallyDTypes` | only if it lacks some dtypes: the set of the ones it has |
+| `tallyToCpu(a)`, `tallyFromCpu(c)` | only if it has a quick way to and from a `CpuArray`: `to` uses the two, both or neither, and otherwise goes through `values` and `load` |
 | the requests | the procedures of those concepts, on `TallyArray` |
 
 The module imports the library's modules it needs (`narry/dtypes`, `narry/values`,
@@ -318,6 +319,7 @@ What to know before choosing it:
 - Item by item operations, sums, the largest and the smallest, the matrix product, `concat`, every view and every write are done by the GPU. `sort`, `argsort`, `take`, `argmax`, `cumulativeSum` and a few more
   go back to the processor, and `gpuCounts().byProcessor` counts them.
 - The matrix product is made in blocks, and a long one with a small answer in pieces ([decision 0123](../decisions/#0123-on-a-gpu-a-product-is-made-in-blocks-and-a-long-one-in-pieces); the post [A matrix product in blocks](../devlog/a-product-in-blocks/)). `gpuPlainProducts(true)` gives each number of the answer a worker of its own again.
+- A program that looks at a number after every step waits after every step. The logistic regression of `examples/` keeps its rows on the GPU and its optimiser on `bkCpu`, and waits once for each step (the post [A model that learns on a GPU](../devlog/a-model-that-learns-on-a-gpu/)).
 - A long sum, or a long product, may differ from NumPy's in its last digit, because the GPU adds in another order.
 - Windows is written for (DirectX), and only its functions were tried there.
 

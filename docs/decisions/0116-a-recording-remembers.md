@@ -1,10 +1,8 @@
 ---
 title: A backend that records remembers what it computed, and records every write
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what stays inside
-look: "No word for *compute this now*. A program on a backend that records never says when to compute: what it still holds is kept when the tape runs. The other way is a function like MLX's `eval`, which a loop has to call, and which does nothing on the other backends."
 ---
 
 ## Context

@@ -230,7 +230,7 @@ nbText: """
 nbNote("""
 **No WebAssembly backend.** The CPU backend of a page carries the product and the sort in WebAssembly, for floats, and copies the numbers in and out. The plain loops stay for small arrays, for old browsers, and for pages whose
 security rules forbid WebAssembly (a page with a `Content-Security-Policy` for its scripts must allow it by name). A program asks for nothing: it only gets faster. This is
-[decision 0119](../../decisions/#0119-in-a-page-the-heavy-loops-come-along-in-webassembly), proposed.
+[decision 0119](../../decisions/#0119-in-a-page-the-heavy-loops-come-along-in-webassembly).
 """, nkQuestion, "For Pietro")
 nbText: """
 What this gives up is the rest of figure 2: long formulas and `exp` stay as fast as they are today. The slope of a fit, a table times a vector with an `exp` in the middle, reads each number once or twice, so a copy

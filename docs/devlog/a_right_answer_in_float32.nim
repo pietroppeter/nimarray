@@ -110,7 +110,7 @@ nbText: &"""
 | `expm1` | {numpy["expm1"]:.1f} | | `sqrt` | {numpy["sqrt"]:.1f} |
 | `exp` | {numpy["exp"]:.1f} | | `+ - * /` | {numpy["add"]:.1f} |
 
-So the limits, which are [decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is), proposed:
+So the limits, which are [decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is):
 
 - **4 steps** for exponentials, logarithms, sines, powers and their like.
 - **Half a step**, the nearest number there is, for `+ - * /`, the square root, the remainder and the roundings. Every processor does that.
@@ -335,7 +335,7 @@ The figure is a Nim program compiled to JavaScript: narry's CPU backend gives th
 nbText: &"""
 ## What this changes for narry
 
-- **[Decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is)**, proposed: 4 steps, or half a step for plain arithmetic, on every backend. `tests/test_float32.nim` checks it from today.
+- **[Decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is)**: 4 steps, or half a step for plain arithmetic, on every backend. `tests/test_float32.nim` checks it from today.
 - **The first GPU backend starts from `careful.wgsl`**, and uses the GPU's own functions only where they pass on every machine: `+`, `-`, `*`, `negative` and the roundings.
 - **Tests on Linux are not enough.** Apple's driver found a mistake in `exp` that the other three did not show, so the backend is tested on GitHub's Mac too, and on Windows.
 - A sum on a GPU adds runs of numbers, then two by two.
