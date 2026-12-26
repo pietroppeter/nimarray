@@ -14,13 +14,20 @@ satisfy, and compares only the eigenvalues and singular values. That is also why
 compare the vectors: they change with the processor. The post *When are two decompositions the
 same?* explains the tables. CI never runs this script.
 
+A system of equations has one right answer, but how many of its digits a program can get depends on
+the table. So the files of `solve` and `inv` ask how far the answer, put back, is from what was given, and those of
+`det` and `slogdet` hold the exact determinant, computed with fractions, and `reach`, how far it moves when
+every number of the table moves by one part in one (`exact_det`).
+
 To add a table: a line in one of the functions below, with a label that says what is hard about it.
 """
 from __future__ import annotations
 
+import math
 import os
 import subprocess
 import sys
+from fractions import Fraction
 
 # One processor's instructions, so that the same machine always writes the same file (tools/fits.py).
 SAME = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1",
@@ -195,6 +202,133 @@ def eig_tables() -> dict[str, np.ndarray]:
     }
 
 
+def square_tables() -> dict[str, np.ndarray]:
+    """For what stands on a pivot: a zero where the first one is wanted, rows of very different size, no inverse."""
+    steps = np.array([float(f"1e{3 * k}") for k in range(5)])
+    growth = np.eye(12) - np.tril(np.ones((12, 12)), -1)
+    growth[:, -1] = 1.0
+    c = numbers("system-c", 5, 5) + 1j * numbers("system-c-imag", 5, 5)
+    return {
+        "no-rows": np.zeros((0, 0)),
+        "one-number": np.array([[-4.0]]),
+        "two-by-two": np.array([[1.0, 2.0], [3.0, 4.0]]),
+        "swap": np.array([[0.0, 1.0], [1.0, 0.0]]),
+        "a-tiny-first-number": np.array([[1e-20, 1.0], [1.0, 1.0]]),
+        "ring-of-moves": np.roll(np.eye(7), 1, axis=0),
+        "identity": np.eye(4),
+        "zeros": np.zeros((3, 3)),
+        "two-equal-rows": np.array([[1.0, 2.0, 3.0], [1.0, 2.0, 3.0], [0.0, 1.0, 5.0]]),
+        "whole-numbers-no-inverse": np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]),
+        "hilbert": hilbert(8),
+        "growth": growth,
+        "rows-of-many-sizes": numbers("system-rows", 5, 5) * steps[:, None],
+        "columns-of-many-sizes": numbers("system-columns", 5, 5) * steps,
+        "huge": numbers("system-huge", 5, 5) * 1e300,
+        "tiny": numbers("system-tiny", 5, 5) * 1e-300,
+        "random": numbers("system-random", 12, 12),
+        "wide-enough-for-blocks": numbers("system-blocks", 70, 70),
+        "single-precision": numbers("system-single", 6, 6).astype(np.float32),
+        "complex": c,
+        "complex-single-precision": c.astype(np.complex64),
+        "stack": np.stack([numbers("system-stack", 3, 3), np.eye(3), np.roll(np.eye(3), 1, axis=0)]),
+        "stack-of-none": np.zeros((0, 3, 3)),
+        "one-bad-in-a-stack": np.stack([np.eye(2), np.ones((2, 2))]),
+    }
+
+
+def systems():
+    """Two sides of a system: each table with one column and with several, then the shapes that broadcast."""
+    for label, a in square_tables().items():
+        n = a.shape[-1]
+        b = numbers("sides-" + label, *a.shape[:-1], 3).astype(np.result_type(a.dtype, np.float32))
+        if np.iscomplexobj(a):
+            b = b * (1 + 0.5j)
+        if a.ndim == 2:
+            yield label, a, b[:, 0].astype(a.dtype)
+        yield label + "-three-columns", a, b.astype(a.dtype)
+    a = numbers("sides-one-table", 3, 3)
+    yield "one-table-many-sides", a, numbers("sides-many", 4, 3, 2)
+    yield "many-tables-one-column", np.stack([a, 2 * a, a.T]), numbers("sides-column", 3)
+    yield "many-tables-one-side", np.stack([a, 2 * a, a.T]), numbers("sides-one-side", 3, 2)
+    yield "no-columns", a, np.zeros((3, 0))
+    yield "real-table-complex-side", a, numbers("sides-re", 3) + 1j * numbers("sides-im", 3)
+    yield "single-table-double-side", a.astype(np.float32), numbers("sides-double", 3)
+    yield "whole-numbers", np.array([[3, 1], [1, 2]]), np.array([9, 8])
+
+
+class Pair:
+    """A complex number of two fractions."""
+    def __init__(self, re, im=0):
+        self.re, self.im = Fraction(re), Fraction(im)
+
+    def __sub__(self, o): return Pair(self.re - o.re, self.im - o.im)
+    def __mul__(self, o): return Pair(self.re * o.re - self.im * o.im, self.re * o.im + self.im * o.re)
+
+    def __truediv__(self, o):
+        d = o.re * o.re + o.im * o.im
+        return Pair((self.re * o.re + self.im * o.im) / d, (self.im * o.re - self.re * o.im) / d)
+
+    def __bool__(self): return bool(self.re or self.im)
+
+
+def exact(rows: list[list[Pair]]) -> Pair:
+    """A determinant without a rounding."""
+    rows, total = [list(r) for r in rows], Pair(1)
+    for c in range(len(rows)):
+        best = next((r for r in range(c, len(rows)) if rows[r][c]), None)
+        if best is None:
+            return Pair(0)
+        if best != c:
+            rows[c], rows[best] = rows[best], rows[c]
+            total = total * Pair(-1)
+        total = total * rows[c][c]
+        for r in range(c + 1, len(rows)):
+            if rows[r][c]:
+                f = rows[r][c] / rows[c][c]
+                rows[r] = [x - f * y for x, y in zip(rows[r], rows[c])]
+    return total
+
+
+def exact_det(a: np.ndarray) -> dict[str, np.ndarray]:
+    """For each table of a stack, its determinant as `sign` times 2 to the `log2`, and `reach`: the sum of the sizes of
+    each number times the determinant of what is left without its row and column, beside the determinant itself; or, when that is
+    zero, `log2` is minus infinity and `reach` is that sum's own power of two. It is how far the determinant moves when the
+    numbers of the table move, so what a rounding of each may do to it."""
+    n, signs, logs, reach = a.shape[-1], [], [], []
+
+    def log2(x: Fraction) -> float:
+        k = x.numerator.bit_length() - x.denominator.bit_length()
+        return k + math.log2(float(x / Fraction(2) ** k))
+
+    for t in a.reshape(math.prod(a.shape[:-2]), n, n):
+        rows = [[Pair(float(x.real), float(x.imag)) for x in r] for r in t]
+        d = exact(rows)
+        moves = Fraction(0)
+        for i in range(n):
+            for j in range(n):
+                if rows[i][j]:
+                    rest = exact([r[:j] + r[j + 1:] for k, r in enumerate(rows) if k != i])
+                    p = rows[i][j] * rest
+                    moves += abs(p.re) + abs(p.im)
+        if d:
+            size2 = d.re * d.re + d.im * d.im
+            half = log2(size2) / 2
+            k = Fraction(2) ** int(math.floor(half))
+            re, im = float(d.re / k), float(d.im / k)
+            m = math.hypot(re, im)
+            signs.append(complex(re / m, im / m))
+            logs.append(half)
+            reach.append(float(moves / k) / m)
+        else:
+            signs.append(0j)
+            logs.append(-np.inf)
+            reach.append(log2(moves) if moves else -np.inf)
+    lead = a.shape[:-2]
+    sign = np.array(signs, dtype=np.complex128).reshape(lead)
+    return {"sign": sign if np.iscomplexobj(a) else sign.real, "log2": np.array(logs, dtype=np.float64).reshape(lead),
+            "reach": np.array(reach, dtype=np.float64).reshape(lead)}
+
+
 # ---------------------------------------------------------------------------------------------
 # the cases: function, label, arguments, the names of the answers, and the call
 
@@ -234,19 +368,33 @@ def calls():
         yield "qr", f"holds-{x}", {"x": broken, "mode": "reduced"}, ("Q", "R"), la.qr
         yield "cholesky", f"holds-{x}", {"x": broken, "upper": False}, ("L",), la.cholesky
         yield "eig", f"holds-{x}", {"x": broken}, ("eigenvalues", "eigenvectors"), la.eig
+        yield "solve", f"holds-{x}", {"x1": broken, "x2": np.ones(3)}, ("out",), la.solve
+        yield "inv", f"holds-{x}", {"x": broken}, ("out",), la.inv
+    for label, a, b in systems():
+        yield "solve", label, {"x1": a, "x2": b}, ("out",), la.solve
+    for label, a in square_tables().items():
+        yield "inv", label, {"x": a}, ("out",), la.inv
+        if a.shape[-1] <= 12:
+            yield "det", label, {"x": a}, ("out",), la.det
+            yield "slogdet", label, {"x": a}, ("sign", "logabsdet"), la.slogdet
 
 
 def answered(names, call, given: dict) -> dict:
     """NumPy's parts by name, or `raises` when it gives none."""
-    x, rest = given["x"], {k: v for k, v in given.items() if k != "x"}
+    x, rest = given.get("x"), {k: v for k, v in given.items() if k != "x"}
+    # a table without an inverse whose last pivot is zero or a rounding by luck: a program may refuse it or not
+    luck = {"luck": "rounding"} if any(np.array_equal(v, square_tables()["whole-numbers-no-inverse"]) for v in given.values()
+                                       if isinstance(v, np.ndarray)) else {}
     try:
-        got = call(x, **rest)
+        got = call(x, **rest) if x is not None else call(*rest.values())
     except np.linalg.LinAlgError:
-        return {"raises": "LinAlgError"}
+        return {"raises": "LinAlgError"} | luck
     parts = dict(zip(names, got if isinstance(got, tuple) else (got,)))
     if call is np.linalg.eig:       # NumPy gives real numbers when it can, the standard always complex
         kind = np.result_type(x.dtype, np.complex64)
         parts = {k: v.astype(kind) for k, v in parts.items()}
+    if call in (np.linalg.det, np.linalg.slogdet):
+        parts = {k: np.asarray(v) for k, v in parts.items()} | {"exact_" + k: v for k, v in exact_det(x).items()}
     return parts
 
 

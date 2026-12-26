@@ -52,7 +52,7 @@ proc main() {.canFail.} =
     assert fails(diagonal(row)) and fails(trace(row))
     assert fails(outer(table, row)) and fails(outer(row, sum(row)))
     assert fails(cross(table, row, axis = 0)) and fails(cross(row, row, axis = 1)) and fails(cross(row, row[0 .. 1]))
-    assert fails(matrixPower(table, 2)) and fails(matrixPower(row, 2)) and fails(matrixPower(eye(2, backend = backend), -1))
+    assert fails(matrixPower(table, 2)) and fails(matrixPower(row, 2)) and fails(matrixPower(ones([2, 2], backend = backend), -1))
     assert fails(vectorNorm(table, axis = 2)) and fails(vectorNorm(table, axis = @[0, 0])) and fails(matrixNorm(row))
     assert fails(matrixNorm(table, ord = 3)) and fails(matrixNorm(row, ord = 2)) and fails(matrixNorm(row, ord = "nuc"))
     assert fails(matrixNorm(table, ord = "frob")) and fails(matrixNorm(row, ord = 1))

@@ -19,6 +19,9 @@ echo tidy(S ∙ e.eigenvectors - e.eigenvectors * e.eigenvalues)
 # ---- signs
 echo tidy(abs(e.eigenvectors))
 
+# ---- cholesky
+echo tidy(cholesky(S)), " ", tidy(cholesky(S) ∙ cholesky(S).T)
+
 # ---- qr
 let (Q, R) = qr(A)
 echo tidy(abs(R))

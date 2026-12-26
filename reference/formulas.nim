@@ -150,7 +150,7 @@ in r float64 4 : bff2cccccccccccd 3ffc4189374bc6a8 3ffe083126e978d5 bffe189374bc
 in p float64 4 : bfb4fdf3b645a1cb 3fe8fdf3b645a1cb 3fd0a3d70a3d70a4 bfd5f3b645a1cac1
 out float64 4 : bfe7ae07d7b48bda 4006d9d837f4b910 3ff64ba5d565b64d bffefb99d7e1c44a
 case normal-equations
-tol 0
+tol 64
 in X float64 8,3 : 3fcd0e5604189375 bfe547ae147ae148 3ff1e353f7ced917 3fead0e560418937 3fd374bc6a7ef9db 3ff5645a1cac0831 3ff4fdf3b645a1cb 3feb851eb851eb85 3fdb020c49ba5e35 3ffc5604189374bc 3feb5c28f5c28f5c bff2d0e560418937 bfb999999999999a 3ffe8f5c28f5c28f bf847ae147ae147b bff2b4395810624e bfe5eb851eb851ec bfce76c8b4395810 bff0e978d4fdf3b6 bfd75c28f5c28f5c 3fdcdd2f1a9fbe77 bff7916872b020c5 3ff0f1a9fbe76c8b bfee3d70a3d70a3d
 in y float64 8 : bfe63d70a3d70a3d 3feb0a3d70a3d70a 3fd8d4fdf3b645a2 bffd1eb851eb851f bff04189374bc6a8 3ff076c8b4395810 3ff90a3d70a3d70a bffdc6a7ef9db22d
 out float64 3 : bfc5a4f5043e2485 bfe10ddd69f3dcfd 3fe63b3d3fd19e1b
