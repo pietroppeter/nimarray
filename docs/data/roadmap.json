@@ -1117,7 +1117,7 @@
           "id": "gpu-first",
           "kind": "build",
           "title": "A first backend on a GPU, as small as it can be",
-          "what": "Proposed by the post A GPU for nimarray: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro may prefer MLX, for speed on a Mac: the question is in the post, and the phase's plan takes the answer.",
+          "what": "Proposed by the post A GPU for nimarray: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
           "done_when": "The conformance test passes for what the backend says it has, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), and a post shows from which size it is faster than the CPU backend.",
           "needs": ["gpu-research"],
           "status": "planned"
@@ -1548,7 +1548,8 @@
         "title": "A picture in few numbers",
         "what": "Proposed by The plan for linear algebra. A singular value decomposition writes a picture as a sum of simple ones, each a column times a row, the most important first. Move a slider on the page and see how few of them are enough, for a drawing, for a mosaic, and for noise, which never gets simple. It is the shortest way to see what a decomposition is for.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Draw a picture in few numbers"
       },
       {
         "id": "side-telephone-keys",
@@ -1959,9 +1960,10 @@
         "id": "side-javascript-backend",
         "kind": "side",
         "title": "A JavaScript library as a backend",
-        "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript proposes numpy-ts first (476 of NumPy's functions, the standard's dtypes, kernels in WebAssembly), and jax-js later for a GPU; Pietro chooses. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
+        "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript proposes numpy-ts first (476 of NumPy's functions, the standard's dtypes, kernels in WebAssembly), and jax-js later for a GPU; numpy-ts goes first, and Pietro may still change the order. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
         "done_when": "The post ships, the backend passes the conformance test for the capabilities it says it has, and the times beside the reference backend are on the page.",
-        "status": "planned"
+        "owner": "Wrap a JavaScript array library as backend",
+        "status": "started"
       },
       {
        "id": "side-lost-planet",
@@ -1972,7 +1974,9 @@
        "title": "A planet lost, and found with least squares",
        "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "owner": "Find a lost planet with least squares",
+       "status": "started",
+       "beside": "4"
       },
       {
        "id": "side-sand-on-a-plate",
@@ -1994,7 +1998,8 @@
        "title": "Two drums that sound the same",
        "what": "Proposed by What linear algebra and Fourier transforms are for. Mark Kac asked in 1966 whether one can hear the shape of a drum. In 1992 Gordon, Webb and Wolpert drew two shapes, of seven triangles each, that have the same pitches, all of them. Both drums on a grid, their eigenvalues side by side, and the two sounds played on the page. How close does a grid get, and what can be heard after all: the area and the length of the edge.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "owner": "Show two drums that sound alike",
+       "status": "started"
       },
       {
        "id": "side-snap-back",
@@ -2049,7 +2054,8 @@
        "title": "Roots that fly",
        "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "status": "started",
+       "owner": "Watch the roots of a polynomial fly"
       },
       {
        "id": "side-circles-that-draw",
