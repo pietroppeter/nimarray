@@ -174,29 +174,29 @@ Is it needed on a Mac too? We ran the {names.len} formulas of the next section o
 
 ## The times
 
-Each formula ran on arrays that were in the GPU's memory already, eight times with one wait at the end, and this is the time of one. In a formula with a table, such as `standardize`, the table has ten columns.
+Each formula ran on arrays that were in the GPU's memory already, and the program waited for the answer. Up to a million numbers it asked for eight answers and waited once, and the time is of one. In a formula with a table, such as `standardize`, the table has ten columns.
 """
 
 block:
   type Row = object
-    what, cpu, each, joined, gain, kernels: string
+    what, cpu, each, joined, gain: string
   var rows: seq[Row]
   for what in names:
     let t = time("mac", what, most)
-    rows.add Row(what: "`" & written[what] & "`", cpu: ms(t.cpu), each: ms(t.each), joined: ms(t.joined), gain: oneDecimal(t.each / t.joined),
-                 kernels: &"{t.kernelsEach} → {t.kernelsJoined}")
+    rows.add Row(what: "`" & written[what] & "`", cpu: ms(t.cpu), each: ms(t.each), joined: ms(t.joined), gain: oneDecimal(t.each / t.joined))
   let t = tabella(rows):
-    tabHeader "Ten million numbers on GitHub's Mac", "milliseconds; the processor is narry's CPU backend, on one core"
-    colsLabel {"what": "", "cpu": "processor", "each": "GPU, a kernel each", "joined": "GPU, joined", "gain": "times less", "kernels": "kernels"}
+    tabHeader "Ten million numbers on GitHub's Mac", "milliseconds: one core of the processor, the GPU with a kernel for each operation, and with the operations joined"
+    colsLabel {"what": "", "cpu": "one core", "each": "GPU, apart", "joined": "GPU, joined", "gain": "times less"}
     fmtMarkdown "what"
-    colsAlign(alRight, ["cpu", "each", "joined", "gain", "kernels"])
+    colsAlign(alRight, ["cpu", "each", "joined", "gain"])
+    colsWidth {"what": "40%", "cpu": "15%", "each": "15%", "joined": "15%", "gain": "15%"}
     optCssTheme()
   nbTable t
 
 nbText: &"""
-GAINTEXT
+The most is gained where many small operations follow each other: the second branch of the `where` alone was three walks, and the whole formula is now one. The least is gained by the formulas that fold a table along an axis several times, `softmax` and `standardize`: most of their walks are still there. And joining does not turn every formula into one for a GPU: `{written["central-difference"]}` only fetches and subtracts, and there a single core of the processor is as fast.
 
-The size counts. With a million numbers the middle gain is {oneDecimal(middleGain("mac", 1_000_000))}, and with a hundred thousand {oneDecimal(middleGain("mac", 100_000))}. On small arrays what costs is to start a kernel, and fewer kernels are fewer starts.
+The size counts. With a million numbers the middle gain is {oneDecimal(middleGain("mac", 1_000_000))}, and with a hundred thousand {oneDecimal(middleGain("mac", 100_000))}. On small arrays most of the time is the wait at the end, and joining does not change that.
 
 On Linux, where Mesa plays the GPU with four cores of a processor, the middle gain is {oneDecimal(middleGain("linux", most))} at ten million, and `{written["mean-squared-error"]}` gains {oneDecimal(gain("linux", "mean-squared-error", most))} times.
 
@@ -230,7 +230,7 @@ Of the old ones, as everywhere in narry. The formula of `y` holds on to the numb
 ## What this changes for narry
 
 - The GPU backend joins formulas, and nobody has to ask for it. `gpuTogether(1)` gives each operation its kernel again, which is how the tests compare. [Decision 0122](../../decisions/#0122-on-a-gpu-a-formula-is-one-kernel-with-the-bits-of-its-steps) has the rules; it is still open for Pietro.
-- `tests/gpu/test_gpu.nim` compares the bits of every formula of `formulas/` and of 40 random programs, on Linux and on a Mac, in every pull request. TESTCOST
+- `tests/gpu/test_gpu.nim` compares the bits of every formula of `formulas/` and of 40 random programs, on Linux and on a Mac, in every pull request. The random programs compile more than five hundred kernels, which adds about half a minute to each of the two jobs with a GPU. A driver's freedom with zeros is not something we would have found by thinking.
 - A formula that waits holds the arrays it reads. At most 16 wait; then the oldest is computed.
 - What is left for a formula like `mean`: its division by the number of items is still a kernel of its own, for a single number. It costs little on large arrays.
 - Next is the matrix product, the weakest part of the backend.
