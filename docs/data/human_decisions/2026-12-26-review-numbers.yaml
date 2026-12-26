@@ -29,3 +29,13 @@
   toward: factory
   record: "0082"
   source: RLyqXPj54efyw8kZtfx5AP
+- at: 2026-12-26 13:38
+  phase: 5
+  about: framework
+  context: "Sections were numbered in the posts only; the living pages were left without, because their sections move. The number had also taken the place of the three tiles at a heading."
+  decision: "Section numbers on every page, not only the posts, and the tiles at a heading stay beside the number."
+  kind: review
+  weight: own
+  toward: factory
+  corrects: "2026-12-26 06:51"
+  source: Wzwuaug7YT8sPbsTB3FY5z
