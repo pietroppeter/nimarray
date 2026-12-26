@@ -1,0 +1,10 @@
+C, tiny | tiny: ok
+C, wall | wall: ok
+C, hurts | yyyyyny yyyynny yyyynny ynyynn. yyynnyy yynyyyy yynnyy. ynyyyy. yyynnny yyyyynn yyyyyny yyynyyy yyynyny yyyyyny yyyyyyy
+JavaScript, tiny | tiny: ok
+JavaScript, wall | wall: ok
+JavaScript, hurts | yyyyyny yyyynny yyyynny ynyynn. yyynnyy yynyyyy yynnyy. ynyyyy. yyynnny yyyyynn yyyyyny yyynyyy yyynyny yyyyyny yyyyyyy
+Nimony, tiny | tiny: ok
+Nimony, wall | wall: ok
+Nimony, hurts | yyyyyny yyyynny yyyynny ynyynn. yyynnyy yynyyyy yynnyy. ynyyyy. yyynnny yyyyynn yyyyyny yyynyyy yyynyny yyyyyny yyyyyyy
+C with -ffast-math, hurts | yyyyyyy yyyyyyy yyyyyyy yyyyyy. yyynyyy yynyyyy yynnyy. ynyyyy. yyynnny yyyyynn yyyyyny yyyyyyy yyynyny yyyyyyy yyyyyyy

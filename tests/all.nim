@@ -37,6 +37,7 @@ import test_reuse
 import test_tape
 import test_pieces
 import test_copies
+import test_nan
 import test_identities
 import test_float32
 import test_half_the_digits
