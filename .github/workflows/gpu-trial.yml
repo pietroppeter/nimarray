@@ -1,0 +1,42 @@
+name: GPU trial
+
+# Temporary, for the research step gpu-research: what GPU a free runner of GitHub has.
+# It runs only on this branch and leaves it before the pull request is merged.
+on:
+  push:
+    branches: [claude/project-thread-nkru5j]
+    paths: [.github/workflows/gpu-trial.yml, docs/devlog/data/a_gpu_for_nimarray/**]
+permissions:
+  contents: read
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      NIGHTLY: https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Nim, and a GPU where there is one
+        run: |
+          mkdir -p "$HOME/nim"
+          if [ "$RUNNER_OS" = macOS ]; then
+            curl -sSfL "$NIGHTLY/nim-2.4.4-macosx_arm64.tar.xz" | tar xJ -C "$HOME/nim" --strip-components 1
+            system_profiler SPDisplaysDataType | grep -i 'chipset\|metal\|cores' || true
+            sysctl -n machdep.cpu.brand_string hw.ncpu
+          else
+            curl -sSfL "$NIGHTLY/nim-2.4.4-linux_x64.tar.xz" | tar xJ -C "$HOME/nim" --strip-components 1
+            sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers
+            lscpu | grep 'Model name'; nproc
+          fi
+          echo "$HOME/nim/bin" >> "$GITHUB_PATH"
+      - name: Nim through wgpu-native
+        run: sh docs/devlog/data/a_gpu_for_nimarray/on_a_machine.sh "$RUNNER_TEMP/gpu"
+      - name: MLX beside NumPy
+        if: runner.os == 'macOS'
+        run: |
+          uv run --no-project docs/devlog/data/a_gpu_for_nimarray/mlx_beside_numpy.py "$RUNNER_TEMP/gpu/mlx.json"
