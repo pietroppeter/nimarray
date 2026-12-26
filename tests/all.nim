@@ -13,6 +13,7 @@ import test_first_lines
 import test_orders
 import test_functions
 import test_operators
+import test_withnumbers
 import test_indexing
 import test_elementwise
 import test_complex
@@ -43,4 +44,4 @@ import test_fourier
 import test_systems
 import test_one_loop
 
-echo "ok: 39 test files"
+echo "ok: 40 test files"

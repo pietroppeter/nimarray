@@ -371,7 +371,8 @@ is made of a shape, strides and a start.
 
 ## Computing with operators
 
-An operator works item by item. A number on either side goes with every item.
+An operator works item by item. A number on either side goes with every item. Under each operator
+there is a function of the standard, which takes the same things: `a % 360` is `remainder(a, 360)`.
 """
 
 example "computing/arithmetic"
