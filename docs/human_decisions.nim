@@ -18,11 +18,11 @@ func spoken(day: string): string =
 
 nbInit
 nb.doc.filename = docsDir / "human-decisions" / "index.html"
-nb.usePage(section = "Human decisions", cadence = "kept up to date", title = "Human decisions · nimarray", homeHref = "../",
-           description = "What Pietro decided while agents built nimarray: each decision in two lines, with its kind and how much of it was his.")
+nb.usePage(section = "Human decisions", cadence = "kept up to date", title = "Human decisions · narry", homeHref = "../",
+           description = "What Pietro decided while agents built narry: each decision in two lines, with its kind and how much of it was his.")
 
 nbTitle "Human decisions · kept up to date", "Human decisions", &"""
-nimarray is built by coding agents, and one person decides. This page is the record of what he
+narry is built by coding agents, and one person decides. This page is the record of what he
 decided: {decisions.len} decisions so far, each in a couple of lines, with what kind of decision
 it was and how much of it was his own.
 """
@@ -39,7 +39,7 @@ context and what, in a summary and not in his words. Read together, the entries 
 judgment pushes the project.
 
 The entries are data: files of YAML in
-[docs/data/human_decisions](https://github.com/pietroppeter/nimarray/tree/main/docs/data/human_decisions),
+[docs/data/human_decisions](https://github.com/pietroppeter/narry/tree/main/docs/data/human_decisions),
 read with [yammy](https://github.com/pietroppeter/yammy). The post
 [The human decisions](../devlog/the-human-decisions/) tells how the record started and looks
 back at the first two phases.

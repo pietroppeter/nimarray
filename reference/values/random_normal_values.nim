@@ -1,7 +1,7 @@
 ## NumPy's values for `random_normal`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const randomNormalCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function random_normal
 case 0/0.0+1.0/6

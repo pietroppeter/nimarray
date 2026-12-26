@@ -176,10 +176,11 @@ class Cases:
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
 
-    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0, whole: int = 0):
+    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0, whole: int = 0, signal: int = 0):
         """Records a call that is not one NumPy function: `out` is what NumPy returned for it.
-        For a slice, which Python writes with brackets, and a power, which it writes `**`."""
-        lines = [f"case {label}", f"tol {tol}"] + ([f"whole {whole}"] if whole else [])
+        For a slice, which Python writes with brackets, and a power, which it writes `**`. `signal` is
+        how many epsilons of the largest number of the whole answer each number may be away: for a transform."""
+        lines = [f"case {label}", f"tol {tol}"] + ([f"whole {whole}"] if whole else []) + ([f"signal {signal}"] if signal else [])
         lines += [argument_text(k, v) for k, v in args.items()]
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
@@ -206,7 +207,7 @@ class Cases:
         self.by_function.setdefault("result_type_many", []).extend(lines)
 
 
-# Every dtype of the standard, and the pairs nimarray refuses where NumPy answers float64
+# Every dtype of the standard, and the pairs narry refuses where NumPy answers float64
 # (decision 0012): uint64 with a signed integer. Those pairs have no case; the tests expect
 # the refusal.
 DTYPES = ["bool", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
@@ -365,6 +366,7 @@ def build() -> Cases:
     build_formula_gaps(c)
     build_shapes(c)
     build_products(c)
+    build_fourier(c)
     build_random(c)
     build_casting(c)
     return c
@@ -418,7 +420,7 @@ def build_casting(c: Cases):
                            np.int64(info.bits) if field == "bits" else np.dtype(dt).type(getattr(info, field)))
 
     # three dtypes together: their order does not matter to NumPy, checked here, so each three has
-    # one case. The ones nimarray refuses (a uint64 with a signed integer and no float beside
+    # one case. The ones narry refuses (a uint64 with a signed integer and no float beside
     # them; decision 0012) have none
     for three in itertools.combinations_with_replacement(DTYPES, 3):
         assert len({np.result_type(*order) for order in itertools.permutations(three)}) == 1
@@ -505,7 +507,7 @@ def special_values(dtype: str) -> np.ndarray:
 
 
 def build_thirty(c: Cases):
-    # ---- creation. `empty` promises a dtype and a shape and no values: nimarray's are zeros,
+    # ---- creation. `empty` promises a dtype and a shape and no values: narry's are zeros,
     # and the case holds zeros, so only the dtype and the shape are NumPy's.
     for dt in REAL:
         for shape in [(0,), (3,), (2, 3), (), (2, 0, 2)]:
@@ -769,7 +771,7 @@ def build_thirty(c: Cases):
         c.add("count_nonzero", f"{dt}/3x4-axis0", {"x": m, "=axis": 0})
         c.add("count_nonzero", f"{dt}/2x3x4-axis1-keepdims", {"x": cube, "=axis": 1, "=keepdims": True})
         # the standard does not say in which order the values come, and NumPy's order is the
-        # one of its hash table: the case holds them sorted, as nimarray answers
+        # one of its hash table: the case holds them sorted, as narry answers
         many = mixed_values(f"unique/{dt}", dt, 60)
         for label, a in [("special", x), ("3x4", m), ("empty", x[:0]), ("one", x[:1]), ("many", many),
                          ("many-of-few", many[rng(f"unique/{dt}/i").randint(0, 5, size=40)])]:
@@ -825,7 +827,7 @@ def build_thirty(c: Cases):
 # ---------------------------------------------------------------------------------------------
 # operators and brackets (the step Operators and brackets)
 
-# What goes between the brackets, written as nimarray writes it (decisions 0026 and 0027): a
+# What goes between the brackets, written as narry writes it (decisions 0026 and 0027): a
 # whole number, `^1` from the end, a range that includes its end, `_` for a whole axis, a step
 # after a bar, `new` for a new axis. One line per shape of the array it is tried on.
 INDICES = {
@@ -843,7 +845,7 @@ INDICES = {
 
 
 def nim_index(spec: str, shape: tuple[int, ...], a=None, b=None) -> tuple:
-    """The index NumPy takes for what nimarray writes: every number counted from the start and
+    """The index NumPy takes for what narry writes: every number counted from the start and
     inside the axis, so that NumPy's own rules for negative numbers and clipping play no part.
     `a` and `b` between the brackets are arrays, `rest` is the ellipsis."""
     covers = lambda k: k.ndim if k.dtype == bool else 1
@@ -889,7 +891,7 @@ def nim_index(spec: str, shape: tuple[int, ...], a=None, b=None) -> tuple:
 def array_indices(shape: tuple[int, ...]):
     """The indices of the step An array between the brackets, for an array of the shape: what is
     written between the brackets, and the arrays `a` and `b` in it. Where NumPy puts the new axis
-    first (an array apart from another index), nimarray refuses, and there is no case."""
+    first (an array apart from another index), narry refuses, and there is no case."""
     mask = lambda label, s: (int_randoms(f"mask/{shape}/{label}", "int8", 64)[:int(np.prod(s))] % 2 == 0).reshape(s)
     at = lambda *v: np.array(v, dtype="int64")
     if shape == ():
@@ -1348,6 +1350,105 @@ def build_products(c: Cases):
                     linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}", {"x": np.zeros(shape, dtype=dt), "=ord": p})
 
 
+def fourier(c: Cases, function: str, label: str, args: dict, exact: bool = False):
+    """A case of a function of `np.fft`, whose names the files keep. A `view` in `args` is made of `x`
+    before the call. Every number of a transform is a sum of the whole signal, so what it may be
+    away is measured beside the largest number of the answer (`signal`)."""
+    given = {k.lstrip("="): v for k, v in args.items() if k != "view"}
+    keywords = {k[1:]: v for k, v in args.items() if k.startswith("=")}
+    if "view" in args:
+        given["x"] = VIEWS[args["view"]](given["x"])
+    positional = [v for k, v in given.items() if k not in keywords]
+    with np.errstate(all="ignore"):
+        out = getattr(np.fft, function)(*positional, **keywords)
+    c.add_call(function, label, {k.lstrip("="): v for k, v in args.items()}, out, signal=0 if exact else TOLERANCE["fourier"])
+
+
+def signal(label: str, dt: str, shape) -> np.ndarray:
+    """Numbers between -2 and 2; of a complex dtype, in both parts."""
+    n = int(np.prod(shape, dtype=int))
+    if not dt.startswith("complex"):
+        return uniform(rng(f"fourier/{label}/{dt}"), n).astype(dt).reshape(shape)
+    parts = uniform(rng(f"fourier/{label}/{dt}"), 2 * n).astype("float64" if dt == "complex128" else "float32")
+    return parts.view(dt).reshape(shape)
+
+
+# Every length to 32, then: squares and products of larger primes, primes that are too long for a pass of their
+# own (101, 251, 499), twice one, powers of two and of ten.
+LENGTHS = list(range(1, 33)) + [35, 36, 45, 49, 60, 64, 77, 97, 100, 101, 121, 128, 169, 202, 210, 243, 251, 256, 499, 1000, 1024]
+FEWER = [15, 16, 17, 30, 49, 101, 128]       # of these beyond 12, where the code is the one of another case
+NORMS = ["backward", "ortho", "forward"]
+TO_COMPLEX, TO_REAL = ["fft", "ifft", "rfft", "ihfft"], ["irfft", "hfft"]
+
+
+def build_fourier(c: Cases):
+    """The standard's fft extension (the step Fourier transforms)."""
+    one = TO_COMPLEX + TO_REAL
+    for f in one:
+        real = f in ("rfft", "ihfft")
+        # ---- every length, in both sizes of number
+        for dt in (["float64", "float32"] if real else ["complex128", "complex64"]):
+            for n in LENGTHS:
+                if (dt in ("float32", "complex64") or f in ("ihfft", "hfft")) and n > 12 and n not in FEWER:
+                    continue
+                if f in TO_REAL:
+                    fourier(c, f, f"{dt}/n{n}", {"x": signal(f"{f}/{n}", dt, n // 2 + 1), "=n": n})
+                else:
+                    fourier(c, f, f"{dt}/n{n}", {"x": signal(f"{f}/{n}", dt, n)})
+        # ---- the other dtypes: a real signal, whole numbers, bools
+        for dt in ["float64", "float32", "int8", "int64", "uint8", "bool"]:
+            for n in [1, 2, 7, 12, 15]:
+                x = shaped(f"fourier/{f}/{dt}/{n}", dt, (n,)) if dt[0] in "iub" else signal(f, dt, n)
+                if f in TO_REAL and n == 1:
+                    continue                            # it would be a signal of no length
+                fourier(c, f, f"{dt}/real-n{n}", {"x": x})
+        dt = "float64" if real else "complex128"
+        for norm in NORMS:
+            for n in [1, 5, 8, 12]:
+                fourier(c, f, f"{dt}/{norm}-n{n}", {"x": signal(f"{f}/norm", dt, 7), "=n": n, "=norm": norm})
+        # ---- cut and filled with zeros, along each axis, and of views
+        for shape in [(6,), (4, 5), (3, 4, 5), (2, 9, 3), (0, 4), (4, 0, 2), (1, 1)]:
+            x = signal(f"{f}/{shape}", dt, shape)
+            for axis in range(-1, len(shape)):
+                for n in ([None, 3, 8] if len(shape) > 1 else [None, 1, 3, 8, 11]):
+                    long = shape[axis] if n is None else n
+                    if long < 1 or shape[axis] == 0 or (n is None and f in TO_REAL and long < 2):
+                        continue
+                    fourier(c, f, f"{dt}/{shape_label(shape)}/axis-{axis}-n-{n}", {"x": x, "=n": n, "=axis": axis})
+        x = signal(f"{f}/views", dt, (4, 5, 10))
+        for view in VIEWS:
+            for axis in [0, 1, 2]:
+                fourier(c, f, f"{dt}/4x5x10-{view}/axis-{axis}", {"x": x, "view": view, "=axis": axis})
+        fourier(c, f, f"{dt}/zeros", {"x": np.zeros(6, dtype=dt)})
+    # ---- in several dimensions
+    for f in ["fftn", "ifftn", "rfftn", "irfftn"]:
+        for dt in (["float64", "float32", "int64"] if f == "rfftn" else ["complex128", "complex64", "float64"]):
+            for shape in [(5,), (4, 6), (3, 4, 5), (2, 3, 2, 4)]:
+                x = shaped(f"fourier/{f}/{shape}", dt, shape) if dt == "int64" else signal(f"{f}/{shape}", dt, shape)
+                fourier(c, f, f"{dt}/{shape_label(shape)}/all", {"x": x})
+                for axes in [(0,), (-1,), (0, 1), (1, 0), (-1, 0), (0, 2), (2, 0, 1), (1, 3)]:
+                    if max(axes) >= len(shape) or len({a % len(shape) for a in axes}) < len(axes):
+                        continue
+                    fourier(c, f, f"{dt}/{shape_label(shape)}/axes-{axis_label(axes)}", {"x": x, "=axes": axes})
+                    if dt in ("float64", "complex128"):
+                        for norm in NORMS:
+                            fourier(c, f, f"{dt}/{shape_label(shape)}/axes-{axis_label(axes)}-{norm}-s",
+                                    {"x": x, "=s": (7, 2, 4)[:len(axes)], "=axes": axes, "=norm": norm})
+    # ---- the frequencies, and the middle moved: to the bit
+    for f in ["fftfreq", "rfftfreq"]:
+        for n in [1, 2, 3, 4, 7, 8, 15, 100]:
+            for d in [1.0, 0.1, 1 / 44100, 3.0, -2.0]:
+                fourier(c, f, f"n{n}-d{d:.3g}", {"n": n, "=d": d}, exact=True)
+    for f in ["fftshift", "ifftshift"]:
+        for dt in ["float64", "int32", "bool", "complex64"]:
+            for shape in [(1,), (4,), (5,), (3, 4), (2, 3, 5), (0, 3)]:
+                x = signal(f"{f}/{shape}", dt, shape) if dt == "complex64" else shaped(f"{f}/{shape}", dt, shape)
+                for axes in [None, 0, -1, (0,), (0, 1), (2, 0)]:
+                    if axes is not None and np.max(axes) >= len(shape):
+                        continue
+                    fourier(c, f, f"{dt}/{shape_label(shape)}/axes-{axis_label(axes)}", {"x": x, "=axes": axes}, exact=True)
+
+
 INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
            "ifloordiv": np.floor_divide, "imod": np.remainder, "ipow": np.power}
 
@@ -1404,6 +1505,29 @@ def build_operators(c: Cases):
                 c.add(f, f"number/{dt}/3-array", {"x1": 3, "x2": x})
             c.add(f, f"number/{dt}/array-0.5", {"x1": x, "x2": 0.5})
             c.add(f, f"number/{dt}/0.5-array", {"x1": 0.5, "x2": x})
+    # the same in every function of two arrays that takes a number, whatever its operator is
+    for dt in REAL:
+        x = shaped(f"number/{dt}", dt, (2, 3))
+        if dt == "bool":
+            for v in [True, False]:
+                for f in ["logical_and", "logical_or", "logical_xor", "bitwise_and", "bitwise_or", "bitwise_xor", "equal", "not_equal"]:
+                    c.add(f, f"number/bool/array-{v}", {"x1": x, "x2": v})
+                    c.add(f, f"number/bool/{v}-array", {"x1": v, "x2": x})
+            continue
+        for v in [0.5, 7]:
+            for f in ["floor_divide", "remainder"]:
+                c.add(f, f"number/{dt}/array-{v}-function", {"x1": x, "x2": v})
+                c.add(f, f"number/{dt}/{v}-array-function", {"x1": v, "x2": np.where(x == 0, 1, x).astype(dt)})
+        base = np.sort(x.ravel(), stable=True)
+        for v in [3, 0.5, float(base[2]) if dt.startswith("float") else int(base[2])]:
+            for side in ["left", "right"]:
+                c.add("searchsorted", f"number/{dt}/{v}-{side}", {"x1": base, "x2": v, "=side": side})
+            c.add("searchsorted", f"number/{dt}/{v}-sorter", {"x1": x.ravel(), "x2": v, "=sorter": np.argsort(x.ravel(), stable=True)})
+        lows, highs = shaped(f"clip/{dt}/lo", dt, (3,)), shaped(f"clip/{dt}/hi", "float32", (3,))
+        for label, lo, hi in [("0.5-7", 0.5, 7), ("2-7.5", 2, 7.5), ("0.5-none", 0.5, None), ("none-7.5", None, 7.5),
+                              ("array-7", lows, 7), ("array-7.5", lows, 7.5), ("array-none", lows, None),
+                              ("2-array", 2, highs), ("0.5-array", 0.5, highs), ("none-array", None, highs)]:
+            c.add_call("clip", f"{dt}/number-{label}", {"x": x, "min": lo, "max": hi}, np.clip(x, lo, hi))
     for dt in ["int8", "uint8", "int16", "uint16"]:
         x = shaped(f"number/{dt}", dt, (2, 3))
         for f in ["equal", "less", "greater_equal"]:
@@ -1812,7 +1936,7 @@ def build_random(c: Cases):
 # A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
 # away the draw can be three (measured on 100,000 draws on each target, in the post *The same
 # random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8, "singular_norm": 16,
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8, "singular_norm": 16, "fourier": 8,
              "standard_normal": 4, "normal": 4, "exponential": 2}
 # singular_norm: the norms 2, -2 and nuc are singular values, found another way than LAPACK's (decision 0092); difftest measured 8
 # on these cases, and float32 is computed with float64 here and with float32 there.
@@ -1834,7 +1958,7 @@ def module_text(function: str, lines: list[str]) -> str:
         f"## NumPy's values for `{function}`: written by tools/reference.py, do not edit.",
         "## The text is read by tools/referee.nim; the page The referee explains the format.",
         f"const {nim_name(function)}Cases* = \"\"\"",
-        f"nimarray-reference {FORMAT}",
+        f"narry-reference {FORMAT}",
         f"numpy {np.__version__}",
         f"function {function}",
     ]

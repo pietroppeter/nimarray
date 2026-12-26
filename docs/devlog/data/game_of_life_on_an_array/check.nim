@@ -1,9 +1,9 @@
-## Checks life.nim: nimarray's Game of Life against the two loops of plain.nim, on a random
+## Checks life.nim: narry's Game of Life against the two loops of plain.nim, on a random
 ## board, generation after generation, with edges and without, on both backends; then the
 ## patterns everybody knows. Prints one line. targets.sh runs it on Nim, on JavaScript and
 ## on Nimony; the post runs it when the page is built.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 import life, plain
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =
@@ -20,7 +20,7 @@ proc checkLife*(generations = 40): string {.raises: ArrayError.} =
   ## Runs every check and says what was checked.
   const rows = 30
   const columns = 41
-  # with edges: nimarray against the loops, and the step that joins against the step that writes
+  # with edges: narry against the loops, and the step that joins against the step that writes
   var g = randomGrid(rows, columns, 2026)
   var a = asarray(g, dtUint8)
   var joined = a

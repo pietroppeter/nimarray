@@ -2,15 +2,15 @@
 ## kind: build
 import std/[strutils, strformat, json, os, math]
 import nimib, tabelline, tabelline/nimib
-import nimarray
+import narry
 import ../blocks, ../benchmarks
 import ../../tools/[referee, decompositions]
 import data/the_eigenvalues_of_any_table/[judged, pictures]
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/schur.nim", "the solver")
-nb.builtWith("src/nimarray/decompositions.nim", "the functions a user calls")
+nb.builtWith("src/narry/schur.nim", "the solver")
+nb.builtWith("src/narry/decompositions.nim", "the functions a user calls")
 nb.builtWith("tests/test_factors.nim", "the test, on every backend")
 
 let here = docsDir / "devlog" / "data" / "the_eigenvalues_of_any_table"
@@ -41,7 +41,7 @@ for p in onRing: offCircle = max(offCircle, abs(sqrt(p.re * p.re + p.im * p.im) 
 for p in onLine: offLine = max(offLine, abs(p.im))
 
 nbText: &"""
-nimarray has `eig` and `eigvals`, the last two decompositions of the standard: the eigenvalues and eigenvectors of any square table, symmetric or not.
+narry has `eig` and `eigvals`, the last two decompositions of the standard: the eigenvalues and eigenvectors of any square table, symmetric or not.
 
 - **All {all.len} hard tables pass the judge**, on every backend and on the three targets; the farthest answer is {formatFloat(worst, ffDecimal, 1)} roundings from perfect, where the limit is {int(allowed)}. The {refusals} tables that hold a NaN or an infinity fail, as in NumPy.
 - **One solver, in complex numbers, serves real and complex tables.** LAPACK has two. Ours is the shorter way, and it leaves a little dust on a real table, which is swept
@@ -69,7 +69,8 @@ So `eig` always answers in complex numbers, as the standard says, also for a tab
 its vector: how far from zero is how much it stretches, and the angle is how much it turns.
 """
 
-nbSvg planePicture(onRing, onLine), &"**Where eigenvalues lie.** Circles: a table that moves seven places around a ring, each to the next. Seven moves bring everything back, so its eigenvalues are the seven numbers whose seventh power is one, evenly spaced on the circle of radius one (computed: within {offCircle:.0e} of it). Squares: a symmetric table, whose eigenvalues are on the real line (imaginary parts: {offLine})."
+let offText = formatFloat(offCircle, ffScientific, 0).replace(".e", "e")
+nbSvg planePicture(onRing, onLine), &"**Where eigenvalues lie.** Circles: a table that moves seven places around a ring, each to the next. Seven moves bring everything back, so its eigenvalues are the seven numbers whose seventh power is one, evenly spaced on the circle of radius one (computed: within {offText} of it). Squares: a symmetric table, whose eigenvalues are on the real line (imaginary parts: {offLine})."
 
 nbHowMade """
 Both sets of points are what `eigvals` answers on this page, read out as pairs of floats:
@@ -105,7 +106,7 @@ keeps its upper half: what is left is a triangle with one more diagonal under it
 **The walk.** Each sweep takes a number, the *shift*, away from the diagonal, turns the rows so that the diagonal under the main one becomes zero, turns the columns the same way, and puts the shift
 back. The table keeps its eigenvalues through all of it. The shift is a guess at an eigenvalue, taken from the last two rows; the better the guess, the faster the last number under the diagonal goes to nothing, and then
 the table is one row shorter. For a table that turns, the guess is a complex number, which is why the walk is in complex numbers.
-""" & codeOf("src/nimarray/schur.nim", "squareRoot") & """
+""" & codeOf("src/narry/schur.nim", "squareRoot") & """
 
 That square root is where a real table becomes complex: the two eigenvalues of the last two rows are the roots of a quadratic, and for a turn what is under the root is below zero.
 
@@ -115,7 +116,7 @@ values share a single direction) is among the hard ones, and passes.
 """
 
 nbFold "The walk, in full":
-  nbText: codeOf("src/nimarray/schur.nim", "walkToTriangle")
+  nbText: codeOf("src/narry/schur.nim", "walkToTriangle")
 
 nbText: """
 ## One solver, and the dust it leaves
@@ -125,7 +126,7 @@ its pairs exactly conjugate. It is also the longer code. Ours is one solver in c
 
 The price is dust: an eigenvalue that is really 2 comes out as 2 and an imaginary part some sixteen digits down. So for a real table, an imaginary part within 4 roundings of the table's size is set to zero, and the same
 for its vector, whose largest number has been made real already:
-""" & codeOf("src/nimarray/decompositions.nim", "general") & """
+""" & codeOf("src/narry/decompositions.nim", "general") & """
 
 The judge allows an answer 30 roundings; the sweep can use 4 of them.
 """
@@ -193,7 +194,7 @@ nbText: &"""
 `eigh` had three diagonals; and LAPACK walks with several shifts at a time, in blocks, where ours takes one. The run is in this post's data folder (`run.json`), the group `decompositions` of `tools/bench/run.py` on the cloud machine, and the
 [Benchmark](../../benchmark/#decompositions) page has it too.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The rows of `eig` and `eigvals` say done on the [coverage map](../../coverage/): with them every decomposition of the standard's linalg extension is there but `cholesky`, which belongs to the step on systems.
 - The [user guide](../../guide/#decompositions) has the quarter turn.

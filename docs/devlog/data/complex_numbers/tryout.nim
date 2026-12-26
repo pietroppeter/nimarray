@@ -1,12 +1,12 @@
-## Complex arrays, as a try-out over the nimarray of today: the numbers lie in pairs, as one
+## Complex arrays, as a try-out over the narry of today: the numbers lie in pairs, as one
 ## more axis of length 2 on a float array, and formulas of SciPy are typed on them. Every line
 ## of a formula prints what NumPy gives (tryout.py), on Nim, on JavaScript and on Nimony; run it with
 ##   nim c -r --path:src docs/devlog/data/complex_numbers/tryout.nim
 import std/complex except exp, abs   # the type, which the two compilers both have
-import nimarray
+import narry
 when defined(nimony): import std/[syncio, strutils, math]
 else: import std/[strutils, math]
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   Number = Complex[float]

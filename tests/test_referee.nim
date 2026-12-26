@@ -1,7 +1,7 @@
 ## The referee tests itself, then compares the library with NumPy's values (tools/difftest.nim):
 ## the promotion table, and every backend through the conformance test, on the three targets.
 import std/assertions
-import nimarray
+import narry
 import ../tools/difftest
 
 assert selfTest() == 0
@@ -12,7 +12,7 @@ assert tally.errors == 0
 # written to, so the cases that write (the brackets written, the in-place operators, the shuffle),
 # 1368 of them, are compared on the CPU backend only, but for one value through a mask, which
 # the tape records (decision 0048): 7 functions are left with no case for it. A backend the program
-# was built with (-d:nimarrayBackends=tally, which can do all the CPU backend can) is compared
+# was built with (-d:narryBackends=tally, which can do all the CPU backend can) is compared
 # in full. Where an `int` has 32 bits (JavaScript), 45 cases that draw whole numbers from a
 # range it cannot hold are not yet answered, on each backend
 var added = 0
@@ -22,7 +22,7 @@ for backend in Backend:
     added = added + 1
 var beyondInt = 0
 if int64(high(int)) < 4294967296'i64: beyondInt = 45
-assert tally.compared == 1 + 168 + 161 + added * 168 and tally.withoutCandidate == 7
+assert tally.compared == 1 + 182 + 175 + added * 182 and tally.withoutCandidate == 7
 assert tally.notYet == beyondInt * (2 + added)
-assert tally.casesCompared == 161 + 16898 + 15530 + added * 16898 - beyondInt * (2 + added)
-assert tally.lacking == 1368 and tally.values > 460000
+assert tally.casesCompared == 161 + 19356 + 17988 + added * 19356 - beyondInt * (2 + added)
+assert tally.lacking == 1368 and tally.values > 800000

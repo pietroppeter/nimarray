@@ -15,8 +15,8 @@ proc hasPost(slug: string): bool =
 
 nbInit
 nb.doc.filename = docsDir / "side-quests" / "index.html"
-nb.usePage(section = "Side quests", cadence = "kept up to date", title = "Side quests · nimarray", homeHref = "../",
-           description = "Side quests of nimarray: playful and historical detours beside the roadmap, their guidelines and the planned ones.")
+nb.usePage(section = "Side quests", cadence = "kept up to date", title = "Side quests · narry", homeHref = "../",
+           description = "Side quests of narry: playful and historical detours beside the roadmap, their guidelines and the planned ones.")
 
 nbTitle "Side quests · kept up to date", "Side quests", """
 A side quest is a detour beside the [roadmap](../roadmap/): a post that uses the library for
@@ -86,6 +86,7 @@ pull request.
    ([Fortran 90](../devlog/fortran-90-in-plain-sight/)).
    A quest that makes a sound plays it only when its button is pressed, and a line on its picture
    says where the sound is ([A sound as a picture](../devlog/a-sound-as-a-picture/)).
+   Every sound goes through `playSamples` of that post's `loudspeaker.nim`, an audio element: Web Audio stayed silent on an iPhone, with no error.
    A quest that repeats a step until nothing moves says how far it still is from its rest, not only how
    small the last step was: a slow walk looks finished long before it is
    ([Heal a picture](../devlog/heal-a-picture/)).
@@ -94,6 +95,10 @@ pull request.
    A quest that says why something is slow changes one thing at a time and keeps the rest: a matrix product built the
    whole recommended way looked like a gift of the cache, and most of it came from wider registers
    ([A matrix product that fits the cache](../devlog/a-product-that-fits-the-cache/)).
+   Where two things must be equal, a quest tests that they are, to the last digits, before it compares either
+   with a published value: a wrong edge moved two lists of tones by 1%, which looks like the error of a
+   grid, and only their difference gave it away
+   ([Two drums that sound the same](../devlog/two-drums-that-sound-the-same/)).
 7. **Nothing new in the library for it.** A side quest uses the library as it is. What it
    misses becomes a step of the roadmap, not a quick addition. A quest that needs an array the
    library does not have yet writes a toy in its own data folder
@@ -102,14 +107,13 @@ pull request.
    [Pictures of an array](../devlog/pictures-of-an-array/) was the first to do so. A later
    quest that needs the same toy imports it from that folder and adds to it in its own, as
    [Why so many dimensions?](../devlog/why-many-dimensions/) does, instead of copying it.
-8. **It teaches.** It ends with `## What this taught nimarray`, before the sources. Each lesson
+8. **It teaches.** It ends with `## What this taught narry`, before the sources. Each lesson
    is carried out in the same pull request or filed: a rule in `AGENTS.md`, a decision record,
    a step of the roadmap that says which post found it, or a tool. "Nothing to change" is a fine
    answer, said plainly.
-9. **It proposes the next.** It ends by proposing two or three side quests, added to the list
-   below as planned.
-10. **How the next one is picked.** Each finished quest proposes two or three, so the list
-    grows much faster than quests are done. Five are *next up*, in order (`next` in the
+9. **It may propose one more.** At most one side quest, added to the list below as planned, and only if it is better
+   than one that already waits there. Proposing none is a fine end.
+10. **How the next one is picked.** Five are *next up*, in order (`next` in the
     roadmap); the others wait in the pool. A quest says which steps of the phases it needs
     (`needs`), and this page says whether it can start. The order prefers, in this order: a
     quest whose answer a coming build step needs; one that uses the library as a stranger
@@ -118,7 +122,12 @@ pull request.
     short list is looked at again when a milestone is reached and when a quest is finished:
     the pull request that finishes one moves the next from the pool, and may drop a quest
     that no longer teaches anything.
-11. **Kind to people.** History names real people: credit them, link what they wrote, and say
+11. **The list is cleaned up at the plan and at the milestone of each phase** (Pietro, 26 December 2026). Quests that
+    share their data, their method or their idea become one, and the ones that a post, a test or a page has answered since
+    are dropped. A quest that the clean-ups of two different phases have passed over leaves the list too. What leaves goes to
+    `docs/data/side_quests_gone.json` with its reason, and stays on this page. Before this rule each finished quest
+    proposed two or three, and the planned ones went from 28 to 81 in two days.
+12. **Kind to people.** History names real people: credit them, link what they wrote, and say
     what could not be checked.
 
 ## Planned, and done
@@ -184,6 +193,20 @@ nbText: """
 ### Done, or under way
 """
 questTable(finished)
+
+let gone = loadGoneQuests()
+nbText: "### Merged, or dropped\n\nWhat the clean-ups took off the list. A merged quest is a part of the other one now."
+nbFold(&"{gone.len} quests"):
+  type GoneRow = object
+    quest, reason, on: string
+  var goneRows: seq[GoneRow]
+  for g in gone: goneRows.add GoneRow(quest: "**" & g.step.title & "** · `" & g.step.id & "`", reason: g.reason, on: g.on)
+  let goneTable = tabella(goneRows):
+    colsLabel {"quest": "side quest", "reason": "what became of it", "on": "when"}
+    fmtMarkdown "quest"
+    fmtMarkdown "reason"
+    optCssTheme()
+  nbTable goneTable
 
 nbText: """
 ## Research is not a side quest

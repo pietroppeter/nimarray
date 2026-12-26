@@ -2,7 +2,7 @@
 ## thick stroke, so a big crystal stays a small drawing. A stored crystal is drawn as its sixth, used six times.
 ## No colours here: classes, and docs/theme.nim has their rules (`.snow`).
 import std/[strutils, math]
-import nimarray
+import narry
 import stored
 
 export stored
@@ -29,12 +29,13 @@ func runs(rows: seq[string]; wanted: set[char]; pitch: float; firstRow, firstCol
 var windows = 0    ## round windows drawn so far in this page: each needs a name of its own
 
 proc window(inside: string; x, y, scale: float): string =
-  ## A round window on the night sky, `scale` times 340 wide, with its top left corner at (x, y).
+  ## A round window on the night sky, `scale` times 340 wide, with its top left corner at (x, y). The floor inside is a
+  ## group of its own (`snow-floor`), which the page's script can lean back into the array it is kept in.
   inc windows
   let id = "snow-window-" & $windows
   "<g transform=\"translate(" & d1(x) & " " & d1(y) & ") scale(" & d2(scale) & ")\"><clipPath id=\"" & id &
     "\"><circle cx=\"170\" cy=\"170\" r=\"168\"/></clipPath><circle class=\"snow-sky\" cx=\"170\" cy=\"170\" r=\"168\"/>" &
-    "<g clip-path=\"url(#" & id & ")\"><g transform=\"translate(170 170)\">" & inside & "</g></g></g>"
+    "<g clip-path=\"url(#" & id & ")\"><g transform=\"translate(170 170)\"><g class=\"snow-floor\">" & inside & "</g></g></g></g>"
 
 proc frame*(inside, label: string): string =
   ## One drawing: a round window on the night sky with something in its middle.

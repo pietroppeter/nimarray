@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 S build.7 | A guide that runs | nimarray has a user guide: a page to start from, whose 48 examples are run on Nim 2, on JavaScript and on Nimony on every push, and again in the reader's browser at the press of a button.
+## devlog: 24 Dec 2026 S build.7 | A guide that runs | narry has a user guide: a page to start from, whose 48 examples are run on Nim 2, on JavaScript and on Nimony on every push, and again in the reader's browser at the press of a button.
 ## kind: build
 import std/[strutils, strformat, os, tables]
 import nimib
@@ -10,7 +10,7 @@ nb.usePost()
 nb.builtWith("tools/guide.nim", "The tool that runs the guide's examples on the three targets, and writes the program for a browser.")
 nb.builtWith("docs/guide.nim", "The page User guide.")
 nb.builtWith("guide", "The examples of the guide, and what each prints.")
-nb.builtWith("src/nimarray/compat/printing.nim", "What lets `echo a` print an array on Nimony.")
+nb.builtWith("src/narry/compat/printing.nim", "What lets `echo a` print an array on Nimony.")
 
 let here = docsDir / "devlog" / "data" / "a_guide_that_runs"
 let root = docsDir.parentDir
@@ -30,7 +30,7 @@ func kb(bytes: string): string = $(bytes.parseInt div 1000)
 nbText: &"""
 ## The finding
 
-nimarray has a place to start: the [User guide](../../guide/). It goes from `import nimarray`
+narry has a place to start: the [User guide](../../guide/). It goes from `import narry`
 to a logistic regression in about fifteen minutes of reading, and ends with the reason for
 each choice of syntax.
 
@@ -100,7 +100,7 @@ its standard library has a `write` for strings, numbers, bools and enums. So the
 now gives it the others, in a compatibility module that is empty on Nim 2:
 """
 
-nbText "```nim\n" & readFile(root / "src" / "nimarray" / "compat" / "printing.nim").strip & "\n```\n"
+nbText "```nim\n" & readFile(root / "src" / "narry" / "compat" / "printing.nim").strip & "\n```\n"
 
 nbNote("""
 Each `write` is one line over `$`. The lists are written out one by one (`seq[int]`,
@@ -116,7 +116,7 @@ On Nim 2 a program is its lines. On Nimony the same lines are refused, *cannot c
 routine marked as `.raises` outside of a `try`..`except` block*, because nearly every array
 function can fail. The guide says so in its section on the three targets and shows the
 shape that works: the lines in a procedure marked `{{.raises: ArrayError.}}`, called inside
-a `try`. A program built with `-d:nimarrayStop` needs neither.
+a `try`. A program built with `-d:narryStop` needs neither.
 
 ### A float as text
 
@@ -131,7 +131,7 @@ The same `echo`, on the three targets:
 The first and the last numbers differ on JavaScript. `$a` of an array uses Nim's `$` for
 each float, so an array with very small or very large floats prints differently in a
 browser. The numbers are the same; their text is not. The drawings do not have the problem
-(`nimarray/draw` writes its own digits). Not fixed here: it is added to the step *Faster
+(`narry/draw` writes its own digits). Not fixed here: it is added to the step *Faster
 loops, and what is left*, and the guide's examples stay away from such numbers.
 
 ## The button
@@ -154,7 +154,7 @@ on the page.
 The page writes itself a second time, as Markdown: `guide/index.md`,
 {counts["characters of the guide in Markdown (guide/index.md)"]} characters, the same text
 and the same examples with what they print. It is now the first link of `llms.txt`, ahead
-of the Reference: a coding agent that is asked to use nimarray needs the way in before the
+of the Reference: a coding agent that is asked to use narry needs the way in before the
 index. Decision 0031 chose the Reference in Markdown and left the other pages as HTML; the
 guide is the one page added, because it is the one written for a user.
 
@@ -181,11 +181,11 @@ what a user's first programs print, or stops them from compiling, on any of the 
   clone the repository and pass `--path`, which is what the check itself does); whether a
   newcomer finds the order of the sections right. That last one is for Pietro's review.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **A pull request that changes the public interface changes the guide**, its examples and,
   when a spelling changes, the section on the syntax (AGENTS.md, *The user guide*).
-- `echo a` works on Nimony: `src/nimarray/compat/printing.nim`, exported by the entry point.
+- `echo a` works on Nimony: `src/narry/compat/printing.nim`, exported by the entry point.
 - The page *Nim 2 and Nimony* has two new rows (the top of a program, a float as text) and
   a changed one (`echo` of an object).
 - The roadmap's *Faster loops, and what is left* gains one item: `$` of an array should

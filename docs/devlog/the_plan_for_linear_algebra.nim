@@ -2,7 +2,7 @@
 ## kind: plan
 import std/[strutils, strformat, json, os, tables, math, algorithm]
 import nimib
-import nimarray
+import narry
 import ../blocks
 import data/the_plan_for_linear_algebra/[eigen, pictures]
 
@@ -44,7 +44,7 @@ This is what we will do, in which order, and why. The steps are on the [roadmap]
 
 ## In short
 
-- **Plain Nim goes further than we thought.** We tried one decomposition before planning. Up to about 50 columns it is as fast as LAPACK, the library NumPy calls. At 500 columns it takes {times(500):.0f} times as long.
+- **Plain Nim goes further than we thought.** We tried one decomposition before planning. Up to about 50 columns it is as fast as LAPACK, the library NumPy calls. At 500 columns it takes {wholeNumber(times(500))} times as long.
 - **So we build first and borrow later.** The plain versions do not wait for the decision on what to borrow, and that decision becomes a smaller one: it is about large tables.
 - **First we say what a right answer is.** Two correct decompositions have different numbers in them. That is a step of its own, before the first one is built.
 - **We use what we build, again.** Two models of scikit-learn join the phase, and so do its own tests: {asks["failed"].getInt} of them stop today because a name of linear algebra is missing.
@@ -69,7 +69,7 @@ nbSvg(stretchPicture(points(circle), points(moved), @[(directions.at[0], directi
   "**A circle (dashed) and what the table makes of it (blue).** Every point moves. But along two directions, at right angles, a point only slides away from the middle or towards it: the small empty square goes to the full one. How far is written beside each.")
 
 nbHowMade """
-`circle` and `moved` are computed above with nimarray. The two directions come from the solver this post tries out, asked for a table of two rows:
+`circle` and `moved` are computed above with narry. The two directions come from the solver this post tries out, asked for a table of two rows:
 """ & codeOf("", "points") & codeOf("eigen.nim", "householder") & """
 
 The drawing is SVG, written as text when the page is built:
@@ -150,6 +150,11 @@ block:
     t.add "| **" & $(i + 1) & ". " & stretch["title"].getStr & "** | " & steps.join("; ") & " | " & quests.join("; ") & " |\n"
   nbText: t
 
+nbNote("""
+**Pietro's answer** (26 December 2026, in a review of this page): linear algebra and Fourier transforms are full of playful uses, and the side quests here are too few: at least twice as many, if not three times.
+Carried out in [What linear algebra and Fourier transforms are for](../what-linear-algebra-is-for/), which plans 27 more, 16 of them beside these stretches. The table above is as it was written.
+""", nkQuestion, "More side quests")
+
 block:
   proc tests(names: varargs[string]): int =
     for a in asks["asks"]:
@@ -206,7 +211,7 @@ Nothing else in the phase waits for him.
 """, nkQuestion, "For Pietro, later")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Phase 4 has an order on the [roadmap](../../roadmap/), and four new steps: how to compare decompositions, `eig`, what SciPy has and the standard does not, and two models.
 - One new side quest, *A picture in few numbers*: a slider that shows how little of a picture a decomposition needs.
@@ -218,7 +223,7 @@ nbText: """
 
 - The times and the agreement with NumPy 2.5.5 are from `eigen.nim` and `eigen.py`, below: one thread, the best of several runs, on a shared machine, so read the ratios. The solver is written from the textbook methods, and has not been compared line by line with
   EISPACK's. It is a trial, not the library's `eigh`.
-- What scikit-learn calls is counted in [Two ways from here](../two-ways-from-here/), and its tests were run in [nimarray for Python](../nimarray-for-python/), both on 25 December.
+- What scikit-learn calls is counted in [Two ways from here](../two-ways-from-here/), and its tests were run in [narry for Python](../nimarray-for-python/), both on 25 December.
 - [The linalg extension](https://data-apis.org/array-api/2025.12/extensions/linear_algebra_functions.html) and [the fft extension](https://data-apis.org/array-api/2025.12/extensions/fourier_transform_functions.html) of the standard.
 - The years of Jacobi's and Householder's methods, how LAPACK works in blocks, and when PCA decomposes the small table are general knowledge, not checked here.
 """

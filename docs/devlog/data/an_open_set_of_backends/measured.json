@@ -1,5 +1,5 @@
 {
-  "about": "Nanoseconds per call, the fastest of 7 rounds, five runs of each build taking turns, by measure.sh. add4 adds two arrays of 4 float64, sum1000 sums an array of 1000. before is the library before the step, after is the library after it, open is the library after it built with -d:nimarrayBackends=tally. They move from machine to machine and from minute to minute: read the ratios.",
+  "about": "Nanoseconds per call, the fastest of 7 rounds, five runs of each build taking turns, by measure.sh. add4 adds two arrays of 4 float64, sum1000 sums an array of 1000. before is the library before the step, after is the library after it, open is the library after it built with -d:narryBackends=tally. They move from machine to machine and from minute to minute: read the ratios.",
   "machine": "4 cores, Linux x86_64, Nim 2.4.4, Node v22.24.0, Nimony 26f2211, 24 December 2026",
   "before": "d7e728c",
   "runs": [

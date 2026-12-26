@@ -1,9 +1,9 @@
-## devlog: 25 Dec 2026 I perf.4 | The price of a small array | Adding ten numbers to ten numbers takes nimarray seventy times what the loop takes. The array is taken apart, each piece is timed, and a change of twenty lines makes a browser five times faster.
+## devlog: 25 Dec 2026 I perf.4 | The price of a small array | Adding ten numbers to ten numbers takes narry seventy times what the loop takes. The array is taken apart, each piece is timed, and a change of twenty lines makes a browser five times faster.
 ## kind: performance
 import std/[strutils, strformat, os, json, math, algorithm]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/what_does_a_plus_b_times_c_cost/chart
 import data/the_price_of_a_small_array/pieces
 
@@ -54,7 +54,7 @@ type Library = object
   name: string
   row: JsonNode
 proc prefixed(target, prefix: string): JsonNode =
-  ## The sizes of bench.nim are named `nimarray 10`, `hand 10`.
+  ## The sizes of bench.nim are named `narry 10`, `hand 10`.
   result = newJObject()
   for key, value in m[target]["sizes"]:
     if key.startsWith(prefix & " "): result[key[prefix.len + 1 .. ^1]] = value
@@ -67,7 +67,7 @@ proc half(row: JsonNode): int =
 let
   loop = rung("c", "loop")
   library = rung("c", "library")
-  mine = prefixed("c", "nimarray")
+  mine = prefixed("c", "narry")
   cToday = median("C", "today")
   cCheaper = median("C", "cheaper")
   webToday = median("browser", "today")
@@ -80,7 +80,7 @@ let
 
 nbNote(&"""
 - **Ten additions take {ns(loop)} ns, and `a + b` takes {ns(library)}.** For ten items,
-  {less(library, loop)} of the time of an addition in nimarray, on C, is not adding. NumPy, called
+  {less(library, loop)} of the time of an addition in narry, on C, is not adding. NumPy, called
   from Python, takes {ns(numpyTen)}; C++'s xtensor, whose shapes are as free as ours, {ns(num(m["cpp"]["xarray"]["10"]))}.
 - **An array is six pieces of memory, not four**, as we had written until now, and `a + b` asks for
   {pieces("a + b")}: three are copies that nothing needs.
@@ -104,7 +104,7 @@ detail: [How NumPy started](../how-numpy-started/) tells how numarray, fast on l
 was slow on small ones, and SciPy stayed away from it.
 
 The post [What does `a + b * c` cost?](../what-does-a-plus-b-times-c-cost/) found that one operation
-of nimarray has a price that does not depend on what it computes. This one asks where that price goes.
+of narry has a price that does not depend on what it computes. This one asks where that price goes.
 """
 
 nbCode:
@@ -115,7 +115,7 @@ nbCode:
 nbText: """
 ## How small is small?
 
-One addition, from one item to a thousand, in nimarray, in NumPy, in Julia and in two C++
+One addition, from one item to a thousand, in narry, in NumPy, in Julia and in two C++
 libraries. Every one of them makes a new array for its answer. *By hand* is a loop in Nim over plain
 `seq`s, which makes a new `seq`.
 """
@@ -127,7 +127,7 @@ block:
     Library(name: "C++, `xtensor`", row: m["cpp"]["xtensor"]),
     Library(name: "Julia, `Vector`", row: m["julia"]["sizes"]),
     Library(name: "C++, `xarray`", row: m["cpp"]["xarray"]),
-    Library(name: "**nimarray**", row: mine),
+    Library(name: "**narry**", row: mine),
     Library(name: "NumPy", row: m["numpy"]["sizes"])]
   var table = "| `a + b`, ns | 1 | 10 | 100 | 1000 | half at |\n|---|---:|---:|---:|---:|---:|\n"
   for r in rows:
@@ -137,14 +137,14 @@ block:
   nbText: table
 
 nbText: &"""
-Read a row from the left. nimarray takes {ns(num(mine["1"]))} ns for **one** item and
+Read a row from the left. narry takes {ns(num(mine["1"]))} ns for **one** item and
 {ns(num(mine["10"]))} for ten: up to some tens of items, the numbers are free and the array is all there
 is to pay for. NumPy is the same, and higher; about {ns(op("numpy", "an empty call"))} ns of it is Python calling
 an empty function, which its timing cannot avoid.
 
 The last column, *half at*, is the length at which half of the time is arithmetic and the other
 half is getting ready: the time for one item divided by the time each further item adds.
-nimarray has to be given about {half(mine)} items to get there. (A low number is not a medal by
+narry has to be given about {half(mine)} items to get there. (A low number is not a medal by
 itself. A library with slow loops has one too. Read it beside the times.)
 
 What the fast ones do differently is known **before the program runs**:
@@ -155,7 +155,7 @@ What the fast ones do differently is known **before the program runs**:
 - When even the length is in the type, there is no memory to ask for at all: ten items take
   {ns(num(m["cpp"]["eigen_fixed"]["10"]))} ns in Eigen, and {ns(num(m["julia"]["tuple"]["10"]))} as a tuple in Julia.
 
-nimarray finds the dtype, the shape and the backend when the program runs, by choice (decisions
+narry finds the dtype, the shape and the backend when the program runs, by choice (decisions
 [0011 and 0015](../../decisions/)). `xarray` is the closest relative in the table, though it too
 knows its dtype. It shows that such an array does not have to cost {ns(library)} ns.
 
@@ -165,7 +165,7 @@ Every piece of memory a program asks for has to be found, written, and given bac
 thing to count is pieces. Nim counts them when asked to (`-d:nimAllocStats`): `a + b` asks for {pieces("a + b")}.
 """
 
-nbSvg(piecesOfASum("The nine pieces of memory of one addition in nimarray: Array, CpuArray, shape, strides, Buffer and the numbers are the answer; a copy of the shape and of two strides are thrown away"),
+nbSvg(piecesOfASum("The nine pieces of memory of one addition in narry: Array, CpuArray, shape, strides, Buffer and the numbers are the answer; a copy of the shape and of two strides are thrown away"),
   &"**What `a + b` asks for, for ten float64.** The numbers are one piece of nine, in purple. A box points at the boxes one step further in below it. The last three are gone by the time the answer is handed back.")
 
 nbHowMade """
@@ -174,7 +174,7 @@ How many pieces there are was counted by Nim (`-d:nimAllocStats`). What each of 
 
 **References**
 
-- How an array is made: `src/nimarray/backends/cpu.nim`, explained in [The reference CPU backend](../the-reference-cpu-backend/).
+- How an array is made: `src/narry/backends/cpu.nim`, explained in [The reference CPU backend](../the-reference-cpu-backend/).
 - NumPy's three pieces: [`ctors.c`](https://github.com/numpy/numpy/blob/v2.5.0/numpy/_core/src/multiarray/ctors.c) and [`alloc.c`](https://github.com/numpy/numpy/blob/v2.5.0/numpy/_core/src/multiarray/alloc.c).
 """
 
@@ -207,13 +207,13 @@ const rungs = [
   ("loop", "the loop, into numbers that are there"), ("numbers", "+ a new row of numbers"),
   ("dtype", "+ a buffer that knows its dtype"), ("shape", "+ an array with a shape and strides"),
   ("backend", "+ the array a program holds"), ("copies", "+ three copies, for the walk"),
-  ("walk", "+ the walk, written down in an object"), ("library", "nimarray itself: a + b")]
+  ("walk", "+ the walk, written down in an object"), ("library", "narry itself: a + b")]
 proc ladderChart(target, where: string): string =
   var bars: seq[Bar]
   for k, (key, name) in rungs:
     bars.add Bar(name: name, value: rung(target, key), colour: (if key == "library": 2 elif key in ["copies", "walk"]: 0 else: 1))
   barChart(bars, "nanoseconds for one a + b, ten float64, " & where,
-    "Bar chart: the time of adding ten numbers, from the loop by hand to nimarray, one piece more at each bar, " & where)
+    "Bar chart: the time of adding ten numbers, from the loop by hand to narry, one piece more at each bar, " & where)
 
 nbSvg(ladderChart("c", "on C"),
   &"**The ladder on C.** Each bar is the one above it with one thing more. Purple bars are what is spent on getting ready to walk; the last bar is the library. The step from one bar to the next is what that thing costs.")
@@ -301,7 +301,7 @@ Addition is not special. Other things a program does with an array of ten items:
 """
 
 block:
-  var table = "| | nimarray, C | pieces | NumPy | nimarray, browser |\n|---|---:|---:|---:|---:|\n"
+  var table = "| | narry, C | pieces | NumPy | narry, browser |\n|---|---:|---:|---:|---:|\n"
   for name in ["a + b", "-a", "a < b", "a + 1.0", "a + one", "a + i", "t += a", "sum(a)", "a[2 .. 5]", "a[3]",
                "item(a, [3])", "reshape(a, [2, 5])", "asarray(x)"]:
     let numpy = (if m["numpy"]["operations"].hasKey(name): ns(op("numpy", name)) else: "")
@@ -386,7 +386,7 @@ would change what a backend is.
 - The C++ is compiled by g++ with `-O3` for any x86-64 processor; Julia compiles for the machine it runs on. NumPy
   runs in Python and the others do not. The table says how much each call costs its user, not whose loops are better.
 - Only one row of float64 for the ladder. With two axes the question about their order is asked, and the patch helps less; that was not timed.
-- Not tried: Julia's StaticArrays; an array of nimarray whose length is in its type.
+- Not tried: Julia's StaticArrays; an array of narry whose length is in its type.
 
 """
 
@@ -401,7 +401,7 @@ Machine: {m["machine"].getStr}. {m["tools"].getStr}, {m["julia"]["target"].getSt
 """
 
 nbText: &"""
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/` here. The findings are in the [roadmap](../../roadmap/):
 

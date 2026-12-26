@@ -1,7 +1,7 @@
 #!/bin/sh
 # Takes every timing of the post *What does `a + b * c` cost?* and writes measured.json:
 # loops.nim (loops by hand) on C by Nim 2 and by Nimony, on Node and in a headless Chromium;
-# library.nim (nimarray itself) on C and in Chromium; fused_bench.nim (the three toys of
+# library.nim (narry itself) on C and in Chromium; fused_bench.nim (the three toys of
 # fused.nim) on C and in Chromium; avoidtemps.nim (Nimony's plugin on the toy vectors of
 # vecs.nim) on Nimony; numpy_temps.py (NumPy at the pin, with uv). Compiled with -d:danger.
 # About four minutes. Run by hand on a quiet machine: the page reads the file and times

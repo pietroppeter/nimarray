@@ -1,8 +1,8 @@
-## The home page, docs/index.html: what nimarray is, where it stands, and where to go.
+## The home page, docs/index.html: what narry is, where it stands, and where to go.
 import std/[json, os, strformat]
 import nimib
 import blocks, site
-import nimarray
+import narry
 
 let phases = loadRoadmap()
 let posts = devlogPosts()
@@ -13,11 +13,11 @@ for f in parseFile(docsDir / "data" / "coverage.json")["functions"]:
 
 nbInit
 nb.doc.filename = docsDir / "index.html"
-nb.usePage(title = "nimarray", cadence = "kept up to date",
-           description = "nimarray: an array for Nim and Nimony, with the functions of the Array API standard and a reference implementation.")
+nb.usePage(title = "narry", cadence = "kept up to date",
+           description = "narry: an array for Nim and Nimony, with the functions of the Array API standard and a reference implementation.")
 
-nbTitle "An array for scientific Nim", "nimarray: one array interface and a reference implementation, for two compilers", """
-nimarray is an array library for [Nim](https://nim-lang.org): an interface that many backends
+nbTitle "An array for scientific Nim", "❄️ narry: one array interface and a reference implementation, for two compilers", """
+narry is an array library for [Nim](https://nim-lang.org): an interface that many backends
 can satisfy, and a reference implementation that runs on a CPU. One source compiles on Nim 2.4
 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim compiler. It is the first step
 of an experiment: how much of SciPy and scikit-learn can be written in Nim.
@@ -26,15 +26,19 @@ of an experiment: how much of SciPy and scikit-learn can be written in Nim.
 nbText: &"""
 ## Where it stands
 
-Version {nimarrayVersion} is the first to install:
+narry was nimarray until version {narryVersion}. Before its first release under the new name, install it from the repository:
 
 ```sh
-nimble install nimarray
+<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
+nimble install narry
+=======
+nimble install "https://github.com/pietroppeter/narry@#head"
+>>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 ```
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers
 and drawings. Linear algebra beyond products is still missing, and names and syntax can still change.
-[Its post](devlog/nimarray-0-1/) shows it with a snowflake, and the [user guide](guide/) is where to start.
+[Its post](devlog/narry-0-1/) shows it with a snowflake, and the [user guide](guide/) is where to start.
 
 Each step below is a tile: grey when planned, purple while it is built, green when done.
 """
@@ -46,8 +50,8 @@ The [roadmap](roadmap/) says what each step does and when it is done.
 
 ## What it is measured against
 
-nimarray follows {pin.link}. The standard says which functions an array library has, and NumPy
-says which values they return: when nimarray and NumPy disagree, nimarray is wrong. Every test
+narry follows {pin.link}. The standard says which functions an array library has, and NumPy
+says which values they return: when narry and NumPy disagree, narry is wrong. Every test
 runs on both compilers. Whole programs written with it, such as a regression, are measured against
 scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}.
 

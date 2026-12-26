@@ -3,9 +3,9 @@
 ## others, and that nothing changes its arguments. The values are the referee's business
 ## (tests/test_referee.nim), on every backend.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc same(a: Array; b: seq[int]): bool {.canFail.} =
   ## Whether an array holds these whole numbers.

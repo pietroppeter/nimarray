@@ -1,0 +1,10 @@
+# The library's emoji.
+- at: 2026-12-25 23:20
+  phase: 6
+  about: look
+  context: "Version 0.1 came out on Christmas day, with a snow crystal grown by the library in its release post."
+  decision: "The snowflake is the emoji of the library."
+  kind: design
+  weight: own
+  toward: play
+  source: S1XUNgnCiBp3MsHJvoqmhg

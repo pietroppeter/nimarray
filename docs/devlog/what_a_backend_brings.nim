@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AT research.15 | What a backend brings | scikit-learn and SciPy can compute on arrays that are not NumPy's. What that has changed so far, who has switched, and why the same swap makes a fit slower with nimarray.
+## devlog: 25 Dec 2026 AT research.15 | What a backend brings | scikit-learn and SciPy can compute on arrays that are not NumPy's. What that has changed so far, who has switched, and why the same swap makes a fit slower with narry.
 ## kind: research
 import std/[json, math, strformat, strutils]
 import nimib
@@ -33,7 +33,7 @@ proc inside(fit: JsonNode; name: string): float =
 let product = inside(path, "matmul")
 
 nbText: &"""
-Pietro asked, after scikit-learn ran on nimarray: how have the different backends changed SciPy and scikit-learn, are there benchmarks, and has anyone switched?
+Pietro asked, after scikit-learn ran on narry: how have the different backends changed SciPy and scikit-learn, are there benchmarks, and has anyone switched?
 
 ## What we found
 
@@ -41,7 +41,7 @@ Pietro asked, after scikit-learn ran on nimarray: how have the different backend
 - **On the same processor a swap brings little, and can cost.** We gave the same six functions PyTorch's arrays in place of NumPy's: on one thread, two were about twice as fast, and the others even or slower.
 - **We found no organisation that says in public that it runs scikit-learn or SciPy on another array.** In March 2026 scikit-learn still listed "get real world user feedback" among what it wants before the support stops being experimental.
 - **Those who did switch replaced the library**, with one built on a GPU array: biologists, a synchrotron, two banks.
-- **nimarray's fit is slow mostly because of one product**, a tall table turned on its side times a vector, {ratio(thin[1].f("nimarray_ms") / thin[1].f("numpy_ms"))} NumPy's time. Arraymancer never sees it.
+- **narry's fit is slow mostly because of one product**, a tall table turned on its side times a vector, {ratio(thin[1].f("narry_ms") / thin[1].f("numpy_ms"))} NumPy's time. Arraymancer never sees it.
 
 ## Three ways to change what computes
 """
@@ -51,9 +51,9 @@ flowchart TD
   U["Your program"] --> S["scikit-learn, SciPy"]
   U -->|3. another library| G["cuML, rapids-singlecell"]
   S --> N["NumPy's array"]
-  S -->|2. another array| T["PyTorch, CuPy, JAX, nimarray"]
+  S -->|2. another array| T["PyTorch, CuPy, JAX, narry"]
   N -->|1. another BLAS| B["OpenBLAS, MKL, Accelerate"]
-""", "**Where the change is made.** The lower it is, the less a user has to do. This post is mostly about the second way, which is where nimarray stands.")
+""", "**Where the change is made.** The lower it is, the less a user has to do. This post is mostly about the second way, which is where narry stands.")
 
 nbText: &"""
 **1. Under the array.** NumPy hands its matrix products to a library called a BLAS, and there are several. It is the oldest backend swap, and most people make it without knowing. A group of biologists and statisticians
@@ -113,27 +113,27 @@ among the cores and NumPy does not.
 
 The machine is shared and the times on four threads move from run to run, so small differences there mean nothing.
 
-## Why nimarray's fit is slower
+## Why narry's fit is slower
 
-In [nimarray for Python](../nimarray-for-python/) a logistic regression took 2 to 3 times as long as with NumPy, with Arraymancer too. We looked for the reason with nimarray 0.1.2, on 100,000 rows of 20.
+In [narry for Python](../nimarray-for-python/) a logistic regression took 2 to 3 times as long as with NumPy, with Arraymancer too. We looked for the reason with nimarray 0.1.2, on 100,000 rows of 20.
 
 **Not the path.** For NumPy's arrays scikit-learn uses a loss of its own in compiled code, and every other array gets one written with the standard's functions. That looked like the answer. It is not: we sent
 NumPy's arrays down the second path too, and they took {ms(path.f("numpy_same_path_ms"))} ms, beside {ms(path.f("numpy_compiled_ms"))} on their own.
 
-**Not the door.** The fit makes some four hundred calls from Python into nimarray. They matter on a thousand rows, where everything is over in {ms(data("same_path_cpu.json")["fits"][0].f("nimarray_ms"))} ms, and not here.
+**Not the door.** The fit makes some four hundred calls from Python into narry. They matter on a thousand rows, where everything is over in {ms(data("same_path_cpu.json")["fits"][0].f("narry_ms"))} ms, and not here.
 
-**One product.** Each step multiplies the table by the coefficients, and the table turned on its side by the errors. The two together are {ms(product)} of the fit's {ms(path.f("nimarray_ms"))} ms. The first is close to NumPy's time. The second is not:
+**One product.** Each step multiplies the table by the coefficients, and the table turned on its side by the errors. The two together are {ms(product)} of the fit's {ms(path.f("narry_ms"))} ms. The first is close to NumPy's time. The second is not:
 
-| 100,000 × 20 | NumPy | nimarray | With Arraymancer |
+| 100,000 × 20 | NumPy | narry | With Arraymancer |
 |---|--:|--:|--:|
-| `X @ w` | {ms(thin[0].f("numpy_ms"))} ms | {ms(thin[0].f("nimarray_ms"))} ms | {ms(thinMancer[0].f("nimarray_ms"))} ms |
-| `X.T @ g` | {ms(thin[1].f("numpy_ms"))} ms | {ms(thin[1].f("nimarray_ms"))} ms | {ms(thinMancer[1].f("nimarray_ms"))} ms |
-| The whole fit | {ms(path.f("numpy_compiled_ms"))} ms | {ms(path.f("nimarray_ms"))} ms | {ms(pathMancer.f("nimarray_ms"))} ms |
+| `X @ w` | {ms(thin[0].f("numpy_ms"))} ms | {ms(thin[0].f("narry_ms"))} ms | {ms(thinMancer[0].f("narry_ms"))} ms |
+| `X.T @ g` | {ms(thin[1].f("numpy_ms"))} ms | {ms(thin[1].f("narry_ms"))} ms | {ms(thinMancer[1].f("narry_ms"))} ms |
+| The whole fit | {ms(path.f("numpy_compiled_ms"))} ms | {ms(path.f("narry_ms"))} ms | {ms(pathMancer.f("narry_ms"))} ms |
 
 The numbers of `X.T` lie in memory in the order of `X`, so our loop, which goes along a row of `X.T`, jumps twenty numbers at each step (`rowsMultiplied` in `kernels.nim`). NumPy hands the product to its BLAS, which most likely goes through
 them in the order they lie. The step below will tell how much of the difference that is.
 
-Arraymancer is fast at multiplying two large tables. It first copies both into blocks, which a vector does not repay, so our backend gives such a product to nimarray's own loop. That is why it does not speed up the fit.
+Arraymancer is fast at multiplying two large tables. It first copies both into blocks, which a vector does not repay, so our backend gives such a product to narry's own loop. That is why it does not speed up the fit.
 """
 
 nbNote("""
@@ -183,16 +183,19 @@ nbNote("""
 nbNote("""
 **Should phase 5, *More than one real backend*, aim at a GPU?** Its two candidates, a lazy CPU backend and Arraymancer, compute on the same processor as our own, where a swap brings the least. A GPU array is where every large gain above comes from, and it would test the interface
 hardest: it cannot be read one number at a time. We would keep the order of the phases, and open phase 5 with a small trial of one GPU array. It needs a machine with a GPU, which we do not have here.
+
+**Pietro's answer** (26 December 2026): a GPU focus might make sense, since a lot of work on backends was expected anyway, and there is a lot to learn about GPUs first. He asked for a research step before any trial: what people use to
+time this kind of work, whether they buy machines or rent them, and which places rent one. It is the step *A GPU for narry: what it is, and how to get one* on the [roadmap](../../roadmap/).
 """, nkQuestion, "For Pietro")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - **A new step**, *A table on its side, times a vector*, in phase 4 beside the wide product. A fit with scikit-learn needs it more than anything else we measured.
 - **What to borrow has more evidence.** On a processor, what another backend adds is a good decomposition, about twice as fast on one thread. The step *What to borrow* asks that question.
 - **Arraymancer is worth it for large products**, and a program made of fits should not expect more from it today.
-- **The standard has a cost where it has no strides.** nimarray has them, but a program that keeps to the standard's names cannot ask for them.
-- **What we can say about scikit-learn on nimarray** is that the interface works. Speed is not the reason to try it yet.
+- **The standard has a cost where it has no strides.** narry has them, but a program that keeps to the standard's names cannot ask for them.
+- **What we can say about scikit-learn on narry** is that the interface works. Speed is not the reason to try it yet.
 
 ## Sources
 

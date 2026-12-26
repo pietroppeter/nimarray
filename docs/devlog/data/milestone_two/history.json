@@ -104,7 +104,7 @@
    "opening": false,
    "phase_now": "1",
    "status": "done",
-   "title": "A guide for users, from import nimarray"
+   "title": "A guide for users, from import narry"
   },
   {
    "id": "agents-guide",
@@ -112,7 +112,7 @@
    "opening": false,
    "phase_now": "6",
    "status": "planned",
-   "title": "A guide for agents that use nimarray"
+   "title": "A guide for agents that use narry"
   },
   {
    "id": "docs-for-agents",

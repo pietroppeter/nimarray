@@ -43,7 +43,7 @@
       "nim2": "Needs `mixin name`.",
       "nimony": "Finds it through the concept.",
       "do": "Write the `mixin`: Nimony accepts it.",
-      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+      "checked": "in the experiment before narry (Nim Go Wild, 23 December 2026); not rechecked here"
     },
     {
       "id": "aliasing",
@@ -127,7 +127,7 @@
       "nim2": "Nim 2.2.4 does not compile the style of concepts used here; 2.4 does.",
       "nimony": "",
       "do": "The library asks for Nim 2.4 or later.",
-      "checked": "in the experiment before nimarray (Nim Go Wild, 23 December 2026); not rechecked here"
+      "checked": "in the experiment before narry (Nim Go Wild, 23 December 2026); not rechecked here"
     },
     {
       "id": "js-float32",
@@ -237,7 +237,7 @@
       "title": "Raising an error",
       "nim2": "Any procedure may raise an exception (`raise newException(ValueError, \"...\")`), and a caller may catch it. Errors that can be caught inherit from `CatchableError`.",
       "nimony": "A routine that raises must say so (`{.raises.}` for an `ErrorCode`, or `{.raises: T.}` for one `ref` type that inherits from `Exception`), and so must every caller up to the one that catches. There is no `CatchableError`. `{.raises: [A, B].}` does not compile.",
-      "do": "A failure of the library goes through `fail` in `src/nimarray/compat/failing.nim` and raises `ArrayError` on both (decision 0019). A procedure that can fail carries `{.canFail.}`, which is `raises: ArrayError` on Nimony; a user's procedure on Nimony is marked too, or the program is built with `-d:nimarrayStop`. Offer a twin that answers instead of failing.",
+      "do": "A failure of the library goes through `fail` in `src/narry/compat/failing.nim` and raises `ArrayError` on both (decision 0019). A procedure that can fail carries `{.canFail.}`, which is `raises: ArrayError` on Nimony; a user's procedure on Nimony is marked too, or the program is built with `-d:narryStop`. Offer a twin that answers instead of failing.",
       "checked": "here, at the pin, in the step The concepts (24 December 2026)",
       "programs": [
         "raises_unmarked",
@@ -326,7 +326,7 @@
       "title": "`echo` of a value with a `$` of its own",
       "nim2": "`echo x` calls `$x`.",
       "nimony": "`echo x` writes each argument with `write(stdout, x)`, and the standard library has a `write` for strings, numbers, bools and enums only: an object, a `ref` or a `seq` is refused, and `echo $x` works.",
-      "do": "`src/nimarray/compat/printing.nim` gives Nimony a `write` for an `Array`, a `Scalar` and the lists the library hands back, so a user writes `echo a` on both. For a type of one's own, write `echo $x` in code that both compile.",
+      "do": "`src/narry/compat/printing.nim` gives Nimony a `write` for an `Array`, a `Scalar` and the lists the library hands back, so a user writes `echo a` on both. For a type of one's own, write `echo $x` in code that both compile.",
       "checked": "here, at the pin, in the step The concepts and again in the step A guide for users (24 December 2026): the guide's examples print arrays with `echo a` on the three targets",
       "programs": [
         "echo_object",
@@ -376,7 +376,7 @@
       "nim2": "Any `ref` can hold `nil`; `result = nil` compiles.",
       "nimony": "A `ref` type is not nil unless it says so: `result = nil` is refused (*expected non-nil value*).",
       "do": "Do not use `nil` as the empty value of a `ref`: make an empty object (`emptyCpuArray()`), which both compilers accept.",
-      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`",
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/narry/backends/cpu.nim`",
       "programs": [
         "nil_ref"
       ]
@@ -388,7 +388,7 @@
       "nim2": "Works: the name is looked up when the outer template is expanded.",
       "nimony": "Refused when the template is declared (*undeclared identifier*). A body passed from a procedure may use the injected names, and a template may inject a local template.",
       "do": "Write the loop in a procedure and pass it as the body: `floatTrio(x, y, o): pairs(w): oput(k, xget(i) + yget(j))`.",
-      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`",
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/narry/backends/cpu.nim`",
       "programs": [
         "injected_names"
       ]
@@ -400,7 +400,7 @@
       "nim2": "Works for any `T`.",
       "nimony": "`T` must be constrained by `HasDefault`, a name Nim 2 does not have.",
       "do": "The CPU backend has no generic over the element type: its loops are templates expanded once per dtype, and its buffers are made in a `case`.",
-      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/nimarray/backends/cpu.nim`",
+      "checked": "here, at the pin, in the step The reference CPU backend (24 December 2026): `src/narry/backends/cpu.nim`",
       "programs": [
         "generic_newseq"
       ]
@@ -421,7 +421,7 @@
       "nim2": "A requirement `proc join(arrays: seq[Self]; axis: int): Self` is accepted, and a type with that procedure satisfies the concept.",
       "nimony": "The same type does not satisfy the concept: a requirement whose parameter is a `seq[Self]` is not matched, though the procedure is there and a call to it compiles.",
       "do": "`join` is not a requirement of the concept `Arranged`: `backend.nim` calls each backend's `join` by name, in its `case`.",
-      "checked": "here, at the pin, in the step The first thirty functions (24 December 2026): `src/nimarray/concepts.nim`, and `docs/devlog/data/the_first_thirty_functions/seq_self.nim`",
+      "checked": "here, at the pin, in the step The first thirty functions (24 December 2026): `src/narry/concepts.nim`, and `docs/devlog/data/the_first_thirty_functions/seq_self.nim`",
       "programs": [
         "concept_seq_self"
       ]
@@ -432,7 +432,7 @@
       "title": "A `macro` used by two modules compiled at once",
       "nim2": "A macro runs inside the compiler, once per call.",
       "nimony": "A `macro` is compiled into a program, and each call writes its arguments to one file per macro (`nimcache/macro_<name>.in.nif`) and reads the answer from another. Modules are compiled several at once, so two modules that call the same macro can read each other's answer: one call got the expansion of another, silently, or the build failed with `open failed`. Seen with the brackets: `a[0 .. 6]` in one module came back as an index of another module.",
-      "do": "What looks at syntax is a plugin on Nimony (`template ix(i: untyped): untyped {.plugin: \"plugins/index\".}`), a macro on Nim 2, in `src/nimarray/compat/syntax.nim`. A plugin's files are named by a checksum of its input, so calls do not meet. A macro that only the library calls, once, from one module, does not meet this: `declareBackends` (`src/nimarray/compat/backends.nim`) is one.",
+      "do": "What looks at syntax is a plugin on Nimony (`template ix(i: untyped): untyped {.plugin: \"plugins/index\".}`), a macro on Nim 2, in `src/narry/compat/syntax.nim`. A plugin's files are named by a checksum of its input, so calls do not meet. A macro that only the library calls, once, from one module, does not meet this: `declareBackends` (`src/narry/compat/backends.nim`) is one.",
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimony/macro_plugin.nim`, `runMacroPlugin`, and `tests/all.nim`, which failed one run in two before the plugins. Read again in the source at the new pin (25 December 2026): the same"
     },
     {
@@ -441,7 +441,7 @@
       "title": "A type that a macro declares, used further down the same module",
       "nim2": "Works: what a macro declares at the top level is there for the lines that follow it.",
       "nimony": "The enum and the object type that a macro call declared were `undeclared identifier` for the lines after the call, in the same module; the procedures the same call declared were found. A module that imports that module sees all of them.",
-      "do": "A macro that declares types is called in a module of its own, with nothing after it that needs them: `src/nimarray/dispatch.nim` holds what `declareBackends` writes, and `backend.nim` imports it.",
+      "do": "A macro that declares types is called in a module of its own, with nothing after it that needs them: `src/narry/dispatch.nim` holds what `declareBackends` writes, and `backend.nim` imports it.",
       "checked": "here, at the pin, in the step An open set of backends (24 December 2026): `backend.nim` called the macro itself at first, and `sh tools/nimonytest.sh` listed `Backend`, `Array` and `bkCpu` as undeclared",
       "programs": [
         "macro_types_later"
@@ -465,7 +465,7 @@
       "title": "`0 ..< ^1`",
       "nim2": "`a ..< ^1` leaves the last item out: it is `a .. ^2`.",
       "nimony": "`0 ..< ^1` is `0 .. ^0`: the end moves the wrong way, and on an array it is out of bounds.",
-      "do": "The brackets rewrite `a ..< b` as `a .. before(b)` themselves (`before` in `src/nimarray/brackets.nim`), so it means the same on both.",
+      "do": "The brackets rewrite `a ..< b` as `a .. before(b)` themselves (`before` in `src/narry/brackets.nim`), so it means the same on both.",
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim`, `a[0, 0, 1 ..< ^1]`",
       "programs": [
         "backwards_end"
@@ -478,7 +478,7 @@
       "nim2": "`export syntax.ix` exports the one name.",
       "nimony": "`export syntax.ix` is refused for a template: `template 'ix' must be called`.",
       "do": "`export syntax`, the whole module.",
-      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/nimarray/brackets.nim`",
+      "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `src/narry/brackets.nim`",
       "programs": [
         "export_one_template"
       ]
@@ -498,7 +498,7 @@
       "title": "The strength of an operator, and the Unicode ones",
       "nim2": "An operator's strength comes from its first character. `//` and `%` are as strong as `*`, as in Python. `@` is the weakest of all, weaker than `+`, `==` and `and`: `x @ w + b` is `x @ (w + b)`, where Python reads `(x @ w) + b`. Nim also has Unicode operators: `∙ ∘ × ⊗` and others are as strong as `*`, `± ⊕` and others as `+`. The characters that look like them (`·`, `⋅`, `•`) are not operators.",
       "nimony": "The same: `∙`, `⊗` and `×` as plain procedures group as `*` at the pin.",
-      "do": "The matrix product is `∙`, a plain procedure in `src/nimarray/operators.nim`: no macro and no plugin. `@` is not defined on arrays (decision 0029).",
+      "do": "The matrix product is `∙`, a plain procedure in `src/narry/operators.nim`: no macro and no plugin. `@` is not defined on arrays (decision 0029).",
       "checked": "here, at the pin, in the step Operators and brackets (24 December 2026): `tests/test_operators.nim` on Nim 2, JavaScript and Nimony, and decision 0029"
     },
     {
@@ -570,7 +570,7 @@
       "title": "Code that can fail, at the top of a program",
       "nim2": "A program's own lines, outside any procedure, may call what raises: an error nobody catches stops the program with its message.",
       "nimony": "Refused: *cannot call a routine marked as `.raises` outside of a `try`..`except` block*. The lines go in a procedure marked `{.raises: ArrayError.}`, called inside a `try`.",
-      "do": "The user guide shows the program as Nimony wants it (`guide/nimony.nim`, which compiles on the three targets as it is), and `tools/guide.nim` runs every other example inside a procedure marked `canFail`. A program built with `-d:nimarrayStop` needs neither.",
+      "do": "The user guide shows the program as Nimony wants it (`guide/nimony.nim`, which compiles on the three targets as it is), and `tools/guide.nim` runs every other example inside a procedure marked `canFail`. A program built with `-d:narryStop` needs neither.",
       "checked": "here, at the pin, in the step A guide for users (24 December 2026)",
       "programs": [
         "top_level_raises"
@@ -743,7 +743,7 @@
       "nim2": "No plugins.",
       "nimony": "A procedure whose body turns out empty, such as one with only a `when` that is false, stops the compiler with a failed assertion (`nifcore.nim`, `i < b.len`). A plugin that changes nothing is enough.",
       "do": "Give the `when` an `else: discard`.",
-      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `empty.nim` with `same.nim`; the library's `tests/test_tape.nim` meets it with `-d:nimarrayStop`",
+      "checked": "here, at the pin, in the side quest A plugin that knows arrays (25 December 2026): `empty.nim` with `same.nim`; the library's `tests/test_tape.nim` meets it with `-d:narryStop`",
       "programs": [
         "plugin_then_empty"
       ]
@@ -820,10 +820,22 @@
    "title": "A list in brackets beside a named argument",
    "nim2": "`zeros([2], backend = b)` compiles, with any overloads.",
    "nimony": "The compiler stops (*[Bug] addArgsInstConverters*) when the last overload it tries has no argument of that name. The list becomes an `openArray` by a conversion, so every overload is tried a second time with its arguments in order, and the order of the last one is used to build the call, not that of the one chosen (`src/nimony/semcall.nim`).",
-   "do": "Declare last the overload that has every name, or add one that nobody can call (`src/nimarray/compat/lastnames.nim`). A seq instead of a list compiles.",
+   "do": "Declare last the overload that has every name, or add one that nobody can call (`src/narry/compat/lastnames.nim`). A seq instead of a list compiles.",
    "checked": "here, at the pin, in The first lines a user types (25 December 2026)",
    "programs": [
     "list_and_name"
+   ]
+  },
+  {
+   "id": "list-after-a-gap",
+   "area": "Generics",
+   "title": "A named list, with an argument left out before it",
+   "nim2": "`rfftn(x, axes = [1, 2])` compiles, also when the longest form is written in NumPy's order, `rfftn(x, s, axes)`.",
+   "nimony": "With NumPy's order the compiler stops (an assertion in `src/nimony/semcall.nim`): the last overload has `s` before `axes`, without a default, and the call does not give it. A seq in place of the list stops it too. Without the name, `rfftn(x, [1, 2])`, it compiles.",
+   "do": "Put an optional list after the ones that the shorter overloads have. So `fftn`, `ifftn`, `rfftn` and `irfftn` are `(x, axes, s)` here, where NumPy has `(x, s, axes)`: with the names both orders work, without them a line copied from NumPy fails (decision 0103). When Nimony compiles it, NumPy's order can be looked at again.",
+   "checked": "here, at the pin, in Fourier transforms (26 December 2026)",
+   "programs": [
+    "list_after_a_gap"
    ]
   }
  ]

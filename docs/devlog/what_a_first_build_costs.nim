@@ -7,10 +7,10 @@ import data/what_a_first_build_costs/pictures
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/capi.nim", "The library's side of the C interface.")
-nb.builtWith("src/nimarray/backends/linked.nim", "The program's side.")
-nb.builtWith("src/nimarray/nimarray.h", "The same interface, for C.")
-nb.builtWith("src/nimarray/compat/numbers.nim", "What holds the numbers of a buffer, or borrows them.")
+nb.builtWith("src/narry/capi.nim", "The library's side of the C interface.")
+nb.builtWith("src/narry/backends/linked.nim", "The program's side.")
+nb.builtWith("src/narry/narry.h", "The same interface, for C.")
+nb.builtWith("src/narry/compat/numbers.nim", "What holds the numbers of a buffer, or borrows them.")
 nb.builtWith("tools/library.nim", "What builds the library.")
 nb.builtWith("tools/librarytest.sh")
 nb.builtWith("tests/library/client.c")
@@ -78,13 +78,13 @@ nbNote(&"""
 """, nkDone, "What we found")
 
 nbText: &"""
-Pietro asked three things on 25 December: what the bridge to another library costs, whether nimarray can be a static library, and whether build times deserve an article. The step on the [roadmap](../../roadmap/) called *The backend
+Pietro asked three things on 25 December: what the bridge to another library costs, whether narry can be a static library, and whether build times deserve an article. The step on the [roadmap](../../roadmap/) called *The backend
 behind a C ABI* had all three in it. This is that article, and what was built on the way.
 
 The program is this one:
 
 ```nim
-import nimarray
+import narry
 
 let x = asarray(@[@[1.0, 2.0], @[3.0, 4.0]])
 echo x ∙ x
@@ -128,7 +128,7 @@ All the files together take the C compiler {s(all(fresh))} seconds, and {s(all(o
 
 One thing to watch: a generic procedure, one with a `[T]`, is compiled in the file that *calls* it. So what a file hands to the others has to be a procedure without a `[T]`, or the loops go back where they came from.
 
-""" & codeOf("src/nimarray/backends/cpu/folds.nim", "foldNumbers") & &"""
+""" & codeOf("src/narry/backends/cpu/folds.nim", "foldNumbers") & &"""
 
 ## Where the seconds of that file go
 
@@ -167,7 +167,7 @@ call, and because a library made by Nim 2 can then serve a program made by Nimon
 
 ```sh
 nim r tools/library.nim
-nim c -d:release -d:nimarrayLibrary=$PWD/build/libnimarray.a myprogram.nim
+nim c -d:release -d:narryLibrary=$PWD/build/libnarry.a myprogram.nim
 ```
 
 The program does not change. The first command takes {s(measured["library release"]["seconds"].getFloat)} seconds, once, and writes {mb(measured["library release"]["size"])} MB, {mb(measured["library release"]["zipped"])} when zipped.
@@ -185,19 +185,19 @@ The program does not change. The first command takes {s(measured["library releas
 Everything above the backend stays in the program: the functions of the standard, the brackets, the operators, which dtype two arrays become. All of that ends in a few requests to a backend, such as *add these two*, *sum over these axes*, *read this in another shape*. Those requests are the C interface, one function
 for each. This is the whole of the one that adds:
 
-""" & codeOf("src/nimarray/capi.nim", "turn", "nimarray_binary") & &"""
+""" & codeOf("src/narry/capi.nim", "turn", "narry_binary") & &"""
 
 And this is what the program calls instead of the loop:
 
 ```nim
-proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray = taken(nimarray_binary(cint(ord(op)), h(a), h(b)))
+proc binary*(op: BinaryOp; a, b: CpuArray): CpuArray = taken(narry_binary(cint(ord(op)), h(a), h(b)))
 ```
 
-The module with those has the names of the CPU backend, so the rest of nimarray does not know which of the two it got. That is also the proof: **the whole suite of tests runs against the library**, on Nim and on Nimony, with NumPy's values as the referee.
+The module with those has the names of the CPU backend, so the rest of narry does not know which of the two it got. That is also the proof: **the whole suite of tests runs against the library**, on Nim and on Nimony, with NumPy's values as the referee.
 
 ### Two runtimes in one program
 
-The library was made by Nim, so it has a Nim runtime inside: what counts references, what raises errors. The program has another, and two things with one name cannot be linked. So the library's pieces are joined into one, and every name in it is made private, apart from those that start with `nimarray_`. On Linux two tools
+The library was made by Nim, so it has a Nim runtime inside: what counts references, what raises errors. The program has another, and two things with one name cannot be linked. So the library's pieces are joined into one, and every name in it is made private, apart from those that start with `narry_`. On Linux two tools
 of every C compiler do it, `ld -r` and `objcopy`.
 
 The two never share an object. The program holds a handle, which is an address it may not look into, and gives it back once. An error does not cross either: the function answers with nothing, and the message waits to be asked for.
@@ -207,7 +207,7 @@ The two never share an object. The program holds a handle, which is an address i
 A program in C, or in Python, has its numbers in memory of its own. Copying a million of them only to add them up is a waste, so an array can **borrow**: here is the address, this is the dtype and the shape, and call me when nobody reads it any more.
 
 ```c
-nimarray a = nimarray_borrow(NIMARRAY_FLOAT64, 2, shape, NULL, numbers, 1, give_back, owner);
+narry a = narry_borrow(NARRY_FLOAT64, 2, shape, NULL, numbers, 1, give_back, owner);
 ```
 
 For this we changed what a buffer is. Its numbers were a Nim `seq`, and a `seq` keeps a note of its own before the first number: how much room there is. On memory of somebody else there is no place for that note. So on C a buffer now has the address, the length and, when the memory is lent, whom to tell.
@@ -241,9 +241,9 @@ And the split of the file? The program from source beside version 0.1.2: × {x("
 - **While you write a program**: from source, without `-d:release`. The first build takes {s(first("now debug"))} seconds.
 - **If you start many small programs**, or build in a fresh machine each time, as tests in the cloud do: the library.
 - **For the program you give to others**: from source. It is a little faster on small arrays.
-- **From another language**: the library, with `nimarray.h`.
+- **From another language**: the library, with `narry.h`.
 
-Decision 0003 has the library as the default. For now it is not: a default has to work for somebody who has just installed nimarray, and nobody has a library yet. Pietro said yes to ready-made ones in a release, once this interface is stable, and that is now a step of its own.
+Decision 0003 has the library as the default. For now it is not: a default has to work for somebody who has just installed narry, and nobody has a library yet. Pietro said yes to ready-made ones in a release, once this interface is stable, and that is now a step of its own.
 """
 
 nbNote """
@@ -260,7 +260,7 @@ nbText: &"""
 - **On Nimony two things differ with the library.** The mathematical functions are then those of C, so the last digit of an `exp` can be another one than Nimony's own. And `oneLoop()` does nothing, because its loop would use Nimony's.
 - **The times are of one machine**, in the cloud: {measured["machine"]["cores"].getInt} cores, {measured["machine"]["cpu"].getStr}. Each build was run three times, and the middle one counts. `measure.py` and `bridge.py` do it all.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The loops of the CPU backend stay in several files, and the working rules say why.
 - A new request to a backend is written in the C interface too. The tests that run with the library notice a missing one.
@@ -270,7 +270,7 @@ nbText: &"""
 
 ## Sources
 
-- nimarray: version 0.1.2, and this step's pull request. Everything timed here is in the fold below.
+- narry: version 0.1.2, and this step's pull request. Everything timed here is in the fold below.
 - [nanuq](https://github.com/pietroppeter/nanuq), which ships static libraries with its releases, and [nimaki](https://github.com/pietroppeter/nimaki), whose C interface showed the way for errors and threads.
 - gcc's manual on [what each level turns on](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html), and binutils on [`objcopy`](https://sourceware.org/binutils/docs/binutils/objcopy.html).
 - [Nim's compiler guide](https://nim-lang.org/docs/nimc.html), on the cache of C files.

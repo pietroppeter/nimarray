@@ -9,7 +9,7 @@ ERROR cpu setitem_overlap int32/8/0..6=1..7: the library failed: a shape (8) can
 ## Run 2, from an empty nimcache
 vfs: open failed: nimcache/macro_ix_0_braj2yj591.in.nif
 test_operators.nim(58, 27) Trace: instantiation from here
-../src/nimarray/brackets.nim(277, 79) Error: macro plugin execution failed
+../src/narry/brackets.nim(277, 79) Error: macro plugin execution failed
 
 ## src/nimony/macro_plugin.nim, runMacroPlugin: one input file and one output file per macro,
 ## whichever module calls it. Modules are compiled several at once.

@@ -30,7 +30,7 @@ shift
 # gemm_ukernel_*: a file of Arraymancer's product for each family of vector instructions, and the flag its C needs.
 # They are in Arraymancer's own nim.cfg, which a program that uses Arraymancer does not read.
 exec nim "$command" "--path:$deps/Arraymancer/src" "--path:$deps/nimblas" "--path:$deps/nimlapack" \
-  "--path:$here/src" "--path:$here/tests/arraymancer" -d:nimarrayBackends=arraymancer -d:LASER_MAXRANK=8 \
+  "--path:$here/src" "--path:$here/tests/arraymancer" -d:narryBackends=arraymancer -d:LASER_MAXRANK=8 \
   --gemm_ukernel_sse.always:-msse --gemm_ukernel_sse2.always:-msse2 --gemm_ukernel_sse4_1.always:-msse4.1 \
   --gemm_ukernel_avx.always:-mavx "--gemm_ukernel_avx_fma.always:-mavx -mfma" --gemm_ukernel_avx2.always:-mavx2 \
   "--gemm_ukernel_avx512.always:-mavx512f -mavx512dq" "$@"

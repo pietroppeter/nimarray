@@ -3,13 +3,13 @@
 ## It is tests/outside/tally.nim with a clock where the tally was, and with the two requests that write over an operand
 ## (`capReused`), so the library asks it for exactly what it asks of the CPU backend. Built with
 ##
-##   -d:nimarrayBackends=watch --path:.
+##   -d:narryBackends=watch --path:.
 import std/[monotimes, times]
-import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
-import nimarray/compat/failing
-import nimarray/backends/cpu
+import narry/[dtypes, values, scalars, ops, shapes, concepts]
+import narry/compat/failing
+import narry/backends/cpu
 when defined(lent): import lent
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   WatchArray* = object
@@ -96,6 +96,8 @@ proc pick*(a: WatchArray; axis, at: int): WatchArray {.canFail.} =
   timed "pick", items(result): result = after(pick(a.inner, axis, at))
 proc broadcastTo*(a: WatchArray; shape: seq[int]): WatchArray {.canFail.} =
   timed "broadcastTo", items(result): result = after(broadcastTo(a.inner, shape))
+proc diagonal*(a: WatchArray; offset: int): WatchArray {.canFail.} =
+  timed "diagonal", items(result): result = after(diagonal(a.inner, offset))
 
 # Reduced
 proc reduce*(op: ReduceOp; a: WatchArray; axes: seq[int]; keepdims: bool): WatchArray {.canFail.} =

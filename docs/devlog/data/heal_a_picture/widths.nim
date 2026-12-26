@@ -5,7 +5,7 @@
 ## cos(pi / (side + 1)). Also how far a hole still is from its rest when a turn moves no pixel
 ## by more than half a grey. A hole all of one grey holds 16 / pi^2 of that arch. Run once by measure.sh.
 import std/[math, strutils]
-import nimarray
+import narry
 import heal
 
 proc main() {.raises: ArrayError.} =

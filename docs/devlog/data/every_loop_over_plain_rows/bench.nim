@@ -2,10 +2,10 @@
 ## `size name nanoseconds an item`. `bench 10` runs one size; with no argument, all of them.
 ## `numpy_bench.py` has the same cases, under the same names.
 import timing        # the clock of the post *How array loops get fast*
-import nimarray
+import narry
 import std/math
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc numbers(n: int; first: float; d: DType): Array {.canFail.} =
   ## 0, 2, 4, ... 12 and again, from `first`.

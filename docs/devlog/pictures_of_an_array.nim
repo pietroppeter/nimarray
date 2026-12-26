@@ -218,7 +218,7 @@ explorable page. That is two searches, not a proof that there is none.
 nbText: """
 ## The toy array
 
-nimarray's first real array is still in review, and a side quest adds nothing to the library.
+narry's first real array is still in review, and a side quest adds nothing to the library.
 So this post has a toy of its own, beside the post and outside `src/`. All of it is here.
 
 An array is four things:
@@ -321,7 +321,7 @@ nbSvg drawArray(w), "`sliding_window_view(np.arange(6), 3)`: twelve cells read f
 
 nbText: """
 Since views share memory, writing through one shows in the others. That is what decision 0014
-chose for nimarray's reference implementation, and the toy does the same:
+chose for narry's reference implementation, and the toy does the same:
 """
 
 nbCode:
@@ -450,7 +450,7 @@ nothing.
 
 ## Is the toy right?
 
-A toy that draws wrong pictures teaches wrong things, so it is checked the way nimarray is:
+A toy that draws wrong pictures teaches wrong things, so it is checked the way narry is:
 against NumPy. A small script (`numpy_cases.py`, run with uv) starts from `np.arange(12)`,
 applies every chain of up to three of the explorer's operations, and writes what NumPy says:
 the shape, the strides, the start, the items, and whether the result still shares memory with
@@ -482,7 +482,7 @@ both modes; it was not tried in other browsers.
 """, nkWarning, "What was checked, and what was not")
 
 nbText: &"""
-## What this taught nimarray
+## What this taught narry
 
 1. **Strides in items or in bytes is a choice.** NumPy counts bytes, because its buffer is
    bytes. The toy counts items, and on JavaScript a typed array is indexed by item, so bytes
@@ -508,7 +508,7 @@ nbText: &"""
 Three side quests this one proposes, added to the list as planned:
 
 - **The same pictures, of the real array**: once the CPU backend has views, a block that
-  draws any nimarray array with its memory, for the posts and for finding bugs.
+  draws any narry array with its memory, for the posts and for finding bugs.
 - **Are smaller strides faster?** Virtanen's chapter draws a cache line and asks the question.
   Measure it, on C and on JavaScript, walking the same array by rows and by columns.
 - **Broadcasting, as a game**: two shapes are dealt, the reader says what shape comes out or
@@ -545,7 +545,7 @@ Three side quests this one proposes, added to the list as planned:
   [Wikipedia](https://en.wikipedia.org/wiki/Kensuke_Koike) for the facts of his life. The idea
   is retold with a drawing of our own: no image of his is used.
 - Not read: Lev Maximov's *NumPy Illustrated*, on Medium.
-- The code of this post: [`docs/devlog/data/pictures_of_an_array/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/pictures_of_an_array).
+- The code of this post: [`docs/devlog/data/pictures_of_an_array/`](https://github.com/pietroppeter/narry/tree/main/docs/devlog/data/pictures_of_an_array).
 """
 
 nbAppScript "data/pictures_of_an_array/explorer.nim"

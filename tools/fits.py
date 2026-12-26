@@ -46,12 +46,14 @@ if __name__ == "__main__" and "--as-it-is" not in sys.argv and any(os.environ.ge
 import mpmath
 import numpy as np
 import scipy
+import scipy.linalg
 import scipy.optimize
 import scipy.optimize.elementwise
 import scipy.special
 import sklearn
 from sklearn._loss.loss import HalfBinomialLoss, HalfMultinomialLoss
-from sklearn.linear_model import LogisticRegression
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.linear_model._linear_loss import LinearModelLoss
 
 from reference import FORMAT, ROOT, argument_text, array_text
@@ -96,7 +98,7 @@ REGRESSIONS = [
 
 
 def data(name, seed, n, d, labels):
-    """The rows, their classes and five new rows, from NumPy's legacy generator: nimarray's
+    """The rows, their classes and five new rows, from NumPy's legacy generator: narry's
     `randomState(seed)` draws the same numbers. Only sums, products and comparisons, so that
     every machine makes the same data."""
     r = np.random.RandomState(seed)
@@ -526,12 +528,343 @@ def elementwise_cases() -> list[str]:
 
 
 # ---------------------------------------------------------------------------------------------
+# a triangle, a Cholesky factor, a least squares
+#
+# Each case has SciPy's answer (`x`), the exact answer rounded once (`exact`), and `reach`: how far, at most, a number of the
+# answer moves when every number given moves by a part `e` of itself, divided by `e`. So a good solver is a few roundings
+# times `reach` away from `exact`, whatever the table. For a triangle and a Cholesky factor the reach is a number for each number of the answer.
+
+
+def many_digits(a) -> mpmath.matrix:
+    """A table with 120 digits; a row of numbers becomes a column."""
+    a = np.asarray(a)
+    a = a[:, None] if a.ndim == 1 else a
+    m = mpmath.matrix(*a.shape)
+    for i, j in np.ndindex(a.shape):
+        m[i, j] = mpmath.mpc(complex(a[i, j])) if np.iscomplexobj(a) else mpmath.mpf(float(a[i, j]))
+    return m
+
+
+def rounded(m: mpmath.matrix, like) -> np.ndarray:
+    like = np.asarray(like)
+    f = complex if np.iscomplexobj(like) else (lambda v: float(mpmath.re(v)))
+    return np.array([f(m[i, j]) for i in range(m.rows) for j in range(m.cols)], dtype=like.dtype).reshape(like.shape)
+
+
+def sizes(m: mpmath.matrix) -> mpmath.matrix:
+    return m.apply(abs)
+
+
+def triangle_solved(t: mpmath.matrix, b: mpmath.matrix) -> mpmath.matrix:
+    """The X for which T X = B, by substitution: from the top for a lower triangle, from the bottom for an upper one."""
+    n = t.rows
+    lower = all(t[i, j] == 0 for i in range(n) for j in range(i + 1, n))
+    x = mpmath.matrix(n, b.cols)
+    for c in range(b.cols):
+        for i in range(n) if lower else range(n - 1, -1, -1):
+            x[i, c] = (b[i, c] - mpmath.fsum(t[i, j] * x[j, c] for j in range(n) if j != i)) / t[i, i]
+    return x
+
+
+def triangle_read(a, trans=0, lower=False, unit_diagonal=False) -> mpmath.matrix:
+    """What solve_triangular reads of `a`: one half, with ones on the diagonal if asked, turned if asked."""
+    t = np.tril(a) if lower else np.triu(a)
+    if unit_diagonal:
+        np.fill_diagonal(t, 1)
+    return many_digits({0: t, 1: t.T, 2: t.conj().T}[trans])
+
+
+def triangle_case(name: str, a, b, **settings) -> list[str]:
+    ours = {"trans": "trans", "lower": "lower", "unit_diagonal": "unitDiagonal"}
+    given = {"a": a, "b": b} | {ours[k]: v for k, v in settings.items()}
+    try:
+        x = scipy.linalg.solve_triangular(a, b, **settings)
+    except scipy.linalg.LinAlgError:
+        return program(name, given, {"refused": "yes"})
+    if x.size == 0:
+        return program(name, given, {"x": x, "exact": x, "reach": np.abs(x)})
+    t = triangle_read(a, **settings)
+    exact = triangle_solved(t, many_digits(b))
+    reach = sizes(triangle_solved(t, mpmath.eye(t.rows))) * (sizes(t) * sizes(exact))
+    return program(name, given, {"x": x, "exact": rounded(exact, x), "reach": rounded(reach, np.abs(x).astype(float))})
+
+
+def cholesky_case(name: str, table, b, lower: bool) -> list[str]:
+    c, _ = scipy.linalg.cho_factor(table, lower=lower)
+    x = scipy.linalg.cho_solve((c, lower), b)
+    first, second = triangle_read(c, 0 if lower else 2, lower), triangle_read(c, 2 if lower else 0, lower)
+    half = triangle_solved(first, many_digits(b))
+    exact = triangle_solved(second, half)
+    one = mpmath.eye(first.rows)
+    moved = sizes(triangle_solved(first, one)) * (sizes(first) * sizes(half))
+    reach = sizes(triangle_solved(second, one)) * (sizes(second) * sizes(exact) + moved)
+    return program(name, {"table": table, "c": c, "b": b, "lower": lower},
+                   {"x": x, "exact": rounded(exact, x), "reach": rounded(reach, np.abs(x).astype(float))})
+
+
+def least_squares_case(name: str, a, b, cond=None) -> list[str]:
+    given = {"a": a, "b": b} | ({} if cond is None else {"cond": cond})
+    x, residues, rank, s = scipy.linalg.lstsq(a, b, cond=cond)
+    answers = {"x": x, "residues": residues, "rank": int(rank), "s": s}
+    if np.asarray(a).size == 0:
+        return program(name, given, answers | {"exact": x, "exactResidues": residues, "reach": 0.0})
+    A, B = many_digits(a), many_digits(b)
+    wide = A.rows < A.cols
+    U, S, V = (mpmath.svd_c if np.iscomplexobj(a) else mpmath.svd_r)(A.H if wide else A)
+    if wide:
+        U, V = V.H, U.H
+    kept = [k for k in range(len(S)) if S[k] > (np.finfo(x.dtype).eps if cond is None else cond) * S[0]]
+    assert len(kept) == rank, name
+    exact = mpmath.matrix(A.cols, B.cols)
+    for k in kept:
+        exact += V[k, :].H * (U[:, k].H * B) / S[k]
+    left = B - A * exact
+    smallest = S[kept[-1]] if kept else mpmath.mpf(1)
+    reach = (S[0] * length(exact) + length(B)) / smallest + S[0] * length(left) / smallest ** 2
+    exact_residues = residues
+    if np.size(residues) and rank == A.cols:
+        exact_residues = rounded(mpmath.matrix([mpmath.fsum(abs(left[i, c]) ** 2 for i in range(A.rows)) for c in range(B.cols)]), residues)
+    return program(name, given, answers | {"exact": rounded(exact, x), "exactResidues": exact_residues, "reach": float(reach)})
+
+
+def linalg_cases() -> list[str]:
+    with mpmath.workdps(120):
+        return linalg_lines()
+
+
+def linalg_lines() -> list[str]:
+    r = np.random.RandomState(4)
+
+    def numbers(*shape, whole=False):
+        x = r.random_sample(shape) * 4 - 2
+        return np.round(x * 4).astype(np.int64) if whole else x
+
+    def table(n, imaginary=False):
+        """Any numbers, with a diagonal away from zero: the half that is not asked for is full of numbers too."""
+        a = numbers(n, n) + (1j * numbers(n, n) if imaginary else 0)
+        a[np.arange(n), np.arange(n)] = (numbers(n) + 4) * np.where(numbers(n) > 0, 1, -1)
+        return a
+
+    lines = ["function solveTriangular"]
+
+    def triangle(*args, **settings):
+        nonlocal lines
+        lines += triangle_case(*args, **settings)
+
+    scipys = np.array([[3, 0, 0, 0], [2, 1, 0, 0], [1, 0, 1, 0], [1, 1, 1, 1]])
+    triangle("scipys-example", scipys, np.array([4, 2, 4, 2]), lower=True)
+    triangle("upper", table(5), numbers(5))
+    triangle("lower", table(5), numbers(5), lower=True)
+    triangle("upper-turned", table(5), numbers(5), trans=1)
+    triangle("lower-turned", table(5), numbers(5, 3), trans=1, lower=True)
+    triangle("ones-down", table(5), numbers(5, 2), lower=True, unit_diagonal=True)
+    triangle("ones-down-and-a-zero", table(4) * (1 - np.eye(4)), numbers(4), unit_diagonal=True)
+    triangle("complex", table(4, True), numbers(4) + 1j * numbers(4))
+    triangle("complex-turned", table(4, True), numbers(4, 2), trans=1, lower=True)
+    triangle("complex-turned-conjugate", table(4, True), numbers(4, 2), trans=2, lower=True)
+    triangle("complex-right-side", table(4), numbers(4) + 1j * numbers(4), lower=True)
+    triangle("single-precision", table(6).astype(np.float32), numbers(6).astype(np.float32), lower=True)
+    triangle("single-and-whole", table(3).astype(np.float32), numbers(3, whole=True))
+    triangle("one", np.array([[4.0]]), np.array([[1.0, 2.0]]))
+    triangle("nothing", np.zeros((0, 0)), np.zeros(0))
+    triangle("no-columns", table(3), np.zeros((3, 0)))
+    triangle("seventeen", table(17), numbers(17, 2))
+    triangle("fifty", table(50) / 3 + 2 * np.eye(50), numbers(50), lower=True)
+    triangle("fifty-and-a-table", table(50) / 3 + 2 * np.eye(50), numbers(50, 3))
+    steps = 10.0 ** -np.arange(12)
+    triangle("steep-rows", table(12) * steps[:, None], numbers(12), lower=True)
+    triangle("steep-columns", table(12) * steps, numbers(12), lower=True)
+    triangle("steep-both", table(24) * 10.0 ** -(np.arange(24) % 7)[:, None] * 10.0 ** -(np.arange(24) % 5), numbers(24))
+    triangle("wilkinsons", 2 * np.eye(40) - np.ones((40, 40)), np.ones(40))         # each step doubles
+    triangle("almost-no-answer", table(20) * (1 - np.eye(20)) + 0.1 * np.eye(20), numbers(20), lower=True)
+    broken = table(5)
+    broken[2, 2] = 0
+    triangle("a-zero-on-the-diagonal", broken, numbers(5))
+
+    lines.append("function choSolve")
+
+    def positive(n, imaginary=False):
+        g = numbers(n, n + 1) + (1j * numbers(n, n + 1) if imaginary else 0)
+        a = g @ g.conj().T / n
+        return (a + a.conj().T) / 2
+
+    for name, a, b, lower in [
+            ("lower", positive(4), numbers(4), True), ("upper", positive(4), numbers(4), False),
+            ("a-table", positive(6), numbers(6, 3), True), ("complex-lower", positive(4, True), numbers(4), True),
+            ("complex-upper", positive(4, True), numbers(4, 2) + 1j * numbers(4, 2), False),
+            ("single-precision", positive(5).astype(np.float32), numbers(5).astype(np.float32), True),
+            ("thirty-three", positive(33), numbers(33, 2), True),
+            ("hilberts", 1 / (np.arange(1.0, 9)[:, None] + np.arange(8.0)), np.ones(8), True)]:
+        lines += cholesky_case(name, a, b, lower)
+
+    lines.append("function lstsq")
+
+    def least(*args, **settings):
+        nonlocal lines
+        lines += least_squares_case(*args, **settings)
+
+    x = np.array([1, 2.5, 3.5, 4, 5, 7, 8.5])
+    y = np.array([0.3, 1.1, 1.5, 2.0, 3.2, 6.6, 8.6])
+    least("scipys-example", np.stack([np.ones(7), x * x], axis=1), y)
+    least("tall", numbers(8, 3), numbers(8))
+    least("tall-and-a-table", numbers(8, 3), numbers(8, 2))
+    least("square", table(4), numbers(4))
+    least("wide", numbers(3, 6), numbers(3))
+    least("wide-and-a-table", numbers(3, 6), numbers(3, 2))
+    twice = numbers(8, 4, whole=True)
+    twice[:, 3] = twice[:, 0] - twice[:, 1]
+    least("a-column-too-many", twice, numbers(8, whole=True))
+    least("a-row-twice", np.array([[1.0, 2, 3], [1, 2, 3]]), np.array([[1.0, 2.0], [3.0, 2.0]]))
+    least("complex", numbers(6, 3) + 1j * numbers(6, 3), numbers(6) + 1j * numbers(6))
+    least("complex-wide", numbers(2, 4) + 1j * numbers(2, 4), numbers(2))
+    least("single-precision", numbers(9, 3).astype(np.float32), numbers(9).astype(np.float32))
+    least("cut", numbers(8, 3) * [1.0, 1.0, 1e-6], numbers(8), cond=1e-3)
+    least("not-cut", numbers(8, 3) * [1.0, 1.0, 1e-6], numbers(8))
+    least("uneven-columns", numbers(20, 3) * [1.0, 1e6, 1e-4], numbers(20))
+    least("a-curve", np.linspace(0, 10, 21)[:, None] ** np.arange(7), numbers(21))
+    least("a-perfect-fit", numbers(10, 2, whole=True), np.zeros(10))
+    least("sixty-rows", numbers(60, 5), numbers(60, 2))
+    least("zeros", np.zeros((3, 2)), numbers(3))
+    least("no-rows", np.zeros((0, 2)), np.zeros(0))
+    least("no-columns", np.zeros((3, 0)), np.array([1.0, 2.0, 2.0]))
+    return lines
+
+
+# ---------------------------------------------------------------------------------------------
+# two models that stand on a decomposition
+#
+# As above, each answer that can be worked out has an exact one, and a reach. The mean is taken out with 120 digits too, so
+# `reach` also counts what a rounding of the mean does.
+
+
+def centred(a) -> tuple[mpmath.matrix, mpmath.matrix]:
+    """The columns less their means, and the means as a row."""
+    A = many_digits(a)
+    means = mpmath.matrix([[mpmath.fsum(A[:, j]) / A.rows for j in range(A.cols)]])
+    return A - mpmath.ones(A.rows, 1) * means, means
+
+
+def length(m) -> mpmath.mpf:
+    return mpmath.sqrt(mpmath.fsum(abs(v) ** 2 for v in m))
+
+
+def linear_case(name: str, X, y, new, **settings) -> list[str]:
+    fit = LinearRegression(**settings).fit(X, y)
+    intercept = settings.get("fit_intercept", True)
+    A, xmean = centred(X) if intercept else (many_digits(X), mpmath.zeros(1, X.shape[1]))
+    B, ymean = centred(y) if intercept else (many_digits(y), mpmath.zeros(1, 1 if y.ndim == 1 else y.shape[1]))
+    wide = A.rows < A.cols
+    U, S, V = mpmath.svd_r(A.T if wide else A)
+    if wide:
+        U, V = V.T, U.T
+    kept = [k for k in range(len(S)) if S[k] > settings.get("tol", 1e-6) * S[0]]
+    assert len(kept) == fit.rank_, name
+    coef = mpmath.zeros(A.cols, B.cols)
+    for k in kept:
+        coef += V[k, :].T * (U[:, k].T * B) / S[k]
+    at = ymean - xmean * coef
+    size, smallest = length(many_digits(X)), S[kept[-1]]
+    reach = (size * length(coef) + length(many_digits(y))) / smallest + size * length(B - A * coef) / smallest ** 2
+    answers = {"coef": fit.coef_, "intercept": np.asarray(fit.intercept_, dtype=float), "rank": int(fit.rank_), "singular": fit.singular_,
+               "predictions": fit.predict(new), "score": float(fit.score(X, y)),
+               "exactCoef": rounded(coef.T, fit.coef_), "exactIntercept": rounded(at, np.asarray(fit.intercept_, dtype=float)) if intercept else 0.0, "reach": float(reach)}
+    return program(name, {"X": X, "y": y, "new": new, "fitIntercept": intercept}, answers)
+
+
+def pca_case(name: str, X, new, **settings) -> list[str]:
+    fit = PCA(**settings).fit(X)
+    k = fit.n_components_
+    A, means = centred(X)
+    wide = A.rows < A.cols
+    U, S, V = mpmath.svd_r(A.T if wide else A)
+    if wide:
+        V = U.T
+    size = length(many_digits(X))
+    by_table = fit._fit_svd_solver == "covariance_eigh"
+    spread = [v ** 2 if by_table else v for v in S] + [mpmath.mpf(0)] * (len(S) < A.cols)      # and the directions in which nothing lies
+    reach = [(size ** 2 if by_table else size) / min(abs(spread[i] - v) for j, v in enumerate(spread) if j != i) if len(spread) > 1 else mpmath.mpf(1)
+             for i in range(k)]
+    exact = V[:k, :] if k else mpmath.matrix(0, A.cols)
+    for i in range(k):
+        largest = max(range(A.cols), key=lambda j: abs(exact[i, j]))
+        if exact[i, largest] < 0:
+            exact[i, :] = -exact[i, :]
+    ours = {"n_components": "nComponents", "whiten": "whiten", "svd_solver": "svdSolver"}
+    turned = fit.transform(new)
+    answers = {"n": int(k), "solver": fit._fit_svd_solver, "components": fit.components_, "explainedVariance": fit.explained_variance_,
+               "explainedVarianceRatio": fit.explained_variance_ratio_, "singularValues": fit.singular_values_, "mean": fit.mean_,
+               "noiseVariance": float(fit.noise_variance_), "transformed": turned, "back": fit.inverse_transform(turned),
+               "exactComponents": rounded(exact, fit.components_), "exactSingularValues": np.array([float(v) for v in S[:k]]),
+               "reach": np.array([float(v) for v in reach])}
+    return program(name, {"X": X, "new": new} | {ours[a]: v for a, v in settings.items()}, answers)
+
+
+def linear_cases() -> list[str]:
+    with mpmath.workdps(120):
+        r = np.random.RandomState(5)
+        numbers = lambda *shape: r.random_sample(shape) * 4 - 2
+        lines = ["function linearRegression"]
+
+        def line(name, X, y=None, **settings):
+            nonlocal lines
+            if y is None:
+                y = X @ numbers(X.shape[1]) + 3 + numbers(X.shape[0]) / 4
+            lines += linear_case(name, X, y, numbers(4, X.shape[1]) if X.dtype.kind == "f" else X[:4], **settings)
+
+        line("one-column", numbers(12, 1))
+        line("three-columns", numbers(30, 3))
+        line("no-intercept", numbers(30, 3), fit_intercept=False)
+        X = numbers(20, 3)
+        line("two-answers", X, X @ numbers(3, 2) + numbers(20, 2) / 4)
+        line("two-answers-no-intercept", X, X @ numbers(3, 2) + numbers(20, 2) / 4, fit_intercept=False)
+        line("a-column-twice", X[:, [0, 1, 2, 1]])
+        line("more-columns-than-rows", numbers(4, 7))
+        line("far-from-zero", numbers(25, 2) + [1000.0, -5000.0])
+        line("uneven-columns", numbers(25, 3) * [1.0, 1000.0, 0.01])
+        line("a-loose-tolerance", numbers(25, 3) * [1.0, 1.0, 0.01], tol=0.1)
+        line("whole-numbers", r.randint(-9, 10, (15, 3)), r.randint(-9, 10, 15))
+        return lines
+
+
+def pca_cases() -> list[str]:
+    with mpmath.workdps(120):
+        r = np.random.RandomState(6)
+        numbers = lambda *shape: r.random_sample(shape) * 4 - 2
+
+        def cloud(n, d):
+            """Rows that spread more in some directions than in others, away from zero."""
+            return numbers(n, d) * (1 + np.arange(d)[::-1]) @ (np.eye(d) + numbers(d, d) / 4) + numbers(d) * 3
+
+        lines = ["function pca"]
+
+        def add(name, X, **settings):
+            nonlocal lines
+            lines += pca_case(name, X, X[:3] + 0.5, **settings)
+
+        add("all", cloud(20, 4))
+        add("two-of-four", cloud(20, 4), n_components=2)
+        add("two-of-six-whitened", cloud(25, 6), n_components=2, whiten=True)
+        add("most-of-the-spread", cloud(25, 6), n_components=0.9)
+        add("tall", cloud(60, 3))                                    # by its table of covariances
+        add("tall-by-its-singular-values", cloud(60, 3), svd_solver="full")
+        add("tall-two-whitened", cloud(80, 4), n_components=2, whiten=True)
+        add("tall-most-of-the-spread", cloud(80, 5), n_components=0.8)
+        add("more-columns-than-rows", cloud(6, 9), n_components=4)
+        add("small-by-its-covariances", cloud(12, 4), n_components=3, svd_solver="covariance_eigh")
+        add("one-column", cloud(9, 1))
+        return lines
+
+
+# ---------------------------------------------------------------------------------------------
 # writing: where each file goes, the constant it exports, what it holds
 
 FILES = [("scikit_learn/logistic_regression.nim", "logisticRegressionCases", "scikit-learn's logistic regression", regression_cases),
+         ("scikit_learn/linear_regression.nim", "linearRegressionCases", "scikit-learn's linear regression", linear_cases),
+         ("scikit_learn/pca.nim", "pcaCases", "scikit-learn's PCA", pca_cases),
          ("scipy/optimize.nim", "optimizeCases", "SciPy's L-BFGS-B on functions whose lowest point is known", optimize_cases),
          ("scipy/elementwise.nim", "elementwiseCases", "scipy.optimize.elementwise: roots, minima and where to look for them", elementwise_cases),
-         ("scipy/special.nim", "specialCases", "scipy.special: the functions a logistic regression stands on", special_cases)]
+         ("scipy/special.nim", "specialCases", "scipy.special: the functions a logistic regression stands on", special_cases),
+         ("scipy/linalg.nim", "linalgCases", "scipy.linalg: a triangle, a Cholesky factor, a least squares", linalg_cases)]
 
 
 def build() -> dict[str, str]:
@@ -540,7 +873,7 @@ def build() -> dict[str, str]:
         files["reference/" + path] = "\n".join([
             f"## {about}: written by tools/fits.py, do not edit.",
             "## The text is in the referee's format (tools/referee.nim).",
-            f'const {constant}* = """', f"nimarray-reference {FORMAT}", f"numpy {np.__version__}",
+            f'const {constant}* = """', f"narry-reference {FORMAT}", f"numpy {np.__version__}",
             f"scipy {scipy.__version__}", f"scikit-learn {sklearn.__version__}", *cases(), '"""', ""])
     return files
 

@@ -61,14 +61,22 @@ borrowing, and what each way costs. The choice is Pietro's, and his answer is at
 - **What is fast in a fast library is the matrix product.** NumPy carries a LAPACK of its own, for when it finds no other. It has the same methods and a plain product under them, and at 500 columns it takes {liteSlower:.1f} times as long as OpenBLAS for a table's eigenvectors.
 - **Ours was slow for reasons of its own.** The same method, reading memory in another order, takes {ms(eighOf(2, 500))} ms where the plan's trial took {ms(eighOf(0, 500))}. With the processor's wider registers it takes {ms(eighOf(4, 500))}. OpenBLAS takes {ms(blas("openblas", "eigh", 500))}.
 - **In a browser NumPy borrows nothing fast either.** It runs there on that same plain copy.
-- **One door is open already.** A program on our [Arraymancer backend](../arraymancer-as-a-backend/) can ask an installed LAPACK today, with nothing new in nimarray.
+- **One door is open already.** A program on our [Arraymancer backend](../arraymancer-as-a-backend/) can ask an installed LAPACK today, with nothing new in narry.
 
 ## Two old names
 
 **BLAS** and **LAPACK** come up in every sentence about fast linear algebra, so here is what they are.
 
-- **BLAS** is a list of small jobs: a product of two tables, a sum of two columns, a triangle solved. It began as a list of names and arguments, not as a program, so that every maker of computers could write a fast one for theirs.
-- **LAPACK** is the large jobs: solve a system, find eigenvalues, take a table apart. It is written *on top of* BLAS, and arranged so that most of the work is products of tables.
+- **BLAS** stands for *Basic Linear Algebra Subprograms*. It is a list of small jobs: a product of two tables, a sum of two columns, a triangle solved. It began as a list of names and arguments, not as a program, so that every maker of computers could write a fast one for theirs.
+- **LAPACK** stands for *Linear Algebra PACKage*. It is the large jobs: solve a system, find eigenvalues, take a table apart. It is written *on top of* BLAS, and arranged so that most of the work is products of tables.
+
+Both are Fortran, and both are older than most of their users. The BLAS came in three rounds, called levels, each for the computers of its day. Level 1 is jobs on one column, such as the sum of two: it was published in 1979, and the routine that still
+ships carries the line "jack dongarra, linpack, 3/11/78". Level 2, a table times a column, was written in 1986 and published in 1988, and it reaches the full speed of the vector computers of those years. Level 3, a table times a table, was written in 1989 and
+published in 1990, for computers with a cache and a slow memory behind it. What held those back, says the LAPACK Users' Guide, is "the rate of data movement between different levels of memory", and a product of two tables does far more arithmetic for each number it moves.
+
+LAPACK is what that third level was made for. Before it there were two packages, EISPACK for eigenvalues (1976) and LINPACK for systems of equations (1979). The guide says LAPACK was designed to supersede both, "principally by restructuring the software to
+achieve much greater efficiency", with "as much as possible of the computation" done by calls to the BLAS, so that the same Fortran is fast wherever somebody has written a fast BLAS. Its version 1.0 is dated 29 February 1992, and the names of its routines,
+such as `dgesv` and `dsyevd`, are still what NumPy and SciPy call today.
 
 That split is the trick. Whoever makes one job fast, the product, makes the whole of LAPACK faster. [A matrix product that fits the cache](../a-product-that-fits-the-cache/) tells how that one job is done.
 
@@ -249,16 +257,21 @@ The ways can be mixed. In all of them the plain version stays, and stays the def
 nbNote("""
 Which of these, and for whom? This is a hard decision, costly to take back, so it is made with a decision quiz ([decision 0013](../../decisions/)): a fact, a question, at most three rounds.
 
-**Pietro's answer**, 25 December 2026: the third option in each of the three rounds. Three to five times slower on the few large tables is fine for now; we send nobody to a faster library yet, and look again when someone asks; and a browser gets
-the same plain code, with no copy of LAPACK. So nimarray borrows nothing for speed for now: [decision 0093](../../decisions/#0093-nothing-is-borrowed-for-speed-yet) has the rounds, and the roadmap's steps for the decompositions build them plain, in blocks on our own product.
+**Pietro's answer**, 25 December 2026. The quiz did not ask him to pick a row of the table above: each round asked one question of its own, with three answers to choose from.
+
+1. *Who pays for the few large tables?* Of "as fast as NumPy with the user doing nothing", "full speed for who asks for it" and "three to five times slower is fine for now", he chose **three to five times slower is fine for now**.
+2. *Where do we send someone who wants full speed?* Of "to a backend that uses the library on their machine", "to a backend that carries its own copy" and "nowhere yet", he chose **nowhere yet**: the documentation says that large decompositions are slower, and we look again when someone asks.
+3. *What do we do in a browser?* Of "carry NumPy's plain LAPACK as 90 KB of WebAssembly", "try our own new order in JavaScript first" and "nothing", he chose **nothing**: a browser gets the same plain code.
+
+In the words of the table, that is the first row, *Nothing*, everywhere. So narry borrows nothing for speed for now: [decision 0093](../../decisions/#0093-nothing-is-borrowed-for-speed-yet) has the rounds, and the roadmap's steps for the decompositions build them plain, in blocks on our own product.
 """, nkQuestion, "For Pietro")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 - **`linalg-solve` and `linalg-factor` write their loops on the matrix product**, in blocks. That is where the speed is, whoever makes the product.
 - **`linalg-factor` starts from `wider.nim`**, not from the plan's trial, once it is compared with a textbook. The singular values were not tried.
-- **The step *A matrix product as wide as the processor* matters more than we thought**: every decomposition stands on it. It also has a question to settle first. Pietro said today that our own backends stay minimal, and the record of it leaves a processor's own instructions to other backends (decision 0088, in [pull request 211](https://github.com/pietroppeter/nimarray/pull/211)).
+- **The step *A matrix product as wide as the processor* matters more than we thought**: every decomposition stands on it. It also has a question to settle first. Pietro said today that our own backends stay minimal, and the record of it leaves a processor's own instructions to other backends (decision 0088, in [pull request 211](https://github.com/pietroppeter/narry/pull/211)).
 - **No Fourier library and no `exp` is borrowed.**
 - **Nothing is borrowed for speed for now** (decision 0093): no BLAS, no LAPACK, no copy inside, on C and in a browser. The question comes back when someone asks, or at the step that makes ready-made libraries.
 
@@ -270,6 +283,8 @@ nbText: &"""
   Sizes of the downloads: [scipy-openblas64](https://pypi.org/project/scipy-openblas64/) and [mkl](https://pypi.org/project/mkl/) on PyPI.
 - [Pyodide's recipes](https://github.com/pyodide/pyodide-recipes/tree/main/packages) for NumPy, SciPy and OpenBLAS in a browser.
 - Julia: [libblastrampoline](https://github.com/JuliaLinearAlgebra/libblastrampoline), whose README lists the libraries it can switch between.
+- BLAS and LAPACK: the [LAPACK Users' Guide](https://netlib.org/lapack/lug/), third edition, 1999: its sections [LAPACK](https://netlib.org/lapack/lug/node7.html) (the name), [LAPACK compared with LINPACK and EISPACK](https://netlib.org/lapack/lug/node10.html), [LAPACK and the BLAS](https://netlib.org/lapack/lug/node11.html) and [The BLAS as the key to portability](https://netlib.org/lapack/lug/node65.html), and its [bibliography](https://netlib.org/lapack/lug/node151.html) for the years of the papers. The dates of writing and of version 1.0 are from the [reference LAPACK](https://github.com/Reference-LAPACK/lapack/tree/v3.12.1), which holds the reference BLAS too: its [README](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/README.md) (version 1.0), and the comments of
+  [`ddot.f`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/BLAS/SRC/ddot.f), [`dgemv.f`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/BLAS/SRC/dgemv.f) and [`dgemm.f`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/BLAS/SRC/dgemm.f).
 - Rust: [faer](https://github.com/sarah-quinones/faer-rs), by sarah quiñones. Its lines were counted in the source. Its [benchmarks on an AMD Ryzen 7](https://faer.veganb.tw/benchmarks/minipc/) (22 September 2025) are plots without numbers: the ratios here were read off the `f64`, one thread plots for the self-adjoint eigenvalues and for LU with partial pivoting.
 - Field Van Zee, Robert van de Geijn and Gregorio Quintana-Ortí, [Restructuring the tridiagonal and bidiagonal QR algorithms for performance](https://doi.org/10.1145/2535371), ACM Transactions on Mathematical Software 40 (3), 2014, read in the [authors' copy](https://repositori.uji.es/handle/10234/123806) at Universitat Jaume I. The quotations are from its conclusions; the sizes from section 9.3, the 60% from section 9.2.
 - Licences: OpenBLAS, BLIS, LAPACK and PocketFFT are BSD; faer is MIT; Arraymancer is Apache 2.0.

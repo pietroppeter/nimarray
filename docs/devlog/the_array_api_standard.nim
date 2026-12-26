@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 C research.2 | The Array API standard | What the standard nimarray follows is, who wrote it, how it got NumPy, SciPy and scikit-learn to change, and what it leaves out on purpose.
+## devlog: 23 Dec 2026 C research.2 | The Array API standard | What the standard narry follows is, who wrote it, how it got NumPy, SciPy and scikit-learn to change, and what it leaves out on purpose.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, options, sequtils]
 import nimib
@@ -59,7 +59,7 @@ func eventDate(history: JsonNode, starts: string): string =
   raiseAssert "no event starts with " & starts
 
 nbText: &"""
-nimarray does not invent its list of functions. It follows the
+narry does not invent its list of functions. It follows the
 [Python array API standard](https://data-apis.org/array-api/{pin.arrayApi}/), at the version
 written in the pin, {pin.arrayApi}
 ([decision 0004](../../decisions/#0004-the-array-api-standard-says-what-exists-numpy-says-the-values-no-openspec-for-now)).
@@ -83,10 +83,10 @@ it means for a library written in Nim. Pietro asked for it before the first arra
   through parts of both today.
 - **It leaves a lot undefined, on purpose**: what an integer plus a float is, whether a slice
   is a view or a copy, how accurate `sin` is, what happens on wrong input. NumPy defines all
-  of these. For nimarray, each gap is a choice to make.
-- **Three things change for nimarray**: the coverage map can be generated from the standard's
+  of these. For narry, each gap is a choice to make.
+- **Three things change for narry**: the coverage map can be generated from the standard's
   own files, the referee cannot ask for the last bit on every function, and the gaps need
-  decisions. They are at the [end](#what-this-changes-for-nimarray).
+  decisions. They are at the [end](#what-this-changes-for-narry).
 
 ## Many arrays, one way to write code
 
@@ -177,7 +177,7 @@ nbCode:
 nbNote """
 In Python the choice of library happens when the program runs: `xp` is looked up on the array.
 In Nim it happens when the program is compiled: `center` becomes two procs, one per type, and
-a type that lacks `mean` is refused before anything runs. The standard's `xp` and nimarray's
+a type that lacks `mean` is refused before anything runs. The standard's `xp` and narry's
 concepts answer the same question at different times
 ([decision 0002](../../decisions/#0002-one-library-for-nim-2-4-and-nimony-generic-over-concepts)).
 """, nkNim, "The same idea, earlier"
@@ -329,7 +329,7 @@ nbText: &"""
 The standard grew from {first.core + first.extensions} functions to {functions} in
 five versions, and the last two added {versions[^2].added} and {latest.added}. The release post
 for {latest.version} says it: the work has moved "from defining the core interface to ensuring
-long-term stability". For nimarray this is good news. The target moves slowly.
+long-term stability". For narry this is good news. The target moves slowly.
 
 There were breaking changes, few and small. In 2023.12, `sum` and `prod` stopped turning
 `float32` into `float64`. In {latest.version}, three functions return a tuple instead of a
@@ -378,7 +378,7 @@ Beside the functions:
 
 ### Type promotion, as a program
 
-Promotion is the part of the standard closest to a design decision of nimarray, so here it is
+Promotion is the part of the standard closest to a design decision of narry, so here it is
 in full. The [rule](https://data-apis.org/array-api/{pin.arrayApi}/API_specification/type_promotion.html)
 is a diagram, and the result depends only on the two types, never on the values:
 """
@@ -486,7 +486,7 @@ compiles before it runs cannot know that shape. The standard
 and lets such libraries leave them out. The same holds for turning an array into a Python
 `bool` or `float`: a fully lazy library may refuse.
 
-Random numbers are the one that matters most for nimarray's plan: the standard has none, so
+Random numbers are the one that matters most for narry's plan: the standard has none, so
 scikit-learn's random draws are NumPy's alone, and the roadmap's step on the Mersenne Twister
 follows NumPy with no standard to lean on.
 """
@@ -527,7 +527,7 @@ Gommers, Sokół and Goldbaum) reversed it: NumPy 2.0, released on
 of the standard. The NEP goes further: the standard's design rules, such as a result type that
 depends only on input types, are "now understood to be good practice in general" and were
 applied to the rest of NumPy too. NumPy {now["numpy"]["version"].getStr}, the version in
-nimarray's pin, declares `__array_api_version__ = "{now["numpy"]["declares"].getStr}"`.
+narry's pin, declares `__array_api_version__ = "{now["numpy"]["declares"].getStr}"`.
 
 **scikit-learn** was the first consumer. Its release 1.2 ({history.eventDate("scikit-learn 1.2.0")})
 made one estimator, `LinearDiscriminantAnalysis`, accept any conforming array, in a pull
@@ -569,7 +569,7 @@ The roles in the table of people are as the sources name them, and may undersell
 """, nkDone, "What was checked, and what was not"
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 1. **The coverage map can be generated.** The standard publishes every function as a Python
    stub with its signature, in
@@ -588,14 +588,14 @@ nbText: &"""
 3. **The extensions are optional, and so are the value-dependent functions.** `linalg` and
    `fft` can be separate modules that a backend may lack. `nonzero`, `unique_*` and boolean
    indexing belong to a capability of their own: a tracer backend cannot have them. This
-   matches the split of concepts nimarray already plans, and names the first cut.
-4. **No `out=`, and no promise about views.** nimarray's interface can leave out both, as the
+   matches the split of concepts narry already plans, and names the first cut.
+4. **No `out=`, and no promise about views.** narry's interface can leave out both, as the
    standard does, and stay open to a GPU array and a tracer. The CPU backend may use views
    inside; code written against the concepts must not rely on them.
 5. **DLPack is the bridge to Python.** It is a C structure with a stable ABI, which is what
-   decision 0003 puts in front of every backend. If a nimarray backend can export and import
-   it, NumPy can read a nimarray array without copying, and the reverse.
-6. **The standard's own tests could become a second referee.** They are Python. If nimarray
+   decision 0003 puts in front of every backend. If a narry backend can export and import
+   it, NumPy can read a narry array without copying, and the reverse.
+6. **The standard's own tests could become a second referee.** They are Python. If narry
    gets a Python package over its C ABI, as nimaki has, `array-api-tests` can be pointed at it.
    It is a candidate step for later, not on the roadmap yet.
 7. **The pin moves once a year, and gently.** A new version adds a handful of functions. The
@@ -603,12 +603,12 @@ nbText: &"""
    {now["numpy"]["declares"].getStr}.
 8. **Names.** The standard's names in camelCase are settled: `permute_dims` is `permuteDims`.
    The standard chose C's names over NumPy's old ones (`acos`, not `arccos`; `concat`, not
-   `concatenate`; `pow`, not `power`), so nimarray takes those.
+   `concatenate`; `pow`, not `power`), so narry takes those.
 """
 
 nbNote """
-The standard is silent in three places where nimarray cannot be, because Nim wants a type for
-every expression. For each, nimarray can do as NumPy does, or refuse to compile:
+The standard is silent in three places where narry cannot be, because Nim wants a type for
+every expression. For each, narry can do as NumPy does, or refuse to compile:
 
 1. **An integer array plus a float array.** NumPy gives `float64`. Refusing means writing the
    conversion out, which is what the standard tells portable code to do anyway.
@@ -665,7 +665,7 @@ The libraries:
   [release notes of 1.12.0](https://docs.scipy.org/doc/scipy/release/1.12.0-notes.html)
 
 The data of this post, and the script that counted the functions, are in
-[`docs/devlog/data/the_array_api_standard/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/the_array_api_standard).
+[`docs/devlog/data/the_array_api_standard/`](https://github.com/pietroppeter/narry/tree/main/docs/devlog/data/the_array_api_standard).
 """
 
 nbSave

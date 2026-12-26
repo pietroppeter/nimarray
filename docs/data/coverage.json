@@ -1,5 +1,5 @@
 {
- "about": "Every function, method and constant of the Array API standard, and where nimarray stands on it. Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and `note` are written by hand and kept. Shown by docs/coverage.nim.",
+ "about": "Every function, method and constant of the Array API standard, and where narry stands on it. Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and `note` are written by hand and kept. Shown by docs/coverage.nim.",
  "standard": "2025.12",
  "source": "https://github.com/data-apis/array-api/tree/d016d578040d151707a5b7dd2ba1e55f48a8d511/src/array_api_stubs/_2025_12",
  "numpy": "2.5.5",
@@ -134,7 +134,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "left out",
-   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import nimarray`, and the compiler finds the functions of an `Array` (decision 0063)."
+   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import narry`, and the compiler finds the functions of an `Array` (decision 0063)."
   },
   {
    "name": "__bool__",
@@ -2257,8 +2257,8 @@
    "signature": "(x: array, /, *, upper: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "cross",
@@ -2281,8 +2281,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "compared with the exact determinant, made with fractions"
   },
   {
    "name": "diagonal",
@@ -2353,8 +2353,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "matmul",
@@ -2461,8 +2461,8 @@
    "signature": "(x: array, /) -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "compared with the exact determinant, made with fractions"
   },
   {
    "name": "solve",
@@ -2473,8 +2473,8 @@
    "signature": "(x1: array, x2: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "svd",
@@ -2557,7 +2557,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2569,7 +2569,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2581,7 +2581,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2593,7 +2593,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2605,7 +2605,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2617,7 +2617,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2629,7 +2629,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2641,7 +2641,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2653,7 +2653,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2665,7 +2665,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2677,7 +2677,7 @@
    "signature": "(n: int, /, *, d: float=1.0, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2689,7 +2689,7 @@
    "signature": "(n: int, /, *, d: float=1.0, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2701,7 +2701,7 @@
    "signature": "(x: array, /, *, axes: Optional[Union[int, Sequence[int]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2713,7 +2713,7 @@
    "signature": "(x: array, /, *, axes: Optional[Union[int, Sequence[int]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   }
  ]

@@ -2,11 +2,11 @@
  "about": "How each library spells the things a formula is made of: typed by hand in surface.py, each cell read from the library's own source or documents.",
  "libraries": [
   {
-   "name": "nimarray",
+   "name": "narry",
    "what": "this library, on the branch of the step Operators and brackets",
-   "read": "src/nimarray/operators.nim, brackets.nim",
+   "read": "src/narry/operators.nim, brackets.nim",
    "at": "pull request 61",
-   "link": "https://github.com/pietroppeter/nimarray/pull/61"
+   "link": "https://github.com/pietroppeter/narry/pull/61"
   },
   {
    "name": "Arraymancer",
@@ -72,7 +72,7 @@
    "question": "Two arrays, item by item; and a matrix product.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a * b\na ∙ b",
      "note": "`∙` is as strong as `*`; `a.matmul(b)` on a plain keyboard"
     },
@@ -124,7 +124,7 @@
    "question": "The quotient and the remainder of -7 by 2, on arrays.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a // b\na % b",
      "note": "rounds down, as Python: -4 and 1. No `div`, no `mod`"
     },
@@ -176,7 +176,7 @@
    "question": "Every item squared.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a * a",
      "note": "no power yet; `^` is planned"
     },
@@ -228,7 +228,7 @@
    "question": "Which items are equal; and whether the two arrays are equal.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a == b\ntoBool(all(a == b))",
      "note": "`==` answers with an array of bools"
     },
@@ -280,7 +280,7 @@
    "question": "Adding b into a's own numbers.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a += b",
      "note": "writes into `a`'s numbers; everything that shares them sees it"
     },
@@ -332,7 +332,7 @@
    "question": "Row 1, column 2 (the second and third, counting from 0): reading it, and adding 1 to it.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a[1, 2]\na[1, 2] += 1",
      "note": "an array with no axes that shares the numbers; `toFloat(a[1, 2])` is the number"
     },
@@ -384,7 +384,7 @@
    "question": "The first two rows.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a[0 .. 1]\na[0 ..< 2]",
      "note": "from 0; `..` includes its end; shares the numbers"
     },
@@ -436,7 +436,7 @@
    "question": "The last item; and all but the last.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a[^1]\na[0 .. ^2]",
      "note": "Nim's `^`. A negative number is refused"
     },
@@ -488,7 +488,7 @@
    "question": "The first column: every row, one column.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a[_, 0]",
      "note": "`_`, as Arraymancer"
     },
@@ -540,7 +540,7 @@
    "question": "Every other item; and the items backwards.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a[_ | 2]\na[^1 .. 0 | -1]",
      "note": "a bar, as Arraymancer"
     },
@@ -592,7 +592,7 @@
    "question": "The items greater than zero; and setting the negative ones to zero.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "where(a < 0, zerosLike(a), a)",
      "note": "no mask between brackets yet"
     },
@@ -644,7 +644,7 @@
    "question": "A list of n numbers as a column, n by 1.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a[_, newaxis]",
      "note": "or `expandDims(a, 1)`"
     },
@@ -696,7 +696,7 @@
    "question": "The transpose of a matrix.",
    "cells": [
     {
-     "library": "nimarray",
+     "library": "narry",
      "code": "a.T",
      "note": "two axes only, as the standard; `matrixTranspose(a)` is the function"
     },

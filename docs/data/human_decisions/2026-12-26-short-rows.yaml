@@ -1,0 +1,19 @@
+# Heard while the step short-rows ran.
+- at: 2026-12-26 09:02
+  phase: 4
+  about: functions
+  context: "The parts of a decomposition have names with capitals in the standard, in NumPy and in textbooks, where every other name of narry starts small, but for `.T`. Two options: capitals, or small letters."
+  decision: "Capitals: `svd(x).U`, `.S`, `.Vh`, `qr(x).Q`, `.R`."
+  kind: design
+  weight: ok
+  toward: familiar
+  asked: "Capitals or small letters for the parts of a decomposition, as in svd(x).U or svd(x).u?"
+  record: "0097"
+- at: 2026-12-26 09:00
+  phase: 6
+  about: research
+  context: "The step python-doors compares the ways to offer a Nim library to Python. It did not name genny, which writes such doors for several languages from one description."
+  decision: "Look at genny in that step too."
+  kind: steer
+  weight: own
+  toward: research

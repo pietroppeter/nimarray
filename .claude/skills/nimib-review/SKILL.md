@@ -22,7 +22,8 @@ text into changes.
   count matches the `## n.` sections: a long paste can arrive cut short, and the count is how you
   notice. If it does not match, say so.
 - Each section is `## n. Where` in `nimib-review/3` to `/5`: `In “Heading” (#id)`, `At the top`, or
-  `On the whole page` (no quote: the note is about the page as a whole). Every comment is a note;
+  `On the whole page` (no quote: the note is about the page as a whole). On a page with numbers, `, section 2.1` follows
+  the heading, and `, figure 3` when the comment is on a figure: the numbers the page shows (`#figure-3`), to say back to the reviewer. Every comment is a note;
   a replacement is said in it, as `Replace with: ...`, or `Remove`. Do what the note asks.
 - In `/1` and `/2` the section is `## n. Kind, where`:
   - `Comment`: do what the note asks.

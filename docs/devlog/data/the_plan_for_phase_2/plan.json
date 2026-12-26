@@ -197,7 +197,7 @@
    "kind": "side",
    "title": "A sound as a picture",
    "status": "planned",
-   "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught nimarray.",
+   "done_when": "The post ships, its spectrogram is computed when the page is built, and it says what it taught narry.",
    "needs": [
     "complex"
    ]
@@ -207,7 +207,7 @@
    "kind": "side",
    "title": "Missing values: masks, NaN and sentinels",
    "status": "planned",
-   "done_when": "The post ships, with its sources, and says what it taught nimarray.",
+   "done_when": "The post ships, with its sources, and says what it taught narry.",
    "needs": [
     "masks"
    ]
@@ -217,7 +217,7 @@
    "kind": "side",
    "title": "A plugin that knows arrays",
    "status": "planned",
-   "done_when": "The post ships, the plugin runs on Nimony at the pin, and it says what it taught nimarray and the step faster-loops."
+   "done_when": "The post ships, the plugin runs on Nimony at the pin, and it says what it taught narry and the step faster-loops."
   },
   {
    "id": "side-small-arrays",

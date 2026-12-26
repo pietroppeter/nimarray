@@ -2,7 +2,7 @@
 ## strong as the weights are sure, the line where they cannot say, two dashed lines where they are sure
 ## at nine in ten, and the points. Any `Shape` is drawn the same way, from the numbers at the corners of the tiles.
 import std/strutils
-import nimarray
+import narry
 import learn
 
 const

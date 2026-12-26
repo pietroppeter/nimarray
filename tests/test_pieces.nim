@@ -3,7 +3,7 @@
 ## Nim counts them with `-d:nimAllocStats`, which `tests/all.nim.cfg` turns on; elsewhere (on
 ## JavaScript, on Nimony) this file has nothing to run.
 when defined(nimAllocStats) and not defined(js) and not defined(nimony):
-  import nimarray
+  import narry
   import std/strutils
 
   proc asked(): int =
@@ -38,4 +38,4 @@ when defined(nimAllocStats) and not defined(js) and not defined(nimony):
     atMost 8: a[1 .. 2]
     atMost 8: t.T
   # a backend from outside may ask for more
-  when not defined(nimarrayBackends): check()
+  when not defined(narryBackends): check()

@@ -8,8 +8,9 @@ name: CI
 # - nim: the tests on the Nim of reference/PIN, built for C and for JavaScript.
 # - nimony: the tests on the Nimony of reference/PIN, built from source (about six minutes) and
 #   kept in a cache, so only a new pin builds it again.
-# - each of the two on two machines, because the same tests are compiled again and again:
-#   `library` as it is, `variants` with what a program can add.
+# - each of the two on more than one machine, because the same tests are compiled again and again:
+#   `library` as it is, `variants` with what a program can add; for nim also `backends`, the CPU
+#   backend as a library and Arraymancer in its place.
 # - pages: builds and checks the site. Deploy waits for this job only.
 on:
   push:
@@ -34,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [library, variants]
+        part: [library, variants, backends]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +79,7 @@ jobs:
       - name: Tests with a backend from outside, on Nim and on JavaScript
         if: matrix.part == 'variants'
         run: |
-          outside="--path:tests/outside -d:nimarrayBackends=tally"
+          outside="--path:tests/outside -d:narryBackends=tally"
           nim js -d:nodejs --nimcache:nimcache/js-outside $outside -r tests/all.nim > js.log 2>&1 & js=$!
           nim r $outside tests/all.nim
           wait $js || { cat js.log; exit 1; }
@@ -87,15 +88,15 @@ jobs:
       # decision 0084: the backend whose arrays are Arraymancer's tensors, against a pinned Arraymancer. The library
       # does not import it, so nothing else would notice when it stops compiling
       - name: Tests with the Arraymancer backend
-        if: matrix.part == 'variants'
+        if: matrix.part == 'backends'
         run: |
           sh tools/arraymancer.sh r --hints:off --warnings:off tests/all.nim
           sh tools/arraymancer.sh r --hints:off --warnings:off tests/arraymancer/test_arraymancer.nim
 
-      # decisions 0003 and 0087: the CPU backend as a library. A C program that includes nimarray.h, then the same tests
+      # decisions 0003 and 0087: the CPU backend as a library. A C program that includes narry.h, then the same tests
       # linked to the library; the job nimony links them too
       - name: Tests with the library, from C and from Nim
-        if: matrix.part == 'variants'
+        if: matrix.part == 'backends'
         run: sh tools/librarytest.sh c nim
 
       # every example of the user guide prints what the page shows (guide/*.txt), built for C
@@ -144,14 +145,14 @@ jobs:
 
       # decision 0019: a program may choose that a failure stops it instead of raising, and then
       # nothing is marked `raises`; the same tests must compile and pass that way too
-      - name: Tests on Nimony, with -d:nimarrayStop
+      - name: Tests on Nimony, with -d:narryStop
         if: matrix.part == 'library'
-        run: NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh
+        run: NIMONY_FLAGS=-d:narryStop sh tools/nimonytest.sh
 
       # decision 0037, on Nimony: the macro that writes the branches is another program there
       - name: Tests on Nimony, with a backend from outside
         if: matrix.part == 'variants'
-        run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
+        run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:narryBackends=tally" sh tools/nimonytest.sh
 
       # decisions 0003 and 0087: one library built by Nim 2, linked into a Nimony program
       - name: Tests on Nimony, with the library

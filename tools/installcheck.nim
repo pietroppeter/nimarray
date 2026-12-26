@@ -1,9 +1,9 @@
-## installcheck: nimarray as another project gets it, compared with NumPy.
+## installcheck: narry as another project gets it, compared with NumPy.
 ##
 ##   nim r tools/installcheck.nim [--target:nim] [--target:js] [--target:nimony]
 ##
 ## 1. `nimble install` puts this checkout into a nimble directory of its own, in the system's
-##    temporary folder. nimarray asks for no other package, so nimble needs no network.
+##    temporary folder. narry asks for no other package, so nimble needs no network.
 ## 2. The referee (tools/difftest.nim, with the values of reference/) is copied to a folder outside the
 ##    repository and compiled there against the installed package alone: no nim.cfg of ours, no src/.
 ##    So a module that is not installed, or is found only because of our settings, fails here.
@@ -15,7 +15,7 @@
 import std/[os, osproc, strutils, parseopt]
 
 const repoDir = currentSourcePath().parentDir.parentDir
-let work = getTempDir() / "nimarray-installcheck"
+let work = getTempDir() / "narry-installcheck"
 
 proc run(cmd, dir: string): tuple[ok: bool, output: string] =
   let (output, code) = execCmdEx(cmd, workingDir = dir)
@@ -37,11 +37,11 @@ createDir work
 # the version is written in three places: they must agree (decision 0077)
 let version = block:
   var found = ""
-  for line in lines(repoDir / "nimarray.nimble"):
+  for line in lines(repoDir / "narry.nimble"):
     if line.startsWith("version"): found = line.split('"')[1]
   found
-for (file, wanted) in [("src/nimarray/version.nim", "\"" & version & "\""), ("CHANGELOG.md", "\n## " & version & " (")]:
-  if wanted notin readFile(repoDir / file): quit "ERROR nimarray.nimble says " & version & " and " & file & " does not", 1
+for (file, wanted) in [("src/narry/version.nim", "\"" & version & "\""), ("CHANGELOG.md", "\n## " & version & " (")]:
+  if wanted notin readFile(repoDir / file): quit "ERROR narry.nimble says " & version & " and " & file & " does not", 1
 
 let nimbleDir = work / "nimble"
 createDir nimbleDir
@@ -49,8 +49,8 @@ writeFile(nimbleDir / "packages_official.json", "[]\n")   # nimble asks for a li
 if not run("nimble -y --offline --nimbleDir:" & quoteShell(nimbleDir) & " install", repoDir).ok: quit 1
 var installed = ""
 for kind, path in walkDir(nimbleDir / "pkgs2"):
-  if kind == pcDir and path.extractFilename.startsWith("nimarray-"): installed = path
-if installed.len == 0: quit "ERROR nimble installed no nimarray", 1
+  if kind == pcDir and path.extractFilename.startsWith("narry-"): installed = path
+if installed.len == 0: quit "ERROR nimble installed no narry", 1
 
 let user = work / "user"
 createDir user / "tools"
@@ -61,8 +61,8 @@ let flags = " --path:" & quoteShell(installed) & " "
 let nim2 = " --hints:off --warnings:off --noNimblePath --skipParentCfg --skipUserCfg --nimcache:" 
 const oneLoopProgram = """
 import std/[syncio, assertions]
-import nimarray, nimarray/oneloop
-from nimarray/compat/onepass import joinedLoops
+import narry, narry/oneloop
+from narry/compat/onepass import joinedLoops
 oneLoop()
 
 proc main() {.raises: ArrayError.} =
@@ -86,7 +86,7 @@ for target in targets:
   var (ok, output) = run(cmd, user / "tools")
   if ok: echo target, ": ", output.strip.splitLines[^1]
   if ok and target == "nimony":
-    let (joined, said) = run("nimony c -r -d:nimarrayCountLoops" & flags & "oneloopcheck.nim", user / "tools")
+    let (joined, said) = run("nimony c -r -d:narryCountLoops" & flags & "oneloopcheck.nim", user / "tools")
     ok = joined and "one loop" in said
     if ok: echo target, ": a formula ran as one loop"
   if ok: discard

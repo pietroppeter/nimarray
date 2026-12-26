@@ -2,7 +2,7 @@
 ## left of it after each step is a product and a subtraction. For the post *What to borrow for speed*, to see how much of a LAPACK is the product
 ## under it. A trial, not the library's `solve`: it does not say when a table has no answer. `solve 200 500` prints a line `side width milliseconds`, the fastest run.
 import std/[monotimes, strutils, os]
-import nimarray/compat/rows
+import narry/compat/rows
 import ../a_product_that_fits_the_cache/product
 when defined(amd64): import ../a_product_that_fits_the_cache/lanes
 

@@ -1,9 +1,9 @@
 ## Draws the diagram that Ukichiro Nakaya made in the 1930s, as Kenneth Libbrecht's review of 2005 tells it (its figure 2):
 ## which kind of crystal grows at which temperature and with how much vapour in the air. The curve is computed here with
-## nimarray: how much more vapour the air over supercooled water holds than ice can stand (Magnus's formulas, as the
+## narry: how much more vapour the air over supercooled water holds than ice can stand (Magnus's formulas, as the
 ## World Meteorological Organization gives them). The places of the kinds are read off the review's words, not measured.
 import std/[strutils, math]
-import nimarray
+import narry
 
 const
   (left, top, wide, tall) = (34.0, 16.0, 300.0, 230.0)

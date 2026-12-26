@@ -3,7 +3,7 @@
 #
 #   sh tools/nimonytest.sh                      the tests (tests/all.nim)
 #   sh tools/nimonytest.sh tools/difftest.nim   another program, by its path from the root
-#   NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh   with more options for the compiler
+#   NIMONY_FLAGS=-d:narryStop sh tools/nimonytest.sh   with more options for the compiler
 #
 # Nimony does not read config.nims or nim.cfg, so the path of the library is given here.
 set -eu

@@ -2,7 +2,7 @@
 ## six-sided tiles: particles wander at random, and one that comes to touch the ice stays there for good. Witten and
 ## Sander let one particle go at a time; here many wander at once, as arrays of rows and columns, and none sees the others.
 import std/math
-import nimarray
+import narry
 import hexgrid
 
 type

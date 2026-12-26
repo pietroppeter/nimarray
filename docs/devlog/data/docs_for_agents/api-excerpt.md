@@ -1,4 +1,4 @@
-# nimarray: reference (an excerpt of the sketch: three names of nimarray/functions)
+# narry: reference (an excerpt of the sketch: three names of narry/functions)
 
 ## add
 

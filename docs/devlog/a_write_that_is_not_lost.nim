@@ -1,17 +1,17 @@
-## devlog: 25 Dec 2026 G build.13 | A write that is not lost | Masks, lists of positions and the ellipsis are between nimarray's brackets; and `a[mask] += 1`, which plain Nim would throw away without a word, changes the array.
+## devlog: 25 Dec 2026 G build.13 | A write that is not lost | Masks, lists of positions and the ellipsis are between narry's brackets; and `a[mask] += 1`, which plain Nim would throw away without a word, changes the array.
 ## kind: build
 import std/[strutils, strformat, tables, os]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/brackets.nim", "The brackets, whole: what an index is, how it is read and how it is written.")
-nb.builtWith("src/nimarray/compat/inplace.nim", "The operators in place, for the two compilers.")
-nb.builtWith("src/nimarray/compat/leftside.nim", "How the macro reads the left side of a write, on Nim 2.")
-nb.builtWith("src/nimarray/compat/plugins", "The plugins that do the same on Nimony (and the one of the brackets).")
+nb.builtWith("src/narry/brackets.nim", "The brackets, whole: what an index is, how it is read and how it is written.")
+nb.builtWith("src/narry/compat/inplace.nim", "The operators in place, for the two compilers.")
+nb.builtWith("src/narry/compat/leftside.nim", "How the macro reads the left side of a write, on Nim 2.")
+nb.builtWith("src/narry/compat/plugins", "The plugins that do the same on Nimony (and the one of the brackets).")
 nb.builtWith("tests/test_indexing.nim", "What the referee cannot check: copies, refusals, and that no write is lost.")
 
 let root = docsDir.parentDir
@@ -126,7 +126,7 @@ nbMermaid("""flowchart TD
 nbText: """
 On Nim 2 that is a macro. It gets the left side after the compiler has given it types, when
 `a[m]` has become the call `index(a, [toIndex(m)])`:
-""" & source("src/nimarray/compat/inplace.nim", "  macro updating", "  template `+=`")
+""" & source("src/narry/compat/inplace.nim", "  macro updating", "  template `+=`")
 
 nbText: """
 Every operator is a template of one line that calls it: `updating(x1, x2, bAdd)`. Its
@@ -135,7 +135,7 @@ an item of a `seq`.
 
 What it calls is a plain procedure. It answers the second question, and does what
 Python does. The mask is worked out once, and the part is read once and written once:
-""" & source("src/nimarray/operators.nim", "  if not picksItems(indices): inPlace(op, index(a, indices), x2)", "proc updatePart")
+""" & source("src/narry/operators.nim", "  if not picksItems(indices): inPlace(op, index(a, indices), x2)", "proc updatePart")
 
 nbText: """
 The middle line is for a backend that records, and comes below.
@@ -146,7 +146,7 @@ At our pin a macro on Nimony is not safe in a library (the page [Nim 2 and Nimon
 says why), so there it is a **plugin**: a small program that the compiler runs, which gets a
 piece of the program and gives back another. The research had only seen that a plugin can tell the
 brackets. That it could rewrite them was the open question, so it was tried first. It can:
-""" & source("src/nimarray/compat/plugins/update.nim", "proc transform", "saveTree")
+""" & source("src/narry/compat/plugins/update.nim", "proc transform", "saveTree")
 
 nbText: """
 Two things had to be found out. A plugin called from inside a template runs too early,
@@ -164,7 +164,7 @@ template `-=`*(x1: Array; x2: Array; op: BinaryOp = bSubtract): untyped {.plugin
 `a[m][0] = 1` has two pairs of brackets. The second writes into what the first gave, a copy. NumPy
 runs it, and nothing happens. It is a well known surprise there. Here every array on the way to a write
 goes through a check, put there by the same macro:
-""" & source("src/nimarray/brackets.nim", "  if picksItems(indices):", "# ---- Writing")
+""" & source("src/narry/brackets.nim", "  if picksItems(indices):", "# ---- Writing")
 
 nbCode:
   let a = arange(6)
@@ -195,7 +195,7 @@ nbText: """
 
 Reading is `take`, which the library had: the items at a list of positions, along one axis. So every
 array between the brackets is turned into one list of positions:
-""" & source("src/nimarray/brackets.nim", "proc places", "proc read")
+""" & source("src/narry/brackets.nim", "proc places", "proc read")
 
 nbText: """
 - **A mask** becomes the places where it is true. Counting them needs the numbers.
@@ -230,7 +230,7 @@ nbText: """
 One thing went wrong while building it. On the CPU backend a part of an array is a view, so it sees a later
 write. On the tape a part was recorded before the write, and showed the old numbers: one program, two
 answers. The tape now counts the writes, and an array remembers how many there were when it was read:
-""" & source("src/nimarray/backends/tape.nim", "proc refuseStale", "proc leafStep")
+""" & source("src/narry/backends/tape.nim", "proc refuseStale", "proc leafStep")
 
 nbCode:
   let first = r[0 .. 1]
@@ -245,7 +245,7 @@ runs what it has, counts, and goes on recording, as `nonzero` already did.
 
 A million `float64` on C, in milliseconds, the best of two runs of seven rounds each:
 
-| | nimarray | NumPy |
+| | narry | NumPy |
 |---|---:|---:|
 | `big < 0`, the mask alone | {item1e6("after", "mask, 1e6")} | {item1e6("numpy", "mask, 1e6")} |
 | `big[k]` | {item1e6("after", "big[k]")} | {item1e6("numpy", "big[k]")} |
@@ -292,11 +292,11 @@ nbText: """
 - A test of its own holds the rest: that no write is lost with the array in a field, in a view, in
   parentheses, behind a template or in a generic; that the mask is worked out once; that a
   refused write leaves the array as it was. It runs also with a backend that lives outside the library.
-- What NumPy allows and nimarray refuses is on purpose: `x[rows, _, cols]`, where NumPy puts the new axis
+- What NumPy allows and narry refuses is on purpose: `x[rows, _, cols]`, where NumPy puts the new axis
   first, and a mask beside another array.
 - The timings are from C. JavaScript was not timed.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `a[mask]`, `a[positions]` and `…` are in the [User guide](../../guide/#a-mask-or-a-list-of-positions), with the
   reasons in its section on the syntax. The rows for the brackets are *done* on the [Coverage map](../../coverage/).

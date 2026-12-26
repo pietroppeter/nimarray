@@ -2,9 +2,9 @@
 ## through, what fails and when, and identities on tables larger than the stored cases, whose two sides are
 ## computed in different ways. The values are the referee's business (tests/test_referee.nim).
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc small(rng: RandomState; rows, columns: int; backend: Backend): Array {.canFail.} =
   ## A table of whole numbers from -9 to 9, whose products and sums are exact also as floats.
@@ -52,7 +52,7 @@ proc main() {.canFail.} =
     assert fails(diagonal(row)) and fails(trace(row))
     assert fails(outer(table, row)) and fails(outer(row, sum(row)))
     assert fails(cross(table, row, axis = 0)) and fails(cross(row, row, axis = 1)) and fails(cross(row, row[0 .. 1]))
-    assert fails(matrixPower(table, 2)) and fails(matrixPower(row, 2)) and fails(matrixPower(eye(2, backend = backend), -1))
+    assert fails(matrixPower(table, 2)) and fails(matrixPower(row, 2)) and fails(matrixPower(ones([2, 2], backend = backend), -1))
     assert fails(vectorNorm(table, axis = 2)) and fails(vectorNorm(table, axis = @[0, 0])) and fails(matrixNorm(row))
     assert fails(matrixNorm(table, ord = 3)) and fails(matrixNorm(row, ord = 2)) and fails(matrixNorm(row, ord = "nuc"))
     assert fails(matrixNorm(table, ord = "frob")) and fails(matrixNorm(row, ord = 1))

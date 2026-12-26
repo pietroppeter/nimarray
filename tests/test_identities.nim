@@ -3,10 +3,10 @@
 ## taken from the whole range of a dtype obey them to the last bit, since they wrap around, and
 ## so do floats and complex numbers that are small whole numbers. Floats that are not do not:
 ## what is their answer is the referee's question (`tests/test_referee.nim`).
-import nimarray, nimarray/compat/failing
+import narry, narry/compat/failing
 import std/assertions
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 
 proc draw(rng: RandomState; dtype: DType; shape: seq[int]; backend: Backend): Array {.canFail.} =
@@ -96,6 +96,39 @@ proc tables(rng: RandomState; dtype: DType; i, j, k, l: int; backend: Backend) {
   assert same(sum(sum(m, 0)), sum(m)) and same(sum(sum(m, 1)), sum(m))
   assert same(sum(q), sum(copy(q)))
 
+proc thin(rng: RandomState; dtype: DType; rows, columns, few: int; backend: Backend) {.canFail.} =
+  ## A table times a vector, or times a few columns: the loops take eight rows together, then four, then two, and a
+  ## table on its side 1024 sums and four columns at a time. Each product is made again in a way that cuts the work
+  ## differently: column by column, with the sum of a broadcast, with a copy of the table and with its rows backwards.
+  let x = draw(rng, dtype, @[rows, columns], backend)
+  let side = draw(rng, dtype, @[columns, rows], backend).T      # the same shape, column after column in memory
+  let gaps = draw(rng, dtype, @[rows, 2 * columns + 1], backend)[_, 1 .. _ | 2]
+  let w = draw(rng, dtype, @[columns], backend)
+  let many = draw(rng, dtype, @[columns, few], backend)
+  let g = draw(rng, dtype, @[rows], backend)
+  for table in [x, side, gaps]:
+    let one = table ∙ w
+    assert same(one, astype(sum(table * w, 1), dtype))
+    assert same(one, copy(table) ∙ w) and same(flip(one), flip(table, 0) ∙ w)
+    assert same(one, flip(table, 1) ∙ flip(w))
+    assert same(one, (w ∙ table.T)) and same(one, (table ∙ w[_, newaxis])[_, 0])
+    let turned = table.T ∙ g
+    assert same(turned, astype(sum(table * g[_, newaxis], 0), dtype))
+    assert same(turned, copy(table.T) ∙ g) and same(turned, g ∙ table)
+    assert same(turned, flip(table, 0).T ∙ flip(g))
+    let several = table ∙ many
+    assert same(several, copy(table) ∙ copy(many.T).T)
+    for c in 0 ..< few: assert same(several[_, c], table ∙ many[_, c])
+    # the table on its side times a few columns is made the other way round, and turned back
+    let across = draw(rng, dtype, @[rows, few], backend)
+    let back = table.T ∙ across
+    assert same(back, copy(table.T) ∙ across) and same(back, (across.T ∙ table).T)
+    for c in 0 ..< few: assert same(back[_, c], table.T ∙ across[_, c])
+    if rows > 0:
+      # each row by itself, where no loop can take rows together
+      let k = rng.randint(0, rows)
+      assert same(one[k], table[k] ∙ w) and same(several[k], table[k] ∙ many)
+
 proc everyOther(rng: RandomState; dtype: DType; backend: Backend) {.canFail.} =
   ## A long table with gaps in memory, whose rows do not follow each other: a sum gathers them
   ## 8192 items at a time. Its copy has no gaps.
@@ -103,6 +136,24 @@ proc everyOther(rng: RandomState; dtype: DType; backend: Backend) {.canFail.} =
   assert same(sum(gaps), sum(copy(gaps)))
   assert same(sum(gaps, 0), sum(gaps.T, 1))
   assert same(gaps + 1, copy(gaps) + 1)
+
+proc wide(rng: RandomState; dtype: DType; n, k, m: int; backend: Backend) {.canFail.} =
+  ## A table times a table, which goes in blocks of 256 steps and 96 rows where the processor has wide registers, a
+  ## tile of 6 by 8 or of 12 by 16 items at a time. Each product is made again in ways that cut the work
+  ## differently: column by column and row by row, which are thin products with loops of their own, the other way
+  ## round, with copies, and in two halves of the steps.
+  let y = draw(rng, dtype, @[k, m], backend)
+  let lying = draw(rng, dtype, @[m, k], backend).T
+  for left in [draw(rng, dtype, @[n, k], backend), draw(rng, dtype, @[k, n], backend).T,
+               draw(rng, dtype, @[n, 2 * k + 1], backend)[_, 1 .. _ | 2]]:
+    for right in [y, lying]:
+      let whole = left ∙ right
+      assert same(whole, copy(left) ∙ copy(right)) and same(whole, (right.T ∙ left.T).T)
+      assert same(flip(whole, 0), flip(left, 0) ∙ right) and same(flip(whole, 1), left ∙ flip(right, 1))
+      for c in [0, m div 2, m - 1]: assert same(whole[_, c], left ∙ right[_, c])
+      for r in [0, n div 2, n - 1]: assert same(whole[r], left[r] ∙ right)
+      let half = k div 2
+      assert same(whole, astype(left[_, 0 .. half - 1] ∙ right[0 .. half - 1] + left[_, half .. _] ∙ right[half .. _], dtype))
 
 proc main() {.canFail.} =
   let rng = randomState(1979)
@@ -116,6 +167,15 @@ proc main() {.canFail.} =
       tables(rng, dtype, 2, 3, 4, 5, backend)
       tables(rng, dtype, 1, 0, 3, 2, backend)
       tables(rng, dtype, 30, 70, 33, 9, backend)      # a product goes 64 items of a row at a time
+      for rows in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 21]: thin(rng, dtype, rows, 5, 3, backend)
+      thin(rng, dtype, 37, 0, 2, backend)
+      thin(rng, dtype, 1031, 9, 6, backend)           # a table on its side goes 1024 sums at a time
+      thin(rng, dtype, 2055, 2, 7, backend)
+      thin(rng, dtype, 70, 12, 4, backend)
+      # around a tile (6 and 12 rows, 8 and 16 columns), a block of rows (96) and a block of steps (256)
+      for shape in [[11, 3, 7], [12, 2, 12], [13, 5, 17], [25, 7, 33], [48, 3, 12], [49, 4, 31], [97, 2, 9]]:
+        wide(rng, dtype, shape[0], shape[1], shape[2], backend)
+      wide(rng, dtype, 50, 258, 19, backend)
       everyOther(rng, dtype, backend)
 
 when failuresCanBeCaught:

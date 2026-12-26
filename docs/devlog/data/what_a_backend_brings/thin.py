@@ -1,7 +1,7 @@
 # The products of a tall table that a logistic regression asks for, on one thread: the best of forty, in milliseconds.
 #   SCIPY_ARRAY_API=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=<try-out> python thin.py cpu|arraymancer OUT.json
 import json, sys, time
-import nimarray as xp
+import narry as xp
 import numpy as np
 from threadpoolctl import threadpool_limits
 
@@ -24,4 +24,4 @@ x, v, u = map(xp.asarray, (X, w, g))
 rows = [("X @ w", lambda: X @ w, lambda: x @ v), ("X.T @ g", lambda: X.T @ g, lambda: x.T @ u),
         ("X.T @ X", lambda: X.T @ X, lambda: x.T @ x)]
 json.dump({"backend": backend, "rows": 100_000, "features": 20,
-           "products": [{"name": n, "numpy_ms": best(f), "nimarray_ms": best(h)} for n, f, h in rows]}, open(out, "w"), indent=1)
+           "products": [{"name": n, "numpy_ms": best(f), "narry_ms": best(h)} for n, f, h in rows]}, open(out, "w"), indent=1)

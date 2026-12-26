@@ -170,7 +170,7 @@
   },
   {
    "when": "2026-12-25T06:33:49+00:00",
-   "title": "Claim: nimarray as a Python package",
+   "title": "Claim: narry as a Python package",
    "pr": 163,
    "claim": true,
    "library": false,
@@ -202,7 +202,7 @@
   },
   {
    "when": "2026-12-25T06:55:55+00:00",
-   "title": "Many searches at once: SciPy's root finder and its three siblings, on nimarray",
+   "title": "Many searches at once: SciPy's root finder and its three siblings, on narry",
    "pr": 168,
    "claim": false,
    "library": false,
@@ -210,7 +210,7 @@
   },
   {
    "when": "2026-12-25T07:03:16+00:00",
-   "title": "nimarray for Python: how to release it, and scikit-learn on a Nim array",
+   "title": "narry for Python: how to release it, and scikit-learn on a Nim array",
    "pr": 169,
    "claim": false,
    "library": false,
@@ -218,7 +218,7 @@
   },
   {
    "when": "2026-12-25T07:09:32+00:00",
-   "title": "An optimiser beside SciPy's: L-BFGS on nimarray",
+   "title": "An optimiser beside SciPy's: L-BFGS on narry",
    "pr": 170,
    "claim": false,
    "library": false,
@@ -282,7 +282,7 @@
   },
   {
    "when": "2026-12-25T07:50:10+00:00",
-   "title": "A logistic regression like scikit-learn's, on nimarray",
+   "title": "A logistic regression like scikit-learn's, on narry",
    "pr": 179,
    "claim": false,
    "library": false,

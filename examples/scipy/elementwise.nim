@@ -1,13 +1,13 @@
 ## port-of: scipy/optimize/_elementwise.py (SciPy 1.18.1), with _chandrupatla.py and _bracket.py, and the loop of scipy/_lib/_elementwise_iterative_method.py
 ##
-## `scipy.optimize.elementwise`, written with nimarray: where a function crosses zero (`findRoot`),
+## `scipy.optimize.elementwise`, written with narry: where a function crosses zero (`findRoot`),
 ## where it is lowest (`findMinimum`), and the two searches that find where to start (`bracketRoot`,
 ## `bracketMinimum`). Each takes arrays and solves a problem for every item, all at the same time.
 ##
-## A program, not a part of the library (decision 0067): it uses what a user of nimarray can use. Its
+## A program, not a part of the library (decision 0067): it uses what a user of narry can use. Its
 ## answers are SciPy's, to the bit (tests/test_scipy_elementwise.nim). The names are SciPy's, in camelCase.
 import std/math
-import nimarray
+import narry
 
 const
   converged* = 0          ## done, as the tolerances ask; for a bracket: found

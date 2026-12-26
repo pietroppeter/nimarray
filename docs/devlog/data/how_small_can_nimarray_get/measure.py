@@ -1,5 +1,5 @@
 """Builds the programs of this folder in every way the post shows, runs the crystal on the emulated processor, and writes
-measured.json. Usage: python3 measure.py NIMARRAY, a checkout of nimarray. It takes about two minutes."""
+measured.json. Usage: python3 measure.py NARRY, a checkout of narry. It takes about two minutes."""
 import json, os, re, shutil, subprocess, sys, tempfile, pathlib
 from concurrent.futures import ThreadPoolExecutor
 from parts import parts
@@ -10,7 +10,7 @@ few = tmp / "few"
 shutil.copytree(root / "src", few)
 subprocess.run([sys.executable, here / "few_dtypes.py", few], check=True)
 size, fast, faster = ["--opt:size"], ["--opt:none", "--passC:-O2"], ["--opt:speed"]
-def only(*names): return ["-d:nimarrayDtypes=" + ",".join(names)]
+def only(*names): return ["-d:narryDtypes=" + ",".join(names)]
 ints = ["int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64"]
 builds = {
     "nothing": ("nothing.nim", root / "src", size),

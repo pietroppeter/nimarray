@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy==2.5.5"]
 # ///
-"""The coverage map: every function of the Array API standard, and where nimarray stands on it.
+"""The coverage map: every function of the Array API standard, and where narry stands on it.
 
     uv run tools/coverage.py            write docs/data/coverage.json
     uv run tools/coverage.py --check    fail if the committed file lacks a function of the standard
@@ -78,7 +78,7 @@ def stubs_dir(version: str) -> tuple[pathlib.Path, str]:
     return folder, commit
 
 
-# How nimarray writes the operators it has (the step Operators and brackets). `!=`, `>` and
+# How narry writes the operators it has (the step Operators and brackets). `!=`, `>` and
 # `>=` are not names of their own in Nim: they come with `==`, `<` and `<=`.
 OPERATORS = {
     "__add__": "+", "__sub__": "-", "__mul__": "*", "__truediv__": "/", "__floordiv__": "//",
@@ -166,7 +166,7 @@ def main() -> int:
                 "note": before.get("note", ""),
             })
     result = {
-        "about": "Every function, method and constant of the Array API standard, and where nimarray stands on it. "
+        "about": "Every function, method and constant of the Array API standard, and where narry stands on it. "
                  "Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and "
                  "`note` are written by hand and kept. Shown by docs/coverage.nim.",
         "standard": version,

@@ -4,7 +4,7 @@ import std/[strutils, strformat, json, os, sequtils]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import data/the_first_arrays/[fortran1956, timeline]
 
 nbInit
@@ -162,14 +162,14 @@ The steps are {steps(dims).join(" and ")}: one place for the next row, {steps(di
 next column. For the manual's `C(3, 4, 5)` they are {steps(@[3, 4, 5]).join(", ")}. These numbers are what we
 call **strides** today, though the word comes much later.
 
-nimarray stores the other way, by rows, as C and NumPy do by default. So Fortran's order is
-what nimarray reads when the array is turned on its side first. This runs when the page is
+narry stores the other way, by rows, as C and NumPy do by default. So Fortran's order is
+what narry reads when the array is turned on its side first. This runs when the page is
 built, with the library as it is:
 """
 
 nbCode:
   let a = reshape(arange(1, 7), @[2, 3])       # 1 2 3 / 4 5 6
-  echo "by rows, as nimarray stores:    ", a.toInts
+  echo "by rows, as narry stores:    ", a.toInts
   echo "by columns, as Fortran stored:  ", permuteDims(a, @[1, 0]).toInts
 
 doAssert permuteDims(a, @[1, 0]).toInts == inOrder.mapIt(a.toRows[it[0] - 1][it[1] - 1].int)
@@ -231,7 +231,7 @@ The purpose was practical: to work on a matrix too big for memory a few rows at 
 the same formulas. Backus wrote in 1978 that Relabel was the one thing they dropped that might
 have been a loss, "but this was one facility which we felt would have been really difficult to
 implement". An array read through new labels, with its numbers left where they are, is what
-nimarray and NumPy call a view. It took until the strides were kept beside the array, and
+narry and NumPy call a view. It took until the strides were kept beside the array, and
 not inside the compiled loop, for that to be easy.
 
 ## 1960: Algol makes it a word
@@ -261,7 +261,7 @@ nbCode:
   echo q.low, " to ", q.high, ": ", q.len, " numbers, the first is ", q[-7]
 
 nbText: &"""
-This is the array of [Why arrays?](../why-arrays/) that is not nimarray's: its size is part
+This is the array of [Why arrays?](../why-arrays/) that is not narry's: its size is part
 of its type and it has no operations on the whole. Algol, like Fortran, gave the array a
 place and left the arithmetic to loops.
 
@@ -335,13 +335,13 @@ components along the corresponding axis."
 nbText: """
 Three things of today are in these lines. The second is the first case of what NumPy calls
 broadcasting: one number stretched to match any array. The third is the empty place in an
-index that takes a whole **axis**, which nimarray writes `_` and Python writes `:`; the same
+index that takes a whole **axis**, which narry writes `_` and Python writes `:`; the same
 paper mostly says *coordinate* for an axis, and uses both words.
 
 The first is how an array describes itself. APL has one function for it, written `⍴`, which
 the paper calls the *dimension function*: applied to an array it gives the vector of its
 sizes, and applied twice it gives the rank. The paper shows it as a small table, *Dimensions
-of Vectors and Ranks of Arrays*. Here is that table made again with nimarray, where `⍴` is
+of Vectors and Ranks of Arrays*. Here is that table made again with narry, where `⍴` is
 `shape` and `⍴⍴` is `ndim`:
 """
 
@@ -380,7 +380,7 @@ is a descendant of that idea.
 
 The paper of 1967 also names the order of the elements. Where Fortran stored "columnwise",
 APL takes the elements of an array "in the sequence of "row major order"", which is
-nimarray's order.
+narry's order.
 
 Looking back in 1978, in [The Evolution of APL](https://www.jsoftware.com/papers/APLEvol.htm),
 Falkoff and Iverson named what Fortran had left out: "in FORTRAN and related languages the
@@ -417,7 +417,7 @@ Fortran 90, 1991. Thirty-five years later Fortran has the whole array too.
       S = SUM(T, DIM=1)
 ```
 
-nimarray, today, with the names of the Array API standard.
+narry, today, with the names of the Array API standard.
 """
 
 nbCode:
@@ -570,7 +570,7 @@ nbText: """
 *Conformable* is Fortran 90's word, the wildcard of length one is NumPy's rule to this day,
 and a scalar is its simplest case, as Munro wrote. The manual of Numeric kept both debts in
 view: it teaches the word with a number added to an array ("This is called broadcasting"),
-and says of its `NewAxis` that it was "originally developed in the Yorick language". The rule of the unit length runs in nimarray as it is:
+and says of its `NewAxis` that it was "originally developed in the Yorick language". The rule of the unit length runs in narry as it is:
 """
 
 nbCode:
@@ -586,7 +586,7 @@ nbMermaid """flowchart TD
   Y[Basis and Yorick] --> N
   N --> NP[NumPy, 2005]
   NP --> S[Array API standard]
-  S --> NA[nimarray]
+  S --> NA[narry]
 """, "Who the first Python array listened to, by its author's own list and words and by the list where it was designed: MATLAB, Basis and Yorick are on his list, APL is in his vocabulary, and broadcasting came from Basis and Yorick. Fortran 90 is not drawn: it shares its words with APL, and no document read for this post says who took them from whom."
 
 nbText: """
@@ -599,7 +599,7 @@ nbNote("""
   sources. The Fortran documents are scans read through their text layer, so a quotation was
   compared with the page where the layer was unclear (the subscripts in the storage rule).
 - The toy follows the storage rule and Relabel on Nim, on JavaScript and on Nimony, and the
-  page asserts that Fortran's order of a 2 by 3 array is nimarray's order of its transpose.
+  page asserts that Fortran's order of a 2 by 3 array is narry's order of its transpose.
 - The Fortran and APL fragments in *The same sum, four times* were written from the manuals
   and were not run: there is no Fortran of 1956 and no APL\360 on this machine.
 """, nkDone, "Checked")
@@ -621,7 +621,7 @@ nbNote(&"""
 """, nkQuestion, "Not checked")
 
 nbText: """
-## What this taught nimarray
+## What this taught narry
 
 1. **Our words come from two families, and a reader may know only one.** `shape`, `ndim`
    (rank), `axis` and reductions are APL's; column order, `strides` and *conformable* are
@@ -629,13 +629,13 @@ nbText: """
    names: someone who comes from Fortran looks for *rank* and *extent*, someone from MATLAB
    for *size*. Filed in the roadmap step `user-guide`.
 2. **Storage by columns is seventy years old and will not go away.** Every Fortran library
-   that nimarray may borrow for linear algebra expects it. With strides this costs nothing:
-   the page shows that Fortran's order of an array is nimarray's order of its transpose, so a
+   that narry may borrow for linear algebra expects it. With strides this costs nothing:
+   the page shows that Fortran's order of an array is narry's order of its transpose, so a
    matrix can be handed to a Fortran routine as the transpose of a view, without a copy. Filed
    as an open question of the phase on linear algebra.
 3. **A limit chosen for speed ages badly; a rule chosen for meaning does not.** Three
    subscripts became seven and then more, while "a scalar has rank zero" has not moved since
-   1962. nimarray's interface is the meaning; its limits belong to backends. Nothing to
+   1962. narry's interface is the meaning; its limits belong to backends. Nothing to
    change: decisions 0015 and 0018 already keep the two apart.
 4. **Relabel is a reminder that views were wanted from the first year.** They became easy
    when the strides moved from the compiled loop to a record kept with the array. That record
@@ -648,7 +648,7 @@ nbText: """
   descriptor, NumPy's array struct and DLPack: who decided what is written down next to the
   numbers. Its answer serves the step `c-abi`.
 - **Iverson's examples, run again.** The paper of 1967 and the Turing lecture are full of
-  one-line programs. Write them with nimarray's operators and see which ones are awkward.
+  one-line programs. Write them with narry's operators and see which ones are awkward.
 - **Fortran 90, the array language in plain sight.** What its array features are, where the
   committee found them, and which ones the Array API standard still lacks.
 

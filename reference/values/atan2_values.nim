@@ -1,7 +1,7 @@
 ## NumPy's values for `atan2`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const atan2Cases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function atan2
 case float64/edges

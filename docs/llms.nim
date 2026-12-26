@@ -15,7 +15,7 @@
 import std/[json, os, strutils, strformat, tables]
 import blocks, site
 import ../tools/apidoc
-import nimarray
+import narry
 
 const lede = """
 An array for Nim: one array type whose element type and backend are values, the functions of
@@ -24,14 +24,14 @@ Nim 2.4 or later and on Nimony, and runs on Nim's JavaScript backend.
 """
 
 const toKnow = """
-- A program starts with `import nimarray`: it exports everything a user needs.
+- A program starts with `import narry`: it exports everything a user needs.
 - A list is written in plain brackets: `asarray([[1.0, 2.0], [3.0, 4.0]])`, `zeros([2, 3])`,
   `reshape(a, [2, -1])`, `sum(a, axis = [0, 1])`. A seq (`@[2, 3]`) works too.
 - To make an array to use with `x`, write `zeros(3, like = x)`, `asarray(0.5, like = x)`: the dtype
   and the backend of `x`. For positions, `arange(n, backend(x))`.
 - Names are the standard's, in camelCase: `unique_values` is `uniqueValues`.
   One is not: `var` is a word of Nim's, so it is `variance`.
-- NumPy says the values: where nimarray and NumPy disagree, nimarray is wrong.
+- NumPy says the values: where narry and NumPy disagree, narry is wrong.
 - An operator is a function under another name: `a + b` is `add(a, b)`. `*` multiplies element
   by element; the matrix product is `a ∙ b` (U+2219) or `matmul(a, b)`. `//` and `%` round
   down, as Python's.
@@ -65,10 +65,15 @@ const toKnow = """
   `rng.randint(0, 10, 5)`, `rng.permutation(8)`, `rng.choice(10, 3, replace = false)`: the
   same seed gives NumPy's `RandomState` numbers. There is no hidden global generator.
 - Decompositions: `svd(x).U`, `.S`, `.Vh`, `eigh(x).eigenvalues`, `.eigenvectors`, `qr(x).Q`, `.R`, and `svdvals`,
-  `eigvalsh`, `pinv`, `matrixRank`; `eig` and `eigvals`, for any square table, always give complex numbers, in no order. A vector may point either way, as in NumPy: compare what the parts give
+  `eigvalsh`, `pinv`, `matrixRank`; `eig` and `eigvals`, for any square table, always give complex numbers, in no order; `cholesky(x)`, lower unless `upper = true`. A vector may point either way, as in NumPy: compare what the parts give
   back, or `abs`, never the vectors with NumPy's.
+- Fourier transforms have no prefix: `fft`, `ifft`, `rfft`, `irfft`, `fftn`, `fftfreq`, `fftshift` and the others of the standard. `irfft(z, n = 7)` for an
+  odd length. `fftn(x, axes = [0, 1], s = [8, 8])`: `axes` comes before `s`, so name them. Compare with NumPy within a few epsilons of the largest number of the answer.
+- Systems of equations: `solve(A, b)` (not `inv(A) ∙ b`), `inv`, `det`, and `slogdet(x).sign`, `.logabsdet`. `b` with one axis is one right side; a
+  table has one in each column. For many right sides over time keep `L = cholesky(A)` and call `choSolve(L, b)`; `solveTriangular(L, b)` reads the lower half
+  unless `upper = true` (SciPy: the upper one). `solve` and `inv` raise for a table without an inverse, and `cholesky` for one that is not positive.
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
-  A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
+  A program adds its own when it is built (`-d:narryBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over
   what you remember of NumPy or of other Nim libraries.
 """
@@ -91,11 +96,11 @@ for f in coverage["functions"]: counts.inc f["status"].getStr
 let total = coverage["functions"].len
 
 block:
-  var text = &"""# nimarray: coverage map
+  var text = &"""# narry: coverage map
 
 Every function, attribute and constant of the Python Array API standard {pin.arrayApi}, and
-where nimarray stands on it: {counts["done"]} of {total} done, {counts["started"]} started, {counts["left out"]} left out. A
-line is the name in nimarray, the standard's name when it is written another way, the status
+where narry stands on it: {counts["done"]} of {total} done, {counts["started"]} started, {counts["left out"]} left out. A
+line is the name in narry, the standard's name when it is written another way, the status
 and a note. A name that is done is in the Reference: [index](../api/index.md). Part of
 [llms.txt](../llms.txt).
 """
@@ -111,18 +116,18 @@ and a note. A name that is done is in the Reference: [index](../api/index.md). P
 
 # ---- llms.txt
 block:
-  # the modules `import nimarray` exports are what a user reads; the rest is how it is made
-  # (a module nobody in the library imports, such as nimarray/draw, is a user's too)
+  # the modules `import narry` exports are what a user reads; the rest is how it is made
+  # (a module nobody in the library imports, such as narry/draw, is a user's too)
   var exported, imported: seq[string]
   for m in api:
-    if m.name == "nimarray": exported = m.reexports
+    if m.name == "narry": exported = m.reexports
     else: imported.add m.imports
   for m in api:
-    if m.name != "nimarray" and m.name notin imported and m.name notin exported: exported.add m.name
+    if m.name != "narry" and m.name notin imported and m.name notin exported: exported.add m.name
   var nNames = 0
   for m in api: nNames += m.symbols.len
 
-  var text = &"""# nimarray
+  var text = &"""# narry
 
 > {lede.strip.replace("\n", "\n> ")}
 
@@ -130,7 +135,7 @@ Base URL: {siteUrl}
 
 The links of this file are relative to the file itself: `api/index.md` is beside it.
 
-Version {nimarrayVersion}, early work: names and syntax can still change before 1.0. It is measured
+Version {narryVersion}, early work: names and syntax can still change before 1.0. It is measured
 against the Array API standard {pin.arrayApi} and NumPy {pin.numpy}; {counts["done"]} of the
 standard's {total} names are done.
 
@@ -138,7 +143,7 @@ standard's {total} names are done.
 
 ## Use it
 
-To write a program with nimarray. These files are Markdown or JSON, made from the source, and
+To write a program with narry. These files are Markdown or JSON, made from the source, and
 each is short enough to be read whole.
 
 - [User guide](guide/index.md): where to start; how to make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is, with examples that are run on Nim 2, on JavaScript and on Nimony
@@ -148,7 +153,7 @@ each is short enough to be read whole.
     if m.name in exported and m.symbols.len > 0:
       text.add &"- [{m.name}](api/{m.name.fileName}.md): {m.doc.firstSentence}\n"
   text.add """- [Reference as data](api/index.json): the index as JSON; each module has a `.json` file beside its `.md`
-- [Coverage map](coverage/index.md): every function of the standard and whether nimarray has it yet
+- [Coverage map](coverage/index.md): every function of the standard and whether narry has it yet
 """
   for p in sitePages:
     if p.group == "Use it": text.add &"- [{p.title}, the page for people]({p.href}): {p.what}\n"
@@ -156,14 +161,14 @@ each is short enough to be read whole.
   text.add "\n" & """
 ## How it is made
 
-To change nimarray, or to know why it is the way it is. The modules are Markdown; the pages
+To change narry, or to know why it is the way it is. The modules are Markdown; the pages
 are HTML, written for people.
 
 """
   for m in api:
-    if m.name notin exported and m.name != "nimarray" and m.symbols.len > 0:
+    if m.name notin exported and m.name != "narry" and m.symbols.len > 0:
       text.add &"- [{m.name}](api/{m.name.fileName}.md): {m.doc.firstSentence}\n"
-  text.add &"- [The working rules](https://raw.githubusercontent.com/pietroppeter/nimarray/main/AGENTS.md): AGENTS.md, for a coding agent that changes the repository\n"
+  text.add &"- [The working rules](https://raw.githubusercontent.com/pietroppeter/narry/main/AGENTS.md): AGENTS.md, for a coding agent that changes the repository\n"
   for p in sitePages:
     if p.group == "How it is made": text.add &"- [{p.title}]({p.href}): {p.what}\n"
 

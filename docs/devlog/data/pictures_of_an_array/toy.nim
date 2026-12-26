@@ -1,4 +1,4 @@
-## A toy strided array, for the post *Pictures of an array*. It is not nimarray: it is the
+## A toy strided array, for the post *Pictures of an array*. It is not narry: it is the
 ## smallest thing that has a buffer, a shape, strides and an offset, so that the post can draw
 ## them. Items are integers and strides count items, not bytes. It compiles on Nim 2, on
 ## Nimony and with `nim js`.

@@ -7,7 +7,7 @@
 It builds tools/bench/bench.nim with Nim 2, with Nimony and for JavaScript, makes a Python with the pinned NumPy, and
 runs them one after the other, never two at once: for each size and group every program takes its turn, and the whole
 is repeated `--passes` times, so that a slow minute of the machine is nobody's. The fastest round of all counts. It
-stops when nimarray and NumPy give different answers. Run it by hand on a quiet machine, a laptop on its charger.
+stops when narry and NumPy give different answers. Run it by hand on a quiet machine, a laptop on its charger.
 `--with arraymancer` adds the Arraymancer backend: the same bench.nim, where an array that names no backend is
 Arraymancer's (tools/arraymancer.sh fetches it). The page shows it when the file has it.
 Linux or macOS; needs Nim, Nimony, Node and uv. Not run in CI."""
@@ -51,7 +51,7 @@ intel = platform.machine() in ("x86_64", "AMD64")
 pin = dict(line.strip().split("=", 1) for line in open(root / "reference" / "PIN") if "=" in line and line[0] != "#")
 groups = ["elementwise", "comparisons", "reductions", "picking", "sorting", "making", "dtypes", "views", "formulas"]
 turns = [(int(n), group) for n in asked.sizes.split(",") for group in groups]
-turns += [(side, "product") for side in (10, 100, 400)] + [(side, "decompositions") for side in (10, 50, 200)] + [(1, "calls")]
+turns += [(side, "product") for side in (10, 100, 400)] + [(side, "decompositions") for side in (10, 50, 200)] + [(n, "transforms") for n in (10, 1000, 1_000_000)] + [(1, "calls")]
 turns += [(n, "curves") for n in (10, 1000, 10_000, 1_000_000, 10_000_000)]
 if asked.check:
     turns = [turn for turn in turns if turn[0] <= 1000 and turn != (400, "product")]
@@ -96,7 +96,7 @@ if not asked.no_build:
         # src/ before the copy, so it is skipped
         shutil.rmtree(work / "src", ignore_errors=True)
         shutil.copytree(root / "src", work / "src")
-        default = work / "src" / "nimarray" / "backend.nim"
+        default = work / "src" / "narry" / "backend.nim"
         line = "const defaultBackend* = bkCpu"
         if line not in default.read_text():
             sys.exit(f"{default} no longer says: {line}")
@@ -114,7 +114,7 @@ python = [str(work / "python" / "bin" / "python"), "tools/bench/bench.py"]
 one = {"OPENBLAS_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
 # NumPy looks at the processor when it starts, and has a loop for each family of vector instructions. Two of its
 # programs are told to leave the newer ones out: `numpy avx2` those with 512 bits, `numpy sse` every one a
-# processor of 2009 lacks, which is about what a C compiler uses for nimarray when it is told nothing. These are names
+# processor of 2009 lacks, which is about what a C compiler uses for narry when it is told nothing. These are names
 # of Intel's and AMD's processors: elsewhere, as on Apple's, the two are not run.
 new, newer = "X86_V4 AVX512_ICL AVX512_SPR", "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
 programs = {

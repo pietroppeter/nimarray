@@ -1,4 +1,4 @@
-## Draws the pieces of memory that `a + b` asks for in nimarray, as SVG text, for the post *The
+## Draws the pieces of memory that `a + b` asks for in narry, as SVG text, for the post *The
 ## price of a small array*: a tree of boxes, then the three copies that are thrown away. It names
 ## no colour: it uses the classes of the drawings of an array (docs/theme.nim).
 

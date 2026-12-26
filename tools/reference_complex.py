@@ -5,7 +5,7 @@ Why another process: NumPy's product of two complex numbers changes with the pro
 there is an instruction that multiplies and adds with one rounding, NumPy uses it, and the real
 part comes out other in its last bits, sometimes in all of them. With the instructions named in
 `WITHOUT` turned off, NumPy computes the textbook formula, which is the same number on every
-machine, and which nimarray computes. NumPy reads which ones to turn off when it is imported, and
+machine, and which narry computes. NumPy reads which ones to turn off when it is imported, and
 the values of the real functions, which are already in the files, would move: so they are off here
 and not there. (The post Complex numbers, docs/devlog/data/complex_numbers/machines.py, measured it.)
 """

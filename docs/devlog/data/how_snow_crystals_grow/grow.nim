@@ -2,7 +2,7 @@
 ## from a few seconds to a few minutes each, too long for a page that is built on every change, so the page reads the files.
 ##   nim r -d:release --path:src docs/devlog/data/how_snow_crystals_grow/grow.nim [name ...]
 import std/[os, times, strutils]
-import nimarray
+import narry
 import gravner_griffeath, recipes, stored
 
 const

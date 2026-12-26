@@ -1,7 +1,7 @@
 ## NumPy's values for `random_choice`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const randomChoiceCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function random_choice
 case 0/n10/6

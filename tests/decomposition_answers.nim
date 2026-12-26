@@ -229,6 +229,30 @@ proc wrongAnswers*(): seq[Trial] =
   c = caseOf("cholesky", "hilbert")
   result.add Trial(what: "a refusal of a table that has an answer", c: c, got: @[refused()], complaint: "refused, and NumPy has an answer")
 
+  const putBack = "put back, the answer does not give what was asked"
+  const away = "the determinant is further away than roundings take it"
+  c = caseOf("solve", "a-tiny-first-number")
+  var x = answer(c, "out")
+  x.f[0] = 0.0
+  result.add Trial(what: "elimination that divides by a tiny first number", c: c, got: @[part("out", x)], complaint: putBack)
+  c = caseOf("solve", "random")
+  x = answer(c, "out")
+  for k in 0 ..< x.f.len: x.f[k] = (x.f[k] + 134217728.0) - 134217728.0
+  result.add Trial(what: "a solution with half the digits", c: c, got: @[part("out", x)], complaint: putBack)
+  c = caseOf("inv", "random")
+  result.add Trial(what: "an inverse on its side", c: c, got: @[part("out", transposed(answer(c, "out")))], complaint: putBack)
+  c = caseOf("solve", "two-equal-rows")
+  result.add Trial(what: "a solution where there is none", c: c, got: @[part("out", floatArray("float64", @[3], @[1.0, 1.0, 1.0]))],
+                   complaint: "NumPy refuses this table")
+  c = caseOf("det", "swap")
+  result.add Trial(what: "a swap of rows that was not counted", c: c, got: @[part("out", floatArray("float64", @[], @[1.0]))], complaint: away)
+  c = caseOf("det", "whole-numbers-no-inverse")
+  result.add Trial(what: "a determinant that should be nothing", c: c, got: @[part("out", floatArray("float64", @[], @[1.0e-9]))], complaint: away)
+  c = caseOf("slogdet", "random")
+  x = answer(c, "logabsdet")
+  x.f[0] = x.f[0] * 1.4426950408889634
+  result.add Trial(what: "a logarithm in base two", c: c, got: @[part("sign", answer(c, "sign")), part("logabsdet", x)], complaint: away)
+
   c = caseOf("eig", "random")
   w = answer(c, "eigenvalues")
   v = answer(c, "eigenvectors")
@@ -241,3 +265,13 @@ proc wrongAnswers*(): seq[Trial] =
   timesColumn(v, 5, 2.0)
   result.add Trial(what: "a vector of length two", c: c,
                    got: @[part("eigenvalues", answer(c, "eigenvalues")), part("eigenvectors", v)], complaint: "a vector is not of length one")
+  # the same mistake in small: put back it is less than a rounding, because the table has numbers a billion billion times larger
+  c = caseOf("eig", "roots-one-to-twenty")
+  w = answer(c, "eigenvalues")
+  var smallest = 0
+  for k in 0 ..< w.shape[0]:
+    if abs(w.f[2 * k]) < abs(w.f[2 * smallest]): smallest = k
+  w.f[2 * smallest] = 0.0
+  result.add Trial(what: "a small value taken for nothing beside large numbers", c: c,
+                   got: @[part("eigenvalues", w), part("eigenvectors", answer(c, "eigenvectors"))],
+                   complaint: "a value is further away than roundings of the table take it")

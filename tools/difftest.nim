@@ -1,4 +1,4 @@
-## difftest: compares nimarray with NumPy's values (reference/values/), on the three targets.
+## difftest: compares narry with NumPy's values (reference/values/), on the three targets.
 ##
 ##   nim r tools/difftest.nim                    on Nim
 ##   nim js -d:nodejs -r tools/difftest.nim      on JavaScript
@@ -11,7 +11,7 @@
 ## difference in the last bit is worse than none.
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 import referee, conformance
 import ../reference/values/index
 export conformance
@@ -42,7 +42,7 @@ proc selfTest*(): int =
   result = 0
   var ok = false
   # the smallest example of a file
-  let text = "nimarray-reference 1\nnumpy 0\nfunction add\n" &
+  let text = "narry-reference 1\nnumpy 0\nfunction add\n" &
     "case tiny\ntol 0\nin x1 float64 2 : 3fb999999999999a 0000000000000000\n" &
     "in x2 float64 2 : 3fc999999999999a 0000000000000000\n" &
     "out float64 2 : 3fd3333333333334 0000000000000000\n"
@@ -76,6 +76,17 @@ proc selfTest*(): int =
   off = c.expected
   off.shape = @[2, 1]
   check(not compare(c, off).ok, "another shape is caught", result)
+  # a number of a transform is measured beside the largest of the answer, not beside itself
+  var transform = c
+  transform.expected.f = @[1.0, 0.0]
+  transform.signal = 2
+  off = transform.expected
+  off.f[1] = 4.0e-16
+  check(compare(transform, off).ok, "a small number near zero passes in a transform", result)
+  off.f[1] = 5.0e-16
+  check(not compare(transform, off).ok, "a larger one is caught", result)
+  transform.expected.f[1] = notANumber()
+  check(not compare(transform, off).ok, "a number for a NaN is caught in a transform", result)
   # a tolerance of one unit in the last place lets one through, not two
   var loose = c
   loose.tol = 1
@@ -86,7 +97,7 @@ proc selfTest*(): int =
   v = compare(loose, off)
   check(not v.ok and v.maxUlp == 2.0, "two ulp are caught when one is allowed", result)
   # a complex number is near another when the two are near, whatever its smaller part says
-  let pair = parseReference("nimarray-reference 1\nfunction exp\ncase z\ntol 0\nwhole 2\n" &
+  let pair = parseReference("narry-reference 1\nfunction exp\ncase z\ntol 0\nwhole 2\n" &
     "arg by complex 3ff0000000000000 8000000000000000\n" &
     "out complex128 2 : 3ff0000000000000 3c90000000000000 bff0000000000000 0000000000000000\n")
   check(pair.problems.len == 0 and pair.cases.len == 1 and pair.cases[0].whole == 2 and
@@ -109,7 +120,7 @@ proc selfTest*(): int =
     near.f[1] = 0.0
     check(not compare(strict, near).ok, "without the tolerance the same bits are wanted", result)
   # integers
-  let ints = parseReference("nimarray-reference 1\nfunction add\ncase i\ntol 0\n" &
+  let ints = parseReference("narry-reference 1\nfunction add\ncase i\ntol 0\n" &
     "out int64 2 : 9223372036854775807 -9223372036854775808\n")
   check(ints.cases.len == 1 and ints.cases[0].expected.i[0] == high(int64) and
         ints.cases[0].expected.i[1] == low(int64), "the ends of int64 are read", result)
@@ -117,7 +128,7 @@ proc selfTest*(): int =
     var offInt = ints.cases[0].expected
     offInt.i[0] = offInt.i[0] - 1'i64
     check(not compare(ints.cases[0], offInt).ok, "an integer one away is caught", result)
-  let uints = parseReference("nimarray-reference 1\nfunction add\ncase u\ntol 0\n" &
+  let uints = parseReference("narry-reference 1\nfunction add\ncase u\ntol 0\n" &
     "out uint64 1 : 18446744073709551615\n")
   check(uints.cases.len == 1 and uints.cases[0].expected.u[0] == high(uint64),
         "the end of uint64 is read", result)
@@ -126,7 +137,7 @@ proc selfTest*(): int =
   check(parseReference(text & "case broken\nout float64 2 : 0000000000000000\n").problems.len == 1,
         "a wrong number of elements is reported", result)
   # a case with several answers, and the distance between two answers of an optimiser
-  let fit = parseReference("nimarray-reference 1\nscikit-learn 0\nfunction fit\ncase tiny\narg seed int 1\n" &
+  let fit = parseReference("narry-reference 1\nscikit-learn 0\nfunction fit\ncase tiny\narg seed int 1\n" &
     "answer coef float64 2 : 4000000000000000 3ff0000000000000\nanswer steps int64 - : 7\nanswer stop str slope\nend\n")
   check(fit.problems.len == 0 and fit.cases.len == 1 and fit.scikitLearn == "0", "a case with several answers is read", result)
   if fit.cases.len == 1:

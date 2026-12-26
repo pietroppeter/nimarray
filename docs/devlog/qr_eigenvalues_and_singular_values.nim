@@ -2,16 +2,16 @@
 ## kind: build
 import std/[strutils, strformat, json, os, math]
 import nimib, tabelline, tabelline/nimib
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 import ../blocks, ../benchmarks
 import ../../tools/[referee, decompositions]
 import data/qr_eigenvalues_and_singular_values/judged
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/decompositions.nim", "the functions a user calls")
-nb.builtWith("src/nimarray/factors.nim", "the solvers under them")
+nb.builtWith("src/narry/decompositions.nim", "the functions a user calls")
+nb.builtWith("src/narry/factors.nim", "the solvers under them")
 nb.builtWith("tests/test_factors.nim", "the test, on every backend")
 
 let here = docsDir / "devlog" / "data" / "qr_eigenvalues_and_singular_values"
@@ -43,7 +43,7 @@ proc times(x: float): string =
 proc beside(b: Bench; name: string; side: int; program = "nim"): string = times(b.ratio("decompositions", name, side, program))
 
 nbText: &"""
-nimarray now has `qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, `pinv` and `matrixRank`. They are plain Nim, written once, and they run on every
+narry now has `qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, `pinv` and `matrixRank`. They are plain Nim, written once, and they run on every
 backend, on Nim 2, on Nimony and in a browser.
 
 - **They are right on the tables that break a solver.** All {all.len} hard tables of [the post before this one](../when-two-decompositions-are-the-same/) pass
@@ -109,7 +109,7 @@ nbText: """
 A *Householder mirror* reflects space in a plane, chosen so that one column lands on an axis: all of its numbers but one become zero, and no length
 changes. One mirror for each column makes a triangle, and that is `qr`. This is the whole of it: `t` collects what each column has along the mirror's
 direction `v`, and then that much of `v` is taken away twice.
-""" & codeOf("src/nimarray/factors.nim", "reflect") & """
+""" & codeOf("src/narry/factors.nim", "reflect") & """
 
 `addTimes` is the loop `y = y + a x` along a row. Everything here walks along rows, because a table is kept row after row and memory is
 read fastest in the order it lies. `w` is 1 for real numbers and 2 for complex ones, which are two floats side by side: one code serves both.
@@ -128,14 +128,14 @@ For `eigh` the mirrors work from both sides, so the table stays symmetric, and t
 What is left is thin, and a thin table is cheap to work on. A *turn* mixes two neighbouring rows so that one number beside the diagonal becomes
 zero. It makes the next one a little larger than zero, the next turn chases that, and so on down the table. After each such sweep the numbers beside the diagonal are smaller. When
 one is nothing, the table falls in two smaller ones.
-""" & codeOf("src/nimarray/factors.nim", "turn", "gone") & """
+""" & codeOf("src/narry/factors.nim", "turn", "gone") & """
 
 `gone` decides when a number is nothing, and it has two questions for a reason. With the first alone (nothing beside the largest number of the whole
 table) the walk never ended on one of the hard tables, the one whose singular values are all equal: the numbers went down to a few roundings of their neighbours
 and stayed there, above the limit. The second question, nothing beside its two neighbours, is LAPACK's, and with it that table ends at once.
 
 ### Before any of it
-""" & codeOf("src/nimarray/decompositions.nim", "tableAt") & """
+""" & codeOf("src/narry/decompositions.nim", "tableAt") & """
 
 Two things happen before a solver sees a table, and both come from the last post, whose trial solver failed in exactly two ways.
 
@@ -179,13 +179,13 @@ on its last bit, and so would ours.
 nbNote(&"""
 `tests/test_factors.nim` runs all of it on every backend (the CPU's and the one that records; CI adds one from outside the library) on Nim 2, on Nimony and
 on JavaScript. `eigvalsh` and `svdvals` must give the values of `eigh` and `svd` to the bit. Not checked: an array of `rtol`, one for each table of a stack, which the
-standard allows and nimarray does not take.
+standard allows and narry does not take.
 """, nkDone, "What was checked")
 
 nbText: """
 ## Beside NumPy
 
-The time of nimarray on Nim 2 over NumPy's, on one thread. Under 1, nimarray is faster.
+The time of narry on Nim 2 over NumPy's, on one thread. Under 1, narry is faster.
 """
 
 type Timed = object
@@ -235,7 +235,7 @@ y_p0[(yo_p1 + k)] = (y_p0[(yo_p1 + k)] + (re_p6 * x_p2[(xo_p3 + k)]));
 ```
 
 The CPU backend had met this before and has a word for the cure, `hand`: give an array on without a copy. So in `factors.nim` nothing is assigned from a call any more:
-""" & codeOf("src/nimarray/factors.nim", "floats", "give") & &"""
+""" & codeOf("src/narry/factors.nim", "floats", "give") & &"""
 
 The same run found a second, smaller thing. Every index was checked, and on JavaScript each check is a call. The indices follow from the sides of a table, and
 the tests run every hard table with the checks on, so a release build now leaves them out in this one file, as the CPU backend does in its loops. On C
@@ -250,7 +250,7 @@ matters more than the copy itself.
 nbText: """
 ## What a user types
 
-The names are the standard's, and that includes five capitals: `svd(x).U`, `.S`, `.Vh`, `qr(x).Q`, `.R`. Every other name of nimarray starts small. A capital is
+The names are the standard's, and that includes five capitals: `svd(x).U`, `.S`, `.Vh`, `qr(x).Q`, `.R`. Every other name of narry starts small. A capital is
 a table in every textbook, and `x.T` is one already, so they stay as the standard has them.
 """
 
@@ -260,10 +260,10 @@ which is ours to choose. The part that is yours: `d.U`, `d.S`, `d.Vh`, or `d.u`,
 """, nkQuestion, "For Pietro: capitals for the parts, as the standard has them?")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Seven rows of the [coverage map](../../coverage/) say done. The [user guide](../../guide/#decompositions) has a section on them, with the warning about signs.
-- 89 of the 136 tests of scikit-learn that nimarray did not pass stopped at one of these ([nimarray for Python](../nimarray-for-python/)). They are run again in the step
+- 89 of the 136 tests of scikit-learn that narry did not pass stopped at one of these ([narry for Python](../nimarray-for-python/)). They are run again in the step
   that builds PCA and linear regression on top.
 - `matrixNorm` has the three norms that are singular values, `2`, `-2` and `"nuc"`, which [the step on products and norms](../products-diagonals-and-norms/) left failing until now. They are NumPy's within 8 units in the last place on the referee's cases.
 - `eig`, for a table that is not symmetric, is the next step, and reuses the mirrors and the turns.

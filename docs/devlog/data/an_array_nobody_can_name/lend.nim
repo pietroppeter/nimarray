@@ -2,9 +2,9 @@
 ## operands are reused (decision 0058). It prints the same lines on Nim 2 (--mm:orc, --mm:arc), on
 ## JavaScript, where nothing is ever reused, and on Nimony. The ones that matter are asserts in
 ## tests/test_reuse.nim.
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 proc second(x, y: Array): string {.canFail.} = $x & " " & $y
 proc sumOf(xs: openArray[Array]): string {.canFail.} =
   result = ""

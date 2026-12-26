@@ -1,6 +1,6 @@
 ## The judge of decompositions (tools/decompositions.nim) on the tables of reference/decompositions/: NumPy's answers
-## pass, so do other right answers, and each wrong answer of tests/decomposition_answers.nim fails for its own reason. The library
-## has no decomposition yet: the step that builds one compares it here.
+## pass, so do other right answers, and each wrong answer of tests/decomposition_answers.nim fails for its own reason.
+## compares its own in tests/test_factors.nim and tests/test_systems.nim.
 import std/assertions
 import ../tools/[referee, decompositions]
 import decomposition_answers
@@ -26,7 +26,7 @@ for text in decompositionCases():
     if found.back > most: most = found.back
     if found.square > most: most = found.square
     if found.values > most: most = found.values
-assert tables == 175 and refusals == 11
+assert tables == 308 and refusals == 24
 # NumPy is never more than a tenth of what is allowed away
 assert most < allowed / 9.0
 

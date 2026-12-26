@@ -3,8 +3,8 @@
 ## that the page does not time anything when it is built. Every time is nanoseconds per
 ## element, the fastest of several rounds.
 import std/[monotimes, times]
-import nimarray
-import nimarray/kernels
+import narry
+import narry/kernels
 
 const rounds = 5
 when defined(js):

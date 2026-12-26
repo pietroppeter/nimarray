@@ -1,5 +1,5 @@
 ## The Mandelbrot set with loops over points and no array library: what the post checks
-## nimarray against, and times it against.
+## narry against, and times it against.
 
 proc turnsOf*(cr, ci: float; limit: int): int {.inline.} =
   ## How many of the first `limit` turns leave z within 2: it stops at the first that does not.

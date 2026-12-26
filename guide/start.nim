@@ -1,5 +1,5 @@
 ## The guide's first program: two lists of numbers, one line of arithmetic.
-import nimarray
+import narry
 
 # ---- hello
 let prices = asarray([1.5, 0.5, 2.25])

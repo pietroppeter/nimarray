@@ -15,7 +15,7 @@ The script calls it on small inputs and writes
                               (tools/referee.nim reads it, on the three targets)
     formulas/formulas.json    for each formula: its title, where it comes from, its NumPy text
 
-The same formulas in nimarray are in formulas/formulas.nim, and tests/test_formulas.nim
+The same formulas in narry are in formulas/formulas.nim, and tests/test_formulas.nim
 compares them with these values on every backend. The post *How array formulas are written*
 explains the collection; the user guide and the usage phase are meant to reuse it.
 
@@ -41,9 +41,10 @@ FORMULAS = []
 
 def formula(name, title, source, inputs, tol=0, link="", whole=0):
     """Registers a formula. `inputs` maps each argument to a function of a seeded generator;
-    `tol` is how many units in the last place nimarray may be away: 4 for a formula with a
+    `tol` is how many units in the last place narry may be away: 4 for a formula with a
     matrix product, an `exp` or a `log`, as the referee gives those functions (decision 0009),
-    and 0, the same bits, for the others; `whole` is the same for a formula whose answer is
+    64 for one that solves a system of equations, which loses as many digits as its
+    table makes it, and 0, the same bits, for the others; `whole` is the same for a formula whose answer is
     complex, in epsilons of the modulus (decision 0052). What was measured is in
     docs/devlog/data/how_array_formulas_are_written/tolerances.txt."""
     def register(f):
@@ -324,7 +325,7 @@ def conjugate_gradient_step(A, x, r, p):
 
 
 @formula("normal-equations", "Least squares, solved exactly", "a textbook (the normal equations); scikit-learn's `LinearRegression` uses `lstsq`",
-         {"X": normal(8, 3), "y": normal(8)})
+         {"X": normal(8, 3), "y": normal(8)}, tol=64)
 def normal_equations(X, y):
     return np.linalg.solve(X.T @ X, X.T @ y)
 
@@ -553,7 +554,7 @@ def build():
         "## NumPy's values for the formulas of formulas/formulas.nim: written by tools/formulas.py,",
         "## do not edit. The text is in the referee's format (tools/referee.nim).",
         'const formulaCases* = """',
-        f"nimarray-reference {FORMAT}",
+        f"narry-reference {FORMAT}",
         f"numpy {np.__version__}",
         "function formulas",
         *cases, '"""', ""])

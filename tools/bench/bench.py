@@ -188,7 +188,7 @@ def sorting(n):
     ordered, half = np.sort(a), a[: n // 2]
     put({
         "sort(a)": lambda: np.sort(a),
-        # the standard's argsort is stable by default, and so is nimarray's
+        # the standard's argsort is stable by default, and so is narry's
         "argsort(a)": lambda: np.argsort(a, stable=True),
         "searchsorted(ordered, a)": lambda: np.searchsorted(ordered, a),
         "uniqueValues(few)": lambda: np.unique_values(few),
@@ -287,7 +287,7 @@ def views(n):
         "sqrt(v)": lambda: np.sqrt(v),
         "back + a": lambda: back + a,
         "t.T + t.T": lambda: t.T + t.T,
-        # `copy` of nimarray keeps the order in memory, as np.copy does
+        # `copy` of narry keeps the order in memory, as np.copy does
         "copy(t.T)": lambda: np.copy(t.T),
         "sum(t.T, axis = 0)": lambda: np.sum(t.T, axis=0),
         "t - row": lambda: t - row,
@@ -339,6 +339,7 @@ def decompositions(n):
     rng = np.random.RandomState(1)
     s = rng.uniform(0.5, 2.0, n * n).reshape(n, n)
     h = s + s.T
+    p = s @ s.T + np.eye(n) * n
     put({
         "qr(s)": lambda: np.abs(np.linalg.qr(s).R),
         "eigh(h)": lambda: np.linalg.eigh(h).eigenvalues,
@@ -348,8 +349,39 @@ def decompositions(n):
         "eig(s)": lambda: np.abs(np.linalg.eig(s).eigenvalues),
         "eigvals(s)": lambda: np.abs(np.linalg.eigvals(s)),
         "pinv(s)": lambda: np.linalg.pinv(s, rtol=None),
+        "solve(p, x)": lambda: np.linalg.solve(p, s[:, 0]),
+        "solve(p, s)": lambda: np.linalg.solve(p, s),
+        "inv(p)": lambda: np.linalg.inv(p),
+        "slogdet(p)": lambda: np.linalg.slogdet(p).logabsdet,
+        "det(p / n)": lambda: np.linalg.det(p / n),
+        "cholesky(p)": lambda: np.linalg.cholesky(p),
         "matrixRank(s)": lambda: np.linalg.matrix_rank(s),
     }, n**3)
+
+
+def transforms(n):
+    rng, f = np.random.RandomState(1), np.fft
+    a = rng.uniform(0.5, 2.0, n)
+    z = a + 1j * rng.uniform(0.5, 2.0, n)
+    t, w = a.reshape(-1, 10), z.reshape(-1, 10)
+    put({
+        "fft(z)": lambda: f.fft(z),
+        "ifft(z)": lambda: f.ifft(z),
+        "rfft(a)": lambda: f.rfft(a),
+        "irfft(z, n)": lambda: f.irfft(z, n),
+        "hfft(z, n)": lambda: f.hfft(z, n),
+        "ihfft(a)": lambda: f.ihfft(a),
+        "fft(w)": lambda: f.fft(w),
+        "rfft(t)": lambda: f.rfft(t),
+        "fftn(w)": lambda: f.fftn(w),
+        "ifftn(w)": lambda: f.ifftn(w),
+        "rfftn(t)": lambda: f.rfftn(t),
+        "irfftn(w)": lambda: f.irfftn(w),
+        "fftfreq(n)": lambda: np.abs(f.fftfreq(n)),
+        "rfftfreq(n)": lambda: f.rfftfreq(n),
+        "fftshift(a)": lambda: f.fftshift(a),
+        "ifftshift(a)": lambda: f.ifftshift(a),
+    }, n)
 
 
 def calls(n):

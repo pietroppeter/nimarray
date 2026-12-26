@@ -1,0 +1,19 @@
+# What the last two phases are about, after much of them was done early.
+- at: 2026-12-26 07:09
+  phase: 4
+  about: roadmap
+  context: "Phase 5 was planned for any backend that is not our own. Arraymancer became one in phase 4, and what was left was about a GPU."
+  decision: "Phase 5 is about the GPU, and the finished steps on Arraymancer move to the phase they were done in."
+  kind: steer
+  weight: own
+  toward: simple
+  source: LriuNknT3VUVWhRCKsj69G
+- at: 2026-12-26 07:09
+  phase: 4
+  about: roadmap
+  context: "Phase 6 was called a first release, and the first release was made at the end of phase 3."
+  decision: "Phase 6 is the first release of the complete library, together with the Python one, with the checking and the learning that come with it."
+  kind: steer
+  weight: own
+  toward: simple
+  source: LriuNknT3VUVWhRCKsj69G

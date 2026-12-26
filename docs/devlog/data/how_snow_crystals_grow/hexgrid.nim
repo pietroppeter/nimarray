@@ -1,7 +1,7 @@
 ## A floor of six-sided tiles kept in a square array, for every model of the post How snow crystals grow: a tile's six
 ## neighbours, and how far each tile is from the middle. Rows lean, so the neighbours of (row, col) are the two beside it,
 ## the two under and over it, and (row + 1, col - 1) and (row - 1, col + 1).
-import nimarray
+import narry
 
 proc around*(x: Array): Array {.raises: ArrayError.} =
   ## The sum of the six neighbours of every tile. The floor has no edge: it goes around, as `roll` does.

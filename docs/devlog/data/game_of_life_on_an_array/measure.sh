@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes every timing of the post *Game of Life on an array* and writes measured.json:
-# bench.nim (one generation: nimarray's step and the two loops of plain.nim) on C and in a
+# bench.nim (one generation: narry's step and the two loops of plain.nim) on C and in a
 # headless Chromium, numpy_life.py (NumPy at the pin, with uv), and pentomino.nim (1103
 # generations of the R-pentomino, counted) on C. Compiled with -d:danger. About two
 # minutes. Run by hand on a quiet machine: the page reads the file and times nothing.

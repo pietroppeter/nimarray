@@ -1,0 +1,39 @@
+# Numbers for the sections and the figures of a post, and where the docs setup could go.
+- at: 2026-12-26 06:51
+  phase: 4
+  about: posts
+  context: "Posts have had a number, such as side.19, since the day before."
+  decision: "Number all the sections of an article, so that one can say side.19 section 2.1."
+  kind: design
+  weight: own
+  toward: show
+  source: SbEF237xctgU9bakgUcX3e
+- at: 2026-12-26 06:52
+  phase: 4
+  about: figures
+  context: "Right after asking for numbered sections."
+  decision: "Figures should be numbered too."
+  kind: design
+  weight: own
+  toward: show
+  source: LouCVxjHftnxu3gbN1VMu9
+- at: 2026-12-26 06:56
+  phase: 4
+  about: framework
+  context: "The page Upstream debt lists what could move to another project. Operetta is his name for what his projects with agents share."
+  decision: "Numbered sections and figures belong to Operetta's upstream debt. Operetta is mostly about the workflow, and documentation is a key ingredient: the nimib setup is part of it."
+  kind: steer
+  weight: own
+  toward: factory
+  record: "0082"
+  source: 6vPVvVs8FC9dHgRzJnLTMY
+- at: 2026-12-26 06:57
+  phase: 4
+  about: framework
+  context: "Asked whether the other pieces of the docs setup on that page, such as the review mode, move under Operetta as well."
+  decision: "Yes."
+  kind: steer
+  weight: ok
+  toward: factory
+  record: "0082"
+  source: 1sZzn2CM8ZTFT1EDB3bwoa

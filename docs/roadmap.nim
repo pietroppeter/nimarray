@@ -22,8 +22,8 @@ proc hasPost(slug: string): bool =
 
 nbInit
 nb.doc.filename = docsDir / "roadmap" / "index.html"
-nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap · nimarray", homeHref = "../",
-           description = "The phases of building nimarray, their steps, their owners and where each stands.")
+nb.usePage(section = "Roadmap", cadence = "kept up to date", title = "Roadmap · narry", homeHref = "../",
+           description = "The phases of building narry, their steps, their owners and where each stands.")
 
 nbTitle "Roadmap · kept up to date", "The roadmap", """
 The work goes in phases, each a list of steps. A step is a well defined task, small enough to
@@ -69,7 +69,7 @@ for phase in phases & @[along]:
       text.add "Open:\n\n"
       for q in phase.open: text.add &"- {q}\n"
     nbText: text
-    nbNote("A goal and a milestone (Pietro agreed to the outlines on 24 December 2026). Its steps are written when the phase before it nears its end, and the outline itself is looked at again whenever the roadmap is. A step listed here was planned earlier and moved to this phase: it waits for the phase to start.", nkInfo, "An outline")
+    nbNote("A goal and a milestone (Pietro agreed to the outlines on 24 December 2026, and gave phases 5 and 6 a new subject on 26 December). Its steps are written when the phase before it nears its end, and the outline itself is looked at again whenever the roadmap is. A step listed here was planned earlier and moved to this phase: it waits for the phase to start.", nkInfo, "An outline")
     if phase.steps.len == 0: continue
     nbText: "Already planned for this phase:\n"
   else:
@@ -148,6 +148,8 @@ nbText: """
 - **A phase ends with a step for its milestone** (decision 0042).
   Its post shows the milestone reached, looks back at the phase and at what to do better,
   and looks at the split into phases as a whole (decision 0043).
+- A step of a later phase that is done early moves to the phase it was done in, and the later
+  phase says what is left of its goal. Only the research a phase starts from stays with it.
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
 """

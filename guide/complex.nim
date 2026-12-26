@@ -1,5 +1,5 @@
 ## The guide's examples on complex numbers: how one is typed, its two parts, what is refused.
-import nimarray
+import narry
 
 # ---- make
 let z = asarray([3 + 4'j, 1 - 1'j, 2'j])

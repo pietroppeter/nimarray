@@ -1,5 +1,5 @@
 {
- "about": "100,000 draws of each kind from seed 0: nimarray's targets against NumPy, by measure.py",
+ "about": "100,000 draws of each kind from seed 0: narry's targets against NumPy, by measure.py",
  "numpy": "2.5.5",
  "machine": "x86_64, glibc 2.39",
  "rows": [

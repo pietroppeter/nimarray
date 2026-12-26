@@ -32,14 +32,14 @@ nbNote(&"""
 Times are nanoseconds for one multiplication and its addition, on one thread, for two square tables of `float64` with a side of 1000.
 
 - **Our product was already good to the cache.** It takes {ns("ours")} ns. The full recipe, on the same instructions, takes {ns("blocksOfTwo")}: {100 - parseInt(speed("ours", "blocksOfTwo"))}% less.
-- **What we lack is width.** nimarray multiplies two numbers at a time. The same recipe with four at a time takes {ns("blocksOfFour")} ns, and with eight {ns("blocksOfEight")}: {times("ours", "blocksOfEight")} times faster than ours.
+- **What we lack is width.** narry multiplies two numbers at a time. The same recipe with four at a time takes {ns("blocksOfFour")} ns, and with eight {ns("blocksOfEight")}: {times("ours", "blocksOfEight")} times faster than ours.
 - **All of that keeps every bit of the answer.** We expected blocks to change the last digits. They need not, if each block goes on from where the one before stopped.
 - **One more step changes the digits.** With an instruction that multiplies and adds with one rounding, it takes {ns("fusedEight")} ns. That is as fast as Arraymancer's ({ns("laserEight")}), and {speed("fusedEight", "numpy")}% of the speed of NumPy's ({ns("numpy")}).
 - **In JavaScript there is nothing to gain** from blocks.
 """, nkDone, "What we found")
 
 nbText: """
-[Arraymancer is now a backend](../arraymancer-as-a-backend/) of nimarray, and its matrix product is the reason to choose it. Mamy Ratsimbazafy wrote that product, in Nim, for a library called
+[Arraymancer is now a backend](../arraymancer-as-a-backend/) of narry, and its matrix product is the reason to choose it. Mamy Ratsimbazafy wrote that product, in Nim, for a library called
 [Laser](https://github.com/mratsim/laser). Pietro asked for a side quest to celebrate it. This is also the one that *Are smaller strides faster?* had [proposed](../are-smaller-strides-faster/): multiply in tiles that fit the cache.
 
 In 2020 Mamy [wrote](https://github.com/mratsim/Arraymancer/issues/422):
@@ -91,7 +91,7 @@ The second way only exchanges two loops:
 """ & codeOf("product.nim", "byRows") & &"""
 Nothing goes down a column any more. It takes {ns("byRows")} ns, and {ns("byRows", "1024")} with a side of 1024: the trap is gone. There is a second gain. The inner loop does the same thing to numbers in a row, so the C compiler makes it work on two at a time.
 
-nimarray's product is this one with two improvements, from [Every loop over plain rows](../every-loop-over-plain-rows/). It takes four numbers of `x` in one walk, so `z` is read and written a quarter as often. And it goes through `y` 64 rows at a time, which stay in the cache. It takes **{ns("ours")} ns**.
+narry's product is this one with two improvements, from [Every loop over plain rows](../every-loop-over-plain-rows/). It takes four numbers of `x` in one walk, so `z` is read and written a quarter as often. And it goes through `y` 64 rows at a time, which stay in the cache. It takes **{ns("ours")} ns**.
 
 ## A tile in the registers
 
@@ -159,7 +159,7 @@ The rest is **width**. A register can hold more than one number, and one instruc
 | 4 | AVX2 | most since 2013 |
 | 8 | AVX-512 | many for servers since 2017 |
 
-A program compiled for every processor may only use the first line. nimarray is such a program. NumPy's library, OpenBLAS, has a kernel for each kind of processor, and asks which one it is running on. Arraymancer does so too.
+A program compiled for every processor may only use the first line. narry is such a program. NumPy's library, OpenBLAS, has a kernel for each kind of processor, and asks which one it is running on. Arraymancer does so too.
 
 ### Naming the registers
 
@@ -181,7 +181,7 @@ A program can ask the processor before it calls a kernel. So it needs no flag, a
 nbSvg(ladder(@[
   Bar(name: "the definition", ns: t("byColumns"), colour: "--neutral-5"),
   Bar(name: "by rows", ns: t("byRows"), colour: "--neutral-5"),
-  Bar(name: "nimarray today", ns: t("ours"), colour: "--primary"),
+  Bar(name: "narry today", ns: t("ours"), colour: "--primary"),
   Bar(name: "blocks and copies, 2 at a time", ns: t("blocksOfTwo"), colour: "--secondary"),
   Bar(name: "4 at a time", ns: t("blocksOfFour"), colour: "--secondary"),
   Bar(name: "8 at a time", ns: t("blocksOfEight"), colour: "--secondary"),
@@ -217,7 +217,7 @@ We checked it on Nim, on Nimony and in JavaScript. On seven shapes, with sides t
 nbText: "```text\n" & readFile(here / "targets.txt").strip & "\n```"
 
 nbText: &"""
-One thing does change them. Processors with AVX2 can also multiply and add in one instruction, with one rounding instead of two. It is more exact and faster, and its answer is not the one of a processor that rounds twice. nimarray [turns it off](../complex-numbers/), so that the same program gives the same numbers on every machine.
+One thing does change them. Processors with AVX2 can also multiply and add in one instruction, with one rounding instead of two. It is more exact and faster, and its answer is not the one of a processor that rounds twice. narry [turns it off](../complex-numbers/), so that the same program gives the same numbers on every machine.
 At side 1000 that costs {times("blocksOfEight", "fusedEight")} times on this product.
 
 ## Where it does not help
@@ -233,7 +233,7 @@ At side 1000 that costs {times("blocksOfEight", "fusedEight")} times on this pro
 - The named registers are for gcc and clang. Nimony compiled the plain version; we did not try the other.
 - The original paper by Goto and van de Geijn could not be opened from here. We read BLISlab, a tutorial of which van de Geijn is an author, and the comments in Laser.
 
-## What this taught nimarray
+## What this taught narry
 
 - **A step for the product is on the [roadmap](../../roadmap/):** *A matrix product as wide as the processor*. It could make large products of `float64` about {times("ours", "blocksOfFour")} times faster with AVX2, and {times("ours", "blocksOfEight")} times with AVX-512, with the same bits.
 - **What it would cost:** about 200 lines, with a kernel for each width and one for `float32`. A question to the processor when the program runs. A second way through the code, only for gcc and clang. And a rule for when a product is too small or too thin.

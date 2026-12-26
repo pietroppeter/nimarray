@@ -10,7 +10,7 @@
 import std/assertions
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 
 const
   variant = @VARIANT@

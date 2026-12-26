@@ -1,16 +1,16 @@
-## Times the ways of product.nim and lanes.nim, nimarray's `matmul` and Laser's product, which measure.sh builds one program
+## Times the ways of product.nim and lanes.nim, narry's `matmul` and Laser's product, which measure.sh builds one program
 ## each for (`-d:way=...`). Prints a line of JSON: nanoseconds for each multiplication and its addition, the fastest of
 ## several runs, by shape: `400` for two square tables of side 400, `1797x64x10` for 1797 by 64 times 64 by 10. `count 400` multiplies once, for cachegrind.
 import std/[os, strutils]
 const way {.strdefine.} = "ours"
-when way == "ours": import nimarray
+when way == "ours": import narry
 elif way == "laser":
   import arraymancer/laser/tensor/datatypes
   import arraymancer/laser/primitives/matrix_multiplication/gemm
 else:
   import product
   when defined(amd64) and not defined(js): import lanes
-import nimarray/compat/rows
+import narry/compat/rows
 
 when defined(js):
   proc now(): float {.importjs: "performance.now()".}      # milliseconds

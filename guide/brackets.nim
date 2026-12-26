@@ -1,5 +1,5 @@
 ## The guide's examples on reading and writing an array with brackets.
-import nimarray
+import narry
 
 let table = reshape(arange(12), [3, 4])
 

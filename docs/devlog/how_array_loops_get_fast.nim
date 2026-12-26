@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 H perf.3 | How array loops get fast | Twelve libraries, languages and engines avoid temporaries, join loops and use vector instructions, each in its own way. Their ideas measured on nimarray's own loops, the two best tried in a copy of the library, and what to build first.
+## devlog: 25 Dec 2026 H perf.3 | How array loops get fast | Twelve libraries, languages and engines avoid temporaries, join loops and use vector instructions, each in its own way. Their ideas measured on narry's own loops, the two best tried in a copy of the library, and what to build first.
 ## kind: performance
 import std/[strutils, strformat, os, json, math]
 import nimib
@@ -60,7 +60,7 @@ let
   strided = at("loop_danger", 1000, "strided")
 
 nbNote(&"""
-- **nimarray can be about as fast as NumPy on arithmetic, with two changes.** A prototype of both, in a
+- **narry can be about as fast as NumPy on arithmetic, with two changes.** A prototype of both, in a
   copy of the library, takes `a + b * c` on a million floats from {ns(exprNow)} nanoseconds an
   item to {ns(exprNew)}; NumPy takes {ns(exprNumpy)}. Twelve operations in a row go from
   {ns(chainNow)} to {ns(chainNew)}; NumPy {ns(chainNumpy)}.
@@ -80,7 +80,7 @@ nbText: """
 ## Three costs
 
 [What does `a + b * c` cost?](../what-does-a-plus-b-times-c-cost/) measured one expression in
-nimarray and left two steps on the roadmap: *No temporaries*, and *Faster loops*. This post comes
+narry and left two steps on the roadmap: *No temporaries*, and *Faster loops*. This post comes
 before them. It asks how others do it, and which of their ways fits an array whose dtype and
 backend are only known when the program runs.
 
@@ -139,7 +139,7 @@ operation, and [Steven Johnson's article](https://github.com/JuliaLang/www.julia
 says why: `X + Y` "could send an email or open a plotting window, for all the compiler
 knows". The dots make joining "a *syntactic guarantee*, not a compiler optimization".
 
-Both need the type of the numbers when the loop is compiled. nimarray's dtype is a
+Both need the type of the numbers when the loop is compiled. narry's dtype is a
 value, by [decision 0011](../../decisions/): one `Array` holds bytes or floats, so there is no
 loop to write yet when `a + b * c` is compiled.
 
@@ -152,7 +152,7 @@ nearest cache. (The guide says 4096 items; the source at the commit read has 102
 
 Databases came to the same place. In 2005 Peter Boncz, Marcin Zukowski and Niels Nes compared
 two engines: one takes a query row by row, and spends its time deciding; the other, MonetDB, takes
-whole columns, and waits for memory. Their X100 takes "vectors" of 1024 values. Like nimarray, it
+whole columns, and waits for memory. Their X100 takes "vectors" of 1024 values. Like narry, it
 learns the operation only when the query runs, so its loops are compiled beforehand, one for each
 operation and type. It also compiles a few *joined* ones, for expressions known to matter, such as
 `(x - y)^2 / z`.
@@ -161,11 +161,11 @@ operation and type. It also compiles a few *joined* ones, for expressions known 
 
 Mamy Ratsimbazafy's Laser, the loops under Arraymancer, writes the body of a loop twice: for arrays that
 lie straight in memory, with a hint to use vector instructions, and for any strides. It takes the address of each
-array's numbers once, before the loop. This is the part nimarray lacks.
+array's numbers once, before the loop. This is the part narry lacks.
 
 ## One loop, by hand
 
-nimarray's loop today, reduced to one dtype and one operation:
+narry's loop today, reduced to one dtype and one operation:
 """
 
 nbText: code("one_loop.nim", "proc walked")
@@ -177,8 +177,8 @@ It looks harmless. The same loop, with the rows taken out of their references be
 nbText: code("one_loop.nim", "proc strided")
 
 nbSvg(barChart(@[
-  Bar(name: "as in nimarray, checks on (-d:release)", value: at("loop_release", 1000, "walked"), colour: 0),
-  Bar(name: "as in nimarray, checks off (-d:danger)", value: walked, colour: 0),
+  Bar(name: "as in narry, checks on (-d:release)", value: at("loop_release", 1000, "walked"), colour: 0),
+  Bar(name: "as in narry, checks off (-d:danger)", value: walked, colour: 0),
   Bar(name: "plain rows, checks on", value: at("loop_release", 1000, "strided"), colour: 2),
   Bar(name: "plain rows, checks off", value: at("loop_release", 1000, "unchecked"), colour: 2),
   Bar(name: "the same, with the widest instructions", value: at("loop_release", 1000, "cloned"), colour: 1)],
@@ -205,8 +205,8 @@ For bytes the difference is larger, because one instruction holds more of them:
 
 | a thousand bytes, on C | ns an item |
 |---|---:|
-| as in nimarray, checks on | {ns(at("loop_release", 1000, "bytes_walked"))} |
-| as in nimarray, checks off | {ns(at("loop_danger", 1000, "bytes_walked"))} |
+| as in narry, checks on | {ns(at("loop_release", 1000, "bytes_walked"))} |
+| as in narry, checks off | {ns(at("loop_danger", 1000, "bytes_walked"))} |
 | plain rows, checks off | {ns(at("loop_release", 1000, "bytes_unchecked"))} |
 
 ### Wider instructions
@@ -227,7 +227,7 @@ They are not enough for `exp`:
 
 | `exp`, a million floats | ns an item |
 |---|---:|
-| nimarray | {ns(at("library_now_release", million, "exp"))} |
+| narry | {ns(at("library_now_release", million, "exp"))} |
 | NumPy, kept to its baseline instructions | {ns(at("numpy_baseline", million, "exp"))} |
 | NumPy, with AVX-512 | {ns(at("numpy", million, "exp"))} |
 
@@ -333,21 +333,21 @@ answers "somebody holds it" and makes a new array each time.
 nbText: """
 ## Both, in a copy of the library
 
-A loop by hand is not a library. So both changes went into a copy of nimarray:
+A loop by hand is not a library. So both changes went into a copy of narry:
 `prototype.diff`, about two hundred lines with their context. It covers `+ - * /` on float64,
 and `+ - *` on uint8 for the loops alone. All the library's tests pass with it on Nim 2,
 the comparison with NumPy's values included.
 """
 
 nbSvg(barChart(@[
-  Bar(name: "a + b * c: nimarray today", value: exprNow, colour: 0),
+  Bar(name: "a + b * c: narry today", value: exprNow, colour: 0),
   Bar(name: "a + b * c: with the prototype", value: exprNew, colour: 2),
   Bar(name: "a + b * c: NumPy", value: exprNumpy, colour: 1),
-  Bar(name: "twelve operations: nimarray today", value: chainNow, colour: 0),
+  Bar(name: "twelve operations: narry today", value: chainNow, colour: 0),
   Bar(name: "twelve operations: with the prototype", value: chainNew, colour: 2),
   Bar(name: "twelve operations: NumPy", value: chainNumpy, colour: 1)],
   "nanoseconds an item, a million float64, on C, -d:release",
-  "Bar chart: nimarray today, with the prototype, and NumPy, in nanoseconds an item"),
+  "Bar chart: narry today, with the prototype, and NumPy, in nanoseconds an item"),
   "**The library itself, before and after.** Built as most programs are, with `-d:release`.")
 
 block:
@@ -460,7 +460,7 @@ nbText: """
   Nim 2 when `+` takes over a named operand. [An array nobody can name](../an-array-nobody-can-name/) has
   the case, and the rule the library follows.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **The two steps are rewritten** on the [roadmap](../../roadmap/). *No temporaries* starts with
   the loops, since writing over an operand needs them, and no longer needs a macro or a plugin. *Faster loops* takes the

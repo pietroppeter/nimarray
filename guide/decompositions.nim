@@ -1,5 +1,5 @@
 ## The guide's examples on decompositions: a table as a product of simpler ones.
-import nimarray
+import narry
 
 template tidy(x: Array): Array = round(x * 1000.0) / 1000.0 + 0.0
 
@@ -18,6 +18,9 @@ echo tidy(S ∙ e.eigenvectors - e.eigenvectors * e.eigenvalues)
 
 # ---- signs
 echo tidy(abs(e.eigenvectors))
+
+# ---- cholesky
+echo tidy(cholesky(S)), " ", tidy(cholesky(S) ∙ cholesky(S).T)
 
 # ---- qr
 let (Q, R) = qr(A)

@@ -8,3 +8,21 @@
   weight: own
   toward: play
   source: UKEXX3a2n13NG5Acv7HKjp
+- at: 2026-12-25 23:19
+  phase: 4
+  about: side quests
+  context: "The post on snow crystals said in words and code how hexagons are kept in a square array, with no picture of it."
+  decision: "Explain the snowflake better: a figure that turns the array into the floor of hexagons, a button for it on every picture, and a small floor with its numbers that shows what noise does to the shape."
+  kind: review
+  weight: own
+  toward: show
+  source: ReRyX3UvBfqgUsRtUhXHyF
+- at: 2026-12-25 23:44
+  phase: 4
+  about: side quests
+  context: "He had been reading Kenneth Libbrecht's site, snowcrystals.com, after the post on snow crystals."
+  decision: "A brief paragraph about Libbrecht in the post, with a reference to his site."
+  kind: review
+  weight: own
+  toward: show
+  source: NrspYLbs3euxpKEL3C7anR

@@ -5,7 +5,7 @@ def parts(elf):
     for line in subprocess.run(["arm-none-eabi-nm", "-S", elf], capture_output=True, text=True).stdout.splitlines():
         w = line.split()
         if len(w) != 4 or w[2] not in "TtRrWV": continue
-        m = re.search(r"Znimarray(Z\w+)$", w[3])
+        m = re.search(r"Znarry(Z\w+)$", w[3])
         if m: name = m[1].split("Z")[-1].replace("OOZ", "")
         elif "__system" in w[3] or "Zsystem" in w[3] or w[3].startswith("nim") or "std" in w[3]: name = "Nim"
         else: name = "C's libraries"

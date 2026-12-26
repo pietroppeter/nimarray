@@ -1,5 +1,5 @@
 ## The generator as it was on 24 December 2026, the day of the post The same random numbers,
-## which quotes it: a copy of src/nimarray/random.nim, kept here so the post shows the code
+## which quotes it: a copy of src/narry/random.nim, kept here so the post shows the code
 ## it tells about. Nothing imports this file.
 ## port-part-of: numpy/random/src/mt19937/mt19937.c
 ## Random numbers, the same as NumPy's: a generator that, given a seed, draws the numbers

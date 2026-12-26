@@ -1,5 +1,5 @@
 ## The guide's examples on dtypes: what an array holds, and what that does to arithmetic.
-import nimarray
+import narry
 
 # ---- pixel
 let pixel = asarray([215, 40, 35], dtUint8)

@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy==2.5.5"]
 # ///
-# Compares 100,000 draws of each kind, as each target of nimarray makes them (bits.nim), with
+# Compares 100,000 draws of each kind, as each target of narry makes them (bits.nim), with
 # NumPy's from the same seed, and counts how many units in the last place apart they are.
 #
 #     uv run measure.py c.txt js.txt nimony.txt > normals.json
@@ -51,7 +51,7 @@ for path in sys.argv[1:]:
                      "same_bits": int((away == 0).sum()), "one_ulp": int((away == 1).sum()),
                      "two_ulp": int((away == 2).sum()), "more": int((away > 2).sum()),
                      "farthest": int(away.max())})
-json.dump({"about": "100,000 draws of each kind from seed 0: nimarray's targets against NumPy, by measure.py",
+json.dump({"about": "100,000 draws of each kind from seed 0: narry's targets against NumPy, by measure.py",
            "numpy": np.__version__, "machine": platform.machine() + ", " + platform.libc_ver()[0] + " " + platform.libc_ver()[1],
            "rows": rows}, sys.stdout, indent=1)
 print()

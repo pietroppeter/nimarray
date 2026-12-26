@@ -1,6 +1,6 @@
 ## `a + b` on two small rows of floats, ten ways, for the post *The price of a small array*:
-## a ladder from the loop by hand up to what nimarray does. Each rung is the one before with one
-## thing more, written as `src/nimarray/backends/cpu.nim` writes it. Then the way down: three
+## a ladder from the loop by hand up to what narry does. Each rung is the one before with one
+## thing more, written as `src/narry/backends/cpu.nim` writes it. Then the way down: three
 ## other ways to keep an array, each with fewer pieces of memory. Toys: one axis, float64 and
 ## float32, one operation. Nim 2 (C and JavaScript); `bench.nim` times them.
 

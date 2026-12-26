@@ -1,8 +1,8 @@
-## The functions of `scipy.special` that a logistic regression stands on, written with nimarray: from any number to a
+## The functions of `scipy.special` that a logistic regression stands on, written with narry: from any number to a
 ## probability and back to its logarithm, for one number (`expit`, `logExpit`) and for a row of them (`softmax`,
 ## `logsumexp`). Item by item or along an axis, and good for very large numbers, for infinities and for NaN, where the
 ## formula of a textbook overflows. Names are SciPy's in camelCase, and so are the answers (tests/test_fits.nim).
-import nimarray
+import narry
 
 proc expit*(x: Array): Array {.raises: ArrayError.} = 1.0 / (1.0 + exp(-x))
   ## The logistic function: 0 becomes a half, a large number almost 1, a very negative one almost 0.

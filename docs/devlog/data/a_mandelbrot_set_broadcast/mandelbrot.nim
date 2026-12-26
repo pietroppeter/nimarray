@@ -1,8 +1,8 @@
-## The Mandelbrot set of the post *A Mandelbrot set, broadcast*, written with nimarray and
+## The Mandelbrot set of the post *A Mandelbrot set, broadcast*, written with narry and
 ## without a loop over points. A complex number is two real arrays, because the library has
 ## no complex dtype yet. The same file runs on Nim, with `nim js` and on Nimony, and it is
 ## the code of the explorer in the page.
-import nimarray
+import narry
 
 type Window* = object
   ## A piece of the plane: its centre, its width, and how many points it is sampled at.

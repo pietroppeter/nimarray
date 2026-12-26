@@ -1,7 +1,7 @@
 ## NumPy's values for `zeros_like`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const zerosLikeCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function zeros_like
 case bool/2x3

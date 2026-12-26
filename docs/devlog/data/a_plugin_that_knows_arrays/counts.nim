@@ -4,14 +4,14 @@
 ## loops, the expressions that had to go step by step, the bits of its answer, to compare builds,
 ## how many operations each loop did, and why the others were not loops.
 ## build.sh adds the counter `arraysMade` to a copy of the library.
-import nimarray
-import nimarray/backends/cpu
+import narry
+import narry/backends/cpu
 import referee
 import formulas_values
 import formulas
-when defined(counted): import nimarray/onepass
+when defined(counted): import narry/onepass
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc bitsOf(v: Values): string =
   ## A checksum of every number of the answer: the same text for the same bits.

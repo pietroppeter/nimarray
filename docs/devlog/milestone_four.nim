@@ -1,10 +1,10 @@
-## devlog: 25 Dec 2026 AG plan.5 | Milestone M4, and a look back at using the library | A piece of scikit-learn and a piece of SciPy run on nimarray, with the originals' answers. What was missing, what was only awkward, and what to decide before linear algebra.
+## devlog: 25 Dec 2026 AG plan.5 | Milestone M4, and a look back at using the library | A piece of scikit-learn and a piece of SciPy run on narry, with the originals' answers. What was missing, what was only awkward, and what to decide before linear algebra.
 ## kind: plan
 import std/[strutils, strformat, json, os, sequtils]
 import nimib
 import ../blocks
 import ../site
-import nimarray
+import narry
 import ../../tools/referee
 import ../../tests/answers
 import ../../examples/scikit_learn/logistic_regression
@@ -13,7 +13,7 @@ import ../../reference/scikit_learn/logistic_regression as fromScikitLearn
 import ../../reference/scipy/elementwise as fromScipy
 from ../../tools/humandecisions import readDecisions, count, dwHanded, dwOwn, dwChose, dwOk
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 nbInit
 nb.usePost()
@@ -148,6 +148,7 @@ block:
   proc minutes(s: string): int = parseInt(s[8 .. 9]) * 1440 + parseInt(s[11 .. 12]) * 60 + parseInt(s[14 .. 15])
   for s in usage.steps:
     if s.id == "milestone-4" or s.post.len == 0: continue
+    if s.id == "python-release": continue # it moved to this phase after the post was written
     var took = ""
     for h in history["steps"]:
       if h["id"].getStr == s.id and h["started"].getStr.len > 0 and h["done"].getStr.len > 0:
@@ -283,10 +284,11 @@ block:
       "5": "Yes. Its first step, the C ABI, is wanted sooner: see below.",
       "6": "Partly done. Version 0.1 for Nim is made, long before the library is complete, and that was right. What is left is the Python package, a complete version, and the look back at the whole experiment."}:
     let p = phase(id)
+    let before = outlineOf24December(id)
     var proof = ""
     for m in milestones:
-      if m.after == id: proof = &"**{m.id}.** {m.title}"
-    table.add &"| **{id}.** {p.title} | {proof} | {verdict} |\n"
+      if m.after == id: proof = &"**{m.id}.** " & (if before.milestone.len > 0: before.milestone else: m.title)
+    table.add &"| **{id}.** {(if before.title.len > 0: before.title else: p.title)} | {proof} | {verdict} |\n"
   nbText: table
 
 nbText: &"""
@@ -298,7 +300,7 @@ The next phase opens with {stepLink("plan-4")}, an article that puts its steps i
 
 nbNote("""
 **May the step for the C ABI come right after this phase, before linear algebra?** It makes the library callable from C, and the Python package and the bridge to Arraymancer both wait for it.
-[nimarray for Python](../nimarray-for-python/) recommends it.
+[narry for Python](../nimarray-for-python/) recommends it.
 
 - *Moved up*: a Python package comes sooner, and lends NumPy's linear algebra until ours exists. It is also the door through which a borrowed BLAS would share memory.
 - *Left where it is*: linear algebra comes sooner, and with it more models of scikit-learn, in Nim.
@@ -314,7 +316,7 @@ Python without a global lock. If the C ABI is moved up, this is the first thing 
 nbText: """
 **What to borrow** for linear algebra is a third choice, and not ready to be made. The step *What to borrow* first adds what this phase did not measure: the decompositions. Then it asks him, a fact and a question at a time.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - Three new steps on the [roadmap](../../roadmap/), and one more line in the questions of the phase on backends.
 - Three rules in the page for agents.
@@ -326,7 +328,7 @@ nbText: """
 - The history of the roadmap and the merges, read from git by `history.py`, and the runs of CI, read by `ci.py` (both in the fold below).
 - The times of a fit are from [Where a fit spends its time](../where-a-fit-spends-its-time/), which says how they were taken.
 - What was awkward is from the posts of the phase, linked above, and was tried again on 25 December with the library of version 0.1.
-- The counts of scikit-learn's tests are from [nimarray for Python](../nimarray-for-python/).
+- The counts of scikit-learn's tests are from [narry for Python](../nimarray-for-python/).
 """
 
 nbSave

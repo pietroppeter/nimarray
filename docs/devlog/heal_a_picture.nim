@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/heal_a_picture/[heal, scene, picture, check, app]
 import data/what_does_a_plus_b_times_c_cost/chart
 
@@ -80,11 +80,11 @@ Purple is missing. Press *heal*:
 
 nbInteractive("heal", firstPanel(), """
 **A bay in the evening, 72 rows by 96 columns.** Tap the picture to make a hole of your own. *Lose 9 in 10* is the
-one to try. Every turn is computed by nimarray in your browser, with the code of this post.
+one to try. Every turn is computed by narry in your browser, with the code of this post.
 """)
 
 nbHowMade """
-**1. The bay** is not a photograph. It is painted by nimarray from a column of heights and a row of places, back to front: the sky, the hills, the water, the lighthouse. Each `where` paints one thing over what is there:
+**1. The bay** is not a photograph. It is painted by narry from a column of heights and a row of places, back to front: the sky, the hills, the water, the lighthouse. Each `where` paints one thing over what is there:
 """ & codeOf("scene.nim", "scene") & """
 
 **2. The holes.** A hole is a mask, and a lost pixel is a NaN. A tap makes a disc; *lose 9 in 10* asks a random number for each pixel.
@@ -119,7 +119,7 @@ nbNote(&"""
 nbText: """
 ## The picture
 
-It is drawn by nimarray, from a column of heights and a row of places, so we know the truth and can measure
+It is drawn by narry, from a column of heights and a row of places, so we know the truth and can measure
 how close a healing gets. An array of floats: 0 is black, 1 is white. A missing pixel is a NaN, as the post
 [A number that is not there](../a-number-that-is-not-there/) suggests for floats. It has three kinds of place on purpose: a sky
 that changes slowly, edges, and stripes.
@@ -278,7 +278,7 @@ hole 80 wide it is {int(round(width(80, "greys_off_when_slow")))}: its middle ha
 a healed hole in the water kept a square in its middle.
 """, nkWarning, "Slow is not finished")
 
-const (c, js, np) = ("nimarray, C", "nimarray, JavaScript", "NumPy")
+const (c, js, np) = ("narry, C", "narry, JavaScript", "NumPy")
 nbText: &"""
 ## What a turn costs
 
@@ -292,7 +292,7 @@ the same turn written with `around` and `where`, which computes a million means 
 | settling, only the hole | {ns(cost(c, 1000, "settle"))} | {ns(cost(js, 1000, "settle"))} | {ns(cost(np, 1000, "settle"))} |
 | settling, plain loops | {ns(cost(c, 1000, "loops"))} | {ns(cost(js, 1000, "loops"))} | |
 
-**Touching only the hole pays** when it is a small part of the picture: here {ns(cost(c, 1000, "whole") / cost(c, 1000, "settle"))} times on C. nimarray is faster than
+**Touching only the hole pays** when it is a small part of the picture: here {ns(cost(c, 1000, "whole") / cost(c, 1000, "settle"))} times on C. narry is faster than
 NumPy on the whole picture, and takes {ns(cost(c, 1000, "settle") / cost(np, 1000, "settle"))} times NumPy's time at lists of positions.
 
 **Reading at pairs is what costs.** One read at a list of rows and a list of columns takes {ns(cost(c, 1000, "pairs"))} ns a pixel on C and {ns(cost(js, 1000, "pairs"))} in a browser. The same
@@ -374,7 +374,7 @@ nbText: &"""
 - One picture was healed, and a drawn one. A real photograph has grain, which the greys in the table would show.
 - The paper of 2000 was not read: what is said of it is from the paper of 2001 and from Wikipedia. The ways of others were read, not run, and the barrier was not tried.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are filed:
 

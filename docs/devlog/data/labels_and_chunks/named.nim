@@ -1,6 +1,6 @@
 ## A toy of names for axes, for the post Labels and chunks: a small array of floats that knows
 ## what each axis is called, and uses the names to pick, to reduce and to do arithmetic.
-## It is not xarray's code and not part of nimarray: only the idea, small enough to read.
+## It is not xarray's code and not part of narry: only the idea, small enough to read.
 import std/[sequtils, math]
 
 type Named* = object

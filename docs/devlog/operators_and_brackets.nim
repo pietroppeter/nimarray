@@ -3,16 +3,16 @@
 import std/[strutils, strformat, os, json]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/difftest
 import ../../reference/chains
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/operators.nim", "The operators, whole, as they are today (the post quotes them as they were on 24 December 2026).")
-nb.builtWith("src/nimarray/brackets.nim", "The brackets, whole.")
-nb.builtWith("src/nimarray/compat/syntax.nim", "What looks at a program's text: a macro on Nim 2, a plugin on Nimony.")
-nb.builtWith("src/nimarray/compat/plugins", "Nimony's plugin for the brackets.")
+nb.builtWith("src/narry/operators.nim", "The operators, whole, as they are today (the post quotes them as they were on 24 December 2026).")
+nb.builtWith("src/narry/brackets.nim", "The brackets, whole.")
+nb.builtWith("src/narry/compat/syntax.nim", "What looks at a program's text: a macro on Nim 2, a plugin on Nimony.")
+nb.builtWith("src/narry/compat/plugins", "Nimony's plugin for the brackets.")
 nb.builtWith("tests/test_operators.nim", "What the referee's values do not say: dtypes, sharing, what fails.")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added the cases of the operators and of the brackets.")
 nb.builtWith("tools/chains.py", "Asks NumPy for the strides of chains of views: this step added one item and a new axis.")
@@ -444,7 +444,7 @@ block:
   rows.add ("a[0, ::-1]", "a[0, _ \\| -1]", $a[0, _ | -1])
   rows.add ("a[0, 3:0:-1]", "a[0, 3 .. 1 \\| -1]", $a[0, 3 .. 1 | -1])
   rows.add ("a[:, None].shape", "shape(a[_, newaxis])", ($shape(a[_, newaxis])).replace("@", ""))
-  var table = "| Python | nimarray | gives |\n|---|---|---|\n"
+  var table = "| Python | narry | gives |\n|---|---|---|\n"
   for r in rows: table.add &"| `{r[0]}` | `{r[1]}` | `{r[2]}` |\n"
   nbText: table
 
@@ -605,10 +605,10 @@ The referee's cases say which values the brackets give. That nothing is copied i
 another way: `reference/chains.nim` has NumPy's shape, strides, offset and sharing for
 chains of up to three views, and the tests compare all of them. This step added two
 operations to the chains, one item (`a[1]`, `a[_, 1]`) and a new axis, which took them from
-1096 to {chainCount}. Two things came out, both about what NumPy does and nimarray does not:
+1096 to {chainCount}. Two things came out, both about what NumPy does and narry does not:
 
 - **NumPy's `a[1]` on a list is not a view.** When every axis has a whole number NumPy
-  hands back a number of its own, a copy. nimarray's is an array with no axes that shares,
+  hands back a number of its own, a copy. narry's is an array with no axes that shares,
   like every other part. The chains ask NumPy for `a[1, ...]`, its spelling of the view.
   This is a difference on purpose, and it is the third point of decision 0029.
 - **An axis of one item has a stride nobody reads.** NumPy keeps the one the axis had; the
@@ -684,12 +684,12 @@ the cases were written, then the library was run against them.
 |---|---|---|
 | A number beside an array, in the functions there were | {numberCases} | `np.add(a, 3)`, `np.less(0.5, a)`, every real dtype |
 | `less_equal`, `greater`, `greater_equal`, `not_equal` | {comparisonCases} | every pair of edges, NaN and both zeros included; a number on either side |
-| The brackets, read | {readCases} | the index as nimarray writes it, turned into NumPy's |
+| The brackets, read | {readCases} | the index as narry writes it, turned into NumPy's |
 | The brackets, written | {writeCases} | the array after `x[index] = value` |
 | In place | {inPlaceCases} | the array after `np.add(x, y, out=x, casting="same_kind")`, also through views |
 | Bools compared, under `equal` and `less` | {added - numberCases - comparisonCases - readCases - writeCases - inPlaceCases} | `np.equal(a, b)` on arrays of bools |
 
-An index is written in the case as nimarray writes it, `0..^1|2,_`, and `tools/reference.py`
+An index is written in the case as narry writes it, `0..^1|2,_`, and `tools/reference.py`
 turns it into NumPy's with every number counted from the start and inside the axis. To
 see that the cases can fail, an end was moved by one in `index`: 142 errors. It was moved
 back.
@@ -744,9 +744,9 @@ nbText: &"""
   They are on the roadmap, in *Faster loops, and what is left*.
 - **More than six indices** between the brackets: `index(a, [...])` takes any number.
 
-## What this changes for nimarray
+## What this changes for narry
 
-- Two modules, `operators.nim` and `brackets.nim`, both exported by `import nimarray`; the
+- Two modules, `operators.nim` and `brackets.nim`, both exported by `import narry`; the
   page [Reference](../../api/) has every operator with an example, run in CI.
 - One request more for a backend that is indexed: `write`. One operation more:
   `bLessEqual`. Nothing else in a backend changed.

@@ -1,9 +1,9 @@
-## devlog: 25 Dec 2026 N side.10 | A sound as a picture | Two seconds of music as an array of time by pitch, to see and to hear. A Fourier transform in a few lines of nimarray, from scratch; what a picture of a sound cannot show; and how to erase the bass.
+## devlog: 25 Dec 2026 N side.10 | A sound as a picture | Two seconds of music as an array of time by pitch, to see and to hear. A Fourier transform in a few lines of narry, from scratch; what a picture of a sound cannot show; and how to erase the bass.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/a_sound_as_a_picture/[sound, tune, picture, panels, check]
 import data/what_does_a_plus_b_times_c_cost/chart
 
@@ -90,7 +90,7 @@ nbText: """
 
 This is the tune of [Why so many dimensions?](../why-many-dimensions/), two seconds long: eight
 short notes over two long ones. Time runs to the right and pitch goes up. The more a mark stands out from the page, the stronger the sound. Press
-**play it**, and a line follows the sound. (No sound on a phone? Look at its silent switch.)
+**play it**, and a line follows the sound.
 """
 
 nbInteractive("lens", lensPanel(theTune(), false, 1), """
@@ -108,8 +108,8 @@ nbHowMade """
 array is turned, so that time runs to the right, and equal neighbours become one rectangle:
 """ & codeOf("picture.nim", "levels", "picture") & """
 
-**4. The sound you hear** is the same array, handed to the browser's loudspeaker. The line over the picture asks the clock of the sound where it is:
-""" & codeOf("audio.nim", "play") & """
+**4. The sound you hear** is the same array, written as a WAV file in memory and handed to the browser. The line over the picture asks the sound how far it is:
+""" & codeOf("loudspeaker.nim", "wav", "playSamples") & """
 
 The picture with names and the equalizer, further down, are made by the same `picture`.
 
@@ -118,12 +118,12 @@ The picture with names and the equalizer, further down, are made by the same `pi
 - The recipe with whole arrays: Jake VanderPlas, [*Understanding the FFT Algorithm*](https://jakevdp.github.io/blog/2013/08/28/understanding-the-fft/).
 - The first such pictures: W. Koenig, H. K. Dunn and L. Y. Lacy, [*The Sound Spectrograph*](https://languagelog.ldc.upenn.edu/myl/koenig1946.pdf), 1946.
 - The hill: [Hann function](https://en.wikipedia.org/wiki/Hann_function).
-- The loudspeaker: the [Web Audio API](https://www.w3.org/TR/webaudio/).
+- The loudspeaker: the [audio element](https://html.spec.whatwg.org/multipage/media.html) of HTML.
 - The tune: [Why so many dimensions?](../why-many-dimensions/), file `scenes.nim`.
 """
 
 nbText: """
-Every picture here is computed in your browser, by nimarray, when you press.
+Every picture here is computed in your browser, by narry, when you press.
 
 ## What the picture is
 
@@ -370,16 +370,16 @@ nbSvg(barChart(@[
   Bar(name: "loops by hand, on two seqs of floats", value: loopsC, colour: 1),
   Bar(name: "NumPy's own np.fft.fft", value: numpyOwn, colour: 0),
   Bar(name: "all at once, typed in NumPy", value: numpyTogether, colour: 0),
-  Bar(name: "all at once, nimarray", value: togetherC, colour: 2),
-  Bar(name: "calling itself, nimarray", value: halvesC, colour: 2)],
+  Bar(name: "all at once, narry", value: togetherC, colour: 2),
+  Bar(name: "calling itself, narry", value: halvesC, colour: 2)],
   "nanoseconds a number, 125 signals of 512, on C",
-  "Bar chart: the Fourier transform by loops, by NumPy and by nimarray, in nanoseconds a number"),
+  "Bar chart: the Fourier transform by loops, by NumPy and by narry, in nanoseconds a number"),
   &"**One transform, five ways.** The definition does not fit: it takes {ns(definitionC)}. The version asked is {numpyName}.")
 
 nbText: &"""
 - **Halving is worth {times(definitionC, togetherC)} times**, and more for longer pieces.
-- **The same lines take {ns(togetherC)} ns in nimarray and {ns(numpyTogether)} in NumPy.** Each turn of the loop makes eight new
-  arrays, in both. On one signal alone nimarray is ahead: {ns(aloneC)} against {ns(aloneNumpy)}, probably because its small arrays cost less.
+- **The same lines take {ns(togetherC)} ns in narry and {ns(numpyTogether)} in NumPy.** Each turn of the loop makes eight new
+  arrays, in both. On one signal alone narry is ahead: {ns(aloneC)} against {ns(aloneNumpy)}, probably because its small arrays cost less.
 - **Loops over two seqs of floats take {ns(loopsC)}**, near NumPy's own {ns(numpyOwn)}, which is written in C++ and handles any length. That is
   the way to write the library's.
 - **In a browser** the array version takes {ns(togetherJs)} ns and the loops {ns(loopsJs)}. A picture above is a fraction of a second
@@ -408,7 +408,7 @@ one, a complex array times bools: all as one would type them. So did steps of tw
   checked.
 - `fourier` works for lengths that are powers of two, and says nothing when the length is another. It is a toy in this post's folder, and is not part of the library.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are filed in the [roadmap](../../roadmap/) or carried out:
 

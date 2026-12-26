@@ -72,7 +72,7 @@ if wanted.len == 0:
 wanted.sort
 
 # a folder of its own: Nimony keeps its files beside the program
-let folder = getTempDir() / &"nimarray_differences_{getCurrentProcessId()}"
+let folder = getTempDir() / &"narry_differences_{getCurrentProcessId()}"
 copyDir(programs, folder)
 var changed, same = 0
 for name in wanted:

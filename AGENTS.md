@@ -1,13 +1,13 @@
-# Working on nimarray
+# Working on narry
 
 Notes for coding agents (and people) changing this repository: an array library for Nim, one
 source for Nim 2.4 and Nimony, built one explained step at a time. This file holds the working
-rules. It is rendered on the site as *For agents building nimarray*, so a change here is reviewed like any
+rules. It is rendered on the site as *For agents building narry*, so a change here is reviewed like any
 page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## The goal, and the reference
 
-- nimarray is an array for Nim: one array type whose element type and backend are values, the
+- narry is an array for Nim: one array type whose element type and backend are values, the
   functions of the Array API standard, and a reference implementation on a CPU. It is the first step of an experiment: how much of SciPy and
   scikit-learn can be written in Nim. It starts under Pietro's account, and moves to SciNim if
   it works.
@@ -19,14 +19,19 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   [Array API standard](https://data-apis.org/array-api/latest/), of NumPy, of SciPy and scikit-learn (what
   the programs of `examples/` are compared with), of Nim, and the commit of Nimony. Every page shows the pin in its footer, read from that file.
 - The standard says which functions exist, their names (in camelCase here), arguments and rules.
-  One name is not: `var` is a word of Nim's, so it is `variance` (decision 0045). NumPy says the values. When nimarray and NumPy disagree on a value, nimarray is wrong, unless
+  One name is not: `var` is a word of Nim's, so it is `variance` (decision 0045). NumPy says the values. When narry and NumPy disagree on a value, narry is wrong, unless
   a decision record says the difference is wanted (decision 0004).
-- nimarray is MIT (`LICENSE`). NumPy is BSD-3-Clause: a file ported from NumPy, or from any
+- narry is MIT (`LICENSE`). NumPy is BSD-3-Clause: a file ported from NumPy, or from any
   other project, starts with a header naming the file it comes from (`## port-of:`), and the
   first such file adds a `NOTICE` with the copyright notices. Check the licence of anything
   before reading it closely or reusing it.
 - Everything outside this repository is read only: no issues, comments or pull requests on Nim,
   Nimony, NumPy, the standard or any other project. What we find about them goes in a post.
+
+- **narry was called nimarray** until 26 December 2026 (decision 0113). The new name is used everywhere but in history: decision records up to 0112, the
+  human decisions, the changelog of releases up to 0.1.2, the titles of threads, and the addresses of three posts. Do not rename those. A branch or a pull request that still says
+  nimarray comes across with `python3 docs/devlog/data/from_nimarray_to_narry/rename.py --sync origin/main`. A measurement that takes the library from a commit
+  before the rename (`git archive`) runs from a checkout of that commit's time.
 
 ## Steps
 
@@ -70,7 +75,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   them, such as what was sent back twice, what was reversed, and what was left to the agents and
   still waits for him (Pietro, 25 December 2026; decision 0044). What the next phase does in detail is in the article
   of that plan step, which the post links and does not repeat (decision 0050). While a phase runs, a new step goes to the
-  phase it belongs to, not to the one under way, unless the milestone needs it.
+  phase it belongs to, not to the one under way, unless the milestone needs it. A step of a later phase that is
+  done early moves to the phase it was done in, and the later phase's goal and milestone are looked at again: they may be
+  about something else by then (Pietro, 26 December 2026). Only the research a phase starts from stays with it.
+- **A decision that changes what a planned step will do rewrites that step** in the same pull request (the look back at phase 4: a step that was to borrow fast code kept its text for most of a day after decision 0093 chose to borrow nothing).
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
   build it, or becomes a step of its own with a *done when* (the look back at phase 1).
 - **Before a release, read what users of the library found awkward** (the milestone posts, the steps with what waits) and decide
@@ -82,7 +90,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that two of them never take the same one. A gap in the numbers is fine.
 - **Research comes first.** Phase 0 has research steps (the state of arrays in Nim and its
   people, the Array API standard and its history, how other languages do arrays): in-depth
-  articles, each from primary sources, each ending with what it changes for nimarray. They are
+  articles, each from primary sources, each ending with what it changes for narry. They are
   steps like any other, claimed on the roadmap.
 - **Research that proposes how to build something tries it on the cases most likely to break it**, on
   each compiler, and not only on the ones that show its speed (the look back at phase 2: a design for
@@ -94,8 +102,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   there first, and it never holds up a step of a phase. It adds nothing to `src/`: what it
   needs and the library lacks is a toy in the post's own data folder. The page *Side quests*
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
-  update the page in the pull request that learns something about side quests.
-- **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
+  update the page in the pull request that learns something about side quests. **A finished quest proposes at most one new one**, only if it is
+  better than one already in the pool, and **the list is cleaned up at the plan and at the milestone of each phase**: alike quests are merged, answered ones dropped, and one that the clean-ups of two different phases
+  passed over leaves (Pietro, 26 December 2026). What leaves goes to `docs/data/side_quests_gone.json`, with its reason.
+- **A release** (decision 0077): bump `narry.nimble`, `src/narry/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
   `main` when Pietro says so: he publishes the release on GitHub, which makes the tag. Send him the address of the release page with only the tag and the title in it,
   and the notes apart, as a block to copy (an address that holds the notes too does not work). Its post, of kind `release`, can come after the tag: what a user
@@ -121,6 +131,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/reference_complex.py`, which `tools/reference.py` runs in a process of its own with some of
   the processor's instructions turned off: NumPy's complex product changes with the processor,
   and only without them it is the textbook formula, the same bits everywhere.
+- **A Fourier transform is compared as a whole** (decision 0103): every number of it is a sum of the whole signal, so `signal` in a case is how many
+  epsilons of the largest number of the answer each number may be away. 8 are allowed; NumPy and narry are each up to about 3 from the exact answer (`docs/devlog/data/fourier_transforms/accuracy.py`).
 - **Cases before code.** A step that builds a function first adds its cases to
   `tools/reference.py` and commits the files it writes, then writes the function against them.
   A function is done when difftest finds NumPy's values on the three targets; its row in
@@ -132,11 +144,16 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/decompositions.nim` asks what it must satisfy (the parts give the table back, right angles, the order of the values), in roundings, with one limit for every table. The tables are in
   `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
   divides its table by a power of two before it squares anything, and looks for a NaN first.
-- **The decompositions are plain Nim outside the backends** (decision 0097): `src/nimarray/decompositions.nim` takes the numbers out with `values`, and
-  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats; `src/nimarray/schur.nim` has `eig`'s solver, always in complex numbers. `tests/test_factors.nim` runs every hard table
+- **The decompositions are plain Nim outside the backends** (decision 0097): `src/narry/decompositions.nim` takes the numbers out with `values`, and
+  `src/narry/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats; `src/narry/schur.nim` has `eig`'s solver, always in complex numbers, which balances a table first. `tests/test_factors.nim` runs every hard table
   through them on every backend; `pinv` and `matrixRank`, which have one right answer, are compared with NumPy's (`reference/decompositions/pinv.nim`). A new
-  one adds its tables to `tools/decompositions.py` first. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
+  one adds its tables to `tools/decompositions.py` first. **Put back, a wrong small value passes** when the table has far larger numbers: `eig`'s tables hold their exact eigenvalues and how far a
+  rounding moves each (`exact_eigenvalues`), and a rounding is counted beside the part of the table it belongs to, never beside the whole. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
   table, or it never ends on a table whose values are all equal.
+- **Systems of equations are in `src/narry/systems.nim`**: `solve`, `inv`, `det`, `slogdet` and `cholesky` cut a table in halves, down to 16 columns, and what stands between
+  the halves is one product (`minusProduct`), the library's own on the CPU backend. So a faster product makes them faster, and their speed is looked for there first. A new solver on triangles uses `down` and `up`. They are
+  judged by `tests/test_systems.nim`: an answer is put back and must give what was asked, and a determinant is compared with the exact one, made with fractions, within how far
+  roundings of the table can move it (`exact_det` in `tools/decompositions.py`). Never ask for NumPy's digits there.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -151,21 +168,21 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 - An array is one type, `Array`. What it holds is its dtype and where its numbers live is its
   backend: both are values, read when the program runs (decisions 0011 and 0015).
-- **Two modules know the backends**: `src/nimarray/backend.nim`, which has every request under
-  its name with its documentation, and `src/nimarray/dispatch.nim`, which has what a macro
+- **Two modules know the backends**: `src/narry/backend.nim`, which has every request under
+  its name with its documentation, and `src/narry/dispatch.nim`, which has what a macro
   writes (decision 0037): the enum `Backend`, the type `Array` (a reference to a variant over
   the backends; decision 0023) and, for each request, a procedure with a branch per backend
   (`unaryAt`). A backend is reached directly, with a `case`. No other module of the library
   names a backend, and a function of the standard never does.
 - **The list of backends is closed when a program is built** (decision 0037): the library's
-  own, `cpu` and `tape`, then the ones of `-d:nimarrayBackends=tally,other`, which the
-  program's module `nimarray_backends` imports and exports. `declareBackends`
-  (`src/nimarray/compat/backends.nim`, body in `backendsbody.nim`) writes the branches from
+  own, `cpu` and `tape`, then the ones of `-d:narryBackends=tally,other`, which the
+  program's module `narry_backends` imports and exports. `declareBackends`
+  (`src/narry/compat/backends.nim`, body in `backendsbody.nim`) writes the branches from
   the list. A new request adds its `...On` procedure to `dispatch.nim`, one `request(...)`
   line to `backendsbody.nim`, and its documented procedure to `backend.nim`. The body of the
   macro is text handling only (strings, no seq, no procedure of another module): on Nimony a
   macro is a program of its own.
-- **The concepts check the backends** (`src/nimarray/concepts.nim`; decision 0018):
+- **The concepts check the backends** (`src/narry/concepts.nim`; decision 0018):
   `Stored`, `Elementwise`, `Indexed`, `Viewed`, `Shaped`, `Reduced`, `Arranged`, `Multiplied`,
   `Masked`, one per capability, every requirement spelled out
   (`Viewed` includes `memory`, the whole buffer as one row, which the drawings need). A
@@ -175,29 +192,29 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `emptyTallyArray()`, the constant `tallyCapabilities` (a set of `Capability`, the concepts
   it says it satisfies; `has` reads it), and it becomes `bkTally`. `own(a, TallyArray)` and
   `asarray(own)` take a backend's own array out of an `Array` and put one in.
-- **To add a backend to the library**: a module in `src/nimarray/backends/`, its name in the
+- **To add a backend to the library**: a module in `src/narry/backends/`, its name in the
   list of `backendsbody.nim`, and the conformance test passing on the targets it supports.
   **From outside**: the page *Backends* (`docs/backends.nim`) says how, and
   `tests/outside/tally.nim` is one, which the tests run with
-  (`--path:tests/outside -d:nimarrayBackends=tally`, on the three targets, in CI).
-- **The Arraymancer backend** (`src/nimarray/backends/arraymancer.nim`; decision 0084) is in the package and imported by nothing: its
+  (`--path:tests/outside -d:narryBackends=tally`, on the three targets, in CI).
+- **The Arraymancer backend** (`src/narry/backends/arraymancer.nim`; decision 0084) is in the package and imported by nothing: its
   arrays are Arraymancer's tensors. `sh tools/arraymancer.sh r tests/all.nim` fetches Arraymancer at its commit and runs the whole suite on it, as CI
   does. A new request is written there too: `fromCpu(request(onCpu(a)))` is always a right answer. In a module that `forEach` loops fill, count what is
   written for C: each is two loops, for each operation and dtype (the first version made a C file of 74 MB).
 - A test does not name a backend where it means a capability: `has(backend, capViews)`, not
   `backend == bkCpu`, so that it holds for a backend it has never heard of.
-- A function of the standard is written once, in `src/nimarray/functions.nim`: it promotes its
+- A function of the standard is written once, in `src/narry/functions.nim`: it promotes its
   arguments (`resultType`, decision 0012) and asks the backend for one operation (`apply`). It
   never changes its arguments (decision 0014).
-- **Every failure goes through `fail`** (`src/nimarray/compat/failing.nim`; decision 0019):
-  it raises `ArrayError` on Nim 2 and on Nimony; with `-d:nimarrayStop` it stops the program
+- **Every failure goes through `fail`** (`src/narry/compat/failing.nim`; decision 0019):
+  it raises `ArrayError` on Nim 2 and on Nimony; with `-d:narryStop` it stops the program
   instead. A procedure that can fail, or calls one that can, carries `{.canFail.}`: the module
   imports `compat/failing` and has `include compat/canfail` (Nimony refuses an unmarked one).
   A check that can fail has a twin that answers (`promote` beside `resultType`, `has`,
   `supports`). A test asserts a failure with `fails(expression)`, and its body is a procedure
   marked `canFail`, called inside a `try` (`tests/test_backends.nim` shows how).
 - Run the tests on Nimony both ways before pushing a change to what can fail:
-  `sh tools/nimonytest.sh` and `NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh`.
+  `sh tools/nimonytest.sh` and `NIMONY_FLAGS=-d:narryStop sh tools/nimonytest.sh`.
 - **A backend answers a few requests, and the functions are written with them.** Beyond
   elementwise work a backend has `fill`, `select`, `reduce` (sum, product, largest, smallest,
   any, all, over some axes), `scan` (a running sum or product), `join`, `take`, `sort`,
@@ -232,13 +249,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
   (`for backend in Backend`).
 - **The sums and products of the linalg extension are in `linalg.nim`**, and take NumPy's order (`numpy/linalg/_linalg.py`): a norm over
-  several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. What needs the singular values fails
-  through one constant there, `needsSingularValues`, until the decompositions have them.
+  several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. A negative power is the power of `inv`.
 - **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
   `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
   runs that do not follow each other in memory are gathered 8192 items at a time. Changing
   that order changes the last bits of a sum; the referee's cases on views catch it.
-- **The CPU backend** (`src/nimarray/backends/cpu.nim`, with its loops in the files of `backends/cpu/`, a family each): an array is a way to read a buffer.
+- **The CPU backend** (`src/narry/backends/cpu.nim`, with its loops in the files of `backends/cpu/`, a family each): an array is a way to read a buffer.
   The buffer holds numbers of the dtype's own type behind a `ref` (`Numbers`, in `compat/numbers.nim`: a `seq` on JavaScript, a piece of memory on C, which may be lent by somebody else); the array is a shape, strides
   and an offset, **counted in items** (decision 0021), and is never changed once made: a view
   is a new one on the same buffer. `b = a` and every view share the numbers (decision 0014);
@@ -249,6 +265,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   JavaScript) and name how an item is read: `xget(i)` wide, `xown(i)` at its own width. `perFloatArithmetic`
   and its like make the operation a constant. Then `pairs` walks the items through the strides, and `quickPairs` does the
   same for a body so short that C should do several items at a time.
+  - **A loop over many short rows** (the post *Short rows*) uses `eachRun` (`buffers.nim`), whose innermost axis has a loop of its own. Where an item waits for the one before, take a number of
+    each of 128 rows in turn (`rowsAtOnce` in `folds.nim`): each row keeps its order, so its bits, and no `if` is guessed. Time such a loop on sorted numbers too: a time that depends on the numbers is a guess.
+    Never put `eachRun` under `pairs`, `quickPairs` or `folding`: with one loop more, gcc does the items of `-a` one at a time, and clang those of a sum of `uint8`.
+    On Nimony a name injected by `eachRun` does not pass through a second template: write the loop out there.
   - **No index is checked inside a loop, in any build** (decisions 0054 and 0061). `checkWalk` checks
     the whole walk before it starts, against the lengths of the rows: `pairs` and `quickPairs` call it, and a loop
     that does not use them calls it, or `checkPlaces`, by itself. Never remove it.
@@ -263,10 +283,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   - Keep each procedure that holds loops small (one family): a JavaScript engine does not optimise a function of thousands
     of lines. A template may not use a name another template injects (Nimony checks it when declared): write the loop
     in a procedure.
-- **The CPU backend is also a library with a C interface** (decisions 0003 and 0087): `nim r tools/library.nim` builds it from `src/nimarray/capi.nim`, and
-  a program built with `-d:nimarrayLibrary=<the file>` gets `backends/linked.nim` in place of `cpu.nim`. So import `nimarray/compat/cpubackend`, which chooses, never `backends/cpu`.
-  - A new request, or another signature, is written in `capi.nim`, in `nimarray.h` and in `linked.nim` too. The enums that cross the line (`DType`, the operations, `CopyMode`, `Place`)
-    only grow at their end; then `nim r tools/library.nim --header`. Anything else that changes raises `nimarrayAbi` (`version.nim`).
+- **The CPU backend is also a library with a C interface** (decisions 0003 and 0087): `nim r tools/library.nim` builds it from `src/narry/capi.nim`, and
+  a program built with `-d:narryLibrary=<the file>` gets `backends/linked.nim` in place of `cpu.nim`. So import `narry/compat/cpubackend`, which chooses, never `backends/cpu`.
+  - A new request, or another signature, is written in `capi.nim`, in `narry.h` and in `linked.nim` too. The enums that cross the line (`DType`, the operations, `CopyMode`, `Place`)
+    only grow at their end; then `nim r tools/library.nim --header`. Anything else that changes raises `narryAbi` (`version.nim`).
   - No exception leaves `capi.nim`, and no call works outside its `turn`. Run `sh tools/librarytest.sh` after a change to it: a C program, and the suite on Nim and on Nimony.
 - **New memory is not zeros.** `newBuffer(dtype, n)` gives numbers the caller must write, every one; ask for
   `zeros = true` when some stay as they are.
@@ -274,16 +294,33 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there: an array that went through it is kept by the engine as a list of objects, and every loop over it afterwards is several times slower (`svd` was six times; `give` in `factors.nim`). `tests/test_copies.nim`
   counts the copies of 1,000 items or more and wants none: a new function goes in it.
+- **In JavaScript a place in a table may be a float.** An engine may keep `200` as a float once it has been through an object, and then every index of a loop is converted: turns took more than twice as long. A table that plain
+  Nim works on (`Grid`) says `asPlace` (`compat/rows.nim`) of its sizes when it is made, and a small loop called many times says it of its arguments. To look for it, run one function in a program of its own under `node --trace-deopt` and search for *not a Smi*. The
+  benchmark hides it, because of what runs before (the post *Whole numbers in a browser*).
 - **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
   the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
   gcc does not negate bools many at a time: read them with `asBytes`. Time a loop with gcc and with clang, a Mac's compiler: the loop for `max` that is good for one is bad for the other.
 - **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
-  product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
+  product was seven times slower for its eight calls to `plain`. There, `plain` is a template with the operation known at compile time, for every dtype. And there a 64-bit integer is a BigInt: a sum of
+  narrower integers goes through a float first, a million items at a time (`narrowSum` in `folds.nim`), which is exact.
+- **A matrix product has four loops, and one order** (`backends/cpu/product.nim`; the post *A table times a vector*): `rowsMultiplied` chooses by the shape and by how the
+  left side lies in memory, and in each loop every item of the answer takes its products from the first to the last. A new loop keeps that. After a change there, run the
+  post's `bits.nim` on the library before and after (the same text, with gcc, with clang and for JavaScript) and its `measure.sh`, which also times the products the step was
+  not about: the first version made one of those twice as slow. A sum kept in a variable waits for itself, so several rows go together, each with its own. In a browser the new
+  loops are for `float64` and up to 16 columns: a long loop is slow there until the engine has warmed up, so time a product from its first call too (the benchmark's
+  rounds of 10 ms do), and the other dtypes as well.
+- **The product of two tables of floats may use the processor's wide registers** (decision 0096, an exception to 0088 for this one request; `backends/cpu/wide.nim`, whose
+  code is in `widebody.nim`; the post *A product as wide as the processor*). Nim 2 on C with gcc or clang, on Intel's and AMD's processors: blocks of 256 steps and 96 rows, a tile
+  of 6 by 8 or 12 by 16 items in registers, the kernel chosen when the program starts. The order of each item's additions is the plain loops', so the bits are. After a change
+  there, run `tests/test_wide.nim` with `-d:release` too (a build without optimisation never fuses a product and its sum, and hides that mistake), with gcc and with clang, and the
+  post's `measure.sh`: its page fails to build when a shape is slower than the plain loop. `setWideLanes(0)` gives the plain loops in a test or a measurement.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,
   `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
+- **A change to a loop that others share runs the whole benchmark**, on C and in JavaScript (`tools/bench/bench.nim`, each group on the version before and after), before its post is written. The tests cannot see it: the answers are the same (the look back at phase 4: `-a` became three times slower that way,
+  and `a + b` six times in a browser).
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
   how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other. A change to what
   the loops read (the buffer, the rows) or to the files they are in is a change to every loop: `a + b` became six times slower on JavaScript that way, and C did not move (the post *How snow crystals grow*).
@@ -331,15 +368,19 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   which is the dtype and the backend of `like`. Inside a function, `like = x` for an array to compute with, `arange(n, backend(x))` for positions.
 - **On Nimony the last overload of a name has every argument's name**, or a list in brackets beside a named argument stops the compiler.
   `compat/lastnames.nim` says why. A new function with a list gets its lines in `tests/test_first_lines.nim`, with each argument by name.
+- **The Fourier transforms are plain Nim outside the backends too** (decision 0103): `src/narry/fourier.nim` takes the numbers out, `src/narry/waves.nim` works on rows of floats. A signal has the same bits
+  alone and among others (`tests/test_fourier.nim`), so a new loop there does the same arithmetic for one signal and for sixteen. After a change, run `docs/devlog/data/fourier_transforms/measure.sh` and `accuracy.py`.
+- **An optional list goes after the ones an overload already has.** On Nimony `fftn(x, axes = [0, 1])` stops the compiler when the last overload has another argument without a default before `axes`: so it is
+  `fftn(x, axes, s)`, not NumPy's `s, axes`.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
   compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
-- One element is a `Scalar` (`src/nimarray/scalars.nim`; decision 0022), read and written
+- One element is a `Scalar` (`src/narry/scalars.nim`; decision 0022), read and written
   with `item` and `setItem`; an index is a list in brackets, `item(a, [1, 2])`. `Values` is
   for a whole array entering or leaving a backend.
 - A test asserts that a statement fails with `refuses(statement)` (`fails` is for an
   expression). An assignment needs a second pair of parentheses: `refuses((a[0] = 1))`.
-- **Drawing an array** is `src/nimarray/draw.nim` (decision 0028), a module the entry point
+- **Drawing an array** is `src/narry/draw.nim` (decision 0028), a module the entry point
   does not import: `draw(a)` gives SVG text, `drawText(a)` plain text. By default a drawing
   is the array under a header (shape, dtype, backend): it is for looking at data. The memory
   with its strides (`memory = true`), the words under the drawing (`notes = true`) and marks
@@ -355,7 +396,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   frame (Pietro, 25 December 2026: the code is never inside a figure, and it comes before what it draws). `nbArray(a, caption)` is the short
   form without the code, for a page that is not about drawing. `nbFigureCode` shows the whole call, with `nbFigure` and its caption, as nimib's `nimibCode` does. A post keeps a drawing of its
   own only for what the library does not draw.
-- **An operator is a function under another name** (`src/nimarray/operators.nim`): `a + b`
+- **An operator is a function under another name** (`src/narry/operators.nim`): `a + b`
   is `add(a, b)`, and it adds nothing but the spelling. A number on either side becomes an
   array with no axes of the dtype NumPy gives it (`beside`): the array's own, `float64` for a
   float beside integers, `int64` for an integer beside bools. `//` and `%` are Python's;
@@ -365,8 +406,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   beside an integer (`sameLogic`), where the functions promote as NumPy does. The matrix product is `∙`
   (U+2219, as strong as `*`), with `matmul` as its ASCII spelling; `@` is not defined on
   arrays (decision 0029). A new function of
-  two arrays gets its operator there, with its five forms. A function of two arrays that
-  has no operator (`maximum`, `minimum`) takes a number on either side there too. `x.T` and
+  two arrays gets its operator there, with its five forms. Every function of two
+  arrays that the standard lets take a number takes one on either side, in `src/narry/withnumbers.nim`: a new one
+  gets its forms there. The referee runs a case with a number through the operator and through the function. `x.T` and
   `x.mT` are `matrixTranspose` (`T` for two axes only, as the standard says).
 - **The in-place operators and the writes through brackets write into the array**, unless
   an array stands between the brackets.
@@ -382,11 +424,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   refuses a float for integers: `assign` checks it, not `astype`.
 - **Several dtypes are promoted together**, with `resultType` on the whole list, never two at a
   time: `int8`, `uint16` and `float32` make `float32`, and pair by pair they make `float64`.
-- `src/nimarray/limits.nim` has what a program asks of a dtype (`finfo`, `iinfo`, `resultType`
+- `src/narry/limits.nim` has what a program asks of a dtype (`finfo`, `iinfo`, `resultType`
   with arrays and numbers) and of the library (`arrayNamespaceInfo()`). **A step that adds what
   `capabilities` or `dtypes` deny today** changes
   their answers in the same pull request.
-- **The brackets are Nim's** (`src/nimarray/brackets.nim`; decisions 0026 and 0027): `..`
+- **The brackets are Nim's** (`src/narry/brackets.nim`; decisions 0026 and 0027): `..`
   includes its end, `^1` is the last, `_` a whole axis or the open end of a range (`1 .. _`), a step goes after a bar, a negative
   number and an index out of the axis fail. Each index becomes an `Index` value (`ix`,
   `toIndex`) and `index` turns the list into `pick`, `slice` and `expandDims`: no backend
@@ -412,12 +454,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   answers. A change to one is a change to the other; `tests/test_operators.nim` runs both.
   Do not write a `macro` the library's users call.
 - The referee has cases for all of it under names of its own: `getitem`, `setitem`, `iadd`
-  and the like, with the index as nimarray writes it (`0..^1|2,_`); `tools/reference.py`
+  and the like, with the index as narry writes it (`0..^1|2,_`); `tools/reference.py`
   turns it into NumPy's.
 
 ## Random numbers
 
-- `src/nimarray/random.nim` is NumPy's legacy generator, `RandomState` (decision 0041): the
+- `src/narry/random.nim` is NumPy's legacy generator, `RandomState` (decision 0041): the
   Mersenne Twister and NumPy's old ways of making floats, integers, normal numbers, shuffles
   and choices from it, ported from NumPy's C. A generator is made with a seed
   (`randomState(42)`) and every draw is a call on it; nothing is hidden in the module.
@@ -437,12 +479,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 
 ## The formulas
 
-- `formulas/formulas.nim` holds real formulas written with nimarray (from scikit-learn, SciPy
+- `formulas/formulas.nim` holds real formulas written with narry (from scikit-learn, SciPy
   and textbooks); `tools/formulas.py` holds the same in NumPy and writes their values
   (`reference/formulas.nim`) and their text (`formulas/formulas.json`) with
   `uv run tools/formulas.py`; `tests/test_formulas.nim` compares the two on every backend, on
   the three targets. The post *How array formulas are written* explains the collection.
-- A formula is typed as a user would type it. Where nimarray lacks something, a line
+- A formula is typed as a user would type it. Where narry lacks something, a line
   `# detour:` above the formula says what; a formula that cannot be written is an entry of
   `notYet` with what it waits for.
 - **A pull request that changes how something is spelled** (an operator, the brackets, a
@@ -455,10 +497,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   it in `tools/formulas.py`, run the script, write it in `formulas/formulas.nim` with its
   branch in `compute`, and update the counts in the test.
 
-## Examples: programs written with nimarray
+## Examples: programs written with narry
 
-- A piece of scikit-learn or of SciPy written with nimarray is an example (decision 0067): `examples/scikit_learn/`,
-  `examples/scipy/`, a module for each piece. It imports `nimarray` and what a user may import, never
+- A piece of scikit-learn or of SciPy written with narry is an example (decision 0067): `examples/scikit_learn/`,
+  `examples/scipy/`, a module for each piece. It imports `narry` and what a user may import, never
   a module marked *Internal* nor a backend's; `src/` never imports it. What it needs and the library lacks is a gap to write
   down, not a reason to reach inside.
 - **The answers come first.** `uv run tools/fits.py` asks scikit-learn and SciPy at the pin and writes
@@ -474,10 +516,17 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - `examples/scipy/elementwise.nim` solves many small problems at once, and `search` in it is the loop for others of that kind.
   An array of its state that the loop shrinks is a field of an object, and `fields` walks them; a choice between two numbers is a
   `where`, and a mask is for work that must not be done. Its cases are calls with settings in `elementwise_cases` of `tools/fits.py`.
+- `examples/scipy/linalg.nim` has `solveTriangular`, `choSolve` and `lstsq`. Never solve a triangle with `solve`: it brings up the largest number of a column, and loses unknowns that going down the rows keeps
+  (the post *A triangle, and the answer that misses least*). Its cases hold the exact answer and its `reach`, how far that moves when what is given moves by a rounding: compare with those, not with SciPy's digits.
+  `solveTriangular` and `choSolve` are also in the library now (decision 0111), fast: use those. The ones here are the plain version `tests/test_triangles.nim` compares them with, so a file that imports
+  this module says `import narry except solveTriangular, choSolve`. On Nimony `linalg.x` is ambiguous with the library's module: import it `as plain`.
 - `examples/scipy/optimize.nim` is L-BFGS, with SciPy's names and defaults. It never calls the function: `lbfgs(x0)`, then
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
   no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
   `fitOf` in `tests/answers.nim` fits a regression with scikit-learn's settings.
+- `examples/scikit_learn/pca.nim` and `linear_regression.nim` stand on the decompositions; `checks.nim` has what every model asks of `X` first. A direction may point either way: `pointed` turns it as scikit-learn
+  does (`svd_flip`), and only then is it compared with the exact one. The value of an enum of an example must not be the name of a function of the library: on Nimony `full` is then taken for the other.
+- **scikit-learn's own tests** run on our arrays with `bash docs/devlog/data/a_pca_and_a_line/python/again.sh OUT` (a minute; needs uv). All 770 pass; run it after a change to what a function of the standard answers.
 - `examples/scikit_learn/logistic_regression.nim` is the shape of a model (decision 0078): `logisticRegression(alpha = 0.1)` has the settings, `fit(X, y)` gives back
   another object, which has `predict` and what was learnt, with scikit-learn's names in camelCase (`coef_` is `coef`). `expit`, `logExpit`, `logsumexp` and `softmax` are in `examples/scipy/special.nim`: use them,
   not the formula of a textbook, which overflows.
@@ -486,12 +535,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
 - **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
-  on Nimony with `-d:nimarrayStop`, `canFail` says nothing, and a procedure without a mark may not call one that has it.
+  on Nimony with `-d:narryStop`, `canFail` says nothing, and a procedure without a mark may not call one that has it.
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The benchmark
 
-- The page *Benchmark* (`docs/benchmark.nim`) shows the last run of `tools/bench/run.py` on each machine, from `docs/data/bench/<label>.json`: nimarray on Nim 2,
+- The page *Benchmark* (`docs/benchmark.nim`) shows the last run of `tools/bench/run.py` on each machine, from `docs/data/bench/<label>.json`: narry on Nim 2,
   on Nimony and in JavaScript beside NumPy on one thread. `tools/bench/bench.nim` has the cases, `tools/bench/bench.py` the same in NumPy, under the
   same names and on the same numbers; the run stops when the two answers differ. It does not run in CI: numbers of shared machines move too much.
 - **Every significant update of it is published with a devlog post of kind `performance`** (Pietro, 25 December 2026): the results, and why it is slower or faster and
@@ -514,9 +563,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   and where it differs from NumPy or the standard.
 - **Every exported proc, func, template, macro and iterator has a small example**: a ```nim
   fence in its doc comment, followed by a ```text fence with what it prints. The example is a
-  few lines, starts from `import nimarray` (already there: do not write it) and ends with an
+  few lines, starts from `import narry` (already there: do not write it) and ends with an
   `echo`. An example of a module the entry point leaves out starts with its `import` line
-  (`import nimarray/draw`). For overloads, the first one carries the doc comment.
+  (`import narry/draw`). For overloads, the first one carries the doc comment.
 - `nim r tools/apidoc.nim --check` (in CI, on Nim 2) runs every example and fails when a name
   has no doc comment, a function has no example, an example does not print its ```text fence,
   or the coverage map says a function is `done` and no module exports it. Run it before
@@ -529,7 +578,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   new decision record, not a quiet skip.
 - **The site serves the same to agents** (decision 0031): `llms.txt` at its root, a small map
   in Markdown; the Reference as Markdown and JSON, an index of one line per name and a file per
-  module (`api/index.md`, `api/nimarray-functions.md`, and `.json` beside each); the coverage
+  module (`api/index.md`, `api/narry-functions.md`, and `.json` beside each); the coverage
   map as `coverage/index.md`. `docs/llms.nim` writes them when the site is built, from the
   source, `sitePages` (`docs/site.nim`), the posts, `reference/PIN` and the coverage map.
 - **`llms.txt` is kept up to date as the library moves** (Pietro, 24 December 2026). Most of
@@ -557,7 +606,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   section *The syntax, and why* when a spelling changes (Pietro, 24 December 2026: the guide
   gives the reason for each choice of syntax, in his words where a decision record has them).
 - Its examples are programs in `guide/`, one file per section, as a user would type them:
-  `import nimarray`, then code. A line `# ---- name` starts an example; what comes before
+  `import narry`, then code. A line `# ---- name` starts an example; what comes before
   the first is shared by the file's examples. `guide/<file>.txt` holds what each prints. A
   file whose first line is `## whole program` is one example, compiled exactly as it is.
 - `nim r tools/guide.nim` (in CI) runs every example on Nim, on JavaScript and on Nimony and
@@ -573,7 +622,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   1e17 on may be written another way on JavaScript (the page *Nim 2 and Nimony*); `exp` and
   `log` may differ in their last bit, so round what comes out of them
   (`round(x * 1000) / 1000`).
-- `echo a` prints an array on Nimony too: `src/nimarray/compat/printing.nim` gives Nimony's
+- `echo a` prints an array on Nimony too: `src/narry/compat/printing.nim` gives Nimony's
   `echo` a `write` for what the library hands back. A new type a user would print gets its
   `write` there.
 
@@ -584,7 +633,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   of the JavaScript is the browser). `nim r tools/guide.nim` runs the user guide's examples
   the same three ways. After a change to `backend.nim`, `dispatch.nim`, the concepts or the
   macro, run the tests also with the backend from outside: add
-  `--path:tests/outside -d:nimarrayBackends=tally` (on Nimony, in `NIMONY_FLAGS`, with the
+  `--path:tests/outside -d:narryBackends=tally` (on Nimony, in `NIMONY_FLAGS`, with the
   whole path).
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
@@ -637,6 +686,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that works around another project where a change there would remove the workaround, or copies a piece from a sister project, adds an
   item; a file marked `## upstream:` must be in one, or the page does not build. When a pin moves, look at that
   project's items again: one that landed takes our copy with it. The page only tracks: what is sent is Pietro's choice.
+- **What the Array API standard could have is on the same page** (Pietro, 26 December 2026), as a project of its own. A step that builds a piece of SciPy or
+  scikit-learn, or a post, that needs a function the standard does not have adds an item there: what is missing, who needs it and how they get by
+  (`needed`: look at `sklearn/utils/_array_api.py` and at what SciPy takes from array-api-extra), where the standard discusses it (`talk`: search its
+  issues, the closed ones too, and say so when there is none), and what narry does. Something the standard left out on purpose is a `question`.
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
@@ -667,8 +720,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 ## Layout
 
 ```
-src/nimarray.nim        the entry point
-src/nimarray/           the library; version.nim has the version
+src/narry.nim           the entry point
+src/narry/              the library; version.nim has the version
   dtypes.nim            the dtypes and their promotion
   values.nim            Values: an array's numbers outside any backend
   scalars.nim           Scalar: one number and its dtype
@@ -685,11 +738,16 @@ src/nimarray/           the library; version.nim has the version
   complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
   linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
-  decompositions.nim    qr, eigh, svd, the values alone, pinv and matrixRank: plain Nim, for every backend
+  decompositions.nim    qr, eigh, svd, cholesky, the values alone, pinv and matrixRank, solve, inv, det and slogdet: plain Nim, for every backend
   factors.nim           the solvers under them, on one table (ported in part from LAPACK)
-  schur.nim             the solver of eig: an almost triangular table, the QR walk, the vectors of a triangle
+  fourier.nim           the fft extension: plain Nim, for every backend
+  waves.nim             the transforms under it, on rows of floats: the passes, the chirp, the folding of a real signal
+  schur.nim             the solver of eig: a balanced table, an almost triangular one, the QR walk, the vectors of a triangle
+  systems.nim           systems of equations by halves: elimination with pivoting, triangles, Cholesky
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
+  withnumbers.nim       the functions of two arrays with a number in place of one
+  beside.nim            what a number becomes beside an array, for the two above
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   oneloop.nim           oneLoop(): one loop for a whole formula, on Nimony, for a module that asks (not imported by the entry point)
@@ -698,18 +756,24 @@ src/nimarray/           the library; version.nim has the version
                         maths.nim (expm1, log1p, a power as C says it), backends.nim (the macro declareBackends; its body is backendsbody.nim),
                         inplace.nim (`+=` and the others), leftside.nim (how a macro reads the left side of a write),
                         rows.nim (a row of numbers a loop walks without checks, and new memory), numbers.nim (what holds a buffer's numbers, or borrows them), cpubackend.nim (the CPU backend, from source or from the library), handing.nim (a result handed on without a copy), owners.nim (who else holds a reference), onepass.nim (what the loops of oneLoop() call), wrapping.nim (integers that wrap around)
-  capi.nim, nimarray.h  the CPU backend for C: the functions, and what each does
+  capi.nim, narry.h     the CPU backend for C: the functions, and what each does
   compat/lastnames.nim   Nimony only: overloads nobody can call, so that a list in brackets stands beside a named argument
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
-nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
+narry.nimble            the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_withnumbers.nim  a number in every function of two arrays, on every backend
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
+tests/test_short_rows.nim  the largest, smallest and sum of rows of 1 to 40 numbers, against one number at a time
+tests/test_triangles.nim  solveTriangular and choSolve beside SciPy's cases and the plain version, on every backend
+tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
+tests/test_fourier.nim   the transforms: the definition, the way back, every length to 130, stacks, what fails
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
+tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
-reference/PIN           what nimarray is measured against
+reference/PIN           what narry is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)
 reference/orders.nim    the order NumPy's answers lie in memory (written by tools/orders.py)
@@ -718,8 +782,8 @@ reference/scikit_learn/ scikit-learn's answers, a module per piece (written by t
 reference/scipy/        SciPy's answers, the same way
 reference/decompositions/ tables that break a solver, with one right answer each (written by tools/decompositions.py)
 reference/differences/  where Nim 2 and Nimony differ: a small program each, with what both compilers answered
-examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
-formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
+examples/               programs written with narry, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scipy/linalg.nim (triangles, a Cholesky factor, least squares), scikit_learn/logistic_regression.nim, scikit_learn/pca.nim, scikit_learn/linear_regression.nim
+formulas/               real formulas: formulas.nim (in narry), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drift.nim, sync_review.sh
   reference.py          asks NumPy and writes reference/values/ (uv)
@@ -728,7 +792,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   orders.py             asks NumPy and writes reference/orders.nim (uv)
   formulas.py           the formulas in NumPy: asks for their values, writes reference/formulas.nim and formulas/formulas.json (uv)
   fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
-  library.nim           builds the static library; checks that nimarray.h agrees with it
+  library.nim           builds the static library; checks that narry.h agrees with it
   librarytest.sh        uses the library from C, Nim and Nimony
   decompositions.py     asks NumPy for the decompositions of hard tables, writes reference/decompositions/ (uv)
   decompositions.nim    judges a decomposition by what it must satisfy, on the three targets
@@ -756,7 +820,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   data/coverage.json    every function of the standard and its status; coverage.nim is its page
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   guide.nim             the page User guide: where a user starts; shows the examples of guide/
-  benchmark.nim         the page Benchmark: nimarray beside NumPy, the last run of tools/bench/run.py on each machine
+  benchmark.nim         the page Benchmark: narry beside NumPy, the last run of tools/bench/run.py on each machine
   benchmarks.nim        reads a run of the benchmark and draws it, for the page and for the posts
   api.nim               the page Reference: every exported name, its doc comment and examples
   human_decisions.nim   the page Human decisions: what Pietro decided, from data/human_decisions/
@@ -842,6 +906,8 @@ nbSave
 
 - A post tells one step as it happened. It is dated and not rewritten afterwards; typos, links
   and small corrections are fine. What must stay true goes in a living page or in this file.
+- **A dated post reads its numbers, and quotes the code of `src/`, from its own data folder**: copy them there on the day. A post that reads the coverage map or a procedure of the library stops building, or says something untrue, when they
+  change. Only what must stay true, such as a proof, runs on the library of today.
 - **When Pietro answers a question a post asks** (an `nkQuestion` note), the post records the
   answer in that note: **Pietro's answer**, the date, what he chose, and a link to where it is
   carried out.
@@ -864,14 +930,15 @@ nbSave
   chart of timings needs none (the post says how they were measured). The fold *Everything else
   this page was built with* does not replace it. *Fortran 90, the array language in plain sight* has an example.
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
-  data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
-  this taught nimarray`) and `## Sources`.
-- Explain each concept from scratch, with a small example that runs on the page.
+  data go in `nbFold`. End with `## What this changes for narry` (in a side quest, `## What
+  this taught narry`) and `## Sources`.
+- Explain each concept from scratch, with a small example that runs on the page. The words of the subject too
+  (an eigenvalue, balancing, LAPACK). A post about a mistake opens with the right answer beside the wrong one (Pietro, 26 December 2026).
 - A post about code shows the code: what is small in full, copied from the source, and for
   each piece why it exists and why it is built that way. A design cannot be judged from a
   description of it (Pietro's review of *One array, two backends*).
 - Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
-  from code or a data file, not typed by hand. Code in other languages is a fence with its
+  from code or a data file, not typed by hand. A float with no decimals is `{wholeNumber(x)}` (`docs/blocks.nim`): Nim's `{x:.0f}` writes `6.`, with its point. Code in other languages is a fence with its
   language (`python`, `c`, `sh`, `json`), highlighted at build time.
 - Say what was checked and what was not. A claim about a project or a person links its source.
   If a source could not be read, say so.
@@ -888,7 +955,7 @@ nbSave
   and its CSS goes in `docs/theme.nim`, from the tokens. `nbRawHtml` is a last resort, with a
   comment saying why.
 - Notes have kinds: `nkReference` for what the standard says or NumPy does (primary colour),
-  `nkNim` for how nimarray does it in Nim and Nimony (secondary), `nkDone` for what was
+  `nkNim` for how narry does it in Nim and Nimony (secondary), `nkDone` for what was
   verified, `nkWarning`, `nkQuestion` for what is open (for Pietro or a later step), `nkInfo`,
   `nkPlain`.
 - Tables and diagrams matter when writing for people: use them where a paragraph would
@@ -896,12 +963,12 @@ nbSave
   with `optCssTheme()`, then `nbTable t`) for data. Diagrams: `nbMermaid(text, caption)`, Mermaid
   text drawn by [nimaki](https://github.com/pietroppeter/nimaki) when the page is built, in
   the colours of the look, with its text folded under it; `nbFigure` (or `nbArray(a, caption)`) for a
-  nimarray array, drawn by the library; `nbSvg(svgText, caption)` for a drawing the page
+  narry array, drawn by the library; `nbSvg(svgText, caption)` for a drawing the page
   makes itself.
 - The look is Tessere, the tiles of a mosaic (`docs/theme.nim`; decision 0010), in two modes,
   light and dark, from six colour tokens per mode: paper (marble), ink (basalt), primary
   (porphyry purple: the reference, and what is being built now), secondary (blue glass:
-  nimarray, Nim, links), warning (gold leaf, never text), success (malachite: done). Corners
+  narry, Nim, links), warning (gold leaf, never text), success (malachite: done). Corners
   and dots are square. A photograph takes its greys from `--photo-dark` and `--photo-light`,
   the same in both modes, so that light stays light. Check a new block in both modes and at
   390px wide.
@@ -910,6 +977,13 @@ nbSave
   `nbLookSpecimen` and `nbFontSample`; the typefaces of the other three (`postFaces` in
   `docs/theme.nim`) are kept for that page only.
 - Every page has a table of contents when it has sections (`nbToc`; `usePost` adds it).
+- **The sections of a post are numbered** (Pietro, 26 December 2026): 2 for a `##` heading, 2.1 for a `###` under it, in the contents
+  and at the heading, so a reader can say *side.19, section 2.1*. `usePost` does it when the page is built: never type a number in
+  a heading. The anchors do not change (`#the-memory`). A living page can ask for the same with `nbToc(tnumbered = true)`; by
+  default it has none, because its sections move.
+- **The figures of a post are numbered too**, straight through the post: *Figure 3*, before the caption, with the anchor `#figure-3`,
+  so a reader can say *side.19, figure 3*. Every drawing counts (`nbSvg`, `nbFigure`, `nbArray`, `nbMermaid`) and every
+  interactive figure (`nbInteractive`); a table and a formula do not. A new block that shows a figure takes its number from `nb.nextFigure`.
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
@@ -930,15 +1004,16 @@ nbSave
   and **✎ Review** beside it. The revision is the number of commits that changed the page's source,
   so CI checks out the whole history. Say *page revision* wherever a reader sees it: *version* is
   the library's (Pietro, 25 December 2026).
-- A page can name the library beside it, *Written for nimarray 0.1.0*:
-  `usePage(library = "nimarray " & nimarrayVersion)`. Without it, nothing is shown.
+- A page can name the library beside it, *Written for narry 0.1.0*:
+  `usePage(library = "narry " & narryVersion)`. Without it, nothing is shown.
 - Pietro selects text, comments, and exports the comments as Markdown with a YAML block
   (`format: nimib-review/5`). When such an export is pasted in a chat, follow the skill
   `.claude/skills/nimib-review/`.
 - `docs/review.nim` and `docs/assets/review.js` come from tabelline (`docs/assets/REVIEW_VERSION`
-  has the commit) with one change made here: the words *page revision*, and the library's name.
+  has the commit) with two changes made here: the words *page revision* with the library's name, and the numbers of the section and of the figure
+  in an export (`In “The memory” (#the-memory), section 2.1, figure 3`).
   Make other changes in tabelline, then `sh tools/sync_review.sh`, which stops, and copies
-  nothing, while tabelline's copy lacks this one. A single review mode in nimib is planned to replace
+  nothing, while tabelline's copy lacks them. A single review mode in nimib is planned to replace
   the copies.
 - The export's `version:` field and the keys of the comments stored in a browser
   (`nimib-review:<page>@v<N>`) keep the older word: the skill reads the first, and a new key would
@@ -947,9 +1022,11 @@ nbSave
 ## Tone and privacy
 
 - This is built in public. Professional, playful, kind to every project and person named;
-  credit sources and people for their work. nimarray stands on Arraymancer, NumPy and the Array
+  credit sources and people for their work. narry stands on Arraymancer, NumPy and the Array
   API standard: never frame it as competing with them.
 - The site says in its footer that the project is independent. Do not use other projects' logos.
+- narry's emoji is the snowflake, ❄️ (Pietro, 25 December 2026): it is the pages' icon in a browser's tab, and it
+  stands before the name in the README's title and in the home page's. The mark beside the name stays the four tiles.
 - Nothing personal about Pietro goes in the repository or on the site, beyond his being the
   author and reviewer.
 

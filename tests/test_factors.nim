@@ -1,9 +1,9 @@
-## The decompositions of the library (src/nimarray/decompositions.nim) on the hard tables of reference/decompositions/,
+## The decompositions of the library (src/narry/decompositions.nim) on the hard tables of reference/decompositions/,
 ## on every backend: `qr`, `eigh` and `svd` are judged by what a decomposition must satisfy (tools/decompositions.nim, decision
 ## 0092); `matrixRank` is NumPy's number and `pinv` NumPy's table, which have one right answer; `eigvalsh` and `svdvals` are
 ## the values of `eigh` and `svd`, to the bit.
 import std/assertions
-import nimarray
+import narry
 import ../tools/[referee, decompositions]
 import answers
 
@@ -45,7 +45,7 @@ proc answered(c: RefCase; backend: Backend): seq[RefArg] {.raises: ArrayError.} 
 
 proc judged(c: RefCase; backend: Backend): Finding {.raises: ArrayError.} =
   var got: seq[RefArg] = @[]
-  when defined(nimarrayStop):
+  when defined(narryStop):
     # a failure stops the program there, so what must fail is not asked
     if (c.function == "svd" or c.function == "eig") and not allFinite(c): return judge(c, @[refused()])
   try:
@@ -117,7 +117,7 @@ proc testRefusals(backend: Backend) {.raises: ArrayError.} =
 
 for backend in Backend:
   let n = testDecompositions(backend)
-  assert n == 145
+  assert n == 152
   try:
     assert testSingleAnswers(backend) == 44
     testRefusals(backend)

@@ -2,11 +2,11 @@
 ## 700 answers, and a sum over each, which adds in that order (reference/orders.nim, written by
 ## tools/orders.py).
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/orders
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc splitOn(s: string; sep: char): seq[string] =
   result = @[]

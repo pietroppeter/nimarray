@@ -194,7 +194,7 @@
   },
   {
    "id": "benchmark",
-   "title": "How fast is nimarray beside NumPy?",
+   "title": "How fast is narry beside NumPy?",
    "kind": "tooling",
    "done": true
   },

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes every timing of the post *Are smaller strides faster?* and writes measured.json:
-# walks.nim (plain loops) on C, on Node and in a headless Chromium; library.nim (nimarray
+# walks.nim (plain loops) on C, on Node and in a headless Chromium; library.nim (narry
 # itself) on C and in Chromium; numpy_walks.py (NumPy at the pin, with uv). Compiled with
 # -d:danger: no bounds checks, so the reading is what is timed. About four minutes.
 # Run by hand on a quiet machine: the page reads the file and times nothing.

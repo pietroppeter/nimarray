@@ -1,6 +1,6 @@
 ## A toy of Zarr, for the post Labels and chunks: it writes an array of float32 as a Zarr
 ## store of format 3 (a zarr.json and one file per chunk, not compressed) and reads back only
-## the chunks a question needs. Not part of nimarray. Run it with a folder name to write the
+## the chunks a question needs. Not part of narry. Run it with a folder name to write the
 ## post's example there; check_zarr.py then reads that folder with zarr-python.
 import std/[json, os, streams, sequtils, math, strutils]
 

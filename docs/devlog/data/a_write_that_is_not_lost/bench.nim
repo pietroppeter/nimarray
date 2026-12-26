@@ -1,7 +1,7 @@
-## Times of indexing with nimarray, best of seven rounds, one line `name<tab>nanoseconds` each. A line
+## Times of indexing with narry, best of seven rounds, one line `name<tab>nanoseconds` each. A line
 ## that this commit cannot compile is left out, so the same file times the library before the step.
 ## measure.sh runs it.
-import nimarray, std/[times, monotimes]
+import narry, std/[times, monotimes]
 template t(title: string; n: int; body: untyped) =
   var best = 1e18
   for r in 0 .. 6:

@@ -37,9 +37,9 @@ among the four options of [Docs that agents can read](../docs-for-agents/) (opti
 0031), and this step builds it:
 
 - **[llms.txt](../../llms.txt)**, at the root of the site: a map in Markdown,
-  {n(llmsRow.chars)} characters, that says what nimarray is and where to read about it.
+  {n(llmsRow.chars)} characters, that says what narry is and where to read about it.
 - **The Reference in Markdown**: [an index](../../api/index.md) with one line per exported
-  name, and a file per module, such as [nimarray/functions](../../api/nimarray-functions.md).
+  name, and a file per module, such as [narry/functions](../../api/narry-functions.md).
   The same as JSON, beside each.
 - **The coverage map in Markdown**: [one line per function](../../coverage/index.md) of the
   standard, with its status.
@@ -95,7 +95,7 @@ And a module's file has, for each name, what the Reference page has: the signatu
 comment, the example and what it prints. This is the smallest module, whole:
 """
 
-nbText "````markdown\n" & readFile(docsDir / "api" / "nimarray-version.md").strip & "\n````"
+nbText "````markdown\n" & readFile(docsDir / "api" / "narry-version.md").strip & "\n````"
 
 nbText: &"""
 ## Every file, and how long it is
@@ -127,7 +127,7 @@ from the place that already has it.
 
 | Part of `llms.txt` | Read from |
 |---|---|
-| the version | `src/nimarray/version.nim` |
+| the version | `src/narry/version.nim` |
 | the standard and NumPy it is measured against | `reference/PIN` |
 | how many names of the standard are done | `docs/data/coverage.json` |
 | the modules and what each is | the source, by `tools/apidoc.nim` |
@@ -161,7 +161,7 @@ nbCode:
   echo firstSentence("""
 The sum of the elements: of all of them, or along an axis. Small
 integers are added as `int64`, so the sum does not wrap around.""")
-  echo fileName("nimarray/backends/cpu")
+  echo fileName("narry/backends/cpu")
 
 nbText: """
 What is still written by hand is short: the summary and a few lines an agent should know
@@ -199,7 +199,7 @@ nbNote(&"""
 The one tool that was tried gives a model 100,000 characters. The limit is {n(limit)}: a fifth
 is left for what a tool adds around the text, and for tools that give less. It is one number
 from one tool, so it is a guess with a reason. When a module passes it, the answer is to split
-that module's file by section; `nimarray/functions`, the largest, is at less than half.
+that module's file by section; `narry/functions`, the largest, is at less than half.
 """, nkNim, "Why 80,000")
 
 nbText: """
@@ -226,7 +226,7 @@ A fresh agent got the address and nothing else, and read the site built from thi
 request. It fetched five files, `llms.txt`, the index, two modules and the coverage map, and
 answered the three questions correctly:
 
-1. The last name of the Reference is `nimarrayVersion`, a constant that holds the version.
+1. The last name of the Reference is `narryVersion`, a constant that holds the version.
 2. `sum(asarray(@[100, 100], dtInt8))` prints `200` and its dtype is `dtInt64`, because small
    integers are added as `int64`, as in NumPy.
 3. `unique_values` is `uniqueValues`, done, and it returns the values sorted.
@@ -272,7 +272,7 @@ has nothing to do with links, so it is a tool of its own.
   Whether any agent finds `llms.txt` without being told: the research post says that mostly
   they do not, so the address has to be given, by the README or by a person.
 
-## What this changes for nimarray
+## What this changes for narry
 
 1. **The step `llms-txt` is done**: the site serves `llms.txt`, the Reference in Markdown and
    JSON and the coverage map in Markdown, and CI checks them.

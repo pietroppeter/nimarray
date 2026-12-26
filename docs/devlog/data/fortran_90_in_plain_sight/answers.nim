@@ -1,5 +1,5 @@
 ## What gfortran answers to the examples and to the Ising program of the Fortran 90 standard.
-## Written by run_fortran.sh; numbers in the order nimarray reads them, true as 1.
+## Written by run_fortran.sh; numbers in the order narry reads them, true as 1.
 type
   Answer* = object
     name*, shape*, numbers*: string

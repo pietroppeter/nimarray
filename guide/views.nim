@@ -1,5 +1,5 @@
 ## The guide's examples on views: which arrays share their numbers, and how to stop sharing.
-import nimarray
+import narry
 
 # ---- row
 let table = reshape(arange(12), [3, 4])

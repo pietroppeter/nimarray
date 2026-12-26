@@ -1,7 +1,7 @@
 ## NumPy's values for `broadcast_arrays`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const broadcastArraysCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function broadcast_arrays
 case bool/3/0

@@ -1,0 +1,18 @@
+# The side quest side-two-drums.
+- at: 2026-12-26 04:48
+  phase: 4
+  about: side quests
+  context: "The list of uses of linear algebra proposed two drums with the same tones. Pietro remembered that the logo of MATLAB is a vibration too."
+  decision: "The vibrating membrane behind MATLAB's logo belongs in the story of the drums, and a few side quests start now."
+  kind: steer
+  weight: own
+  toward: play
+  source: 4Gzj6jV2z59EbVjNt4nfAX
+- at: 2026-12-26 06:28
+  phase: 4
+  about: side quests
+  context: "First review of the drums post."
+  decision: "Say that a string's length can be heard, explain what the list of folds is for, and draw the membrane as high as in MATLAB's logo."
+  kind: review
+  weight: own
+  source: 4wDE1XBwfcPbQWeuo3MNzK

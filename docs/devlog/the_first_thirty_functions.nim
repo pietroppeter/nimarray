@@ -4,14 +4,14 @@ import std/[strutils, strformat, json, os]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/difftest
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/functions.nim", "The functions of the standard, whole, as they are today (the post quotes them as they were on 24 December 2026).")
-nb.builtWith("src/nimarray/concepts.nim", "What a backend must have: the requests.")
-nb.builtWith("src/nimarray/backends/tape.nim", "The backend that records, and now runs on the CPU backend.")
+nb.builtWith("src/narry/functions.nim", "The functions of the standard, whole, as they are today (the post quotes them as they were on 24 December 2026).")
+nb.builtWith("src/narry/concepts.nim", "What a backend must have: the requests.")
+nb.builtWith("src/narry/backends/tape.nim", "The backend that records, and now runs on the CPU backend.")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added the cases of 38 functions.")
 nb.builtWith("tools/conformance.nim", "Computes every case of the referee on every backend.")
 
@@ -48,7 +48,7 @@ let withoutGathering = summation["differ_without_gathering"].getInt
 doAssert summation["differ_with_gathering"].getInt == 0 and summation["big_differ"].getInt == 0
 
 nbText: &"""
-The step [The reference CPU backend](../the-reference-cpu-backend/) left nimarray with an
+The step [The reference CPU backend](../the-reference-cpu-backend/) left narry with an
 array that could be added, compared, reshaped and sliced, and little else. This step gives it
 the functions people call. Which ones was decided this morning
 ([decision 0025](../../decisions/)): the names most libraries use, in the order of the
@@ -65,7 +65,7 @@ regression needs.
   a sum and a division, `stack` a reshape and a join, `diff` two slices and a subtraction. A
   new backend writes the requests and gets every function.
 - **The hard one was `sum`.** A sum of floats depends on the order of the additions, and to
-  return NumPy's bits nimarray has to add in NumPy's order: in pairs, along the axis with the
+  return NumPy's bits narry has to add in NumPy's order: in pairs, along the axis with the
   smallest stride, and, for a view whose rows do not follow each other in memory, through a
   row of 8192 items that NumPy copies them into. That last rule is nowhere in NumPy's
   documentation; it was found by writing a model and checking it against NumPy on
@@ -83,7 +83,7 @@ regression needs.
 
 The ranking counts, for 44 libraries that use NumPy, how many of them write each NumPy name
 in their own code. The step walked it from the top. A name is one of four things: something
-nimarray already had, something built now, something the standard does not have, or
+narry already had, something built now, something the standard does not have, or
 something left for later.
 """
 
@@ -115,17 +115,17 @@ nbFold "The 75 names, one by one":
     rows.add Row(rank: r["rank"].getInt, numpy: r["numpy"].getStr, libraries: r["libraries"].getInt,
                  nim: r["nim"].getStr, state: r["state"].getStr)
   let t = tabella(rows, rownameCol = "rank"):
-    tabHeader "NumPy's name, and nimarray's", "libraries: how many of 44 write the name"
+    tabHeader "NumPy's name, and narry's", "libraries: how many of 44 write the name"
     colsLabel:
       numpy: "NumPy"
-      nim: "nimarray"
+      nim: "narry"
     optCssTheme()
   nbTable t
 
 nbText: """
 Several NumPy names lead to one function of the standard: `concatenate` and `vstack` are
 `concat`, `cumsum` is `cumulativeSum`, `unique` is `uniqueValues`, `dot` is `matmul`,
-`issubdtype` with `integer`, `floating` or `number` is `isdtype`. nimarray uses the
+`issubdtype` with `integer`, `floating` or `number` is `isdtype`. narry uses the
 standard's names in camelCase, so that is why the count of new names in the library is not the
 count of rows.
 
@@ -392,7 +392,7 @@ nbText: """
   of integers is a `float64`.
 - **`uniqueValues` is sorted here.** NumPy 2.5 returns them in the order of its hash table,
   which the standard allows and nobody can predict. The referee's cases hold NumPy's values
-  sorted, and nimarray returns them sorted.
+  sorted, and narry returns them sorted.
 - **`arange` of floats** is the first value plus k times the step, not the step added k
   times: the two differ in the last bit after a few steps.
 - **`empty` holds zeros.** NumPy hands out whatever was in memory. An array of numbers nobody
@@ -407,7 +407,7 @@ nbText: &"""
 `matmul` is the one function that is not compared bit for bit, for floats. NumPy does not
 compute a float matrix product itself: it calls a BLAS, a library tuned for the machine, which
 adds the products in an order of its own that changes with the machine and the size.
-nimarray's is three plain loops in Nim ([decision 0006](../../decisions/): the plain version
+narry's is three plain loops in Nim ([decision 0006](../../decisions/): the plain version
 is always there and is the default).
 
 So the referee's cases are of two kinds. Integers, and floats that hold whole numbers, where
@@ -539,7 +539,7 @@ nbNote("""
 The regression takes a batch with `take(flowers, @[0, 6, 11], axis = 0)`. A Python user
 writes `flowers[[0, 6, 11]]`, and `flowers[0:6]`, and `flowers[:, 0]`. Python's colon cannot
 be written inside Nim's brackets, so the brackets need a spelling of their own, and it will
-be in every program that uses nimarray. Three options
+be in every program that uses narry. Three options
 ([decision 0026](../../decisions/), proposed):
 
 1. **Nim's ranges, Python's meaning for the rest** (recommended).
@@ -596,7 +596,7 @@ the speed items was done, and no time was measured in this step:
   `axis = None` in `concat`. The notes of the [coverage map](../../coverage/) say so, row by
   row.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The library has {newFunctions} more names; the coverage map says `done` for each, and the
   page [Reference](../../api/) has an example for each, run in CI.

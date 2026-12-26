@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 since, until = sys.argv[1:3]
-repo = "repos/pietroppeter/nimarray/actions/runs"
+repo = "repos/pietroppeter/narry/actions/runs"
 def api(path): return json.loads(subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout)
 def at(s): return datetime.fromisoformat(s.replace("Z", "+00:00"))
 def seconds(j): return (at(j["completed_at"]) - at(j["started_at"])).total_seconds()

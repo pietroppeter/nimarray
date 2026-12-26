@@ -4,9 +4,9 @@
 ## SciPy's `scipy.optimize.elementwise.find_root`, Chandrupatla's method. The problems that are
 ## done are taken out of the arrays with a mask, and the others go on.
 import std/math
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   Elementwise* = proc (x: Array; args: seq[Array]): Array {.closure, canFail.}

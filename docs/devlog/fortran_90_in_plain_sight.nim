@@ -1,10 +1,10 @@
-## devlog: 25 Dec 2026 S side.12 | Fortran 90, the array language in plain sight | In 1991 the oldest language for numbers learned to work on whole arrays. We ran the examples printed in its standard next to nimarray, read the committee's minutes, and found that one of its programs does the opposite of what it says.
+## devlog: 25 Dec 2026 S side.12 | Fortran 90, the array language in plain sight | In 1991 the oldest language for numbers learned to work on whole arrays. We ran the examples printed in its standard next to narry, read the committee's minutes, and found that one of its programs does the opposite of what it says.
 ## kind: side
 import std/[strutils, strformat, os, json, sequtils]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import data/fortran_90_in_plain_sight/[examples, answers, ising, check, pictures]
 
 nbInit
@@ -53,7 +53,7 @@ proc shown(a: Array): string =
   (if rows.len > 1: "<br>" else: " ") & rows.join("<br>")
 
 proc lines(verdict: Verdict; leave: seq[string] = @[]) =
-  ## The table of the examples with that verdict: Fortran above, nimarray under it.
+  ## The table of the examples with that verdict: Fortran above, narry under it.
   type Row = object
     line: string
   var rows: seq[Row]
@@ -62,7 +62,7 @@ proc lines(verdict: Verdict; leave: seq[string] = @[]) =
       let nim = nimLines("notes.nim", e.name)[1 .. ^1].mapIt("`" & it.strip & "`").join("<br>")
       rows.add Row(line: e.asks & ":<br>`" & fortranOf(e.name) & "`<br>" & nim & "<br>both answer" & shown(e.got))
   let t = tabella(rows):
-    colsLabel {"line": "in Fortran 90, then in nimarray"}
+    colsLabel {"line": "in Fortran 90, then in narry"}
     fmtMarkdown "line"
     optCssTheme()
   nbTable t
@@ -114,7 +114,7 @@ matrices, take every second column with `A (:, 1:N:2)`, and add only the positiv
 where its committee took the ideas from.
 
 This one opens the [final text of the standard](https://wg5-fortran.org/N001-N1100/N692.pdf). It has a long appendix of worked examples, and we
-ran them: in Fortran, with a compiler of today, and in nimarray.
+ran them: in Fortran, with a compiler of today, and in narry.
 
 ## What we found
 
@@ -123,22 +123,22 @@ ran them: in Fortran, with a compiler of today, and in nimarray.
   an argument Fortran has. One word, `MASK`, explains most of it.
 - **The array features grew up on parallel machines.** A member of the committee names one that shaped them, a British computer of 4096
   small processors called the DAP. The spelling is closest to the Fortran that Burroughs made for its own supercomputer.
-- **The committee took things out as well.** One of them, a diagonal that is a view of its matrix, is something nimarray
+- **The committee took things out as well.** One of them, a diagonal that is a view of its matrix, is something narry
   still has to build.
 - **The program meant to show arrays off is wrong, and it took running it to see.** It should bring neighbours into agreement. It
   sets them against each other.
 
 ## How to read Fortran 90, in one minute
 
-1. **Positions start from 1**, and a range includes its end: `B (9:1:-2)` is items 9, 7, 5, 3, 1. In nimarray that is `b[8 .. 0 | -2]`: it starts from 0, and includes its end too.
-2. **A bare `:` is a whole axis**, `_` in nimarray.
+1. **Positions start from 1**, and a range includes its end: `B (9:1:-2)` is items 9, 7, 5, 3, 1. In narry that is `b[8 .. 0 | -2]`: it starts from 0, and includes its end too.
+2. **A bare `:` is a whole axis**, `_` in narry.
 3. **`DIM = 1` is axis 0.** Axes count from 1 as well.
 4. **`.GT.` is `>`**, `(/ 1, 2 /)` is a list, and `**` is a power.
 5. **A matrix is stored column by column.** It shows only when a list is poured into a matrix, or read out of one.
 
 ## The same line, other names
 
-In each row, the first line is Fortran's and the second is nimarray's.
+In each row, the first line is Fortran's and the second is narry's.
 """
 lines(sameLine, @["sumOfProducts", "howManyAbove", "chosen", "timesMatrix"])
 
@@ -154,14 +154,14 @@ And look at the polynomials: a line written for one number works on a whole colu
 
 ## Another road
 
-Here the Array API standard, and nimarray with it, lacks the idea or has it under another form.
+Here the Array API standard, and narry with it, lacks the idea or has it under another form.
 """
 lines(otherRoad, @["byColumns", "lowestAbove", "gatheredPadded"])
 
 nbText: """
 Three of these are worth a stop.
 
-**A sum with a mask.** Fortran's `SUM`, `PRODUCT`, `MAXVAL` and their family take a `MASK`: add only these. In nimarray the mask goes
+**A sum with a mask.** Fortran's `SUM`, `PRODUCT`, `MAXVAL` and their family take a `MASK`: add only these. In narry the mask goes
 between the brackets and `sum` never hears of it. For one total that is as short. For *a total per row* it is not, because
 the rows of a mask have different lengths, and there the way is `where`, with a zero in the empty places:
 """
@@ -173,11 +173,11 @@ nbCode:
 
 nbText: """
 **The largest of nothing.** `MAXVAL` of an empty array is, by the standard, the most negative number there is, so a maximum over no
-items is harmless. In NumPy and in nimarray it is an error. Both are defensible; it is the same question as the sum of nothing, which everybody
+items is harmless. In NumPy and in narry it is an error. Both are defensible; it is the same question as the sum of nothing, which everybody
 agrees is 0.
 
 **Rows and columns.** `Z (U, W)`, with two lists of positions, is a *block*: these rows, those columns. NumPy takes the two lists in pairs,
-and nimarray has a name for each ([decision 0048](../../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions)).
+and narry has a name for each ([decision 0048](../../decisions/#0048-an-array-between-the-brackets-is-a-mask-or-a-list-of-positions)).
 """
 
 nbCode:
@@ -295,7 +295,7 @@ block:
 
 nbNote("""
 In Geneva somebody asks why there is no *operator* for the matrix product. George Paul answers that there is "a lack of available new, suitable symbols".
-So `MATMUL` is a function. In 2026 a keyboard still has no better sign, but a source file can hold one: nimarray writes `a ∙ b`.
+So `MATMUL` is a function. In 2026 a keyboard still has no better sign, but a source file can hold one: narry writes `a ∙ b`.
 """, nkReference, "The missing symbol")
 
 nbText: """
@@ -318,7 +318,7 @@ nbCode:
 
 nbText: &"""
 This trick works because `square` lies in memory without gaps. A real `diagonal` that is a view would work on any array, and
-nimarray has not built its own yet.
+narry has not built its own yet.
 
 ## The magnet that would not
 
@@ -344,15 +344,15 @@ FLIPS = RAND (N) .LE. THRESHOLD
 WHERE (FLIPS) ISING = .NOT. ISING
 ```
 
-In nimarray three of those lines become a look-up in a table: `chances[alike]`.
+In narry three of those lines become a look-up in a table: `chances[alike]`.
 """ & nimCode("ising.nim", "flips", "transition") & &"""
 
 The program compiles today exactly as printed in 1991. We gave it a cube of 12 by 12 by 12 and chances of 1 in 8, 64 and 512, and counted the pairs of neighbours that agree. At the start, at random, {share(printedTurns[0])}% do.
-After 200 turns: **{share(printedTurns[1])}%**. The magnet has fallen apart into a chessboard, in Fortran as in nimarray.
+After 200 turns: **{share(printedTurns[1])}%**. The magnet has fallen apart into a chessboard, in Fortran as in narry.
 """
 
 nbSvg(slicesPicture(@[("As printed: all arrows at once", printedRun), ("Repaired: one colour of a chessboard, then the other", halvesRun)]),
-  &"One layer of a cube of {side} by {side} by {side}, in nimarray. A filled tile is an arrow up, an empty one is down. Under each: how many pairs of neighbours, in the whole cube, agree. Top row: from noise to a chessboard, and one turn later every tile has changed to its opposite. Bottom row: same start, same random numbers, and the arrows gather in regions.")
+  &"One layer of a cube of {side} by {side} by {side}, in narry. A filled tile is an arrow up, an empty one is down. Under each: how many pairs of neighbours, in the whole cube, agree. Top row: from noise to a chessboard, and one turn later every tile has changed to its opposite. Bottom row: same start, same random numbers, and the arrows gather in regions.")
 
 nbHowMade """
 Three steps: make the cube, turn it, and draw one layer of it.
@@ -396,7 +396,7 @@ plain loop, which changes one arrow at a time, does not.
 
 ## What was checked, and what was not
 
-- The {everyExample.len} examples in gfortran 13.3 and in nimarray, on the three targets. Where the standard prints an answer, gfortran gives the same.
+- The {everyExample.len} examples in gfortran 13.3 and in narry, on the three targets. Where the standard prints an answer, gfortran gives the same.
 - The Ising cube with the same random numbers in both languages, for 200 turns: the same number of arrows up, and of pairs that agree, at the six turns we compared.
 
 """ & "```text\n" & targets.join("\n") & "\n```\n" & """
@@ -406,7 +406,7 @@ plain loop, which changes one arrow at a time, does not.
 - Of the American committee we read what British members reported, from 1979 to 1988, and not its own minutes. "Proposed" means that they presented it: an idea may be older.
 - The Burroughs document and the minutes of Halifax were read from the text of a scan. What the DAP's Fortran had, we know from a report about it.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are filed or carried out:
 

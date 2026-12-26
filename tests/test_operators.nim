@@ -4,9 +4,9 @@
 ## that the brackets are written the same on every backend. The values are the referee's
 ## business (tests/test_referee.nim).
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc sameInts(a, b: seq[int]): bool =
   result = a.len == b.len

@@ -4,7 +4,7 @@
 ## loops. `pairs` reads the hole at a list of rows and one of columns, `take` at one list of places
 ## in the picture as one long row. Prints JSON. Run by measure.sh, on C and in a browser.
 import std/strutils
-import nimarray
+import narry
 import heal, scene, plain
 import ../what_does_a_plus_b_times_c_cost/timing
 
@@ -34,7 +34,7 @@ proc main() {.raises: ArrayError.} =
     rows.add "{\"side\": " & $side & ", \"missing\": " & $int(n) & ", \"settle\": " & r2(hand / n) & ", \"whole\": " &
       r2(whole / n) & ", \"close\": " & r2(closing / n) & ", \"loops\": " & r2(loops / n) &
       ", \"pairs\": " & r2(pairs / n) & ", \"take\": " & r2(taken / n) & "}"
-  echo "{\"target\": \"nimarray, " & targetName() & "\", \"rows\": [" & rows.join(", ") & "]}"
+  echo "{\"target\": \"narry, " & targetName() & "\", \"rows\": [" & rows.join(", ") & "]}"
 
 try: main()
 except ArrayError as e: echo e.msg

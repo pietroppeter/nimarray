@@ -1,6 +1,6 @@
 ## still: the smallest array that can do the calculation of the post, a toy.
 ##
-## What nimarray decides when the program runs, `Still` decides when it is compiled: the type of
+## What narry decides when the program runs, `Still` decides when it is compiled: the type of
 ## its numbers and its shape. Its numbers lie inside it, so an array takes no memory but them, and
 ## asks nobody for it.
 type Still*[R, C: static int; T] = object

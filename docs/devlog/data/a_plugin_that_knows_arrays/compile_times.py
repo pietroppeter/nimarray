@@ -4,13 +4,13 @@ of build.sh; prints JSON, in seconds, the fastest of two (of five for the second
 import json, pathlib, re, shutil, subprocess, sys, time
 
 work = pathlib.Path(sys.argv[1])
-SMALL = """import nimarray
-include nimarray/compat/canfail
+SMALL = """import narry
+include narry/compat/canfail
 proc line(a, b, c: Array): Array {.canFail.} = a + b * c
 try: discard line(ones(@[3]), ones(@[3]), ones(@[3]))
 except ArrayError as e: discard e.msg
 """
-FORMULAS = "import nimarray\nimport formulas\nvar known = false\ntry: discard compute(\"none\", @[], known)\nexcept ArrayError as e: discard e.msg\n"
+FORMULAS = "import narry\nimport formulas\nvar known = false\ntry: discard compute(\"none\", @[], known)\nexcept ArrayError as e: discard e.msg\n"
 
 def compile(folder, name):
     start = time.perf_counter()
@@ -26,7 +26,7 @@ for which in ("now", "asked", "always"):
         folder.mkdir()
         shutil.copytree(work / which / "src", folder / "src")
         shutil.copy(work / which / "formulas.nim", folder)
-        if which == "asked": text = text.replace("import nimarray\n", "import nimarray, nimarray/oneloop\noneLoop()\n", 1)
+        if which == "asked": text = text.replace("import narry\n", "import narry, narry/oneloop\noneLoop()\n", 1)
         (folder / f"{name}.nim").write_text(text)
         first = []
         for turn in range(2):

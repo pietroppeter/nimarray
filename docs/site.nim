@@ -39,9 +39,9 @@ const sitePages* = [
   SitePage(group: "Use it", title: "User guide", href: "guide/", cadence: "kept up to date", kind: nkNim,
            what: "Where to start: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is. Its examples run on Nim 2, on JavaScript and on Nimony."),
   SitePage(group: "Use it", title: "Reference", href: "api/", cadence: "kept up to date", kind: nkNim,
-           what: "Every name nimarray exports, with its signature and a small example, read from the source."),
+           what: "Every name narry exports, with its signature and a small example, read from the source."),
   SitePage(group: "Use it", title: "Coverage map", href: "coverage/", cadence: "kept up to date", kind: nkNim,
-           what: "Every function of the Array API standard, where nimarray stands on it, and the cases NumPy answered."),
+           what: "Every function of the Array API standard, where narry stands on it, and the cases NumPy answered."),
   SitePage(group: "Use it", title: "Backends", href: "backends/", cadence: "kept up to date", kind: nkNim,
            what: "Where an array's numbers live: the backends there are, what each can do, and how a program adds its own."),
   SitePage(group: "Use it", title: "Benchmark", href: "benchmark/", cadence: "kept up to date", kind: nkNim,
@@ -57,13 +57,13 @@ const sitePages* = [
   SitePage(group: "How it is made", title: "Human decisions", href: "human-decisions/", cadence: "kept up to date", kind: nkDone,
            what: "What Pietro decided while agents built the library: each decision in two lines, with its kind and how much of it was his."),
   SitePage(group: "How it is made", title: "Nim 2 and Nimony", href: "two-compilers/", cadence: "kept up to date", kind: nkDone,
-           what: "What we found that differs between the two compilers, and what nimarray does about each."),
+           what: "What we found that differs between the two compilers, and what narry does about each."),
   SitePage(group: "How it is made", title: "Upstream debt", href: "upstream/", cadence: "kept up to date", kind: nkDone,
-           what: "What nimarray carries and another project could have: nimib, the two compilers, Arraymancer, SciPy. What each is, and where it stands."),
+           what: "What narry carries and another project could have: nimib, the two compilers, Arraymancer, SciPy. What each is, and where it stands."),
   SitePage(group: "How it is made", title: "Switches", href: "switches/", cadence: "kept up to date", kind: nkDone,
            what: "The compile switches the library reads, and the combinations that are tested."),
-  SitePage(group: "How it is made", title: "For agents building nimarray", href: "agents/", cadence: "kept up to date", kind: nkDone,
-           what: "The working rules of the repository, as the coding agents that build the library read them. A guide for agents that use nimarray is on the roadmap."),
+  SitePage(group: "How it is made", title: "For agents building narry", href: "agents/", cadence: "kept up to date", kind: nkDone,
+           what: "The working rules of the repository, as the coding agents that build the library read them. A guide for agents that use narry is on the roadmap."),
 ]
   ## The living pages, in the order of the home page. A new living page adds its line here.
 
@@ -93,6 +93,19 @@ proc loadAlong*(): Phase =
   ## The side quests (`along` in roadmap.json): steps beside the phases, never in their way.
   toPhase(parseFile(dataDir / "roadmap.json")["along"])
 
+proc loadGoneQuests*(): seq[tuple[step: Step, reason, on: string]] =
+  ## The side quests that a clean-up took off the roadmap (docs/data/side_quests_gone.json): merged into another, or dropped.
+  let j = parseFile(dataDir / "side_quests_gone.json")
+  var titles: Table[string, string]
+  for s in loadAlong().steps: titles[s.id] = s.title
+  let steps = toPhase(%*{"id": "", "title": "", "steps": j["steps"]}).steps
+  for k, s in steps:
+    let o = j["steps"][k]
+    doAssert s.id notin titles, "side_quests_gone.json: " & s.id & " is on the roadmap too"
+    let into = o{"into"}.getStr
+    doAssert into.len == 0 or into in titles, "side_quests_gone.json: " & s.id & " is merged into " & into & ", which is not on the roadmap"
+    result.add (s, (if into.len > 0: "Merged into **" & titles[into] & "**." else: o["why"].getStr), o["on"].getStr)
+
 proc postPhases*(): Table[string, string] =
   ## The phase of every post, by its slug: the one its step belongs to on the roadmap or, for a side
   ## quest, the one it ran beside (`beside` in roadmap.json).
@@ -106,6 +119,14 @@ proc postPhases*(): Table[string, string] =
     for p in phases: known = known or p.id == s.beside
     doAssert known, "roadmap.json: " & s.id & " has a post, so it needs `beside`: the id of the phase it ran beside"
     result[s.post] = s.beside
+
+proc outlineOf24December*(id: string): tuple[title, milestone: string] =
+  ## The title of a phase and of its milestone before 26 December 2026, when Pietro gave phases 5 and 6 another
+  ## subject: the posts written until then discuss the phases as they were. Empty for a phase that kept its own.
+  case id
+  of "5": ("More than one real backend", "More than one real backend")
+  of "6": ("A first release, and a look back", "Released, and looked back on")
+  else: ("", "")
 
 proc loadMilestones*(): seq[Milestone] =
   ## The milestones of the roadmap (`milestones` in roadmap.json), or none.

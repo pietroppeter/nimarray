@@ -1,5 +1,5 @@
 ## The guide's examples on the standard's functions: along an axis, element by element, joining.
-import nimarray
+import narry
 
 let table = reshape(arange(12), [3, 4])
 
@@ -31,6 +31,7 @@ echo table.sum(axis = 0).cumulativeSum
 let x = asarray([-1.5, 0.25, 4.0])
 echo abs(x), " ", sqrt(abs(x))
 echo clip(x, 0.0, 1.0), " ", round(x)
+echo clip(x, max = 1), " ", remainder(x, 1)
 
 # ---- join
 let top = asarray([1, 2, 3])

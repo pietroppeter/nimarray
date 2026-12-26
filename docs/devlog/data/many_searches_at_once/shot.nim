@@ -1,9 +1,9 @@
-## How far a ball flies, as a function that nimarray applies item by item: the example of the post.
+## How far a ball flies, as a function that narry applies item by item: the example of the post.
 ## Without air. `g` is 9.81 metres per second squared.
 import std/math
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 const g* = 9.81
 

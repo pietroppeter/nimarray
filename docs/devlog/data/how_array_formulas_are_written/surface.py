@@ -7,7 +7,7 @@ import json, sys
 
 libraries = [
     # name, what it is, where it was read, commit or version, link
-    ("nimarray", "this library, on the branch of the step Operators and brackets", "src/nimarray/operators.nim, brackets.nim", "pull request 61", "https://github.com/pietroppeter/nimarray/pull/61"),
+    ("narry", "this library, on the branch of the step Operators and brackets", "src/narry/operators.nim, brackets.nim", "pull request 61", "https://github.com/pietroppeter/narry/pull/61"),
     ("Arraymancer", "Nim's tensor library: any number of axes", "src/arraymancer/tensor/operators_*.nim, accessors_macros_*.nim, docs/", "544515d", "https://github.com/mratsim/Arraymancer/tree/544515d"),
     ("neo", "Nim: vectors and matrices over BLAS", "neo/dense.nim, README.md", "6c6a81c", "https://github.com/andreaferretti/neo/tree/6c6a81c"),
     ("manu", "Nim: matrices, a port of Java's JAMA", "manu/matrix.nim", "7da3cb3", "https://github.com/planetis-m/manu/tree/7da3cb3"),

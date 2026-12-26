@@ -1,9 +1,9 @@
-## The R-pentomino, five cells that take 1103 generations to settle: run with nimarray on
+## The R-pentomino, five cells that take 1103 generations to settle: run with narry on
 ## a board wide enough that its gliders never reach the border, and counted. Prints one line
 ## of JSON: the cells alive at generation 1103, which the books give as 116, and the seconds
 ## it took. Run once by measure.sh, on C.
 import std/[monotimes, times]
-import nimarray
+import narry
 import life
 
 proc main() {.raises: ArrayError.} =

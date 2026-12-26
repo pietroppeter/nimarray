@@ -1,10 +1,10 @@
-nimarray, before (answers always in rows)
+narry, before (answers always in rows)
 add side 100: a + a 1.54, a.T + a.T 1.69 (ns an item)
 add side 1000: a + a 1.72, a.T + a.T 2.35 (ns an item)
 add side 1024: a + a 1.72, a.T + a.T 4.86 (ns an item)
 add side 2000: a + a 1.99, a.T + a.T 3.86 (ns an item)
 
-nimarray, after
+narry, after
 add side 100: a + a 1.52, a.T + a.T 1.53 (ns an item)
 add side 1000: a + a 1.73, a.T + a.T 1.74 (ns an item)
 add side 1024: a + a 1.69, a.T + a.T 1.73 (ns an item)

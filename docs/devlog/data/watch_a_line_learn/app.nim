@@ -1,8 +1,8 @@
 ## The board to press of the post *Watch a line learn*, compiled with `nim js` when the page is
-## built. It is nimarray in the browser: a step is `learn` of learn.nim on real `Array`s. The page
+## built. It is narry in the browser: a step is `learn` of learn.nim on real `Array`s. The page
 ## calls `firstPanel` too, for what is shown before the script runs.
 import std/strutils
-import nimarray
+import narry
 import learn, points, board
 
 type Learner* = object

@@ -1,10 +1,10 @@
-## devlog: 25 Dec 2026 M side.9 | Iverson's examples, run again | Kenneth Iverson closed his Turing lecture of 1979 hoping that others would try his examples in other languages. Twenty-four of them in nimarray, checked against the answers he printed, with a matrix inverse from 1967.
+## devlog: 25 Dec 2026 M side.9 | Iverson's examples, run again | Kenneth Iverson closed his Turing lecture of 1979 hoping that others would try his examples in other languages. Twenty-four of them in narry, checked against the answers he printed, with a matrix inverse from 1967.
 ## kind: side
 import std/[strutils, strformat, os, json, sequtils]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/iversons_examples_run_again/[iverson, examples, check, pictures]
 
 nbInit
@@ -42,7 +42,7 @@ proc example(name: string): Example =
 proc cell(s: string): string = "`" & s.replace("|", "\\|") & "`"
 
 proc lines(verdicts: set[Verdict]; leave: seq[string] = @[]) =
-  ## The table of the examples with one of those verdicts: APL above, nimarray under it.
+  ## The table of the examples with one of those verdicts: APL above, narry under it.
   type Row = object
     line: string
   var rows: seq[Row]
@@ -54,7 +54,7 @@ proc lines(verdicts: set[Verdict]; leave: seq[string] = @[]) =
       rows.add Row(line: "`" & e.apl & "`<br>`" & nim[0] & "`<br>" & e.given & ":" &
         (if answer.len > 1: "<br>" else: " ") & answer.join("<br>"))
   let t = tabella(rows):
-    colsLabel {"line": "in APL, in nimarray, and what both answer"}
+    colsLabel {"line": "in APL, in narry, and what both answer"}
     fmtMarkdown "line"
     optCssTheme()
   nbTable t
@@ -85,7 +85,7 @@ is a chain of one-line programs, each with its answer printed under it. Near the
 > languages and conventional mathematical notation. If these treatments addressed a common set of
 > topics, such as those addressed here, some objective comparisons of languages could be made.
 
-So here is a common set of topics, in nimarray. Beside the lecture we took the paper that presented the
+So here is a common set of topics, in narry. Beside the lecture we took the paper that presented the
 running system in 1967, [*The APL\360 Terminal System*](https://www.jsoftware.com/papers/APL360TerminalSystem.htm),
 by Adin Falkoff and Iverson.
 
@@ -93,12 +93,12 @@ by Adin Falkoff and Iverson.
 
 - **All {everyExample.len} answers agree.** The lecture is its own test: it prints what each line must answer.
 - **{count(sameLine)} are the same line in other signs, and {count(everyPair)} need one more idea**: APL has a sign for "a table of
-  every pair" and nimarray writes `newaxis`.
+  every pair" and narry writes `newaxis`.
 - **{count(otherRoad)} take another road.** APL lets you put *any* function in a sum, a running sum or a matrix
-  product. nimarray, like the standard, has a fixed list of them.
+  product. narry, like the standard, has a fixed list of them.
 - **Counting from zero makes lines shorter.** {counts["from_zero"].getInt} of the {counts["lists"].getInt} lists of integers in the lecture
   begin with `¯1+`, to start from 0.
-- **An inverse from 1967 works.** nimarray has no matrix inverse yet, so we translated the one in the paper,
+- **An inverse from 1967 works.** narry has no matrix inverse yet, so we translated the one in the paper,
   and it inverts.
 - **Running the lines found three slips** in the copies of the papers on the web. Two of them are not in the
   printed lecture.
@@ -120,7 +120,7 @@ The lecture starts from a crystal, whose atoms are stacked as oranges are: a tri
 """
 
 nbCode:
-  import nimarray
+  import narry
   let rows = arange(1, 6)              # ⍳5
   echo sum(rows)                       # +/⍳5
   echo cumulativeSum(rows)             # +\⍳5
@@ -137,7 +137,7 @@ nbFigure "The lecture's second figure. The dark tiles are the triangle, with row
 nbText: &"""
 ## The same line, other signs
 
-These are {count(sameLine)} of the {everyExample.len}; the last waits for the next section. In each row the first line is Iverson's, the second is nimarray's, and
+These are {count(sameLine)} of the {everyExample.len}; the last waits for the next section. In each row the first line is Iverson's, the second is narry's, and
 under them is what they are given and what both answer.
 """
 lines({sameLine}, @["sumsOfSubsets"])
@@ -146,7 +146,7 @@ nbText: """
 The line about `p` and `q` appears three times on purpose. If `p` holds prices and `q` quantities, `p+.×q` is
 the bill. If `p` holds the primes 2, 3, 5 and `q` how many times each is used, `p×.*q` is the number they
 build. If they are the two halves of each road, `p⌊.+q` is the shortest road. In APL it is one idea, an *inner
-product*, with two functions to choose. In nimarray they are `sum(p * q)`, `prod(p ^ q)` and `min(p + q)`: for lists,
+product*, with two functions to choose. In narry they are `sum(p * q)`, `prod(p ^ q)` and `min(p + q)`: for lists,
 nothing is lost.
 
 The paper of 1967 has a few more, without an answer printed. The first asks whether an operation, given
@@ -157,7 +157,7 @@ const of1967 = [("^/^/^/t[t;]=t[;t]", "isAssociative", "is `t` the table of an a
                 ("(0=4|u)/u", "multiplesOfFour", "the multiples of four"),
                 ("(m[;1]=⌈/m[;1])/[1]m", "largestFirst", "the rows that start with the largest number"),
                 ("+/c×x*¯1+⍳⍴c", "polynomial", "a polynomial with coefficients `c`")]
-nbText: "| in APL, and in nimarray | what it does |\n|---|---|\n" &
+nbText: "| in APL, and in narry | what it does |\n|---|---|\n" &
   of1967.mapIt("| " & cell(it[0]) & "<br>" & cell(body(it[1])[0]) & " | " & it[2] & " |").join("\n")
 
 nbCode:
@@ -166,7 +166,7 @@ nbCode:
   echo all(clock[clock, _] == clock[_, clock]), " ", all(back[back, _] == back[_, back])
 
 nbNote("""
-`t[t, _]` puts a table between the brackets of a table, and answers an array of 5 by 5 by 5. nimarray learned to do it
+`t[t, _]` puts a table between the brackets of a table, and answers an array of 5 by 5 by 5. narry learned to do it
 [this week](../a-write-that-is-not-lost/), and this line is 59 years old.
 """, nkReference, "An array between the brackets")
 
@@ -174,7 +174,7 @@ nbText: &"""
 ## One more idea: a table of every pair
 
 `∘.×` is what the lecture calls an *outer product*: every item of one list with every item of the other. Any function
-can take the place of `×`. In nimarray a list becomes a column with `[_, newaxis]`, and
+can take the place of `×`. In narry a list becomes a column with `[_, newaxis]`, and
 [broadcasting](../../guide/) fills the table. Four of the {count(everyPair)} programs of this kind:
 """
 lines({everyPair}, @["coefficients", "polynomials", "productsOfSubsets"])
@@ -208,7 +208,7 @@ results that have as many `x`. "In all eight ways" is the table above. Iverson's
 ((0,⍳⍴r)∘.=+⌿~m)+.×(-r)×.*m←T ⍴r
 ```
 
-And in nimarray, with the two halves on lines of their own:
+And in narry, with the two halves on lines of their own:
 """ & code("coefficients") & """
 """
 
@@ -235,12 +235,12 @@ const roads = [("<\\b", "only the first 1 of `b`", "a running *anything*: it has
                ("j∘.!j", "Pascal's triangle", "factorials and binomials", "", "build it column by column"),
                ("(∨⌿<\\a∘.=a)/a", "the different items", "the items in the order they came: `uniqueValues` sorts them", "nub", ""),
                ("3 3⍴1 0 0 0", "a list repeated until it fills the shape", "a `reshape` that repeats", "", "`eye(3)` here, `tile` in general")]
-nbText: "| in APL | in nimarray |\n|---|---|\n" & roads.mapIt("| " & cell(it[0]) & "<br>" & it[1] & " | It lacks " & it[2] &
+nbText: "| in APL | in narry |\n|---|---|\n" & roads.mapIt("| " & cell(it[0]) & "<br>" & it[1] & " | It lacks " & it[2] &
   ". Our road:<br>" & (if it[3].len > 0: cell(body(it[3])[0]) else: it[4]) & " |").join("\n")
 
 nbText: """
 The first three are one difference. In APL `/`, `\` and `.` are *operators*: they take a function and give a new
-one, so with twenty functions there are hundreds of inner products. The Array API standard, and nimarray with
+one, so with twenty functions there are hundreds of inner products. The Array API standard, and narry with
 it, names the few that people use. The road through broadcasting always exists, and it has a price: the
 shortest roads between 100 towns first build a table of 100 by 100 by 100, a million numbers, to keep ten
 thousand.
@@ -268,7 +268,7 @@ let (aplWords, nimWords) = block:
     n += p.nim
   (a, n)
 
-nbSvg(lengthChart(pairs), &"The {pairs.len} programs that keep Iverson's idea. Read a row as: this many words in APL (square), this many in nimarray (disc). When the two are close, only the signs changed. All together: {aplWords} words against {nimWords}.")
+nbSvg(lengthChart(pairs), &"The {pairs.len} programs that keep Iverson's idea. Read a row as: this many words in APL (square), this many in narry (disc). When the two are close, only the signs changed. All together: {aplWords} words against {nimWords}.")
 
 nbHowMade """
 **1. Counting.** Both programs of a pair are kept as text: Iverson's line as the lecture prints it, ours as it is in the file that runs. `words` walks through the characters and adds one when a name, a number or an operator begins:
@@ -305,12 +305,12 @@ nbCode:
 
 nbText: &"""
 And APL's lists **start from 1**. The powers of a polynomial start from 0, so the lecture writes `¯1+⍳⍴c` again and
-again: {counts["from_zero"].getInt} times, of the {counts["lists"].getInt} times it writes `⍳` at all. In nimarray that is `arange(c.size)`. The
+again: {counts["from_zero"].getInt} times, of the {counts["lists"].getInt} times it writes `⍳` at all. In narry that is `arange(c.size)`. The
 oranges pay for it: `⍳5` is `arange(1, 6)`.
 
 ## An inverse from 1967
 
-nimarray cannot invert a matrix yet: linear algebra is [the next phase](../../roadmap/). But the paper of 1967 ends
+narry cannot invert a matrix yet: linear algebra is [the next phase](../../roadmap/). But the paper of 1967 ends
 with a program that does, by Gauss and Jordan's elimination, and it needs nothing but arrays. We translated it line
 by line.
 """
@@ -370,7 +370,7 @@ The chart is a line for each guess. The highest and the lowest number of all tur
 
 nbText: """
 The lecture prints `7 5 2 3`. We expected to sort our answer before comparing, since the order of the roots means nothing. There was
-no need: the same guesses walk the same way, and nimarray ends with 7, 5, 2, 3 too.
+no need: the same guesses walk the same way, and narry ends with 7, 5, 2, 3 too.
 
 ## Three places that do not add up
 
@@ -429,7 +429,7 @@ the report of 1967 in print.
 - Everything ran on the reference backend, not on the tape that records.
 - The words in the chart are our own measure, and a rough one.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are carried out or filed:
 
@@ -446,9 +446,9 @@ Nothing changes in `src/`. The lessons are carried out or filed:
 Two side quests are proposed:
 
 - **Proofs that run.** Section 4 of the lecture proves identities step by step, and every step can be run. Check them all on
-  random arrays: a new kind of test for nimarray, which needs no answers from NumPy. It takes the free place of the short list.
+  random arrays: a new kind of test for narry, which needs no answers from NumPy. It takes the free place of the short list.
 - **Graphs in a matrix.** The lecture stores a graph as a table of zeros and ones, and finds what is reachable, and a tree that spans
-  it, in a line or three. With nimarray, and drawn.
+  it, in a line or three. With narry, and drawn.
 
 ## Sources
 

@@ -1,4 +1,4 @@
-## User guide, docs/guide/index.html: where someone who wants to use nimarray starts. Kept up
+## User guide, docs/guide/index.html: where someone who wants to use narry starts. Kept up
 ## to date: a pull request that changes the public interface changes this page and the
 ## examples in `guide/` (AGENTS.md, The user guide). The examples are not run here:
 ## `nim r tools/guide.nim` runs each on Nim, on JavaScript and on Nimony and compares what it
@@ -7,8 +7,8 @@
 import std/[json, os, strformat, strutils, tables]
 import nimib
 import blocks
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 import ../tools/guide
 
 let files = guideFiles()
@@ -16,10 +16,10 @@ let examples = guideExamples()
 var sharedOf: Table[string, string]
 for f in files:
   # the first example shown of a file starts with what its examples share: the imports a
-  # reader has not seen yet (every program starts with `import nimarray`; the first says so)
+  # reader has not seen yet (every program starts with `import narry`; the first says so)
   var lines: seq[string]
   for line in f.imports:
-    if line != "import nimarray" or f.name == "start": lines.add line
+    if line != "import narry" or f.name == "start": lines.add line
   if f.shared.len > 0:
     if lines.len > 0: lines.add ""
     lines.add f.shared
@@ -37,7 +37,7 @@ template say(text: string) =
 template figure(caption: string, body: untyped) =
   ## A drawing with its code above it; the twin has the code and the caption.
   nbFigure(caption, body)
-  twin.add "```nim\nimport nimarray/draw\n" & getCode(body).strip & "\n```\n\nThe call above returns SVG text. " & caption & "\n\n"
+  twin.add "```nim\nimport narry/draw\n" & getCode(body).strip & "\n```\n\nThe call above returns SVG text. " & caption & "\n\n"
 
 template example(id: string) =
   ## An example of `guide/`, by its name: its code and what it prints. The first example
@@ -54,15 +54,15 @@ template example(id: string) =
 
 let words = parseFile(docsDir / "devlog" / "data" / "the_first_arrays" / "words.json")["words"]
 let nExamples = examples.len
-# the formulas of the collection: those written with nimarray and those that wait for something
+# the formulas of the collection: those written with narry and those that wait for something
 let nFormulas = parseFile(docsDir.parentDir / "formulas" / "formulas.json")["formulas"].len
 
 nbInit
 nb.doc.filename = docsDir / "guide" / "index.html"
-nb.usePage(section = "User guide", cadence = "kept up to date", title = "User guide · nimarray", homeHref = "../", markdown = "index.md",
-           description = "How to use nimarray: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is.")
+nb.usePage(section = "User guide", cadence = "kept up to date", title = "User guide · narry", homeHref = "../", markdown = "index.md",
+           description = "How to use narry: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is.")
 
-nbTitle "User guide · kept up to date", "From import nimarray to a formula", &"""
+nbTitle "User guide · kept up to date", "From import narry to a formula", &"""
 How to make an array, read it, change it and compute with it, in about fifteen minutes.
 Every example on this page ({nExamples} of them) is run on Nim 2, on JavaScript and on Nimony
 each time the library changes, and what you see under each is what it printed.
@@ -70,19 +70,19 @@ each time the library changes, and what you see under each is what it printed.
 
 nbToc
 
-twin.add &"""# nimarray: user guide
+twin.add &"""# narry: user guide
 
 How to make an array, read it, change it and compute with it. Every example here ({nExamples}
 of them) is run on Nim 2, on JavaScript and on Nimony each time the library changes, and the
-text under each is what it printed. Part of the site of nimarray: [llms.txt](../llms.txt),
-[the Reference](../api/index.md). `import nimarray` starts every example, unless it shows its own imports.
+text under each is what it printed. Part of the site of narry: [llms.txt](../llms.txt),
+[the Reference](../api/index.md). `import narry` starts every example, unless it shows its own imports.
 
-nimarray {nimarrayVersion} is early work: names and syntax can still change before 1.0.
+narry {narryVersion} is early work: names and syntax can still change before 1.0.
 
 """
 
 nbNote(&"""
-nimarray {nimarrayVersion} is young: names and syntax can still change before 1.0, and this page changes with
+narry {narryVersion} is young: names and syntax can still change before 1.0, and this page changes with
 them. What it cannot do yet is listed [near the end](#not-here-yet). The
 [Reference](../api/) has every name with a small example; this page is the way in.
 """, nkWarning, "Early work")
@@ -116,11 +116,15 @@ its answer is an array too, one with no axes, which prints as a single number.
 To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-nimble install nimarray
+<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
+nimble install narry
+=======
+nimble install "https://github.com/pietroppeter/narry@#head"
+>>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 nim r hello.nim
 ```
 
-The first build takes a while, because it compiles nimarray's loops; the next ones take a second or two. They can also be
+The first build takes a while, because it compiles narry's loops; the next ones take a second or two. They can also be
 [compiled once, as a library](../backends/#the-cpu-backend-as-a-library).
 
 An array knows three things about itself besides its numbers.
@@ -359,7 +363,7 @@ this array or through any view of it, for good. Reading and computing go on as b
 example "views/locked"
 
 say """
-One element is a view as well. Here nimarray differs from NumPy on purpose: `first` below
+One element is a view as well. Here narry differs from NumPy on purpose: `first` below
 follows the table. `toInt`, `toFloat` and `toBool` take the number out.
 """
 
@@ -371,7 +375,8 @@ is made of a shape, strides and a start.
 
 ## Computing with operators
 
-An operator works item by item. A number on either side goes with every item.
+An operator works item by item. A number on either side goes with every item. Under each operator
+there is a function of the standard, which takes the same things: `a % 360` is `remainder(a, 360)`.
 """
 
 example "computing/arithmetic"
@@ -603,11 +608,18 @@ example "decompositions/eigh"
 
 say """
 **A vector may point either way.** A column of `eigenvectors` times -1 is as right as the column, and NumPy, another
-processor or the next version of nimarray may give the other one. What does not change is what the decomposition says: the
+processor or the next version of narry may give the other one. What does not change is what the decomposition says: the
 parts give the table back. So a program compares that, or the vectors without their signs:
 """
 
 example "decompositions/signs"
+
+say """
+A symmetric table whose eigenvalues are all above zero, such as a table of covariances, has a square root of a kind: `cholesky` gives the
+triangle that times itself on its side is the table. It fails for any other table, and is the quickest way to ask.
+"""
+
+example "decompositions/cholesky"
 
 say """
 `qr` writes a table as `Q`, whose columns have length one and stand at right angles, times `R`, a triangle. Here too a column
@@ -631,7 +643,77 @@ A table that is not symmetric can turn as well as stretch, and a turn has no dir
 example "decompositions/eig"
 
 say """
+## Systems of equations
+
+Two coffees and a cake cost 7, a coffee and three cakes cost 11: how much is each? `solve(A, b)` gives the `x` for which `A ∙ x` is `b`, one
+equation in each row:
+"""
+
+example "systems/solve"
+
+say """
+With a table on the right, each column is a question of its own:
+"""
+
+example "systems/many"
+
+say """
+The line that passes nearest to some points is a system too, which textbooks call the normal equations: where it starts and how steep it is.
+"""
+
+example "systems/fit"
+
+say """
+`inv` is the inverse, and `det` the determinant. To solve a system, `solve` is faster than `inv(A) ∙ b`, and loses fewer digits. The determinant of a large
+table is soon too small or too large for a float, and `slogdet` gives its sign and its logarithm:
+"""
+
+example "systems/det"
+
+say """
+When one table meets many right sides, one after the other, most of the work of `solve` can be done once. For a symmetric positive table, keep its `cholesky` and
+hand it to `choSolve`. Here the first two bills could not wait for the third:
+"""
+
+example "systems/factor"
+
+say """
+`choSolve` solves two triangles, and `solveTriangular(L, b)` solves one. Both read the lower half of the table, as `cholesky` gives it, or the upper one with
+`upper = true`. The Array API standard has neither: the names are SciPy's, whose `solve_triangular` reads the *upper* half when nothing is said.
+"""
+
+say """
+**A table without an inverse** makes `solve` and `inv` fail. But a rounding on the way can leave a very small number where a zero should be, and then
+they answer, with numbers that mean nothing. NumPy does the same. When a table may be of that kind, ask first: `matrixRank(A)` is smaller than its side, or
+`matrixNorm(A, ord = 2) / matrixNorm(A, ord = -2)`, how many times larger an error may become, is near 1e16.
+
 These are plain Nim, the same on every backend and in a browser. The [Benchmark](../benchmark/#decompositions) has how long they take beside NumPy.
+
+## Fourier transforms
+
+A signal is a sum of waves, and `rfft` says how much of each. Here is a second of sound, two hundred numbers long: a wave that goes around 5 times, and one a third as strong
+that goes around 12 times. The size of an answer says how strong its wave is, and `rfftfreq` gives the pitch of each, in turns per second:
+"""
+
+example "fourier/two waves"
+
+say """
+`irfft` is the way back, and it needs the length of the signal when that is odd. Between the two, a program can change the waves: this takes away
+the fast one.
+"""
+
+example "fourier/back"
+
+say """
+The names are the standard's: `rfft` and `irfft` are for real signals, `fft` and `ifft` for complex ones (`fft` also takes a real one, and gives
+the mirrored half too). The signals are along the last axis, or `axis`; every other axis is many signals, transformed in one call:
+"""
+
+example "fourier/many"
+
+say """
+`fftn` and its siblings transform along several axes, such as the two of a picture, and `fftshift` puts pitch zero in the middle, the way such pictures are drawn. Any length is fast, a
+prime one too, though a product of 2, 3 and 5 is fastest: `n` fills a signal with zeros up to one. The last digits are not NumPy's; the distance is a few roundings of the largest number.
 
 ## What an array holds: dtypes
 
@@ -669,6 +751,8 @@ say """
 Whole numbers divided by whole numbers with `/` give floats, `float64` whatever their size, as
 in NumPy. `//` stays in whole numbers. The functions that need a float, such as `sqrt` and
 `exp`, refuse whole numbers: convert them first with `astype`.
+narry's `sqrt` and `exp` take arrays. For a plain number, `sqrt(2.0)`, write
+`import std/math` beside `import narry`: the two live together.
 """
 
 example "dtypes/division"
@@ -759,7 +843,7 @@ example "failing/ask"
 say """
 ## Random numbers
 
-A program that learns from data shuffles it, splits it, starts from random weights. nimarray
+A program that learns from data shuffles it, splits it, starts from random weights. narry
 draws its random numbers the way NumPy's `np.random.RandomState` does: the same seed gives
 the same numbers as in Python, so a result can be compared with scikit-learn's, number by
 number. A generator is made with a seed, and every draw is a call on it. Each call moves it
@@ -825,14 +909,14 @@ the guesses are on the right side for every point.
 example "formula/predict"
 
 say &"""
-The repository keeps [{nFormulas} real formulas](https://github.com/pietroppeter/nimarray/blob/main/formulas/formulas.nim)
+The repository keeps [{nFormulas} real formulas](https://github.com/pietroppeter/narry/blob/main/formulas/formulas.nim)
 from scikit-learn, SciPy and textbooks, each checked against NumPy's value; the post
 [How array formulas are written](../devlog/how-array-formulas-are-written/) shows them
 beside NumPy's.
 
 ## Looking at an array
 
-`echo` prints the numbers. The module `nimarray/draw`, imported apart, shows more: `drawText`
+`echo` prints the numbers. The module `narry/draw`, imported apart, shows more: `drawText`
 writes an array with its shape, dtype and backend, for a terminal.
 """
 
@@ -852,7 +936,7 @@ the options.
 
 ## The syntax, and why
 
-nimarray follows two rules. Do what a Python user knows, because the formulas, the books and
+narry follows two rules. Do what a Python user knows, because the formulas, the books and
 the answers online are written for NumPy. But where Nim already has a way to write something
 and a meaning for it, use Nim's, because an array should behave like the rest of the
 language it lives in. Each choice below is one of the two, with its reason.
@@ -956,7 +1040,7 @@ range between the brackets: what they give can be written to.
 `diagonal(A)` is a view, like a row or a transpose: in memory a diagonal is already there, one
 step down and one to the right each time. So `diagonal(A) += 0.1` changes `A`, and
 `diagonal(A)[_] = 0` empties its diagonal. NumPy's `diagonal` is read-only, for the sake of programs written
-when it was a copy, and its own documentation says that a future release will let it be written. nimarray has no such programs,
+when it was a copy, and its own documentation says that a future release will let it be written. narry has no such programs,
 and a view that refuses to be written would be the only one
 ([decision 0095](../decisions/#0095-a-diagonal-is-a-view-and-is-written-through)).
 
@@ -964,13 +1048,13 @@ and a view that refuses to be written would be the only one
 
 What a mask or a list of positions picks can lie anywhere in memory, so it cannot be a view: it
 is a copy, as in NumPy. Python still makes `a[mask] += 1` change `a`, because the language
-turns that line into a read, an addition and a write. Nim does not, so nimarray's `+=` looks at
+turns that line into a read, an addition and a write. Nim does not, so narry's `+=` looks at
 its left side when the program is compiled, and writes the part back. What cannot be written
 back fails: `a[mask][0] = 1`, which NumPy accepts and forgets, is an error here.
 
 `P[rows, cols]` with two lists means pairs in NumPy and in the Array API standard, and a block in
 Julia, R and MATLAB. Pietro expected the block. Whoever is wrong gets other numbers and no error, so
-nimarray gives neither: the two meanings are `P.pointsAt(rows, cols)` and `P.blockAt(rows, cols)`, and
+narry gives neither: the two meanings are `P.pointsAt(rows, cols)` and `P.blockAt(rows, cols)`, and
 the brackets refuse two lists. In his words: "where there was little clarity we go with more clarity.
 We can always allow the bracket notation later." It is a departure from the standard, on purpose.
 
@@ -983,7 +1067,7 @@ Nim has no way to write `P.pointsAt(rows, cols) = x`, so the write is a call wit
 
 ### A list is written in plain brackets
 
-`[1.0, 2.0]` is an array of fixed length in Nim, and `@[1.0, 2.0]` a `seq`. Wherever nimarray takes a
+`[1.0, 2.0]` is an array of fixed length in Nim, and `@[1.0, 2.0]` a `seq`. Wherever narry takes a
 list (numbers, a shape, several axes) it takes both. A list whose rows are of different lengths can only be written with
 `@`, and fails when the program runs.
 
@@ -1012,7 +1096,7 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 
 ## Coming from NumPy
 
-| NumPy | nimarray |
+| NumPy | narry |
 |---|---|
 | `a[0:2]` | `a[0 .. 1]` or `a[0 ..< 2]` |
 | `a[-1]` | `a[^1]` |
@@ -1033,6 +1117,11 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `np.fill_diagonal(A, 0)`, `A.flat[::n + 1] += 0.1` | `diagonal(A)[_] = 0`, `diagonal(A) += 0.1`: the diagonal is written through |
 | `np.linalg.norm(v)`, `np.linalg.norm(A, 1)` | `vectorNorm(v)`, `matrixNorm(A, ord = 1)` |
 | `np.linalg.matrix_power(A, 3)` | `matrixPower(A, 3)` |
+| `np.fft.fft(x)`, `np.fft.rfft(x, n=512)` | `fft(x)`, `rfft(x, n = 512)` |
+| `np.fft.fftn(x, s=(8, 8), axes=(0, 1))` | `fftn(x, axes = [0, 1], s = [8, 8])` |
+| `np.linalg.solve(A, b)`, `np.linalg.inv(A)` | `solve(A, b)`, `inv(A)` |
+| `scipy.linalg.solve_triangular(L, b, lower=True)` | `solveTriangular(L, b)` |
+| `scipy.linalg.cho_solve((L, True), b)` | `choSolve(L, b)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
 | `(a > 1) & (a < 4)` | `a > 1 and a < 4` |
@@ -1066,8 +1155,6 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- The rest of linear algebra: `solve`, `inv`, `det`, `cholesky`.
-- Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
   95 in 100 of scikit-learn's.
@@ -1102,8 +1189,8 @@ example "nimony/program"
 
 say """
 Nimony does not look where nimble installs, so it needs a copy of the repository
-(`git clone https://github.com/pietroppeter/nimarray`) and its path: `nimony c -r --path:nimarray/src hello.nim`. A program that would rather stop
-at the first failure than mark its procedures is built with `-d:nimarrayStop`. A module with many
+(`git clone https://github.com/pietroppeter/narry`) and its path: `nimony c -r --path:narry/src hello.nim`. A program that would rather stop
+at the first failure than mark its procedures is built with `-d:narryStop`. A module with many
 procedures can say it once: `{.push raises: ArrayError.}` after its imports marks every procedure under it, until `{.pop.}`. The page
 [Nim 2 and Nimony](../two-compilers/) keeps every difference found between the two.
 
@@ -1162,7 +1249,7 @@ say """
 ## Where to go next
 
 - [Reference](../api/): every name, with its signature and a small example.
-- [Coverage map](../coverage/): every function of the standard, and where nimarray stands on it.
+- [Coverage map](../coverage/): every function of the standard, and where narry stands on it.
 - [Devlog](../devlog/): how each piece was built, and why.
 - [Decisions](../decisions/): every choice a later session could make another way.
 """

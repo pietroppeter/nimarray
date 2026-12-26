@@ -1,10 +1,10 @@
-## The Arraymancer backend (`src/nimarray/backends/arraymancer.nim`), beside the suite: an array and a tensor on the
+## The Arraymancer backend (`src/narry/backends/arraymancer.nim`), beside the suite: an array and a tensor on the
 ## same numbers, both ways, and an array the program made with Arraymancer. `nim.cfg` here has the flags.
 import std/math
-import nimarray
-import nimarray/backends/arraymancer
+import narry
+import narry/backends/arraymancer
 import arraymancer/tensor
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 template fails(expression: untyped): bool =
   var stopped = false

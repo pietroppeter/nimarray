@@ -1,10 +1,10 @@
 ## Draws an array of counts as a picture: one square for a point, pale when it left early,
 ## dark when it left late, in the page's main colour when it has not left. It is SVG text and
-## names no colour but the page's own, so it follows light and dark. nimarray's `draw` shows
+## names no colour but the page's own, so it follows light and dark. narry's `draw` shows
 ## the numbers of a small array in tiles; this one is for twenty thousand points without
 ## numbers, and runs of equal squares become one piece of a path.
 import std/strutils
-import nimarray
+import narry
 
 const
   shades = 11

@@ -3,18 +3,18 @@
 import std/[strutils, strformat, json, os]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/difftest
 import ../../reference/chains
-import nimarray/draw
+import narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/backends/cpu.nim", "The backend itself, whole, as it is today (the post quotes it as it was on 24 December 2026).")
+nb.builtWith("src/narry/backends/cpu.nim", "The backend itself, whole, as it is today (the post quotes it as it was on 24 December 2026).")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added the cases of broadcasting and of the views.")
 nb.builtWith("tools/chains.py", "Asks NumPy for the shape, strides, offset and sharing of 1096 chains of views.")
 nb.builtWith("tools/conformance.nim")
-nb.builtWith("src/nimarray/draw.nim", "The drawing module of the library, which draws the arrays of this post since the step *A standard way to draw an array*.")
+nb.builtWith("src/narry/draw.nim", "The drawing module of the library, which draws the arrays of this post since the step *A standard way to draw an array*.")
 
 let here = docsDir / "devlog" / "data" / "the_reference_cpu_backend"
 let measured = parseFile(here / "measured.json")
@@ -43,7 +43,7 @@ proc picture(view: Array; memory: seq[int]): string =
   draw(view, memory = true, notes = true, style = false)
 
 nbText: &"""
-The step [One array, two backends](../one-array-two-backends/) left nimarray with one array
+The step [One array, two backends](../one-array-two-backends/) left narry with one array
 type and two toy backends. The one that computed held its numbers in the library's exchange
 format, could not share them, and knew nothing of views. This step replaces it with the
 **reference CPU backend**: the implementation every other backend will be measured against.
@@ -126,7 +126,7 @@ Nothing in these pictures is typed: the library's `draw` reads the shape, the st
 """
 
 nbText: """
-The whole backend is in one file, `src/nimarray/backends/cpu.nim` (it is folded at the end of
+The whole backend is in one file, `src/narry/backends/cpu.nim` (it is folded at the end of
 this page). These are its two types:
 
 ```nim
@@ -200,7 +200,7 @@ nbCode:
 nbText: """
 ## Strides count items
 
-NumPy counts strides in bytes: its `a` above has strides `(32, 8)`. nimarray counts them in
+NumPy counts strides in bytes: its `a` above has strides `(32, 8)`. narry counts them in
 **items**: `(4, 1)`, whatever the dtype. The reason is the buffer: a seq is indexed by item,
 and there are no bytes to count. The side quest
 [Pictures of an array](../pictures-of-an-array/) left this choice to this step, and it is
@@ -312,7 +312,7 @@ A reshape keeps the items in reading order and changes the shape. Often new stri
 the same buffer that way; sometimes none can (after a transposition, the reading order is no
 longer the buffer's order), and then the numbers must be copied. NumPy has an exact rule for
 which, and the side quest *Pictures of an array* had already ported it and checked it. This
-step moved it into the library (`src/nimarray/reshaping.nim`, a port of a part of NumPy's
+step moved it into the library (`src/narry/reshaping.nim`, a port of a part of NumPy's
 `shape.c`, with its header and its line in `NOTICE`) and uses it:
 
 ```nim
@@ -967,7 +967,7 @@ this module, where switches are allowed.
 
 Pietro's worry, from decision 0015. `x * y + z` is two operations. Computed one after the
 other, that is two loops and a whole array in between that is thrown away. Written by hand
-it is one loop. "Two loops" is nimarray today; "one loop" is written by hand.
+it is one loop. "Two loops" is narry today; "one loop" is written by hand.
 """
 
 block:
@@ -1003,9 +1003,9 @@ a plugin attached to a type. It rewrites `let e = a * b + c` into `var e = a` fo
 loops (there are still two passes).
 
 **Could `Array` use it? Not as it is.** The rewrite starts with `var e = a` and then changes
-`e` in place. That is right for a type where assignment copies. In nimarray `e = a` *shares*
+`e` in place. That is right for a type where assignment copies. In narry `e = a` *shares*
 (decision 0014), so `e *= b` would change `a` too. Using it would need two things: in-place
-operators (`*=`, `+=`), which the standard has and nimarray has not built, and a first step
+operators (`*=`, `+=`), which the standard has and narry has not built, and a first step
 that copies. And it is Nimony only, so it would be a compatibility piece, with the plain way
 as the default. Measuring what it saves belongs to the side quest above, not to this step.
 """, nkNim, "Nimony's avoidtemps")
@@ -1050,7 +1050,7 @@ on the page [Decisions](../../decisions/), and the pull request of this step car
 """, nkQuestion, "For Pietro: decisions 0021, 0022 and 0023")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 - The toy backend is gone. `bkCpu` is the default backend and the reference; `bkTape` stays
   as the second backend, and both pass one conformance test: {cpuTally.casesCompared} and
@@ -1078,7 +1078,7 @@ nbText: &"""
   `tools/chains.py` ask it, and their answers are in `reference/`.
 - NumPy's rule for a reshape without a copy:
   [`numpy/_core/src/multiarray/shape.c`](https://github.com/numpy/numpy/blob/main/numpy/_core/src/multiarray/shape.c)
-  (`_attempt_nocopy_reshape`), BSD-3-Clause, ported in `src/nimarray/reshaping.nim`.
+  (`_attempt_nocopy_reshape`), BSD-3-Clause, ported in `src/narry/reshaping.nim`.
 - The [Array API standard, 2025.12](https://data-apis.org/array-api/2025.12/): broadcasting,
   `reshape` and its `copy`, `permute_dims`, `flip`, `broadcast_to`, `matrix_transpose`, and
   the rule for a Python scalar beside an array.

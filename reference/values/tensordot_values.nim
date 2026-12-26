@@ -1,7 +1,7 @@
 ## NumPy's values for `tensordot`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const tensordotCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function tensordot
 case int8/whole/3x4+3x4/2

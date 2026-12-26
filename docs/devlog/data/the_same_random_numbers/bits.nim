@@ -8,10 +8,10 @@
 ##     (cd $D && nimony c -r --path:$PWD/../../../../src --path:$PWD/../../../../tools bits.nim) > nimony.txt
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 import referee
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 const n = 100000
 

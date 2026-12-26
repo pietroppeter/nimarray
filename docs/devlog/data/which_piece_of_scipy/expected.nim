@@ -1,7 +1,7 @@
 ## SciPy's answers for check.nim: written by oracle.py, do not edit. The referee's format (tools/referee.nim).
 const scipyVersion* = "1.18.1"
 const expectedCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function pieces
 case cubic/success

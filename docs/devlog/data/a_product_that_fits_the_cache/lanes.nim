@@ -4,7 +4,7 @@
 ## a kernel is for, and the program asks the one it runs on before calling it (`runs`). No flag is needed for that.
 ## Built with `-ffp-contract=off` it rounds every product and every sum, and gives the bits of the other ways; with
 ## `-ffp-contract=fast` and `-d:fused` a product and its sum are one instruction with one rounding.
-import nimarray/compat/rows
+import narry/compat/rows
 import product
 
 {.emit: """/*INCLUDESECTION*/

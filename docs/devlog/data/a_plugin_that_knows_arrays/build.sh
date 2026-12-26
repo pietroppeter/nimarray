@@ -19,7 +19,7 @@ git -C "$root" archive $before src formulas tools/referee.nim | tar x -C "$work/
 for which in before now; do
   cd "$work/$which"
   # two lines more in the one procedure that asks for an array's memory; a number is not counted
-  python3 - src/nimarray/backends/cpu.nim <<'END'
+  python3 - src/narry/backends/cpu.nim <<'END'
 import re, sys
 path = sys.argv[1]
 text = open(path).read()
@@ -36,17 +36,17 @@ done
 # the plugin, for the modules that ask
 cp -r "$work/now" "$work/asked"
 cd "$work/asked"
-cat "$here/doors.nim" >> src/nimarray/backends/cpu.nim
-cp "$here/onepass.nim" "$here/oneloop.nim" src/nimarray/
-cp "$here/joined.nim" src/nimarray/compat/plugins/
+cat "$here/doors.nim" >> src/narry/backends/cpu.nim
+cp "$here/onepass.nim" "$here/oneloop.nim" src/narry/
+cp "$here/joined.nim" src/narry/compat/plugins/
 cp -r "$work/asked" "$work/always"
-sed -i 's/^import nimarray$/import nimarray, nimarray\/oneloop\noneLoop()/' formulas.nim bench.nim edges.nim
+sed -i 's/^import narry$/import narry, narry\/oneloop\noneLoop()/' formulas.nim bench.nim edges.nim
 
 # the plugin, for everybody: `Array` carries it, but in the copy of the library inside the plugin
 cd "$work/always"
-cp "$here/always.nim" src/nimarray/compat/plugins/
-sed -i 's/ brackets, random\]/ brackets, random, onepass, oneloop]/' src/nimarray.nim
-python3 - src/nimarray/compat/backendsbody.nim <<'END'
+cp "$here/always.nim" src/narry/compat/plugins/
+sed -i 's/ brackets, random\]/ brackets, random, onepass, oneloop]/' src/narry.nim
+python3 - src/narry/compat/backendsbody.nim <<'END'
 import sys
 path = sys.argv[1]
 text = open(path).read()
@@ -57,7 +57,7 @@ while i < total:
   fields.add filled("of $K: $f: $T", nth(list, i), 6)
   i = i + 1
 code.add "\nwhen defined(nimony) and not defined(nimonyPlugin):\n" &
-  "  type Array* {.plugin: \"nimarray/compat/plugins/always\".}" & fields & "else:\n  type Array*" & fields
+  "  type Array* {.plugin: \"narry/compat/plugins/always\".}" & fields & "else:\n  type Array*" & fields
 
 '''
 open(path, "w").write(text[:start] + carried + text[end:])

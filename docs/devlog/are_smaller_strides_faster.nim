@@ -98,7 +98,7 @@ nbNote(&"""
 - **A line is fetched whole.** In a block of 128 MB, reading every eighth item takes
   nearly as long as reading every second one ({ns(sameBlockMs(8))} and {ns(sameBlockMs(2))} ms):
   both fetch every line of memory.
-- **nimarray already walks a sum the short way**, as NumPy does: the sum of a transposed
+- **narry already walks a sum the short way**, as NumPy does: the sum of a transposed
   array costs what the sum of the array costs. **It does not for `+`**: adding two
   transposed arrays takes {times(lib(libC, 4000, "add_transposed"), lib(libC, 4000, "add"))} times
   what adding the two arrays takes, where NumPy takes the same. That is now on the roadmap.
@@ -464,7 +464,7 @@ block:
   nbText: &"""
 ## In a browser
 
-nimarray's reference implementation also runs in a web page
+narry's reference implementation also runs in a web page
 ([decision 0008](../../decisions/)), so the same
 `walks.nim` was compiled with `nim js` and run in a headless Chromium. A `seq[float]`
 compiled by `nim js` is an ordinary JavaScript `Array`; the walks were also run on a
@@ -485,15 +485,15 @@ than by rows even on small arrays, which is not the cache; why was not looked in
 """
 
 block:
-  var table = "| Side 4000 | nimarray on C | nimarray in a browser | NumPy |\n|---|---|---|---|\n"
+  var table = "| Side 4000 | narry on C | narry in a browser | NumPy |\n|---|---|---|---|\n"
   for (name, key) in [("`sum(a)`", "sum"), ("`sum(aT)`", "sum_transposed"), ("`sum(a, axis = 1)`: along the rows", "sum_axis1"),
                       ("`sum(a, axis = 0)`: down the columns", "sum_axis0"), ("`a + a`", "add"),
                       ("`aT + aT`", "add_transposed"), ("`a + aT`", "add_mixed")]:
     table.add &"| {name} | {ns(lib(libC, 4000, key))} | {ns(lib(libBrowser, 4000, key))} | {ns(lib(numpy, 4000, key))} |\n"
   nbText: &"""
-## What nimarray does
+## What narry does
 
-So far plain loops. A user of nimarray does not write the loop: the library chooses how to
+So far plain loops. A user of narry does not write the loop: the library chooses how to
 walk. Does it choose well? `aT` is the transpose of `a`: a view, the same block read with
 the two strides swapped, so its rows are the columns of memory.
 """
@@ -517,7 +517,7 @@ Nanoseconds for one item, with NumPy {numpy["target"].getStr.split(" ")[1]} aske
 - **`a + aT` is slow for everybody**, NumPy included ({ns(lib(numpy, 4000, "add_mixed"))} ns
   an item): one of the two has to be read against the grain. Only a copy of one of them in
   the other order helps, and only if it is used more than once.
-- **The sum down the columns is {times(lib(libC, 4000, "sum_axis0"), lib(libC, 4000, "sum_axis1"))} times the sum along the rows** in nimarray on C, and
+- **The sum down the columns is {times(lib(libC, 4000, "sum_axis0"), lib(libC, 4000, "sum_axis1"))} times the sum along the rows** in narry on C, and
   NumPy does both in the same time. Not the cache this time, since the walk is the same one:
   why was not looked into here.
 - In the browser `a + a` costs {ns(lib(libBrowser, 4000, "add"))} ns an item, far from the
@@ -538,7 +538,7 @@ Nanoseconds for one item, with NumPy {numpy["target"].getStr.split(" ")[1]} aske
 - No timing was taken on Nimony. Arrays too large for the third cache, and the cost of pages,
   were not measured. Only Chromium was tried, not Firefox or Safari.
 
-## What this taught nimarray
+## What this taught narry
 
 - **An elementwise operation should walk its operands as they lie when they all lie the same
   way**, as NumPy does. The measurement is here (`aT + aT`); the work is added to the step
@@ -562,7 +562,7 @@ Three side quests are proposed, added to the list of the [side quests](../../sid
   the two matrices by columns. Measure it, then multiply in tiles that fit the cache, and see
   how far three loops are from a tuned library.
 - **Which way does the answer lie?** NumPy keeps the answer of `a.T + a.T` column after
-  column. Follow one array through a chain of operations in NumPy and in nimarray and draw
+  column. Follow one array through a chain of operations in NumPy and in narry and draw
   how each result lies in memory.
 
 ## Sources

@@ -14,7 +14,7 @@
 ## - paper is marble, ink is basalt;
 ## - primary is porphyry purple, the colour of the reference: what is about the Array API
 ##   standard and NumPy, and what is being built now (it glows);
-## - secondary is blue glass, nimarray's colour: what is about Nim and Nimony, links and places;
+## - secondary is blue glass, narry's colour: what is about Nim and Nimony, links and places;
 ## - warning is gold leaf (never text), success is malachite: how a step went.
 ##
 ## Shape says the kind of thing: three tiles in a row are a place (a section heading); a row of
@@ -24,7 +24,7 @@
 ## `blocks.nim`.
 
 import std/[os, strformat, strutils, json, tables]
-from nimarray/draw import drawCss
+from narry/draw import drawCss
 when defined(singleFile): import std/base64
 
 const
@@ -284,6 +284,8 @@ pre:has(+ pre.nb-output) { border-radius: var(--sheet) var(--sheet) 0 0; }
 /* figures: they take the page's colours, and switch with it */
 figure { margin: 1.4rem 0; }
 figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-top: .6rem; }
+.figure-number { font-weight: 700; color: var(--neutral-8); text-decoration: none; margin-right: .2rem; }   /* Figure 3, in a post */
+.figure-number:hover { text-decoration: underline; }
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
 /* a drawing and, under its frame, the code that drew it (nbFigure): a code block like any other */
@@ -509,7 +511,7 @@ func scoped*(rules, scope: string): string =
 
 func arrayRules(): string =
   result = """
-/* an array drawn as tiles: the rules are the library's (drawCss, src/nimarray/draw.nim), put here
+/* an array drawn as tiles: the rules are the library's (drawCss, src/narry/draw.nim), put here
    by arrayRules; this gives its variables the tokens of the look */
 .arr { --arr-paper: var(--paper); --arr-ink: var(--ink); --arr-muted: var(--muted); --arr-line: var(--neutral-5);
   --arr-faint: var(--neutral-4); --arr-shade: var(--secondary); --arr-mark: var(--warning);
@@ -539,6 +541,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons button { min-height: 44px; padding: 0 .7rem; font: 500 .84rem var(--mono); color: var(--ink); background: var(--paper);
   border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
+<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
 .app-name { min-height: 44px; flex: 1 1 9rem; min-width: 0; box-sizing: border-box; padding: 0 .7rem; font: 500 1rem var(--display); color: var(--ink);
   background: var(--paper); border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
 .app-field { position: relative; display: flex; flex: 1 1 9rem; min-width: 0; }
@@ -546,7 +549,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-field .app-clear { position: absolute; top: 0; right: 0; width: 44px; padding: 0; font-size: 1.3rem; line-height: 1; color: var(--neutral-8); background: none; border: 0; }
 .app-name:focus { outline: 2px solid var(--secondary); outline-offset: 1px; }
 .app-name::placeholder { color: var(--muted); }
-/* a snow crystal (the post nimarray 0.1): it is night in both modes, as in a photograph */
+/* a snow crystal (the post narry 0.1): it is night in both modes, as in a photograph */
 .flake { width: 100%; max-width: 30rem; height: auto; }
 .flake .sky { fill: color-mix(in oklab, var(--photo-dark) 82%, var(--secondary)); }
 .flake .ice0 { fill: color-mix(in oklab, var(--photo-light) 50%, var(--secondary)); }
@@ -569,6 +572,12 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-flakes figcaption { margin: .2rem 0 0; font: 600 .8rem/1.3 var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app form[hidden], .app button[hidden] { display: none; }
 @media print { .snowfall { display: none; } }
+=======
+/* the keys of a telephone (the post Name that tune), and what was read wrong */
+.app-keys.app-buttons { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 260px; }
+.app-keys button { font-size: 1.1rem; }
+.app-facts u { text-decoration: none; background: var(--warning-soft); }
+>>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
 /* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */
 .arr .hdr rect { fill: var(--neutral-2); }
@@ -576,6 +585,8 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .ptr text { fill: var(--primary-text); font-size: 13px; }
 .arr .dim { opacity: .5; }
 .arr text.mark { font-size: 14px; }
+.app-slide { display: flex; align-items: center; gap: .6rem; max-width: 420px; margin: .3rem auto; font: 500 .84rem var(--display); color: var(--neutral-8); }
+.app-slide input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .app-legend { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; line-height: 1.4; }
 .app-legend li { display: flex; gap: .6rem; align-items: flex-start; }
 .app-legend svg { flex: none; }
@@ -601,7 +612,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .zero { stroke: var(--neutral-4); stroke-width: 1; }
 .arr .wave { fill: none; stroke: var(--ax); stroke-width: 1; opacity: .55; }
 .arr .dot { fill: var(--ax); }
-/* a run of the benchmark (docs/benchmarks.nim): the sea is nimarray, the purple is NumPy, grey is a tie */
+/* a run of the benchmark (docs/benchmarks.nim): the sea is narry, the purple is NumPy, grey is a tie */
 .bench .ours { fill: var(--secondary); } .bench .theirs { fill: var(--primary); } .bench .same { fill: var(--neutral-5); }
 .bench .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
 .bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
@@ -614,6 +625,37 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-crank path { stroke: var(--neutral-8); stroke-width: 9; stroke-linecap: round; }
 .app-crank g circle { fill: var(--primary); stroke: none; }
 .app-crank path + circle, .app-crank g + circle { fill: var(--primary); stroke: none; }
+/* two drums (the post Two drums that sound the same): purple is up, blue is down, a wall is ink */
+svg.drum { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.drum-skin { fill: var(--surface); stroke: none; }
+.drum-edge { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.drum-fold { fill: none; stroke: var(--neutral-5); stroke-width: 1; stroke-dasharray: 3 3; }
+.drum-old, .drum-new { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; } .drum-new { fill: color-mix(in oklab, var(--primary) 35%, var(--surface)); }
+.drum-up { fill: var(--primary); } .drum-down { fill: var(--secondary); }
+.drum-tile { fill: var(--primary); fill-opacity: 0; } .drum-tile.drum-below { fill: var(--secondary); }
+.drum-pull { stroke: var(--secondary); stroke-width: 3; }
+.drum-point { fill: var(--secondary); }
+.drum text { fill: var(--ink); font: 500 11px var(--display); }
+.drum .drum-name { font-weight: 600; font-size: 12px; }
+.drum .drum-number { font: 600 14px var(--mono); }
+.drum .drum-sum { font: 600 10.5px var(--mono); }
+.drum .drum-index { font: 600 11px var(--mono); fill: var(--paper); }
+.drum .drum-small { font-size: 10px; fill: var(--neutral-8); }
+.drum-bar { fill: var(--neutral-8); } .drum-axis { stroke: var(--neutral-6); stroke-width: 1; }
+.drum-mark { fill: none; stroke: var(--ink); stroke-width: 2; }
+.drum-hit { cursor: pointer; touch-action: manipulation; }
+.surface { stroke: var(--paper); stroke-width: .5; stroke-linejoin: round; }
+.surface-floor { fill: color-mix(in oklab, var(--secondary) 30%, var(--surface)); }
+.surface-0 { fill: color-mix(in oklab, var(--primary) 0%, var(--secondary)); }
+.surface-1 { fill: color-mix(in oklab, var(--primary) 11%, var(--secondary)); }
+.surface-2 { fill: color-mix(in oklab, var(--primary) 22%, var(--secondary)); }
+.surface-3 { fill: color-mix(in oklab, var(--primary) 33%, var(--secondary)); }
+.surface-4 { fill: color-mix(in oklab, var(--primary) 44%, var(--secondary)); }
+.surface-5 { fill: color-mix(in oklab, var(--primary) 55%, var(--secondary)); }
+.surface-6 { fill: color-mix(in oklab, var(--primary) 66%, var(--secondary)); }
+.surface-7 { fill: color-mix(in oklab, var(--primary) 77%, var(--secondary)); }
+.surface-8 { fill: color-mix(in oklab, var(--primary) 88%, var(--secondary)); }
+.surface-9 { fill: color-mix(in oklab, var(--primary) 99%, var(--secondary)); }
 /* snow crystals (the post How snow crystals grow): a round window on the night, the same in both modes, as a photograph */
 svg.snow { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
 .snow-sky { fill: var(--photo-dark); }
@@ -636,6 +678,33 @@ svg.snow { display: block; width: 100%; max-width: 560px; height: auto; margin: 
 figure.maths { margin: 1.2rem 0; }
 .maths-tex { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; font-size: .95em; }
 .maths-tex .katex-display { margin: 0; }
+/* a small floor drawn tile by tile, as hexagons or as the array it is kept in (the same post) */
+svg.floor { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.floor .tile polygon { fill: var(--paper); stroke: var(--neutral-5); stroke-width: 1; }
+.floor .tile text { fill: var(--ink); font: 500 10px var(--mono); }
+.floor .tile-near polygon { fill: var(--secondary-soft); stroke: var(--secondary); }
+.floor .tile-ice polygon { fill: var(--secondary); stroke: var(--secondary); }
+.floor .tile-ice text { fill: var(--paper); font-weight: 600; }
+.floor .tile-ghost polygon { stroke-dasharray: 3 2; }
+.floor .floor-title { fill: var(--ink); font: 600 12px var(--display); }
+.app[data-app="floor"] .tile { cursor: pointer; }
+.floor-switch { justify-content: center; }
+/* an orbit from above, a strip of sky and a row of sightings (the post A planet lost, and found) */
+svg.orbit { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.orbit text { fill: var(--ink); font: 500 11px var(--display); }
+.orbit text.soft { fill: var(--neutral-8); }
+.orbit .axis { stroke: var(--neutral-5); stroke-width: 1; }
+.orbit .grid { stroke: var(--neutral-3); stroke-width: 1; }
+.orbit .path { fill: none; stroke-width: 2; }
+.orbit .thick { stroke-width: 6; stroke-linecap: round; }
+.orbit .was { stroke: var(--neutral-6); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.orbit .ours { stroke: var(--secondary); } .orbit .his { stroke: var(--primary); } .orbit .round { stroke: var(--neutral-7); }
+.orbit .fill-ours { fill: var(--secondary); } .orbit .fill-his { fill: var(--primary); } .orbit .fill-round { fill: var(--neutral-7); }
+.orbit .fill-found { fill: var(--success); } .orbit .fill-seen { fill: var(--ink); } .orbit .fill-sun { fill: var(--warning); stroke: var(--ink); }
+.orbit .fill-moved { fill: var(--warning); stroke: var(--ink); stroke-width: 1.5; }
+.orbit .look { stroke: var(--success); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.orbit .moon { fill: var(--neutral-2); stroke: var(--neutral-6); }
+.orbit .drag { touch-action: none; cursor: ns-resize; }
 .app-sky { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
@@ -644,6 +713,14 @@ figure.maths { margin: 1.2rem 0; }
 .app-axis .app-step { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
 .app-axis .app-value { flex: 0 0 5.4rem; text-align: center; font: 500 .8rem/1.2 var(--mono); color: var(--ink); }
 .app-axis button:disabled { opacity: .35; cursor: default; }
+/* a picture painted pixel by pixel on a canvas, two of them side by side, and a slider between − and + */
+.app-greys { margin: .5rem 0; }
+.app-greys svg, .app-greys canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.app-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.app-pair .app-title { margin-top: .6rem; }
+.app-slide { flex-wrap: nowrap; align-items: center; }
+.app-slide button { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
+.app-slide input { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: var(--secondary); cursor: pointer; }
 """
   result = drawCss() & result   # the library's rules first: the page's own may add to them
 
@@ -667,7 +744,7 @@ const css* = fonts & tokens & marks & rules & lookRules & arrayRules() & filterR
   ## All the CSS of a page.
 
 const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="bead" x="3" y="3" width="12" height="12" rx="1.6"/><rect class="bead one" x="17" y="3" width="12" height="12" rx="1.6"/><rect class="bead" x="3" y="17" width="12" height="12" rx="1.6"/><rect class="bead" x="17" y="17" width="12" height="12" rx="1.6"/></svg>"""
-  ## nimarray's mark: four tiles, a 2 by 2 array, one of them in the reference's purple. The
+  ## narry's mark: four tiles, a 2 by 2 array, one of them in the reference's purple. The
   ## header puts it before the name; its colours come from the tokens.
 
 proc assetHref*(name, pageFile: string): string =

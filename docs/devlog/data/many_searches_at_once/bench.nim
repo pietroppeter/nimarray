@@ -1,6 +1,6 @@
 ## Times the four searches on C and on JavaScript: the best of a few runs, in milliseconds. measure.sh runs it.
 import std/[times, math, strutils]
-import nimarray
+import narry
 import ../../../../examples/scipy/elementwise
 
 template best(name: string; body: untyped) =
