@@ -1,0 +1,6 @@
+compile as it is 12 s, exit 0
+run as it is 39 s, exit 0
+compile with AddressSanitizer 49 s, exit 0
+run with AddressSanitizer 129 s, exit 0
+compile for valgrind 23 s, exit 0
+stopped under valgrind after 1200 s: no error of memory reported until then, in the 35th of 43 test files

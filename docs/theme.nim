@@ -712,6 +712,7 @@ svg.orbit { display: block; width: 100%; max-width: 480px; height: auto; margin:
 .orbit .moon { fill: var(--neutral-2); stroke: var(--neutral-6); }
 .orbit .drag { touch-action: none; cursor: ns-resize; }
 .app-sky { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
+.app-globe { display: block; width: 100%; max-width: 440px; height: auto; aspect-ratio: 1; margin: 0 auto; touch-action: none; cursor: grab; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
 .app-axis-name { flex: 1 1 5.5rem; min-width: 0; font: 600 .84rem/1.2 var(--display); color: var(--ink); }

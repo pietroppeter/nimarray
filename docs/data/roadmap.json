@@ -1303,6 +1303,17 @@
           "pr": 297
         },
         {
+          "id": "memory-checker",
+          "kind": "tooling",
+          "title": "A tool that looks for errors of memory",
+          "what": "Proposed by Pietro (26 December 2026): check narry with lengi, an interpreter that watches every access to memory, and tell how it works and what else would have found what it found. Its first find is a leak on Nim 2, fixed in pull request 309.",
+          "done_when": "Every test file runs under it on both compilers, a script does it again with a pinned lengi, the rule of when to run it is written down, and the post compares it with valgrind and AddressSanitizer on the same bugs.",
+          "owner": "Check narry for memory errors",
+          "status": "done",
+          "post": "a-memory-checker",
+          "pr": 320
+        },
+        {
           "id": "gpu-first",
           "kind": "build",
           "title": "A first backend on a GPU",
@@ -1389,14 +1400,15 @@
       "order": [
         {
           "title": "Before the GPU",
-          "why": "Three things that would each stop the first backend: a recording that forgets, an interface that takes float64 for granted, and no word on what a right answer is. The research on WebAssembly is Pietro's question and waits for nothing.",
+          "why": "Three things that would each stop the first backend: a recording that forgets, an interface that takes float64 for granted, and no word on what a right answer is. The research on WebAssembly is Pietro's question and waits for nothing. The memory checker is his find too.",
           "steps": [
             "plan-5",
             "gpu-research",
             "recording-remembers",
             "no-64-bits",
             "float32-answers",
-            "wasm-backend-research"
+            "wasm-backend-research",
+            "memory-checker"
           ],
           "side": [
             "side-three-arrays",
@@ -2579,6 +2591,15 @@
         "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2020: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
         "done_when": "The post ships, the reader builds a town by pressing, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
         "status": "planned"
+      },
+      {
+        "id": "side-snow-globe",
+        "kind": "side",
+        "title": "What happens in a snow globe",
+        "what": "Asked by Pietro (26 December 2026), who shook a first globe on a phone and found it a little jerky, and without real gravity. How snow moves in a ball of water: why a flake falls at one speed, why pushing a full globe in a straight line hardly stirs it and a twist does, how the water comes to rest, and how snow piles up on whichever side is down. A globe computed with narry that feels how the phone is held, turned and shaken, and what makes its motion smooth.",
+        "done_when": "The post ships, the snow falls where the phone says down is and a shake or a twist stirs it, what the water does is checked against formulas that are known, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "owner": "Make snow globe gravity feel real",
+        "status": "done", "beside": "5", "post": "what-happens-in-a-snow-globe", "pr": "315"
       }
     ]
   }

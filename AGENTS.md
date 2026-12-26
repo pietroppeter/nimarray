@@ -106,7 +106,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   better than one already in the pool, and **the list is cleaned up at the plan and at the milestone of each phase**: alike quests are merged, answered ones dropped, and one that the clean-ups of two different phases
   passed over leaves (Pietro, 26 December 2026). What leaves goes to `docs/data/side_quests_gone.json`, with its reason.
 - **A release** (decision 0077): bump `narry.nimble`, `src/narry/version.nim` and `tests/test_version.nim`, add the
-  section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
+  section of `CHANGELOG.md`, run `nim r tools/installcheck.nim` and `sh tools/lengi.sh`, and merge. `vX.Y.Z` is tagged on a green
   `main` when Pietro says so.
 - **A thread's title follows its goal** (Pietro asked, 26 December 2026): it changes when the goal does, not at every step. A step keeps
   the `owner` it was claimed with, so the title a thread had before goes in the `was` column of `docs/devlog/data/what_two_releases_took/sessions.tsv`.
@@ -344,6 +344,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   post's `measure.sh`: its page fails to build when a shape is slower than the plain loop. `setWideLanes(0)` gives the plain loops in a test or a measurement.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,
   `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
+- **Errors of memory are looked for with lengi** (the post *A memory checker, and the bytes a failure kept*): `sh tools/lengi.sh` runs every test file under it, on Nim 2, on Nimony, and the library as C uses it.
+  Run it before a release and after a change to code that handles memory (`numbers.nim`, `rows.nim`, `owners.nim`, `capi.nim`, `linked.nim`, a walk or a view), first on the files that touch it: `sh tools/lengi.sh nim reuse views`. An `ERROR`
+  is a bug to fix, not to mark. The script holds lengi's commit: read what changed in lengi before moving it. On Nimony no other tool sees inside the allocator.
+- **A call that can fail has a line of its own**, never between the brackets of a `ref object`'s constructor: `let made = f()`, then `Array(cpu: made)`. Nim 2 loses the new object when `f` fails.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
 - **A change to a loop that others share runs the whole benchmark**, on C and in JavaScript (`tools/bench/bench.nim`, each group on the version before and after), before its post is written. The tests cannot see it: the answers are the same (the look back at phase 4: `-a` became three times slower that way,
@@ -806,7 +810,7 @@ tests/test_wide.nim     the product in blocks gives the bits of the plain loops,
 tests/test_float32.nim  every elementwise function in float32, on every backend, within the limits of decision 0117
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/gpu/              the module that lists the GPU backend, and its own test: when it waits, what becomes of its memory
-tests/library/          a C program that uses the library
+tests/library/          a C program that uses the library, and checked.nim, the same for lengi
 tests/outside/          two backends that live outside src/ (tally.nim; half.nim, with no number of 64 bits) and the module that lists them
 tests/test_half_the_digits.nim  float32 in, float32 out in the examples; the default dtypes of each backend
 reference/PIN           what narry is measured against
@@ -830,6 +834,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   fits.py               asks scikit-learn and SciPy for whole programs, writes reference/scikit_learn/ and reference/scipy/ (uv)
   library.nim           builds the static library; checks that narry.h agrees with it
   librarytest.sh        uses the library from C, Nim and Nimony
+  lengi.sh              runs the tests under lengi, which looks for errors of memory
   decompositions.py     asks NumPy for the decompositions of hard tables, writes reference/decompositions/ (uv)
   decompositions.nim    judges a decomposition by what it must satisfy, on the three targets
   referee.nim           reads the values and compares, on the three targets

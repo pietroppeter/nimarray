@@ -1,0 +1,161 @@
+{
+ "about": "Bugs planted in narry's CPU backend, and what each tool said on the same three test files. Written by planted.py.",
+ "bugs": [
+  {
+   "name": "none",
+   "what": "Nothing is changed",
+   "tools": {
+    "the tests alone": {
+     "kind": "nothing",
+     "says": "",
+     "seconds": 0.5
+    },
+    "valgrind": {
+     "kind": "nothing",
+     "says": "",
+     "seconds": 13.1
+    },
+    "AddressSanitizer": {
+     "kind": "nothing",
+     "says": "",
+     "seconds": 1.2
+    },
+    "lengi": {
+     "kind": "nothing",
+     "says": "",
+     "seconds": 14.8
+    }
+   }
+  },
+  {
+   "name": "one-too-many",
+   "what": "A loop does one item more than there are",
+   "tools": {
+    "the tests alone": {
+     "kind": "crash",
+     "says": "SIGSEGV: Illegal storage access. (Attempt to read from nil?)",
+     "seconds": 0.0
+    },
+    "valgrind": {
+     "kind": "memory",
+     "says": "Invalid read of size 2",
+     "seconds": 1.8
+    },
+    "AddressSanitizer": {
+     "kind": "memory",
+     "says": "ERROR: AddressSanitizer: heap-buffer-overflow on",
+     "seconds": 0.6
+    },
+    "lengi": {
+     "kind": "memory",
+     "says": "lengi: error: out-of-bounds: 2-byte read at offset 24 of heap block of 24 bytes",
+     "seconds": 13.4
+    }
+   }
+  },
+  {
+   "name": "not-zeros",
+   "what": "New memory that should be zeros is not",
+   "tools": {
+    "the tests alone": {
+     "kind": "test",
+     "says": "Error: unhandled exception: tests/test_functions.nim(48, 5) `toInt(item(to(sum(table), bkCpu), newSeq[int](0))) == 21`  [AssertionDefect]",
+     "seconds": 0.0
+    },
+    "valgrind": {
+     "kind": "memory",
+     "says": "Conditional jump or move depends on uninitialised value(s)",
+     "seconds": 14.2
+    },
+    "AddressSanitizer": {
+     "kind": "test",
+     "says": "Error: unhandled exception: tests/test_functions.nim(48, 5) `toInt(item(to(sum(table), bkCpu), newSeq[int](0))) == 21`  [AssertionDefect]",
+     "seconds": 0.2
+    },
+    "lengi": {
+     "kind": "memory",
+     "says": "lengi: error: uninit-use: arithmetic uses an uninitialised value",
+     "seconds": 12.5
+    }
+   }
+  },
+  {
+   "name": "never-given-back",
+   "what": "Numbers of 8 bytes or less are never given back",
+   "tools": {
+    "the tests alone": {
+     "kind": "nothing",
+     "says": "",
+     "seconds": 0.3
+    },
+    "valgrind": {
+     "kind": "memory",
+     "says": "1 bytes in 1 blocks are definitely lost",
+     "seconds": 27.0
+    },
+    "AddressSanitizer": {
+     "kind": "memory",
+     "says": "ERROR: LeakSanitizer: detected memory leaks",
+     "seconds": 1.4
+    },
+    "lengi": {
+     "kind": "memory",
+     "says": "lengi: error: leak: heap block of 6 bytes is not reachable and was not freed; 28 more leaks of the same origin, 94 bytes in total",
+     "seconds": 10.8
+    }
+   }
+  },
+  {
+   "name": "too-early",
+   "what": "A diagonal does not say that it uses the array's numbers",
+   "tools": {
+    "the tests alone": {
+     "kind": "nothing",
+     "says": "[140627648835648, 0, 0] 0",
+     "seconds": 0.0
+    },
+    "valgrind": {
+     "kind": "memory",
+     "says": "Invalid read of size 8",
+     "seconds": 0.6
+    },
+    "AddressSanitizer": {
+     "kind": "memory",
+     "says": "ERROR: AddressSanitizer: heap-use-after-free on",
+     "seconds": 0.2
+    },
+    "lengi": {
+     "kind": "memory",
+     "says": "lengi: error: use-after-free: 8-byte read of released heap block of 72 bytes",
+     "seconds": 4.8
+    }
+   }
+  },
+  {
+   "name": "neighbour",
+   "what": "A diagonal starts one number too far",
+   "tools": {
+    "the tests alone": {
+     "kind": "test",
+     "says": "Error: unhandled exception: tests/test_linalg.nim(20, 3) `sharesMemory(diagonal(a), a) and strides(diagonal(a)) == @[5] and",
+     "seconds": 0.0
+    },
+    "valgrind": {
+     "kind": "test",
+     "says": "Error: unhandled exception: tests/test_linalg.nim(20, 3) `sharesMemory(diagonal(a), a) and strides(diagonal(a)) == @[5] and",
+     "seconds": 3.5
+    },
+    "AddressSanitizer": {
+     "kind": "test",
+     "says": "Error: unhandled exception: tests/test_linalg.nim(20, 3) `sharesMemory(diagonal(a), a) and strides(diagonal(a)) == @[5] and",
+     "seconds": 0.2
+    },
+    "lengi": {
+     "kind": "test",
+     "says": "Error: unhandled exception: tests/test_linalg.nim(20, 3) `sharesMemory(diagonal(a), a) and strides(diagonal(a)) == @[5] and",
+     "seconds": 8.0
+    }
+   }
+  }
+ ]
+}
