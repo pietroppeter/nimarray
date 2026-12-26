@@ -1,0 +1,3 @@
+Nim 2.4.4, C | tunes: ok
+Nim 2.4.4, JavaScript on Node | tunes: ok
+Nimony c50870a | tunes: ok
