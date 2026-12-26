@@ -134,9 +134,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `reference/decompositions/` (`uv run tools/decompositions.py`), and `tests/decomposition_answers.nim` has the right and wrong answers that test the judge: a mistake a solver made, and the judge missed, is added there. A solver
   divides its table by a power of two before it squares anything, and looks for a NaN first.
 - **The decompositions are plain Nim outside the backends** (decision 0097): `src/nimarray/decompositions.nim` takes the numbers out with `values`, and
-  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats; `src/nimarray/schur.nim` has `eig`'s solver, always in complex numbers. `tests/test_factors.nim` runs every hard table
+  `src/nimarray/factors.nim` (ported in part from LAPACK) works on a `Grid`, a table as one row of floats; `src/nimarray/schur.nim` has `eig`'s solver, always in complex numbers, which balances a table first. `tests/test_factors.nim` runs every hard table
   through them on every backend; `pinv` and `matrixRank`, which have one right answer, are compared with NumPy's (`reference/decompositions/pinv.nim`). A new
-  one adds its tables to `tools/decompositions.py` first. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
+  one adds its tables to `tools/decompositions.py` first. **Put back, a wrong small value passes** when the table has far larger numbers: `eig`'s tables hold their exact eigenvalues and how far a
+  rounding moves each (`exact_eigenvalues`), and a rounding is counted beside the part of the table it belongs to, never beside the whole. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
   table, or it never ends on a table whose values are all equal.
 - **Systems of equations are in `src/nimarray/systems.nim`**: `solve`, `inv`, `det`, `slogdet` and `cholesky` cut a table in halves, down to 16 columns, and what stands between
   the halves is one product (`minusProduct`), the library's own on the CPU backend. So a faster product makes them faster, and their speed is looked for there first. A new solver on triangles uses `down` and `up`. They are
@@ -707,7 +708,7 @@ src/nimarray/           the library; version.nim has the version
   factors.nim           the solvers under them, on one table (ported in part from LAPACK)
   fourier.nim           the fft extension: plain Nim, for every backend
   waves.nim             the transforms under it, on rows of floats: the passes, the chirp, the folding of a real signal
-  schur.nim             the solver of eig: an almost triangular table, the QR walk, the vectors of a triangle
+  schur.nim             the solver of eig: a balanced table, an almost triangular one, the QR walk, the vectors of a triangle
   systems.nim           systems of equations by halves: elimination with pivoting, triangles, Cholesky
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place

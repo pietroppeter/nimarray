@@ -252,17 +252,16 @@ proc general(x: Array; name: string; vectors: bool): tuple[eigenvalues, eigenvec
     var by = 1.0
     let a = tableAt(s, k, by)
     var w: seq[float] = @[]
+    var sizes: seq[float] = @[]
     var v = newGrid(0, 0, 2)
-    eigOf(a, vectors, w, v)
+    eigOf(a, vectors, w, sizes, v)
     if s.w == 1:
       # A real table has real eigenvalues, or pairs of conjugates. The walk is in complex numbers, and leaves a real one with an imaginary
-      # part of a few roundings: that dust is swept, and so is the dust of its vector, whose largest number is real already.
-      var size = 0.0
-      for number in a.at: size = size + number * number
-      let dust = 4.0 * 2.220446049250313e-16 * float(n) * sqrt(size)
+      # part of a few roundings: that dust is swept, and so is the dust of its vector, whose largest number is real already. A rounding is
+      # one of the part of the table that the value was found in, once balanced: beside the whole table a small pair would be swept too.
       var j = 0
       while j < n:
-        if abs(w[2 * j + 1]) <= dust:
+        if abs(w[2 * j + 1]) <= 4.0 * 2.220446049250313e-16 * float(n) * sizes[j]:
           w[2 * j + 1] = 0.0
           if vectors:
             var length = 0.0

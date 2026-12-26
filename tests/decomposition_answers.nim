@@ -265,3 +265,13 @@ proc wrongAnswers*(): seq[Trial] =
   timesColumn(v, 5, 2.0)
   result.add Trial(what: "a vector of length two", c: c,
                    got: @[part("eigenvalues", answer(c, "eigenvalues")), part("eigenvectors", v)], complaint: "a vector is not of length one")
+  # the same mistake in small: put back it is less than a rounding, because the table has numbers a billion billion times larger
+  c = caseOf("eig", "roots-one-to-twenty")
+  w = answer(c, "eigenvalues")
+  var smallest = 0
+  for k in 0 ..< w.shape[0]:
+    if abs(w.f[2 * k]) < abs(w.f[2 * smallest]): smallest = k
+  w.f[2 * smallest] = 0.0
+  result.add Trial(what: "a small value taken for nothing beside large numbers", c: c,
+                   got: @[part("eigenvalues", w), part("eigenvectors", answer(c, "eigenvectors"))],
+                   complaint: "a value is further away than roundings of the table take it")
