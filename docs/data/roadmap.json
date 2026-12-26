@@ -2481,6 +2481,15 @@
         "what": "Proposed by A planet lost, and found with least squares, where a square followed one wild sighting and a size did not. The rules in between (Huber's, Tukey's and others) and the people who made them. The reader drags one point away from a line and sees when each rule lets go of it, and what each pays for that when nothing is wild.",
         "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
         "status": "planned"
+      },
+      {
+        "id": "side-snow-town",
+        "kind": "side",
+        "title": "A town where every trade is an array",
+        "what": "Asked by Pietro (26 December 2026), who wants a town or a landscape made with narry, playful, that shows how many things such a library is for. A small town in the snow, made from a seed: waves make the hills, chance picks the plots, the cheapest way over the land makes the paths, one matrix product turns every house, broadcasting adds up the light of the lamps, and another product lets the reader turn it all with a finger. Each trade is a few lines of narry, with who does the same for a living.",
+        "done_when": "The post ships, the reader turns the town and asks for another one in the browser, its code runs when the page is built, and it says what it taught narry.",
+        "owner": "Build a town for the snow globe",
+        "status": "started"
       }
     ]
   }
