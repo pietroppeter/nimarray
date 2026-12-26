@@ -1,0 +1,146 @@
+{
+ "about": "What first.nim printed on GitHub's free macOS runner: milliseconds, the best of several runs, float32",
+ "machine": "Apple M1 (virtual), 3 cores",
+ "gpu": "Apple Paravirtual device",
+ "through": "Metal",
+ "hundred_waiting_each": 450.852,
+ "hundred_waiting_once": 13.196,
+ "rows": [
+  {
+   "name": "a + b",
+   "items": 10,
+   "gpu": 1.1742,
+   "gpu_with_copies": 1.9569,
+   "nimarray": 0.0002,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 10,
+   "gpu": 1.2493,
+   "gpu_with_copies": 1.7143,
+   "nimarray": 0.0005,
+   "farthest": 2.34e-07
+  },
+  {
+   "name": "a + b",
+   "items": 1000,
+   "gpu": 1.119,
+   "gpu_with_copies": 2.239,
+   "nimarray": 0.0003,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 1000,
+   "gpu": 1.1598,
+   "gpu_with_copies": 2.1374,
+   "nimarray": 0.0257,
+   "farthest": 3.57e-07
+  },
+  {
+   "name": "a + b",
+   "items": 10000,
+   "gpu": 1.6755,
+   "gpu_with_copies": 2.077,
+   "nimarray": 0.0008,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 10000,
+   "gpu": 1.305,
+   "gpu_with_copies": 1.3798,
+   "nimarray": 0.0619,
+   "farthest": 3.54e-07
+  },
+  {
+   "name": "a + b",
+   "items": 100000,
+   "gpu": 1.3137,
+   "gpu_with_copies": 1.9167,
+   "nimarray": 0.0333,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 100000,
+   "gpu": 1.4375,
+   "gpu_with_copies": 3.3826,
+   "nimarray": 0.6367,
+   "farthest": 2.7e-07
+  },
+  {
+   "name": "a + b",
+   "items": 1000000,
+   "gpu": 3.5626,
+   "gpu_with_copies": 14.6105,
+   "nimarray": 0.1658,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 1000000,
+   "gpu": 2.7848,
+   "gpu_with_copies": 13.618,
+   "nimarray": 6.6123,
+   "farthest": 2.33e-07
+  },
+  {
+   "name": "a + b",
+   "items": 10000000,
+   "gpu": 4.8655,
+   "gpu_with_copies": 68.5143,
+   "nimarray": 3.0408,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 10000000,
+   "gpu": 9.5723,
+   "gpu_with_copies": 74.7357,
+   "nimarray": 69.0465,
+   "farthest": 2.33e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 64,
+   "gpu": 1.8144,
+   "gpu_with_copies": 3.1878,
+   "nimarray": 0.0163,
+   "farthest": 2.38e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 256,
+   "gpu": 4.3776,
+   "gpu_with_copies": 3.614,
+   "nimarray": 0.8275,
+   "farthest": 2.34e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 512,
+   "gpu": 6.5312,
+   "gpu_with_copies": 9.9315,
+   "nimarray": 8.3257,
+   "farthest": 2.38e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 1024,
+   "gpu": 24.0147,
+   "gpu_with_copies": 34.6167,
+   "nimarray": 83.1661,
+   "farthest": 2.38e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 2048,
+   "gpu": 180.2815,
+   "gpu_with_copies": 208.6147,
+   "nimarray": 869.2743,
+   "farthest": 2.39e-07
+  }
+ ]
+}
