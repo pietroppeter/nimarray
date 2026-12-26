@@ -1,6 +1,7 @@
 deps/
 build/
 nimcache/
+nimcache-gpu/
 # every page is generated (docs/all.nim) and built by CI (.github/workflows/ci.yml)
 *.html
 docs/assets/site.css
@@ -16,6 +17,7 @@ tests/all
 tests/test_*
 !tests/test_*.nim
 tests/arraymancer/test_arraymancer
+tests/gpu/test_gpu
 tests/*.js
 tools/*
 !tools/*.nim

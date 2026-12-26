@@ -7,8 +7,10 @@ import std/assertions
 when defined(nimony): import std/syncio
 include narry/compat/canfail
 
-proc passes(j: Judgement; limit: float; what: string): bool =
-  result = j.worst <= limit and j.oddWrong == 0 and j.tinyLost == 0 and j.zerosWrong == 0
+proc passes(j: Judgement; limit: float; backend: Backend; op: string): bool =
+  ## What is below 1.2e-38 may be 0 on a GPU, and nowhere else.
+  let what = name(backend) & " " & op
+  result = j.worst <= limit and j.oddWrong == 0 and (j.tinyLost == 0 or computesIn32Bits(backend)) and j.zerosWrong == 0
   if not result: echo what, ": ", j.worst, " units away at ", j.at, " ", j.atToo, "; odd ", j.oddWrong, ", tiny ", j.tinyLost, ", zeros ", j.zerosWrong
 
 proc theJudge() =
@@ -33,6 +35,7 @@ proc main() {.canFail.} =
   var a, b: seq[float] = @[]
   couples(20_000, a, b)
   assert x.len > 30_000
+  var failed = 0                    # all of them are asked before the test stops: a GPU that is not here is seen only in what CI prints
   for backend in Backend:
     if not supports(uExp, dtFloat32): continue
     let xs = asarray(valuesOf(x, dtFloat32), backend)
@@ -42,7 +45,7 @@ proc main() {.canFail.} =
       let want = right(op, x)
       var j = newJudgement()
       for i in 0 ..< x.len: j.judge(got[i], want[i], x[i], 1.0)
-      assert passes(j, limit(op), name(op))
+      if not passes(j, limit(op), backend, name(op)): failed = failed + 1
     let first = asarray(valuesOf(a, dtFloat32), backend)
     let second = asarray(valuesOf(b, dtFloat32), backend)
     for op in BinaryOp:
@@ -51,7 +54,8 @@ proc main() {.canFail.} =
       let want = right(op, a, b)
       var j = newJudgement()
       for i in 0 ..< a.len: j.judge(got[i], want[i], a[i], b[i], isLoose(op))
-      assert passes(j, limit(op), name(op))
+      if not passes(j, limit(op), backend, name(op)): failed = failed + 1
+  assert failed == 0
 
 theJudge()
 when failuresCanBeCaught:

@@ -1,0 +1,7 @@
+# What copies.nim printed on a Linux with a GPU played by the processor, in milliseconds, the best of five
+to gpu | 61.623
+to cpu | 44.384
+values of cpu | 16.031
+asarray cpu | 13.971
+asarray gpu | 20.032
+values of gpu | 29.406

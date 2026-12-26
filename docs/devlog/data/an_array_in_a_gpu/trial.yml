@@ -1,0 +1,26 @@
+# The workflow that ran sizes.nim on GitHub's Mac and Linux, on 26 December 2026. It was removed after the trial: GitHub ran it from .github/workflows/.
+name: GPU sizes
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  sizes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1
+          fi
+          mkdir -p ~/.local/nim
+          case "$RUNNER_OS" in Linux) archive=linux_x64 ;; *) archive=macosx_arm64 ;; esac
+          curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-$archive.tar.xz"
+          tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
+          export PATH="$HOME/.local/nim/bin:$PATH"
+          sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:sizes docs/devlog/data/an_array_in_a_gpu/sizes.nim
+          echo "===== begin 1"; ./sizes; echo "===== begin 2"; ./sizes; echo "===== end"
