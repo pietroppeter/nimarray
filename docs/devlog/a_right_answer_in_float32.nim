@@ -25,7 +25,7 @@ for l in lines(here / "numpy.txt"):
 const nearest = ["negative", "abs", "sign", "floor", "ceil", "trunc", "round", "sqrt", "reciprocal", "add", "subtract", "multiply", "divide", "remainder", "copysign",
   "nextafter", "maximum", "minimum", "equal", "less", "less_equal"]
 proc limitOf(name: string): float = (if name in nearest: 0.5 elif name == "floor_divide": 2.0 else: 4.0)
-proc many(x: float): string = (if x >= 1e6: "1M+" elif x >= 100: insertSep($int(x + 0.5), ',') else: &"{x:.1f}")
+proc many(x: float): string = (if x >= 1e6: "1M+" elif x >= 1000: &"{x / 1000:.1f}K" elif x >= 100: $int(x + 0.5) else: &"{x:.1f}")
 proc passes(r: Run; name, whose: string): bool =
   let f = r.far[(name, whose)]
   f.worst <= limitOf(name) and f.oddWrong == 0
@@ -53,7 +53,7 @@ proc table(title, subtitle, whose: string; names: seq[string]) =
       windows: "Windows"
       linux: "Linux"
       chrome: "Chrome"
-    colsWidth {"function": "28%", "apple": "18%", "windows": "18%", "linux": "18%", "chrome": "18%"}
+    colsWidth {"function": "30%", "apple": "17%", "windows": "19%", "linux": "17%", "chrome": "17%"}
     optCssTheme()
   nbTable t
 
@@ -110,7 +110,7 @@ nbText: &"""
 | `expm1` | {numpy["expm1"]:.1f} | | `sqrt` | {numpy["sqrt"]:.1f} |
 | `exp` | {numpy["exp"]:.1f} | | `+ - * /` | {numpy["add"]:.1f} |
 
-So the limits, which are [decision 0117](../../decisions/#0117-what-a-right-float32-is), proposed:
+So the limits, which are [decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is), proposed:
 
 - **4 steps** for exponentials, logarithms, sines, powers and their like.
 - **Half a step**, the nearest number there is, for `+ - * /`, the square root, the remainder and the roundings. Every processor does that.
@@ -167,7 +167,7 @@ And it is allowed. WGSL is the language in which one writes programs for a GPU t
 
 These functions were made for pictures, where an error of a thousandth is less than a shade of grey. For a model that learns, the logarithm next to 1 is where it spends its last steps.
 
-Now all of them, on all the numbers. A ✓ is within the limit, 1M+ is over a million steps, and ∞ says that an infinity or a NaN was wrong too.
+Now all of them, on all the numbers. A ✓ is within the limit, 1.3K is 1,300 steps, 1M+ is over a million, and ∞ says that an infinity or a NaN was wrong too.
 """
 
 table("The GPU's own functions", "Steps from the right float32, at worst", "its own", hard)
@@ -261,7 +261,7 @@ A GPU's driver translates the program again, and may change it on the way. Three
 | Linux | `sinh` gave nonsense when it had several `return` | one `return` |
 | Everywhere | an infinity cannot be written as a constant | keep its bits in a variable |
 
-So **our functions are tested, not promised**. The rules let a compiler move additions around, and the next driver may. A GPU backend has to run the judge on each new machine, and [decision 0117](../../decisions/#0117-what-a-right-float32-is) says so.
+So **our functions are tested, not promised**. The rules let a compiler move additions around, and the next driver may. A GPU backend has to run the judge on each new machine, and [decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is) says so.
 
 ## What it costs
 
@@ -335,7 +335,7 @@ The figure is a Nim program compiled to JavaScript: narry's CPU backend gives th
 nbText: &"""
 ## What this changes for narry
 
-- **[Decision 0117](../../decisions/#0117-what-a-right-float32-is)**, proposed: 4 steps, or half a step for plain arithmetic, on every backend. `tests/test_float32.nim` checks it from today.
+- **[Decision 0117](../../decisions/#0117-what-a-right-answer-in-float32-is)**, proposed: 4 steps, or half a step for plain arithmetic, on every backend. `tests/test_float32.nim` checks it from today.
 - **The first GPU backend starts from `careful.wgsl`**, and uses the GPU's own functions only where they pass on every machine: `+`, `-`, `*`, `negative` and the roundings.
 - **Tests on Linux are not enough.** Apple's driver found a mistake in `exp` that the other three did not show, so the backend is tested on GitHub's Mac too, and on Windows.
 - A sum on a GPU adds runs of numbers, then two by two.
