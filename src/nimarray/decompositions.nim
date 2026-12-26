@@ -1,8 +1,9 @@
 ## The decompositions of the standard's linalg extension: a table written as the product of simpler ones. `qr`,
-## `eigh`, `svd` and `eig`, the values alone (`eigvalsh`, `svdvals`, `eigvals`), and what stands on singular values: `pinv` and `matrixRank`.
+## `eigh`, `svd`, `eig` and `cholesky`, the values alone (`eigvalsh`, `svdvals`, `eigvals`), what stands on singular values: `pinv` and
+## `matrixRank`, and what stands on two triangles: `solve`, `inv`, `det` and `slogdet`.
 ##
-## They are plain Nim, the same on every backend and on the three targets: the numbers leave the backend, `factors.nim` works on
-## them, and the answer goes back. A table is the last two axes of an array, and an array with more axes is a stack of
+## They are plain Nim, the same on every backend and on the three targets: the numbers leave the backend, `factors.nim`, `schur.nim` and
+## `systems.nim` work on them, and the answer goes back. A table is the last two axes of an array, and an array with more axes is a stack of
 ## tables, each decomposed by itself. Whole numbers are taken as `float64`, as NumPy does, and `float32` is computed with `float64`
 ## and rounded at the end.
 ##
@@ -10,9 +11,9 @@
 ## choice of a whole plane. So the vectors here are not NumPy's number by number, and may differ between two versions
 ## of nimarray. What holds is what the decomposition says: the parts give the table back. The eigenvalues and the singular
 ## values are NumPy's, within rounding.
-import dtypes, values, backend, functions, factors, schur
+import dtypes, values, shapes, backend, functions, factors, schur, systems
 import compat/[failing, handing]
-from std/math import sqrt
+from std/math import sqrt, ln, round
 include compat/canfail
 
 # ---- Decompositions
@@ -58,7 +59,7 @@ proc tableAt(s: Stack; k: int; by: var float): Grid =
     if -x > top: top = -x
     j = j + 1
   by = 1.0
-  if top > 0.0:
+  if top > 0.0 and s.finite:
     while top >= 2.0:
       top = top * 0.5
       by = by * 2.0
@@ -69,6 +70,14 @@ proc tableAt(s: Stack; k: int; by: var float): Grid =
     while j < n:
       result.at[j] = result.at[j] / by
       j = j + 1
+
+proc widened(a: Grid): Grid =
+  ## A real table as a complex one.
+  hand(result, newGrid(a.rows, a.cols, 2))
+  var k = 0
+  while k < a.at.len:
+    result.at[2 * k] = a.at[k]
+    k = k + 1
 
 proc part(s: Stack; dtype: DType; last: seq[int]): Values =
   ## An answer to fill: the stack's leading axes, then `last`.
@@ -374,3 +383,236 @@ proc pinv*(x: Array): Array {.canFail.} =
 
 proc pinv*(x: Array; rtol: float): Array {.canFail.} =
   result = inverted(x, rtol, true)
+
+# ---- Systems of equations
+
+proc needsAnInverse(name: string; s: Stack; k: int) {.canFail.} =
+  var which = ""
+  if s.count > 1: which = " (table " & $k & " of the stack)"
+  fail(name & ": the table has no inverse" & which & ": one of its rows is a sum of multiples of the others, so a system has no answer or many. " &
+       "`pinv` gives the nearest thing to an inverse")
+
+proc solve*(x1, x2: Array): Array {.canFail.} =
+  ## The `x` for which `x1 ∙ x` is `x2`: a system of equations, one in each row of the square table `x1`. The standard's `solve`. `x2` with
+  ## one axis is one right side; with more, its last two axes are a table with a right side in each column, and the axes before
+  ## them broadcast with those of `x1`. It is faster than `inv(x1) ∙ x2`, and loses fewer digits. Fails for a table that has no inverse.
+  ## With a table that almost has none, many digits of the answer are lost: `matrixNorm(x1, ord = 2) / matrixNorm(x1, ord = -2)` says how many times larger
+  ## than a rounding the error may be.
+  ##
+  ## ```nim
+  ## # two coffees and a cake are 7, a coffee and three cakes are 11
+  ## let orders = asarray([[2.0, 1.0], [1.0, 3.0]])
+  ## let prices = solve(orders, asarray([7.0, 11.0]))
+  ## echo round(prices * 1000.0) / 1000.0, " ", round(orders ∙ prices * 1000.0) / 1000.0
+  ## ```
+  ## ```text
+  ## [2.0, 3.0] [7.0, 11.0]
+  ## ```
+  let bs = shape(x2)
+  if bs.len == 0: fail("solve: the right side is one number: it takes a row of them, or a table")
+  let s = stackOf(x1, "solve", true)
+  let n = s.rows
+  let one = bs.len == 1
+  let given = if one: bs[0] else: bs[bs.len - 2]
+  if given != n:
+    fail("solve: the table has " & $n & " rows and the right side " & $given & ": each equation wants one")
+  let m = if one: 1 else: bs[bs.len - 1]
+  let kept = dtype(x2)
+  let dtype = resultType(s.dtype, (if isRealFloat(kept) or isComplex(kept): kept else: dtFloat64))
+  let w = if isComplex(dtype): 2 else: 1
+  let b = values(astype(x2, dtype, copy = false))
+  var sideLead: seq[int] = @[]
+  var k = 0
+  while k < bs.len - 2:
+    sideLead.add bs[k]
+    k = k + 1
+  let lead = broadcastShapes(s.lead, sideLead)
+  var fits = true
+  let tables = broadcastStrides(s.lead, rowStrides(s.lead), lead, fits)
+  let sides = broadcastStrides(sideLead, rowStrides(sideLead), lead, fits)
+  var last = lead
+  last.add n
+  if not one: last.add m
+  var xs = emptyValues(dtype, last)
+  let count = size(lead)
+  var known = -1
+  var by = 1.0
+  var f = triangles(newGrid(0, 0, w))
+  k = 0
+  while k < count:
+    # which table and which right side this one is
+    var left = k
+    var t = 0
+    var side = 0
+    var axis = lead.len - 1
+    while axis >= 0:
+      let i = left mod lead[axis]
+      left = left div lead[axis]
+      t = t + i * tables[axis]
+      side = side + i * sides[axis]
+      axis = axis - 1
+    if t != known:
+      known = t
+      let a = tableAt(s, t, by)
+      if w == s.w: hand(f, triangles(a))
+      else: hand(f, triangles(widened(a)))
+      if f.broken: needsAnInverse("solve", s, t)
+    var right = newGrid(n, m, w)
+    let first = side * n * m * w
+    var j = 0
+    while j < n * m * w:
+      right.at[j] = b.f[first + j]
+      j = j + 1
+    let x = solved(f, right)
+    for number in x.at: xs.f.add number / by
+    k = k + 1
+  result = asarray(xs, s.backend)
+
+proc inv*(x: Array): Array {.canFail.} =
+  ## The inverse of a square table: the one that, times the table, gives ones on the diagonal and zeros elsewhere. The standard's `inv`. Fails for a table
+  ## that has none. To solve a system, `solve` is faster and loses fewer digits.
+  ##
+  ## ```nim
+  ## let a = asarray([[2.0, 1.0], [1.0, 1.0]])
+  ## echo inv(a), " ", inv(a) ∙ a
+  ## ```
+  ## ```text
+  ## [[1.0, -1.0], [-1.0, 2.0]] [[1.0, 0.0], [0.0, 1.0]]
+  ## ```
+  let s = stackOf(x, "inv", true)
+  var xs = part(s, s.dtype, @[s.rows, s.rows])
+  var k = 0
+  while k < s.count:
+    var by = 1.0
+    let a = tableAt(s, k, by)
+    var f = triangles(a)
+    if f.broken: needsAnInverse("inv", s, k)
+    put(xs, solved(f, onesDown(s.rows, s.rows, s.w)), 1.0 / by)
+    k = k + 1
+  result = asarray(xs, s.backend)
+
+proc timesTwo(x: float; power: int): float =
+  ## `x` times two to the `power`, as many times two at a time as a float holds.
+  result = x
+  var left = power
+  while left > 0 and result - result == 0.0 and result != 0.0:
+    let now = min(left, 1000)
+    var by = 1.0
+    var k = 0
+    while k < now:
+      by = by * 2.0
+      k = k + 1
+    result = result * by
+    left = left - now
+  while left < 0 and result - result == 0.0 and result != 0.0:
+    let now = min(-left, 1000)
+    var by = 1.0
+    var k = 0
+    while k < now:
+      by = by * 0.5
+      k = k + 1
+    result = result * by
+    left = left + now
+
+proc determinantAt(s: Stack; k: int; re, im: var float; power: var int) {.canFail.} =
+  var by = 1.0
+  let a = tableAt(s, k, by)
+  let f = triangles(a)
+  determinant(f, re, im, power)
+  var size = 0                      # by is two to the size
+  while by >= 2.0:
+    by = by * 0.5
+    size = size + 1
+  while by < 1.0:
+    by = by * 2.0
+    size = size - 1
+  power = power + size * s.rows
+
+proc det*(x: Array): Array {.canFail.} =
+  ## The determinant of a square table: how many times larger an area, or a volume, becomes when every point of it is multiplied by the table,
+  ## with a minus when it is turned over. The standard's `det`. It is zero when the table has no inverse, but the roundings on the way may leave a very small number in
+  ## the place of that zero: ask `matrixRank` whether a table has an inverse. For a large table the determinant is often too large or too small for a float:
+  ## `slogdet` gives its logarithm.
+  ##
+  ## ```nim
+  ## echo det(asarray([[2.0, 0.0], [0.0, 3.0]])), " ", det(asarray([[0.0, 1.0], [1.0, 0.0]]))
+  ## ```
+  ## ```text
+  ## 6.0 -1.0
+  ## ```
+  let s = stackOf(x, "det", true)
+  var ds = part(s, s.dtype, @[])
+  var k = 0
+  while k < s.count:
+    var re = 0.0
+    var im = 0.0
+    var power = 0
+    determinantAt(s, k, re, im, power)
+    ds.f.add timesTwo(re, power)
+    if s.w == 2: ds.f.add timesTwo(im, power)
+    k = k + 1
+  result = asarray(ds, s.backend)
+
+proc slogdet*(x: Array): tuple[sign, logabsdet: Array] {.canFail.} =
+  ## The determinant of a square table as its sign and the logarithm of its size, which a float can hold for a table of any size: `sign * exp(logabsdet)`
+  ## is `det(x)`. The standard's `slogdet`. For complex numbers `sign` is a number of size one. A table that has no inverse gives 0 and minus infinity.
+  ##
+  ## ```nim
+  ## let d = slogdet(eye(400) * 0.1)          # the determinant is 1 with 400 zeros in front
+  ## echo d.sign, " ", round(d.logabsdet), " ", det(eye(400) * 0.1)
+  ## ```
+  ## ```text
+  ## 1.0 -921.0 0.0
+  ## ```
+  let s = stackOf(x, "slogdet", true)
+  var signs = part(s, s.dtype, @[])
+  var logs = part(s, realDType(s.dtype), @[])
+  var k = 0
+  while k < s.count:
+    var re = 0.0
+    var im = 0.0
+    var power = 0
+    determinantAt(s, k, re, im, power)
+    let size = if s.w == 1: abs(re) else: sqrt(re * re + im * im)
+    if size == 0.0:
+      signs.f.add 0.0
+      if s.w == 2: signs.f.add 0.0
+      logs.f.add -Inf
+    else:
+      signs.f.add re / size
+      if s.w == 2: signs.f.add im / size
+      logs.f.add ln(size) + float(power) * 0.6931471805599453
+    k = k + 1
+  result = (sign: asarray(signs, s.backend), logabsdet: asarray(logs, s.backend))
+
+proc cholesky*(x: Array; upper: bool = false): Array {.canFail.} =
+  ## A symmetric positive table as a triangle times itself on its side: the `L` for which `L ∙ L.T` is the table (for complex numbers, times its conjugate
+  ## transpose), or, with `upper`, the `U` for which `U.T ∙ U` is. The standard's `cholesky`, a square root for tables. Only that half of the table is read,
+  ## the lower or the upper one. Fails for a table that is not positive, whose `eigvalsh` holds a number that is zero or less: it is also the quickest way to ask.
+  ##
+  ## ```nim
+  ## let a = asarray([[4.0, 2.0], [2.0, 5.0]])
+  ## echo cholesky(a), " ", cholesky(a, upper = true)
+  ## ```
+  ## ```text
+  ## [[2.0, 0.0], [1.0, 2.0]] [[2.0, 1.0], [0.0, 2.0]]
+  ## ```
+  let s = stackOf(x, "cholesky", true)
+  var ls = part(s, s.dtype, @[s.rows, s.rows])
+  var k = 0
+  while k < s.count:
+    var by = 1.0
+    var a = tableAt(s, k, by)
+    if upper: hand(a, turnedOver(a, true))
+    # the triangle is as large as the square root of the table, so `by` has to be the square of a power of two
+    if sqrt(by) * sqrt(by) != by:
+      by = by * 2.0
+      for number in mitems(a.at): number = number * 0.5
+    if not halved(a):
+      var which = ""
+      if s.count > 1: which = " (table " & $k & " of the stack)"
+      fail("cholesky: the table is not positive" & which & ": it has an eigenvalue that is zero or less")
+    if upper: hand(a, turnedOver(a, true))
+    put(ls, a, sqrt(by))
+    k = k + 1
+  result = asarray(ls, s.backend)

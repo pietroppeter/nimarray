@@ -1,0 +1,8 @@
+{"about": "Printed by beside.nim: milliseconds of inv and of Iverson's inverse, how far apart they are, and the largest systems.",
+"inverse": [
+  {"n": 10, "inv": 0.00235, "iverson": 0.12609, "apart": 1.1230311236612159e-15},
+  {"n": 50, "inv": 0.07348, "iverson": 0.84455, "apart": 6.9154458176224576e-15},
+  {"n": 200, "inv": 2.07541, "iverson": 16.93819, "apart": 2.336111739600517e-14}],
+"large": [
+  {"n": 1000, "ms": 47.0, "left": 1.4021561689503415e-12},
+  {"n": 6309, "ms": 6794.5, "left": 4.271016873502731e-11}]}

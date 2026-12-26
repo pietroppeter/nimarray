@@ -51,14 +51,15 @@ proc newGrid*(rows, cols, w: int): Grid =
   result = Grid(rows: rows, cols: cols, w: w, at: @[])
   hand(result.at, floats(rows * cols * w))
 
-proc eye(rows, cols, w: int): Grid =
+proc onesDown*(rows, cols, w: int): Grid =
+  ## Ones on the diagonal.
   hand(result, newGrid(rows, cols, w))
   var k = 0
   while k < rows and k < cols:
     result.at[(k * cols + k) * w] = 1.0
     k = k + 1
 
-proc copied(a: Grid): Grid =
+proc copied*(a: Grid): Grid =
   ## Another table with the same numbers.
   result = Grid(rows: a.rows, cols: a.cols, w: a.w, at: @[])
   let n = a.rows * a.cols * a.w
@@ -109,7 +110,7 @@ proc conjugate(a: var Grid) =
 # ---------------------------------------------------------------------------------------------
 # four loops along rows: `n` counts floats, not numbers
 
-proc addTimes(y: Row[float]; yo: int; x: Row[float]; xo, n, w: int; re, im: float) {.inline.} =
+proc addTimes*(y: Row[float]; yo: int; x: Row[float]; xo, n, w: int; re, im: float) {.inline.} =
   ## y = y + a x, for a number a = re + im i.
   var k = 0
   if w == 1:
@@ -124,7 +125,7 @@ proc addTimes(y: Row[float]; yo: int; x: Row[float]; xo, n, w: int; re, im: floa
       y[yo + k + 1] = y[yo + k + 1] + (re * q + im * p)
       k = k + 2
 
-proc along(x: Row[float]; xo: int; y: Row[float]; yo, n, w: int; conjugate: bool; re, im: var float) {.inline.} =
+proc along*(x: Row[float]; xo: int; y: Row[float]; yo, n, w: int; conjugate: bool; re, im: var float) {.inline.} =
   ## The sum of the products of `x` (its conjugate, when asked) and `y`.
   var k = 0
   if w == 1:
@@ -341,7 +342,7 @@ proc qrOf*(a: Grid; complete: bool; q, r: var Grid) =
   var mirrors = Mirrors(v: Grid(rows: 0, cols: 0, w: 1, at: @[]), first: 0, re: @[], im: @[])
   give(mirrors, triangle(left))
   let inner = if complete: a.rows else: min(a.rows, a.cols)
-  give(q, eye(a.rows, inner, a.w))
+  give(q, onesDown(a.rows, inner, a.w))
   reflectAll(mirrors, q, true)
   give(r, firstRows(left, inner))
 
@@ -576,7 +577,7 @@ proc eighOf*(a: Grid; vectors: bool; values: var seq[float]; v: var Grid) {.canF
   give(z, newGrid(0, 0, a.w))
   if vectors:
     var q = Grid(rows: 0, cols: 0, w: 1, at: @[])
-    give(q, eye(n, n, a.w))
+    give(q, onesDown(n, n, a.w))
     reflectAll(mirrors, q, true)
     give(z, turnedOver(q, false))
   walkEigenvalues(d, e, z, vectors)
@@ -768,10 +769,10 @@ proc tallSvd(a: Grid; vectors, full: bool; values: var seq[float]; ut, vh: var G
   give(vh, newGrid(0, 0, w))
   if vectors:
     var u = Grid(rows: 0, cols: 0, w: 1, at: @[])
-    give(u, eye(m, (if full: m else: n), w))
+    give(u, onesDown(m, (if full: m else: n), w))
     if first:
       var square = Grid(rows: 0, cols: 0, w: 1, at: @[])
-      give(square, eye(n, n, w))
+      give(square, onesDown(n, n, w))
       reflectAll(inner, square, true)
       var i = 0
       while i < n:
@@ -784,7 +785,7 @@ proc tallSvd(a: Grid; vectors, full: bool; values: var seq[float]; ut, vh: var G
     else: reflectAll(inner, u, true)
     give(ut, turnedOver(u, false))
     var q = Grid(rows: 0, cols: 0, w: 1, at: @[])
-    give(q, eye(n, n, w))
+    give(q, onesDown(n, n, w))
     reflectAll(right, q, true)
     give(vh, turnedOver(q, true))
   walkSingularValues(d, e, ut, vh, vectors)

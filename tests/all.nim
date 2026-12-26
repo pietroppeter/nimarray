@@ -37,6 +37,7 @@ import test_identities
 import test_wide
 import test_linalg
 import test_fourier
+import test_systems
 import test_one_loop
 
-echo "ok: 35 test files"
+echo "ok: 36 test files"

@@ -10,11 +10,20 @@
 ##
 ## The tables are in reference/decompositions/, written by tools/decompositions.py. Like the referee,
 ## this compiles on the three targets and knows nothing of nimarray's arrays: a part is a `RefArray` and a name.
+##
+## `solve`, `inv`, `det` and `slogdet` have one right answer, but a table decides how many of its digits a program
+## can get. `judge` puts a solution back, and counts what is left in roundings of the table and the solution; a determinant
+## is compared with the exact one, by how far roundings of the table's numbers would move it.
+from std/math import pow, ln, floor
 import referee
 import ../reference/decompositions/cholesky
+import ../reference/decompositions/det
 import ../reference/decompositions/eig
 import ../reference/decompositions/eigh
+import ../reference/decompositions/inv
 import ../reference/decompositions/qr
+import ../reference/decompositions/slogdet
+import ../reference/decompositions/solve
 import ../reference/decompositions/svd
 import ../reference/decompositions/pinv
 import ../reference/decompositions/matrix_rank
@@ -29,7 +38,8 @@ type
   Finding* = object
     ## What `judge` found. The distances are in roundings: `back` is how far the parts are from
     ## giving the table back, `square` how far the vectors are from length one and right angles, `values` how far the
-    ## eigenvalues or singular values are from NumPy's (for `eig`, their sums from the table's). `problems` says what is wrong.
+    ## eigenvalues or singular values are from NumPy's (for `eig`, their sums from the table's; for a determinant, from the
+    ## exact one). `problems` says what is wrong.
     ok*: bool
     back*, square*, values*: float
     problems*: seq[string]
@@ -39,7 +49,7 @@ const allowed* = 30.0
 
 proc decompositionCases*(): seq[string] =
   ## The text of each file of reference/decompositions/, for `parseReference`.
-  @[eighCases, svdCases, qrCases, choleskyCases, eigCases]
+  @[eighCases, svdCases, qrCases, choleskyCases, eigCases, solveCases, invCases, detCases, slogdetCases]
 
 proc singleAnswerCases*(): seq[string] =
   ## The cases of `pinv` and `matrix_rank`, which have one right answer each, `out`: they are compared with NumPy's.
@@ -311,10 +321,121 @@ proc sums(a, values: Table): float =
   result = size(re) + size(im)
   if about > 0.0: raise1(result, (size(re2) + size(im2)) / about)
 
+proc inFloats(a: RefArray): RefArray =
+  ## A table of whole numbers as floats.
+  result = a
+  if a.f.len == 0:
+    result.dtype = "float64"
+    for x in a.i: result.f.add float(x)
+
+proc bound(c: RefCase; k, n: int; eps: float): float =
+  ## How far roundings of the numbers of table `k` may move its determinant: beside the determinant, or, when that is
+  ## zero, by itself.
+  let none = answer(c, "exact_log2").f[k]
+  let reach = answer(c, "exact_reach").f[k]
+  if none - none != 0.0: result = float(max(n, 1)) * eps * pow(2.0, reach)
+  else: result = float(max(n, 1)) * eps * max(reach, 1.0)
+
+proc judgeDeterminant(c: RefCase; got: seq[RefArg]; n: int; eps: float; f: var Finding) =
+  let sign = answer(c, "exact_sign")
+  let power = answer(c, "exact_log2")
+  let wide = isComplexDtype(sign.dtype)
+  let first = partOf(got, (if c.function == "det": "out" else: "sign"))
+  for k in 0 ..< power.f.len:
+    let may = bound(c, k, n, eps)
+    let log2 = power.f[k]
+    let zero = log2 - log2 != 0.0
+    var re = first.f[if wide: 2 * k else: k]
+    var im = if wide: first.f[2 * k + 1] else: 0.0
+    let sr = sign.f[if wide: 2 * k else: k]
+    let si = if wide: sign.f[2 * k + 1] else: 0.0
+    if c.function == "det":
+      if zero:
+        raise1(f.values, (size(re) + size(im)) / may)
+      elif log2 > 1100.0:
+        if re * sr != Inf: wrong(f, "a determinant too large for a float is infinite")
+      elif log2 < -1100.0:
+        if re != 0.0 or im != 0.0: wrong(f, "a determinant too small for a float is zero")
+      else:
+        let whole = floor(log2)
+        let rest = pow(2.0, log2 - whole)
+        re = scale2(re, -int(whole)) / rest
+        im = scale2(im, -int(whole)) / rest
+        raise1(f.values, (size(re - sr) + size(im - si)) / may)
+    else:
+      let log = partOf(got, "logabsdet").f[k]
+      if zero:
+        # either it was found to be nothing, or what is left is as small as roundings
+        if re == 0.0 and im == 0.0:
+          if log != -Inf: wrong(f, "the logarithm of nothing is minus infinity")
+        else: raise1(f.values, pow(2.718281828459045, log) / may)
+      else:
+        raise1(f.values, (size(re - sr) + size(im - si)) / may)
+        raise1(f.values, size(log - log2 * ln(2.0)) / (may + eps * size(log2)))
+
+proc judgeSystem(c: RefCase; got: seq[RefArg]): Finding =
+  ## `solve`, `inv`, `det` and `slogdet`.
+  result = Finding(ok: true, back: 0.0, square: 0.0, values: 0.0, problems: @[])
+  let solving = c.function == "solve"
+  let x = arrayArg(c, (if solving: "x1" else: "x"))
+  let failed = got.len == 1 and got[0].kind == "str"
+  if not allFinite(x):
+    if not failed and allFinite(partOf(got, "out")):
+      wrong(result, "finite numbers for a table that holds a NaN or an infinity")
+    return
+  if answerText(c, "raises") != "":
+    # without an inverse, but whether the last number to divide by is zero or a rounding is luck (`luck`): then an answer will
+    # do too, if it gives back what was asked
+    let lucky = answerText(c, "luck") != ""
+    if not failed and not lucky: wrong(result, "NumPy refuses this table")
+    if failed or not lucky: return
+  if failed:
+    wrong(result, "refused, and NumPy has an answer")
+    return
+  for want in c.answers:
+    if want.name == "exact_sign" or want.name == "exact_log2" or want.name == "exact_reach": continue
+    let g = partOf(got, want.name)
+    if g.dtype != want.arr.dtype or g.shape != want.arr.shape or g.f.len != want.arr.f.len:
+      wrong(result, want.name & " has another dtype or shape")
+  if not result.ok: return
+  let n = x.shape[x.shape.len - 1]
+  if not solving and c.function != "inv":
+    judgeDeterminant(c, got, n, (if isSingle(x.dtype): scale2(1.0, -23) else: scale2(1.0, -52)), result)
+    if not (result.values <= allowed): wrong(result, "the determinant is further away than roundings take it")
+    return
+  let y = partOf(got, "out")
+  if not allFinite(y):
+    wrong(result, "out holds a NaN or an infinity")
+    return
+  if y.f.len == 0: return
+  let eps = if isSingle(y.dtype): scale2(1.0, -23) else: scale2(1.0, -52)
+  let b = if solving: arrayArg(c, "x2") else: x
+  let one = solving and b.shape.len == 1
+  let m = if one: 1 else: y.shape[y.shape.len - 1]
+  let xw = if isComplexDtype(x.dtype): 2 else: 1
+  let yw = if isComplexDtype(y.dtype): 2 else: 1
+  let bw = if isComplexDtype(b.dtype): 2 else: 1
+  let known = if x.f.len > 0: x.f.len div (n * n * xw) else: x.i.len div (n * n)
+  let sides = if b.f.len > 0: b.f.len div (n * m * bw) else: b.i.len div (n * m)
+  for k in 0 ..< y.f.len div (n * m * yw):
+    var a = tableAt(inFloats(x), k mod known, n, n)
+    let shift = powerNear(a)
+    a = scaled(a, shift)
+    let s = scaled(tableAt(y, k, n, m), -shift)
+    let back = product(a, s)
+    for j in 0 ..< m:
+      var want = newTable(n, 1)
+      if solving: want = oneColumn(tableAt(inFloats(b), k mod sides, n, m), j)
+      else: want.re[j] = 1.0
+      raise1(result.back, roundings(apart(oneColumn(back, j), want), norm(a) * norm(oneColumn(s, j)), n, eps))
+  if not (result.back <= allowed): wrong(result, "put back, the answer does not give what was asked")
+
 proc judge*(c: RefCase; got: seq[RefArg]): Finding =
   ## Whether `got`, the parts by their names, is a decomposition of the table of `c`. The names are the standard's:
   ## `eigenvalues` and `eigenvectors`, `U`, `S` and `Vh`, `Q` and `R`; and `L` for `cholesky`, also when the upper one was asked for.
   ## A function that failed answers `@[refused()]`.
+  if c.function == "solve" or c.function == "inv" or c.function == "det" or c.function == "slogdet":
+    return judgeSystem(c, got)
   result = Finding(ok: true, back: 0.0, square: 0.0, values: 0.0, problems: @[])
   let x = arrayArg(c, "x")
   let failed = got.len == 1 and got[0].kind == "str"
