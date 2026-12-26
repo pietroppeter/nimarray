@@ -1,0 +1,20 @@
+# How many side quests: the list grew by two or three with each one done.
+- at: 2026-12-26 05:42
+  phase: 4
+  about: side quests
+  context: "Every finished side quest had to propose two or three more. 78 were planned, and none had ever been taken off."
+  decision: "He asks whether the list grows too much, and whether there should be stages that crop or merge."
+  kind: review
+  weight: own
+  toward: simple
+  source: AdDzq4U865QjZkZSue1kbb
+- at: 2026-12-26 05:50
+  phase: 4
+  about: side quests
+  context: "The proposal: merge twelve, drop ten, a finished quest adds at most one, and a clean-up at the plan and the milestone of each phase. He first accepted all of it with a tap; the coordinator then advised to keep two of the twelve."
+  decision: "Yes to the clean-up and the rule, but The first chain and Snow in three dimensions stay quests of their own."
+  kind: rule
+  weight: ok
+  toward: simple
+  asked: "Clean up the side quests now, and at every phase?"
+  source: XX2gTDq2pquuK6v7SsBNcp
