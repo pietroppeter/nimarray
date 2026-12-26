@@ -1090,6 +1090,15 @@
           "status": "started"
         },
         {
+          "id": "gpu-research",
+          "kind": "research",
+          "title": "A GPU for nimarray: what it is, and how to get one",
+          "what": "Asked by Pietro (26 December 2026), who answered the question of the post What a backend brings: a GPU focus for this phase might make sense, and there is a lot to learn first. What a GPU is beside a processor and why arrays suit it; the kinds there are (NVIDIA's, AMD's, Intel's, Apple's inside a Mac, the ones a browser reaches) and the ways to program each (CUDA, Metal, Vulkan, OpenCL, SYCL, WebGPU); the array libraries that run on them and what Nim has; how the projects that publish GPU timings get their machines (bought, rented, lent, free notebooks), the places that rent one with their prices on the day, and what the GPU of a Mac can run. Tried where it can be: on a Mac's GPU, and in a browser.",
+          "done_when": "The post ships with its sources, a table of the ways to get a GPU with prices and the date they were read, what was run and where, and a proposal for the first GPU backend of this phase with what it costs to test.",
+          "owner": "Research GPUs for nimarray",
+          "status": "started"
+        },
+        {
           "id": "only-needed-loops",
           "kind": "build",
           "title": "Only the loops a program needs",
