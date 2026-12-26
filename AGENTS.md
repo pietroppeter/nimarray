@@ -531,6 +531,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   another object, which has `predict` and what was learnt, with scikit-learn's names in camelCase (`coef_` is `coef`). `expit`, `logExpit`, `logsumexp` and `softmax` are in `examples/scipy/special.nim`: use them,
   not the formula of a textbook, which overflows.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
+- **Every function has one home** (decision 0114; the post *Where each function lives*). Ask in this order: the standard names it (narry); it is much slower written outside, even as a plain loop on `values`, measured, and has a caller (narry); it learns from a table of samples (scikit-learn's side, all clusters
+  included); SciPy still wants it (SciPy's side). `examples/scikit_learn/` may use `examples/scipy/`, never the other way, and what both need goes down, not into a copy.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
 - **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
