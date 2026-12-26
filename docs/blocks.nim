@@ -1189,7 +1189,7 @@ proc builtFileHtml(path, what: string): string =
   let url = &"{repoUrl}/blob/main/{path}"
   let name = path.extractFilename
   let ext = path.splitFile.ext.toLowerAscii
-  if ext in [".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".woff2"]:
+  if ext in [".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".woff2", ".wav"]:
     return &"""<p class="built-file"><a href="{url}"><code>{esc(name)}</code></a>""" &
       (if what.len > 0: " " & inline(what) else: "") & "</p>"
   let text = readFile(full)
