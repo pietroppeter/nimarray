@@ -49,7 +49,7 @@ Proposed by the thread that did the research.
 
 - Adding, subtracting, negating and copying are the loops of a float array with one more axis of
   length 2. Summing is not: NumPy adds a complex array with four running totals and not eight.
-- Where NumPy answers with its order, nimarray fails: a wanted difference (decision 0004).
+- Where NumPy answers with its order, narry fails: a wanted difference (decision 0004).
 - `Complex64` in Nim's library is two 64-bit floats, NumPy's `complex128`. The library never
   exports the names `Complex32` and `Complex64`.
 - A backend may store complex numbers otherwise: a backend is reached by its requests, not by its

@@ -92,13 +92,13 @@ nbText: """
 nbCode:
   echo has(bkCpu, capIndexed)
   echo has(bkTape, capIndexed)
-  # the tape is not indexed: read its values
-  echo fails(item(b, [0]))
-  # but it takes one value through a mask: it records a choice between two arrays
-  echo has(bkTape, capMasked)
+  # the tape has no memory of its own to describe: no strides
+  echo has(bkTape, capViews), " ", fails(strides(b))
+  # but it records a write, and the array and all its parts are what the write made of them
   let c = copy(b)
+  let last = c[1 .. 2]
   c[c > 2.0] = 0
-  echo c
+  echo c, " ", last
 
 nbText: &"""
 ## What a backend has to do

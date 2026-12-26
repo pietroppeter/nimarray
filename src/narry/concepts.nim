@@ -98,8 +98,8 @@ type
   Masked* = concept
     ## A backend that can put numbers in an array where a mask is true, and keep the rest:
     ## `a[mask] = 0`. No shape depends on the numbers, so a backend that records can do it: it
-    ## is `where(mask, b, a)`, and `a` is that from then on. It must refuse to write into a
-    ## part of another array that would not see it. `lock` marks the array read-only.
+    ## is `where(mask, b, a)`, and `a` is that from then on. A write into a
+    ## part of another array is seen by that array, or refused. `lock` marks the array read-only.
     proc writeWhere(a: var Self; mask, b: Self)
     proc lock(a: var Self)
 

@@ -1,4 +1,4 @@
-# How Python calls nimarray, and what to find out about it.
+# How Python calls narry, and what to find out about it.
 - at: 2026-12-25 17:41
   phase: 6
   about: targets
@@ -20,7 +20,7 @@
 - at: 2026-12-25 17:40
   phase: 5
   about: research
-  context: "scikit-learn on nimarray is slower than on NumPy, with Arraymancer too."
+  context: "scikit-learn on narry is slower than on NumPy, with Arraymancer too."
   decision: "Asks what other backends changed for SciPy and scikit-learn: the benchmarks there are, and who switched."
   kind: start
   weight: own

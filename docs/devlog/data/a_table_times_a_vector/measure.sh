@@ -7,7 +7,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../../.." && pwd)
 before=$(realpath "$1"); mkdir -p "$2"; out=$(realpath "$2"); cd "$out"
-cp "$here/thin.nim" "$here/bits.nim" "$root"/docs/devlog/data/nimarray_for_python/{capi,door}.nim .          # outside the repository: its config.nims would put its own src first
+cp "$here/thin.nim" "$here/bits.nim" "$root"/docs/devlog/data/narry_for_python/{capi,door}.nim .          # outside the repository: its config.nims would put its own src first
 tables=("float64 100000 20" "float64 100000 3" "float64 10000 200" "float64 1000 1000" "float64 100 100" "float64 20 20"
         "float32 100000 20" "int32 100000 20")
 build() { nim "$1" -d:release --hints:off --warnings:off --path:"$2/src" --nimcache:"$out/cache/$3" -o:"$out/$3" $4 "$5.nim"; }
@@ -18,7 +18,7 @@ for when in before after; do
   nim c --mm:arc -d:useMalloc -d:noSignalHandler -d:release --app:lib --hints:off --warnings:off --path:"$src/src" \
     --nimcache:"$out/cache/lib_$when" -o:"$out/lib_$when.so" capi.nim
   p="$out/package_$when/narry"; mkdir -p "$p"
-  cp "$root"/docs/devlog/data/nimarray_for_python/python/src/narry/{__init__,_ctypes_door}.py "$p"; cp "$out/lib_$when.so" "$p/libnarry.so"
+  cp "$root"/docs/devlog/data/narry_for_python/python/src/narry/{__init__,_ctypes_door}.py "$p"; cp "$out/lib_$when.so" "$p/libnarry.so"
 done
 ./bits_before > bits_before.txt; ./bits_after > bits_after.txt
 cmp bits_before.txt bits_after.txt

@@ -12,7 +12,7 @@ nb.usePost()
 let here = docsDir / "devlog" / "data" / "the_plan_for_linear_algebra"
 let trial = parseFile(here / "eigen.json")["rows"].getElems
 let plan = parseFile(here / "plan.json")
-let asks = parseFile(docsDir / "devlog" / "data" / "nimarray_for_python" / "results.json")["sklearn"]["plain"]
+let asks = parseFile(docsDir / "devlog" / "data" / "narry_for_python" / "results.json")["sklearn"]["plain"]
 let coverage = parseFile(docsDir / "data" / "coverage.json")["functions"].getElems
 
 var titles, kinds: Table[string, string]
@@ -223,7 +223,7 @@ nbText: """
 
 - The times and the agreement with NumPy 2.5.5 are from `eigen.nim` and `eigen.py`, below: one thread, the best of several runs, on a shared machine, so read the ratios. The solver is written from the textbook methods, and has not been compared line by line with
   EISPACK's. It is a trial, not the library's `eigh`.
-- What scikit-learn calls is counted in [Two ways from here](../two-ways-from-here/), and its tests were run in [narry for Python](../nimarray-for-python/), both on 25 December.
+- What scikit-learn calls is counted in [Two ways from here](../two-ways-from-here/), and its tests were run in [narry for Python](../narry-for-python/), both on 25 December.
 - [The linalg extension](https://data-apis.org/array-api/2025.12/extensions/linear_algebra_functions.html) and [the fft extension](https://data-apis.org/array-api/2025.12/extensions/fourier_transform_functions.html) of the standard.
 - The years of Jacobi's and Householder's methods, how LAPACK works in blocks, and when PCA decomposes the small table are general knowledge, not checked here.
 """

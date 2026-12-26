@@ -12,7 +12,7 @@ standardises disagree (the post
 [The Array API standard](../devlog/the-array-api-standard/#what-is-left-out-on-purpose) lists
 them). NumPy defines all of it. Decision 0004 says NumPy decides the values; it did not say
 whether NumPy also decides where the standard chose silence. Three gaps cannot stay open in
-nimarray, because every expression needs a result type and every slice is one thing or the other:
+narry, because every expression needs a result type and every slice is one thing or the other:
 
 1. an integer array with a floating-point array: NumPy gives `float64`;
 2. `uint64` with a signed integer: NumPy gives `float64`, since no integer type holds both;
@@ -29,7 +29,7 @@ same message he chose that an array's element type is a field read when the prog
 - **Integer with float follows NumPy.** The result type of mixing an integer array and a
   floating-point array is NumPy's, at the version of the pin. So is bool with a number.
 - **A slice is a view**, as in NumPy, in the reference implementation.
-- **`uint64` with a signed integer is refused.** nimarray does not turn two integers into a
+- **`uint64` with a signed integer is refused.** narry does not turn two integers into a
   float silently: the operation is an error, and the conversion is written out by whoever wants
   it. The suggestion said "at compile time". With the element type known only when the program
   runs, the refusal is an error raised then; where a backend or a typed wrapper knows both
@@ -46,6 +46,6 @@ same message he chose that an array's element type is a field read when the prog
   NumPy.
 - SciPy's and scikit-learn's code, which mixes integers and floats freely and relies on views,
   ports without a cast at every line.
-- Code written against nimarray's concepts still must not rely on a slice being a view: a GPU
+- Code written against narry's concepts still must not rely on a slice being a view: a GPU
   or a tracer backend may copy. Only the reference implementation promises it.
 - A Python or Nim number beside an array keeps the standard's rule: it takes the array's type.

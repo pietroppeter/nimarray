@@ -266,7 +266,7 @@ nbText: &"""
 - A new request to a backend is written in the C interface too. The tests that run with the library notice a missing one.
 - The enums that cross the bridge only grow at their end.
 - CI runs the suite with the library on both compilers, on the machines that already run the other variants.
-- [Ready-made libraries in a release](../../roadmap/) are a step of phase 6. The [Python package](../nimarray-for-python/) has what it was waiting for.
+- [Ready-made libraries in a release](../../roadmap/) are a step of phase 6. The [Python package](../narry-for-python/) has what it was waiting for.
 
 ## Sources
 

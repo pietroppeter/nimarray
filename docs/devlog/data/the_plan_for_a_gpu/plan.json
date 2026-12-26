@@ -1,0 +1,164 @@
+{
+ "about": "Phase 5 of the roadmap as the plan left it, on 26 December 2026.",
+ "order": [
+  {
+   "title": "Before the GPU",
+   "why": "Three things that would each stop the first backend: a recording that forgets, an interface that takes float64 for granted, and no word on what a right answer is. The research on WebAssembly is Pietro's question and waits for nothing.",
+   "steps": [
+    "recording-remembers",
+    "no-64-bits",
+    "float32-answers",
+    "wasm-backend-research"
+   ],
+   "side": [
+    "side-three-arrays",
+    "side-what-is-a-shader"
+   ]
+  },
+  {
+   "title": "A GPU, slowly",
+   "why": "Every request answered, right and with no hurry: a kernel for each operation, and the processor for the rest.",
+   "steps": [
+    "gpu-first"
+   ],
+   "side": [
+    "side-nan",
+    "side-shapes-from-distances"
+   ]
+  },
+  {
+   "title": "A GPU, well used",
+   "why": "The two things that make it worth having, and they do not touch each other.",
+   "steps": [
+    "one-kernel",
+    "gpu-product"
+   ],
+   "side": [
+    "side-life-on-a-gpu",
+    "side-seven-products"
+   ]
+  },
+  {
+   "title": "Use it",
+   "why": "A model learns there, and a page tries the same kernels.",
+   "steps": [
+    "fit-on-a-gpu",
+    "gpu-in-a-page"
+   ],
+   "side": [
+    "side-deep-zoom",
+    "side-stir-it"
+   ]
+  },
+  {
+   "title": "Close",
+   "why": "",
+   "steps": [
+    "milestone-6"
+   ],
+   "side": []
+  }
+ ],
+ "steps": [
+  {
+   "id": "plan-5",
+   "kind": "plan",
+   "title": "The plan for phase 5"
+  },
+  {
+   "id": "gpu-research",
+   "kind": "research",
+   "title": "A GPU for narry: what it is, and how to get one"
+  },
+  {
+   "id": "recording-remembers",
+   "kind": "build",
+   "title": "A recording that remembers"
+  },
+  {
+   "id": "no-64-bits",
+   "kind": "build",
+   "title": "A backend with no float64"
+  },
+  {
+   "id": "float32-answers",
+   "kind": "research",
+   "title": "What is a right answer in float32?"
+  },
+  {
+   "id": "wasm-backend-research",
+   "kind": "research",
+   "title": "Our CPU backend in WebAssembly"
+  },
+  {
+   "id": "gpu-first",
+   "kind": "build",
+   "title": "A first backend on a GPU"
+  },
+  {
+   "id": "one-kernel",
+   "kind": "build",
+   "title": "One kernel for a whole formula"
+  },
+  {
+   "id": "gpu-product",
+   "kind": "build",
+   "title": "A matrix product that uses the GPU"
+  },
+  {
+   "id": "fit-on-a-gpu",
+   "kind": "build",
+   "title": "A model that learns on a GPU"
+  },
+  {
+   "id": "gpu-in-a-page",
+   "kind": "research",
+   "title": "The same kernels in a web page"
+  },
+  {
+   "id": "milestone-6",
+   "kind": "plan",
+   "title": "Milestone M6, and a look back at the GPU"
+  },
+  {
+   "id": "side-three-arrays",
+   "kind": "side",
+   "title": "Three arrays from first principles: classic, GPU, tracer"
+  },
+  {
+   "id": "side-what-is-a-shader",
+   "kind": "side",
+   "title": "What is a shader?"
+  },
+  {
+   "id": "side-nan",
+   "kind": "side",
+   "title": "Not a number, a biography"
+  },
+  {
+   "id": "side-shapes-from-distances",
+   "kind": "side",
+   "title": "Drawing with distances"
+  },
+  {
+   "id": "side-life-on-a-gpu",
+   "kind": "side",
+   "title": "The game of life, on a GPU"
+  },
+  {
+   "id": "side-seven-products",
+   "kind": "side",
+   "title": "Seven products instead of eight"
+  },
+  {
+   "id": "side-deep-zoom",
+   "kind": "side",
+   "title": "How deep can a picture go?"
+  },
+  {
+   "id": "side-stir-it",
+   "kind": "side",
+   "title": "Stir it"
+  }
+ ]
+}

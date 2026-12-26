@@ -33,6 +33,6 @@ tomorrow", 24 December 2026).
 
 - The row has a status of its own on the coverage map, `left out`, and the text of M3 names it beside the
   three of DLPack. With it, milestone M3 is reached.
-- A Python package made with nimarray may need the name. It would be written in its Python layer.
+- A Python package made with narry may need the name. It would be written in its Python layer.
 - A function for the arrays of several libraries, which Python writes with `__array_namespace__`, is
   written in Nim with a concept or a type parameter. Nobody has asked for one yet.

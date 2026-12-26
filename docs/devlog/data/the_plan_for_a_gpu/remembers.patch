@@ -1,0 +1,88 @@
+diff --git a/src/narry/backends/tape.nim b/src/narry/backends/tape.nim
+index 520ec5cd..c7709032 100644
+--- a/src/narry/backends/tape.nim
++++ b/src/narry/backends/tape.nim
+@@ -19,7 +19,7 @@
+ ## never leaves the processor's nearest cache.
+ import ../dtypes, ../values, ../scalars, ../ops, ../shapes, ../concepts
+ import ../compat/failing
+-import ../compat/cpubackend
++import ../compat/cpubackend, ../compat/owners
+ include ../compat/canfail
+ 
+ type
+@@ -283,43 +283,60 @@ proc runInBlocks(t: Tape; group: seq[int]; done: seq[CpuArray]; answer: var CpuA
+   answer = reshape(row, last.shape, copyIfNeeded)
+   result = true
+ 
++proc keep(s: Step; numbers: CpuArray) =
++  ## The step has its numbers, and what led to them is forgotten.
++  s.held = numbers
++  s.kind = skHeld
++  s.inputs = @[]
++  s.depth = 0
++
+ proc run(last: Step) {.canFail.} =
+-  ## Runs what leads to a step, and keeps its numbers there: reading them again computes nothing,
+-  ## and what led to them is forgotten.
++  ## Runs what leads to a step, and keeps its numbers there: reading them again computes nothing.
++  ## What was computed on the way is kept too, where the program still holds the array it is of.
+   if last.kind == skHeld: return
+-  let t = tapeOf(last)
++  var t = tapeOf(last)
+   let lasts = lastsOf(t)
+   let none = emptyCpuArray()
++  let nothing = newStep(skHeld, @[], dtBool, @[0])
++  let final = t.steps.len - 1
+   var groups: seq[seq[int]] = @[]
+   var done: seq[CpuArray] = @[]
+   var left = t.readers
+   for s in t.steps:
+     groups.add @[]
+     done.add none
++  template readOnce(r: int) =
++    # read for the last time: nobody holds the numbers now, unless the program holds the step
++    left[r] = left[r] - 1
++    if left[r] == 0:
++      if t.steps[r].kind != skHeld and not alone(t.steps[r]): keep(t.steps[r], done[r])
++      t.steps[r] = nothing
++      done[r] = none
+   var p = 0
+-  while p < t.steps.len:
++  while p <= final:
+     groups[lasts[p]].add p
+     if lasts[p] == p:
+       var answer = none
+       if runInBlocks(t, groups[p], done, answer):
++        done[p] = answer
++        t.steps[p].inputs = @[]
++        for q in groups[p]:
++          # a step inside the group has no numbers of its own: it can still be computed from what it reads
++          if q != p: t.steps[q] = nothing
+         for q in groups[p]:
+           for r in t.reads[q]:
+-            left[r] = left[r] - 1
+-            if left[r] == 0: done[r] = none
+-        done[p] = answer
++            if lasts[r] != p or r == p: readOnce(r)
+       else:
+         for q in groups[p]:
++          let s = t.steps[q]
++          s.inputs = @[]
+           var x: seq[CpuArray] = @[]
+           for r in t.reads[q]:
+             x.add done[r]
+-            left[r] = left[r] - 1
+-            if left[r] == 0: done[r] = none        # read for the last time
+-          done[q] = compute(t.steps[q], x)
++            readOnce(r)
++          done[q] = compute(s, x)
+     p = p + 1
+-  last.held = done[t.steps.len - 1]
+-  last.kind = skHeld
+-  last.inputs = @[]
+-  last.depth = 0
++  keep(last, done[final])
+ 
+ proc values*(a: TapeArray): Values {.canFail.} =
+   ## Runs the tape: only now is anything computed.

@@ -2,16 +2,16 @@
 - at: 2026-12-26 04:52
   phase: 5
   about: backends
-  context: "The post A GPU for nimarray compared WebGPU (every GPU, free to test, our own kernels, float32 only), MLX (fast on a Mac from the first day, Apple only) and CUDA. A card offered the first two, or to decide in the phase's plan."
+  context: "The post A GPU for narry compared WebGPU (every GPU, free to test, our own kernels, float32 only), MLX (fast on a Mac from the first day, Apple only) and CUDA. A card offered the first two, or to decide in the phase's plan."
   decision: "WebGPU first."
   kind: steer
   weight: ok
-  asked: "Which GPU backend should nimarray try first?"
+  asked: "Which GPU backend should narry try first?"
   source: AsUBjjqHmFiirftCMmD5v9
 - at: 2026-12-26 05:09
   phase: 5
   about: research
-  context: "The post A GPU for nimarray named the cards one can rent without saying what their names mean."
+  context: "The post A GPU for narry named the cards one can rent without saying what their names mean."
   decision: "A primer on NVIDIA's cards and their names, inside the post."
   kind: steer
   weight: own

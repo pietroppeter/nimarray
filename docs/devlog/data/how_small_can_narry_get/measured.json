@@ -1,5 +1,5 @@
 {
- "about": "Written by measure.py: bytes of each program on a Cortex-M7, and a crystal of 650 steps on QEMU's mps2-an500.",
+ "about": "Written by measure.py: bytes of each program on a Cortex-M7, and a crystal of 510 steps on QEMU's mps2-an500. The crystal was run again on 26 December 2026, with the same compilers, when its name became narry's.",
  "commit": "883af4e",
  "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
  "nim": "Nim Compiler Version 2.4.4 [Linux: amd64]",
@@ -272,22 +272,22 @@
  },
  "crystal": {
   "float32": {
-   "steps": 650.0,
-   "instructions": 3779950.769230769,
+   "steps": 510.0,
+   "instructions": 3779960.862745098,
    "pieces": 727.0,
-   "memory": 573348.0,
+   "memory": 573372.0,
    "stack": 1684.0,
-   "ice": 2659.0,
-   "water": 7608.412109375
+   "ice": 2971.0,
+   "water": 8254.1591796875
   },
   "float64": {
-   "steps": 650.0,
-   "instructions": 22020798.52307692,
+   "steps": 510.0,
+   "instructions": 22082306.901960783,
    "pieces": 727.0,
-   "memory": 1100484.0,
+   "memory": 1100460.0,
    "stack": 1684.0,
-   "ice": 2659.0,
-   "water": 7608.409928938553
+   "ice": 2971.0,
+   "water": 8254.160026931066
   }
  }
 }

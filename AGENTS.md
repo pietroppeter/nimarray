@@ -28,9 +28,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - Everything outside this repository is read only: no issues, comments or pull requests on Nim,
   Nimony, NumPy, the standard or any other project. What we find about them goes in a post.
 
-- **narry was called nimarray** until 26 December 2026 (decision 0113). The new name is used everywhere but in history: decision records up to 0112, the
-  human decisions, the changelog of releases up to 0.1.2, the titles of threads, and the addresses of three posts. Do not rename those. A branch or a pull request that still says
-  nimarray comes across with `python3 docs/devlog/data/from_nimarray_to_narry/rename.py --sync origin/main`. A measurement that takes the library from a commit
+- **narry was called nimarray** until 26 December 2026 (decision 0113). The new name is used everywhere, in old decision records and in the titles of threads too. The old one stays only in patches,
+  in the changelog of releases up to 0.1.2, in links to a file at an old commit, and where a text is about the rename. A branch or a pull request that still says nimarray
+  comes across with `python3 docs/devlog/data/from_nimarray_to_narry/rename.py --sync origin/main`. A measurement that takes the library from a commit
   before the rename (`git archive`) runs from a checkout of that commit's time.
 
 ## Steps
@@ -108,6 +108,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A release** (decision 0077): bump `narry.nimble`, `src/narry/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
   `main` when Pietro says so.
+- **A thread's title follows its goal** (Pietro asked, 26 December 2026): it changes when the goal does, not at every step. A step keeps
+  the `owner` it was claimed with, so the title a thread had before goes in the `was` column of `docs/devlog/data/what_two_releases_took/sessions.tsv`.
+- **The effort is counted, not logged** (the post *What two releases took*). What was done is in the roadmap, the pull requests and the posts. To count again, bring `sessions.tsv` and `said.json`
+  of that folder up to date and run its `collect.py`, whose first comment says how. Pietro's messages are counted, never copied.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 
@@ -238,12 +242,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - The library has two backends: `bkCpu`, the reference implementation, which computes, and
   `bkTape`, a toy that records each request, with the dtype and the shape of its answer, and
   runs them on the CPU backend when the numbers are read. A step names the steps it reads, so an
-  array used twice is one step read twice; reading an array keeps its numbers in its step
-  (decision 0058). Steps that go item by item in one shape are run together, 1024 items at a
+  array used twice is one step read twice. When it runs, the numbers of every array the program still holds are
+  kept, not only of the one that is read (decision 0116). Steps that go item by item in one shape are run together, 8192 items at a
   time (`runInBlocks`), when their arrays lie in reading order; `tests/test_tape.nim` compares
-  the bits with the CPU backend's, so a new kind of step says in `isItemByItem` whether it is one. It is neither indexed nor viewed
-  (its arrays are not places in memory). It is masked: `a[mask] = 0` turns the array into a
-  recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
+  the bits with the CPU backend's, so a new kind of step says in `isItemByItem` whether it is one. It is not viewed (its arrays are not places in memory, and have no strides), and
+  everything else but `Reused`. **A write is recorded as a new step of the whole array**, and a part knows how it is read from its whole (`Place`, `path`), so parts see writes and can be
+  written, as views do. A new way to read an array in place is a `Call` beside `cReshape`, with a branch in `read`, `shapeRead` and its strides. A test of a function runs on every backend
   (`for backend in Backend`).
 - **The sums and products of the linalg extension are in `linalg.nim`**, and take NumPy's order (`numpy/linalg/_linalg.py`): a norm over
   several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. A negative power is the power of `inv`.
@@ -527,7 +531,6 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   another object, which has `predict` and what was learnt, with scikit-learn's names in camelCase (`coef_` is `coef`). `expit`, `logExpit`, `logsumexp` and `softmax` are in `examples/scipy/special.nim`: use them,
   not the formula of a textbook, which overflows.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
-- **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.
 - **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
@@ -930,6 +933,8 @@ nbSave
   this taught narry`) and `## Sources`.
 - Explain each concept from scratch, with a small example that runs on the page. The words of the subject too
   (an eigenvalue, balancing, LAPACK). A post about a mistake opens with the right answer beside the wrong one (Pietro, 26 December 2026).
+- **A post that shows a piece of `src/` keeps its own copy** in its data folder (`tape_that_day.nim`), and does not read it from the source when it is built: the source moves on, and a post had been showing a whole file
+  in place of six lines since the line it stopped at was gone.
 - A post about code shows the code: what is small in full, copied from the source, and for
   each piece why it exists and why it is built that way. A design cannot be judged from a
   description of it (Pietro's review of *One array, two backends*).

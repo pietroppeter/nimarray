@@ -2,7 +2,7 @@
 - at: 2026-12-26 00:16
   phase: 5
   about: research
-  context: "nimarray runs in a browser through Nim's JavaScript backend, with a reference implementation of its own. Nobody had looked at the array libraries JavaScript already has."
+  context: "narry runs in a browser through Nim's JavaScript backend, with a reference implementation of its own. Nobody had looked at the array libraries JavaScript already has."
   decision: "Research how array libraries work in JavaScript."
   kind: start
   weight: own

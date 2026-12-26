@@ -2,7 +2,7 @@
 - at: 2026-12-24 23:55
   phase: 2
   about: scope
-  context: "Whether nimarray should know that a value is missing: NumPy tried it inside its array and took it out, the standard leaves it out, and a masked array fits in forty lines on top."
+  context: "Whether narry should know that a value is missing: NumPy tried it inside its array and took it out, the standard leaves it out, and a masked array fits in forty lines on top."
   decision: "Missing values stay out of the array: NaN stands for one among floats, and a masked array is a type of its own, outside the library."
   kind: design
   weight: handed

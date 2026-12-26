@@ -1,0 +1,75 @@
+# trial.nim on GitHub's virtual Mac (Apple M1), twice, on 26 December 2026
+Apple M1 (Virtual)
+machine | Apple Paravirtual device through Metal | macosx
+far | sqrt | 0.001 | 100.0 | 1.8 | 0.39 | 58.8922
+far | division | 0.01 | 100.0 | 2.2 | 0.57 | 6.9926
+far | exp | -20.0 | 20.0 | 15.7 | 2.76 | 18.7083
+far | log | 0.001 | 100.0 | 1154.3 | 0.66 | 1.0002
+far | log near 1 | 0.9 | 1.1 | 666408.0 | 41.68 | 1.0000
+far | sin | -3.0 | 3.0 | 21682.0 | 3.57 | -0.0000
+far | sin of a large number | 1000.0 | 1100.0 | 95637310.6 | 4251.36 | 1008.4512
+far | tanh | -5.0 | 5.0 | 19010.0 | 1.23 | -0.0000
+far | tanh near 0 | 0.0001 | 0.01 | 11234.9 | 159.49 | 0.0001
+far | atan | -10.0 | 10.0 | 3.0 | 0.42 | -0.5303
+far | pow | 0.01 | 10.0 | 14.4 | 2.86 | 0.0472
+odd | a | nan inf -inf 0.0 -0.0 -1.0 100.0 1e-40
+odd | a + 1 | nan inf -inf 1.0 1.0 0.0 101.0 1.0
+odd | a == a | 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+odd | 1 / a | nan 0.0 -0.0 inf -inf -1.0 0.01 inf
+odd | max(a, 1) | 1.0 inf 1.0 1.0 1.0 1.0 100.0 1.0
+odd | log(a) | nan inf nan -inf -inf nan 4.6051702 -inf
+odd | exp(a) | nan inf 0.0 1.0 1.0 0.36787942 inf 1.0
+odd | sqrt(a) | nan inf nan 0.0 -0.0 nan 10.0 0.0
+odd | a * 0 | 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+odd | tanh(a) | nan nan -1.0 0.0 0.0 -0.76159424 nan 0.0
+odd | bits say NaN | 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+far | our log | 0.001 | 100.0 | 2.0 | 0.42 | 54.5742
+far | our log near 1 | 0.9 | 1.1 | 1.0 | 0.33 | 0.9006
+far | our tanh | -5.0 | 5.0 | 3.2 | 0.29 | -0.5490
+far | our tanh near 0 | 0.0001 | 0.01 | 0.5 | 0.25 | 0.0069
+odd | our log(a) | nan inf nan -inf -inf nan 4.6051702 -88.021225
+odd | our tanh(a) | nan 1.0 -1.0 0.0 0.0 -0.7615941 1.0 0.0
+five | 1000 | 3.218 | 2.848 | 0.013
+five | 100000 | 3.810 | 1.897 | 1.224
+five | 1000000 | 2.705 | 2.329 | 3.374
+five | 10000000 | 10.013 | 9.574 | 38.241
+care | log | 3.77 | 5.09
+care | tanh | 4.43 | 2.85
+wait | 1.250 | 0.376 | 0.009 | 1.437
+=====
+machine | Apple Paravirtual device through Metal | macosx
+far | sqrt | 0.001 | 100.0 | 1.8 | 0.39 | 58.8922
+far | division | 0.01 | 100.0 | 2.2 | 0.57 | 6.9926
+far | exp | -20.0 | 20.0 | 15.7 | 2.76 | 18.7083
+far | log | 0.001 | 100.0 | 1154.3 | 0.66 | 1.0002
+far | log near 1 | 0.9 | 1.1 | 666408.0 | 41.68 | 1.0000
+far | sin | -3.0 | 3.0 | 21682.0 | 3.57 | -0.0000
+far | sin of a large number | 1000.0 | 1100.0 | 95637310.6 | 4251.36 | 1008.4512
+far | tanh | -5.0 | 5.0 | 19010.0 | 1.23 | -0.0000
+far | tanh near 0 | 0.0001 | 0.01 | 11234.9 | 159.49 | 0.0001
+far | atan | -10.0 | 10.0 | 3.0 | 0.42 | -0.5303
+far | pow | 0.01 | 10.0 | 14.4 | 2.86 | 0.0472
+odd | a | nan inf -inf 0.0 -0.0 -1.0 100.0 1e-40
+odd | a + 1 | nan inf -inf 1.0 1.0 0.0 101.0 1.0
+odd | a == a | 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+odd | 1 / a | nan 0.0 -0.0 inf -inf -1.0 0.01 inf
+odd | max(a, 1) | 1.0 inf 1.0 1.0 1.0 1.0 100.0 1.0
+odd | log(a) | nan inf nan -inf -inf nan 4.6051702 -inf
+odd | exp(a) | nan inf 0.0 1.0 1.0 0.36787942 inf 1.0
+odd | sqrt(a) | nan inf nan 0.0 -0.0 nan 10.0 0.0
+odd | a * 0 | 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+odd | tanh(a) | nan nan -1.0 0.0 0.0 -0.76159424 nan 0.0
+odd | bits say NaN | 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+far | our log | 0.001 | 100.0 | 2.0 | 0.42 | 54.5742
+far | our log near 1 | 0.9 | 1.1 | 1.0 | 0.33 | 0.9006
+far | our tanh | -5.0 | 5.0 | 3.2 | 0.29 | -0.5490
+far | our tanh near 0 | 0.0001 | 0.01 | 0.5 | 0.25 | 0.0069
+odd | our log(a) | nan inf nan -inf -inf nan 4.6051702 -88.021225
+odd | our tanh(a) | nan 1.0 -1.0 0.0 0.0 -0.7615941 1.0 0.0
+five | 1000 | 3.050 | 4.830 | 0.012
+five | 100000 | 2.598 | 4.210 | 1.225
+five | 1000000 | 2.708 | 3.960 | 3.588
+five | 10000000 | 13.710 | 6.310 | 39.890
+care | log | 6.28 | 8.24
+care | tanh | 3.77 | 9.30
+wait | 1.522 | 0.395 | 0.011 | 1.526

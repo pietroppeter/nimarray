@@ -35,7 +35,7 @@
       "id": "M6",
       "title": "An array on a GPU",
       "after": "5",
-      "proof": "The conformance test passes on a GPU backend for everything the backend says it has, on Linux and on a Mac; and a program of examples/ gives its answers there without a change, with the size from which it is faster than on the processor."
+      "proof": "The whole suite passes on a GPU backend for the dtypes it has, on Linux and on a Mac, in CI; and two programs of examples/, the logistic regression and the PCA, learn there without a change and give the answers they give in float32 on the processor, with the size from which the GPU is faster."
     },
     {
       "id": "M7",
@@ -56,7 +56,7 @@
           "title": "The stage: rules, setup, CI on two compilers, the site",
           "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim, on Nimony and on JavaScript in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
           "done_when": "CI is green on both compilers, the site builds and deploys from main, links and drift checks pass.",
-          "owner": "Propose nimarray project setup",
+          "owner": "Propose narry project setup",
           "status": "done",
           "post": "a-stage-for-an-array",
           "pr": "1"
@@ -133,7 +133,7 @@
           "title": "Labels and chunks: should narry take pieces of xarray and Zarr?",
           "what": "A research article Pietro asked for (24 December 2026): whether it makes sense to put some of what xarray and Zarr do in narry. What xarray adds on top of an array (names for the axes, coordinates, picking by label, datasets) and what Zarr is (an array stored in chunks, compressed, its two formats, reading only what is asked for), each from the ground up; what Julia, Rust and the Array API standard did with the same pieces; which pieces are small and sit naturally beside Array and which are a library of their own; what each would cost and where it would go on the roadmap. It adds nothing to src/.",
           "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, and says what it changes for narry.",
-          "owner": "Assess xarray and Zarr for nimarray",
+          "owner": "Assess xarray and Zarr for narry",
           "status": "done",
           "post": "labels-and-chunks",
           "pr": "48"
@@ -144,7 +144,7 @@
           "title": "An API reference made from the source, with examples that run",
           "what": "tools/apidoc.nim reads every exported name of src/ with its doc comment and its examples; the page Reference shows them; a check in CI fails when a name has no doc comment, a function has no example, or an example does not print what it says.",
           "done_when": "The page lists what src/ exports today, and the check fails on an undocumented name, a function without an example and a wrong output.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "docs-that-cannot-lie",
           "pr": "20"
@@ -284,7 +284,7 @@
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
           "done_when": "The steps random and open-backends are merged, and the post is on the site with the proof run in it. Pietro handed over the evening's decisions, so he reads the retrospective, and the question it asks, after it ships.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "milestone-two",
           "pr": "102"
         }
@@ -362,7 +362,7 @@
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why, before most of it is built. The order of the steps, which research comes before which build step, which side quests run beside them, what can go wrong, and what waits for Pietro.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "the-plan-for-phase-2",
           "pr": "99"
         },
@@ -519,7 +519,7 @@
           "title": "Milestone M3, and a look back at phase 2",
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page. Speed left over, for the look back to place: a read at pairs of positions (`p[rows, columns]`) takes three times a `take` on C and nearly four in a browser, 86 ns an item there (the side quest Heal a picture).",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the split into phases has been looked at again.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "milestone-three",
           "pr": "136"
@@ -592,7 +592,7 @@
           "what": "The step that opens the phase (decision 0050): an article with the two orders the road could take, what scikit-learn calls, whether the library is ready to be used, and the steps of this phase. Pietro chose this phase before linear algebra (decision 0066).",
           "done_when": "The article ships with Pietro's answer in it, and the roadmap shows the order it argues for.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "two-ways-from-here",
           "pr": "138"
         },
@@ -704,19 +704,19 @@
           "title": "Research: how narry could be released for Python",
           "what": "Asked by Pietro (25 December 2026): when narry is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, narry's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: narry for Python is the step `python-package`, which is not done.",
           "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
-          "owner": "Research releasing nimarray for Python",
+          "owner": "Research releasing narry for Python",
           "status": "done",
-          "post": "nimarray-for-python",
+          "post": "narry-for-python",
           "pr": 169
         },
         {
           "id": "release-0-1",
           "kind": "tooling",
-          "title": "nimarray 0.1 for Nim",
+          "title": "narry 0.1 for Nim",
           "what": "A first version for Nim before the library is complete, as one package (the post narry for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
           "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
           "status": "done",
-          "owner": "Release nimarray 0.1 with a Christmas post",
+          "owner": "Release narry 0.1 with a Christmas post",
           "pr": 177
         },
         {
@@ -725,7 +725,7 @@
           "title": "Milestone M4, and a look back at the usage phase",
           "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`. From Many searches at once: an argument that may be left out has no value to stand for it (a NaN with no axes does, in examples/scipy/elementwise.nim); and a plain number does not go where a function wants an array, so a start is typed `asarray(0.0)`, which is float64 also beside float32. From A logistic regression like scikit-learn's: classes with names (`cat`, `dog`) cannot be in an array; every new array must be told its backend (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend; `asarray(x, bkTape)` does not compile, because the second place is the dtype; a program that compiles on Nimony both ways includes a file of `compat/`; and `expit`, `logsumexp` and `softmax`, now in examples/scipy/special.nim, were written three times. From Where a fit spends its time: the largest of each short row (`max(z, axis = 1)` on rows of ten) takes 7% of a fit on C, 2.4 ns a number; and in JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until then.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "milestone-four",
           "pr": "184"
@@ -825,6 +825,7 @@
           "title": "Close the phase",
           "steps": [
             "rename",
+            "effort-so-far",
             "milestone-5"
           ],
           "side": [],
@@ -838,7 +839,7 @@
           "title": "The plan for phase 4",
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before the usage phase, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "the-plan-for-linear-algebra",
           "pr": "206"
@@ -860,7 +861,7 @@
           "title": "How fast is narry beside NumPy?",
           "what": "Asked by Pietro (25 December 2026): is the backend that mirrors NumPy as fast as NumPy? A benchmark kept in the repository, not run in CI, and a living page that shows its last run: every function that computes at 10, 1,000 and a million items, ten typical operations at five sizes up to ten million, on Nim 2, on Nimony and in JavaScript, beside NumPy on one thread. Every significant update of the page is published with a post of a new kind, performance, that says where narry is slower or faster, and why.",
           "done_when": "The page is on the site, one command takes the timings again, the answers of both are checked to be equal, and the first post explains the largest differences with a measurement each.",
-          "owner": "Benchmark nimarray against NumPy",
+          "owner": "Benchmark narry against NumPy",
           "status": "done",
           "post": "as-fast-as-numpy",
           "pr": "189"
@@ -871,7 +872,7 @@
           "title": "The benchmark on a Mac, and with Arraymancer",
           "what": "Asked by Pietro (25 December 2026): the benchmark on his Mac as well as on the cloud machine, and then on both with the Arraymancer backend. The page Benchmark shows the machines side by side, and a post says which differences belong to the machine and which to us.",
           "done_when": "Both runs are in the repository, the page shows them, and the post explains the largest differences.",
-          "owner": "Benchmark nimarray against NumPy",
+          "owner": "Benchmark narry against NumPy",
           "status": "done",
           "post": "two-machines-one-benchmark",
           "pr": "197"
@@ -882,7 +883,7 @@
           "title": "The slow loops that need nothing borrowed",
           "what": "What the first run of the benchmark found slow for no good reason (the post Is narry as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick). The run on a Mac (Two machines, one benchmark) adds `max` and `min`, five times slower than NumPy there and even in the cloud, and says that `inline` pays more there.",
           "done_when": "Each is timed before and after on the three targets with tools/bench/run.py, the referee finds the same bits, and a post of kind performance says what was gained.",
-          "owner": "Benchmark nimarray against NumPy",
+          "owner": "Benchmark narry against NumPy",
           "status": "done",
           "post": "the-slow-loops",
           "pr": "200"
@@ -894,7 +895,7 @@
           "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI. The post narry for Python asks two things of it: the address of an array's numbers, so that Python and Arraymancer read them without a copy (DLPack stands on it), and one call at a time, since four threads on a Python without its lock crash the try-out (nimaki's decision 0026 has a way).",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "done",
-          "owner": "Build nimarray as a static library",
+          "owner": "Build narry as a static library",
           "post": "what-a-first-build-costs",
           "pr": "207"
         },
@@ -926,7 +927,7 @@
           "title": "A number in every function of two arrays",
           "what": "Found by A planet lost, and found with least squares: `x % 360.0`, `maximum(x, 0.01)` and `atan2(x, 1.0)` take a plain number on either side, and `remainder(x, 360.0)`, the function under `%`, does not compile. Go through the standard's functions of two arrays, list the ones that refuse a number, and give them the forms `maximum` has.",
           "done_when": "Every function of two arrays that the standard allows a number in takes one on either side, with the dtype NumPy gives, on the three targets.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-number-in-every-function",
           "pr": "274"
@@ -938,7 +939,7 @@
           "what": "Two loops of ours that Where a fit spends its time found slow, and that need nothing borrowed. The largest of each short row, `max(z, axis = 1)` on rows of ten, takes 7% of a fit on C, 2.4 ns a number. In JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until that step made them five times faster. Time them with the backend that holds a stopwatch (docs/devlog/data/where_a_fit_spends_its_time/watch.nim).",
           "done_when": "Both are timed before and after, and the referee finds the same bits.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "short-rows",
           "pr": "277"
         },
@@ -962,7 +963,7 @@
           "title": "When are two decompositions the same?",
           "what": "Research before the first decomposition. An eigenvector may point either way, two equal eigenvalues leave a choice of a whole plane, and the last digits move with the machine, so NumPy's numbers cannot be compared one by one (in the plan's trial, half of the vectors had the other sign). What to check instead: that the parts give the table back, that the vectors are at right angles and of length one, that the values are NumPy's within a measured distance. What to do with the sign: leave it as it falls, or fix it as scikit-learn's svd_flip does afterwards. Which tables break a solver: equal values, values that are almost equal, a table of zeros, very large and very small numbers, more columns than rows, no rows at all. How NumPy, SciPy, the standard's own tests and LAPACK's test for it, from their sources.",
           "done_when": "A record says how the referee compares a decomposition, tools/decompositions.nim can do it on the three targets, and the hard tables are in reference/decompositions/ with NumPy's answers.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "when-two-decompositions-are-the-same",
           "pr": "214"
@@ -984,7 +985,7 @@
           "title": "Solving a linear system",
           "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step When are two decompositions the same? decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in narry (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way). Write it in blocks on our own matrix product, as solve.nim of the post What to borrow for speed does: systems are the largest tables that scikit-learn's examples ask for, up to 6,309 equations. Left by the step Products, norms and what needs no decomposition: a negative power in `matrixPower`, which is the power of the inverse, and fails until there is `inv`.",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "solving-a-system-by-halves",
           "pr": "239"
@@ -998,7 +999,7 @@
           "title": "QR, eigenvalues and singular values",
           "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post narry for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`. Better, start from wider.nim of the post What to borrow for speed: the same method in an order that spares the memory, about half the trial's time at 500 columns. Nothing is borrowed for speed (decision 0093): the documentation of each decomposition says that large tables are several times slower than NumPy's. Left by the step Products, norms and what needs no decomposition: `matrixNorm` with `ord` 2, -2 and `\"nuc\"`, which are the largest, the smallest and the sum of the singular values; they fail through `needsSingularValues` in `linalg.nim` until then, and their cases go in `MATRIX_NORMS` of tools/reference.py.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "qr-eigenvalues-and-singular-values",
           "pr": "221"
@@ -1013,7 +1014,7 @@
           "title": "A triangle, a least squares, and who asks for them",
           "what": "Ten names scikit-learn calls are not in the standard (the post Two ways from here): SciPy's `solve_triangular`, `cho_solve`, `lstsq`, `pinvh`, NumPy's `multi_dot`, and solvers for large sparse tables. The library follows the standard, so these are an example, examples/scipy/linalg.nim, written with what the library has: a triangular system, a system from a Cholesky factor, and a least squares. SciPy's names and answers, asked by tools/fits.py. If one cannot be written well without reaching inside the library, that is a finding for the milestone. The sparse ones are left out and said so.",
           "done_when": "The three give SciPy's answers on the three targets, and the post says what a user of the library was missing.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-triangle-and-a-least-squares",
           "pr": "266"
@@ -1028,7 +1029,7 @@
           "title": "Two models that stand on a decomposition",
           "what": "The phase's own test by use: a PCA (the directions in which the points spread most) and a linear regression by least squares, as scikit-learn writes them, in examples/scikit_learn/, with its names and answers. PCA fixes the signs of its directions after the decomposition (svd_flip), so its numbers can be compared one by one. Then scikit-learn's own tests are run again on narry with the try-out of the post narry for Python: 136 stopped at a name of linear algebra.",
           "done_when": "Both models give scikit-learn's answers on the three targets, and of the 136 tests that stopped, the post says how many pass and why the others do not.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-pca-and-a-line",
           "pr": "269"
@@ -1042,7 +1043,7 @@
           "title": "Solving with a triangle, in the library",
           "what": "`solveTriangular` and `choSolve` as functions of narry (decision 0111), over `down` and `up` of src/narry/systems.nim, for stacks as `solve` does, a triangle being the lower one unless `upper = true`. The example in examples/scipy/linalg.nim stays, as the plain version they are tested against, and its cases (reference/scipy/linalg.nim) are theirs too. The user guide lists them beside `solve`; the coverage map stays the standard's.",
           "done_when": "Both pass SciPy's cases on every backend and the three targets, and at 200 equations `choSolve` takes a small part of the time of `solve`.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-triangle-and-a-least-squares",
           "pr": "273"
@@ -1067,7 +1068,7 @@
           "title": "The eigenvalues of any table",
           "what": "`eig` and `eigvals`, two names of the linalg extension that belonged to no step until the plan looked. A table that is not symmetric can turn as well as stretch, so its eigenvalues are complex numbers, and the method is another one: a Hessenberg table and the QR walk. scikit-learn never calls them; the standard has them, so the milestone counts them.",
           "done_when": "Their rows say done, checked as the step When are two decompositions the same? says.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "the-eigenvalues-of-any-table",
           "pr": 226
@@ -1081,7 +1082,7 @@
           "title": "Balance a table before its eigenvalues",
           "what": "Found by the side quest Roots that fly. For the table of the polynomial with the roots 1 to 20, whose numbers go from 1 to 14 billion billions, `eigvals` answers 105 twice and eighteen zeros, and says nothing. NumPy finds the roots, because LAPACK balances first: it multiplies a column by a power of two and divides the row of the same place by it, until the two are about as large, which costs no digit (Osborne; Parlett and Reinsch). The judge passes our answer, since it is a few roundings away beside the largest number of the table, so the step also needs hard tables that ask for the values themselves. The toy `balanced` in docs/devlog/data/roots_that_fly/roots.nim does it for one table; a real one belongs in src/narry/schur.nim, brings the eigenvectors back, and weighs with the 2-norm: James, Langou and Lowery (arXiv 1401.5766) show that the older rule can spoil an answer.",
           "done_when": "The eigenvalues of that table are the roots, as close as NumPy's, on every backend; the hard tables of eig still pass, and new ones are judged by their eigenvalues.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "eigenvalues-that-were-lost",
           "pr": "262"
@@ -1092,7 +1093,7 @@
           "title": "What linear algebra and Fourier transforms are for",
           "what": "Asked by Pietro (26 December 2026, review of The plan for linear algebra): linear algebra and the Fourier transform are full of fun applications. Research the uses and the people behind them (a lost planet found by least squares, sand on a vibrating plate, the web ranked by an eigenvector, tides, the X of a helix, a picture kept in a tenth of its numbers), from their sources, and plan side quests from it, each with a picture or something to move on the page: at least twice, if not three times, the ones planned beside this phase.",
           "done_when": "The post ships with its sources, the new side quests are on the roadmap and on the page Side quests with what each needs, and the post gives the numbers: how many were planned beside the phase before, and how many are now.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "what-linear-algebra-is-for",
           "pr": 236
@@ -1107,7 +1108,7 @@
           "what": "Planned as the fast versions, borrowed; decision 0093 chose to borrow nothing for speed. So: what our own code still wastes. In a browser an engine took the places in a table for floats, and telling it once that they are whole makes eigh and svd of 200 rows about one and a half times as fast, eig and the values alone a fifth. On C mirrors in blocks and turns two at a time were built, timed and left out: the first helps only qr of large tables, the second is faster with one compiler and slower with the other. The two ideas left by the Fourier transforms (a pass that cuts in eight, the points of the circle kept) are dropped: within three times NumPy's time is what we accept.",
           "done_when": "The decompositions are timed before and after on C and in JavaScript, with the same bits, and the post says what was tried and left out.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "whole-numbers-in-a-browser",
           "pr": "280"
         },
@@ -1117,7 +1118,7 @@
           "title": "A fresh Nimony, and a way to keep it fresh",
           "what": "Pietro, 25 December 2026: the Nimony pin should be fresh, and moved from time to time. The pin moves to a commit of the day, the known differences between the two compilers become small programs that can be asked again, and AGENTS.md says when and how to do it. Released as 0.1.1.",
           "done_when": "The tests pass on the new pin on every route CI has, each difference was asked again or says why not, and the habit is written down.",
-          "owner": "Update Nimony for nimarray 0.1.1",
+          "owner": "Update Nimony for narry 0.1.1",
           "status": "done",
           "post": "a-fresh-nimony",
           "pr": "187"
@@ -1126,7 +1127,7 @@
           "id": "arraymancer-bridge",
           "kind": "build",
           "title": "A bridge to Arraymancer",
-          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy narry's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array narry did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post narry for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/nimarray_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
+          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy narry's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array narry did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post narry for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/narry_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
           "done_when": "A function written against narry's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
           "status": "done",
           "owner": "Try Arraymancer as a backend",
@@ -1139,7 +1140,7 @@
           "title": "What other backends changed for SciPy and scikit-learn",
           "what": "Asked by Pietro (25 December 2026): what the array backends brought to SciPy and scikit-learn, which benchmarks there are, and which people and organisations switched. From the sources, with who measured what on which machine, and a small measurement of our own on one processor, where narry and Arraymancer stand.",
           "done_when": "The post ships, tells measurements from vendors' claims, names who switched with a source for each, and says what it changes for our plans on backends.",
-          "owner": "Research releasing nimarray for Python",
+          "owner": "Research releasing narry for Python",
           "status": "done",
           "post": "what-a-backend-brings",
           "pr": 209
@@ -1161,9 +1162,9 @@
           "title": "How small can narry get?",
           "what": "Asked by Pietro (25 December 2026): should small devices be kept in mind for our own backends? The smallest program with an array, compiled for a Cortex-M7: how large it is, what makes it so, what a build with fewer dtypes saves, and whether narry's tests pass there on an emulated processor. With it, the principle for our own backends (decision 0088).",
           "done_when": "The sizes are measured, the tests run on an emulated Cortex-M7, and the principle is a decision.",
-          "owner": "Try nimarray on a Playdate",
+          "owner": "Try narry on a Playdate",
           "status": "done",
-          "post": "how-small-can-nimarray-get",
+          "post": "how-small-can-narry-get",
           "pr": "211"
         },
         {
@@ -1189,13 +1190,24 @@
           "pr": "276"
         },
         {
+          "id": "effort-so-far",
+          "kind": "tooling",
+          "title": "What two releases took",
+          "what": "Asked by Pietro (26 December 2026): a recap of the effort at the release 0.2.0, before the long article of phase 6. The time, the threads, the pull requests, the usage at list price and Pietro's own share, with a script that counts them again.",
+          "done_when": "A short post says what it took and what it does not know, and one command makes its numbers again.",
+          "owner": "Recap the effort up to 0.2.0",
+          "status": "done",
+          "post": "what-two-releases-took",
+          "pr": "282"
+        },
+        {
           "id": "milestone-5",
           "kind": "plan",
           "title": "Milestone M5, and a look back at phase 4",
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; lists what the phase built and its side quests; looks back at what went well and what was messy, with the changes to AGENTS.md that follow; reviews the human decisions; and looks at the split into phases as a whole (decision 0043). The side quests are cleaned up in the same pull request. Its proof is the rows of linalg and fft, and the two models beside scikit-learn's.",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "milestone-five",
           "pr": "281"
         }
@@ -1204,20 +1216,64 @@
     {
       "id": "5",
       "title": "Arrays on a GPU",
-      "outline": true,
-      "goal": "A backend whose numbers live on a GPU, and a program that runs there without a change. It is the hardest test of the interface: a GPU cannot be read one number at a time, it works in float32, and it is fast only when many operations are handed over together. It is also where scikit-learn and SciPy gained most from another array (the post What other backends changed for SciPy and scikit-learn). The way in is WebGPU, chosen by Pietro on 26 December 2026: one program for a Mac, for Linux and for Windows, and later for a browser, which is why the research on WebAssembly is here too. The phase was first planned for any backend that is not our own. Arraymancer is that one since version 0.1.2, and its step moved to phase 4, where it was done.",
-      "open": [
-        "Where the times are taken. GitHub's free runners can test a GPU backend, on Linux with a GPU played by the processor and on Apple's own, but a time that means something needs a machine with a GPU, bought or rented (the post A GPU for narry lists the places).",
-        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn). A GPU backend writes down the operations too, so the answer is needed here.",
-        "Is the same recording worth running on the processor, as a lazy CPU backend? A backend that records knows how long each array lives, so it can join the loops and plan its memory before it runs, as the libraries for small devices do (the post Arrays on small devices)."
-      ],
+      "goal": "A backend whose numbers live on a GPU, and a program that runs there without a change. It is the hardest test of the interface: a GPU cannot be read one number at a time, it works in float32, its functions are not all right, and it is fast only when many operations are handed over together. It is also where scikit-learn and SciPy gained most from another array (the post What other backends changed for SciPy and scikit-learn). The way in is WebGPU, chosen by Pietro on 26 December 2026: one program for a Mac, for Linux and for Windows, and the same kernels in a browser, which is why the research on WebAssembly is here too. The plan is the post The plan for a GPU.",
       "steps": [
         {
           "id": "plan-5",
           "kind": "plan",
           "title": "The plan for phase 5",
-          "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the outline above and the steps already here, and settles the order. To answer in it: how a program says compute this now, which a GPU backend needs and the recording one already lacks; what the default float is where there is no float64; what the referee allows a float32 answer; what a kernel for the solvers would be, since the decompositions and the Fourier transforms are plain Nim that takes the numbers out; and which side quests on shaders run beside the build steps.",
+          "what": "The step that opens the phase (decision 0050): what the phase will do, in which order, and why. Three questions were tried before the plan was written: whether a program needs a word for compute this now (it does not: a recording can remember, and a step of the optimiser goes from 12.6 ms to 0.12), how far a GPU's functions are from the right float32 (tanh(100) is not a number on Apple's), and whether a model learns the same in float32 (eight of nine cases do).",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
+          "owner": "Set up the narry stage",
+          "status": "done",
+          "post": "the-plan-for-a-gpu",
+          "pr": 288
+        },
+        {
+          "id": "gpu-research",
+          "kind": "research",
+          "title": "A GPU for narry: what it is, and how to get one",
+          "what": "Asked by Pietro (26 December 2026), who answered the question of the post What a backend brings: a GPU focus for this phase might make sense, and there is a lot to learn first. What a GPU is beside a processor and why arrays suit it; the kinds there are (NVIDIA's, AMD's, Intel's, Apple's inside a Mac, the ones a browser reaches) and the ways to program each (CUDA, Metal, Vulkan, OpenCL, SYCL, WebGPU); the array libraries that run on them and what Nim has; how the projects that publish GPU timings get their machines (bought, rented, lent, free notebooks), the places that rent one with their prices on the day, and what the GPU of a Mac can run. Tried where it can be: on a Mac's GPU, and in a browser.",
+          "done_when": "The post ships with its sources, a table of the ways to get a GPU with prices and the date they were read, what was run and where, and a proposal for the first GPU backend of this phase with what it costs to test.",
+          "owner": "Research GPUs for narry",
+          "status": "done",
+          "post": "a-gpu-for-narry",
+          "pr": 238
+        },
+        {
+          "id": "recording-remembers",
+          "kind": "build",
+          "title": "A recording that remembers",
+          "what": "The recording backend computes its whole past again whenever a number is read, because it keeps only what was read. The plan tried another way (docs/devlog/data/the_plan_for_a_gpu/remembers.patch): while the tape runs, what it computes for an array the program still holds is kept. The optimiser's step went from 12.6 ms to 0.12, with every value as before, so no word for compute this now is needed. To finish: a run that fails must leave the arrays usable (the one test the patch fails), and Nimony. In the same step the two writes the tape refuses: `w -= step` into a whole array, and a write at a list of positions, each recorded as a new array under the same name, as a write through a mask is today. Then see at a million items whether the tape, which joins loops, is ever faster than the CPU backend: that answers whether a lazy CPU backend is worth more work.",
+          "done_when": "Every example runs on the tape, the piece of SciPy that searches many times at once included; a step of the optimiser there takes at most three times the CPU backend's; and the rule in AGENTS.md about `w = w - step` is gone.",
+          "needs": [
+            "plan-5"
+          ],
+          "owner": "Set up the narry stage",
+          "status": "done",
+          "post": "a-recording-that-remembers",
+          "pr": 290
+        },
+        {
+          "id": "no-64-bits",
+          "kind": "build",
+          "title": "A backend with no float64",
+          "what": "What decision 0115 (proposed) changes in the interface, built without a GPU: a small backend in tests/outside/ that holds only bool, int32, uint32 and float32 and computes on the processor. Each backend says its dtypes and its default ones, and everything that names no dtype asks it: new arrays, whole numbers divided, sums of small integers, positions. The examples take their dtype from their data, as scikit-learn's do, in place of turning everything into float64.",
+          "done_when": "The whole suite runs on this backend for the dtypes it has, on the three targets; a dtype it lacks fails with a message that names the ones it has; and the examples answer in float32 when they are given float32.",
+          "needs": [
+            "plan-5"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "float32-answers",
+          "kind": "research",
+          "title": "What is a right answer in float32?",
+          "what": "A GPU's own functions are fast and not all right: on Apple's, log near 1 is 666,000 units in the last place away, tanh(100) is not a number, and a number that is not one is equal to itself (the plan's trial). First the judge: for each function, how far from the right float32 an answer may be, from NumPy's own float32 functions and measured on three GPUs. Then the cases the referee lacks in float32. Then the functions that fail, written by us in WGSL with their times beside the GPU's own, as the plan did for log and tanh; and what to do about NaN, infinity, numbers near zero and the sign of zero, which WebGPU lets an implementation ignore. Last, a sum: how many digits a sum of ten million float32 has when it is added in parallel.",
+          "done_when": "The post ships with a table of every elementwise function on a GPU played by the processor, on Apple's in CI and on one more, each with its distance; the referee has the cases and the limits, and the CPU backend passes them in float32.",
+          "needs": [
+            "plan-5"
+          ],
           "status": "planned"
         },
         {
@@ -1232,26 +1288,136 @@
           "status": "planned"
         },
         {
-          "id": "gpu-research",
-          "kind": "research",
-          "title": "A GPU for narry: what it is, and how to get one",
-          "what": "Asked by Pietro (26 December 2026), who answered the question of the post What a backend brings: a GPU focus for this phase might make sense, and there is a lot to learn first. What a GPU is beside a processor and why arrays suit it; the kinds there are (NVIDIA's, AMD's, Intel's, Apple's inside a Mac, the ones a browser reaches) and the ways to program each (CUDA, Metal, Vulkan, OpenCL, SYCL, WebGPU); the array libraries that run on them and what Nim has; how the projects that publish GPU timings get their machines (bought, rented, lent, free notebooks), the places that rent one with their prices on the day, and what the GPU of a Mac can run. Tried where it can be: on a Mac's GPU, and in a browser.",
-          "done_when": "The post ships with its sources, a table of the ways to get a GPU with prices and the date they were read, what was run and where, and a proposal for the first GPU backend of this phase with what it costs to test.",
-          "owner": "Research GPUs for nimarray",
-          "status": "done",
-          "post": "a-gpu-for-nimarray",
-          "pr": 238
-        },
-        {
           "id": "gpu-first",
           "kind": "build",
-          "title": "A first backend on a GPU, as small as it can be",
-          "what": "Proposed by the post A GPU for narry: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
-          "done_when": "The conformance test passes for what the backend says it has, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), and a post shows from which size it is faster than the CPU backend.",
+          "title": "A first backend on a GPU",
+          "what": "Proposed by the post A GPU for narry: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. It is the recording of the step before with another way to run: a kernel for each operation, as text, all handed over with one wait. Item by item, sums, a plain matrix product and new shapes on the GPU; every other request is answered by the processor and goes back, so that the whole suite passes from the first day, and a counter says how often. The buffers are given back when nobody holds the array. Asking again and again whether the GPU is done took 0.4 ms where being told took 1.4, on GitHub's Mac: see what a wait can cost at best. Nothing in narry imports the module, as with Arraymancer (decision 0084). Whether Nimony can compile it is tried first; if not, the exception is written in a record. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
+          "done_when": "The whole suite passes for the dtypes it has, in CI, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), with what each costs on a run; and a post shows from which size each operation is faster than on the processor, from three starting points: numbers already there, numbers copied each time, many operations with one wait.",
           "needs": [
-            "gpu-research"
+            "gpu-research",
+            "recording-remembers",
+            "no-64-bits",
+            "float32-answers"
           ],
           "status": "planned"
+        },
+        {
+          "id": "one-kernel",
+          "kind": "build",
+          "title": "One kernel for a whole formula",
+          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; and stay under the eight arrays that a kernel may always read.",
+          "done_when": "The answers are the same bits as with a kernel for each operation, and a post has the times on a real Mac for formulas of formulas/.",
+          "needs": [
+            "gpu-first"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "gpu-product",
+          "kind": "build",
+          "title": "A matrix product that uses the GPU",
+          "what": "Our plain kernel multiplies two tables of side 2,048 in 83 ms on Pietro's Mac, where NumPy takes 12 without a GPU and MLX 4.4 (the post A GPU for narry). First read how MLX and Tattletale do it, licences checked, then a product in tiles that fit the memory of a group of workers. The products of a fit, a tall table times a few columns and its transpose, are measured beside the square one, because they are the ones the models of examples/ ask for.",
+          "done_when": "The square product is faster than NumPy on the same Mac, or the post says what is missing; the two products of a fit have their times beside the processor's; and the plain kernel stays as the check.",
+          "needs": [
+            "gpu-first"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "fit-on-a-gpu",
+          "kind": "build",
+          "title": "A model that learns on a GPU",
+          "what": "The logistic regression and the PCA of examples/ on the GPU backend, as they are written. In float32 the plan found one fit of nine that stops early, a tenth away from the answer, because the loss no longer moves in its last digit: a sum that keeps what it loses, or a stop that looks at the slope, and what scikit-learn does. Which requests went back to the processor, and how often a step waits. Then the size from which it is worth it, on Pietro's Mac, and on a rented NVIDIA card if he agrees to a few minutes of one.",
+          "done_when": "Both models give in float32 the answers they give in float32 on the processor, on the two runners of CI; the nine fits are as close to the lowest point as float32 allows; and a post has the times against the number of rows and of columns, with the size where the GPU wins or why it does not.",
+          "needs": [
+            "one-kernel",
+            "gpu-product"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "gpu-in-a-page",
+          "kind": "research",
+          "title": "The same kernels in a web page",
+          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. The side quests with shaders are its first users.",
+          "done_when": "The post ships with one formula of narry computed by the reader's own GPU in the page, and proposes whether this becomes a backend, and what a program types.",
+          "needs": [
+            "gpu-first",
+            "wasm-backend-research"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "milestone-6",
+          "kind": "plan",
+          "title": "Milestone M6, and a look back at the GPU",
+          "what": "The step that closes the phase (decision 0042): the milestone with its proof, what the phase built with its side quests, what went well and what was messy, the human decisions, and the split into phases as a whole.",
+          "done_when": "The post shows the proof of M6 and looks back at the phase, and phase 6 has a goal, a milestone and a plan step.",
+          "needs": [
+            "fit-on-a-gpu"
+          ],
+          "status": "planned"
+        }
+      ],
+      "order": [
+        {
+          "title": "Before the GPU",
+          "why": "Three things that would each stop the first backend: a recording that forgets, an interface that takes float64 for granted, and no word on what a right answer is. The research on WebAssembly is Pietro's question and waits for nothing.",
+          "steps": [
+            "plan-5",
+            "gpu-research",
+            "recording-remembers",
+            "no-64-bits",
+            "float32-answers",
+            "wasm-backend-research"
+          ],
+          "side": [
+            "side-three-arrays",
+            "side-what-is-a-shader"
+          ]
+        },
+        {
+          "title": "A GPU, slowly",
+          "why": "Every request answered, right and with no hurry: a kernel for each operation, and the processor for the rest.",
+          "steps": [
+            "gpu-first"
+          ],
+          "side": [
+            "side-nan",
+            "side-shapes-from-distances"
+          ]
+        },
+        {
+          "title": "A GPU, well used",
+          "why": "The two things that make it worth having, and they do not touch each other.",
+          "steps": [
+            "one-kernel",
+            "gpu-product"
+          ],
+          "side": [
+            "side-life-on-a-gpu",
+            "side-seven-products"
+          ]
+        },
+        {
+          "title": "Use it",
+          "why": "A model learns there, and a page tries the same kernels.",
+          "steps": [
+            "fit-on-a-gpu",
+            "gpu-in-a-page"
+          ],
+          "side": [
+            "side-deep-zoom",
+            "side-stir-it"
+          ]
+        },
+        {
+          "title": "Close",
+          "why": "",
+          "steps": [
+            "milestone-6"
+          ],
+          "side": []
         }
       ]
     },
@@ -1314,7 +1480,7 @@
           ],
           "kind": "build",
           "title": "The Python package",
-          "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. narry for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python. From the post A PCA and a line: scikit-learn's Ridge catches LinAlgError when a system has no single answer, and goes another way; narry has one kind of error, so the package has to tell that one from the others (a kind of ArrayError, or a field in it), and not by its words.",
+          "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. narry for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/narry_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python. From the post A PCA and a line: scikit-learn's Ridge catches LinAlgError when a system has no single answer, and goes another way; narry has one kind of error, so the package has to tell that one from the others (a kind of ArrayError, or a field in it), and not by its words.",
           "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
           "status": "planned"
         },
@@ -1745,9 +1911,10 @@
         "id": "side-nan",
         "kind": "side",
         "title": "Not a number, a biography",
-        "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. William Kahan's own notes on IEEE 754 are the place to start: the post read their pages on NaN. It takes in the quest Numbers that hurt: NaN stands among the other numbers that break a loop (the ends of a dtype, a zero with a minus, infinity, the largest in the last place), and the page shows which identities of an array survive each.",
+        "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. William Kahan's own notes on IEEE 754 are the place to start: the post read their pages on NaN. It takes in the quest Numbers that hurt: NaN stands among the other numbers that break a loop (the ends of a dtype, a zero with a minus, infinity, the largest in the last place), and the page shows which identities of an array survive each. For the GPU phase (the plan for a GPU): WebGPU lets a GPU act as if there were none, and on Apple's a NaN is equal to itself.",
         "done_when": "The post ships with its sources, and says what it taught narry.",
-        "status": "planned"
+        "status": "planned",
+        "next": 3
       },
       {
         "id": "side-too-low",
@@ -1837,7 +2004,8 @@
         "title": "How deep can a picture go?",
         "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told. It takes in the quest The paths of the points that leave: mark every place a point passes through on its way out, and the marks make another picture, the Buddhabrot.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
-        "status": "planned"
+        "status": "planned",
+        "next": 7
       },
       {
         "id": "side-small-pictures",
@@ -1853,7 +2021,8 @@
         "title": "Seven products instead of eight",
         "what": "Proposed by A matrix product that fits the cache. In 1969 Volker Strassen found that two tables of 2 by 2 need seven multiplications, not eight, and so can large tables, cut in four again and again. The story and the trick from scratch, on narry's views; from which size it wins, and what it does to the last digits.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
-        "status": "planned"
+        "status": "planned",
+        "next": 6
       },
       {
         "id": "side-eight",
@@ -1880,7 +2049,7 @@
         "title": "narry on a Playdate",
         "what": "Asked by Pietro (25 December 2026). A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer narry has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
         "done_when": "The sizes are measured for the Cortex-M7, the snowflake grows the same crystal there (in an emulated processor, or on the console), and the post says how to try it and what it taught narry about small devices.",
-        "owner": "Try nimarray on a Playdate",
+        "owner": "Try narry on a Playdate",
         "status": "done",
         "beside": "4",
         "post": "a-snowflake-with-a-crank",
@@ -1990,8 +2159,7 @@
         "title": "The first chain: vowels and consonants",
         "what": "Proposed by What linear algebra and Fourier transforms are for. In 1913 Markov counted by hand, in the first 20,000 letters of Eugene Onegin, how often a vowel follows a vowel. It was the first chain named after him, made to show that probability can deal with things that depend on what came before. The count again on a text in the public domain, the table of two rows, where it settles, and a page that writes nonsense in the voice of a text, a letter, then two, then three at a time.",
         "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-        "status": "planned",
-        "next": 7
+        "status": "planned"
       },
       {
         "id": "side-lights-out",
@@ -2002,8 +2170,7 @@
         "title": "Lights Out",
         "what": "Proposed by What linear algebra and Fourier transforms are for. A toy of the 1990s: 25 lights, and pressing one flips it and its neighbours. Which presses put them all out is a system of 25 equations where 1 + 1 is 0, as Anderson and Feil showed in 1998, and only one start in four can be solved. The game on the page, playable, with a button that shows the presses that solve it, found by elimination on whole numbers modulo two: a toy in the post's folder, beside the library's own `solve`.",
         "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-        "status": "planned",
-        "next": 6
+        "status": "planned"
       },
       {
         "id": "side-roots-that-fly",
@@ -2040,8 +2207,7 @@
         "title": "Circles that draw",
         "what": "Proposed by What linear algebra and Fourier transforms are for. Any closed line a finger can draw is a sum of circles turning at whole speeds, each riding on the one before: Ptolemy's epicycles, with Fourier's recipe for their sizes. The reader draws, the transform finds the circles, and the page draws the line again with 2, 5, 20 or all of them. What the largest circles say, and why a corner needs so many. It takes in the quest The overshoot that never goes away: beside a jump the sum of waves goes too far by about a tenth, however many are added (Wilbraham 1848, Gibbs 1899), measured with the same slider.",
         "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-        "status": "planned",
-        "next": 5
+        "status": "planned"
       },
       {
         "id": "side-tides",
@@ -2212,7 +2378,7 @@
         "what": "It follows What is a shader? Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so narry draws the first ones.",
         "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught narry.",
         "status": "planned",
-        "next": 3
+        "next": 4
       },
       {
         "id": "side-life-on-a-gpu",
@@ -2224,7 +2390,7 @@
         "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which narry plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser. It takes in the quest Neighbours in one walk: the sum of the neighbours written three ways (rolls, slices of a padded array, a loop by hand), timed, and whether a request for it earns its place.",
         "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as narry's, and it says what it taught narry.",
         "status": "planned",
-        "next": 4
+        "next": 5
       },
       {
         "id": "side-gauss-and-the-fft",

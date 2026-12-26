@@ -1,0 +1,16 @@
+{
+ "about": "How much Pietro wrote to the project, from its first message to 26 December 2026, 09:05 UTC. Counts only: his messages are private. Read in the project's chat, whole, and in twelve threads: the main line, the releases 0.1 and 0.2.0, the benchmark, GPUs, Arraymancer, Playdate, Nimony, the post numbers, the drawing of arrays, the site's look and the array concepts. In the other threads there may be a few more.",
+ "first": "2026-12-23T18:43",
+ "until": "2026-12-26T09:05",
+ "threads_read": 12,
+ "by_day": {
+  "2026-12-23": {"messages": 37, "reviews": 6, "taps": 9},
+  "2026-12-24": {"messages": 84, "reviews": 0, "taps": 5},
+  "2026-12-25": {"messages": 141, "reviews": 11, "taps": 6},
+  "2026-12-26": {"messages": 45, "reviews": 4, "taps": 4}
+ },
+ "review_comments": 55,
+ "median_words": 15,
+ "voice_calls": 1,
+ "voice_minutes": 21
+}
