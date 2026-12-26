@@ -28,6 +28,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - Everything outside this repository is read only: no issues, comments or pull requests on Nim,
   Nimony, NumPy, the standard or any other project. What we find about them goes in a post.
 
+- **narry was called nimarray** until 26 December 2026 (decision 0113). The new name is used everywhere but in history: decision records up to 0112, the
+  human decisions, the changelog of releases up to 0.1.2, the titles of threads, and the addresses of three posts. Do not rename those. A branch or a pull request that still says
+  nimarray comes across with `python3 docs/devlog/data/from_nimarray_to_narry/rename.py --sync origin/main`. A measurement that takes the library from a commit
+  before the rename (`git archive`) runs from a checkout of that commit's time.
+
 ## Steps
 
 - The work goes in steps. A step is a well defined task (research, a plan, a piece of the

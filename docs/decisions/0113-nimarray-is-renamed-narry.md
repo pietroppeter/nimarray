@@ -1,0 +1,30 @@
+---
+title: nimarray is renamed narry
+domain: How we work
+status: proposed
+date: 2026-12-26
+touches: what a user types
+look: Old posts are renamed too, because their code runs on every build and a reader copies it. The other way is to leave their words as they were, beside code that says narry.
+---
+
+## Context
+
+The library has been called nimarray since its first day. Pietro, on 26 December 2026, wanted something short and playful, with "n array" or parts of it, and thought of narry. In an old
+dialect of English *nary a* means "not a single one": nary a dependency, and nary a loop for you to write. It is also n and array, with n for Nim or for any number of dimensions.
+
+Few people have installed the library, and it has not been announced. The change costs least now.
+
+## Decision
+
+- **The name is narry**, everywhere it is typed: the package, `import narry`, the switches (`-d:narryStop`), the module `narry_backends`, the C interface (`narry.h`, `narry_add`, `NARRY_ABI`), the repository and the site.
+- **There is no second name.** No module `nimarray` that hands on to the new one, and no old switch that still works.
+- **History keeps the old name**: decision records up to 0112, the human decisions, the changelog up to 0.1.2, the titles of threads, and what a dated post says of a release.
+- **A post follows the library.** Its code runs when the page is built, so it says `import narry`, and so do its words. Its address stays, also where the old name is in it.
+- **The rename is a program**, `docs/devlog/data/from_nimarray_to_narry/rename.py`, which also brings an open branch across.
+- **Nobody takes the old repository's name.** GitHub leads the old address to the new one for as long as no other repository has it.
+
+## Consequences
+
+- A program written for 0.1 changes one word, in its imports and switches. The next release says so first.
+- GitHub does not redirect a site. The old pages need a page each that leads to the new ones (`redirects.py`, beside the program), in a repository of their own.
+- A measurement that takes the library from a commit before the rename runs from a checkout of that time.

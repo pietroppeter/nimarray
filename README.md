@@ -22,6 +22,8 @@ echo table[_, ^1 .. 0 | -1]                 # Python's table[:, ::-1]
 echo table ∙ table.T                        # the matrix product
 ```
 
+narry was called nimarray until 26 December 2026 ([why, and what changed](https://pietroppeter.github.io/narry/devlog/from-nimarray-to-narry/)).
+
 Start with the [user guide](https://pietroppeter.github.io/narry/guide/).
 
 narry is the first step of an experiment: how much of SciPy and scikit-learn can be written
