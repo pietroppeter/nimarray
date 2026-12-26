@@ -279,7 +279,7 @@ nbNote(&"""
 - **The formula for a falling disc is for very thick liquids.** Ours is at the edge of that: a real flake would fall a little slower, and prefer to lie flat. (For those who count this way, its Reynolds number is {reynolds:.1f}, and the formula wants much less than 1.)
 - **No real globe was filmed.** The globe is held against formulas, not against a toy.
 - **The sizes are a guess** at a common globe, not measurements of one.
-- The phone was tested with made-up movements in a browser on a computer. The signs of an iPhone come from reading WebKit's source.
+- **One phone was tried, an iPhone.** Pietro held it and said it feels real. Android was tested only with made-up movements in a browser on a computer.
 """, nkInfo, "What is not checked")
 
 nbText: """
