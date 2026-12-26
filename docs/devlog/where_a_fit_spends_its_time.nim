@@ -48,12 +48,7 @@ proc ns(x: float): string = formatFloat(x, ffDecimal, (if x < 0.995: 2 else: 1))
 proc sorting(program, which: string): float =
   asked(program, which, proc(part, what: string): bool = part == "setup" and what in ["argsort", "sort"]) / whole(program, which)
 
-proc between(text, first, last: string): string =
-  ## The lines of a file from the one that has `first` to the one before `last`, without their common indent.
-  let a = text.find(first)
-  let start = text.rfind('\n', last = a) + 1
-  text[start ..< text.find(last, a)].strip(leading = false).dedent
-let inBrowser = readFile(docsDir.parentDir / "src" / "nimarray" / "plain.nim").between("template plain*(op: static", "proc plain*(op: BinaryOp; a, b: float32)")
+let inBrowser = readFile(docsDir / "devlog" / "data" / "where_a_fit_spends_its_time" / "in_a_browser.nim").split('\n', maxsplit = 1)[1].strip()
 
 proc lent(program, which, way: string): JsonNode = measured["borrowed"][program][which][way]
 proc lentMs(program, which, way: string): float = lent(program, which, way)[0].getFloat * 1000.0
