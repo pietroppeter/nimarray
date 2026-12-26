@@ -26,3 +26,12 @@
   weight: own
   record: "0113"
   source: 22KY9n7qsgat3q6i6poABd
+- at: 2026-12-26 08:56
+  phase: 4
+  about: scope
+  context: "The plan was to keep nimarray in Nim's package list as an alias of narry, so that the old name still installs."
+  decision: "Drop the old name from the list and leave it open: nobody depends on it."
+  kind: steer
+  weight: own
+  record: "0113"
+  source: S3Lu91Ho1tkRuGsz1tBAjv
