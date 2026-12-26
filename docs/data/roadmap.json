@@ -2434,7 +2434,10 @@
         "what": "Asked by Pietro (26 December 2026): what is the sound of snow, and have there been studies of it? There have, of three sounds. A flake that lands on water traps a bubble, which rings too high for us to hear; cold snow squeaks under a boot; and a fresh cover swallows the sounds around it. What each study measured, read at its source, and each sound computed with narry's Fourier transforms and played in the page, slowed down where our ears need it.",
         "done_when": "The post ships, it reads the studies it names before it tells what they found, its sounds are computed with narry and play only when pressed, it says which part is measured and which is a model, and it says what it taught narry.",
         "owner": "Research the sound of snow",
-        "status": "started"
+        "status": "done",
+        "beside": "5",
+        "post": "what-is-the-sound-of-snow",
+        "pr": "312"
       },
       {
         "id": "side-shapes-from-distances",
@@ -2505,6 +2508,15 @@
         "what": "Asked by Pietro (26 December 2026), who wants a town or a landscape made with narry, playful, that shows how many things such a library is for. A small town in the snow, made from a seed: waves make the hills, chance picks the plots, the cheapest way over the land makes the paths, one matrix product turns every house, broadcasting adds up the light of the lamps, and another product lets the reader turn it all with a finger. Each trade is a few lines of narry, with who does the same for a living.",
         "done_when": "The post ships, the reader turns the town and asks for another one in the browser, its code runs when the page is built, and it says what it taught narry.",
         "owner": "Build a town for the snow globe",
+        "status": "started"
+      },
+      {
+        "id": "side-glass-ball",
+        "kind": "side",
+        "title": "Rays through a glass ball",
+        "what": "Asked by Pietro (26 December 2026), who remembered Mamy Ratsimbazafy's Trace of Radiance on the Nim forum. A small ray tracer written with narry: every ray is a row of a table, and a whole table bends through a ball of glass at once. Why a ball of glass turns the world upside down, with a ball to play with. What it costs beside a loop for each ray, and which backend is the strongest at it: the library's own, Arraymancer, a GPU.",
+        "done_when": "The post ships, the reader moves the ball in the browser, its code runs when the page is built, the rays obey the law of refraction and the known focus of a ball, the same program is timed on several backends, and it says what it taught narry.",
+        "owner": "Trace rays through a glass ball",
         "status": "started"
       }
     ]

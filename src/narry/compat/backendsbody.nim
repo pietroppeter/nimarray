@@ -131,29 +131,30 @@ while i < total:
   code.add filled("proc asarray*(own: $T): Array =\n  result = Array(bk: $K, $f: own)", nth(list, i), 0)
   i = i + 1
 
-# every backend is Stored
+# every backend is Stored. In every request below that makes an array, the backend's answer has a line of
+# its own: when it fails between the brackets of `Array(...)`, Nim 2 has already made the new object and never gives it back.
 request(code, list, "dtypeAt(a: Array): DType", "a.bk", "", "result = dtypeOn(a.$f)", "")
 request(code, list, "shapeAt(a: Array): seq[int]", "a.bk", "", "hand(result, shapeOn(a.$f))", "")
 request(code, list, "loadAt(v: Values; b: Backend): Array {.canFail.}", "b", "",
   "result = Array(bk: $K, $f: empty$T())\nloadOn(result.$f, v)", "")
 request(code, list, "valuesAt(a: Array): Values {.canFail.}", "a.bk", "", "hand(result, valuesOn(a.$f))", "")
 request(code, list, "copyAt(a: Array): Array {.canFail.}", "a.bk", "",
-  "result = Array(bk: $K, $f: copyOn(a.$f))", "")
+  "let made = copyOn(a.$f)\nresult = Array(bk: $K, $f: made)", "")
 request(code, list, "filledAt(dtype: DType; shape: seq[int]; s: Scalar; b: Backend): Array {.canFail.}", "b", "",
   "result = Array(bk: $K, $f: empty$T())\nfillOn(result.$f, dtype, shape, s)", "")
 
 # Elementwise
 request(code, list, "unaryAt(op: UnaryOp; a: Array): Array {.canFail.}", "a.bk", "capElementwise",
-  "result = Array(bk: $K, $f: unaryOn(op, a.$f))",
+  "let made = unaryOn(op, a.$f)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"elementwise operations\")")
 request(code, list, "binaryAt(op: BinaryOp; a, b: Array): Array {.canFail.}", "a.bk", "capElementwise",
-  "result = Array(bk: $K, $f: binaryOn(op, a.$f, b.$f))",
+  "let made = binaryOn(op, a.$f, b.$f)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"elementwise operations\")")
 request(code, list, "astypeAt(a: Array; to: DType; copy: bool): Array {.canFail.}", "a.bk", "capElementwise",
-  "result = Array(bk: $K, $f: astypeOn(a.$f, to, copy))",
+  "let made = astypeOn(a.$f, to, copy)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"elementwise operations\")")
 request(code, list, "selectAt(c, a, b: Array): Array {.canFail.}", "a.bk", "capElementwise",
-  "result = Array(bk: $K, $f: selectOn(c.$f, a.$f, b.$f))",
+  "let made = selectOn(c.$f, a.$f, b.$f)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"elementwise operations\")")
 
 # Indexed
@@ -187,52 +188,52 @@ request(code, list, "memoryAt(a: Array): Values {.canFail.}", "a.bk", "capViews"
 
 # Shaped
 request(code, list, "reshapeAt(a: Array; shape: seq[int]; mode: CopyMode): Array {.canFail.}", "a.bk", "capShaped",
-  "result = Array(bk: $K, $f: reshapeOn(a.$f, shape, mode))",
+  "let made = reshapeOn(a.$f, shape, mode)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "permuteAt(a: Array; axes: seq[int]): Array {.canFail.}", "a.bk", "capShaped",
-  "result = Array(bk: $K, $f: permuteOn(a.$f, axes))",
+  "let made = permuteOn(a.$f, axes)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "sliceAt(a: Array; axis, start, stop, step: int): Array {.canFail.}", "a.bk", "capShaped",
-  "result = Array(bk: $K, $f: sliceOn(a.$f, axis, start, stop, step))",
+  "let made = sliceOn(a.$f, axis, start, stop, step)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "pickAt(a: Array; axis, at: int): Array {.canFail.}", "a.bk", "capShaped",
-  "result = Array(bk: $K, $f: pickOn(a.$f, axis, at))",
+  "let made = pickOn(a.$f, axis, at)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "broadcastToAt(a: Array; shape: seq[int]): Array {.canFail.}", "a.bk", "capShaped",
-  "result = Array(bk: $K, $f: broadcastToOn(a.$f, shape))",
+  "let made = broadcastToOn(a.$f, shape)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 request(code, list, "diagonalAt(a: Array; offset: int): Array {.canFail.}", "a.bk", "capShaped",
-  "result = Array(bk: $K, $f: diagonalOn(a.$f, offset))",
+  "let made = diagonalOn(a.$f, offset)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"other shapes: read its values first\")")
 
 # Reduced
 request(code, list, "reduceAt(op: ReduceOp; a: Array; axes: seq[int]; keepdims: bool): Array {.canFail.}", "a.bk", "capReduced",
-  "result = Array(bk: $K, $f: reduceOn(op, a.$f, axes, keepdims))",
+  "let made = reduceOn(op, a.$f, axes, keepdims)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"reductions\")")
 request(code, list, "scanAt(op: ReduceOp; a: Array; axis: int): Array {.canFail.}", "a.bk", "capReduced",
-  "result = Array(bk: $K, $f: scanOn(op, a.$f, axis))",
+  "let made = scanOn(op, a.$f, axis)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"reductions\")")
 
 # Arranged. `join` is called by name, not through a concept: see concepts.nim
 request(code, list, "joinAt(parts: openArray[Array]; axis: int): Array {.canFail.}", "parts[0].bk", "capArranged",
-  "var own: seq[$T] = @[]\nfor p in parts: own.add p.$f\nresult = Array(bk: $K, $f: join(own, axis))",
+  "var own: seq[$T] = @[]\nfor p in parts: own.add p.$f\nlet made = join(own, axis)\nresult = Array(bk: $K, $f: made)",
   "result = parts[0]\nlacks($K, \"joining, taking or sorting\")")
 request(code, list, "takeAt(a, indices: Array; axis: int): Array {.canFail.}", "a.bk", "capArranged",
-  "result = Array(bk: $K, $f: takeOn(a.$f, indices.$f, axis))",
+  "let made = takeOn(a.$f, indices.$f, axis)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"joining, taking or sorting\")")
 request(code, list, "sortAt(a: Array; axis: int; descending: bool): Array {.canFail.}", "a.bk", "capArranged",
-  "result = Array(bk: $K, $f: sortOn(a.$f, axis, descending))",
+  "let made = sortOn(a.$f, axis, descending)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"joining, taking or sorting\")")
 request(code, list, "argsortAt(a: Array; axis: int; descending: bool): Array {.canFail.}", "a.bk", "capArranged",
-  "result = Array(bk: $K, $f: argsortOn(a.$f, axis, descending))",
+  "let made = argsortOn(a.$f, axis, descending)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"joining, taking or sorting\")")
 request(code, list, "searchAt(a, probes: Array; right: bool): Array {.canFail.}", "a.bk", "capArranged",
-  "result = Array(bk: $K, $f: searchOn(a.$f, probes.$f, right))",
+  "let made = searchOn(a.$f, probes.$f, right)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"joining, taking or sorting\")")
 
 # Multiplied
 request(code, list, "matrixProductAt(a, b: Array): Array {.canFail.}", "a.bk", "capMultiplied",
-  "result = Array(bk: $K, $f: matrixProductOn(a.$f, b.$f))",
+  "let made = matrixProductOn(a.$f, b.$f)\nresult = Array(bk: $K, $f: made)",
   "result = a\nlacks($K, \"matrix product\")")
 
 # Masked
