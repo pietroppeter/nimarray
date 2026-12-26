@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy==2.5.5"]
+# dependencies = ["numpy==2.5.5", "mpmath==1.4.1"]
 # ///
 """The tables that break a solver, with NumPy's decompositions of them.
 
@@ -19,6 +19,9 @@ the table. So the files of `solve` and `inv` ask how far the answer, put back, i
 `det` and `slogdet` hold the exact determinant, computed with fractions, and `reach`, how far it moves when
 every number of the table moves by one part in one (`exact_det`).
 
+The eigenvalues of `eig` have one right answer too: its files hold them exactly, computed with 120 digits, and `reach`
+for each (`exact_eigenvalues`).
+
 To add a table: a line in one of the functions below, with a label that says what is hard about it.
 """
 from __future__ import annotations
@@ -36,6 +39,7 @@ SAME = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_TH
 if __name__ == "__main__" and any(os.environ.get(k) != v for k, v in SAME.items()):
     sys.exit(subprocess.run([sys.executable, *sys.argv], env=os.environ | SAME).returncode)
 
+import mpmath
 import numpy as np
 
 from reference import FORMAT, ROOT, argument_text, array_text, pinned_numpy, rng, uniform
@@ -182,7 +186,23 @@ def cholesky_tables() -> dict[str, np.ndarray]:
     }
 
 
+def polynomial(roots) -> np.ndarray:
+    """The table whose eigenvalues are the roots of a polynomial: minus its coefficients in the first row, ones under the diagonal."""
+    c = [1]
+    for r in roots:
+        c = [a - r * b for a, b in zip(c + [0], [0] + c)]
+    a = np.eye(len(c) - 1, k=-1)
+    a[0] = [-float(x) for x in c[1:]]
+    return a
+
+
 def eig_tables() -> dict[str, np.ndarray]:
+    apart = 2.0 ** np.array([0, 40, -30, 13, -45, 22])      # a number of a table may be 2 to the 85 times another
+    c = numbers("eig-apart-c", 6, 6) + 1j * numbers("eig-apart-c-imag", 6, 6)
+    large_and_small = np.zeros((5, 5))
+    large_and_small[:2, :2] = [[1e9, -2e9], [3e9, 1e9]]     # two turns that know nothing of each other
+    large_and_small[2:4, 2:4] = [[0.0, -1e-9], [2e-9, 0.0]]
+    large_and_small[4, 4] = 5.0
     return {
         "no-rows": np.zeros((0, 0)),
         "one-number": np.array([[-3.0]]),
@@ -199,6 +219,14 @@ def eig_tables() -> dict[str, np.ndarray]:
         "single-precision": numbers("eig-single", 6, 6).astype(np.float32),
         "complex": numbers("eig-complex", 5, 5) + 1j * numbers("eig-complex-imag", 5, 5),
         "stack": np.stack([numbers("eig-stack", 3, 3), np.eye(3), np.array([[0.0, -1, 0], [1, 0, 0], [0, 0, 1]])]),
+        # tables with numbers of very different size: beside the largest number these are easy, beside their own they are not
+        "roots-one-to-twenty": polynomial(range(1, 21)),
+        "axes-of-many-sizes": numbers("eig-apart", 6, 6) * apart / apart[:, None],
+        "complex-axes-of-many-sizes": c * apart / apart[:, None],
+        "single-precision-axes-of-many-sizes": (numbers("eig-apart-single", 4, 4) * apart[:4] / apart[:4, None]).astype(np.float32),
+        "a-large-turn-beside-a-small-one": large_and_small,
+        "a-steep-lower-triangle": np.array([[1.0, 0, 0], [1e20, 2.0, 0], [1e30, 1e25, 3.0]]),
+        "almost-a-triangle": np.diag([1.0, 2, 3, 4]) + np.diag(np.ones(3), 1) + 1e-32 * np.eye(4, k=-3),
     }
 
 
@@ -329,6 +357,31 @@ def exact_det(a: np.ndarray) -> dict[str, np.ndarray]:
             "reach": np.array(reach, dtype=np.float64).reshape(lead)}
 
 
+def exact_eigenvalues(a: np.ndarray) -> dict[str, np.ndarray]:
+    """For each table of a stack its eigenvalues, computed with 120 digits, and for each the `reach`: the sum over the table of the size of a number times
+    how fast the eigenvalue moves with it. It is how far the value goes when every number moves by one part in one, so what a rounding of each may do
+    to it. Multiplying a column and dividing its row changes neither. Infinite where equal values share too few directions."""
+    n, values, reach = a.shape[-1], [], []
+    with mpmath.workdps(120):
+        for t in a.reshape(math.prod(a.shape[:-2]), n, n):
+            # one size first, so that 120 digits are enough for the smallest number
+            if n == 0:
+                continue
+            top = float(np.abs(t).max()) or 1.0
+            m = mpmath.matrix(n, n)
+            for i in range(n):
+                for j in range(n):
+                    m[i, j] = mpmath.mpc(float(t[i, j].real), float(t[i, j].imag)) / mpmath.mpf(top)
+            w, left, right = mpmath.eig(m, left=True, right=True)
+            for k in range(n):
+                along = mpmath.fabs(sum(left[k, i] * right[i, k] for i in range(n)))
+                moves = sum(mpmath.fabs(left[k, i]) * mpmath.fabs(m[i, j]) * mpmath.fabs(right[j, k]) for i in range(n) for j in range(n))
+                values.append(complex(w[k] * top))
+                reach.append(float(moves / along * top) if along > mpmath.mpf(10) ** -45 else (np.inf if moves else 0.0))
+    lead = a.shape[:-1]
+    return {"eigenvalues": np.array(values, dtype=np.complex128).reshape(lead), "reach": np.array(reach, dtype=np.float64).reshape(lead)}
+
+
 # ---------------------------------------------------------------------------------------------
 # the cases: function, label, arguments, the names of the answers, and the call
 
@@ -392,7 +445,7 @@ def answered(names, call, given: dict) -> dict:
     parts = dict(zip(names, got if isinstance(got, tuple) else (got,)))
     if call is np.linalg.eig:       # NumPy gives real numbers when it can, the standard always complex
         kind = np.result_type(x.dtype, np.complex64)
-        parts = {k: v.astype(kind) for k, v in parts.items()}
+        parts = {k: v.astype(kind) for k, v in parts.items()} | {"exact_" + k: v for k, v in exact_eigenvalues(x).items()}
     if call in (np.linalg.det, np.linalg.slogdet):
         parts = {k: np.asarray(v) for k, v in parts.items()} | {"exact_" + k: v for k, v in exact_det(x).items()}
     return parts

@@ -13,7 +13,8 @@
 ##
 ## `solve`, `inv`, `det` and `slogdet` have one right answer, but a table decides how many of its digits a program
 ## can get. `judge` puts a solution back, and counts what is left in roundings of the table and the solution; a determinant
-## is compared with the exact one, by how far roundings of the table's numbers would move it.
+## is compared with the exact one, by how far roundings of the table's numbers would move it. So are the eigenvalues of `eig`: put back,
+## a wrong one passes when the table has numbers far larger than it.
 from std/math import pow, ln, floor
 import referee
 import ../reference/decompositions/cholesky
@@ -38,8 +39,8 @@ type
   Finding* = object
     ## What `judge` found. The distances are in roundings: `back` is how far the parts are from
     ## giving the table back, `square` how far the vectors are from length one and right angles, `values` how far the
-    ## eigenvalues or singular values are from NumPy's (for `eig`, their sums from the table's; for a determinant, from the
-    ## exact one). `problems` says what is wrong.
+    ## eigenvalues or singular values are from NumPy's (for `eig`, from the exact ones, and their sums from the table's; for a determinant,
+    ## from the exact one). `problems` says what is wrong.
     ok*: bool
     back*, square*, values*: float
     problems*: seq[string]
@@ -321,6 +322,32 @@ proc sums(a, values: Table): float =
   result = size(re) + size(im)
   if about > 0.0: raise1(result, (size(re2) + size(im2)) / about)
 
+proc fromExact(values, exact: Table; reach: seq[float]; n: int; eps: float): float =
+  ## How far eigenvalues are from the exact ones, in roundings of the numbers of the table: `reach` says how far each moves with them. Each exact value, the surest first, takes the nearest
+  ## that is left. One without an end to its reach (equal values that share a direction) is not asked for.
+  result = 0.0
+  var taken: seq[bool] = @[]
+  var done: seq[bool] = @[]
+  for k in 0 ..< n:
+    taken.add false
+    done.add false
+  for turn in 0 ..< n:
+    var sure = -1
+    for k in 0 ..< n:
+      if not done[k] and (sure < 0 or reach[k] < reach[sure]): sure = k
+    done[sure] = true
+    if reach[sure] - reach[sure] != 0.0: return
+    var best = -1
+    var distance = 0.0
+    for k in 0 ..< n:
+      if not taken[k]:
+        let d = size(values.re[k] - exact.re[sure]) + size(values.im[k] - exact.im[sure])
+        if best < 0 or d < distance:
+          best = k
+          distance = d
+    taken[best] = true
+    raise1(result, roundings(distance, reach[sure], n, eps))
+
 proc inFloats(a: RefArray): RefArray =
   ## A table of whole numbers as floats.
   result = a
@@ -453,6 +480,7 @@ proc judge*(c: RefCase; got: seq[RefArg]): Finding =
     wrong(result, "refused, and NumPy has an answer")
     return
   for want in c.answers:
+    if want.name == "exact_eigenvalues" or want.name == "exact_reach": continue
     let g = partOf(got, want.name)
     if g.dtype != want.arr.dtype or g.shape != want.arr.shape or g.f.len != want.arr.f.len:
       wrong(result, want.name & " has another dtype or shape")
@@ -487,6 +515,11 @@ proc judge*(c: RefCase; got: seq[RefArg]): Finding =
         for j in 0 ..< n:
           raise1(result.square, roundings(fromOne(oneColumn(v, j)), 1.0, n, eps))
         raise1(result.values, roundings(sums(a, values), norm(a), n, eps))
+        if not (result.values <= allowed): wrong(result, "the values do not add up to the table's")
+        # the two above count beside the largest number of the table, and an eigenvalue may be far smaller
+        var reach: seq[float] = @[]
+        for j in 0 ..< n: reach.add scale2(answer(c, "exact_reach").f[k * n + j], shift)
+        raise1(result.values, fromExact(values, scaled(tableAt(answer(c, "exact_eigenvalues"), k, 1, n), shift), reach, n, eps))
     elif c.function == "svd":
       let uShape = partOf(got, "U").shape
       let vShape = partOf(got, "Vh").shape
@@ -523,4 +556,4 @@ proc judge*(c: RefCase; got: seq[RefArg]): Finding =
   if not (result.square <= allowed):
     wrong(result, if c.function == "eig": "a vector is not of length one" else: "the vectors are not of length one at right angles")
   if not (result.values <= allowed):
-    wrong(result, if c.function == "eig": "the values do not add up to the table's" else: "the values are not NumPy's")
+    wrong(result, if c.function == "eig": "a value is further away than roundings of the table take it" else: "the values are not NumPy's")

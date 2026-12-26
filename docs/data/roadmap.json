@@ -1032,7 +1032,9 @@
           "what": "Found by the side quest Roots that fly. For the table of the polynomial with the roots 1 to 20, whose numbers go from 1 to 14 billion billions, `eigvals` answers 105 twice and eighteen zeros, and says nothing. NumPy finds the roots, because LAPACK balances first: it multiplies a column by a power of two and divides the row of the same place by it, until the two are about as large, which costs no digit (Osborne; Parlett and Reinsch). The judge passes our answer, since it is a few roundings away beside the largest number of the table, so the step also needs hard tables that ask for the values themselves. The toy `balanced` in docs/devlog/data/roots_that_fly/roots.nim does it for one table; a real one belongs in src/nimarray/schur.nim, brings the eigenvectors back, and weighs with the 2-norm: James, Langou and Lowery (arXiv 1401.5766) show that the older rule can spoil an answer.",
           "done_when": "The eigenvalues of that table are the roots, as close as NumPy's, on every backend; the hard tables of eig still pass, and new ones are judged by their eigenvalues.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "eigenvalues-that-were-lost",
+          "pr": "PRNUM"
         },
         {
          "id": "uses-research",

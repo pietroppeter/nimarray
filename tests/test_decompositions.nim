@@ -26,7 +26,7 @@ for text in decompositionCases():
     if found.back > most: most = found.back
     if found.square > most: most = found.square
     if found.values > most: most = found.values
-assert tables == 301 and refusals == 24
+assert tables == 308 and refusals == 24
 # NumPy is never more than a tenth of what is allowed away
 assert most < allowed / 9.0
 

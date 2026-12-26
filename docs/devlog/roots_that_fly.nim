@@ -4,7 +4,7 @@ import std/[strutils, strformat, math]
 import nimib, tabelline, tabelline/nimib
 import ../blocks
 import nimarray
-import data/roots_that_fly/[roots, starts, expected, plane, check, judged, app]
+import data/roots_that_fly/[roots, starts, expected, plane, check, app]
 
 nbInit
 nb.usePost()
@@ -20,8 +20,6 @@ var left = 0
 for i in 0 ..< 20:
   if abs(flying[2 * i + 1]) > 0.1: inc left
 doAssert left == 10
-let lostAnswer = values(eigvals(companion(c))).f
-doAssert abs(lostAnswer[0]) < 1.0 or abs(lostAnswer[0] - 105.0) < 1.0
 
 proc short(x: float; digits = 2): string = formatFloat(x, ffDecimal, digits)
 proc tenth(x: float): string =
@@ -226,16 +224,20 @@ stretch one direction {wholeNumber(ratio / 1e12)} million million times more tha
 All of the above came second. The first answer was this:
 """
 
-nbCode:
-  let direct = eigvals(companion(coefficients(arange(1, 21) * 1.0)))
-  echo round(sort(real(direct)))
+nbText: """
+```nim
+let direct = eigvals(companion(coefficients(arange(1, 21) * 1.0)))
+echo round(sort(real(direct)))
+```
 
-block:
-  let verdict = judgedUnbalanced()
-  doAssert verdict.ok
-  nbText: &"""
+```text
+[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 105.0, 105.0]
+```
+
+*(That was the library on the day of this post. It has been [mended since](../eigenvalues-that-were-lost/), and answers with the roots.)*
+
 Twenty roots, and eighteen of them zero. No error, no `nan`. The smallest numbers of the table are ones, the largest is over 13 billion billions, and next to that a one is less than a rounding. The solver is careful *for the size of the table*, so the ones were lost, and without them the
-table forgets everything but −210. Our own judge, asked while this page was built, lets it pass: table times vectors is {short(verdict.back, 1)} roundings from vectors times values, counted beside the size of the table, and 30 are allowed.
+table forgets everything but −210. Our own judge, asked that day, let it pass: table times vectors was 0.1 roundings from vectors times values, counted beside the size of the table, and 30 are allowed.
 
 NumPy gets the roots, because LAPACK does something first. Edelman and Murakami write it with two exclamation marks: "balancing (very important for accuracy!!)". Multiply a column by some number and divide the row of the same place by it. The eigenvalues stay
 where they are, and the table's numbers can be brought to about one size:
