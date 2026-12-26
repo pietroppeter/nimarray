@@ -339,6 +339,7 @@ def decompositions(n):
     rng = np.random.RandomState(1)
     s = rng.uniform(0.5, 2.0, n * n).reshape(n, n)
     h = s + s.T
+    p = s @ s.T + np.eye(n) * n
     put({
         "qr(s)": lambda: np.abs(np.linalg.qr(s).R),
         "eigh(h)": lambda: np.linalg.eigh(h).eigenvalues,
@@ -348,6 +349,12 @@ def decompositions(n):
         "eig(s)": lambda: np.abs(np.linalg.eig(s).eigenvalues),
         "eigvals(s)": lambda: np.abs(np.linalg.eigvals(s)),
         "pinv(s)": lambda: np.linalg.pinv(s, rtol=None),
+        "solve(p, x)": lambda: np.linalg.solve(p, s[:, 0]),
+        "solve(p, s)": lambda: np.linalg.solve(p, s),
+        "inv(p)": lambda: np.linalg.inv(p),
+        "slogdet(p)": lambda: np.linalg.slogdet(p).logabsdet,
+        "det(p / n)": lambda: np.linalg.det(p / n),
+        "cholesky(p)": lambda: np.linalg.cholesky(p),
         "matrixRank(s)": lambda: np.linalg.matrix_rank(s),
     }, n**3)
 

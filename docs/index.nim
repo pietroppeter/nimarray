@@ -29,7 +29,7 @@ nbText: &"""
 Version {nimarrayVersion} is the first to install:
 
 ```sh
-nimble install https://github.com/pietroppeter/nimarray
+nimble install nimarray
 ```
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers

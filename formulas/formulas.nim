@@ -16,7 +16,6 @@ import nimarray
 include nimarray/compat/canfail
 
 const notYet* = [
-  ("normal-equations", "`linalg.solve`"),
   ("median-centre", "a median, which the standard does not have"),
 ]
   ## The formulas of `formulas/formulas.json` that nimarray cannot write yet, each with what
@@ -149,6 +148,10 @@ proc nearestCentre*(X, C: Array): Array {.canFail.} =
 proc powerIteration*(A, v: Array): Array {.canFail.} =
   let u = A ∙ v
   result = u / sqrt(u ∙ u)
+
+# formula: normal-equations
+proc normalEquations*(X, y: Array): Array {.canFail.} =
+  result = solve(X.T ∙ X, X.T ∙ y)
 
 # formula: conjugate-gradient-step
 proc conjugateGradientStep*(A, x, r, p: Array): Array {.canFail.} =
@@ -324,6 +327,7 @@ proc compute*(name: string; x: seq[Array]; known: var bool): Array {.canFail.} =
   elif name == "nearest-centre": result = nearestCentre(x[0], x[1])
   elif name == "power-iteration": result = powerIteration(x[0], x[1])
   elif name == "conjugate-gradient-step": result = conjugateGradientStep(x[0], x[1], x[2], x[3])
+  elif name == "normal-equations": result = normalEquations(x[0], x[1])
   elif name == "reverse-and-last": result = reverseAndLast(x[0])
   elif name == "every-other-row": result = everyOtherRow(x[0])
   elif name == "relu-mask": result = reluMask(x[0])

@@ -77,6 +77,9 @@ when defined(js):
     noCopy eigh(square + square.T)
     noCopy svd(square)
     noCopy pinv(square)
+    noCopy solve(square + eye(32), square)
+    noCopy inv(square + eye(32))
+    noCopy cholesky(square ∙ square.T + eye(32))
     let z = astype(a, dtComplex128)
     noCopy z + z
     noCopy z * z
