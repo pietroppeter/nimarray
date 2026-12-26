@@ -244,6 +244,94 @@ template bitsByName(f: string; a, b: untyped; y: var Array; known: var bool) =
   elif f == "bitwise_right_shift": y = a shr b
   else: known = false
 
+template nameOf(f: string; a, b: untyped; z: var Array; known: var bool) =
+  ## The function itself, where `byName` has its operator.
+  if f == "add": z = add(a, b)
+  elif f == "subtract": z = subtract(a, b)
+  elif f == "multiply": z = multiply(a, b)
+  elif f == "divide": z = divide(a, b)
+  elif f == "floor_divide": z = floorDivide(a, b)
+  elif f == "remainder": z = remainder(a, b)
+  elif f == "equal": z = equal(a, b)
+  elif f == "not_equal": z = notEqual(a, b)
+  elif f == "less": z = less(a, b)
+  elif f == "less_equal": z = lessEqual(a, b)
+  elif f == "greater": z = greater(a, b)
+  elif f == "greater_equal": z = greaterEqual(a, b)
+  elif f == "pow": z = pow(a, b)
+  else: known = false
+
+template nameOfBits(f: string; a, b: untyped; z: var Array; known: var bool) =
+  if f == "bitwise_and": z = bitwiseAnd(a, b)
+  elif f == "bitwise_or": z = bitwiseOr(a, b)
+  elif f == "bitwise_xor": z = bitwiseXor(a, b)
+  elif f == "bitwise_left_shift": z = bitwiseLeftShift(a, b)
+  elif f == "bitwise_right_shift": z = bitwiseRightShift(a, b)
+  else: known = false
+
+template nameOfComplex(f: string; a, b: untyped; z: var Array; known: var bool) =
+  if f == "add": z = add(a, b)
+  elif f == "subtract": z = subtract(a, b)
+  elif f == "multiply": z = multiply(a, b)
+  elif f == "divide": z = divide(a, b)
+  elif f == "pow": z = pow(a, b)
+  elif f == "equal": z = equal(a, b)
+  elif f == "not_equal": z = notEqual(a, b)
+  else: known = false
+
+template nameOfBool(f: string; a, b: untyped; z: var Array; known: var bool) =
+  ## The functions that take one bool.
+  if f == "logical_and": z = logicalAnd(a, b)
+  elif f == "logical_or": z = logicalOr(a, b)
+  elif f == "logical_xor": z = logicalXor(a, b)
+  elif f == "bitwise_and": z = bitwiseAnd(a, b)
+  elif f == "bitwise_or": z = bitwiseOr(a, b)
+  elif f == "bitwise_xor": z = bitwiseXor(a, b)
+  elif f == "equal": z = equal(a, b)
+  elif f == "not_equal": z = notEqual(a, b)
+  else: known = false
+
+template boolByName(f: string; a, b: untyped; y: var Array; known: var bool) =
+  ## Their operators; the three of logic have none.
+  if f == "bitwise_and": y = a and b
+  elif f == "bitwise_or": y = a or b
+  elif f == "bitwise_xor": y = a xor b
+  elif f == "equal": y = a == b
+  elif f == "not_equal": y = not (a == b)
+  else: known = false
+
+proc byFunction(c: RefCase; backend: Backend; z: var Array): bool {.canFail.} =
+  ## The answer of the function's own name, for a case with a number beside an array. False when
+  ## the case is not one of those.
+  let f = c.function
+  result = false
+  if c.args.len == 2 and hasArg(c, "x1") and hasArg(c, "x2"):
+    let x1 = arg(c, "x1")
+    let x2 = arg(c, "x2")
+    let bits = f.len > 8 and f[0] == 'b' and f[1] == 'i'
+    var good = true
+    var known = true
+    # NumPy's `power` and Python's `**`, whose answers the files hold, differ on complex numbers
+    if f == "pow" and x1.kind == "array" and (x1.arr.dtype == "complex64" or x1.arr.dtype == "complex128"): return false
+    if x1.kind == "array" and x2.kind != "array":
+      let a = input(c, "x1", backend, good)
+      if x2.kind == "int":
+        if bits: nameOfBits(f, a, x2.intValue, z, known)
+        else: nameOf(f, a, x2.intValue, z, known)
+      elif x2.kind == "float": nameOf(f, a, x2.floatValue, z, known)
+      elif x2.kind == "complex": nameOfComplex(f, a, number(x2), z, known)
+      else: nameOfBool(f, a, x2.boolValue, z, known)
+      result = good and known
+    elif x1.kind != "array" and x2.kind == "array":
+      let b = input(c, "x2", backend, good)
+      if x1.kind == "int":
+        if bits: nameOfBits(f, x1.intValue, b, z, known)
+        else: nameOf(f, x1.intValue, b, z, known)
+      elif x1.kind == "float": nameOf(f, x1.floatValue, b, z, known)
+      elif x1.kind == "complex": nameOfComplex(f, number(x1), b, z, known)
+      else: nameOfBool(f, x1.boolValue, b, z, known)
+      result = good and known
+
 template inPlaceByName(f: string; a, b: untyped; known: var bool) =
   if f == "iadd": a += b
   elif f == "isub": a -= b
@@ -319,7 +407,12 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
   elif c.args.len == 2 and hasArg(c, "x1") and hasArg(c, "x2"):
     let x1 = arg(c, "x1")
     let x2 = arg(c, "x2")
-    if f.len > 8 and f[0] == 'b' and f[1] == 'i':          # the bitwise functions
+    if x1.kind == "bool" or x2.kind == "bool":
+      if f.len > 7 and f[0] == 'l':          # the three of logic, which have no operator
+        if not byFunction(c, backend, y): known = false
+      elif x2.kind == "bool": boolByName(f, input(c, "x1", backend, good), x2.boolValue, y, known)
+      else: boolByName(f, x1.boolValue, input(c, "x2", backend, good), y, known)
+    elif f.len > 8 and f[0] == 'b' and f[1] == 'i':          # the bitwise functions
       if x2.kind == "int": bitsByName(f, input(c, "x1", backend, good), x2.intValue, y, known)
       elif x1.kind == "int": bitsByName(f, x1.intValue, input(c, "x2", backend, good), y, known)
       else: result = false
@@ -406,13 +499,26 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
     let x = input(c, "x", backend, good)
     let lo = arg(c, "min")
     let hi = arg(c, "max")
-    let infinity = 1.0 / 0.0
-    if lo.kind == "array": y = clip(x, input(c, "min", backend, good), input(c, "max", backend, good))
-    elif lo.kind == "float" or hi.kind == "float":
-      y = clip(x, (if lo.kind == "float": lo.floatValue else: -infinity),
-               (if hi.kind == "float": hi.floatValue else: infinity))
-    elif lo.kind == "int" and hi.kind == "int": y = clip(x, lo.intValue, hi.intValue)
-    elif lo.kind == "int": y = clip(x, min = lo.intValue)
+    if lo.kind == "array":
+      let low = input(c, "min", backend, good)
+      if hi.kind == "array": y = clip(x, low, input(c, "max", backend, good))
+      elif hi.kind == "float": y = clip(x, low, hi.floatValue)
+      elif hi.kind == "int": y = clip(x, low, hi.intValue)
+      else: y = clip(x, low)
+    elif hi.kind == "array":
+      let high = input(c, "max", backend, good)
+      if lo.kind == "float": y = clip(x, lo.floatValue, high)
+      elif lo.kind == "int": y = clip(x, lo.intValue, high)
+      else: y = clip(x, max = high)
+    elif lo.kind == "float":
+      if hi.kind == "float": y = clip(x, lo.floatValue, hi.floatValue)
+      elif hi.kind == "int": y = clip(x, lo.floatValue, hi.intValue)
+      else: y = clip(x, lo.floatValue)
+    elif lo.kind == "int":
+      if hi.kind == "float": y = clip(x, lo.intValue, hi.floatValue)
+      elif hi.kind == "int": y = clip(x, lo.intValue, hi.intValue)
+      else: y = clip(x, min = lo.intValue)
+    elif hi.kind == "float": y = clip(x, max = hi.floatValue)
     else: y = clip(x, max = hi.intValue)
   elif f == "where":
     y = where(input(c, "condition", backend, good), input(c, "x1", backend, good), input(c, "x2", backend, good))
@@ -454,10 +560,16 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
     else: y = argsort(x, axis, arg(c, "descending").boolValue)
   elif f == "searchsorted":
     let side = (if hasArg(c, "side"): arg(c, "side").str else: "left")
+    let sorted = input(c, "x1", backend, good)
+    let x2 = arg(c, "x2")
     if hasArg(c, "sorter"):
-      y = searchsorted(input(c, "x1", backend, good), input(c, "x2", backend, good),
-                       input(c, "sorter", backend, good), side)
-    else: y = searchsorted(input(c, "x1", backend, good), input(c, "x2", backend, good), side)
+      let sorter = input(c, "sorter", backend, good)
+      if x2.kind == "int": y = searchsorted(sorted, x2.intValue, sorter, side)
+      elif x2.kind == "float": y = searchsorted(sorted, x2.floatValue, sorter, side)
+      else: y = searchsorted(sorted, input(c, "x2", backend, good), sorter, side)
+    elif x2.kind == "int": y = searchsorted(sorted, x2.intValue, side)
+    elif x2.kind == "float": y = searchsorted(sorted, x2.floatValue, side)
+    else: y = searchsorted(sorted, input(c, "x2", backend, good), side)
   elif f == "nonzero":
     let found = nonzero(input(c, "x", backend, good))
     y = stack(found)
@@ -905,6 +1017,9 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
   elif operators(c, backend, answer, ok, lacking):
     if lacking or not ok: return false
     got = toRef(values(answer))
+    var called = answer
+    if byFunction(c, backend, called) and not compare(c, toRef(values(called))).ok:
+      fail("the operator is right, and the function of the same case is not")
     result = true
   elif spreadAndPlaces(c, backend, answer, ok):
     if ok: got = toRef(values(answer))

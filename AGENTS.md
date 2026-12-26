@@ -386,8 +386,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   beside an integer (`sameLogic`), where the functions promote as NumPy does. The matrix product is `∙`
   (U+2219, as strong as `*`), with `matmul` as its ASCII spelling; `@` is not defined on
   arrays (decision 0029). A new function of
-  two arrays gets its operator there, with its five forms. A function of two arrays that
-  has no operator (`maximum`, `minimum`) takes a number on either side there too. `x.T` and
+  two arrays gets its operator there, with its five forms. Every function of two
+  arrays that the standard lets take a number takes one on either side, in `src/nimarray/withnumbers.nim`: a new one
+  gets its forms there. The referee runs a case with a number through the operator and through the function. `x.T` and
   `x.mT` are `matrixTranspose` (`T` for two axes only, as the standard says).
 - **The in-place operators and the writes through brackets write into the array**, unless
   an array stands between the brackets.
@@ -725,6 +726,8 @@ src/nimarray/           the library; version.nim has the version
   systems.nim           systems of equations by halves: elimination with pivoting, triangles, Cholesky
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
+  withnumbers.nim       the functions of two arrays with a number in place of one
+  beside.nim            what a number becomes beside an array, for the two above
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
   random.nim            random numbers: NumPy's RandomState, the same draws from the same seed (ported)
   oneloop.nim           oneLoop(): one loop for a whole formula, on Nimony, for a module that asks (not imported by the entry point)
@@ -738,6 +741,7 @@ src/nimarray/           the library; version.nim has the version
   compat/plugins/       Nimony's plugins: index.nim and placed.nim for syntax.nim, update.nim for inplace.nim, leftside.nim, joined.nim for oneloop.nim
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
+tests/test_withnumbers.nim  a number in every function of two arrays, on every backend
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
 tests/test_triangles.nim  solveTriangular and choSolve beside SciPy's cases and the plain version, on every backend
 tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend

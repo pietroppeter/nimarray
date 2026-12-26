@@ -14,4 +14,24 @@ tol 0
 in x1 bool 2,1 : 1 0
 in x2 bool 3 : 1 0 1
 out bool 2,3 : 1 0 1 0 0 0
+case number/bool/array-True
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 bool 1
+out bool 2,3 : 0 0 1 0 1 0
+case number/bool/True-array
+tol 0
+arg x1 bool 1
+in x2 bool 2,3 : 0 0 1 0 1 0
+out bool 2,3 : 0 0 1 0 1 0
+case number/bool/array-False
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 bool 0
+out bool 2,3 : 0 0 0 0 0 0
+case number/bool/False-array
+tol 0
+arg x1 bool 0
+in x2 bool 2,3 : 0 0 1 0 1 0
+out bool 2,3 : 0 0 0 0 0 0
 """

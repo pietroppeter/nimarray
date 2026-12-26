@@ -19,49 +19,9 @@
 ## `shr` are Nim's words, for the logic of bools and for the bits of integers; a power is `^`
 ## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
 ## its ASCII spelling.
-import dtypes, values, scalars, complexnumbers, ops, shapes, concepts, backend, functions, brackets
+import dtypes, values, scalars, complexnumbers, ops, shapes, concepts, backend, functions, brackets, beside, withnumbers
 import compat/[failing, owners]
 include compat/canfail
-
-# ---- A number beside an array
-
-proc holds(d: DType; v: int): bool =
-  ## Whether the dtype can hold the whole number.
-  let wide = int64(v)
-  case kind(d)
-  of dkSigned:
-    if bits(d) == 64: result = true
-    else:
-      let half = 1'i64 shl (bits(d) - 1)
-      result = wide >= -half and wide < half
-  of dkUnsigned:
-    if wide < 0'i64: result = false
-    elif bits(d) >= 63: result = true
-    else: result = wide < (1'i64 shl bits(d))
-  of dkBool, dkFloat, dkComplex: result = true
-
-proc holdsFloats(x: Array): bool = isRealFloat(dtype(x)) or isComplex(dtype(x))
-  ## Whether a float beside the array takes the array's dtype.
-
-proc beside(x: Array; v: float): Array {.canFail.} =
-  ## The number as an array with no axes, of the dtype it takes beside `x`: `x`'s own when
-  ## `x` holds floats, `float64` otherwise.
-  if holdsFloats(x): result = filled(dtype(x), @[], scalar(v), backend(x))
-  else: result = filled(dtFloat64, @[], scalar(v), backend(x))
-
-proc beside(x: Array; v: int; comparing: bool = false): Array {.canFail.} =
-  ## The whole number as an array with no axes: of `x`'s dtype, or `int64` beside bools. It
-  ## fails when the dtype cannot hold it; a comparison then compares as `int64` instead, as
-  ## NumPy does (`a < 300` is true for every `uint8`).
-  let d = dtype(x)
-  if d == dtBool or (comparing and not holds(d, v)): result = filled(dtInt64, @[], scalar(v), backend(x))
-  else: result = filled(d, @[], fit(scalar(v), d), backend(x))
-
-proc beside(x: Array; v: Complex[float]): Array {.canFail.} =
-  ## A complex number, as an array with no axes that goes beside `x`: of `x`'s dtype when `x` is
-  ## complex; `complex64` beside `float32`, `complex128` beside every other dtype.
-  let d = (if isComplex(dtype(x)): dtype(x) else: complexDType(dtype(x)))
-  result = filled(d, @[], scalar(v), backend(x))
 
 # ---- Arithmetic
 #
@@ -77,13 +37,6 @@ when handedOver:
 else:
   type Operand* = Array
     ## An operand of `+ - * /`: an array. (On Nimony, one that is not used again is handed over.)
-
-proc beside(op: BinaryOp; x: Array; v: float): Array {.canFail.} = beside(x, v)
-proc beside(op: BinaryOp; x: Array; v: int): Array {.canFail.} =
-  ## The number that goes beside `x` in `op`. An array of integers is divided as floats, so
-  ## there the number need not fit its dtype.
-  if op == bDivide and not holdsFloats(x): result = beside(x, float(v))
-  else: result = beside(x, v)
 
 proc reusing(op: BinaryOp; x1, x2: Array; first, second: bool): Array {.canFail.} =
   ## `apply(op, x1, x2)`, over an operand when that cannot be seen. `first` and `second` say
@@ -316,14 +269,6 @@ proc `%`*(x1: int; x2: Array): Array {.canFail.} =
 proc `+`*(x: Array): Array {.canFail.} =
   result = positive(x)
 
-proc powerOf(x: Array; n: float): Array {.canFail.} =
-  ## An array of floats to the power of one number. Three exponents are not computed as powers,
-  ## as in NumPy: 2 is a product, 0.5 a square root, -1 a division. They are exact and faster.
-  if n == 2.0: result = square(x)
-  elif n == 0.5: result = sqrt(x)
-  elif n == -1.0: result = reciprocal(x)
-  else: result = pow(x, beside(x, n))
-
 proc `^`*(x1, x2: Array): Array {.canFail.} =
   ## `pow`, as an operator: `x ^ 2`, where Python writes `x ** 2`. It is the strongest of the
   ## operators between two values, and a chain is read from the right, both as in Python:
@@ -349,13 +294,12 @@ proc `^`*(x1, x2: Array): Array {.canFail.} =
   result = pow(x1, x2)
 
 proc `^`*(x1: Array; x2: float): Array {.canFail.} =
-  if holdsFloats(x1): result = powerOf(x1, x2)
-  else: result = powerOf(astype(x1, dtFloat64), x2)
+  if isComplex(dtype(x1)): result = powerOf(x1, x2)
+  else: result = pow(x1, x2)
 
 proc `^`*(x1: Array; x2: int): Array {.canFail.} =
-  if holdsFloats(x1): result = powerOf(x1, float(x2))
-  elif x2 < 0: fail(negativePower)
-  else: result = pow(x1, beside(x1, x2))
+  if isComplex(dtype(x1)): result = powerOf(x1, float(x2))
+  else: result = pow(x1, x2)
 
 proc `^`*(x1: float; x2: Array): Array {.canFail.} =
   result = pow(beside(x2, x1), x2)
@@ -403,6 +347,12 @@ proc `==`*(x1: Array; x2: Complex[float]): Array {.canFail.} =
   result = equal(x1, beside(x1, x2))
 
 proc `==`*(x1: Complex[float]; x2: Array): Array {.canFail.} =
+  result = equal(beside(x2, x1), x2)
+
+proc `==`*(x1: Array; x2: bool): Array {.canFail.} =
+  result = equal(x1, beside(x1, x2))
+
+proc `==`*(x1: bool; x2: Array): Array {.canFail.} =
   result = equal(beside(x2, x1), x2)
 
 proc `<`*(x1, x2: Array): Array {.canFail.} =
@@ -500,6 +450,14 @@ proc `and`*(x1: int; x2: Array): Array {.canFail.} =
   sameLogic("and", dtInt64, dtype(x2))
   result = bitwiseAnd(beside(x2, x1), x2)
 
+proc `and`*(x1: Array; x2: bool): Array {.canFail.} =
+  sameLogic("and", dtype(x1), dtBool)
+  result = bitwiseAnd(x1, beside(x1, x2))
+
+proc `and`*(x1: bool; x2: Array): Array {.canFail.} =
+  sameLogic("and", dtBool, dtype(x2))
+  result = bitwiseAnd(beside(x2, x1), x2)
+
 proc `or`*(x1, x2: Array): Array {.canFail.} =
   ## `bitwiseOr`, as an operator, for two arrays of bools (whether one is true) or two of
   ## integers (the bits either has): Python writes `|`.
@@ -522,6 +480,14 @@ proc `or`*(x1: int; x2: Array): Array {.canFail.} =
   sameLogic("or", dtInt64, dtype(x2))
   result = bitwiseOr(beside(x2, x1), x2)
 
+proc `or`*(x1: Array; x2: bool): Array {.canFail.} =
+  sameLogic("or", dtype(x1), dtBool)
+  result = bitwiseOr(x1, beside(x1, x2))
+
+proc `or`*(x1: bool; x2: Array): Array {.canFail.} =
+  sameLogic("or", dtBool, dtype(x2))
+  result = bitwiseOr(beside(x2, x1), x2)
+
 proc `xor`*(x1, x2: Array): Array {.canFail.} =
   ## `bitwiseXor`, as an operator, for two arrays of bools (whether exactly one is true) or two
   ## of integers (the bits exactly one has): Python writes `^`, which here is a power.
@@ -542,6 +508,14 @@ proc `xor`*(x1: Array; x2: int): Array {.canFail.} =
 
 proc `xor`*(x1: int; x2: Array): Array {.canFail.} =
   sameLogic("xor", dtInt64, dtype(x2))
+  result = bitwiseXor(beside(x2, x1), x2)
+
+proc `xor`*(x1: Array; x2: bool): Array {.canFail.} =
+  sameLogic("xor", dtype(x1), dtBool)
+  result = bitwiseXor(x1, beside(x1, x2))
+
+proc `xor`*(x1: bool; x2: Array): Array {.canFail.} =
+  sameLogic("xor", dtBool, dtype(x2))
   result = bitwiseXor(beside(x2, x1), x2)
 
 proc `shl`*(x1, x2: Array): Array {.canFail.} =
@@ -606,209 +580,6 @@ proc `∙`*(x1, x2: Array): Array {.canFail.} =
   ## [24.0, 34.0] [3.0, 7.0]
   ## ```
   result = matmul(x1, x2)
-
-# ---- A number in a function of two arrays
-
-proc maximum*(x1: Array; x2: float): Array {.canFail.} =
-  ## The larger of each element and a number, which takes the dtype it would take beside an
-  ## operator: `maximum(z, 0)` is what a neural network calls ReLU. The number may come first.
-  ##
-  ## ```nim
-  ## echo maximum(asarray([-1.5, 0.5]), 0), " ", maximum(0.5, asarray([0, 1])), " ", minimum(asarray([1, 5]), 3)
-  ## ```
-  ## ```text
-  ## [0.0, 0.5] [0.5, 1.0] [1, 3]
-  ## ```
-  result = maximum(x1, beside(x1, x2))
-
-proc maximum*(x1: Array; x2: int): Array {.canFail.} =
-  result = maximum(x1, beside(x1, x2))
-
-proc maximum*(x1: float; x2: Array): Array {.canFail.} =
-  result = maximum(beside(x2, x1), x2)
-
-proc maximum*(x1: int; x2: Array): Array {.canFail.} =
-  result = maximum(beside(x2, x1), x2)
-
-proc minimum*(x1: Array; x2: float): Array {.canFail.} =
-  ## The smaller of each element and a number, as `maximum` does the larger.
-  ##
-  ## ```nim
-  ## echo minimum(asarray([1.5, 0.5]), 1), " ", minimum(2, asarray([1, 5]))
-  ## ```
-  ## ```text
-  ## [1.0, 0.5] [1, 2]
-  ## ```
-  result = minimum(x1, beside(x1, x2))
-
-proc minimum*(x1: Array; x2: int): Array {.canFail.} =
-  result = minimum(x1, beside(x1, x2))
-
-proc minimum*(x1: float; x2: Array): Array {.canFail.} =
-  result = minimum(beside(x2, x1), x2)
-
-proc minimum*(x1: int; x2: Array): Array {.canFail.} =
-  result = minimum(beside(x2, x1), x2)
-
-proc atan2*(x1: Array; x2: float): Array {.canFail.} =
-  ## The angle of each point where the height or the distance to the right is one number.
-  ##
-  ## ```nim
-  ## echo atan2(asarray([0.0, 2.0]), 0) / pi
-  ## ```
-  ## ```text
-  ## [0.0, 0.5]
-  ## ```
-  result = atan2(x1, beside(x1, x2))
-
-proc atan2*(x1: Array; x2: int): Array {.canFail.} =
-  result = atan2(x1, beside(x1, x2))
-
-proc atan2*(x1: float; x2: Array): Array {.canFail.} =
-  result = atan2(beside(x2, x1), x2)
-
-proc atan2*(x1: int; x2: Array): Array {.canFail.} =
-  result = atan2(beside(x2, x1), x2)
-
-proc hypot*(x1: Array; x2: float): Array {.canFail.} =
-  ## The long side of each right triangle where one of the others is one number.
-  ##
-  ## ```nim
-  ## echo hypot(asarray([3.0, 0.0]), 4)
-  ## ```
-  ## ```text
-  ## [5.0, 4.0]
-  ## ```
-  result = hypot(x1, beside(x1, x2))
-
-proc hypot*(x1: Array; x2: int): Array {.canFail.} =
-  result = hypot(x1, beside(x1, x2))
-
-proc hypot*(x1: float; x2: Array): Array {.canFail.} =
-  result = hypot(beside(x2, x1), x2)
-
-proc hypot*(x1: int; x2: Array): Array {.canFail.} =
-  result = hypot(beside(x2, x1), x2)
-
-proc logaddexp*(x1: Array; x2: float): Array {.canFail.} =
-  ## `logaddexp` where one of the two is one number.
-  ##
-  ## ```nim
-  ## echo logaddexp(asarray([0.0]), -inf)
-  ## ```
-  ## ```text
-  ## [0.0]
-  ## ```
-  result = logaddexp(x1, beside(x1, x2))
-
-proc logaddexp*(x1: Array; x2: int): Array {.canFail.} =
-  result = logaddexp(x1, beside(x1, x2))
-
-proc logaddexp*(x1: float; x2: Array): Array {.canFail.} =
-  result = logaddexp(beside(x2, x1), x2)
-
-proc logaddexp*(x1: int; x2: Array): Array {.canFail.} =
-  result = logaddexp(beside(x2, x1), x2)
-
-proc copysign*(x1: Array; x2: float): Array {.canFail.} =
-  ## `copysign` where one of the two is one number: `copysign(x, -1)` makes every element negative.
-  ##
-  ## ```nim
-  ## echo copysign(asarray([1.5, -2.0]), -1)
-  ## ```
-  ## ```text
-  ## [-1.5, -2.0]
-  ## ```
-  result = copysign(x1, beside(x1, x2))
-
-proc copysign*(x1: Array; x2: int): Array {.canFail.} =
-  result = copysign(x1, beside(x1, x2))
-
-proc copysign*(x1: float; x2: Array): Array {.canFail.} =
-  result = copysign(beside(x2, x1), x2)
-
-proc copysign*(x1: int; x2: Array): Array {.canFail.} =
-  result = copysign(beside(x2, x1), x2)
-
-proc nextafter*(x1: Array; x2: float): Array {.canFail.} =
-  ## `nextafter` where one of the two is one number: `nextafter(x, inf)` is the next float up.
-  ##
-  ## ```nim
-  ## echo nextafter(asarray([1.0]), inf)
-  ## ```
-  ## ```text
-  ## [1.0000000000000002]
-  ## ```
-  result = nextafter(x1, beside(x1, x2))
-
-proc nextafter*(x1: Array; x2: int): Array {.canFail.} =
-  result = nextafter(x1, beside(x1, x2))
-
-proc nextafter*(x1: float; x2: Array): Array {.canFail.} =
-  result = nextafter(beside(x2, x1), x2)
-
-proc nextafter*(x1: int; x2: Array): Array {.canFail.} =
-  result = nextafter(beside(x2, x1), x2)
-
-proc isin*(x1: Array; x2: int; invert: bool = false): Array {.canFail.} =
-  ## `isin` with a whole number on either side, as the standard allows: `isin(x, 3)` is
-  ## `x == 3`, and `isin(3, x)` is whether 3 is one of the elements, as an array with no axis.
-  ##
-  ## ```nim
-  ## let x = asarray([1, 3, 5])
-  ## echo isin(x, 3), " ", toBool(isin(3, x)), " ", toBool(isin(4, x))
-  ## ```
-  ## ```text
-  ## [false, true, false] true false
-  ## ```
-  result = isin(x1, beside(x1, x2, comparing = true), invert)
-
-proc isin*(x1: int; x2: Array; invert: bool = false): Array {.canFail.} =
-  result = isin(beside(x2, x1, comparing = true), x2, invert)
-
-proc where*(condition, x1: Array; x2: float): Array {.canFail.} =
-  ## `where` with a number on either side, or on both. Beside an array the number takes the
-  ## dtype it would take beside an operator; two numbers give what `full` would: floats
-  ## `float64`, whole numbers `int64`.
-  ##
-  ## ```nim
-  ## let x = asarray([-2.0, 3.0, -1.0])
-  ## echo where(x < 0, 0, x), " ", where(x < 0, -1, 1)
-  ## ```
-  ## ```text
-  ## [0.0, 3.0, 0.0] [-1, 1, -1]
-  ## ```
-  result = where(condition, x1, beside(x1, x2))
-
-proc where*(condition, x1: Array; x2: int): Array {.canFail.} =
-  result = where(condition, x1, beside(x1, x2))
-
-proc where*(condition, x1: Array; x2: Complex[float]): Array {.canFail.} =
-  result = where(condition, x1, beside(x1, x2))
-
-proc where*(condition: Array; x1: Complex[float]; x2: Array): Array {.canFail.} =
-  result = where(condition, beside(x2, x1), x2)
-
-proc where*(condition, x1: Array; x2: bool): Array {.canFail.} =
-  result = where(condition, x1, asarray(x2, backend(x1)))
-
-proc where*(condition: Array; x1: float; x2: Array): Array {.canFail.} =
-  result = where(condition, beside(x2, x1), x2)
-
-proc where*(condition: Array; x1: int; x2: Array): Array {.canFail.} =
-  result = where(condition, beside(x2, x1), x2)
-
-proc where*(condition: Array; x1: bool; x2: Array): Array {.canFail.} =
-  result = where(condition, asarray(x1, backend(x2)), x2)
-
-proc where*(condition: Array; x1, x2: float): Array {.canFail.} =
-  result = where(condition, asarray(x1, backend = backend(condition)), asarray(x2, backend = backend(condition)))
-
-proc where*(condition: Array; x1, x2: int): Array {.canFail.} =
-  result = where(condition, asarray(x1, backend = backend(condition)), asarray(x2, backend = backend(condition)))
-
-proc where*(condition: Array; x1, x2: bool): Array {.canFail.} =
-  result = where(condition, asarray(x1, backend(condition)), asarray(x2, backend(condition)))
 
 # ---- In place
 
@@ -933,25 +704,3 @@ proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: int) {.c
 
 proc updatePart*(op: BinaryOp; a: Array; indices: openArray[Index]; x2: Complex[float]) {.canFail.} =
   updatePart(op, a, indices, beside(a, x2))
-
-# ---- Parts of complex numbers
-
-proc complex*(re: Array; im: float): Array {.canFail.} =
-  ## The complex numbers with these parts, one of them the same number for all.
-  ##
-  ## ```nim
-  ## echo complex(asarray([1.0, 2.0]), 1)
-  ## ```
-  ## ```text
-  ## [1.0+1.0j, 2.0+1.0j]
-  ## ```
-  result = complex(re, beside(re, im))
-
-proc complex*(re: Array; im: int): Array {.canFail.} =
-  result = complex(re, beside(re, im))
-
-proc complex*(re: float; im: Array): Array {.canFail.} =
-  result = complex(beside(im, re), im)
-
-proc complex*(re: int; im: Array): Array {.canFail.} =
-  result = complex(beside(im, re), im)
