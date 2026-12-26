@@ -1057,7 +1057,7 @@
           "owner": "Set up the nimarray stage",
           "status": "done",
           "post": "a-triangle-and-a-least-squares",
-          "pr": "PRNUM"
+          "pr": "273"
         },
         {
           "id": "fft",
