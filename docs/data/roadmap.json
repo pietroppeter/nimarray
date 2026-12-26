@@ -1093,6 +1093,15 @@
           "pr": "234"
         },
         {
+          "id": "wasm-backend-research",
+          "kind": "research",
+          "title": "Our CPU backend in WebAssembly",
+          "needs": ["javascript-arrays"],
+          "what": "Proposed by Pietro (26 December 2026): research WebAssembly for the JavaScript side, starting by testing our own CPU backend there. The library with a C interface (decision 0087) compiled to WebAssembly and reached from a program compiled with `nim js`: does the referee pass, how fast are its loops with and without vector instructions beside the loops of `nim js` and beside numpy-ts, what a call across costs, and where the numbers should live (copied in and out for each call, or in WebAssembly's memory from the start, as numpy-ts does), with who frees them, since `nim js` runs no destructor behind a reference. It ends by proposing whether this becomes a backend, and how a program asks for it.",
+          "done_when": "The post ships with the referee's result in WebAssembly, the times beside `nim js` and numpy-ts in Node and in a browser, and a proposal.",
+          "status": "planned"
+        },
+        {
           "id": "only-needed-loops",
           "kind": "build",
           "title": "Only the loops a program needs",

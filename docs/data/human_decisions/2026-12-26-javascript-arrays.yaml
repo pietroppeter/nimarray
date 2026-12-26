@@ -23,3 +23,11 @@
   kind: steer
   weight: own
   toward: research
+- at: 2026-12-26 03:54
+  phase: 5
+  about: backends
+  context: "The research found that the fast array libraries of JavaScript compute in WebAssembly, and proposed to wrap one of them."
+  decision: "Research WebAssembly for the JavaScript side too, starting by testing our own CPU backend there. For the phase of the backends, as a side quest or as research, whichever fits."
+  kind: start
+  weight: own
+  toward: wider

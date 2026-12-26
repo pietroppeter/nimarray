@@ -552,7 +552,9 @@ its memory is counted by hand, which nimarray on JavaScript cannot do.
   browser planned to measure it again; this is the number for Node.
 - Vector instructions reach JavaScript only through WebAssembly. If nimarray ever wants its own fast product in a
   browser, it is its C backend compiled to WebAssembly. With the numbers copied in and out, a product was no faster than
-  plain Nim (Where a fit spends its time). numpy-ts shows the other way: arrays that live there from the start.
+  plain Nim (Where a fit spends its time). numpy-ts shows the other way: arrays that live there from the start. Pietro asked for this
+  to be looked at, starting from our own CPU backend: it is the research step *Our CPU backend in WebAssembly* of the
+  [roadmap](../../roadmap/), in the phase of the backends.
 
 **For the interface, nothing to change**, and one confirmation: the library most projects stand on is the one that
 is only a view. An `Array` that other code can take and give without taking the rest is worth more there than one
