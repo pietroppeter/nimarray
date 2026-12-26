@@ -35,7 +35,8 @@ proc checkLife*(generations = 40): string {.raises: ArrayError.} =
     sure same(a, g), "step, generation " & $generation
     sure same(joined, g), "stepJoined, generation " & $generation
   sure toInts(taped) == toInts(a), "stepJoined on the tape"
-  sure fails(life.step(taped)), "the tape is not written to"
+  # when the post was written this failed: the tape could not be written to
+  sure toInts(life.step(taped)) == toInts(life.step(a)), "step on the tape"
   # without edges
   var gr = randomGrid(rows, columns, 1970)
   var ar = asarray(gr, dtUint8)

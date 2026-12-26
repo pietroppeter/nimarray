@@ -67,9 +67,8 @@ proc main() {.canFail.} =
     assert fails(sqrt(b))
     assert fails(asarray(@[1], dtUint64, backend) + asarray(@[1], dtInt64, backend))
 
-  # capabilities: the tape is neither indexed nor viewed, the CPU backend is both, and both
-  # have the others
-  assert has(bkCpu, capIndexed) and not has(bkTape, capIndexed)
+  # capabilities: the tape has no strides, the CPU backend has, and both have the others
+  assert has(bkCpu, capIndexed) and has(bkTape, capIndexed)
   assert has(bkCpu, capViews) and not has(bkTape, capViews)
   for backend in Backend:
     assert has(backend, capElementwise) and has(backend, capShaped) and has(backend, capReduced)
@@ -81,12 +80,14 @@ proc main() {.canFail.} =
   assert fails(item(t, @[3]))
   var onTape = to(t, bkTape)
   assert backend(onTape) == bkTape and values(onTape).f[1] == 20.0
-  assert fails(item(onTape, @[0])) and refuses(setItem(onTape, @[0], scalar(1.0)))
+  assert toFloat(item(onTape, @[-1])) == 3.0 and fails(item(onTape, @[3])) and fails(item(onTape, @[0, 0]))
+  setItem(onTape, @[-1], scalar(30.0))
+  assert values(onTape).f[2] == 30.0 and refuses(setItem(onTape, @[-4], scalar(1.0)))
   # the tape reads an array in another shape, but its arrays are not places in memory
   assert shape(reshape(onTape, @[3, 1])).len == 2 and values(slice(onTape, 0, 1)).f[0] == 20.0
   assert values(permuteDims(onTape, @[0])).f[1] == 20.0 and len(values(broadcastTo(onTape, @[2, 3]))) == 6
   assert fails(strides(onTape)) and fails(offset(onTape))
-  assert not onTape.writeable and not sharesMemory(onTape, onTape)
+  assert onTape.writeable and not sharesMemory(onTape, onTape)
   assert values(copy(onTape)).f[1] == 20.0
   # two backends in one call: an error with a clear message, not a silent move
   assert fails(t + onTape)

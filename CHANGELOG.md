@@ -6,6 +6,9 @@ site's Decisions page).
 
 ## Unreleased
 
+- **The backend that records (`bkTape`) can be written to**: `w -= step`, `a[0] = 1`, `a[@[2, 0]] = x`, and a write into a part of an array, which the array sees. A part that was read before a
+  write sees it too, where it failed before. It also keeps the numbers of every array the program holds, so a loop that carries arrays computes each round once.
+
 ## 0.2.0 (26 December 2026)
 
 A new name, and nearly the whole standard: linear algebra and Fourier transforms are in. A program written for 0.1 changes the name

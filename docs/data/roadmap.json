@@ -1250,7 +1250,9 @@
             "plan-5"
           ],
           "owner": "Set up the narry stage",
-          "status": "started"
+          "status": "done",
+          "post": "a-recording-that-remembers",
+          "pr": 290
         },
         {
           "id": "no-64-bits",
@@ -1272,7 +1274,8 @@
           "needs": [
             "plan-5"
           ],
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "started"
         },
         {
           "id": "wasm-backend-research",

@@ -295,7 +295,7 @@ all twelve operations, then the next 1024. What is computed in between stays in 
 This is the heart of `runInBlocks`:
 """
 
-nbText: source("src/narry/backends/tape.nim", "  var start = 0", "  answer = reshape")
+nbText: source("docs/devlog/data/an_array_nobody_can_name/tape_that_day.nim", "  var start = 0", "  answer = reshape")
 
 nbText: &"""
 Twelve operations and a sum, on a hundred thousand floats, take {ns(at("c_after", 100_000, "tape_sum_of_chain"))} ns an item. Before it was
