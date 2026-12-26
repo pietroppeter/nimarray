@@ -160,7 +160,7 @@ strip stay close to the processor, and strips kept in registers from one turn to
 | Strips of 32 columns | {turning("gcc", "strips 32")} | {turning("clang", "strips 32")} | {turning("js", "strips 32")} |
 | Strips of 8, kept in registers | {turning("gcc", "carried 8")} | {turning("clang", "carried 8")} | not tried |
 
-What one compiler likes, the other does not. A choice by compiler, for a quarter of the time of a piece, is not a trade we want in a library that should stay small ([decision 0088](../../decisions/#0088-our-own-backends-are-small)). NumPy gets its speed here in another way: LAPACK's `eigh` cuts the problem in two, solves the halves, and joins
+What one compiler likes, the other does not. A choice by compiler, for a quarter of the time of a piece, is not a trade we want in a library that should stay small ([decision 0088](../../decisions/#0088-our-own-backends-need-nothing-and-stay-small)). NumPy gets its speed here in another way: LAPACK's `eigh` cuts the problem in two, solves the halves, and joins
 them, with far fewer turns. That is a method, not a loop, and it would be a step of its own.
 """
 
