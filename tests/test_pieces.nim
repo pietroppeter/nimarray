@@ -1,5 +1,6 @@
 ## How many pieces of memory an operation on a small array asks for: on ten numbers they are most of
 ## the time, and a needless copy of a shape changes no value, so nothing else would notice it.
+## And an operation that fails must keep none: lengi, which looks for memory that nobody gives back, found one that did.
 ## Nim counts them with `-d:nimAllocStats`, which `tests/all.nim.cfg` turns on; elsewhere (on
 ## JavaScript, on Nimony) this file has nothing to run.
 when defined(nimAllocStats) and not defined(js) and not defined(nimony):
@@ -37,5 +38,31 @@ when defined(nimAllocStats) and not defined(js) and not defined(nimony):
     atMost 7: t[1, 2]
     atMost 8: a[1 .. 2]
     atMost 8: t.T
+
+  template keepsNothing(e: untyped) =
+    ## An operation that fails gives back all it asked for: a program that catches the error may go on for days.
+    block:
+      proc attempt() =
+        var failed = false
+        try: discard e
+        except ArrayError: failed = true
+        doAssert failed, astToStr(e) & " was expected to fail"
+      attempt()                       # the first failure may leave something that is made only once
+      let before = getOccupiedMem()
+      for i in 1 .. 100: attempt()
+      let kept = getOccupiedMem() - before
+      doAssert kept <= 0, astToStr(e) & " keeps " & $kept & " bytes after failing 100 times"
+
+  proc checkFailures() =
+    let n = asarray(@[2, 3])
+    let down = asarray(@[1, -1])
+    let x = asarray(@[1.0, 2.0])
+    keepsNothing n ^ down
+    keepsNothing reshape(x, @[3])
+    keepsNothing take(x, asarray(@[7]), axis = 0)
+    keepsNothing broadcastTo(x, @[3])
+    keepsNothing matmul(ones(@[2, 3]), ones(@[2, 3]))
+    keepsNothing max(zeros(@[0]))
+  checkFailures()
   # a backend from outside may ask for more
   when not defined(narryBackends): check()

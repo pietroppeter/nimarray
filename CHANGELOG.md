@@ -11,6 +11,7 @@ site's Decisions page).
 - **A backend can have fewer dtypes** (decision 0115), as a GPU does: it names them in one constant. What a program makes there without naming a dtype is `float32` or `int32`, and a dtype it names fails when
   the backend lacks it, with the ones it has. Nothing changes on the backends of the library.
 - **The examples keep the dtype of their data**: a logistic regression or an optimiser given `float32` computes and answers in `float32`, where it turned everything into `float64`.
+- **An operation that fails gives back all its memory on Nim 2.** One that a backend refused, such as `n ^ -1` with whole numbers, kept 32 bytes each time.
 - **`acosh` of a number below -1 is NaN with every C library.** On Alpine Linux, whose C library is musl, it was a number.
 
 ## 0.2.0 (26 December 2026)

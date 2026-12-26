@@ -526,6 +526,18 @@
       ]
     },
     {
+      "id": "constructor-that-fails",
+      "area": "Memory",
+      "title": "A call that fails inside the constructor of a `ref object`",
+      "nim2": "In `Outer(inner: made())`, the new `Outer` is made before `made` is called. If `made` raises and the program catches it, that object is never given back: 32 bytes each time. Seen with `--mm:orc` and `--mm:arc`.",
+      "nimony": "Nothing is kept.",
+      "do": "Give a call that can fail a line of its own: `let inner = made()`, then `Outer(inner: inner)`.",
+      "checked": "here, at the pin (26 December 2026), after lengi, a tool that looks for memory errors, found it in our own requests",
+      "programs": [
+        "constructor_that_fails"
+      ]
+    },
+    {
       "id": "overload-by-call",
       "area": "Metaprogramming",
       "title": "An overload for an argument that is written as a call",
