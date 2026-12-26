@@ -800,7 +800,7 @@
             "largest-on-a-mac"
           ],
           "side": ["side-seven-products"],
-          "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
+          "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. Nothing is borrowed (decision 0093): the last steps look for what our own loops still waste."
         },
         {
           "title": "Done early, from the phases after this one",
@@ -1120,10 +1120,13 @@
           "id": "fast-linalg",
           "kind": "build",
           "needs": ["borrowing"],
-          "title": "The fast versions, borrowed",
-          "what": "What the step What to borrow decided, behind a switch: one way in from C and one from JavaScript. The plain version stays the default, and the test of each fast one computes the same thing both ways and compares (AGENTS.md). Its switches get their rows on the page Switches. Left by QR, eigenvalues and singular values, for whichever step makes the decompositions faster: the mirrors of src/narry/factors.nim go one at a time over the whole table, and applied in blocks on our own matrix product they fit the cache; in JavaScript `svd` at 200 columns takes 4.5 times as long as in C, more than most loops. Left by Fourier transforms (src/narry/waves.nim): a pass that cuts in eight (512 numbers in three passes, not five), and the points of the circle kept between calls; many complex signals of 512 take three times NumPy's time. Left by the least squares (examples/scipy/linalg.nim): `svd` of a table with far more rows than columns is faster by a `qr` first and the `svd` of its triangle, 0.6 of the time for 1000 rows and 20 columns.",
-          "done_when": "With the switch on, the linalg and fft cases pass on C and in a browser, and a post shows the times beside the plain versions'.",
-          "status": "planned"
+          "title": "What our own linear algebra still wastes",
+          "what": "Planned as the fast versions, borrowed; decision 0093 chose to borrow nothing for speed. So: what our own code still wastes. In a browser an engine took the places in a table for floats, and telling it once that they are whole makes eigh and svd of 200 rows about one and a half times as fast, eig and the values alone a fifth. On C mirrors in blocks and turns two at a time were built, timed and left out: the first helps only qr of large tables, the second is faster with one compiler and slower with the other. The two ideas left by the Fourier transforms (a pass that cuts in eight, the points of the circle kept) are dropped: within three times NumPy's time is what we accept.",
+          "done_when": "The decompositions are timed before and after on C and in JavaScript, with the same bits, and the post says what was tried and left out.",
+          "status": "done",
+          "owner": "Set up the nimarray stage",
+          "post": "whole-numbers-in-a-browser",
+          "pr": "280"
         },
         {
           "id": "fresh-pin",

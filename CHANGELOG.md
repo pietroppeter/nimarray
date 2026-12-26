@@ -26,6 +26,7 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
   the same products of `float64` take about half the time. Every bit of every answer is as before (the post *A table times a vector*).
 - **The largest and the smallest of each short row** (`max(z, axis = 1)` with fewer than 32 numbers in a row) take a third of the time on C at ten numbers, and a ninth at two. In a browser `float32` and
   whole numbers no longer fall behind `float64`: a product of two `float32` tables takes an eighth of the time, a sum of an `int32` array a twentieth. Every bit of every answer is as before (the post *Short rows*, #277).
+- **In a browser, `eigh` and `svd` take a third less time or better**, and `eig`, `eigvals`, `eigvalsh` and `svdvals` about a fifth less, with the same bits (the post *Whole numbers in a browser*, #280).
 - **A plain number in every function of two arrays** that the standard allows one: `remainder(x, 360)`, `add(1, x)`, `greater(x, 0.5)`, `logicalAnd(mask, true)`, `searchsorted(marks, 20)`,
   and any mix of bounds in `clip` (`clip(x, max = 2.5)`, `clip(x, 1, 2.5)`). An operator and its function accept the same things (the post *A plain number in every function*, #274).
 - **The decompositions**: `qr`, `eigh` and `eigvalsh` for a symmetric table, `eig` and `eigvals` for any square one, `svd` and `svdvals`, and what stands on them, `pinv` and `matrixRank`. They take

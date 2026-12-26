@@ -290,6 +290,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there: an array that went through it is kept by the engine as a list of objects, and every loop over it afterwards is several times slower (`svd` was six times; `give` in `factors.nim`). `tests/test_copies.nim`
   counts the copies of 1,000 items or more and wants none: a new function goes in it.
+- **In JavaScript a place in a table may be a float.** An engine may keep `200` as a float once it has been through an object, and then every index of a loop is converted: turns took more than twice as long. A table that plain
+  Nim works on (`Grid`) says `asPlace` (`compat/rows.nim`) of its sizes when it is made, and a small loop called many times says it of its arguments. To look for it, run one function in a program of its own under `node --trace-deopt` and search for *not a Smi*. The
+  benchmark hides it, because of what runs before (the post *Whole numbers in a browser*).
 - **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
   the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
