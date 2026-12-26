@@ -1,0 +1,42 @@
+{
+ "about": "A graph of neighbours, full and sparse; written by neighbours.py",
+ "digits_filled": 0.5116131005338078,
+ "sizes": [
+  {
+   "n": 500,
+   "joined": 6592,
+   "filled": 0.026368,
+   "full_bytes": 2000000,
+   "sparse_bytes": 109480,
+   "lists_bytes": 20000,
+   "pieces": 1,
+   "find_s": 0.0075267699999130855,
+   "sparse_s": 0.004672630999948524,
+   "full_s": 0.009859261999963564
+  },
+  {
+   "n": 1500,
+   "joined": 20688,
+   "filled": 0.009194666666666667,
+   "full_bytes": 18000000,
+   "sparse_bytes": 343016,
+   "lists_bytes": 60000,
+   "pieces": 1,
+   "find_s": 0.011146951000000627,
+   "sparse_s": 0.008802973000001657,
+   "full_s": 0.30857090700010303
+  },
+  {
+   "n": 5620,
+   "joined": 79652,
+   "filled": 0.002521877889084485,
+   "full_bytes": 252675200,
+   "sparse_bytes": 1319400,
+   "lists_bytes": 224800,
+   "pieces": 1,
+   "find_s": 0.1389002690000325,
+   "sparse_s": 0.04428756099991915,
+   "full_s": 11.322327125999891
+  }
+ ]
+}

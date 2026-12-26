@@ -1,0 +1,15 @@
+{
+ "about": "HDBSCAN on the same table, sparse and full; written by clusters.py",
+ "sparse": {
+  "clusters": 30,
+  "in_none": 91
+ },
+ "full": {
+  "clusters": 4,
+  "in_none": 1401
+ },
+ "full_by_brute_force": {
+  "clusters": 35,
+  "in_none": 175
+ }
+}

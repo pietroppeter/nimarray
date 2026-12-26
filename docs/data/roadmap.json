@@ -1460,7 +1460,9 @@
           "what": "Asked by Pietro (26 December 2026): sparse tables may not always be needed, or worth it. Where each function lives counted them: most of scikit-learn's mentions of `scipy.sparse` only ask whether a table is sparse, and all the models take an ordinary table. Find out which uses really need one (words counted in texts, categories turned into columns, graphs of neighbours, solvers of large systems), how large and how empty a table must be before it wins, in time and in memory, and what it costs every model to accept one. Then whether we make them, for which models, and whether they are a type of algy's or a backend of narry's. The proposal for the standard and what array libraries do are part of it.",
           "done_when": "The post ships with each use measured on a real table, and a recommendation that Pietro can answer: none, a few models, or all.",
           "owner": "Research if sparse tables are worth it",
-          "status": "started"
+          "status": "done",
+          "post": "are-sparse-tables-worth-it",
+          "pr": "PRNUM"
         },
         {
           "id": "random-new",
