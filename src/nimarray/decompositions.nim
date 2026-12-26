@@ -1,6 +1,7 @@
 ## The decompositions of the standard's linalg extension: a table written as the product of simpler ones. `qr`,
 ## `eigh`, `svd`, `eig` and `cholesky`, the values alone (`eigvalsh`, `svdvals`, `eigvals`), what stands on singular values: `pinv` and
-## `matrixRank`, and what stands on two triangles: `solve`, `inv`, `det` and `slogdet`.
+## `matrixRank`, and what stands on two triangles: `solve`, `inv`, `det` and `slogdet`. Two more, `solveTriangular` and `choSolve`, are SciPy's: the standard
+## has `cholesky`, and nothing to solve with what it gives (decision 0111).
 ##
 ## They are plain Nim, the same on every backend and on the three targets: the numbers leave the backend, `factors.nim`, `schur.nim` and
 ## `systems.nim` work on them, and the answer goes back. A table is the last two axes of an array, and an array with more axes is a stack of
@@ -12,7 +13,7 @@
 ## of nimarray. What holds is what the decomposition says: the parts give the table back. The eigenvalues and the singular
 ## values are NumPy's, within rounding.
 import dtypes, values, shapes, backend, functions, factors, schur, systems
-import compat/[failing, handing]
+import compat/[rows, failing, handing]
 from std/math import sqrt, ln, round
 include compat/canfail
 
@@ -391,6 +392,67 @@ proc needsAnInverse(name: string; s: Stack; k: int) {.canFail.} =
   fail(name & ": the table has no inverse" & which & ": one of its rows is a sum of multiples of the others, so a system has no answer or many. " &
        "`pinv` gives the nearest thing to an inverse")
 
+type
+  Sides = object
+    ## A stack of tables and one of right sides, broadcast with each other: what every solver below takes apart in the same way.
+    s: Stack                      ## the tables
+    b: Values                     ## the right sides
+    dtype: DType                  ## of the answer
+    n, m, w, count: int           ## rows, right sides in each table of them, floats in a number, tables in the answer
+    lead, tables, sides, last: seq[int]
+
+proc sidesOf(x1, x2: Array; name: string): Sides {.canFail.} =
+  let bs = shape(x2)
+  if bs.len == 0: fail(name & ": the right side is one number: it takes a row of them, or a table")
+  hand(result, Sides(s: stackOf(x1, name, true), b: emptyValues(dtFloat64, @[0]), dtype: dtFloat64, n: 0, m: 1, w: 1, count: 1,
+                     lead: @[], tables: @[], sides: @[], last: @[]))
+  let n = result.s.rows
+  let one = bs.len == 1
+  let given = if one: bs[0] else: bs[bs.len - 2]
+  if given != n:
+    fail(name & ": the table has " & $n & " rows and the right side " & $given & ": each equation wants one")
+  result.n = n
+  if not one: result.m = bs[bs.len - 1]
+  let kept = dtype(x2)
+  result.dtype = resultType(result.s.dtype, (if isRealFloat(kept) or isComplex(kept): kept else: dtFloat64))
+  if isComplex(result.dtype): result.w = 2
+  hand(result.b, values(astype(x2, result.dtype, copy = false)))
+  var sideLead: seq[int] = @[]
+  var k = 0
+  while k < bs.len - 2:
+    sideLead.add bs[k]
+    k = k + 1
+  let lead = broadcastShapes(result.s.lead, sideLead)
+  var fits = true
+  result.tables = broadcastStrides(result.s.lead, rowStrides(result.s.lead), lead, fits)
+  result.sides = broadcastStrides(sideLead, rowStrides(sideLead), lead, fits)
+  result.last = lead
+  result.last.add n
+  if not one: result.last.add result.m
+  result.count = size(lead)
+  result.lead = lead
+
+proc placed(q: Sides; k: int; table, side: var int) =
+  ## Which table and which right side answer `k` is made of.
+  table = 0
+  side = 0
+  var left = k
+  var axis = q.lead.len - 1
+  while axis >= 0:
+    let i = left mod q.lead[axis]
+    left = left div q.lead[axis]
+    table = table + i * q.tables[axis]
+    side = side + i * q.sides[axis]
+    axis = axis - 1
+
+proc sideAt(q: Sides; side: int): Grid =
+  hand(result, newGrid(q.n, q.m, q.w))
+  let many = q.n * q.m * q.w
+  var j = 0
+  while j < many:
+    result.at[j] = q.b.f[side * many + j]
+    j = j + 1
+
 proc solve*(x1, x2: Array): Array {.canFail.} =
   ## The `x` for which `x1 ∙ x` is `x2`: a system of equations, one in each row of the square table `x1`. The standard's `solve`. `x2` with
   ## one axis is one right side; with more, its last two axes are a table with a right side in each column, and the axes before
@@ -407,65 +469,129 @@ proc solve*(x1, x2: Array): Array {.canFail.} =
   ## ```text
   ## [2.0, 3.0] [7.0, 11.0]
   ## ```
-  let bs = shape(x2)
-  if bs.len == 0: fail("solve: the right side is one number: it takes a row of them, or a table")
-  let s = stackOf(x1, "solve", true)
-  let n = s.rows
-  let one = bs.len == 1
-  let given = if one: bs[0] else: bs[bs.len - 2]
-  if given != n:
-    fail("solve: the table has " & $n & " rows and the right side " & $given & ": each equation wants one")
-  let m = if one: 1 else: bs[bs.len - 1]
-  let kept = dtype(x2)
-  let dtype = resultType(s.dtype, (if isRealFloat(kept) or isComplex(kept): kept else: dtFloat64))
-  let w = if isComplex(dtype): 2 else: 1
-  let b = values(astype(x2, dtype, copy = false))
-  var sideLead: seq[int] = @[]
-  var k = 0
-  while k < bs.len - 2:
-    sideLead.add bs[k]
-    k = k + 1
-  let lead = broadcastShapes(s.lead, sideLead)
-  var fits = true
-  let tables = broadcastStrides(s.lead, rowStrides(s.lead), lead, fits)
-  let sides = broadcastStrides(sideLead, rowStrides(sideLead), lead, fits)
-  var last = lead
-  last.add n
-  if not one: last.add m
-  var xs = emptyValues(dtype, last)
-  let count = size(lead)
+  let q = sidesOf(x1, x2, "solve")
+  var xs = emptyValues(q.dtype, q.last)
   var known = -1
   var by = 1.0
-  var f = triangles(newGrid(0, 0, w))
-  k = 0
-  while k < count:
-    # which table and which right side this one is
-    var left = k
+  var f = triangles(newGrid(0, 0, q.w))
+  var k = 0
+  while k < q.count:
     var t = 0
     var side = 0
-    var axis = lead.len - 1
-    while axis >= 0:
-      let i = left mod lead[axis]
-      left = left div lead[axis]
-      t = t + i * tables[axis]
-      side = side + i * sides[axis]
-      axis = axis - 1
+    placed(q, k, t, side)
     if t != known:
       known = t
-      let a = tableAt(s, t, by)
-      if w == s.w: hand(f, triangles(a))
+      let a = tableAt(q.s, t, by)
+      if q.w == q.s.w: hand(f, triangles(a))
       else: hand(f, triangles(widened(a)))
-      if f.broken: needsAnInverse("solve", s, t)
-    var right = newGrid(n, m, w)
-    let first = side * n * m * w
-    var j = 0
-    while j < n * m * w:
-      right.at[j] = b.f[first + j]
-      j = j + 1
-    let x = solved(f, right)
+      if f.broken: needsAnInverse("solve", q.s, t)
+    let x = solved(f, sideAt(q, side))
     for number in x.at: xs.f.add number / by
     k = k + 1
-  result = asarray(xs, s.backend)
+  result = asarray(xs, q.s.backend)
+
+proc triangleAt(q: Sides; t: int; lower, ones: bool; name: string): Grid {.canFail.} =
+  ## Table `t` as its lower half alone, or its upper one: what the other holds is not looked at. Fails for a zero on the diagonal, unless
+  ## the diagonal is taken as ones.
+  hand(result, newGrid(q.n, q.n, q.w))
+  let w = q.s.w
+  let x = rowOf(q.s.v.f)
+  let y = rowToWrite(result.at)
+  var r = 0
+  while r < q.n:
+    let first = t * q.n * q.n + r * q.n
+    var c = if lower: 0 else: r
+    let stop = if lower: r + 1 else: q.n
+    if w == q.w:
+      c = c * w
+      while c < stop * w:
+        y[r * q.n * w + c] = x[first * w + c]
+        c = c + 1
+    else:                                   # a real triangle and complex right sides
+      while c < stop:
+        y[2 * (r * q.n + c)] = x[first + c]
+        c = c + 1
+    let d = (r * q.n + r) * q.w
+    if not ones and result.at[d] == 0.0 and (q.w == 1 or result.at[d + 1] == 0.0):
+      var which = ""
+      if q.s.count > 1: which = " (table " & $t & " of the stack)"
+      fail(name & ": there is a zero on the diagonal" & which & ", so the system has no answer or many")
+    r = r + 1
+
+proc solveTriangular*(a, b: Array; upper: bool = false; trans: int = 0; unitDiagonal: bool = false): Array {.canFail.} =
+  ## The `x` for which `a ∙ x` is `b`, for a triangle `a`: it is found an unknown at a time, in a small part of the time of `solve`, and small numbers beside large ones are
+  ## not lost. Only the lower half of `a` is read, or only the upper one with `upper`. `trans = 1` solves with `a.T`, and `trans = 2` with
+  ## its conjugate. With `unitDiagonal` the diagonal is taken as ones, whatever is written there. `b` is as in `solve`, and so are stacks. Fails when there is
+  ## a zero on the diagonal.
+  ##
+  ## The standard has no such function: the name is SciPy's `solve_triangular`, which reads the *upper* half unless told otherwise, where this one follows
+  ## `cholesky`.
+  ##
+  ## ```nim
+  ## let L = asarray([[2.0, 0.0], [1.0, 4.0]])
+  ## echo solveTriangular(L, asarray([2.0, 9.0])), " ", solveTriangular(L, asarray([4.0, 8.0]), trans = 1)
+  ## ```
+  ## ```text
+  ## [1.0, 2.0] [1.0, 2.0]
+  ## ```
+  if trans < 0 or trans > 2: fail("solveTriangular: trans is " & $trans & ", and must be 0, 1 or 2")
+  let q = sidesOf(a, b, "solveTriangular")
+  var xs = emptyValues(q.dtype, q.last)
+  var known = -1
+  var t = newGrid(0, 0, q.w)
+  var k = 0
+  while k < q.count:
+    var table = 0
+    var side = 0
+    placed(q, k, table, side)
+    if table != known:
+      known = table
+      hand(t, triangleAt(q, table, not upper, unitDiagonal, "solveTriangular"))
+      if trans > 0: hand(t, turnedOver(t, trans == 2))
+    var x = sideAt(q, side)
+    substituted(t, x, upper == (trans > 0), unitDiagonal)
+    put(xs, x, 1.0)
+    k = k + 1
+  result = asarray(xs, q.s.backend)
+
+proc choSolve*(L, b: Array; upper: bool = false): Array {.canFail.} =
+  ## The `x` for which `a ∙ x` is `b`, from `L`, the Cholesky factor of `a`: `cholesky(a)`, or, with `upper`, `cholesky(a, upper = true)`. The factor is made once, and
+  ## each new right side then costs a small part of a `solve`. `b` is as in `solve`, and so are stacks.
+  ##
+  ## The standard has no such function: the name is SciPy's `cho_solve`, which takes the factor and which half it is as a pair.
+  ##
+  ## ```nim
+  ## let a = asarray([[4.0, 2.0], [2.0, 5.0]])
+  ## let L = cholesky(a)
+  ## echo choSolve(L, asarray([8.0, 12.0])), " ", choSolve(L, asarray([6.0, 7.0]))
+  ## ```
+  ## ```text
+  ## [1.0, 2.0] [1.0, 1.0]
+  ## ```
+  let q = sidesOf(L, b, "choSolve")
+  var xs = emptyValues(q.dtype, q.last)
+  var known = -1
+  var low = newGrid(0, 0, q.w)
+  var high = newGrid(0, 0, q.w)
+  var k = 0
+  while k < q.count:
+    var table = 0
+    var side = 0
+    placed(q, k, table, side)
+    if table != known:
+      known = table
+      if upper:
+        hand(high, triangleAt(q, table, false, false, "choSolve"))
+        hand(low, turnedOver(high, true))
+      else:
+        hand(low, triangleAt(q, table, true, false, "choSolve"))
+        hand(high, turnedOver(low, true))
+    var x = sideAt(q, side)
+    substituted(low, x, true, false)
+    substituted(high, x, false, false)
+    put(xs, x, 1.0)
+    k = k + 1
+  result = asarray(xs, q.s.backend)
 
 proc inv*(x: Array): Array {.canFail.} =
   ## The inverse of a square table: the one that, times the table, gives ones on the diagonal and zeros elsewhere. The standard's `inv`. Fails for a table

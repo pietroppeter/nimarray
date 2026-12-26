@@ -28,6 +28,7 @@ import test_logistic_regression
 import test_linear_models
 import test_scipy_elementwise
 import test_scipy_linalg
+import test_triangles
 import test_draw
 import test_open
 import test_random
@@ -42,4 +43,4 @@ import test_fourier
 import test_systems
 import test_one_loop
 
-echo "ok: 38 test files"
+echo "ok: 39 test files"

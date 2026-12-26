@@ -23,3 +23,8 @@ echo tidy(solve(X.T ∙ X, X.T ∙ score))
 echo tidy(inv(orders)), " ", tidy(det(orders))
 let small = slogdet(eye(400) * 0.1)
 echo det(eye(400) * 0.1), " ", small.sign, " ", tidy(small.logabsdet)
+
+# ---- factor
+let L = cholesky(orders)                           # once
+for bill in [[7.0, 11.0], [8.0, 9.0], [5.0, 5.0]]:
+  echo tidy(choSolve(L, asarray(bill)))            # for each new bill

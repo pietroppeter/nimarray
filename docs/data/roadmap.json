@@ -1055,7 +1055,9 @@
           "what": "`solveTriangular` and `choSolve` as functions of nimarray (decision 0111), over `down` and `up` of src/nimarray/systems.nim, for stacks as `solve` does, a triangle being the lower one unless `upper = true`. The example in examples/scipy/linalg.nim stays, as the plain version they are tested against, and its cases (reference/scipy/linalg.nim) are theirs too. The user guide lists them beside `solve`; the coverage map stays the standard's.",
           "done_when": "Both pass SciPy's cases on every backend and the three targets, and at 200 equations `choSolve` takes a small part of the time of `solve`.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "a-triangle-and-a-least-squares",
+          "pr": "PRNUM"
         },
         {
           "id": "fft",
