@@ -185,7 +185,7 @@ It is used only when the loss has moved by no more than 16 units of its last dig
 | scikit-learn 1.10 | {nine["scikit-learn"][2]} | {inThousand(theirOff)} parts in 1,000 |
 | narry, now | {nine["now"][2]} | {formatFloat(newWalk[^1] * 1000, ffDecimal, 2)} parts in 1,000 |
 
-The other eight take the same steps as in `float64`. This is a difference from SciPy that we want, and [decision 0124](../../decisions/#0124-the-rows-are-on-the-gpu-the-optimisers-few-numbers-with-the-processor) proposes it.
+The other eight take the same steps as in `float64`. This is a difference from SciPy that we want, and [decision 0124](../../decisions/#0124-the-rows-are-on-the-gpu-the-optimiser-s-few-numbers-with-the-processor) proposes it.
 
 ## From which size
 
@@ -244,7 +244,7 @@ The first line is the lesson. With 1,000 rows and 256 columns the table is not t
 
 ## What this changes for narry
 
-- The logistic regression waits once for each look, on any backend that lives elsewhere. The rule for the next model with an optimiser is in [decision 0124](../../decisions/#0124-the-rows-are-on-the-gpu-the-optimisers-few-numbers-with-the-processor).
+- The logistic regression waits once for each look, on any backend that lives elsewhere. The rule for the next model with an optimiser is in [decision 0124](../../decisions/#0124-the-rows-are-on-the-gpu-the-optimiser-s-few-numbers-with-the-processor).
 - In `float32` all nine fits arrive, and a test holds them to it.
 - `to` between the GPU and the processor copies memory. A backend from outside can do the same with two procedures.
 - On the GPU of the tests, on Linux and on the Mac, both models give the answers they give in `float32` on the processor: the regression within a thousandth of the largest coefficient, the PCA's directions too.
