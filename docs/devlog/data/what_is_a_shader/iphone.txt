@@ -1,0 +1,6 @@
+What figure 5 said on an iPhone, in the page itself, 26 December 2026, after a press of "compare the two" with five waves. The page then wrote "apple apple apple", which is shortened here.
+moving | the GPU: 60 pictures a second, 360 × 240 pixels
+compare | Largest difference between two pixels: 0.0000021, on numbers from −1 to 1. Pixels with another shade, of 255: 6 of 86,400.
+compare | One picture by narry, on one core, in JavaScript: 3.6 ms.
+compare | One picture by the GPU (apple): 0.037 ms. With sixteen times the pixels: 0.4 ms.
+compare | Compiling the shader: 20 ms.
