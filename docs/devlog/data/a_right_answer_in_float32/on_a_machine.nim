@@ -29,13 +29,12 @@ for f in asked:
   for (which, formula) in {"its own": f.plain, "ours": f.written}:
     if formula == "": continue
     let k = g.kernel(kernelOf(formula, f.two))
-    if f.two: go(k, [ga, gb, cp], a.len) else: go(k, [gx, cx], x.len)
-    g.wait()
     if gpuErrors.len > 0:
       echo &"refused | {f.name} | {which} | ", gpuErrors[0].splitLines.join(" ")
       gpuErrors = @[]
       refused.add f.name
       continue
+    if f.two: go(k, [ga, gb, cp], a.len) else: go(k, [gx, cx], x.len)
     echo line(f, which, judged(f, g.download(if f.two: cp else: cx), want, (if f.two: a else: x), b))
 
 template best(times: int; body: untyped): float =

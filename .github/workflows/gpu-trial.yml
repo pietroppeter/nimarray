@@ -8,6 +8,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {os: macos-15, wgpu: wgpu-macos-aarch64-release.zip}
           - {os: windows-latest, wgpu: wgpu-windows-x86_64-gnu-release.zip}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25

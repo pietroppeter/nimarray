@@ -19,10 +19,14 @@ fn sign_of(y: f32, x: f32) -> f32 { return num((bits(y) & 0x7fffffffu) | (bits(x
 fn nan() -> f32 { return num(not_a_number); }
 fn inf() -> f32 { return num(infinite); }
 
-// y times 2^k, in two steps, since 2^k alone may not be a float32
+// y times 2^k, for y neither 0 nor tiny: k is added to the exponent, in the bits. (Two multiplications by powers of two are not the
+// same: a compiler may multiply the two powers first, and 2^64 times 2^64 is infinite. Apple's does.)
 fn up(y: f32, k: i32) -> f32 {
-  let a = k / 2;
-  return y * num(u32(a + 127) << 23u) * num(u32(k - a + 127) << 23u);
+  let e = i32(size_bits(y) >> 23u) + k;
+  if (e >= 255) { return inf(); }
+  if (e > 0) { return num(bits(y) + (bitcast<u32>(k) << 23u)); }
+  if (e < -30) { return 0.0; }
+  return num(bits(y) + (bitcast<u32>(k + 32) << 23u)) * 2.32830644e-10;
 }
 
 // x as a whole number of 24 bits times 2^e, also when it is below the smallest normal number
@@ -175,7 +179,12 @@ fn c_log1p(x: f32) -> f32 {
   if (x == -1.0) { return -inf(); }
   if (is_inf(x)) { return x; }
   if (x > -0.29 && x < 0.41) { return log_near(x); }
-  return log_up(1.0 + x, 0.0);
+  let p = split(1.0 + x);
+  if (p.k > 24.0) { return log_up(x, 0.0); }
+  // 1 + x was rounded, and p.f with it: the same number from x itself loses nothing
+  let one = up(1.0, -i32(p.k));
+  let f = x * one + (one - 1.0);
+  return p.k * 0.693145752 + (log_near(f) + p.k * 1.42860677e-6);
 }
 fn c_logaddexp(a: f32, b: f32) -> f32 {
   if (is_nan(a) || is_nan(b)) { return nan(); }
@@ -243,7 +252,8 @@ fn c_tan(x: f32) -> f32 {
   if (size_bits(x) < 0x39000000u) { return x; }
   let t = turned(x);
   let s = sin_near(t.r); let c = cos_near(t.r);
-  let y = select(s / c, -c / s, (t.n & 1u) == 1u);
+  let turned_over = (t.n & 1u) == 1u;
+  let y = c_divide(select(s, -c, turned_over), select(c, s, turned_over));
   return select(y, -y, minus(x));
 }
 
