@@ -1323,7 +1323,7 @@
           "id": "one-kernel",
           "kind": "build",
           "title": "One kernel for a whole formula",
-          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; and stay under the eight arrays that a kernel may always read.",
+          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; send a plain number of the formula beside the arrays, never in the kernel's text, or a time that moves compiles a new kernel for each picture (What is a shader?); and stay under the eight arrays that a kernel may always read.",
           "done_when": "The answers are the same bits as with a kernel for each operation, and a post has the times on a real Mac for formulas of formulas/.",
           "needs": [
             "gpu-first"
@@ -1357,7 +1357,7 @@
           "id": "gpu-in-a-page",
           "kind": "research",
           "title": "The same kernels in a web page",
-          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. The side quests with shaders are its first users.",
+          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. A browser may also take the GPU back at any time, and then every array on it is gone (What is a shader? starts its figures again). The side quests with shaders are its first users.",
           "done_when": "The post ships with one formula of narry computed by the reader's own GPU in the page, and proposes whether this becomes a backend, and what a program types.",
           "needs": [
             "gpu-first",
@@ -1993,9 +1993,11 @@
         "title": "Not a number, a biography",
         "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. William Kahan's own notes on IEEE 754 are the place to start: the post read their pages on NaN. It takes in the quest Numbers that hurt: NaN stands among the other numbers that break a loop (the ends of a dtype, a zero with a minus, infinity, the largest in the last place), and the page shows which identities of an array survive each. For the GPU phase (the plan for a GPU): WebGPU lets a GPU act as if there were none, and on Apple's a NaN is equal to itself.",
         "done_when": "The post ships with its sources, and says what it taught narry.",
-        "status": "started",
+        "status": "done",
         "owner": "Tell the life story of NaN",
-        "next": 3
+        "beside": "5",
+        "post": "not-a-number-a-biography",
+        "pr": "307"
       },
       {
         "id": "side-too-low",
@@ -2086,7 +2088,7 @@
         "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told. It takes in the quest The paths of the points that leave: mark every place a point passes through on its way out, and the marks make another picture, the Buddhabrot.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned",
-        "next": 7
+        "next": 6
       },
       {
         "id": "side-small-pictures",
@@ -2103,7 +2105,7 @@
         "what": "Proposed by A matrix product that fits the cache. In 1969 Volker Strassen found that two tables of 2 by 2 need seven multiplications, not eight, and so can large tables, cut in four again and again. The story and the trick from scratch, on narry's views; from which size it wins, and what it does to the last digits.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned",
-        "next": 6
+        "next": 5
       },
       {
         "id": "side-eight",
@@ -2447,7 +2449,10 @@
         "what": "Asked by Pietro (26 December 2026) for the GPU phase: shaders look like fun, and the idea itself is still hard. From what he knows already: a function of one pixel's position that gives its colour. The same picture twice, made by narry with broadcasting, as in A Mandelbrot set, broadcast, and by a shader; then what changes when the picture moves, and why a kernel for arrays is the same thing. In the browser, on the reader's own GPU through WebGPU, with a still picture where there is none.",
         "done_when": "The post ships, its shader runs in the reader's browser, the same picture made by narry is beside it, and it says what it taught narry.",
         "owner": "Explain what a shader is",
-        "status": "started"
+        "status": "done",
+        "beside": "5",
+        "post": "what-is-a-shader",
+        "pr": "310"
       },
       {
         "id": "side-sound-of-snow",
@@ -2474,7 +2479,7 @@
         "what": "It follows What is a shader? Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so narry draws the first ones.",
         "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught narry.",
         "status": "planned",
-        "next": 4
+        "next": 3
       },
       {
         "id": "side-life-on-a-gpu",
@@ -2486,7 +2491,7 @@
         "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which narry plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser. It takes in the quest Neighbours in one walk: the sum of the neighbours written three ways (rolls, slices of a padded array, a loop by hand), timed, and whether a request for it earns its place.",
         "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as narry's, and it says what it taught narry.",
         "status": "planned",
-        "next": 5
+        "next": 4
       },
       {
         "id": "side-gauss-and-the-fft",
@@ -2529,11 +2534,14 @@
       {
         "id": "side-snow-town",
         "kind": "side",
-        "title": "A town where every trade is an array",
+        "title": "A town of arrays",
         "what": "Asked by Pietro (26 December 2026), who wants a town or a landscape made with narry, playful, that shows how many things such a library is for. A small town in the snow, made from a seed: waves make the hills, chance picks the plots, the cheapest way over the land makes the paths, one matrix product turns every house, broadcasting adds up the light of the lamps, and another product lets the reader turn it all with a finger. Each trade is a few lines of narry, with who does the same for a living.",
         "done_when": "The post ships, the reader turns the town and asks for another one in the browser, its code runs when the page is built, and it says what it taught narry.",
         "owner": "Build a town for the snow globe",
-        "status": "started"
+        "status": "done",
+        "post": "a-town-of-arrays",
+        "beside": "5",
+        "pr": "313"
       },
       {
         "id": "side-glass-ball",
@@ -2543,6 +2551,14 @@
         "done_when": "The post ships, the reader moves the ball in the browser, its code runs when the page is built, the rays obey the law of refraction and the known focus of a ball, the same program is timed on several backends, and it says what it taught narry.",
         "owner": "Trace rays through a glass ball",
         "status": "started"
+      },
+      {
+        "id": "side-town-under-a-finger",
+        "kind": "side",
+        "title": "A town that grows under a finger",
+        "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2020: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
+        "done_when": "The post ships, the reader builds a town by pressing, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
         "id": "side-snow-globe",

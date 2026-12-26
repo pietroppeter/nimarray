@@ -1,0 +1,4 @@
+gcc 13 -O2 | x == x: false, isnan(x): true, x - x: nan, x * 0: nan
+gcc 13 -O2 -ffast-math | x == x: true, isnan(x): false, x - x: 0, x * 0: 0
+clang 18.1.3 -O2 | x == x: false, isnan(x): true, x - x: nan, x * 0: nan
+clang 18.1.3 -O2 -ffast-math | x == x: true, isnan(x): false, x - x: 0, x * 0: 0

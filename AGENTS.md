@@ -138,6 +138,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/reference.py` and commits the files it writes, then writes the function against them.
   A function is done when difftest finds NumPy's values on the three targets; its row in
   `docs/data/coverage.json` (the page *Coverage map*) then says `done`.
+- **A NaN gets a test of its own** (`tests/test_nan.nim`; the post *Not a number, a biography*): random numbers seldom hold one, and a shortcut in a loop (skip the zeros, ask only `<`) loses it.
+  A new reduction, sort or product adds its line there. Nothing here is built with `-ffast-math`, which makes `isnan` false for everything.
 - The same value is the same bits, the sign of a zero included. A case may carry a tolerance
   in units in the last place (`tol`) only for a function whose NumPy value moves between
   machines, with the measurement kept in the repository (decision 0009).
@@ -790,6 +792,7 @@ tests/test_triangles.nim  solveTriangular and choSolve beside SciPy's cases and 
 tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
 tests/test_fourier.nim   the transforms: the definition, the way back, every length to 130, stacks, what fails
+tests/test_nan.nim      one NaN in every place where a loop could lose it, on every backend
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
 tests/test_float32.nim  every elementwise function in float32, on every backend, within the limits of decision 0117

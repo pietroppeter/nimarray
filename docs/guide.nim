@@ -1176,7 +1176,9 @@ One source compiles three ways.
 **For speed**, build with `-d:release`: without it the library's loops are several times slower. `-d:lto` beside it lets the C
 compiler look at the whole program at once, which takes a little off every operation on a small array.
 
-Leave `--infChecks` and `--nanChecks` off, as Nim has them: they stop a program at an infinity or a NaN, and arrays compute with both.
+Leave `--infChecks` and `--nanChecks` off, as Nim has them: they stop a program at an infinity or a NaN, and arrays compute with both. And never
+add `--passC:-ffast-math`: it tells the C compiler that there are no NaNs, and then `isnan` finds none, with no error
+([what changes](../devlog/not-a-number-a-biography/#a-compiler-that-was-told-so)).
 
 **In a browser.** `nim js hello.nim` writes `hello.js` for a web page;
 `echo` goes to the browser's console. [The examples of this page run that way](#run-the-examples-here).

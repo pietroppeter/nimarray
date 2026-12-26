@@ -136,6 +136,19 @@ func tokensCss(): string =
   result.add "--dot: 18%;\n"     # the radius of a dot (a step, the kind of a note): a small tile
   result.add "--paper-image: none;\n"   # what is drawn on the paper, under everything: nothing
 
+const townColours*: array[7, (string, string)] = [
+  ## The colours of the post *A town of arrays*, the same in both modes, as a photograph: lists, that its program reads from the page.
+  # snow, ice, path, rock, grass, water, earth, plaster, ochre, brick, timber, stone, slate, tiles, door, window, needles, trunk, metal, lamp
+  ("paints", "#F4F7FA #A9C6D8 #A8967F #7C7A7C #7E9A56 #3F7FA0 #6B5344 #F0E6D2 #E0A84E #B5523B #7A4E33 #9A938A #4C5763 #A8452F #4A2E20 " &
+             "#2C3E50 #2F5D43 #5A4030 #2B2B30 #FFE3A0"),
+  ("glow", "#FFC266"),
+  ("mark", "#D8432B"),   # what a trade is about, painted on the land
+  # one colour for each hour of `townHours` (view.nim): the sky above and near the ground, the light from everywhere, the sun or the moon
+  ("high", "#6FAEDB #7DB2D6 #6C86B8 #33406F #18213F #0E1530"),
+  ("low", "#D9ECF6 #E6EDF0 #F7C59F #B27C91 #3C4C78 #24305A"),
+  ("dim", "#8FA6BC #8CA0B8 #7F88AE #5F6B9C #46558A #38467A"),
+  ("bright", "#7F7764 #968466 #A8683C #3A3040 #2A3558 #2E3C66")]
+
 func lookCss*(l: Look): string =
   &"--paper: {l.paper}; --ink: {l.ink}; --primary: {l.primary}; --secondary: {l.secondary}; " &
     &"--warning: {l.warning}; --success: {l.success}; --lift: {l.lift};"
@@ -571,6 +584,10 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .dim { opacity: .5; }
 .arr text.mark { font-size: 14px; }
 .app-slide { display: flex; align-items: center; gap: .6rem; max-width: 420px; margin: .3rem auto; font: 500 .84rem var(--display); color: var(--neutral-8); }
+/* the town (the post A town of arrays): its colours are read by the program that paints it */
+TOWN
+.app-town svg, .app-town canvas { display: block; width: 100%; height: auto; aspect-ratio: 720 / 560; touch-action: pan-y; cursor: grab; }
+.app-slide.app-named label { flex: 0 0 5.6rem; font: 600 .84rem/1.2 var(--display); color: var(--ink); }
 .app-slide input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .app-legend { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; line-height: 1.4; }
 .app-legend li { display: flex; gap: .6rem; align-items: flex-start; }
@@ -603,6 +620,10 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
 .bench .grid { stroke: var(--neutral-3); stroke-width: 1; } .bench .axis { stroke: var(--neutral-6); stroke-width: 1; }
 .bench text.lab { font-size: 10.5px; } .bench text.name { font: 600 11.5px var(--mono); fill: var(--ink); }
+/* a picture painted pixel by pixel, and the line of code that paints it (the post What is a shader?); below 16px an iPhone zooms in on a line that is typed */
+.app-paint { display: block; width: 100%; aspect-ratio: 3 / 2; margin: 0 0 .6rem; border-radius: var(--sheet); }
+.app-line { display: block; width: 100%; min-height: 44px; margin-top: .3rem; padding: .45rem .6rem; resize: none; font: 500 16px/1.45 var(--mono); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
 .app-console { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem 1.2rem; }
 .app-screen { flex: 1 1 280px; min-width: 0; max-width: 480px; width: 100%; height: auto; border: 6px solid var(--neutral-8); border-radius: var(--sheet); }
 .app-crank { flex: 0 0 132px; width: 132px; touch-action: none; cursor: grab; }
@@ -707,6 +728,9 @@ svg.orbit { display: block; width: 100%; max-width: 480px; height: auto; margin:
 .app-slide button { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
 .app-slide input { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: var(--secondary); cursor: pointer; }
 """
+  var town = ":root {"
+  for (name, colours) in townColours: town.add " --town-" & name & ": " & colours & ";"
+  result = result.replace("TOWN\n", town & " }\n")
   result = drawCss() & result   # the library's rules first: the page's own may add to them
 
 func filterRules(): string =
