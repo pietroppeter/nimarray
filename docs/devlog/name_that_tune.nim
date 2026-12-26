@@ -115,7 +115,7 @@ nbFigure "**A number, read from its sound.** A row for each key pressed, 5 5 5 0
   draw(round(sevenPitches(noisyCall) * 100.0) / 100.0, mark = strongest)
 
 nbInteractive("dial", dialPanel(Dialled(strength: newSeq[float](7))), """
-**Dial.** The program hears the key and the hiss together, and never sees which key it was. A key it misread is shaded.
+**Dial.** Each key makes its sound when you press it, for 0.4 seconds. The program hears the key and the hiss together, and never sees which key it was: it listens to the first tenth of a second. A key it misread is shaded.
 """)
 
 nbText: &"""
@@ -342,7 +342,7 @@ nbText: &"""
 | target | |
 |---|---|
 {targets}
-The study was run once, on Nim 2 in C, and its numbers are in `study.json`. The boards were pressed in a Chromium of the size of a phone; no person has listened to the sounds yet. The melodies were typed from memory, not copied from a score.
+The study was run once, on Nim 2 in C, and its numbers are in `study.json`. The boards were pressed in a Chromium of the size of a phone. The melodies were typed from memory, not copied from a score.
 
 ## What this taught nimarray
 
