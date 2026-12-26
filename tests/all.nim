@@ -26,6 +26,7 @@ import test_factors
 import test_optimize
 import test_logistic_regression
 import test_scipy_elementwise
+import test_scipy_linalg
 import test_draw
 import test_open
 import test_random
@@ -40,4 +41,4 @@ import test_fourier
 import test_systems
 import test_one_loop
 
-echo "ok: 36 test files"
+echo "ok: 37 test files"
