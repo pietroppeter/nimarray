@@ -1,0 +1,775 @@
+{
+ "about": "Every model that accepts a sparse table, taught the same words full and sparse; written by models.py",
+ "rows": 1500,
+ "columns": 4000,
+ "filled": 0.020767,
+ "models": [
+  {
+   "model": "AdaBoostClassifier",
+   "part": "ensemble",
+   "sparse": 0.73367,
+   "full": 2.79782,
+   "same": true
+  },
+  {
+   "model": "AdaBoostRegressor",
+   "part": "ensemble",
+   "sparse": 0.07844,
+   "full": 0.40893,
+   "same": true
+  },
+  {
+   "model": "AdditiveChi2Sampler",
+   "part": "kernel_approximation",
+   "sparse": 0.00018,
+   "full": 0.00355,
+   "same": true
+  },
+  {
+   "model": "AffinityPropagation",
+   "part": "cluster",
+   "sparse": 3.25693,
+   "full": 3.38736,
+   "same": false
+  },
+  {
+   "model": "BaggingClassifier",
+   "part": "ensemble",
+   "sparse": 1.2135,
+   "full": 2.50686,
+   "same": true
+  },
+  {
+   "model": "BaggingRegressor",
+   "part": "ensemble",
+   "sparse": 1.61194,
+   "full": 3.27505,
+   "same": true
+  },
+  {
+   "model": "BernoulliNB",
+   "part": "naive_bayes",
+   "sparse": 0.00247,
+   "full": 0.03835,
+   "same": true
+  },
+  {
+   "model": "BernoulliRBM",
+   "part": "neural_network",
+   "sparse": 16.37682,
+   "full": 17.58591,
+   "same": true
+  },
+  {
+   "model": "Binarizer",
+   "part": "preprocessing",
+   "sparse": 0.00019,
+   "full": 0.0036,
+   "same": true
+  },
+  {
+   "model": "Birch",
+   "part": "cluster",
+   "sparse": 1.94449,
+   "full": 1.80019,
+   "same": true
+  },
+  {
+   "model": "BisectingKMeans",
+   "part": "cluster",
+   "sparse": 0.02037,
+   "full": 0.26636,
+   "same": false
+  },
+  {
+   "model": "CalibratedClassifierCV",
+   "part": "calibration",
+   "sparse": 0.10809,
+   "full": 0.23032,
+   "same": true
+  },
+  {
+   "model": "ComplementNB",
+   "part": "naive_bayes",
+   "sparse": 0.0017,
+   "full": 0.00889,
+   "same": true
+  },
+  {
+   "model": "DBSCAN",
+   "part": "cluster",
+   "sparse": 0.0354,
+   "full": 0.28815,
+   "same": true
+  },
+  {
+   "model": "DecisionTreeClassifier",
+   "part": "tree",
+   "sparse": 0.13678,
+   "full": 0.43349,
+   "same": true
+  },
+  {
+   "model": "DecisionTreeRegressor",
+   "part": "tree",
+   "sparse": 0.2591,
+   "full": 0.89817,
+   "same": true
+  },
+  {
+   "model": "DummyClassifier",
+   "part": "dummy",
+   "sparse": 0.00015,
+   "full": 0.00013,
+   "same": true
+  },
+  {
+   "model": "DummyRegressor",
+   "part": "dummy",
+   "sparse": 0.00014,
+   "full": 0.00023,
+   "same": true
+  },
+  {
+   "model": "ElasticNet",
+   "part": "linear_model",
+   "sparse": 0.00364,
+   "full": 0.02922,
+   "same": true
+  },
+  {
+   "model": "ElasticNetCV",
+   "part": "linear_model",
+   "sparse": 3.26008,
+   "full": 13.73092,
+   "same": true
+  },
+  {
+   "model": "ExtraTreeClassifier",
+   "part": "tree",
+   "sparse": 0.0097,
+   "full": 0.0396,
+   "same": true
+  },
+  {
+   "model": "ExtraTreeRegressor",
+   "part": "tree",
+   "sparse": 0.17005,
+   "full": 0.71223,
+   "same": true
+  },
+  {
+   "model": "ExtraTreesClassifier",
+   "part": "ensemble",
+   "sparse": 0.82515,
+   "full": 2.4047,
+   "same": true
+  },
+  {
+   "model": "ExtraTreesRegressor",
+   "part": "ensemble",
+   "sparse": 16.89893,
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "FunctionTransformer",
+   "part": "preprocessing",
+   "sparse": 9e-05,
+   "full": 6e-05,
+   "same": true
+  },
+  {
+   "model": "GammaRegressor",
+   "part": "linear_model",
+   "sparse_stopped": "Some value(s) of y are out of the valid range of the loss 'HalfGammaLoss'.",
+   "full_stopped": "Some value(s) of y are out of the valid range of the loss 'HalfGammaLoss'."
+  },
+  {
+   "model": "GaussianRandomProjection",
+   "part": "random_projection",
+   "sparse_stopped": "eps=0.100000 and n_samples=1500 lead to a target dimension of 6268 which is larger than the original space with n_featur",
+   "full_stopped": "eps=0.100000 and n_samples=1500 lead to a target dimension of 6268 which is larger than the original space with n_featur"
+  },
+  {
+   "model": "GenericUnivariateSelect",
+   "part": "feature_selection",
+   "sparse": 0.00399,
+   "full": 0.05926,
+   "same": true
+  },
+  {
+   "model": "GradientBoostingClassifier",
+   "part": "ensemble",
+   "sparse": 8.48607,
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "GradientBoostingRegressor",
+   "part": "ensemble",
+   "sparse": 2.09067,
+   "full": 11.38805,
+   "same": true
+  },
+  {
+   "model": "HDBSCAN",
+   "part": "cluster",
+   "sparse": 0.06781,
+   "full": 9.09176,
+   "same": false
+  },
+  {
+   "model": "HuberRegressor",
+   "part": "linear_model",
+   "sparse": 0.15019,
+   "full": 1.03295,
+   "same": true
+  },
+  {
+   "model": "IncrementalPCA",
+   "part": "decomposition",
+   "sparse": 3.27082,
+   "full": 3.21504,
+   "same": true
+  },
+  {
+   "model": "IsolationForest",
+   "part": "ensemble",
+   "sparse": 0.11563,
+   "full": 0.12155,
+   "same": true
+  },
+  {
+   "model": "Isomap",
+   "part": "manifold",
+   "sparse": 0.36504,
+   "full": 0.6079,
+   "same": true
+  },
+  {
+   "model": "KMeans",
+   "part": "cluster",
+   "sparse": 0.01609,
+   "full": 0.13646,
+   "same": true
+  },
+  {
+   "model": "KNeighborsClassifier",
+   "part": "neighbors",
+   "sparse": 0.00111,
+   "full": 0.00589,
+   "same": false
+  },
+  {
+   "model": "KNeighborsRegressor",
+   "part": "neighbors",
+   "sparse": 0.00048,
+   "full": 0.00519,
+   "same": false
+  },
+  {
+   "model": "KNeighborsTransformer",
+   "part": "neighbors",
+   "sparse": 0.00043,
+   "full": 0.00449,
+   "same": false
+  },
+  {
+   "model": "KernelPCA",
+   "part": "decomposition",
+   "sparse": 0.61662,
+   "full": 0.72758,
+   "same": true
+  },
+  {
+   "model": "KernelRidge",
+   "part": "kernel_ridge",
+   "sparse": 0.09595,
+   "full": 0.18909,
+   "same": true
+  },
+  {
+   "model": "LabelPropagation",
+   "part": "semi_supervised",
+   "sparse": 0.04013,
+   "full": 0.15004,
+   "same": true
+  },
+  {
+   "model": "LabelSpreading",
+   "part": "semi_supervised",
+   "sparse": 0.06534,
+   "full": 0.17331,
+   "same": true
+  },
+  {
+   "model": "Lasso",
+   "part": "linear_model",
+   "sparse": 0.00365,
+   "full": 0.03658,
+   "same": true
+  },
+  {
+   "model": "LassoCV",
+   "part": "linear_model",
+   "sparse": 9.28743,
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "LatentDirichletAllocation",
+   "part": "decomposition",
+   "sparse": 1.16089,
+   "full": 1.45137,
+   "same": true
+  },
+  {
+   "model": "LinearRegression",
+   "part": "linear_model",
+   "sparse": 0.05202,
+   "full": 1.89852,
+   "same": true
+  },
+  {
+   "model": "LinearSVC",
+   "part": "svm",
+   "sparse": 0.01987,
+   "full": 0.0388,
+   "same": true
+  },
+  {
+   "model": "LinearSVR",
+   "part": "svm",
+   "sparse": 0.02136,
+   "full": 0.04323,
+   "same": true
+  },
+  {
+   "model": "LocalOutlierFactor",
+   "part": "neighbors",
+   "sparse": 0.0427,
+   "full": 0.28793,
+   "same": true
+  },
+  {
+   "model": "LogisticRegression",
+   "part": "linear_model",
+   "sparse": 0.07224,
+   "full": 0.37023,
+   "same": true
+  },
+  {
+   "model": "LogisticRegressionCV",
+   "part": "linear_model",
+   "sparse": 1.23888,
+   "full": 5.88872,
+   "same": true
+  },
+  {
+   "model": "MLPClassifier",
+   "part": "neural_network",
+   "sparse": 4.86255,
+   "full": 9.14161,
+   "same": true
+  },
+  {
+   "model": "MLPRegressor",
+   "part": "neural_network",
+   "sparse": 2.49159,
+   "full": 4.76866,
+   "same": true
+  },
+  {
+   "model": "MaxAbsScaler",
+   "part": "preprocessing",
+   "sparse": 0.00263,
+   "full": 0.01762,
+   "same": true
+  },
+  {
+   "model": "MiniBatchKMeans",
+   "part": "cluster",
+   "sparse": 0.03421,
+   "full": 0.29235,
+   "same": true
+  },
+  {
+   "model": "MiniBatchNMF",
+   "part": "decomposition",
+   "sparse_stopped": "over 25 seconds",
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "MissingIndicator",
+   "part": "impute",
+   "sparse": 0.00064,
+   "full": 0.00932,
+   "same": true
+  },
+  {
+   "model": "MultiTaskElasticNet",
+   "part": "linear_model",
+   "sparse_stopped": "For mono-task outputs, use ElasticNet",
+   "full_stopped": "For mono-task outputs, use ElasticNet"
+  },
+  {
+   "model": "MultiTaskElasticNetCV",
+   "part": "linear_model",
+   "sparse_stopped": "For mono-task outputs, use ElasticNetCVCV",
+   "full_stopped": "For mono-task outputs, use ElasticNetCVCV"
+  },
+  {
+   "model": "MultiTaskLasso",
+   "part": "linear_model",
+   "sparse_stopped": "For mono-task outputs, use ElasticNet",
+   "full_stopped": "For mono-task outputs, use ElasticNet"
+  },
+  {
+   "model": "MultiTaskLassoCV",
+   "part": "linear_model",
+   "sparse_stopped": "For mono-task outputs, use LassoCVCV",
+   "full_stopped": "For mono-task outputs, use LassoCVCV"
+  },
+  {
+   "model": "MultinomialNB",
+   "part": "naive_bayes",
+   "sparse": 0.00187,
+   "full": 0.00832,
+   "same": true
+  },
+  {
+   "model": "NMF",
+   "part": "decomposition",
+   "sparse_stopped": "over 25 seconds",
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "NearestCentroid",
+   "part": "neighbors",
+   "sparse": 0.05877,
+   "full": 0.05512,
+   "same": true
+  },
+  {
+   "model": "NearestNeighbors",
+   "part": "neighbors",
+   "sparse": 0.00047,
+   "full": 0.00522,
+   "same": true
+  },
+  {
+   "model": "Normalizer",
+   "part": "preprocessing",
+   "sparse": 0.00017,
+   "full": 0.00458,
+   "same": true
+  },
+  {
+   "model": "NuSVC",
+   "part": "svm",
+   "sparse": 1.85062,
+   "full": 4.07843,
+   "same": true
+  },
+  {
+   "model": "NuSVR",
+   "part": "svm",
+   "sparse": 1.07071,
+   "full": 2.40912,
+   "same": true
+  },
+  {
+   "model": "Nystroem",
+   "part": "kernel_approximation",
+   "sparse": 0.00278,
+   "full": 0.01016,
+   "same": true
+  },
+  {
+   "model": "OneClassSVM",
+   "part": "svm",
+   "sparse": 0.86595,
+   "full": 2.11596,
+   "same": true
+  },
+  {
+   "model": "PCA",
+   "part": "decomposition",
+   "sparse": 11.41573,
+   "full": 3.23168,
+   "same": false
+  },
+  {
+   "model": "Perceptron",
+   "part": "linear_model",
+   "sparse": 0.00725,
+   "full": 0.20331,
+   "same": false
+  },
+  {
+   "model": "PoissonRegressor",
+   "part": "linear_model",
+   "sparse": 0.00321,
+   "full": 0.02067,
+   "same": true
+  },
+  {
+   "model": "PolynomialCountSketch",
+   "part": "kernel_approximation",
+   "sparse": 0.00186,
+   "full": 0.00624,
+   "same": true
+  },
+  {
+   "model": "PolynomialFeatures",
+   "part": "preprocessing",
+   "sparse_stopped": "over 25 seconds",
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "QuantileRegressor",
+   "part": "linear_model",
+   "sparse": 0.24458,
+   "full": 0.32227,
+   "same": true
+  },
+  {
+   "model": "QuantileTransformer",
+   "part": "preprocessing",
+   "sparse": 6.55957,
+   "full": 6.26799,
+   "same": true
+  },
+  {
+   "model": "RANSACRegressor",
+   "part": "linear_model",
+   "sparse_stopped": "`min_samples` may not be larger than number of samples: n_samples = 1500.",
+   "full_stopped": "`min_samples` may not be larger than number of samples: n_samples = 1500."
+  },
+  {
+   "model": "RBFSampler",
+   "part": "kernel_approximation",
+   "sparse": 0.00687,
+   "full": 0.01202,
+   "same": true
+  },
+  {
+   "model": "RadiusNeighborsClassifier",
+   "part": "neighbors",
+   "sparse": 0.00075,
+   "full": 0.00419,
+   "same": false
+  },
+  {
+   "model": "RadiusNeighborsRegressor",
+   "part": "neighbors",
+   "sparse": 0.00045,
+   "full": 0.0038,
+   "same": false
+  },
+  {
+   "model": "RadiusNeighborsTransformer",
+   "part": "neighbors",
+   "sparse": 0.00043,
+   "full": 0.00331,
+   "same": false
+  },
+  {
+   "model": "RandomForestClassifier",
+   "part": "ensemble",
+   "sparse": 0.80752,
+   "full": 1.11146,
+   "same": true
+  },
+  {
+   "model": "RandomForestRegressor",
+   "part": "ensemble",
+   "sparse": 16.24404,
+   "full_stopped": "over 25 seconds"
+  },
+  {
+   "model": "RandomTreesEmbedding",
+   "part": "ensemble",
+   "sparse": 0.10949,
+   "full": 0.11524,
+   "same": true
+  },
+  {
+   "model": "Ridge",
+   "part": "linear_model",
+   "sparse": 0.00616,
+   "full": 0.2067,
+   "same": true
+  },
+  {
+   "model": "RidgeCV",
+   "part": "linear_model",
+   "sparse": 0.54193,
+   "full": 0.65801,
+   "same": true
+  },
+  {
+   "model": "RidgeClassifier",
+   "part": "linear_model",
+   "sparse": 0.0212,
+   "full": 0.2437,
+   "same": true
+  },
+  {
+   "model": "RidgeClassifierCV",
+   "part": "linear_model",
+   "sparse": 0.55489,
+   "full": 0.67557,
+   "same": true
+  },
+  {
+   "model": "SGDClassifier",
+   "part": "linear_model",
+   "sparse": 0.01177,
+   "full": 0.59182,
+   "same": false
+  },
+  {
+   "model": "SGDOneClassSVM",
+   "part": "linear_model",
+   "sparse": 0.00164,
+   "full": 0.04641,
+   "same": false
+  },
+  {
+   "model": "SGDRegressor",
+   "part": "linear_model",
+   "sparse": 0.04386,
+   "full": 1.07783,
+   "same": false
+  },
+  {
+   "model": "SVC",
+   "part": "svm",
+   "sparse": 1.80219,
+   "full": 3.99237,
+   "same": true
+  },
+  {
+   "model": "SVR",
+   "part": "svm",
+   "sparse": 1.10474,
+   "full": 2.42834,
+   "same": true
+  },
+  {
+   "model": "SelectFdr",
+   "part": "feature_selection",
+   "sparse": 0.0039,
+   "full": 0.05219,
+   "same": true
+  },
+  {
+   "model": "SelectFpr",
+   "part": "feature_selection",
+   "sparse": 0.00393,
+   "full": 0.05032,
+   "same": true
+  },
+  {
+   "model": "SelectFwe",
+   "part": "feature_selection",
+   "sparse": 0.00417,
+   "full": 0.052,
+   "same": true
+  },
+  {
+   "model": "SelectKBest",
+   "part": "feature_selection",
+   "sparse": 0.00351,
+   "full": 0.05752,
+   "same": true
+  },
+  {
+   "model": "SelectPercentile",
+   "part": "feature_selection",
+   "sparse": 0.00392,
+   "full": 0.05404,
+   "same": true
+  },
+  {
+   "model": "SimpleImputer",
+   "part": "impute",
+   "sparse": 0.02601,
+   "full": 0.02839,
+   "same": true
+  },
+  {
+   "model": "SparseRandomProjection",
+   "part": "random_projection",
+   "sparse_stopped": "eps=0.100000 and n_samples=1500 lead to a target dimension of 6268 which is larger than the original space with n_featur",
+   "full_stopped": "eps=0.100000 and n_samples=1500 lead to a target dimension of 6268 which is larger than the original space with n_featur"
+  },
+  {
+   "model": "SpectralBiclustering",
+   "part": "cluster",
+   "sparse": 0.08985,
+   "full_stopped": "array must not contain infs or NaNs"
+  },
+  {
+   "model": "SpectralClustering",
+   "part": "cluster",
+   "sparse": 0.19147,
+   "full": 0.29114,
+   "same": true
+  },
+  {
+   "model": "SpectralCoclustering",
+   "part": "cluster",
+   "sparse_stopped": "Input X contains NaN.",
+   "full_stopped": "array must not contain infs or NaNs"
+  },
+  {
+   "model": "SpectralEmbedding",
+   "part": "manifold",
+   "sparse": 0.16217,
+   "full": 0.6944,
+   "same": true
+  },
+  {
+   "model": "TSNE",
+   "part": "manifold",
+   "sparse": 5.47232,
+   "full": 5.87228,
+   "same": true
+  },
+  {
+   "model": "TfidfTransformer",
+   "part": "feature_extraction",
+   "sparse": 0.00045,
+   "full": 0.03026,
+   "same": true
+  },
+  {
+   "model": "TransformedTargetRegressor",
+   "part": "compose",
+   "sparse": 0.05193,
+   "full": 1.9118,
+   "same": true
+  },
+  {
+   "model": "TruncatedSVD",
+   "part": "decomposition",
+   "sparse": 0.00994,
+   "full": 0.10533,
+   "same": true
+  },
+  {
+   "model": "TweedieRegressor",
+   "part": "linear_model",
+   "sparse": 0.00352,
+   "full": 0.02012,
+   "same": true
+  },
+  {
+   "model": "VarianceThreshold",
+   "part": "feature_selection",
+   "sparse": 0.00342,
+   "full": 0.03913,
+   "same": true
+  }
+ ]
+}

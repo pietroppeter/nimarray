@@ -539,6 +539,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   written three times before `examples/scipy/special.nim`.
 - **An example marks what can fail with `{.raises: ArrayError.}`**, as a user's program does, and includes nothing of `compat/` (decision 0094), and so does the test that calls it:
   on Nimony with `-d:narryStop`, `canFail` says nothing, and a procedure without a mark may not call one that has it.
+- **A model that learns by products only multiplies its table** (`X ∙ w`, `r ∙ X`): it never fills, centres or copies it. Then a sparse table, or one that keeps only the positions of categories, can come in by changing
+  types (the post *Are sparse tables worth it?*; decision 0118, proposed). There is no sparse backend: anything but a product would fill it.
+- **In a generic procedure, `a[_, 0]` does not compile on Nim 2**: write `a[wholeAxis, 0]`. Do not call a type parameter `T` there, because `x.T` is then the type and not the transpose, and name with `mixin` what each type brings (`shape`, `∙`).
 - An example has a test, `tests/test_<piece>.nim`, on the three targets; `tests/test_fits.nim` checks the files themselves.
 
 ## The benchmark

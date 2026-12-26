@@ -1,0 +1,36 @@
+{
+ "about": "What sparse tables cost scikit-learn 1.10.0; written by cost.py",
+ "files_of_code": 378,
+ "asks": 328,
+ "files_that_ask": 82,
+ "files_for_sparse": [
+  [
+   "sklearn/utils/sparsefuncs.py",
+   663
+  ],
+  [
+   "sklearn/utils/sparsefuncs_fast.pyx",
+   562
+  ],
+  [
+   "sklearn/svm/_libsvm_sparse.pyx",
+   497
+  ],
+  [
+   "sklearn/preprocessing/_csr_polynomial_expansion.pyx",
+   223
+  ],
+  [
+   "sklearn/utils/_sparse.py",
+   31
+  ]
+ ],
+ "lines_for_sparse": 1976,
+ "compiled_functions_for_sparse": 50,
+ "tests": 5606,
+ "tests_about_sparse": 679,
+ "changes": 2253,
+ "changes_about_sparse": 132,
+ "fixes": 1016,
+ "fixes_about_sparse": 56
+}

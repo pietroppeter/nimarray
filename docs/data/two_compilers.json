@@ -837,6 +837,18 @@
    "programs": [
     "list_after_a_gap"
    ]
+  },
+  {
+   "id": "lone-underscore",
+   "area": "Generics",
+   "title": "`a[_, 0]` in a generic procedure",
+   "nim2": "Refused where the generic is declared: *the special identifier '_' is ignored in declarations and cannot be used*. The brackets are a template of another module, which would replace the `_`, but a generic's body is looked at before the template runs. Outside a generic it compiles.",
+   "nimony": "Compiles, in a generic too.",
+   "do": "In a generic, write `a[wholeAxis, 0]` or `a[0 .. ^1, 0]`. And do not call a type parameter `T` in a procedure that transposes: `x.T` is then the type, on both compilers.",
+   "checked": "here, at the pin, in Are sparse tables worth it? (26 December 2026)",
+   "programs": [
+    "lone_underscore"
+   ]
   }
  ]
 }

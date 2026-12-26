@@ -1,0 +1,94 @@
+{
+ "about": "A logistic regression on the words of newsgroup messages, full and sparse; written by words.py",
+ "rows_of_table": 11314,
+ "tested_on": 7532,
+ "by_words": [
+  {
+   "words": 250,
+   "nonzero": 402520,
+   "filled": 0.14230864415768074,
+   "sparse_bytes": 4875500,
+   "full_bytes": 22628000,
+   "sparse_s": 0.883,
+   "right": 0.2978,
+   "bayes_sparse_s": 0.006,
+   "bayes_right": 0.2931,
+   "full_s": 1.068
+  },
+  {
+   "words": 1000,
+   "nonzero": 599000,
+   "filled": 0.052943256142831886,
+   "sparse_bytes": 7233260,
+   "full_bytes": 90512000,
+   "sparse_s": 1.181,
+   "right": 0.4915,
+   "bayes_sparse_s": 0.007,
+   "bayes_right": 0.5105,
+   "full_s": 3.749
+  },
+  {
+   "words": 4000,
+   "nonzero": 808741,
+   "filled": 0.017870359731306348,
+   "sparse_bytes": 9750152,
+   "full_bytes": 362048000,
+   "sparse_s": 1.864,
+   "right": 0.6229,
+   "bayes_sparse_s": 0.008,
+   "bayes_right": 0.6387,
+   "full_s": 15.386
+  },
+  {
+   "words": 16000,
+   "nonzero": 970864,
+   "filled": 0.005363178363089977,
+   "sparse_bytes": 11695628,
+   "full_bytes": 1448192000,
+   "sparse_s": 4.382,
+   "right": 0.6759,
+   "bayes_sparse_s": 0.013,
+   "bayes_right": 0.6876,
+   "full_s": 56.894
+  },
+  {
+   "words": 101631,
+   "nonzero": 1103627,
+   "filled": 0.0009597982275882548,
+   "sparse_bytes": 13288784,
+   "full_bytes": 9198825072,
+   "sparse_s": 27.346,
+   "right": 0.6941,
+   "bayes_sparse_s": 0.038,
+   "bayes_right": 0.6851
+  }
+ ],
+ "squeezed": [
+  {
+   "way": "svd",
+   "columns": 100,
+   "prepare_s": 3.336,
+   "fit_s": 0.564,
+   "right": 0.5894
+  },
+  {
+   "way": "svd",
+   "columns": 300,
+   "prepare_s": 9.996,
+   "fit_s": 0.899,
+   "right": 0.6354
+  },
+  {
+   "way": "hashing",
+   "columns": 1024,
+   "fit_s": 3.938,
+   "right": 0.4884
+  },
+  {
+   "way": "hashing",
+   "columns": 4096,
+   "fit_s": 16.793,
+   "right": 0.579
+  }
+ ]
+}
