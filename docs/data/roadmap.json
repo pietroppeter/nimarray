@@ -2521,7 +2521,7 @@
         "id": "side-town-under-a-finger",
         "kind": "side",
         "title": "A town that grows under a finger",
-        "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2021: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
+        "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2020: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
         "done_when": "The post ships, the reader builds a town by pressing, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
         "status": "planned"
       }

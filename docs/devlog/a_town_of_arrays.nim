@@ -217,16 +217,25 @@ Nothing changes in `src/`. The town used waves, random draws, stacks of matrices
 
 ### Whose hand builds the town?
 
-Pietro looked at the first pictures and thought of [Townscaper](https://www.townscapergame.com/), Oskar Stålberg's toy of 2021. It is a good comparison, because it turns this town around. Here a number decides everything, and the reader looks at it from all sides. There the player presses the
-water, a house appears, and the program finds the roofs, arches and stairs that fit it to its neighbours.
+Pietro looked at the first pictures and thought of [Townscaper](https://www.townscapergame.com/), Oskar Stålberg's toy, first released in 2020. It is a good comparison, because it turns this town around. Here a number decides everything, and the reader looks at it from all sides. There the player adds
+or removes a block and picks its colour, and the program finds the roofs, gardens and stairs that fit it to its neighbours.
 
-That finding is array work too: for each place, a row of true and false says which pieces are still possible, and a choice in one place rules out pieces in the next. The news spreads from neighbour to neighbour, as the walk to church did above. So the one side quest
-proposed here is **A town that grows under a finger**.
+[Tommy Thompson's account](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making), with an interview of Stålberg, says how. Three ideas from his earlier work come together:
+
+- **The ground is a grid that is not square.** A grid of hexagons is cut into shapes of four sides, those are cut again, and some of the points are moved. So the streets bend, as old streets do.
+- **A rule says which pieces may stand beside each other.** The method is called wave function collapse. At first every place could hold any piece, and each piece that is placed rules out others around it, as a number does in a sudoku.
+- **A piece is a corner of a building**, not a whole block, so it can be bent to fit a crooked place.
+
+The second idea is array work too. For each place, a row of true and false says which pieces are still possible, and the news of a choice spreads from neighbour to neighbour, as the walk to church did above. Townscaper does it again at every press, so a large town takes
+longer to finish its details. And when no piece fits, it leaves the gap and carries on: Stålberg points to steel supports that hang loose.
+
+So the one side quest proposed here is **A town that grows under a finger**.
 
 ## Sources
 
 - Chamberlain Fong, [*Analytical Methods for Squaring the Disc*](https://arxiv.org/abs/1509.06344), 2014: Philip Nowell's mapping of 2005, which makes the land round (section 6). Nowell's own post was not read.
 - Dirk Helbing, Joachim Keltsch and Péter Molnár, [*Modelling the evolution of human trail systems*](https://arxiv.org/abs/cond-mat/9805158), Nature 388 (1997).
+- Tommy Thompson, [*How Townscaper Works: A Story Four Games in the Making*](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making), Game Developer, 6 April 2022, with an interview of Oskar Stålberg.
 - The documentation of [SciPy](https://docs.scipy.org/doc/scipy/), [scikit-learn](https://scikit-learn.org/stable/) and [scikit-image](https://scikit-image.org/), for the pages linked in the text.
 - This repository: [Fourier transforms](../fourier-transforms/), [The same random numbers](../the-same-random-numbers/) and [A write that is not lost](../a-write-that-is-not-lost/), whose functions the trades use.
 """
