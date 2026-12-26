@@ -20,6 +20,7 @@ type
     steps*, side*: seq[string]  ## the ids
   Phase* = object
     id*, title*, goal*: string
+    gives*: string      ## what the phase gives a reader, in a line: for the phases at a glance
     steps*: seq[Step]
     outline*: bool      ## a phase that is only a goal for now: proposed, with no steps yet
     open*: seq[string]  ## the questions an outline leaves open
@@ -70,7 +71,7 @@ const sitePages* = [
 const dataDir = docsDir / "data"
 
 proc toPhase(p: JsonNode): Phase =
-  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr,
+  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr, gives: p{"gives"}.getStr,
                  outline: p{"outline"}.getBool)
   for q in p{"open"}.getElems: result.open.add q.getStr
   for s in p["steps"]:
@@ -139,7 +140,21 @@ func done*(p: Phase): int =
   for s in p.steps:
     if s.status == stDone: inc result
 
-func pipeline*(phases: seq[Phase], roadmap: string): seq[(string, Status, string)] =
-  ## Every step and its status, each linked to its phase on the roadmap page, for `nbPipeline`.
+func status*(p: Phase): Status =
+  ## Done when every step is, planned while the phase is an outline or nothing in it has begun.
+  if p.outline: return stPlanned
+  if p.steps.len > 0 and p.done == p.steps.len: return stDone
+  for s in p.steps:
+    if s.status != stPlanned: return stStarted
+  stPlanned
+
+proc atAGlance*(phases: seq[Phase], roadmap = ""): seq[PhaseTile] =
+  ## The phases for `nbPhases`, each linked to its section of the roadmap page (`roadmap` is the way there).
   for p in phases:
-    for s in p.steps: result.add (s.id, s.status, roadmap & "#" & slugify("Phase " & p.id & ": " & p.title))
+    doAssert p.gives.len > 0, "roadmap.json: phase " & p.id & " needs `gives`: what it gives a reader, in a line"
+    var tile = PhaseTile(title: p.title, gives: p.gives, status: p.status,
+                         href: roadmap & "#" & slugify("Phase " & p.id & ": " & p.title))
+    for s in p.steps:
+      tile.steps.add s.status
+      if s.status == stStarted: tile.now.add s.title
+    result.add tile

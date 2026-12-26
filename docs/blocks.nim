@@ -22,6 +22,7 @@
 ## - `nbShown code, printed`: Nim code and what it prints, run elsewhere (the user guide's examples)
 ## - `nbPipeline stages`: the parts of the library as tiles: purple while built, malachite when
 ##   done; with a link each, `(name, status, href)`, the whole tile is the link
+## - `nbPhases phases`: the phases of the roadmap, a sheet each, with a small tile for every step
 ## - `status(s)`: a status as Markdown-safe text for a table cell
 ## - colour swatches: a small dot of the colour beside a CSS colour, written `#205ea6`
 ##   (or `rgb(...)`, `hsl(...)`...) as inline code in any Markdown of a page; in a tabelline
@@ -893,6 +894,37 @@ template nbPipeline*(tstages: openArray[(string, Status, string)], label = "", k
   ## The same tiles, each a link: `nbPipeline [("creation", stDone, "../coverage/#creation")]`,
   ## with a caption above them (`label`); `kind` is a class for the list.
   nb.addPipeline(tstages, label, kind)
+
+# ---------------------------------------------------------------------------------------- phases
+
+type PhaseTile* = object
+  ## A phase of the roadmap at a glance: `atAGlance` in `site.nim` makes them.
+  title*, gives*, href*: string
+  status*: Status
+  steps*: seq[Status]  ## one for each step, in the order of the roadmap
+  now*: seq[string]    ## the titles of the steps under way
+
+newNbBlock(NbPhases):
+  phases: seq[PhaseTile]
+  toHtml:
+    var items = ""
+    for p in blk.phases:
+      var tiles = ""
+      var done = 0
+      for s in p.steps:
+        if s == stDone: inc done
+        tiles.add &"""<i class="{($s).replace(' ', '-')}"></i>"""
+      let now = if p.now.len > 0: &"""<p class="now">Now: {esc(p.now.join("; "))}</p>""" else: ""
+      items.add &"""<li class="{p.status}"><p class="name"><a href="{esc(p.href)}">{esc(p.title)}</a></p>""" &
+        &"""<p class="gives">{esc(p.gives)}</p>{now}""" &
+        &"""<div class="steps"><span class="mosaic" aria-hidden="true">{tiles}</span>""" &
+        &"""<span class="count">{done} of {p.steps.len} steps</span></div></li>"""
+    &"""<ol class="phases" aria-label="The phases of the work and how far each is">{items}</ol>"""
+
+template nbPhases*(tphases: seq[PhaseTile]) =
+  ## The phases, a sheet each, which is a link: its name, what it gives, the steps under way, and a
+  ## mosaic with a small tile for every step. `nbPhases loadRoadmap().atAGlance("roadmap/")`.
+  nb.add newNbPhases(phases = tphases)
 
 # ---------------------------------------------------------------------------------- devlog posts
 
