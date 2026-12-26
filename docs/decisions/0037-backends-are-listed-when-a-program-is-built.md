@@ -1,5 +1,5 @@
 ---
-title: The set of backends is closed when a program is built, not when nimarray is written
+title: The set of backends is closed when a program is built, not when narry is written
 domain: The design of the library
 status: accepted
 date: 2026-12-24
@@ -29,9 +29,9 @@ decision 0037: a program lists its backends when it is built?" (24 December 2026
 
 ## Decision
 
-- **A program lists its backends when it is built.** `-d:nimarrayBackends=tally,other` adds the
+- **A program lists its backends when it is built.** `-d:narryBackends=tally,other` adds the
   backends named to the library's own, `cpu` and `tape`. The program has on its path a module
-  `nimarray_backends`, which imports and exports the module of each backend it names.
+  `narry_backends`, which imports and exports the module of each backend it names.
 - **Everything follows from a backend's name.** For `tally`: its array type is `TallyArray`,
   `emptyTallyArray()` gives an array to load values into, the constant `tallyCapabilities` says
   which concepts it satisfies, and it becomes `bkTally` in the enum `Backend`. A backend
@@ -42,7 +42,7 @@ decision 0037: a program lists its backends when it is built?" (24 December 2026
   no table of functions, no indirect call. The library's own backends go through the same
   macro: there is one way, not two.
 - **The set is closed once the program is compiled.** A backend cannot be added while the
-  program runs, nor by importing a package: nimarray is compiled before the modules that
+  program runs, nor by importing a package: narry is compiled before the modules that
   import it, so the list has to be known to the build.
 - **A backend's own array goes in and out of an `Array`**: `own(a, TallyArray)` and
   `asarray(own)`. It is how who writes a backend reaches what only that backend has.

@@ -1,0 +1,136 @@
+{
+ "about": "What is in the repository at `head`. Written by collect.py.",
+ "head": "f068aa2",
+ "commits": {
+  "total": 341,
+  "by_day": {
+   "2026-12-23": 34,
+   "2026-12-24": 155,
+   "2026-12-25": 105,
+   "2026-12-26": 47
+  },
+  "hours_by_day": {
+   "2026-12-23": 6,
+   "2026-12-24": 16,
+   "2026-12-25": 20,
+   "2026-12-26": 7
+  }
+ },
+ "nim": {
+  "src": {
+   "files": 72,
+   "lines": 24253
+  },
+  "tests": {
+   "files": 52,
+   "lines": 5382
+  },
+  "tools": {
+   "files": 14,
+   "lines": 4790
+  },
+  "docs": {
+   "files": 485,
+   "lines": 71660
+  },
+  "examples": {
+   "files": 9,
+   "lines": 1226
+  },
+  "guide": {
+   "files": 18,
+   "lines": 593
+  },
+  "formulas": {
+   "files": 1,
+   "lines": 357
+  }
+ },
+ "posts": {
+  "total": 100,
+  "kinds": {
+   "build": 27,
+   "side": 24,
+   "research": 20,
+   "performance": 14,
+   "tooling": 9,
+   "plan": 6
+  },
+  "by_day": {
+   "2026-12-23": 6,
+   "2026-12-24": 26,
+   "2026-12-25": 51,
+   "2026-12-26": 17
+  }
+ },
+ "decisions": {
+  "accepted": 73,
+  "proposed": 3
+ },
+ "human_decisions": {
+  "total": 258,
+  "corrects": 22,
+  "reverses": 4,
+  "by_day": {
+   "2026-12-23": 27,
+   "2026-12-24": 100,
+   "2026-12-25": 97,
+   "2026-12-26": 34
+  },
+  "kind": {
+   "design": 108,
+   "steer": 50,
+   "start": 41,
+   "rule": 34,
+   "review": 21,
+   "grant": 4
+  },
+  "weight": {
+   "own": 141,
+   "ok": 72,
+   "handed": 35,
+   "chose": 10
+  },
+  "about": {
+   "framework": 32,
+   "side quests": 27,
+   "roadmap": 20,
+   "speed": 18,
+   "backends": 17,
+   "functions": 16,
+   "posts": 16,
+   "docs": 11,
+   "operators": 10,
+   "brackets": 9,
+   "research": 9,
+   "scope": 8,
+   "dtypes": 8,
+   "targets": 8,
+   "look": 8,
+   "arrays": 8,
+   "reference": 6,
+   "dependencies": 6,
+   "drawing": 6,
+   "access": 5,
+   "figures": 5,
+   "goal": 4,
+   "errors": 1
+  }
+ },
+ "steps": {
+  "done": 76,
+  "total": 93,
+  "along_done": 27,
+  "owned_by_an_old_title": {
+   "Build narry, phase by phase": 18,
+   "Research GPUs for narry": 2,
+   "Iterate on the site's look": 1,
+   "Wrap a JavaScript array library as backend": 1,
+   "Release narry 0.2.0": 1
+  }
+ },
+ "coverage": {
+  "done": 222,
+  "total": 226
+ }
+}

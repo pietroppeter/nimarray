@@ -1694,7 +1694,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "done",
-   "note": "`arrayNamespaceInfo().defaultDtypes`: NumPy's."
+   "note": "`arrayNamespaceInfo().defaultDtypes`: NumPy's, or 32 bits on a backend that has no more."
   },
   {
    "name": "dtypes",

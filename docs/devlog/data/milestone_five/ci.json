@@ -9,7 +9,7 @@
  "failed": [
   {
    "at": "2026-12-25T10:03:58Z",
-   "title": "A release post for nimarray 0.1",
+   "title": "A release post for narry 0.1",
    "on": "a pull request",
    "jobs": [
     "pages",
@@ -67,12 +67,12 @@
     "nimony (library)"
    ],
    "steps": [
-    "Tests on Nimony, with -d:nimarrayStop"
+    "Tests on Nimony, with -d:narryStop"
    ]
   },
   {
    "at": "2026-12-25T23:22:31Z",
-   "title": "A release post for nimarray 0.1",
+   "title": "A release post for narry 0.1",
    "on": "a pull request",
    "jobs": [
     "pages"

@@ -5,6 +5,7 @@
 ## business (tests/test_referee.nim).
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -18,6 +19,7 @@ proc sameInts(a, b: seq[int]): bool =
 
 proc main() {.canFail.} =
   for backend in Backend:
+    if not held(dtInt8, backend): continue
     let small = asarray(@[1, 2, 3], dtInt8, backend)
     let floats = asarray(@[0.5, 1.5], dtFloat32, backend)
     let bools = asarray(@[true, false], backend)
@@ -161,10 +163,12 @@ proc main() {.canFail.} =
   assert refuses((broadcastTo(arange(3), @[2, 3])[0] = 1))
   assert sameInts(toInts(locked + 1), @[1, 2, 3, 4])
 
-  # a backend that records is read with brackets and operators, and not written
+  # a backend that records is read and written with brackets and operators
   let t = asarray(@[1, 2, 3], dtInt64, bkTape)
   assert backend((t + 1)[1 .. ^1]) == bkTape and sameInts(toInts((t + 1)[1 .. ^1] * 2), @[6, 8])
-  assert refuses(t += 1) and refuses((t[0] = 1))
+  t += 1
+  t[0] = 7
+  assert sameInts(toInts(t), @[7, 3, 4])
 
 try:
   main()

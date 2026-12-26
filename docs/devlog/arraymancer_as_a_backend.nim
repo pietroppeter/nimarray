@@ -48,7 +48,7 @@ nbNote(&"""
 nbText: """
 Pietro asked to try Arraymancer as a backend, to see whether it fits in a 0.1, and to run the benchmark with it if it works.
 [Arraymancer](https://github.com/mratsim/Arraymancer), started by Mamy Ratsimbazafy, is the tensor library that Nim has had for years. We
-already borrowed its matrix product twice, for [Python](../nimarray-for-python/) and to [time a fit](../where-a-fit-spends-its-time/). Here
+already borrowed its matrix product twice, for [Python](../narry-for-python/) and to [time a fit](../where-a-fit-spends-its-time/). Here
 the whole array is Arraymancer's.
 
 ## An array that is a tensor

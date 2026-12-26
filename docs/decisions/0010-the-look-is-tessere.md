@@ -20,7 +20,7 @@ Pietro chose **Tessere**, on 24 December 2026, on a card that offered the four l
 
 - The name is Tessere, the tiles of a mosaic: every tile holds one value.
 - The colours are marble and basalt for paper and ink, porphyry purple for the reference, blue
-  glass for nimarray, gold leaf for a warning and malachite for done.
+  glass for narry, gold leaf for a warning and malachite for done.
 - The shapes are tiles: three before a heading, a row as a rule, four in the wordmark, square
   corners and square dots.
 - The typefaces are Space Grotesk for headings, Atkinson Hyperlegible Next for text and

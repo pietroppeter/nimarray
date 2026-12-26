@@ -23,7 +23,7 @@ main.globe h1 {{ margin: .2rem 0 .4rem; font: 600 1.5rem/1.2 var(--display); }} 
 <p class="app-note">Write a name and its crystal grows. Then shake the globe, stir the air with a finger, or tap a crystal to hear it. Small crystals ring higher.</p>
 <form class="app-buttons"><input class="app-name" type="text" maxlength="24" placeholder="your name, or anything" aria-label="Your name, or any text" autocomplete="off" enterkeyhint="go"><button type="submit">❄ grow</button></form>
 <canvas id="globe" role="img" aria-label="A snow globe with the crystals you have grown"></canvas>
-<div class="app-buttons"><button type="button" data-part="shake">shake</button><button type="button" data-part="ring" hidden>ring them all</button></div>
+<div class="app-buttons"><button type="button" data-part="shake">shake</button><button type="button" data-part="phone" hidden>shake with the phone</button><button type="button" data-part="ring" hidden>ring them all</button></div>
 <p class="app-note" data-part="hint" aria-live="polite">The crystal of narry is growing.</p>
 <div hidden>{"".join(f'<i data-part="{k}" style="color:{v}"></i>' for k, v in probes.items())}</div>
 </div><p class="app-note">All of it is computed in this page by narry: the air by Fourier transforms (<code>rfftn</code>), the bells by linear algebra (<code>eigh</code>). Gold and blue tiles swing opposite ways, 320 times slower than they do.</p>

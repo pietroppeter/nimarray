@@ -92,13 +92,13 @@ nbText: """
 nbCode:
   echo has(bkCpu, capIndexed)
   echo has(bkTape, capIndexed)
-  # the tape is not indexed: read its values
-  echo fails(item(b, [0]))
-  # but it takes one value through a mask: it records a choice between two arrays
-  echo has(bkTape, capMasked)
+  # the tape has no memory of its own to describe: no strides
+  echo has(bkTape, capViews), " ", fails(strides(b))
+  # but it records a write, and the array and all its parts are what the write made of them
   let c = copy(b)
+  let last = c[1 .. 2]
   c[c > 2.0] = 0
-  echo c
+  echo c, " ", last
 
 nbText: &"""
 ## What a backend has to do
@@ -138,13 +138,14 @@ that lists it, and a switch.
 | `TallyArray` | the backend's own array type |
 | `emptyTallyArray()` | an array with no item, to load values into |
 | `tallyCapabilities` | a set of `Capability`: the concepts it says it satisfies |
+| `tallyDTypes` | only if it lacks some dtypes: the set of the ones it has |
 | the requests | the procedures of those concepts, on `TallyArray` |
 
 The module imports the library's modules it needs (`narry/dtypes`, `narry/values`,
 `narry/concepts` and so on), and never `narry` itself, which is compiled after it. It
 may compute with the CPU backend (`narry/backends/cpu`), as the tape does. The one the
 tests of narry run with is `tally`: it computes with the CPU backend and keeps, with each
-array, the tally of the requests that made it.
+array, the tally of the requests that made it. It has every dtype, so it has no `tallyDTypes`.
 """
 
 nbFold "tests/outside/tally.nim, whole":
@@ -178,6 +179,26 @@ echo own(mean(t * 2), TallyArray).asked  # what only this backend knows
 
 `own(a, TallyArray)` is the array as its backend keeps it, and `asarray(own)` is the way
 back. It fails on an array of another backend.
+"""
+
+nbText: """
+### A backend that lacks some dtypes
+
+Most GPUs have no `float64`, and through WebGPU no number of 64 bits at all. A backend says which dtypes it has in one constant, a set of `DType`:
+
+```nim
+const halfDTypes* = {dtBool, dtInt32, dtUint32, dtFloat32}
+```
+
+Without the constant it has all of them. With it, narry does the rest ([decision 0115](../decisions/#0115-a-backend-without-64-bits-makes-float32-when-no-dtype-is-asked-for)):
+
+- Where nobody named a dtype, the backend's own is used: `zeros(3, backend = bkHalf)` is `float32`, `arange(3, backend = bkHalf)` is `int32`, and so are the positions `argsort` answers.
+- A dtype that the program names is never changed. `zeros(3, dtFloat64, bkHalf)` fails: *the backend half has no float64. It holds bool, int32, uint32, float32*.
+- `arrayNamespaceInfo().dtypes(backend)` and `defaultDtypes(backend)` say it to a program.
+- An array of `float64` does not move there by itself: `to(astype(a, dtFloat32), bkHalf)`.
+
+The backend must keep its word: an answer it computes has one of its dtypes, also where the CPU backend answers with 64 bits, as for a count. The one the tests run with is `half`,
+the CPU backend with those four dtypes.
 """
 
 nbNote("""
@@ -276,12 +297,12 @@ that backend through the one array type, with the same bits. The tests of this r
 run on every backend of the build, so the same commands check a new one:
 
 ```sh
-nim r --path:tests/outside -d:narryBackends=tally tests/all.nim
-nim js -d:nodejs --path:tests/outside -d:narryBackends=tally -r tests/all.nim
-NIMONY_FLAGS="--path:$PWD/tests/outside -d:narryBackends=tally" sh tools/nimonytest.sh
+nim r --path:tests/outside -d:narryBackends=tally,half tests/all.nim
+nim js -d:nodejs --path:tests/outside -d:narryBackends=tally,half -r tests/all.nim
+NIMONY_FLAGS="--path:$PWD/tests/outside -d:narryBackends=tally,half" sh tools/nimonytest.sh
 ```
 
-A case that needs a capability the backend lacks is counted apart, not failed. The
+A case that needs a capability or a dtype the backend lacks is counted apart, not failed. The
 [coverage map](../coverage/) says which functions have cases.
 """
 

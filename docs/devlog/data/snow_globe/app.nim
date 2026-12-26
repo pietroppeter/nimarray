@@ -172,6 +172,43 @@ proc shake() =
   upside = now()
   moving = true
 
+# ---- the phone itself: a page may feel how it moves, on an iPhone only after asking, from a press
+
+type Motion {.importc: "DeviceMotionEvent".} = ref object of Event
+proc feels(): bool {.importjs: "('DeviceMotionEvent' in window && navigator.maxTouchPoints > 0 && (() => true)(@))".}
+proc ask(yes, no: proc ()) {.importjs: "((y, n) => { const D = DeviceMotionEvent; if (!D.requestPermission) y(); else D.requestPermission().then(a => a == 'granted' ? y() : n(), n) })(@)".}
+proc along(m: Motion): float {.importjs: "(#.acceleration.x || 0)".}
+proc upward(m: Motion): float {.importjs: "(#.acceleration.y || 0)".}
+proc known(m: Motion): bool {.importjs: "(#.acceleration?.x != null)".}
+
+var
+  felt = false               ## whether a movement was ever heard of
+  listening = false
+
+proc byHand(ev: Event) =
+  let m = Motion(ev)
+  if not m.known: return
+  felt = true
+  let (x, y) = (m.along, m.upward)
+  let hard = hypot(x, y)     # metres a second, each second; a walk is about 3
+  if hard < 6.0: return
+  # the glass moves and the air stays behind: it is pushed the other way. The phone counts y upwards, the page downwards
+  let push = min(0.5, hard * 0.02) / hard
+  for k in 0 .. 2: sky.push(0.25 + 0.25 * float(k), 0.72, -x * push, y * push, 0.12)
+  moving = true
+  if hard > 14.0 and now() - upside > 500: shake()
+
+proc giveUp() = hint("This page cannot feel the phone move here. The shake button does the same.")
+
+proc listen() =
+  if listening: return
+  ask(proc () =
+        listening = true
+        window.addEventListener("devicemotion", byHand)
+        hint("Now shake the phone.")
+        discard window.setTimeout(proc () = (if not felt: giveUp()), 1500),
+      giveUp)
+
 # ---- what is seen
 
 const frontWide = 0.86       ## how much of the globe a crystal fills when it comes forward
@@ -343,6 +380,8 @@ root.querySelector("form").addEventListener("submit", proc (ev: Event) =
   if growing: (if text != name and text notin next: next.add text)
   else: begin(text))
 part("shake").addEventListener("click", proc (ev: Event) = shake())
+if feels(): part("phone").removeAttribute("hidden")
+part("phone").addEventListener("click", proc (ev: Event) = listen())
 part("ring").addEventListener("click", proc (ev: Event) = ringAll())
 
 randomize()

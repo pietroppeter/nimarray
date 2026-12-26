@@ -4,6 +4,7 @@
 ## the values of `eigh` and `svd`, to the bit.
 import std/assertions
 import narry
+import narry/defaults
 import ../tools/[referee, decompositions]
 import answers
 
@@ -61,6 +62,7 @@ proc testDecompositions(backend: Backend): int =
     let file = parseReference(text)
     if file.function == "eigh" or file.function == "svd" or file.function == "qr" or file.function == "eig":
       for c in file.cases:
+        if not heldBy(c, backend) or (c.function == "eig" and not held(dtComplex64, backend)): continue
         var found = Finding(ok: false, back: 0.0, square: 0.0, values: 0.0, problems: @[])
         try:
           found = judged(c, backend)
@@ -77,13 +79,14 @@ proc testSingleAnswers(backend: Backend): int {.raises: ArrayError.} =
     let file = parseReference(text)
     assert file.problems.len == 0
     for c in file.cases:
+      if not heldBy(c, backend): continue
       let x = given(c, "x", backend)
       let want = answer(c, "out")
       if file.function == "matrix_rank":
         let got = if hasArg(c, "rtol"): matrixRank(x, rtol = arg(c, "rtol").floatValue) else: matrixRank(x)
         let r = toRef(values(got))
-        if r.i != want.i or r.shape != want.shape or r.dtype != want.dtype: echo "ERROR matrix_rank " & c.label
-        assert r.i == want.i and r.shape == want.shape and r.dtype == want.dtype
+        if r.i != want.i or r.shape != want.shape: echo "ERROR matrix_rank " & c.label
+        assert r.i == want.i and r.shape == want.shape and r.dtype == name(fitted(dtInt64, backend))
       else:
         let got = if hasArg(c, "rtol"): pinv(x, rtol = arg(c, "rtol").floatValue) else: pinv(x)
         var r = toRef(values(got))
@@ -108,18 +111,20 @@ proc testRefusals(backend: Backend) {.raises: ArrayError.} =
   let wide = asarray(@[@[1.0, 2.0, 3.0], @[4.0, 5.0, 6.0]], backend = backend)
   assert fails(qr(row)) and fails(svd(row)) and fails(eigh(row)) and fails(pinv(row)) and fails(matrixRank(row))
   assert fails(eigh(wide)) and fails(eigvalsh(wide)) and fails(eig(wide)) and fails(eigvals(wide)) and fails(eig(row))
-  assert dtype(eigvals(wide.T ∙ wide)) == dtComplex128 and dtype(eig(astype(wide.T ∙ wide, dtFloat32)).eigenvectors) == dtComplex64
+  if held(dtComplex128, backend): assert dtype(eigvals(wide.T ∙ wide)) == dtComplex128 and dtype(eig(astype(wide.T ∙ wide, dtFloat32)).eigenvectors) == dtComplex64
   assert fails(qr(wide, mode = "full"))
-  # whole numbers are taken as float64, as NumPy takes them
+  # whole numbers are taken as the backend's own floats: float64, as NumPy takes them, where there is one
+  let float = fitted(dtFloat64, backend)
   let whole = asarray(@[@[2, 1], @[1, 2]], backend = backend)
-  assert dtype(eigvalsh(whole)) == dtFloat64 and dtype(qr(whole).Q) == dtFloat64 and dtype(svdvals(whole)) == dtFloat64
+  assert dtype(eigvalsh(whole)) == float and dtype(qr(whole).Q) == float and dtype(svdvals(whole)) == float
   assert backend(svd(wide).U) == backend and backend(eigh(whole).eigenvectors) == backend
 
 for backend in Backend:
   let n = testDecompositions(backend)
-  assert n == 152
+  assert n == 152 or (n > 5 and not held(dtFloat64, backend))
   try:
-    assert testSingleAnswers(backend) == 44
+    let single = testSingleAnswers(backend)
+    assert single == 44 or not held(dtFloat64, backend)
     testRefusals(backend)
   except ArrayError as e:
     echo "ERROR " & e.msg

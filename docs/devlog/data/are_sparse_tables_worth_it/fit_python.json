@@ -1,0 +1,30 @@
+{
+ "about": "scikit-learn's answers to what fit.nim asks; written by export.py",
+ "words4000": {
+  "rows": 11314,
+  "columns": 4000,
+  "nonzero": 808741,
+  "seconds": 0.946,
+  "steps": 50,
+  "coef_sum_of_squares": 10625.234750431116,
+  "right": 0.8483295032702846
+ },
+ "words": {
+  "rows": 11314,
+  "columns": 101631,
+  "nonzero": 1103627,
+  "seconds": 11.884,
+  "steps": 44,
+  "coef_sum_of_squares": 12442.12014335713,
+  "right": 0.9146190560367686
+ },
+ "stays": {
+  "rows": 101766,
+  "columns": 2833,
+  "nonzero": 4783002,
+  "seconds": 0.892,
+  "steps": 100,
+  "coef_sum_of_squares": 141.6162767214414,
+  "right": 0.8887349409429476
+ }
+}

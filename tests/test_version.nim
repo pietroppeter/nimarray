@@ -2,4 +2,4 @@
 import std/assertions
 import narry
 
-assert narryVersion == "0.1.2"
+assert narryVersion == "0.2.0"

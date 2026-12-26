@@ -1,4 +1,4 @@
-## The recording backend runs operations item by item together, 1024 items at a time, and keeps
+## The recording backend runs operations item by item together, 8192 items at a time, and keeps
 ## an array that is used twice as one step (decision 0054). Neither may show: each program here
 ## runs on it and on the CPU backend, and the numbers have to be the same bits.
 import narry, narry/compat/failing
@@ -61,7 +61,7 @@ proc sameNumbers(x, y: Array): bool {.canFail.} =
 
 proc programs() {.canFail.} =
   for p in Program:
-    for n in [1, 2, 1023, 1024, 1025, 2500]:
+    for n in [1, 2, 8191, 8192, 8193, 20000]:
       let ours = answer(p, n, bkTape)
       assert sameNumbers(ours, answer(p, n, bkCpu)), $p & " " & $n
       # read again, and used after it was read
@@ -71,8 +71,8 @@ proc programs() {.canFail.} =
 
 proc keepsWhatIsHeld() {.canFail.} =
   ## Running writes over what is computed in between, never over what a program holds.
-  let a = counted(@[3000], bkTape)
-  let c = counted(@[3000], bkCpu)
+  let a = counted(@[20000], bkTape)
+  let c = counted(@[20000], bkCpu)
   let t = a * 2.0
   let u = t + 1.0
   let w = u * t
@@ -111,11 +111,113 @@ proc failuresLeaveItUsable() {.canFail.} =
     assert fails(values(wrong))
     assert $values(t + 1) == "[3, 5, 7]"
 
+  when failuresCanBeCaught:
+    # what was recorded in between is read again too, what ran in blocks included
+    let b = counted(@[20000], bkTape)
+    let u = (b + 1.0) * 2.0
+    let v = u * u
+    let bad = take(v - u, asarray(@[20001], dtInt64, bkTape), 0) * 2.0
+    assert fails(values(bad)) and fails(values(bad))
+    let c = counted(@[20000], bkCpu)
+    assert sameNumbers(v, ((c + 1.0) * 2.0) * ((c + 1.0) * 2.0)) and sameNumbers(u, (c + 1.0) * 2.0)
+
+proc computesOnce() {.canFail.} =
+  ## A loop that carries arrays and reads one number a round: when the tape forgets what it computed
+  ## on the way, every round computes all the rounds before it, and this takes hours.
+  for backend in [bkTape, bkCpu]:
+    var w = zeros(@[10000], backend = backend)
+    var speed = zeros(@[10000], backend = backend)
+    let aim = counted(@[10000], backend)
+    var last = 0.0
+    for k in 1 .. 1500:
+      let slope = w - aim
+      speed = speed * 0.5 + slope
+      w -= speed * 0.1
+      last = toFloat(sum(slope * slope))
+    assert last < 1e-20
+    assert sameNumbers(w, aim) or toFloat(max(abs(w - aim))) < 1e-12
+
+type Pair = object
+  ## The same array on the two backends.
+  tape, cpu: Array
+
+proc matrixOrSame(x: Array): Array {.canFail.} =
+  if ndim(x) == 2: result = x.T
+  else: result = x[_ .. _ | 2]
+
+proc same(p: Pair): bool {.canFail.} =
+  shape(p.tape) == shape(p.cpu) and dtype(p.tape) == dtype(p.cpu) and $values(p.tape) == $values(p.cpu)
+
+proc writesAndParts() {.canFail.} =
+  ## Parts of parts are taken, written, computed with and read, in an order made by chance: every
+  ## name has to hold on the tape what it holds on the CPU backend, where parts share memory.
+  let chance = randomState(5)
+  for round in 1 .. 60:
+    var all: seq[Pair] = @[]
+    let first = arange(24.0, backend = bkCpu)
+    all.add Pair(tape: to(first, bkTape), cpu: first)
+    all[0].tape = reshape(all[0].tape, @[4, 6])
+    all[0].cpu = reshape(all[0].cpu, @[4, 6])
+    for step in 1 .. 40:
+      let p = all[int(chance.randint(0, all.len))]
+      let n = ndim(p.cpu)
+      var made = p
+      case int(chance.randint(0, 13))
+      of 0: (if n > 0 and shape(p.cpu)[0] > 1: made = Pair(tape: p.tape[1 .. _], cpu: p.cpu[1 .. _]))
+      of 1: made = Pair(tape: matrixOrSame(p.tape), cpu: matrixOrSame(p.cpu))
+      of 2: (if n > 1: made = Pair(tape: p.tape[0], cpu: p.cpu[0]))
+      of 3: (if n > 0: made = Pair(tape: flip(p.tape), cpu: flip(p.cpu)))
+      of 4: made = Pair(tape: reshape(p.tape, @[-1]), cpu: reshape(p.cpu, @[-1]))
+      of 5: (if n > 1: made = Pair(tape: diagonal(p.tape), cpu: diagonal(p.cpu)))
+      of 6:                          # in reading order: the tape does not know another one (decision 0116)
+        made = Pair(tape: reshape(p.tape * 0.5 + 1.0, shape(p.cpu), copy = true),
+                    cpu: reshape(p.cpu * 0.5 + 1.0, shape(p.cpu), copy = true))
+      of 7:
+        p.tape += 1.0
+        p.cpu += 1.0
+      of 8:
+        p.tape[p.tape > 9.0] = -1.0
+        p.cpu[p.cpu > 9.0] = -1.0
+      of 9:
+        if n > 0:
+          p.tape[0] = float(step)
+          p.cpu[0] = float(step)
+      of 10:
+        if n > 0:
+          p.tape[@[-1]] *= 2.0
+          p.cpu[@[-1]] *= 2.0
+      of 11: assert same(p), "round " & $round & ", step " & $step
+      else:
+        if n > 0:
+          p.tape[p.tape < 3.0] += 5.0
+          p.cpu[p.cpu < 3.0] += 5.0
+      if ndim(made.cpu) > 0: all.add made
+    for p in all: assert same(p), "round " & $round
+  # the two parts of a complex number, a part that cannot be written, and a read-only whole
+  let z = complex(asarray(@[1.0, 2.0], backend = bkTape), asarray(@[3.0, 4.0], backend = bkTape))
+  let im = imag(z)
+  real(z)[0] = 9.0
+  im += 1.0
+  assert $z == "[9.0+4.0j, 2.0+5.0j]", $z
+  assert refuses((broadcastTo(im, @[2, 2])[0] = 1.0))
+  var whole = arange(6, backend = bkTape)
+  let part = whole[1 .. 2]
+  whole.writeable = false
+  assert not part.writeable and refuses(part += 1) and refuses((whole[0] = 1)) and $whole == "[0, 1, 2, 3, 4, 5]"
+  # a write that turns out to be out of range changes nothing that was there
+  when failuresCanBeCaught:
+    let a = arange(4, backend = bkTape)
+    let twice = a * 2
+    a[@[9]] = 1
+    assert fails(values(a)) and $twice == "[0, 2, 4, 6]"
+
 proc run() {.canFail.} =
   programs()
   keepsWhatIsHeld()
   longLoops()
   failuresLeaveItUsable()
+  computesOnce()
+  writesAndParts()
 
 when failuresCanBeCaught:
   try: run()

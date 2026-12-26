@@ -4,12 +4,12 @@ An array for [Nim](https://nim-lang.org): one array type whose element type and 
 source compiles on Nim 2.4 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim
 compiler.
 
-**It is an experiment, and young.** Version 0.1 has most of the names of the
-[Array API standard](https://data-apis.org/array-api/latest/), with NumPy's values, on Nim, on Nimony and in a web page. Linear
-algebra beyond products is missing, and names and syntax can still change ([changelog](CHANGELOG.md)).
+**It is an experiment, and young.** Version 0.2 has nearly all the names of the
+[Array API standard](https://data-apis.org/array-api/latest/), linear algebra and Fourier transforms included, with NumPy's values, on Nim,
+on Nimony and in a web page. Names and syntax can still change ([changelog](CHANGELOG.md)).
 
 ```sh
-nimble install "https://github.com/pietroppeter/narry@#head"
+nimble install narry
 ```
 
 ```nim

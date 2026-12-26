@@ -174,7 +174,8 @@ func unescapeHtml(s: string): string =
 func addHeadingIds(html: string, up = false, numbered = false): string =
   ## `<h2>Text</h2>` becomes `<h2 id="text">Text</h2>`; on a page with contents (`up`), also a
   ## way back to them, and its number on a `numbered` page: both drawn by CSS, so the heading's
-  ## text stays the same for anchors and quotes.
+  ## text stays the same for anchors and quotes. An `h2` keeps its three tiles, so its number is
+  ## drawn in an empty span after them.
   result = html
   for tag in ["h2", "h3"]:
     var res = ""
@@ -187,7 +188,8 @@ func addHeadingIds(html: string, up = false, numbered = false): string =
       let b = result.find(close, a)
       if b < 0: break
       let inner = result[a + open.len ..< b]
-      res.add result[i ..< a] & "<" & tag & (if numbered: " class=\"numbered\"" else: "") & " id=\"" & slugify(unescapeHtml(stripInline(inner))) & "\">" & inner &
+      res.add result[i ..< a] & "<" & tag & (if numbered: " class=\"numbered\"" else: "") & " id=\"" & slugify(unescapeHtml(stripInline(inner))) & "\">" &
+        (if numbered and tag == "h2": "<span class=\"num\"></span>" else: "") & inner &
         (if up: "<a class=\"up\" href=\"#contents\" aria-label=\"Back to the contents\"></a>" else: "") & close
       i = b + close.len
     res.add result[i .. ^1]
@@ -210,6 +212,9 @@ const langs = [
                    "return", "self", "Self", "static", "struct", "super", "trait", "type", "unsafe", "use",
                    "where", "while"],
        literals: @["true", "false", "None", "Some", "Ok", "Err"]),
+  Lang(names: @["wgsl"], comments: @["//"], atSign: true,
+       keywords: @["const", "else", "fn", "for", "if", "let", "return", "struct", "var", "while"],
+       literals: @["true", "false"]),
   Lang(names: @["js", "javascript", "ts", "typescript", "mjs"], comments: @["//"],
        keywords: @["async", "await", "break", "case", "catch", "class", "const", "continue", "default", "else",
                    "export", "extends", "for", "from", "function", "if", "import", "in", "instanceof", "let",
@@ -395,9 +400,9 @@ proc addToc*(nb: var Nb, title = "Contents", numbered = false) =
   nb.add newNbToc(title = title, numbered = numbered)
 
 template nbToc*(ttitle = "Contents", tnumbered = false) =
-  ## The contents of the page: its `##` and `###` headings, found when the page is saved.
-  ## `tnumbered = true` gives every section its number (2, 2.1), here and at its heading, for a
-  ## page whose sections a reader will want to refer to. A devlog post is numbered already (`usePost`).
+  ## The contents of the page: its `##` and `###` headings, found when the page is saved, each
+  ## with its number (2, 2.1), as at its heading. Every page is numbered (`usePage`), so
+  ## `tnumbered` no longer changes anything.
   nb.addToc(ttitle, tnumbered)
 
 # ----------------------------------------------------------------------------------------- notes
@@ -552,8 +557,8 @@ template nbHumanDecisions*(tphase: int) =
 # ------------------------------------------------------------------------------------- diagrams
 
 proc nextFigure*(nb: var Nb): int =
-  ## The number of the figure about to be added, on a page whose figures are numbered (a devlog
-  ## post: `usePost`), and 0 on any other. Figures are counted straight through the page, 1, 2, 3.
+  ## The number of the figure about to be added, on a page whose figures are numbered (every
+  ## page: `usePage`), and 0 on any other. Figures are counted straight through the page, 1, 2, 3.
   if not nb.doc.context{"numbered"}.getBool: return 0
   result = nb.doc.context{"figures"}.getInt + 1
   nb.doc.context["figures"] = %result
@@ -1319,6 +1324,7 @@ proc usePage*(nb: var Nb, section = "", cadence = "", title = "", description = 
   for (key, value) in [("section", section), ("cadence", cadence), ("home_href", homeHref),
                        ("back_label", backLabel), ("wordmark_href", wordmarkHref)]:
     nb.doc.context[key] = %value
+  nb.doc.context["numbered"] = %true   # every section of every page has its number: Roadmap, section 2.1
   nb.backend.partials["header"] = pageHeader
   nb.backend.partials["footer"] = pageFooter
   nb.backend.partials["nbText"] = pageText
@@ -1341,7 +1347,6 @@ proc usePost*(nb: var Nb, toc = true) =
              description = p.lede, homeHref = "../", backLabel = "Devlog", wordmarkHref = "../../")
   nb.add newNbTitle(kicker = &"""{refTag(p.reference, p.kind)} · {p.longDate}""",
                     title = p.title, lede = p.lede)
-  nb.doc.context["numbered"] = %true   # every section of a post has its number: `side.19`, section 2.1
-  if toc: nb.addToc(numbered = true)
+  if toc: nb.addToc()   # with numbers, as on every page: `side.19`, section 2.1
   let data = "docs/devlog/data" / nb.doc.thisFile.string.splitFile.name
   if dirExists(repoDir / data): nb.builtWith(data)   # everything else the post was built with

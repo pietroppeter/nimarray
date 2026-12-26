@@ -226,7 +226,7 @@
   },
   {
    "when": "2026-12-25T07:15:10+00:00",
-   "title": "Claim: nimarray 0.1 for Nim",
+   "title": "Claim: narry 0.1 for Nim",
    "pr": 171,
    "claim": true,
    "library": false,
@@ -290,7 +290,7 @@
   },
   {
    "when": "2026-12-25T07:56:05+00:00",
-   "title": "nimarray 0.1.0",
+   "title": "narry 0.1.0",
    "pr": 177,
    "claim": false,
    "library": true,

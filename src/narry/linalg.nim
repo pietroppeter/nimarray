@@ -9,7 +9,7 @@
 ## The order of the sums and the products is NumPy's, so that the bits are: which axes a norm reads as one row,
 ## which products a power takes (`norm`, `vector_norm` and `matrix_power` there, and `cross` of
 ## `numpy/_core/numeric.py`). NumPy is BSD-3-Clause: see NOTICE at the root.
-import dtypes, values, shapes, ops, backend, functions, decompositions
+import dtypes, values, shapes, ops, backend, functions, decompositions, defaults
 import compat/failing
 include compat/canfail
 
@@ -109,7 +109,7 @@ proc matrixPower*(x: Array; n: int): Array {.canFail.} =
 proc inFloats(x: Array): Array {.canFail.} =
   ## A norm is a float: whole numbers and bools become float64 first.
   if kind(dtype(x)) == dkFloat or kind(dtype(x)) == dkComplex: result = x
-  else: result = astype(x, dtFloat64)
+  else: result = astype(x, fitted(dtFloat64, backend(x)))
 
 proc squares(x: Array): Array {.canFail.} =
   ## The square of each modulus.

@@ -7,7 +7,7 @@ date: 2026-12-23
 
 ## Context
 
-Decision 0004 says that NumPy says the values, and that nimarray is wrong when it disagrees.
+Decision 0004 says that NumPy says the values, and that narry is wrong when it disagrees.
 The referee (step `reference`) had to say what "disagrees" means for a float, and found that
 the answer is not one thing.
 
@@ -45,7 +45,7 @@ bits on one machine and over correct rounding.
 
 - Everything IEEE 754 defines exactly is checked to the bit on the three targets, which is
   where a port goes wrong first: the dtype of a result, wrap-around, the order of a sum.
-- For the approximate functions nimarray may use the maths library of each target, and results
+- For the approximate functions narry may use the maths library of each target, and results
   can differ in the last bits between Nim, Nimony and JavaScript, as they do between two
   machines running NumPy.
 - The other ways were weighed. Porting NumPy's own loops would give NumPy's bits on one kind of

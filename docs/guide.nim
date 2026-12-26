@@ -116,7 +116,7 @@ its answer is an array too, one with no axes, which prints as a single number.
 To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-nimble install "https://github.com/pietroppeter/narry@#head"
+nimble install narry
 nim r hello.nim
 ```
 
@@ -134,7 +134,8 @@ say """
   [More below](#what-an-array-holds-dtypes).
 - Its **backend**: where the numbers live and who computes. There is one for real work so
   far, `bkCpu`: plain memory, plain loops. A program can bring its own when it is built: the
-  page [Backends](../backends/) says how.
+  page [Backends](../backends/) says how. A backend may have fewer dtypes, as a GPU does. There, what you make without
+  naming a dtype is `float32` or `int32` in place of `float64` or `int64`, so the same program can print other last digits.
 
 `ndim` is how many axes there are, `size` how many items.
 
@@ -782,6 +783,12 @@ floats of 32 and 64, and complex numbers made of two of either float. In Nim eac
 """
 
 example "dtypes/names"
+
+say """
+Every backend of the library has all of them. For one that does not, `arrayNamespaceInfo()` says which it has, and which it uses when you name none:
+"""
+
+example "dtypes/backend"
 
 say """
 ## Complex numbers

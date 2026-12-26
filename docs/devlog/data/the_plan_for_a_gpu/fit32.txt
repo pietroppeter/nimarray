@@ -1,0 +1,10 @@
+# fit32.nim, on 26 December 2026
+two-classes | 7 | 7 | the slope is small | 3.6e-08 | from the lowest: 3.6e-04 3.6e-04 | true | dtFloat32
+no-intercept | 4 | 4 | the slope is small | 5.7e-08 | from the lowest: 3.5e-04 3.5e-04 | true | dtFloat32
+weak-penalty | 7 | 7 | the slope is small | 5.1e-08 | from the lowest: 2.1e-04 2.1e-04 | true | dtFloat32
+strong-penalty | 7 | 7 | the function stands still | 5.6e-04 | from the lowest: 2.9e-05 5.4e-04 | true | dtFloat32
+no-penalty | 4 | 4 | the slope is small | 1.1e-07 | from the lowest: 3.1e-04 3.1e-04 | true | dtFloat32
+uneven-columns | 45 | 26 | the function stands still | 1.0e-01 | from the lowest: 3.1e-04 1.0e-01 | true | dtFloat32
+three-classes | 8 | 8 | the slope is small | 1.3e-07 | from the lowest: 3.4e-04 3.4e-04 | true | dtFloat32
+three-classes-no-intercept | 7 | 7 | the slope is small | 8.8e-08 | from the lowest: 1.6e-04 1.6e-04 | true | dtFloat32
+three-steps | 3 | 3 | out of steps | 2.2e-07 | from the lowest: 3.8e-02 3.8e-02 | true | dtFloat32

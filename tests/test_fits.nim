@@ -5,6 +5,7 @@
 ## and tests/test_logistic_regression.nim do. The functions of examples/scipy/special.nim are compared with SciPy's.
 import std/assertions
 import narry
+import narry/defaults
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression
 import answers
@@ -96,6 +97,7 @@ proc testSpecial(backend: Backend) {.raises: ArrayError.} =
 
 proc main() {.raises: ArrayError.} =
   for backend in Backend:
+    if not held(dtFloat64, backend): continue            # tests/test_half_the_digits.nim has the examples in float32
     testRegressions(backend)
     testSpecial(backend)
 

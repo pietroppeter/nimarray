@@ -43,3 +43,8 @@ echo sum(pixel, dtype = dtUint8), " ", sum(pixel, dtype = dtFloat32)
 # ---- names
 for d in [dtBool, dtInt8, dtUint8, dtInt64, dtFloat32, dtFloat64]:
   echo name(d), " ", bits(d)
+
+# ---- backend
+let info = arrayNamespaceInfo()
+echo info.dtypes(bkCpu).len, " dtypes"
+echo info.defaultDtypes(bkCpu).realFloating, " ", info.defaultDtypes(bkCpu).integral

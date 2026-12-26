@@ -7,7 +7,7 @@ date: 2026-12-25
 
 ## Context
 
-The standard's linalg extension has `qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, `pinv` and `matrix_rank`. 89 of the 136 tests of scikit-learn that nimarray
+The standard's linalg extension has `qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, `pinv` and `matrix_rank`. 89 of the 136 tests of scikit-learn that narry
 did not pass stop at one of them. Decision 0092 says how an answer is judged, and that the sign of a vector is left as it falls. This record is about what a user types
 and where the work is done.
 
@@ -17,7 +17,7 @@ and where the work is done.
   included: `eigh(x).eigenvalues`, `.eigenvectors`; `svd(x).U`, `.S`, `.Vh`; `qr(x).Q`, `.R`. A capital is a table in every textbook, and `x.T` is already one.
 - **A word of the standard is a string**: `qr(x, mode = "complete")`. Another word fails with a message that names the two there are. It is how `matrixNorm` takes `"fro"`.
 - **`rtol` is a float, or left out**: `pinv(x)`, `pinv(x, rtol = 1e-6)`. Left out, it is the standard's default, the epsilon of the dtype times the larger side of the table. An array of `rtol`, one for each table of a stack, is not there.
-- **They are plain Nim, written once, for every backend and target** (`src/nimarray/factors.nim`, after LAPACK's unblocked routines): the numbers leave the backend with
+- **They are plain Nim, written once, for every backend and target** (`src/narry/factors.nim`, after LAPACK's unblocked routines): the numbers leave the backend with
   `values`, are decomposed, and go back. No backend has a request for a decomposition. A backend that has a faster one, or a library that is borrowed, comes in later
   behind the same functions (the step `borrowing`).
 - **The work is done in `float64`**, also for `float32`, whose answer is rounded at the end, and for whole numbers, whose answer is `float64` as NumPy's.

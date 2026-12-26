@@ -8,7 +8,7 @@
 ## `mean` is a `reduce` and a division, `stack` a `reshape` and a `join`, `diff` two `slice`s
 ## and a subtraction. So a backend writes a few requests and gets every function.
 import std/math
-import dtypes, values, scalars, complexnumbers, shapes, ops, backend
+import dtypes, values, scalars, complexnumbers, shapes, ops, backend, defaults
 import compat/[single, rows, handing]
 import compat/failing
 include compat/canfail
@@ -53,7 +53,7 @@ proc apply*(op: BinaryOp; x1, x2: Array): Array {.canFail.} =
   let d2 = dtype(x2)
   if d1 == d2 and operandDType(op, d1) == d1: result = binary(op, x1, x2)
   else:
-    let t = operandDType(op, resultType(d1, d2))
+    let t = fitted(operandDType(op, resultType(d1, d2)), backend(x1))
     result = binary(op, astype(x1, t, copy = false), astype(x2, t, copy = false))
 
 proc apply*(op: UnaryOp; x: Array): Array {.canFail.} =
@@ -612,7 +612,7 @@ proc clip*(x: Array; min, max: float): Array {.canFail.} =
   let infinity = 1.0 / 0.0
   if isComplex(dtype(x)): fail(refusal("minimum", dtype(x)))
   result = x
-  if kind(dtype(x)) != dkFloat: result = astype(x, dtFloat64, copy = false)
+  if kind(dtype(x)) != dkFloat: result = astype(x, fitted(dtFloat64, backend(x)), copy = false)
   let d = dtype(result)
   if min != -infinity: result = maximum(result, filled(d, @[], scalar(min), backend(x)))
   if max != infinity: result = minimum(result, filled(d, @[], scalar(max), backend(x)))
@@ -868,7 +868,7 @@ proc where*(condition, x1, x2: Array): Array {.canFail.} =
   let d2 = dtype(x2)
   if d1 == d2: result = select(condition, x1, x2)
   else:
-    let t = resultType(d1, d2)
+    let t = fitted(resultType(d1, d2), backend(x1))
     result = select(condition, astype(x1, t, copy = false), astype(x2, t, copy = false))
 
 # ---- Bits
@@ -949,6 +949,12 @@ proc bitwiseRightShift*(x1, x2: Array): Array {.canFail.} =
   result = apply(bBitwiseRightShift, x1, x2)
 
 # ---- Creation
+
+proc positionsOn(places: seq[int]; backend: Backend): Array {.canFail.} =
+  ## Positions, in the whole numbers the backend has for them.
+  var v = valuesOf(places)
+  settled(v, backend)
+  result = asarray(v, backend)
 
 # What a list of Nim's numbers holds, however deep the lists in it are: asked of the type, so an
 # empty list has an answer too. A generic finds an overloaded name where a program uses it, so a program's own
@@ -1051,7 +1057,7 @@ proc asarray*[T](x: openArray[T]; backend: Backend = defaultBackend): Array {.ca
   ## bkTape
   ## [10.5, 21.5] dtFloat32 bkTape
   ## ```
-  result = arrayOfLists(x, heldByLists(T), backend)
+  result = arrayOfLists(x, fitted(heldByLists(T), backend), backend)
 
 proc asarray*[T](x: openArray[T]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail, checkedLater.} =
   result = arrayOfLists(x, dtype, backend)
@@ -1075,7 +1081,7 @@ proc asarray*(x: float; backend: Backend = defaultBackend): Array {.canFail.} =
   ## 0.5 @[] int64 true
   ## float64 float32
   ## ```
-  result = filled(dtFloat64, @[], scalar(x), backend)
+  result = filled(fitted(dtFloat64, backend), @[], scalar(x), backend)
 
 proc asarray*(x: float; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[], scalar(x), backend)
@@ -1084,7 +1090,7 @@ proc asarray*(x: float; like: Array): Array {.canFail.} =
   result = filled(dtype(like), @[], scalar(x), backend(like))
 
 proc asarray*(x: int; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtInt64, @[], scalar(x), backend)
+  result = filled(fitted(dtInt64, backend), @[], scalar(x), backend)
 
 proc asarray*(x: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[], scalar(x), backend)
@@ -1102,7 +1108,7 @@ proc asarray*(x: bool; like: Array): Array {.canFail.} =
   result = filled(dtype(like), @[], scalar(x), backend(like))
 
 proc asarray*(x: Complex[float]; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtComplex128, @[], scalar(x), backend)
+  result = filled(fitted(dtComplex128, backend), @[], scalar(x), backend)
 
 proc asarray*(x: Complex[float]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[], scalar(x), backend)
@@ -1160,7 +1166,7 @@ proc zeros*(shape: openArray[int]; backend: Backend = defaultBackend): Array {.c
   ## [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
   ## [0, 0, 0]
   ## ```
-  result = filled(dtFloat64, @shape, scalar(0), backend)
+  result = filled(fitted(dtFloat64, backend), @shape, scalar(0), backend)
 
 proc zeros*(shape: openArray[int]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @shape, scalar(0), backend)
@@ -1169,7 +1175,7 @@ proc zeros*(shape: openArray[int]; like: Array): Array {.canFail.} =
   result = filled(dtype(like), @shape, scalar(0), backend(like))
 
 proc zeros*(n: int; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtFloat64, @[n], scalar(0), backend)
+  result = filled(fitted(dtFloat64, backend), @[n], scalar(0), backend)
 
 proc zeros*(n: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[n], scalar(0), backend)
@@ -1189,7 +1195,7 @@ proc ones*(shape: openArray[int]; backend: Backend = defaultBackend): Array {.ca
   ## [[1, 1], [1, 1]]
   ## [1.0, 1.0, 1.0]
   ## ```
-  result = filled(dtFloat64, @shape, scalar(1), backend)
+  result = filled(fitted(dtFloat64, backend), @shape, scalar(1), backend)
 
 proc ones*(shape: openArray[int]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @shape, scalar(1), backend)
@@ -1198,7 +1204,7 @@ proc ones*(shape: openArray[int]; like: Array): Array {.canFail.} =
   result = filled(dtype(like), @shape, scalar(1), backend(like))
 
 proc ones*(n: int; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtFloat64, @[n], scalar(1), backend)
+  result = filled(fitted(dtFloat64, backend), @[n], scalar(1), backend)
 
 proc ones*(n: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[n], scalar(1), backend)
@@ -1217,7 +1223,7 @@ proc empty*(shape: openArray[int]; backend: Backend = defaultBackend): Array {.c
   ## ```text
   ## @[2, 3] dtUint8
   ## ```
-  result = filled(dtFloat64, @shape, scalar(0), backend)
+  result = filled(fitted(dtFloat64, backend), @shape, scalar(0), backend)
 
 proc empty*(shape: openArray[int]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @shape, scalar(0), backend)
@@ -1226,7 +1232,7 @@ proc empty*(shape: openArray[int]; like: Array): Array {.canFail.} =
   result = filled(dtype(like), @shape, scalar(0), backend(like))
 
 proc empty*(n: int; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtFloat64, @[n], scalar(0), backend)
+  result = filled(fitted(dtFloat64, backend), @[n], scalar(0), backend)
 
 proc empty*(n: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @[n], scalar(0), backend)
@@ -1247,7 +1253,7 @@ proc full*(shape: openArray[int]; fillValue: float; backend: Backend = defaultBa
   ## [[2.5, 2.5], [2.5, 2.5]] [7, 7, 7] [true, true]
   ## [7.0, 7.0, 7.0] true
   ## ```
-  result = filled(dtFloat64, @shape, scalar(fillValue), backend)
+  result = filled(fitted(dtFloat64, backend), @shape, scalar(fillValue), backend)
 
 proc full*(shape: openArray[int]; fillValue: float; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @shape, scalar(fillValue), backend)
@@ -1256,7 +1262,7 @@ proc full*(shape: openArray[int]; fillValue: float; like: Array): Array {.canFai
   result = filled(dtype(like), @shape, scalar(fillValue), backend(like))
 
 proc full*(shape: openArray[int]; fillValue: int; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtInt64, @shape, scalar(fillValue), backend)
+  result = filled(fitted(dtInt64, backend), @shape, scalar(fillValue), backend)
 
 proc full*(shape: openArray[int]; fillValue: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @shape, scalar(fillValue), backend)
@@ -1265,7 +1271,7 @@ proc full*(shape: openArray[int]; fillValue: int; like: Array): Array {.canFail.
   result = filled(dtype(like), @shape, scalar(fillValue), backend(like))
 
 proc full*(shape: openArray[int]; fillValue: Complex[float]; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = filled(dtComplex128, @shape, scalar(fillValue), backend)
+  result = filled(fitted(dtComplex128, backend), @shape, scalar(fillValue), backend)
 
 proc full*(shape: openArray[int]; fillValue: Complex[float]; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = filled(dtype, @shape, scalar(fillValue), backend)
@@ -1367,21 +1373,7 @@ proc floatSteps(start, step: float; n: int): seq[float] =
 when not defined(nimony):
   {.pop.}
 
-proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: Backend = defaultBackend): Array {.canFail.} =
-  ## Evenly spaced numbers from `start` up to `stop`, which is left out, as Python's `range`:
-  ## the standard's `arange`. With one number, from 0 up to it. Whole numbers give `int64`,
-  ## floats `float64`. With floats the length is the ceiling of `(stop - start) / step`, and
-  ## each element is `start + k * step`, where the step is the one the first two elements
-  ## have (NumPy's rule): `linspace` is the safer way to a given number of floats.
-  ##
-  ## ```nim
-  ## echo arange(5), " ", arange(2, 11, 3), " ", arange(5, 0, -1)
-  ## echo arange(0.0, 1.0, 0.25)
-  ## ```
-  ## ```text
-  ## [0, 1, 2, 3, 4] [2, 5, 8] [5, 4, 3, 2, 1]
-  ## [0.0, 0.25, 0.5, 0.75]
-  ## ```
+proc wholeRange(start, stop, step: int; dtype: DType; backend: Backend): Array {.canFail.} =
   if step == 0: fail("arange with a step of 0")
   var n = 0
   if step > 0 and stop > start: n = (stop - start + step - 1) div step
@@ -1406,11 +1398,35 @@ proc arange*(start, stop: int; step: int = 1; dtype: DType = dtInt64; backend: B
     k = k + 1
   result = asarray(v, backend)
 
+proc arange*(start, stop: int; step: int = 1; backend: Backend = defaultBackend): Array {.canFail.} =
+  ## Evenly spaced numbers from `start` up to `stop`, which is left out, as Python's `range`:
+  ## the standard's `arange`. With one number, from 0 up to it. Whole numbers give `int64`,
+  ## floats `float64`. With floats the length is the ceiling of `(stop - start) / step`, and
+  ## each element is `start + k * step`, where the step is the one the first two elements
+  ## have (NumPy's rule): `linspace` is the safer way to a given number of floats.
+  ##
+  ## ```nim
+  ## echo arange(5), " ", arange(2, 11, 3), " ", arange(5, 0, -1)
+  ## echo arange(0.0, 1.0, 0.25)
+  ## ```
+  ## ```text
+  ## [0, 1, 2, 3, 4] [2, 5, 8] [5, 4, 3, 2, 1]
+  ## [0.0, 0.25, 0.5, 0.75]
+  ## ```
+  let d = fitted(dtInt64, backend)
+  if d != dtInt64:                          # the ends are the farthest numbers of it
+    discard fit(scalar(start), d)
+    discard fit(scalar(stop), d)
+  result = wholeRange(start, stop, step, d, backend)
+
+proc arange*(start, stop: int; step: int = 1; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = wholeRange(start, stop, step, dtype, backend)
+
 proc arange*(start, stop: int; step: int = 1; like: Array): Array {.canFail.} =
   result = arange(start, stop, step, dtype(like), backend(like))
 
 proc arange*(stop: int; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = arange(0, stop, 1, dtInt64, backend)
+  result = arange(0, stop, 1, backend)
 
 proc arange*(stop: int; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = arange(0, stop, 1, dtype, backend)
@@ -1418,9 +1434,9 @@ proc arange*(stop: int; dtype: DType; backend: Backend = defaultBackend): Array 
 proc arange*(stop: int; like: Array): Array {.canFail.} =
   result = arange(0, stop, 1, dtype(like), backend(like))
 
-proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; backend: Backend = defaultBackend): Array {.canFail.} =
+proc floatRange(start, stop, step: float; dtype: DType; backend: Backend): Array {.canFail.} =
   if step == 0.0: fail("arange with a step of 0")
-  if isComplex(dtype): return astype(arange(start, stop, step, realDType(dtype), backend), dtype)
+  if isComplex(dtype): return astype(floatRange(start, stop, step, realDType(dtype), backend), dtype)
   if kind(dtype) != dkFloat: fail("arange of floats into " & name(dtype) & ": give whole numbers")
   let count = ceil((stop - start) / step)
   var n = 0
@@ -1446,11 +1462,17 @@ proc arange*(start, stop: float; step: float = 1.0; dtype: DType = dtFloat64; ba
   if n > 1: v.f[1] = second
   result = asarray(v, backend)
 
+proc arange*(start, stop: float; step: float = 1.0; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = floatRange(start, stop, step, fitted(dtFloat64, backend), backend)
+
+proc arange*(start, stop: float; step: float = 1.0; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = floatRange(start, stop, step, dtype, backend)
+
 proc arange*(start, stop: float; step: float = 1.0; like: Array): Array {.canFail.} =
   result = arange(start, stop, step, dtype(like), backend(like))
 
 proc arange*(stop: float; backend: Backend = defaultBackend): Array {.canFail.} =
-  result = arange(0.0, stop, 1.0, dtFloat64, backend)
+  result = arange(0.0, stop, 1.0, backend)
 
 proc arange*(stop: float; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = arange(0.0, stop, 1.0, dtype, backend)
@@ -1458,22 +1480,9 @@ proc arange*(stop: float; dtype: DType; backend: Backend = defaultBackend): Arra
 proc arange*(stop: float; like: Array): Array {.canFail.} =
   result = arange(0.0, stop, 1.0, dtype(like), backend(like))
 
-proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType = dtFloat64;
-               backend: Backend = defaultBackend): Array {.canFail.} =
-  ## `num` evenly spaced numbers from `start` to `stop`, both included: the standard's
-  ## `linspace`. With `endpoint = false` the last one is left out, and the step is
-  ## `(stop - start) / num`. The last element is exactly `stop`.
-  ##
-  ## ```nim
-  ## echo linspace(0.0, 1.0, 5)
-  ## echo linspace(0.0, 1.0, 5, endpoint = false)
-  ## ```
-  ## ```text
-  ## [0.0, 0.25, 0.5, 0.75, 1.0]
-  ## [0.0, 0.2, 0.4, 0.6000000000000001, 0.8]
-  ## ```
+proc evenly(start, stop: float; num: int; endpoint: bool; dtype: DType; backend: Backend): Array {.canFail.} =
   if num < 0: fail("linspace of " & $num & " numbers")
-  if isComplex(dtype): return astype(linspace(start, stop, num, endpoint, realDType(dtype), backend), dtype)
+  if isComplex(dtype): return astype(evenly(start, stop, num, endpoint, realDType(dtype), backend), dtype)
   if dtype == dtBool: fail("linspace into " & name(dtype) & " is not here")
   let parts = (if endpoint: num - 1 else: num)
   let delta = stop - start
@@ -1502,11 +1511,36 @@ proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType
     k = k + 1
   result = asarray(v, backend)
 
+proc linspace*(start, stop: float; num: int; endpoint: bool = true; backend: Backend = defaultBackend): Array {.canFail.} =
+  ## `num` evenly spaced numbers from `start` to `stop`, both included: the standard's
+  ## `linspace`. With `endpoint = false` the last one is left out, and the step is
+  ## `(stop - start) / num`. The last element is exactly `stop`.
+  ##
+  ## ```nim
+  ## echo linspace(0.0, 1.0, 5)
+  ## echo linspace(0.0, 1.0, 5, endpoint = false)
+  ## ```
+  ## ```text
+  ## [0.0, 0.25, 0.5, 0.75, 1.0]
+  ## [0.0, 0.2, 0.4, 0.6000000000000001, 0.8]
+  ## ```
+  result = evenly(start, stop, num, endpoint, fitted(dtFloat64, backend), backend)
+
+proc linspace*(start, stop: float; num: int; endpoint: bool = true; dtype: DType;
+               backend: Backend = defaultBackend): Array {.canFail.} =
+  result = evenly(start, stop, num, endpoint, dtype, backend)
+
 proc linspace*(start, stop: float; num: int; endpoint: bool = true; like: Array): Array {.canFail.} =
   result = linspace(start, stop, num, endpoint, dtype(like), backend(like))
 
-proc eye*(nRows: int; nCols: int = unset; k: int = 0; dtype: DType = dtFloat64;
-          backend: Backend = defaultBackend): Array {.canFail.} =
+proc diagonalOfOnes(nRows, nCols, k: int; dtype: DType; backend: Backend): Array {.canFail.} =
+  let columns = (if nCols == unset: nRows else: nCols)
+  if nRows < 0 or columns < 0: fail("eye of " & $nRows & " rows and " & $columns & " columns")
+  # row r has its one in the column r + k
+  let ones = reshape(arange(k, k + nRows, backend = backend), @[nRows, 1])
+  result = astype(equal(ones, arange(columns, backend = backend)), dtype)
+
+proc eye*(nRows: int; nCols: int = unset; k: int = 0; backend: Backend = defaultBackend): Array {.canFail.} =
   ## A table of zeros with ones on a diagonal: the identity matrix, when it is square. The
   ## standard's `eye`. With `k` the diagonal is moved: up and to the right by `k`, down when it
   ## is negative.
@@ -1519,11 +1553,10 @@ proc eye*(nRows: int; nCols: int = unset; k: int = 0; dtype: DType = dtFloat64;
   ## [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
   ## [[0, 1, 0, 0], [0, 0, 1, 0]]
   ## ```
-  let columns = (if nCols == unset: nRows else: nCols)
-  if nRows < 0 or columns < 0: fail("eye of " & $nRows & " rows and " & $columns & " columns")
-  # row r has its one in the column r + k
-  let ones = reshape(arange(k, k + nRows, backend = backend), @[nRows, 1])
-  result = astype(equal(ones, arange(columns, backend = backend)), dtype)
+  result = diagonalOfOnes(nRows, nCols, k, fitted(dtFloat64, backend), backend)
+
+proc eye*(nRows: int; nCols: int = unset; k: int = 0; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
+  result = diagonalOfOnes(nRows, nCols, k, dtype, backend)
 
 proc eye*(nRows: int; nCols: int = unset; k: int = 0; like: Array): Array {.canFail.} =
   result = eye(nRows, nCols, k, dtype(like), backend(like))
@@ -2178,13 +2211,14 @@ proc countAlong(x: Array; axes: seq[int]): int {.canFail.} =
 proc meanOf(x: Array; axes: seq[int]; keepdims: bool): Array {.canFail.} =
   ## The sum over the axes, divided by how many elements each sum added.
   var y = x
-  if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, dtFloat64, copy = false)
+  if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, fitted(dtFloat64, backend(x)), copy = false)
   let count = countAlong(x, axes)
   let total = reduce(rSum, y, axes, keepdims)
   if dtype(y) == dtComplex64:
     # NumPy divides by a 64-bit integer, so in complex128
-    let wide = astype(total, dtComplex128)
-    return astype(divide(wide, filled(dtComplex128, @[], scalar(float(count)), backend(x))), dtComplex64)
+    let kept = fitted(dtComplex128, backend(x))
+    let wide = astype(total, kept)
+    return astype(divide(wide, filled(kept, @[], scalar(float(count)), backend(x))), dtComplex64)
   result = divide(total, filled(dtype(y), @[], scalar(float(count)), backend(x)))
 
 proc mean*(x: Array; keepdims: bool = false): Array {.canFail.} =
@@ -2212,7 +2246,7 @@ proc varianceOf(x: Array; axes: seq[int]; correction: float; keepdims: bool): Ar
   ## The sum of the squares of what is left when the mean is taken away, divided by how many
   ## elements there are less the correction (by zero when the correction is larger).
   var y = x
-  if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, dtFloat64, copy = false)
+  if not isRealFloat(dtype(x)) and not isComplex(dtype(x)): y = astype(x, fitted(dtFloat64, backend(x)), copy = false)
   let d = subtract(y, meanOf(y, axes, true))
   # of a complex number the square of the distance from the mean, which is a real number
   let squares = (if isComplex(dtype(y)): add(square(real(d)), square(imag(d))) else: multiply(d, d))
@@ -2373,7 +2407,7 @@ proc concat*(arrays: openArray[Array]; axis: int = 0): Array {.canFail.} =
   if arrays.len == 0: fail("concat of no array")
   var dtypes: seq[DType] = @[]
   for a in arrays: dtypes.add dtype(a)
-  let t = resultType(dtypes)
+  let t = fitted(resultType(dtypes), backend(arrays[0]))
   var parts: seq[Array] = @[]
   for a in arrays: parts.add astype(a, t, copy = false)
   result = join(parts, axis)
@@ -2484,7 +2518,7 @@ proc repeat*(x: Array; repeats: int): Array {.canFail.} =
 proc repeat*(x: Array; repeats: Array; axis: int): Array {.canFail.} =
   let ax = axisIndex(axis, shape(x).len)
   let at = repeatedIndices(toInts(repeats), shape(x)[ax])
-  result = take(x, asarray(valuesOf(at), backend(x)), ax)
+  result = take(x, positionsOn(at, backend(x)), ax)
 
 proc repeat*(x: Array; repeats: Array): Array {.canFail.} =
   result = repeat(reshape(x, @[-1]), repeats, 0)
@@ -2580,10 +2614,10 @@ proc take*(x: Array; indices: Array): Array {.canFail.} =
   result = take(reshape(x, @[-1]), indices, 0)
 
 proc take*(x: Array; indices: openArray[int]): Array {.canFail.} =
-  result = take(reshape(x, @[-1]), asarray(valuesOf(@indices), backend(x)), 0)
+  result = take(reshape(x, @[-1]), positionsOn(@indices, backend(x)), 0)
 
 proc take*(x: Array; indices: openArray[int]; axis: int): Array {.canFail.} =
-  result = take(x, asarray(valuesOf(@indices), backend(x)), axis)
+  result = take(x, positionsOn(@indices, backend(x)), axis)
 
 proc alongOnly(axis, n, axes: int): seq[int] =
   ## The shape of a row of `n` along one of so many axes: 1 along the others.
@@ -2595,7 +2629,7 @@ proc alongOnly(axis, n, axes: int): seq[int] =
 
 proc stepsOf(n, step: int; on: Backend): Array {.canFail.} =
   ## 0, step, 2 * step, ...: `n` of them. A step of 0 is that of an array with no items.
-  if step == 0: result = filled(dtInt64, @[n], scalar(0), on)
+  if step == 0: result = filled(fitted(dtInt64, on), @[n], scalar(0), on)
   else: result = arange(0, n * step, step, backend = on)
 
 proc takeAlongAxis*(x, indices: Array; axis: int = -1): Array {.canFail.} =
@@ -2705,7 +2739,7 @@ proc searchsorted*(x1, x2: Array; side: string = "left"): Array {.canFail.} =
   let d2 = dtype(x2)
   if d1 == d2: result = search(x1, x2, side == "right")
   else:
-    let t = resultType(d1, d2)
+    let t = fitted(resultType(d1, d2), backend(x1))
     result = search(astype(x1, t, copy = false), astype(x2, t, copy = false), side == "right")
 
 proc searchsorted*(x1, x2, sorter: Array; side: string = "left"): Array {.canFail.} =
@@ -2782,9 +2816,9 @@ proc grouped(flat: Array): Grouped {.canFail.} =
 proc inverseOf(g: Grouped): Array {.canFail.} =
   ## Which value each element is: known in the sorted order, then put back where each came from.
   let on = backend(g.order)
-  let label = subtract(cumulativeSum(astype(g.first, dtInt64)), filled(dtInt64, @[], scalar(1), on))
+  let label = subtract(cumulativeSum(astype(g.first, fitted(dtInt64, on))), filled(fitted(dtInt64, on), @[], scalar(1), on))
   if has(on, capIndexed):
-    result = filled(dtInt64, shape(label), scalar(0), on)
+    result = filled(fitted(dtInt64, on), shape(label), scalar(0), on)
     scatter(result, g.order, 0, 1, label)
   else: result = take(label, argsort(g.order), 0)       # sorting an order gives its inverse
 
@@ -2849,14 +2883,14 @@ proc isin*(x1, x2: Array; invert: bool = false): Array {.canFail.} =
   ## ```text
   ## [false, true, false, true, true] [true, false, true, false, false]
   ## ```
-  let t = resultType(dtype(x1), dtype(x2))
   let on = backend(x1)
+  let t = fitted(resultType(dtype(x1), dtype(x2)), on)
   if size(x2) == 0: result = filled(dtBool, shape(x1), scalar(invert), on)
   else:
     let a = astype(x1, t, copy = false)
     let pool = sort(reshape(astype(x2, t, copy = false), @[-1]))
     # where each would go among the sorted ones: if it is there at all, it is there
-    let last = filled(dtInt64, @[], scalar(size(x2) - 1), on)
+    let last = filled(fitted(dtInt64, on), @[], scalar(size(x2) - 1), on)
     let at = minimum(search(pool, a, false), last)
     result = equal(take(pool, at, 0), a)
     if invert: result = logicalNot(result)
@@ -2882,7 +2916,7 @@ proc matmul*(x1, x2: Array): Array {.canFail.} =
   let d2 = dtype(x2)
   if d1 == d2: result = matrixProduct(x1, x2)
   else:
-    let t = resultType(d1, d2)
+    let t = fitted(resultType(d1, d2), backend(x1))
     result = matrixProduct(astype(x1, t, copy = false), astype(x2, t, copy = false))
 
 proc contracted(x1, x2: Array; axes1, axes2: openArray[int]): Array {.canFail.} =

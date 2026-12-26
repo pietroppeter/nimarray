@@ -58,8 +58,8 @@ Every choice that a later session could reasonably make another way is written d
 and dated: the context, the decision, what follows from it. They are grouped by what they are
 about. A record is *accepted* when Pietro decided it in his own words, and *proposed* until
 then; a record on `main` is not rewritten: a new one replaces it. The reasoning at length is in
-the [devlog](../devlog/). Records up to 0112 were written when the library was called nimarray, and keep that
-name ([0113](#0113-nimarray-is-renamed-narry)).
+the [devlog](../devlog/). Records up to 0112 were written when the library was called nimarray: the name
+changed in them too, and nothing else ([0113](#0113-nimarray-is-renamed-narry)).
 """
 
 let all = records()

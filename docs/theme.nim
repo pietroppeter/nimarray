@@ -320,7 +320,7 @@ pre.drawn + figure.diagram { margin-top: -.6rem; }
 main { counter-reset: section; }
 h2.numbered { counter-increment: section; counter-reset: part; }
 h3.numbered { counter-increment: part; }
-h2.numbered::before { content: counter(section) "\2002"; color: var(--muted); width: auto; height: auto; margin: 0; background: none; -webkit-mask: none; mask: none; vertical-align: baseline; }
+h2.numbered .num::before { content: counter(section) "\2002"; color: var(--muted); }   /* after the three tiles */
 h3.numbered::before { content: counter(section) "." counter(part) "\2002"; color: var(--muted); }
 
 /* notes and cards: a sheet set apart, with square corners, tinted with the colour of its kind */

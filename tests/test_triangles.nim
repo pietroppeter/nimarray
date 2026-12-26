@@ -2,6 +2,7 @@
 ## version of examples/scipy/linalg.nim on tables large enough to be cut in blocks.
 import std/assertions
 import narry
+import narry/defaults
 import ../tools/referee
 import ../reference/scipy/linalg as theirs
 from ../examples/scipy/linalg as plain import nil
@@ -28,6 +29,7 @@ proc testCases(backend: Backend) {.raises: ArrayError.} =
   let file = parseReference(linalgCases)
   var seen = 0
   for c in file.cases:
+    if not heldBy(c, backend): continue
     if c.function == "solveTriangular":
       let a = given(c, "a", backend)
       let b = given(c, "b", backend)
@@ -39,7 +41,7 @@ proc testCases(backend: Backend) {.raises: ArrayError.} =
     elif c.function == "choSolve":
       near(c, choSolve(given(c, "c", backend), given(c, "b", backend), upper = not said(c, "lower")), backend)
       seen = seen + 1
-  assert seen > 20
+  assert seen > 20 or not held(dtFloat64, backend)
 
 proc apart(x, y: Array): float {.raises: ArrayError.} = toFloat(max(abs(x - y))) / toFloat(max(abs(y)))
 
@@ -89,9 +91,10 @@ proc testManners(backend: Backend) {.raises: ArrayError.} =
 proc main() {.raises: ArrayError.} =
   for backend in Backend:
     testCases(backend)
+    testManners(backend)
+    if not held(dtFloat64, backend): continue          # what follows asks for more digits than 32 bits have
     testBlocks(backend)
     testStacks(backend)
-    testManners(backend)
 
 try: main()
 except ArrayError as e:

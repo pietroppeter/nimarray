@@ -2,7 +2,7 @@
 ## `maximum(0, x)`, `where(x < 0, 0, x)`. The standard allows a number in each of them, and the number takes
 ## the dtype it takes beside an operator: the array's own, `float64` for a float beside whole numbers
 ## or bools, `int64` for a whole number beside bools.
-import dtypes, scalars, complexnumbers, ops, backend, functions, beside
+import dtypes, scalars, complexnumbers, ops, backend, functions, beside, defaults
 import compat/failing
 include compat/canfail
 
@@ -176,7 +176,7 @@ proc pow*(x1: Array; x2: float): Array {.canFail.} =
   ## ```
   if isComplex(dtype(x1)): result = pow(x1, beside(x1, x2))
   elif holdsFloats(x1): result = powerOf(x1, x2)
-  else: result = powerOf(astype(x1, dtFloat64), x2)
+  else: result = powerOf(astype(x1, fitted(dtFloat64, backend(x1))), x2)
 
 proc pow*(x1: Array; x2: int): Array {.canFail.} =
   if holdsFloats(x1): result = pow(x1, float(x2))
@@ -730,10 +730,10 @@ proc clip*(x: Array; min: Array; max: int = high(int)): Array {.canFail.} =
 
 proc clip*(x: Array; min: float; max: Array): Array {.canFail.} =
   # both arrays decide the dtype before the number does: a float beside whole numbers alone is a float64
-  result = minimum(maximum(astype(x, resultType(dtype(x), dtype(max)), copy = false), min), max)
+  result = minimum(maximum(astype(x, fitted(resultType(dtype(x), dtype(max)), backend(x)), copy = false), min), max)
 
 proc clip*(x: Array; min: int = low(int); max: Array): Array {.canFail.} =
-  result = astype(x, resultType(dtype(x), dtype(max)), copy = false)
+  result = astype(x, fitted(resultType(dtype(x), dtype(max)), backend(x)), copy = false)
   if min != low(int): result = maximum(result, min)
   result = minimum(result, max)
 

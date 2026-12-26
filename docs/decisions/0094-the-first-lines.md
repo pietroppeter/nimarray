@@ -20,7 +20,7 @@ while few programs exist. The post *The first lines a user types* shows each bef
 3. **`like = x` makes a new array to use with `x`**: with its dtype, on its backend. It is there wherever an array is made from nothing: `asarray`, `zeros`, `ones`, `empty`, `full`, `arange`, `linspace`, `eye`.
 4. **A plain number is not turned into an array by itself.** A function that wants an array is given `asarray(0.5, like = x)`. A converter would make a `float64` of it, whatever stands beside it.
 5. **An argument that may be left out has no value of ours.** One such argument is a second overload, as `diff` has. For several, Nim has `Option` (not for arrays on Nimony at the pin), or the program picks a value, as the example `elementwise.nim` does.
-6. **A program for Nimony includes nothing of ours.** `{.raises: ArrayError.}` on a procedure is enough on both compilers, also with `-d:nimarrayStop`. The examples are written so.
+6. **A program for Nimony includes nothing of ours.** `{.raises: ArrayError.}` on a procedure is enough on both compilers, also with `-d:narryStop`. The examples are written so.
 7. **A list takes the dtype it is asked for, or fails.** `asarray([1, 2], dtFloat32)` works, and did not. `asarray([1, 300], dtInt8)` fails, as in NumPy 2 and as one number did; it wrapped around to 44.
 
 Pietro accepted it as built on 25 December 2026, the option recommended to him, among `like` for the backend alone, another word, and brackets without `like`.
@@ -30,4 +30,4 @@ Pietro accepted it as built on 25 December 2026, the option recommended to him, 
 - Programs written for 0.1 compile as they are. Only the second half of point 7 changes an answer, into an error.
 - `like` on whole numbers gives whole numbers: `zeros(3, like = labels)` counts, and `asarray(0.5, like = labels)` fails. Positions want `backend(x)`, not `like`.
 - The requests to a backend (`reduce`, `filled`, `emptyValues`) keep taking a seq: a program seldom calls them.
-- On Nimony, a list in brackets beside a named argument stops the compiler unless the last overload of a name has every argument: `src/nimarray/compat/lastnames.nim` adds one that nobody can call.
+- On Nimony, a list in brackets beside a named argument stops the compiler unless the last overload of a name has every argument: `src/narry/compat/lastnames.nim` adds one that nobody can call.

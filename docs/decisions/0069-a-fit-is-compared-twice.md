@@ -13,7 +13,7 @@ at its default tolerance, stops between 0.0002 and 0.2 from the lowest point of 
 stopped, or close to where it was going. Decision 0009, on the tolerance of one function, does not say.
 
 The post measured that the first is much stricter than it looks. An L-BFGS in the textbook's form that copies
-SciPy's choices takes SciPy's steps: with nimarray, on three targets, it ends within 3e-12 of scikit-learn's coefficients.
+SciPy's choices takes SciPy's steps: with narry, on three targets, it ends within 3e-12 of scikit-learn's coefficients.
 
 ## Decision
 

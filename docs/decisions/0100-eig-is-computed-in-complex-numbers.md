@@ -15,7 +15,7 @@ the longer of the two, and the second code to keep right.
 
 ## Decision
 
-- **One solver, in complex numbers** (`src/nimarray/schur.nim`): mirrors to an almost triangular table, the QR walk with Wilkinson's shift, the vectors of the
+- **One solver, in complex numbers** (`src/narry/schur.nim`): mirrors to an almost triangular table, the QR walk with Wilkinson's shift, the vectors of the
   triangle. A real table goes through it as a complex one.
 - **The dust of a real table is swept.** An eigenvalue of a real table whose imaginary part is at most 4 roundings of the table's size (times its side) is real: the
   imaginary part is set to zero, and so are the imaginary parts of its vector. The judge allows 30 roundings; this uses at most 4 of them.

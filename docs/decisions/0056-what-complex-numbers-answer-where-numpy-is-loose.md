@@ -24,7 +24,7 @@ Proposed by the thread that built the step.
 **Pietro's answer**, 25 December 2026, asked about this record and five others with the case against each: "Yes to all" of them but 0048.
 
 - **The `unique` functions, `isin` and `searchsorted` fail on complex numbers**, as `sort` does. What they
-  answer would show an order that nimarray says there is not.
+  answer would show an order that narry says there is not.
 - **The functions of a `complex64` are computed once, with 64 bits**, and rounded at the end. The arithmetic is
   not: it rounds at each operation, as C does with `float`, because there NumPy's bits are the same
   on every machine.
@@ -36,6 +36,6 @@ Proposed by the thread that built the step.
 - The coverage map says so on the rows of the `unique` functions. To give them to complex numbers later,
   equality is enough: count by comparing, or sort by the parts and say that the order means nothing.
 - A `complex64` function costs what a `complex128` one does.
-- The refusals are written once, in `refusal` and `castRefusal` (`src/nimarray/ops.nim`), and decided once,
+- The refusals are written once, in `refusal` and `castRefusal` (`src/narry/ops.nim`), and decided once,
   in `supports`. If NumPy's order is wanted one day, `supports` says yes and the kernels
   need a comparison.

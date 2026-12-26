@@ -7,7 +7,7 @@ date: 2026-12-25
 
 ## Context
 
-nimarray keeps what another project lacks (decision 0006): workarounds for Nim 2 and Nimony, blocks for the
+narry keeps what another project lacks (decision 0006): workarounds for Nim 2 and Nimony, blocks for the
 pages that belong in nimib, a review mode with copies in five repositories. Three files of `src/` said where they should go. The rest was
 in posts, in the page *Nim 2 and Nimony* and in chats.
 

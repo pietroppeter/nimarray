@@ -316,7 +316,7 @@ nbText: &"""
 ## What this changes for narry
 
 1. **Nothing in the interface.** A dtype and a backend that are values were chosen for the person who writes the program, and they stay. ulab shows that such an array is useful on a small device.
-2. **The dtypes a program needs could be a list it gives when it is built,** as the backends already are (`-d:narryBackends`, decision [0037](../../decisions/#0037-the-set-of-backends-is-closed-when-a-program-is-built-not-when-nimarray-is-written)). With `float32` alone the
+2. **The dtypes a program needs could be a list it gives when it is built,** as the backends already are (`-d:narryBackends`, decision [0037](../../decisions/#0037-the-set-of-backends-is-closed-when-a-program-is-built-not-when-narry-is-written)). With `float32` alone the
    program loses {kb(ours - oursFloat32)} of its {kb(ours)} KB. A list of operations is the next step after that one, and ulab and ExecuTorch show that both are used.
 3. **A backend for small devices would be small in what it answers.** A backend may say which capabilities it has, so one with two dtypes and few requests fits the interface as it is. Its loops could be Arm's, as TensorFlow
    Lite Micro does. That is the principle Pietro described today: ours are minimal, and the interface reaches the stronger ones.

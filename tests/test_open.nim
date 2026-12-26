@@ -1,6 +1,6 @@
 ## The set of backends is open when a program is built (decision 0037): a backend's own array
 ## in and out of an `Array`, and, when the tests are built with the backend of tests/outside
-## (`--path:tests/outside -d:narryBackends=tally`), that backend beside the library's own.
+## (`--path:tests/outside -d:narryBackends=tally,half`), that backend beside the library's own.
 import std/assertions
 import narry
 import narry/compat/cpubackend
@@ -20,7 +20,7 @@ proc main() {.canFail.} =
   var count = 0
   for backend in Backend: count = count + 1
   when declared(bkTally):
-    assert count == 3 and ord(bkTally) == 2 and name(bkTally) == "tally"
+    assert count >= 3 and ord(bkTally) == 2 and name(bkTally) == "tally"
     assert has(bkTally, capIndexed) and has(bkTally, capViews) and has(bkTally, capMultiplied)
     let t = asarray(@[1.0, 2.0, 3.0], dtFloat64, bkTally)
     assert backend(t) == bkTally and backend(t + t) == bkTally and $(t + t) == "[2.0, 4.0, 6.0]"

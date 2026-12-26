@@ -3,6 +3,7 @@
 ## roundings times how much it moves when the numbers given move.
 import std/assertions
 import narry except solveTriangular, choSolve
+import narry/defaults
 import ../tools/referee
 import ../reference/scipy/linalg as theirs
 import ../examples/scipy/linalg
@@ -93,6 +94,7 @@ proc testManners(backend: Backend) {.raises: ArrayError.} =
 
 proc main() {.raises: ArrayError.} =
   for backend in Backend:
+    if not held(dtFloat64, backend): continue            # tests/test_half_the_digits.nim has the examples in float32
     testCases(backend)
     testManners(backend)
 

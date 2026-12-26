@@ -75,11 +75,12 @@ jobs:
         run: nim r --hints:off tools/apidoc.nim --check
 
       # decision 0037: a program adds a backend when it is built. The same tests, and so the
-      # conformance test, with the backend of tests/outside beside the library's own
-      - name: Tests with a backend from outside, on Nim and on JavaScript
+      # conformance test, with the backends of tests/outside beside the library's own: `tally`, which can do
+      # all the CPU backend can, and `half`, which has no number of 64 bits (decision 0115)
+      - name: Tests with two backends from outside, on Nim and on JavaScript
         if: matrix.part == 'variants'
         run: |
-          outside="--path:tests/outside -d:narryBackends=tally"
+          outside="--path:tests/outside -d:narryBackends=tally,half"
           nim js -d:nodejs --nimcache:nimcache/js-outside $outside -r tests/all.nim > js.log 2>&1 & js=$!
           nim r $outside tests/all.nim
           wait $js || { cat js.log; exit 1; }
@@ -150,9 +151,9 @@ jobs:
         run: NIMONY_FLAGS=-d:narryStop sh tools/nimonytest.sh
 
       # decision 0037, on Nimony: the macro that writes the branches is another program there
-      - name: Tests on Nimony, with a backend from outside
+      - name: Tests on Nimony, with two backends from outside
         if: matrix.part == 'variants'
-        run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:narryBackends=tally" sh tools/nimonytest.sh
+        run: NIMONY_FLAGS="--path:$PWD/tests/outside -d:narryBackends=tally,half" sh tools/nimonytest.sh
 
       # decisions 0003 and 0087: one library built by Nim 2, linked into a Nimony program
       - name: Tests on Nimony, with the library

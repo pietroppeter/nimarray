@@ -1,0 +1,28 @@
+# What tests/test_half_the_digits.nim printed for the nine fits of the backend cpu in float32, built with -d:showUlps (26 December 2026)
+two-classes 7 steps, scikit-learn 7, the slope is small
+two-classes coef: 4.356814384458372e-8
+two-classes probabilities: 6.265255898111903e-8
+no-intercept 4 steps, scikit-learn 4, the slope is small
+no-intercept coef: 4.7134829273406234e-8
+no-intercept probabilities: 7.324328364582215e-8
+weak-penalty 7 steps, scikit-learn 7, the slope is small
+weak-penalty coef: 4.2594187034993936e-8
+weak-penalty probabilities: 6.116001839937994e-8
+strong-penalty 7 steps, scikit-learn 7, the function stands still
+strong-penalty coef: 0.0005604748555533598
+strong-penalty probabilities: 0.000056260044252465726
+no-penalty 4 steps, scikit-learn 4, the slope is small
+no-penalty coef: 0.00000013956733150262864
+no-penalty probabilities: 6.771016150769404e-8
+uneven-columns 26 steps, scikit-learn 45, the function stands still
+uneven-columns coef: 0.10210151998569961
+uneven-columns probabilities: 0.0004045234566283707
+three-classes 8 steps, scikit-learn 8, the slope is small
+three-classes coef: 0.00000012831898662903327
+three-classes probabilities: 6.04969424542799e-8
+three-classes-no-intercept 7 steps, scikit-learn 7, the slope is small
+three-classes-no-intercept coef: 8.094594729139885e-8
+three-classes-no-intercept probabilities: 7.918325324871072e-8
+three-steps 3 steps, scikit-learn 3, out of steps
+three-steps coef: 0.00000025926729334452217
+three-steps probabilities: 0.00000018762355010774595

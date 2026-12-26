@@ -5,6 +5,7 @@
 import std/assertions
 when defined(nimony): import std/syncio
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -23,6 +24,7 @@ proc numbers() =
 
 proc arrays() {.canFail.} =
   for backend in Backend:
+    if not held(dtComplex128, backend): continue
     let z = asarray(@[1 + 2'j, 3 - 4'j, 0.5'j], backend = backend)
     assert dtype(z) == dtComplex128 and backend(z) == backend and shape(z) == @[3]
     assert $z == "[1.0+2.0j, 3.0-4.0j, 0.0+0.5j]"
@@ -50,6 +52,7 @@ proc arrays() {.canFail.} =
 
 proc refused() {.canFail.} =
   for backend in Backend:
+    if not held(dtComplex128, backend): continue
     let z = asarray(@[1 + 2'j, 3 - 4'j], backend = backend)
     let mask = z == z
     # complex numbers have no order (decision 0052)

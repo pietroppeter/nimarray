@@ -3,6 +3,7 @@
 ## for new rows, what it refuses, and rows so far away that a probability is too small for a float.
 import std/assertions
 import narry
+import narry/defaults
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression as theirs
 import ../examples/scikit_learn/logistic_regression
@@ -89,6 +90,7 @@ proc testManners(backend: Backend) {.raises: ArrayError.} =
 
 proc main() {.raises: ArrayError.} =
   for backend in Backend:
+    if not held(dtFloat64, backend): continue            # tests/test_half_the_digits.nim has the examples in float32
     testFits(backend)
     testManners(backend)
 

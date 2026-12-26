@@ -76,7 +76,7 @@
   },
   {
    "when": "2026-12-25T10:41:36+00:00",
-   "title": "nimarray 0.1.1",
+   "title": "narry 0.1.1",
    "pr": 188,
    "claim": false,
    "library": true,
@@ -108,7 +108,7 @@
   },
   {
    "when": "2026-12-25T14:33:58+00:00",
-   "title": "nimarray 0.1.2",
+   "title": "narry 0.1.2",
    "pr": 193,
    "claim": false,
    "library": true,
@@ -196,7 +196,7 @@
   },
   {
    "when": "2026-12-25T17:21:40+00:00",
-   "title": "Claim the side quest: nimarray on a Playdate",
+   "title": "Claim the side quest: narry on a Playdate",
    "pr": 204,
    "claim": true,
    "library": false,
@@ -292,7 +292,7 @@
   },
   {
    "when": "2026-12-25T18:26:59+00:00",
-   "title": "How small can nimarray get, and a snowflake with a crank",
+   "title": "How small can narry get, and a snowflake with a crank",
    "pr": 211,
    "claim": false,
    "library": false,
@@ -388,7 +388,7 @@
   },
   {
    "when": "2026-12-25T23:34:19+00:00",
-   "title": "The snowflake is nimarray's emoji: the pages' icon, the README's title, the home page's",
+   "title": "The snowflake is narry's emoji: the pages' icon, the README's title, the home page's",
    "pr": 228,
    "claim": false,
    "library": false,
@@ -460,7 +460,7 @@
   },
   {
    "when": "2026-12-26T04:25:16+00:00",
-   "title": "Claim: a GPU for nimarray, with Pietro's answer on phase 5",
+   "title": "Claim: a GPU for narry, with Pietro's answer on phase 5",
    "pr": 237,
    "claim": false,
    "library": false,
@@ -476,7 +476,7 @@
   },
   {
    "when": "2026-12-26T04:43:55+00:00",
-   "title": "A GPU for nimarray: what it is, and how to get one (research.20)",
+   "title": "A GPU for narry: what it is, and how to get one (research.20)",
    "pr": 238,
    "claim": false,
    "library": false,
@@ -580,7 +580,7 @@
   },
   {
    "when": "2026-12-26T05:34:08+00:00",
-   "title": "Install nimarray by name",
+   "title": "Install narry by name",
    "pr": 253,
    "claim": false,
    "library": false,
@@ -588,7 +588,7 @@
   },
   {
    "when": "2026-12-26T05:37:24+00:00",
-   "title": "A backend in WebAssembly: numpy-ts behind a nimarray array (side.19)",
+   "title": "A backend in WebAssembly: numpy-ts behind a narry array (side.19)",
    "pr": 255,
    "claim": false,
    "library": false,
@@ -628,7 +628,7 @@
   },
   {
    "when": "2026-12-26T05:52:44+00:00",
-   "title": "The numbers of a Mac's GPU in the post A GPU for nimarray",
+   "title": "The numbers of a Mac's GPU in the post A GPU for narry",
    "pr": 260,
    "claim": false,
    "library": false,

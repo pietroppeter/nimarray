@@ -1,0 +1,57 @@
+{
+ "about": "Categories as columns: full, sparse, or as positions; written by categories.py",
+ "tables": [
+  {
+   "name": "income",
+   "rows": 24420,
+   "categories": 8,
+   "columns": 102,
+   "filled": 0.0784313725490196,
+   "sparse_bytes": 2442004,
+   "full_bytes": 19926720,
+   "positions_bytes": 781440,
+   "sparse": {
+    "seconds": 0.057,
+    "auc": 0.8746
+   },
+   "full": {
+    "seconds": 0.116,
+    "auc": 0.8746
+   },
+   "target_encoded": {
+    "seconds": 0.042,
+    "auc": 0.8673
+   },
+   "trees_on_codes": {
+    "seconds": 0.266,
+    "auc": 0.8743
+   }
+  },
+  {
+   "name": "stays",
+   "rows": 76324,
+   "categories": 47,
+   "columns": 2731,
+   "filled": 0.01720981325521787,
+   "sparse_bytes": 43352036,
+   "full_bytes": 1667526752,
+   "positions_bytes": 14348912,
+   "sparse": {
+    "seconds": 1.367,
+    "auc": 0.6684
+   },
+   "full": {
+    "seconds": 51.78,
+    "auc": 0.6681
+   },
+   "target_encoded": {
+    "seconds": 0.562,
+    "auc": 0.6791
+   },
+   "trees_on_codes": {
+    "seconds": 1.123,
+    "auc": 0.6831
+   }
+  }
+ ]
+}

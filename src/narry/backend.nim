@@ -19,7 +19,7 @@
 ## passing. To add one from another package: the page *Backends*.
 import dtypes, values, scalars, ops, shapes, concepts
 import compat/[failing, handing]
-import dispatch
+import dispatch, defaults
 include compat/canfail
 export concepts.Capability
 
@@ -70,7 +70,7 @@ proc has*(b: Backend; c: Capability): bool =
   ## Whether the backend has the capability: ask before a call that would fail.
   ##
   ## ```nim
-  ## echo has(bkCpu, capIndexed), " ", has(bkTape, capIndexed)
+  ## echo has(bkCpu, capViews), " ", has(bkTape, capViews)
   ## ```
   ## ```text
   ## true false
@@ -127,6 +127,7 @@ proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## [1.0, 2.5]
   ## bkTape
   ## ```
+  checkHeld(v.dtype, backend)
   result = loadAt(v, backend)
 
 proc values*(a: Array): Values {.canFail.} =
@@ -248,6 +249,7 @@ proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## [1, 0, 255, 0]
   ## false true
   ## ```
+  checkHeld(to, backend(a))
   result = astypeAt(a, to, copy)
 
 # ---- Indexed
@@ -302,9 +304,8 @@ proc writeWhere*(a, mask, b: Array) {.canFail.} =
   ## Writes the numbers of `b` over those of `a` where the mask is true, in place: what
   ## `a[mask] = 0` asks for. `b` has `a`'s dtype, and it and the mask have shapes that broadcast
   ## to `a`'s. No shape depends on the numbers, so a backend that records can take it: `a` is
-  ## from then on `where(mask, b, a)`. Such a backend refuses to write into a part of another
-  ## array, and a part taken before the write fails when it is used, since it would show the
-  ## old numbers.
+  ## from then on `where(mask, b, a)`. A backend that cannot make a write into a part of an array seen by
+  ## that array refuses it.
   ##
   ## ```nim
   ## for backend in [bkCpu, bkTape]:
@@ -569,6 +570,7 @@ proc filled*(dtype: DType; shape: seq[int]; s: Scalar; backend: Backend = defaul
   ## ```text
   ## [[1.5, 1.5], [1.5, 1.5]]
   ## ```
+  checkHeld(dtype, backend)
   result = filledAt(dtype, shape, s, backend)
 
 proc select*(c, a, b: Array): Array {.canFail.} =

@@ -43,7 +43,7 @@ fails on a write. It cannot be switched back; to write, take a copy."
 ## Consequences
 
 - A caller that locks an array before handing it on can trust it: nothing the callee does can
-  unlock it. NumPy's owner can switch the flag back; nimarray's cannot. This is a wanted
+  unlock it. NumPy's owner can switch the flag back; narry's cannot. This is a wanted
   difference from NumPy.
 - A view made before the mark becomes read-only too, where NumPy's stays writable. Also wanted.
 - A backend that is not indexed has no writes, and answers `false` to `a.writeable`.

@@ -11,7 +11,6 @@
 ##   yes or no gives -1, and `narry_error` has the message.
 ## - **One call at a time** (as in nimaki, its decision 0026): a view and its array share a count of owners, which two
 ##   threads must not change at once. What only reads an array's shape takes no turn: an array never changes it.
-import std/locks
 import dtypes, values, scalars, ops, shapes, version
 import backends/cpu, backends/cpu/buffers
 import compat/numbers
@@ -23,8 +22,14 @@ type
 
 {.pragma: api, exportc, dynlib, cdecl.}
 
-var turnLock: Lock
-initLock turnLock
+when compileOption("threads"):
+  import std/locks
+  var turnLock: Lock
+  initLock turnLock
+else:                      # WebAssembly in a page: one thread, and no lock to take
+  var turnLock: bool
+  template acquire(lock: bool) = discard
+  template release(lock: bool) = discard
 
 var lastError {.threadvar.}: array[512, char]   # no string: a thread that Nim did not start would never free it
 
@@ -80,6 +85,11 @@ proc give(a: CpuArray): Handle =
 proc list(n: cint; p: Ints): seq[int] =
   result = newSeq[int](n)
   for k in 0 ..< int(n): result[k] = int(p[k])
+
+when sizeof(int) == 8:
+  template places(n: cint; p: Ints): untyped = toOpenArray(cast[ptr UncheckedArray[int]](p), 0, int(n) - 1)
+else:
+  template places(n: cint; p: Ints): untyped = list(n, p)
 
 proc put(s: seq[int]; p: Ints) =
   for k in 0 ..< s.len: p[k] = int64(s[k])
@@ -247,12 +257,12 @@ proc narry_select(c, a, b: Handle): Handle {.api.} =
 # ---- Indexed
 
 proc narry_item(a: Handle; count: cint; index: Ints; answer: ptr Scalar): cint {.api.} =
-  turn -1: answer[] = item(at a, toOpenArray(cast[ptr UncheckedArray[int]](index), 0, int(count) - 1))
+  turn -1: answer[] = item(at a, places(count, index))
 
 proc narry_set_item(a: Handle; count: cint; index: Ints; s: ptr Scalar): cint {.api.} =
   turn -1:
     var x = at a
-    setItem(x, toOpenArray(cast[ptr UncheckedArray[int]](index), 0, int(count) - 1), s[])
+    setItem(x, places(count, index), s[])
 
 proc narry_write(a, b: Handle): cint {.api.} =
   turn -1:

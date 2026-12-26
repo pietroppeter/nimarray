@@ -26,15 +26,15 @@ of an experiment: how much of SciPy and scikit-learn can be written in Nim.
 nbText: &"""
 ## Where it stands
 
-narry was nimarray until version {narryVersion}. Before its first release under the new name, install it from the repository:
+The last release is {narryVersion}. Until 0.1.2 the library was called nimarray.
 
 ```sh
-nimble install "https://github.com/pietroppeter/narry@#head"
+nimble install narry
 ```
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers
-and drawings. Linear algebra beyond products is still missing, and names and syntax can still change.
-[Its post](devlog/narry-0-1/) shows it with a snowflake, and the [user guide](guide/) is where to start.
+and drawings. Names and syntax can still change.
+The [user guide](guide/) is where to start.
 
 Each step below is a tile: grey when planned, purple while it is built, green when done.
 """

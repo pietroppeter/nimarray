@@ -4,6 +4,7 @@
 ## (tests/test_referee.nim), on every backend.
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -17,6 +18,7 @@ proc sameInts(a, b: seq[int]): bool =
 
 proc main() {.canFail.} =
   for backend in Backend:
+    if not held(dtInt8, backend): continue
     let table = asarray(@[@[3, 1, 2], @[6, 5, 4]], dtInt8, backend)
     let floats = asarray(@[@[0.5, 1.5], @[2.5, 3.5]], dtFloat32, backend)
 
