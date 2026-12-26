@@ -2,10 +2,11 @@
 ## The same program runs on Metal (a Mac), Vulkan (Linux) and DirectX 12 (Windows).
 const wgpuHome {.strdefine.} = "wgpu"
 {.passC: "-I" & wgpuHome & "/include/webgpu".}
-{.passL: wgpuHome & "/lib/libwgpu_native.a -lm".}
+when defined(windows): {.passL: wgpuHome & "/lib/libwgpu_native.dll.a".}      # and wgpu_native.dll beside the program
+else: {.passL: wgpuHome & "/lib/libwgpu_native.a -lm".}
 when defined(macosx):
   {.passL: "-framework Metal -framework QuartzCore -framework Foundation -framework CoreFoundation -framework CoreGraphics -framework IOKit -lobjc".}
-else:
+elif not defined(windows):
   {.passL: "-ldl -lpthread".}
 {.push header: "wgpu.h".}
 type

@@ -1,0 +1,27 @@
+name: GPU trial
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, wgpu: wgpu-macos-aarch64-release.zip}
+          - {os: windows-latest, wgpu: wgpu-windows-x86_64-gnu-release.zip}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/nim
+        with:
+          nim-version: 2.4.4
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          curl -sSfL -o w.zip https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/${{ matrix.wgpu }}
+          unzip -q w.zip -d wgpu; ls wgpu wgpu/lib
+          cp wgpu/lib/wgpu_native.dll . 2>/dev/null || true
+          nim c -d:danger --hints:off --warnings:off "-d:wgpuHome=wgpu" -o:trial.exe docs/devlog/data/a_right_answer_in_float32/on_a_machine.nim
+          echo "===== begin"; ./trial.exe; echo "===== end"
