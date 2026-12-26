@@ -1,0 +1,19 @@
+{
+ "about": "The pull requests of the repository. Written by collect.py.",
+ "until": "2026-12-26T09:05",
+ "total": 278,
+ "merged": 275,
+ "open": [
+  181,
+  277,
+  278
+ ],
+ "closed": [],
+ "median_minutes_to_merge": 6,
+ "merged_by_day": {
+  "2026-12-23": 13,
+  "2026-12-24": 110,
+  "2026-12-25": 105,
+  "2026-12-26": 47
+ }
+}

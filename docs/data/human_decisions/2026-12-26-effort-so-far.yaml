@@ -1,0 +1,19 @@
+# The recap of the effort up to release 0.2.0: asked for in the project's chat, and made public.
+- at: 2026-12-26 09:03
+  phase: 4
+  about: framework
+  context: "The effort article was planned for the last phase, and a log of what threads did was kept by hand."
+  decision: "A recap of the effort already at this release, before the long one at the end."
+  kind: start
+  weight: own
+  toward: factory
+  source: Vig98bRksNQHsWhhoi6dKb
+- at: 2026-12-26 10:10
+  phase: 4
+  about: posts
+  context: "The post says what the tokens would cost at list price, which was in no public place before."
+  decision: "The recap goes on the site with the costs in it."
+  kind: review
+  weight: ok
+  toward: show
+  source: Rytjb6B4q3mzavYEevoa5K
