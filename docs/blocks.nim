@@ -897,33 +897,46 @@ template nbPipeline*(tstages: openArray[(string, Status, string)], label = "", k
 
 # ---------------------------------------------------------------------------------------- phases
 
+const postKinds* = ["research", "plan", "build", "tooling", "performance", "side"]
+  ## `side` is a side quest (the page Side quests has the guidelines)
+
 type PhaseTile* = object
   ## A phase of the roadmap at a glance: `atAGlance` in `site.nim` makes them.
   title*, gives*, href*: string
   status*: Status
-  steps*: seq[Status]  ## one for each step, in the order of the roadmap
+  steps*: seq[tuple[kind: string, status: Status]]  ## one for each step, in the order of the roadmap; the kind is its post's
   now*: seq[string]    ## the titles of the steps under way
 
 newNbBlock(NbPhases):
   phases: seq[PhaseTile]
   toHtml:
     var items = ""
+    var met: seq[string]   # the kinds the legend names
+    var waiting = false
     for p in blk.phases:
       var tiles = ""
       var done = 0
       for s in p.steps:
-        if s == stDone: inc done
-        tiles.add &"""<i class="{($s).replace(' ', '-')}"></i>"""
+        if s.status == stDone: inc done
+        else: waiting = true
+        if s.kind notin met: met.add s.kind
+        tiles.add &"""<i class="{s.kind} {($s.status).replace(' ', '-')}"></i>"""
       let now = if p.now.len > 0: &"""<p class="now">Now: {esc(p.now.join("; "))}</p>""" else: ""
       items.add &"""<li class="{p.status}"><p class="name"><a href="{esc(p.href)}">{esc(p.title)}</a></p>""" &
         &"""<p class="gives">{esc(p.gives)}</p>{now}""" &
         &"""<div class="steps"><span class="mosaic" aria-hidden="true">{tiles}</span>""" &
         &"""<span class="count">{done} of {p.steps.len} steps</span></div></li>"""
-    &"""<ol class="phases" aria-label="The phases of the work and how far each is">{items}</ol>"""
+    var legend = ""
+    for kind in postKinds:
+      if kind in met: legend.add &"""<li><i class="{kind} done"></i>{(if kind == "side": "side quest" else: kind)}</li>"""
+    if waiting: legend.add """<li><i class="planned"></i>still to come</li>"""
+    &"""<ul class="phase-kinds" aria-label="What the colours of the tiles mean">{legend}</ul>""" &
+      &"""<ol class="phases" aria-label="The phases of the work and how far each is">{items}</ol>"""
 
 template nbPhases*(tphases: seq[PhaseTile]) =
   ## The phases, a sheet each, which is a link: its name, what it gives, the steps under way, and a
-  ## mosaic with a small tile for every step. `nbPhases loadRoadmap().atAGlance("roadmap/")`.
+  ## mosaic with a small tile for every step, in the colour of its kind (full when done, half full
+  ## under way, an outline before), under a legend of the kinds. `nbPhases loadRoadmap().atAGlance("roadmap/")`.
   nb.add newNbPhases(phases = tphases)
 
 # ---------------------------------------------------------------------------------- devlog posts
@@ -935,9 +948,6 @@ type Post* = object
   reference*: string  ## `research.14`: the code of its kind and its number; never changes (decision 0098)
   hour*: string       ## what orders the posts of a day, never shown: `17:45` (UTC), or the letter of a post of the first three days
   day*: DateTime
-
-const postKinds* = ["research", "plan", "build", "tooling", "performance", "side"]
-  ## `side` is a side quest (the page Side quests has the guidelines)
 
 const firstLine = "the first line must be `## devlog: 26 Dec 2026 17:45 side.17 | title | lede`: the day, the hour (UTC) and the post's number"
 let lastLettered = parse("25 Dec 2026", "d MMM yyyy")
