@@ -1317,7 +1317,7 @@
           "id": "one-kernel",
           "kind": "build",
           "title": "One kernel for a whole formula",
-          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; and stay under the eight arrays that a kernel may always read.",
+          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; send a plain number of the formula beside the arrays, never in the kernel's text, or a time that moves compiles a new kernel for each picture (What is a shader?); and stay under the eight arrays that a kernel may always read.",
           "done_when": "The answers are the same bits as with a kernel for each operation, and a post has the times on a real Mac for formulas of formulas/.",
           "needs": [
             "gpu-first"
@@ -1351,7 +1351,7 @@
           "id": "gpu-in-a-page",
           "kind": "research",
           "title": "The same kernels in a web page",
-          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. The side quests with shaders are its first users.",
+          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. A browser may also take the GPU back at any time, and then every array on it is gone (What is a shader? starts its figures again). The side quests with shaders are its first users.",
           "done_when": "The post ships with one formula of narry computed by the reader's own GPU in the page, and proposes whether this becomes a backend, and what a program types.",
           "needs": [
             "gpu-first",
@@ -2420,7 +2420,10 @@
         "what": "Asked by Pietro (26 December 2026) for the GPU phase: shaders look like fun, and the idea itself is still hard. From what he knows already: a function of one pixel's position that gives its colour. The same picture twice, made by narry with broadcasting, as in A Mandelbrot set, broadcast, and by a shader; then what changes when the picture moves, and why a kernel for arrays is the same thing. In the browser, on the reader's own GPU through WebGPU, with a still picture where there is none.",
         "done_when": "The post ships, its shader runs in the reader's browser, the same picture made by narry is beside it, and it says what it taught narry.",
         "owner": "Explain what a shader is",
-        "status": "started"
+        "status": "done",
+        "beside": "5",
+        "post": "what-is-a-shader",
+        "pr": "PRNUM"
       },
       {
         "id": "side-sound-of-snow",

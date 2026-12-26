@@ -581,6 +581,10 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
 .bench .grid { stroke: var(--neutral-3); stroke-width: 1; } .bench .axis { stroke: var(--neutral-6); stroke-width: 1; }
 .bench text.lab { font-size: 10.5px; } .bench text.name { font: 600 11.5px var(--mono); fill: var(--ink); }
+/* a picture painted pixel by pixel, and the line of code that paints it (the post What is a shader?); below 16px an iPhone zooms in on a line that is typed */
+.app-paint { display: block; width: 100%; aspect-ratio: 3 / 2; margin: 0 0 .6rem; border-radius: var(--sheet); }
+.app-line { display: block; width: 100%; min-height: 44px; margin-top: .3rem; padding: .45rem .6rem; resize: none; font: 500 16px/1.45 var(--mono); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
 .app-console { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem 1.2rem; }
 .app-screen { flex: 1 1 280px; min-width: 0; max-width: 480px; width: 100%; height: auto; border: 6px solid var(--neutral-8); border-radius: var(--sheet); }
 .app-crank { flex: 0 0 132px; width: 132px; touch-action: none; cursor: grab; }
