@@ -139,7 +139,7 @@ proc `/`*(a: Complex[float]; b: int): Complex[float] =
 proc `/`*(a: int; b: Complex[float]): Complex[float] =
   result = complex(float(a), 0.0) / b
 
-proc `==`*(a, b: Complex[float]): bool =
+func `==`*(a, b: Complex[float]): bool =
   ## Whether both parts are equal. There is no `<`: complex numbers have no order.
   ##
   ## ```nim

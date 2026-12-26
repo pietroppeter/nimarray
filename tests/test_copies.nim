@@ -78,6 +78,12 @@ when defined(js):
     noCopy svd(square)
     noCopy pinv(square)
     let z = astype(a, dtComplex128)
+    noCopy values(z)
+    noCopy fft(z)
+    noCopy rfft(a)
+    noCopy irfft(z)
+    noCopy fftn(square)
+    noCopy fft(ones(@[1009]))
     noCopy z + z
     noCopy z * z
     noCopy abs(z)

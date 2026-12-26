@@ -10,6 +10,8 @@
 ## elements in a flat seq. A test turns the arguments of a case into arrays, calls the library,
 ## turns the answer back, and asks `compare`.
 
+from std/math import sqrt
+
 type
   RefArray* = object
     ## An array as the files hold it. `f` has the elements of a float dtype (a float32 is held
@@ -42,8 +44,13 @@ type
     ## For a complex number the distance that matters is the one between the two numbers, not
     ## between their parts, of which one can be small and wrong in every digit: `whole` is how
     ## many epsilons of the modulus of `expected` the two may be apart.
+    ##
+    ## A Fourier transform makes every number from the whole signal, so a rounding anywhere is felt
+    ## everywhere, and a number near zero is wrong by as much as the largest: `signal` is how many epsilons of
+    ## the largest number of `expected` each number may be away.
     tol*: int
     whole*: int
+    signal*: int
     args*: seq[RefArg]
     expected*: RefArray
     ## A whole program, such as a fit, has several answers, each with a name: a case has these, or
@@ -400,7 +407,7 @@ proc parseArray(words: seq[string]; first: int; ok: var bool): RefArray =
   ok = count == wanted
 
 proc emptyCase(function: string): RefCase =
-  RefCase(function: function, label: "", tol: 0, whole: 0, args: @[],
+  RefCase(function: function, label: "", tol: 0, whole: 0, signal: 0, args: @[],
           expected: RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[]), answers: @[])
 
 proc emptyArg(name, kind: string): RefArg =
@@ -440,6 +447,8 @@ proc parseReference*(text: string): RefFile =
       current.tol = parseDecimal(words[1], good)
     elif head == "whole" and good and open:
       current.whole = parseDecimal(words[1], good)
+    elif head == "signal" and good and open:
+      current.signal = parseDecimal(words[1], good)
     elif head == "in" and open:
       var arg = emptyArg(if good: words[1] else: "", "array")
       arg.arr = parseArray(words, 2, good)
@@ -552,10 +561,37 @@ proc nearAsNumbers*(gotRe, gotIm, wantRe, wantIm: float; single: bool; epsilons:
   let modulus = (re / size) * (re / size) + (im / size) * (im / size)
   result = x * x + y * y <= allowed * allowed * modulus
 
+proc largest*(a: RefArray): float =
+  ## The largest size of a number of an array of floats: of a complex one, its modulus. A number that is
+  ## not finite is passed over.
+  result = 0.0
+  let step = if isComplexDtype(a.dtype): 2 else: 1
+  var k = 0
+  while k + step <= a.f.len:
+    let re = a.f[k]
+    let im = if step == 2: a.f[k + 1] else: 0.0
+    let size = sqrt(re * re + im * im)
+    if size - size == 0.0 and size > result: result = size
+    k = k + step
+
+proc nearInSignal(got, want: RefArray; k: int; allowed: float): bool =
+  ## Whether the number that holds the float `k` is within `allowed` of the one wanted. A number that is not
+  ## finite is wanted as it is.
+  let first = if isComplexDtype(want.dtype): k - k mod 2 else: k
+  var far = 0.0
+  var at = first
+  while at < want.f.len and (at == first or (at == first + 1 and isComplexDtype(want.dtype))):
+    if want.f[at] - want.f[at] != 0.0: return sameBits(got.f[k], want.f[k])
+    let d = got.f[at] - want.f[at]
+    far = far + d * d
+    at = at + 1
+  result = far <= allowed * allowed
+
 proc compare*(c: RefCase; got: RefArray): Verdict =
   ## Is `got` what NumPy returned for this case? The dtype and the shape must be the same;
   ## the elements the same bits, or, for a float dtype of a case with a tolerance, within
-  ## `tol` units in the last place; a complex number of a case with `whole` as `nearAsNumbers` says.
+  ## `tol` units in the last place; a complex number of a case with `whole` as `nearAsNumbers` says;
+  ## a number of a case with `signal` within that many epsilons of the largest one wanted.
   result = Verdict(ok: true, elements: 0, differing: 0, notSameBits: 0, maxUlp: 0.0, messages: @[])
   let want = c.expected
   let where = c.function & " " & c.label
@@ -573,6 +609,7 @@ proc compare*(c: RefCase; got: RefArray): Verdict =
     return
   let single = isSingle(want.dtype)
   let tolerance = float(c.tol)
+  let allowed = if c.signal > 0: float(c.signal) * scale2(1.0, if single: -23 else: -52) * largest(want) else: 0.0
   result.elements = want.f.len + want.i.len + want.u.len
   var k = 0
   while k < want.f.len:
@@ -584,6 +621,7 @@ proc compare*(c: RefCase; got: RefArray): Verdict =
       if far and c.whole > 0 and isComplexDtype(want.dtype):
         let first = k - k mod 2
         far = not nearAsNumbers(got.f[first], got.f[first + 1], want.f[first], want.f[first + 1], single, c.whole)
+      if far and c.signal > 0: far = not nearInSignal(got, want, k, allowed)
       if far:
         result.differing = result.differing + 1
         if result.messages.len < maxMessages:
