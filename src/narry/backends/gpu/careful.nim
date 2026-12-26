@@ -527,6 +527,10 @@ fn c_less_equal(a: f32, b: f32) -> bool { return !is_nan(a) && !is_nan(b) && ran
 fn c_maximum(a: f32, b: f32) -> f32 { if (is_nan(a)) { return a; } if (is_nan(b)) { return b; } return select(a, b, rank(b) >= rank(a)); }
 fn c_minimum(a: f32, b: f32) -> f32 { if (is_nan(a)) { return a; } if (is_nan(b)) { return b; } return select(a, b, rank(b) <= rank(a)); }
 fn no_minus_zero(x: f32) -> f32 { if (is_zero(x)) { return 0.0; } return x; }        // a sum starts from 0
+// A GPU may take a number below 1.2e-38 for 0, and what is a little below 0 is then not -1
+fn is_tiny(x: f32) -> bool { return size_bits(x) != 0u && size_bits(x) < 0x00800000u; }
+fn c_floor(x: f32) -> f32 { return select(floor(x), -1.0, minus(x) && is_tiny(x)); }
+fn c_ceil(x: f32) -> f32 { return select(ceil(x), 1.0, !minus(x) && is_tiny(x)); }
 fn c_sign(x: f32) -> f32 { if (is_nan(x)) { return x; } if (is_zero(x)) { return 0.0; } return sign_of(1.0, x); }
 
 // ---- Whole numbers, as narry's kernels have them: a division by zero is 0, it rounds down, and a shift by too much pushes every bit out

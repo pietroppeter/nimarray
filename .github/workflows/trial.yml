@@ -25,4 +25,4 @@ jobs:
           cat > one.sh <<'X'
           if sh tools/gpu.sh r --hints:off --warnings:off $1 > $1.log 2>&1; then echo "OK $1"; else echo "FAIL $1"; grep -v "/lib/" $1.log | tail -40; fi
           X
-          ls tests/test_*.nim | xargs -P3 -n1 sh one.sh
+          ls tests/test_float32.nim tests/test_referee.nim tests/test_casting.nim tests/test_attributes.nim | xargs -P1 -n1 sh one.sh

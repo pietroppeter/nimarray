@@ -1,2 +1,4 @@
-# placeholder
-x | y
+# What the GPU costs on each run of CI, from the times of the steps of the pull request's runs, 26 December 2026
+Linux, a job of its own: Nim, Mesa, the suite and the backend's own test | under 2 minutes
+Mac, a job of its own, the same | about 1.5 minutes
+Nimony on Linux, one more run in a job there was | 1 min 50 s

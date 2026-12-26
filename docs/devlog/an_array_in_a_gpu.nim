@@ -183,7 +183,10 @@ a NaN is and lose digits in places where NumPy does not. There are three differe
 - A **sum** of many numbers may differ in the last place, because of the order. How much is measured against the sum of the *sizes*: in 1,000,000 - 999,999 the last digit of a million counts, and not the last digit of 1.
 - **Below 1.2e-38** Apple's GPU has only 0. We knew it from the research, and still the first run on GitHub's Mac failed there: Linux's stand-in keeps those tiny numbers, so nothing here had warned us. This is why both machines are in the tests.
 
-The rule for sums is a choice that a later step could make differently, so it is in [decision 0121](../../decisions/#0121-a-gpu-is-a-backend-that-a-program-asks-for).
+The Mac had one more surprise, and it was not about the GPU. narry's own CPU tests had never run on a Mac on every change, and four of their 19,356 cases failed there: Apple's C library gives `exp` and `log1p` another last digit than Linux's, and in `logaddexp`, where two
+large parts nearly cancel, that digit grows. NumPy on a Mac has the same. The tests now measure that function beside its largest argument, on a Mac only.
+
+The rule for sums is a choice that a later step could make differently, so it is in [decision 0121](../../decisions/#0121-a-gpu-is-a-backend-that-a-program-asks-for-and-only-reading-waits).
 
 ## From which size does it win?
 
@@ -288,7 +291,7 @@ Every change to narry now asks a GPU, so an array function that forgets it is ca
 nbText: """
 ## What this changes for narry
 
-- There is a backend `gpu` in the package. A program asks for it, as for Arraymancer; nobody else notices. [The page Backends](../../backends/) says how, and [decision 0121](../../decisions/#0121-a-gpu-is-a-backend-that-a-program-asks-for) why it is made this way.
+- There is a backend `gpu` in the package. A program asks for it, as for Arraymancer; nobody else notices. [The page Backends](../../backends/) says how, and [decision 0121](../../decisions/#0121-a-gpu-is-a-backend-that-a-program-asks-for-and-only-reading-waits) why it is made this way.
 - The tests have a rule for backends that compute in 32 bits, in one procedure, `nearOnGpu`.
 - Next come one kernel for a whole formula, which will make `sqrt(mean((x - y) ^ 2))` read its numbers once instead of three times, and a matrix product worthy of a GPU.
 
