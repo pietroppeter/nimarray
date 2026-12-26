@@ -1034,7 +1034,7 @@
           "owner": "Set up the nimarray stage",
           "status": "done",
           "post": "eigenvalues-that-were-lost",
-          "pr": "PRNUM"
+          "pr": "262"
         },
         {
          "id": "uses-research",
