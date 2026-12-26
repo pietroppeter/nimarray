@@ -239,7 +239,7 @@
          "gives": "Each library's own fast and careful version, under one name.",
          "here": ["examples/scipy/special.nim"]},
         {"title": "Counting into bins", "kind": "gap", "state": "noted",
-         "what": "How many times does each whole number appear, and what do its weights add up to? `uniqueCounts` answers the first by sorting, and nothing answers the second. It is also what multiplying from the left by a table of categories does (the post [Are sparse tables worth it?](../devlog/are-sparse-tables-worth-it/)), and what counts the walkers on each path of [A town of arrays](../devlog/a-town-of-arrays/).",
+         "what": "How many times does each whole number appear, and what do its weights add up to? `uniqueCounts` answers the first by sorting, and nothing answers the second. It is also what multiplying from the left by a table of categories does (the post [Are sparse tables worth it?](../devlog/are-sparse-tables-worth-it/)), and what counts the walkers on each path of [A town of arrays](../devlog/a-town-of-arrays/), and what lets many flakes push one in [What happens in a snow globe](../devlog/what-happens-in-a-snow-globe/).",
          "needed": "scikit-learn calls `bincount` in about sixty places. `_bincount` in [`_array_api.py`](https://github.com/scikit-learn/scikit-learn/blob/1.10.0/sklearn/utils/_array_api.py) carries the numbers to NumPy and back when a library has none.",
          "talk": "Proposed in June 2024, [812](https://github.com/data-apis/array-api/issues/812), and written as a change to the standard in June 2025, [960](https://github.com/data-apis/array-api/pull/960). Still open.",
          "gives": "Class weights, histograms and trees without leaving the array's library.",

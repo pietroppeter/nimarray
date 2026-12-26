@@ -2576,6 +2576,15 @@
         "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2020: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
         "done_when": "The post ships, the reader builds a town by pressing, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
         "status": "planned"
+      },
+      {
+        "id": "side-snow-globe",
+        "kind": "side",
+        "title": "What happens in a snow globe",
+        "what": "Asked by Pietro (26 December 2026), who shook a first globe on a phone and found it a little jerky, and without real gravity. How snow moves in a ball of water: why a flake falls at one speed, why pushing a full globe in a straight line hardly stirs it and a twist does, how the water comes to rest, and how snow piles up on whichever side is down. A globe computed with narry that feels how the phone is held, turned and shaken, and what makes its motion smooth.",
+        "done_when": "The post ships, the snow falls where the phone says down is and a shake or a twist stirs it, what the water does is checked against formulas that are known, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "owner": "Make snow globe gravity feel real",
+        "status": "done", "beside": "5", "post": "what-happens-in-a-snow-globe", "pr": "315"
       }
     ]
   }
