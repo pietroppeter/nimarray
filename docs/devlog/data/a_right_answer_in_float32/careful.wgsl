@@ -193,7 +193,11 @@ fn c_logaddexp(a: f32, b: f32) -> f32 {
   if (bits(a) == bits(b)) { if (is_inf(a)) { return a; } return a + 0.693147181; }
   let hi = max(a, b); let lo = min(a, b);
   if (is_inf(hi) || is_inf(lo)) { return hi; }
-  return hi + c_log1p(c_exp(lo - hi));
+  let d = lo - hi;
+  if (d < -0.9) { return hi + c_log1p(c_exp(d)); }
+  // log(1 + e^d) is log 2, half of d, and the logarithm of the cosine hyperbolic of that half: its series
+  let z = d * d;
+  return hi + (0.693147181 + (0.5 * d + z * (0.125 + z * (-0.00520833333 + z * (0.000347222222 + z * (-2.63516865e-05 + z * (2.13569224e-06 + z * -1.80322988e-07)))))));
 }
 
 // ---- Sine, cosine, tangent
