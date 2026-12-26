@@ -22,5 +22,4 @@ jobs:
           curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-$archive.tar.xz"
           tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
           export PATH="$HOME/.local/nim/bin:$PATH"
-          sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:sizes docs/devlog/data/a_backend_on_a_gpu/sizes.nim
-          echo "===== begin 1"; ./sizes; echo "===== begin 2"; ./sizes; echo "===== end"
+          ls tests/test_*.nim | xargs -P3 -I{} sh -c 'if sh tools/gpu.sh r --hints:off --warnings:off {} > {}.log 2>&1; then echo "OK {}"; else echo "FAIL {}"; grep -v "/lib/" {}.log | tail -30; fi'

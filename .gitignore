@@ -1,6 +1,7 @@
 deps/
 build/
 nimcache/
+nimcache-gpu/
 # every page is generated (docs/all.nim) and built by CI (.github/workflows/ci.yml)
 *.html
 docs/assets/site.css

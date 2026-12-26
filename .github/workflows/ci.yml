@@ -165,7 +165,8 @@ jobs:
         if: matrix.part == 'variants'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1
-          NIMONY_FLAGS="$(sh tools/gpu.sh --flags)" sh tools/nimonytest.sh
+          # a cache of its own: the module that lists the backends has the same name as the one of the run before
+          NIMONY_FLAGS="--nimcache:nimcache-gpu $(sh tools/gpu.sh --flags)" sh tools/nimonytest.sh
 
       # decision 0062: `oneLoop()` changes no bit of an answer. Every test asks for it here
       - name: Tests on Nimony, with one loop per formula

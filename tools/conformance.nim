@@ -1153,24 +1153,46 @@ proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
   else:
     result = compute(c, backend, got, notYet, lacking)
 
-proc nearAsSum(c: RefCase; backend: Backend; got: RefArray): bool =
-  ## Whether a sum, or a mean, is NumPy's but for the order of the additions. What an order can change grows with the numbers that are added,
-  ## and not with their sum: so the distance is compared with the same sum of their sizes, one unit in the last place of it.
+proc isTiny(x: float): bool = x != 0.0 and abs(x) < 1.1754943508222875e-38
+
+proc nearOnGpu(c: RefCase; backend: Backend; got: RefArray): bool =
+  ## Whether an answer that is not NumPy's is one that a backend with 32 bits may give.
+  ##
+  ## - Below 1.2e-38 an argument may be read as 0 and an answer may be 0 (decision 0117): many GPUs have nothing there.
+  ## - A sum is added in another order (decision 0120). What an order can change grows with the numbers that are added, and not with their sum: so
+  ##   the distance is compared with the same sum of their sizes, one unit in the last place of it.
+  ## - The mean that a variance is measured from is a rounding away too, and that counts squared.
   result = false
-  if not computesIn32Bits(backend) or (c.function != "sum" and c.function != "mean") or got.f.len != c.expected.f.len: return
-  var sizes = c
-  for k in 0 ..< sizes.args.len:
-    if sizes.args[k].kind == "array":
-      for i in 0 ..< sizes.args[k].arr.f.len: sizes.args[k].arr.f[i] = abs(sizes.args[k].arr.f[i])
+  if not computesIn32Bits(backend) or got.f.len == 0 or got.f.len != c.expected.f.len or got.shape != c.expected.shape: return
+  let one = 1.1920928955078125e-07
+  let isSum = c.function == "sum" or c.function == "mean" or c.function == "trace"
   var total = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
-  var notYet = false
-  var lacking = false
-  var failure = ""
-  if not answer(sizes, bkCpu, total, notYet, lacking, failure) or total.f.len != got.f.len: return
+  var largest = 0.0
+  if isSum or c.function == "var":
+    var sizes = c
+    for k in 0 ..< sizes.args.len:
+      if sizes.args[k].kind == "array":
+        for i in 0 ..< sizes.args[k].arr.f.len:
+          sizes.args[k].arr.f[i] = abs(sizes.args[k].arr.f[i])
+          if sizes.args[k].arr.f[i] > largest: largest = sizes.args[k].arr.f[i]
+    if isSum:
+      var notYet = false
+      var lacking = false
+      var failure = ""
+      if not answer(sizes, bkCpu, total, notYet, lacking, failure) or total.f.len != got.f.len: return
   result = true
   for k in 0 ..< got.f.len:
-    if not (abs(got.f[k] - c.expected.f[k]) <= 1.1920928955078125e-07 * total.f[k]) and not (got.f[k] != got.f[k] and c.expected.f[k] != c.expected.f[k]) and
-       got.f[k] != c.expected.f[k]: result = false
+    let want = c.expected.f[k]
+    let far = abs(got.f[k] - want)
+    if got.f[k] == want or (got.f[k] != got.f[k] and want != want): continue
+    if ulpDistance(got.f[k], want, true) <= float(c.tol): continue
+    if isTiny(want) and abs(got.f[k]) <= 1.1754943508222875e-38: continue
+    if isSum and far <= one * total.f[k]: continue
+    if c.function == "var" and far <= (one * largest) * (one * largest): continue
+    var fromTiny = false
+    for x in c.args:
+      if x.kind == "array" and x.arr.shape == c.expected.shape and k < x.arr.f.len and isTiny(x.arr.f[k]): fromTiny = true
+    if not fromTiny: result = false
 
 proc conformance*(backend: Backend; quiet: bool): Tally =
   ## Runs every case the library can answer on one backend. `quiet` prints only errors.
@@ -1204,7 +1226,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
         notSame = notSame + v.notSameBits
         if v.maxUlp > maxUlp: maxUlp = v.maxUlp
         if c.tol > tolerance: tolerance = c.tol
-        if not v.ok and not nearAsSum(c, backend, got):
+        if not v.ok and not nearOnGpu(c, backend, got):
           result.errors = result.errors + 1
           for m in v.messages: echo "ERROR ", name(backend), ": ", m
       elif failure.len > 0:

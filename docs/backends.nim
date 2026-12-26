@@ -283,6 +283,43 @@ What to know before choosing it:
 - A tensor has at most 6 axes. `-d:LASER_MAXRANK=8` allows more.
 - It does not run on Nimony or in a browser, because Arraymancer does not.
 
+## A GPU, as a backend
+
+`src/narry/backends/gpu.nim` keeps its arrays in the memory of the machine's GPU and computes there, on Nim 2 and on Nimony, for C. It goes through WebGPU: the same program
+uses Metal on a Mac and Vulkan on Linux. The library does not import it ([decision 0120](../decisions/#0120-a-gpu-is-a-backend-that-a-program-asks-for)). The module that lists it:
+
+```nim
+import narry/backends/gpu
+export gpu
+```
+
+In a checkout of narry a script fetches wgpu-native, the C library of WebGPU, and gives the flags. On a Linux with no GPU, Mesa plays one with the processor (`apt install mesa-vulkan-drivers`):
+
+```sh
+sh tools/gpu.sh c -d:danger -r myprogram.nim
+```
+
+```nim
+import narry
+from narry/backends/gpu import gpuName, gpuCounts
+
+echo gpuName()
+let x = linspace(0.0, 1.0, 10_000_000, backend = bkGpu)
+let y = sqrt(mean(sin(x) ^ 2))      # kernels written on a list: nothing waits
+echo y                              # reading a number hands the list over, and waits
+echo gpuCounts()                    # kernels, lists, waits, and what the processor had to answer
+```
+
+What to know before choosing it:
+
+- **It has numbers of 32 bits only**: `bool`, `int32`, `uint32` and `float32`. A program that names no dtype gets those; one that names `float64` fails ([decision 0115](../decisions/#0115-a-backend-without-64-bits-makes-float32-when-no-dtype-is-asked-for)).
+- **It pays on large arrays whose numbers stay there.** Moving numbers in and out costs more than most operations; the post [An array in a GPU's memory](../devlog/an-array-in-a-gpu/) has the size where each one wins.
+- Item by item operations, sums, the largest and the smallest, the matrix product, `concat`, every view and every write are done by the GPU. `sort`, `argsort`, `take`, `argmax`, `cumulativeSum` and a few more
+  go back to the processor, and `gpuCounts().byProcessor` counts them.
+- The matrix product is the plain one for now, and slow for a GPU: the step *A matrix product that uses the GPU* is on the [roadmap](../roadmap/).
+- A long sum may differ from NumPy's in its last digit, because the GPU adds in another order.
+- Windows is written for (DirectX), and only its functions were tried there.
+
 ## A library of JavaScript, as a backend
 
 The side quest [A backend in WebAssembly](../devlog/a-backend-in-webassembly/) wraps

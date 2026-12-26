@@ -1309,7 +1309,9 @@
             "float32-answers"
           ],
           "owner": "Set up the narry stage",
-          "status": "started"
+          "status": "done",
+          "post": "an-array-in-a-gpu",
+          "pr": 301
         },
         {
           "id": "one-kernel",

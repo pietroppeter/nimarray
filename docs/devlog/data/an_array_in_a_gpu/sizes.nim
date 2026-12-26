@@ -1,5 +1,5 @@
 ## From which size an operation is faster on a GPU: the same narry code on the CPU backend, which uses one core, and on the GPU
-## backend, in float32. `sh tools/gpu.sh c -d:danger -r docs/devlog/data/a_backend_on_a_gpu/sizes.nim` (a minute or two).
+## backend, in float32. `sh tools/gpu.sh c -d:danger -r docs/devlog/data/an_array_in_a_gpu/sizes.nim` (a minute or two).
 ##
 ## A line `size | operation | items | cpu | there | copied | many` has microseconds for one operation:
 ## `there`: its numbers are on the GPU, and the program waits for the answer to be made; `copied`: the numbers come from the processor
