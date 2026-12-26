@@ -1371,7 +1371,7 @@
           "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-model-that-learns-on-a-gpu",
-          "pr": 0
+          "pr": 322
         },
         {
           "id": "gpu-in-a-page",
