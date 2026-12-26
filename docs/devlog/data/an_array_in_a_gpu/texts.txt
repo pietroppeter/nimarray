@@ -1,3 +1,4 @@
+// What texts.nim printed: three kernels as the GPU gets them
 @group(0) @binding(0) var<storage, read> all_a: array<f32>;
 @group(0) @binding(1) var<storage, read> all_b: array<f32>;
 @group(0) @binding(2) var<storage, read_write> zs: array<f32>;

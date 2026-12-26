@@ -1,3 +1,4 @@
+# What sizes.nim printed on GitHub's Linux (ubuntu-24.04, four cores, a GPU played by them), two runs, 26 December 2026
 ===== begin 1
 gpu | llvmpipe (LLVM 20.1.2, 256 bits), through Vulkan
 wait | asks again and again | 166.6 | 215.1 | 243.7

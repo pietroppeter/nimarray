@@ -1,3 +1,4 @@
+# What sizes.nim printed on GitHub's Mac (macos-15, an Apple M1 lent out in parts), two runs, 26 December 2026
 ===== begin 1
 gpu | Apple Paravirtual device, through Metal
 wait | asks again and again | 854.2 | 1230.0 | 1751.2
