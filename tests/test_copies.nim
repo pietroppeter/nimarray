@@ -80,6 +80,8 @@ when defined(js):
     noCopy solve(square + eye(32), square)
     noCopy inv(square + eye(32))
     noCopy cholesky(square ∙ square.T + eye(32))
+    noCopy solveTriangular(square + eye(32), square)
+    noCopy choSolve(square + eye(32), square)
     let z = astype(a, dtComplex128)
     noCopy values(z)
     noCopy fft(z)

@@ -166,8 +166,8 @@ proc down(l, b: Place; n, m, w: int; ones: bool) {.canFail.} =
     minusProduct(at(b, h, 0, w), at(l, h, 0, w), b, n - h, h, m, w)
     down(at(l, h, h, w), at(b, h, 0, w), n - h, m, w, ones)
 
-proc up(u, b: Place; n, m, w: int) {.canFail.} =
-  ## Solves U X = B in the place of B, for a triangle U with nothing under its diagonal: from the last row to the first.
+proc up(u, b: Place; n, m, w: int; ones: bool) {.canFail.} =
+  ## Solves U X = B in the place of B, for a triangle U with nothing under its diagonal: from the last row to the first. `ones` as in `down`.
   if n <= few or (m == 1 and b.s == w):
     var r = n - 1
     while r >= 0:
@@ -183,13 +183,20 @@ proc up(u, b: Place; n, m, w: int) {.canFail.} =
           let q = u.o + r * u.s + k * w
           addTimes(b.x, b.o + r * b.s, b.x, b.o + k * b.s, m * w, w, -u.x[q], (if w == 2: -u.x[q + 1] else: 0.0))
           k = k + 1
-      rowOver(b, r, m, u, r, w)
+      if not ones: rowOver(b, r, m, u, r, w)
       r = r - 1
   else:
     let h = n div 2
-    up(at(u, h, h, w), at(b, h, 0, w), n - h, m, w)
+    up(at(u, h, h, w), at(b, h, 0, w), n - h, m, w, ones)
     minusProduct(b, at(u, 0, h, w), at(b, h, 0, w), h, n - h, m, w)
-    up(u, b, h, m, w)
+    up(u, b, h, m, w, ones)
+
+proc substituted*(t, b: var Grid; lower, ones: bool) {.canFail.} =
+  ## The X for which T X = B, in the place of B, for a triangle T: only its `lower` half is read, or only its upper one. `T` is not changed.
+  let p = whole(t)
+  let z = whole(b)
+  if lower: down(p, z, b.rows, b.cols, b.w, ones)
+  else: up(p, z, b.rows, b.cols, b.w, ones)
 
 # ---------------------------------------------------------------------------------------------
 # elimination
@@ -288,7 +295,7 @@ proc solved*(f: var Triangles; b: Grid): Grid {.canFail.} =
   let t = whole(f.t)
   let z = whole(result)
   down(t, z, b.rows, m, w, true)
-  up(t, z, b.rows, m, w)
+  up(t, z, b.rows, m, w, false)
 
 proc determinant*(f: Triangles; re, im: var float; power: var int) =
   ## The product of the diagonal, as `re + im i` times two to the `power`: the parts stay near one, so that no product is

@@ -291,10 +291,11 @@ block:
       "5": "Yes. DLPack waits there with the C ABI. The recording backend grew up in this phase, and could be the start of a real one.",
       "6": "Yes. It waits for all the others."}:
     let p = phase(id)
+    let before = outlineOf24December(id)
     var proof = ""
     for m in milestones:
-      if m.after == id: proof = &"**{m.id}.** {m.title}"
-    table.add &"| **{id}.** {p.title} | {proof} | {verdict} |\n"
+      if m.after == id: proof = &"**{m.id}.** " & (if before.milestone.len > 0: before.milestone else: m.title)
+    table.add &"| **{id}.** {(if before.title.len > 0: before.title else: p.title)} | {proof} | {verdict} |\n"
   nbText: table
 
 nbText: """

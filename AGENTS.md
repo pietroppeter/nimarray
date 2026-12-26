@@ -70,7 +70,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   them, such as what was sent back twice, what was reversed, and what was left to the agents and
   still waits for him (Pietro, 25 December 2026; decision 0044). What the next phase does in detail is in the article
   of that plan step, which the post links and does not repeat (decision 0050). While a phase runs, a new step goes to the
-  phase it belongs to, not to the one under way, unless the milestone needs it.
+  phase it belongs to, not to the one under way, unless the milestone needs it. A step of a later phase that is
+  done early moves to the phase it was done in, and the later phase's goal and milestone are looked at again: they may be
+  about something else by then (Pietro, 26 December 2026). Only the research a phase starts from stays with it.
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
   build it, or becomes a step of its own with a *done when* (the look back at phase 1).
 - **Before a release, read what users of the library found awkward** (the milestone posts, the steps with what waits) and decide
@@ -495,6 +497,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `where`, and a mask is for work that must not be done. Its cases are calls with settings in `elementwise_cases` of `tools/fits.py`.
 - `examples/scipy/linalg.nim` has `solveTriangular`, `choSolve` and `lstsq`. Never solve a triangle with `solve`: it brings up the largest number of a column, and loses unknowns that going down the rows keeps
   (the post *A triangle, and the answer that misses least*). Its cases hold the exact answer and its `reach`, how far that moves when what is given moves by a rounding: compare with those, not with SciPy's digits.
+  `solveTriangular` and `choSolve` are also in the library now (decision 0111), fast: use those. The ones here are the plain version `tests/test_triangles.nim` compares them with, so a file that imports
+  this module says `import nimarray except solveTriangular, choSolve`. On Nimony `linalg.x` is ambiguous with the library's module: import it `as plain`.
 - `examples/scipy/optimize.nim` is L-BFGS, with SciPy's names and defaults. It never calls the function: `lbfgs(x0)`, then
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
   no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
@@ -735,6 +739,7 @@ src/nimarray/           the library; version.nim has the version
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
+tests/test_triangles.nim  solveTriangular and choSolve beside SciPy's cases and the plain version, on every backend
 tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
 tests/test_fourier.nim   the transforms: the definition, the way back, every length to 130, stacks, what fails

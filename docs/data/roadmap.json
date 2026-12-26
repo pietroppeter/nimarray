@@ -33,15 +33,15 @@
     },
     {
       "id": "M6",
-      "title": "More than one real backend",
+      "title": "An array on a GPU",
       "after": "5",
-      "proof": "The conformance test passes on a backend that is not the reference CPU one and not a toy: one written here, or one that existed before nimarray."
+      "proof": "The conformance test passes on a GPU backend for everything the backend says it has, on Linux and on a Mac; and a program of examples/ gives its answers there without a change, with the size from which it is faster than on the processor."
     },
     {
       "id": "M7",
-      "title": "Released, and looked back on",
+      "title": "Complete, for Nim and for Python",
       "after": "6",
-      "proof": "A tagged version installs in a clean project and runs the examples of the user guide; the effort article and the retrospective are on the site; and the stage is in a form the next library can start from."
+      "proof": "One version of the complete library installs in a clean project from Nim's package list and from Python's, runs the examples of the user guide, and passes scikit-learn's array API tests; the effort article and the retrospective are on the site; and the stage is in a form the next library can start from."
     }
   ],
   "phases": [
@@ -571,6 +571,15 @@
           "why": "The regression stands on the optimiser. Its profile comes after it, and says what is worth borrowing."
         },
         {
+          "title": "A first version, early",
+          "steps": [
+            "python-release",
+            "release-0-1"
+          ],
+          "side": [],
+          "why": "Pietro asked for a release while the regression was being built, long before the library is complete. Both steps were planned for the last phase, and were done beside this one."
+        },
+        {
           "title": "Close the phase",
           "steps": [
             "milestone-4"
@@ -694,6 +703,27 @@
           "pr": "182"
         },
         {
+         "id": "python-release",
+         "kind": "research",
+         "title": "Research: how nimarray could be released for Python",
+         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: nimarray for Python is the step `python-package`, which is not done.",
+         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
+         "owner": "Research releasing nimarray for Python",
+         "status": "done",
+         "post": "nimarray-for-python",
+         "pr": 169
+        },
+        {
+         "id": "release-0-1",
+         "kind": "tooling",
+         "title": "nimarray 0.1 for Nim",
+         "what": "A first version for Nim before the library is complete, as one package (the post nimarray for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
+         "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
+         "status": "done",
+         "owner": "Release nimarray 0.1 with a Christmas post",
+         "pr": 177
+        },
+        {
           "id": "milestone-4",
           "kind": "plan",
           "title": "Milestone M4, and a look back at the usage phase",
@@ -771,6 +801,19 @@
           ],
           "side": ["side-seven-products"],
           "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
+        },
+        {
+          "title": "Done early, from the phases after this one",
+          "steps": [
+            "fresh-pin",
+            "arraymancer-bridge",
+            "backends-impact",
+            "small-devices-research",
+            "how-small",
+            "javascript-arrays"
+          ],
+          "side": [],
+          "why": "Pietro asked for these while linear algebra was under way. Arraymancer as a backend is the proof phase 5 was first planned for, and the research posts turned that phase to the GPU."
         },
         {
           "title": "Close the phase",
@@ -1012,7 +1055,9 @@
           "what": "`solveTriangular` and `choSolve` as functions of nimarray (decision 0111), over `down` and `up` of src/nimarray/systems.nim, for stacks as `solve` does, a triangle being the lower one unless `upper = true`. The example in examples/scipy/linalg.nim stays, as the plain version they are tested against, and its cases (reference/scipy/linalg.nim) are theirs too. The user guide lists them beside `solve`; the coverage map stays the standard's.",
           "done_when": "Both pass SciPy's cases on every backend and the three targets, and at 200 equations `choSolve` takes a small part of the time of `solve`.",
           "owner": "Set up the nimarray stage",
-          "status": "started"
+          "status": "done",
+          "post": "a-triangle-and-a-least-squares",
+          "pr": "273"
         },
         {
           "id": "fft",
@@ -1074,26 +1119,27 @@
           "status": "planned"
         },
         {
-          "id": "milestone-5",
-          "kind": "plan",
-          "title": "Milestone M5, and a look back at phase 4",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 4 the proof is the rows of linalg and fft, what is borrowed against the plain versions, and the two models beside scikit-learn's.",
-          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
-          "status": "planned"
-        }
-      ]
-    },
-    {
-      "id": "5",
-      "title": "More than one real backend",
-      "outline": true,
-      "goal": "A backend that is not the reference CPU one and not a toy, to prove the interface was not shaped by one implementation. Two ways there, and the phase may take both: write one (a lazy CPU backend, which records the operations and runs them joined, is the nearest: the tape toy is its seed, and the side quest on what `a + b * c` costs measures what it would save), or bring in one that exists (Arraymancer first: the step arraymancer-bridge is planned below, with the C ABI it needs; then a GPU array or a compiler of traces, for which the handoff names XLA through PJRT, MLX and ArrayFire). Each passes the same conformance test.",
-      "open": [
-        "For Pietro: which backends, and in which order, chosen when phase 2 has shown what the interface asks of one. A lazy CPU backend and Arraymancer are the two candidates that need nothing outside Nim.",
-        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn).",
-        "Small devices (the post Arrays on small devices): the dtypes a program needs could be a list given when it is built, as its backends are, and then the operations too. ulab, TensorFlow Lite Micro and ExecuTorch all get small that way. And a backend that records knows how long each array lives, so it can plan its memory before it runs, as the last two do."
-      ],
-      "steps": [
+          "id": "fresh-pin",
+          "kind": "tooling",
+          "title": "A fresh Nimony, and a way to keep it fresh",
+          "what": "Pietro, 25 December 2026: the Nimony pin should be fresh, and moved from time to time. The pin moves to a commit of the day, the known differences between the two compilers become small programs that can be asked again, and AGENTS.md says when and how to do it. Released as 0.1.1.",
+          "done_when": "The tests pass on the new pin on every route CI has, each difference was asked again or says why not, and the habit is written down.",
+          "owner": "Update Nimony for nimarray 0.1.1",
+          "status": "done",
+          "post": "a-fresh-nimony",
+          "pr": "187"
+        },
+        {
+          "id": "arraymancer-bridge",
+          "kind": "build",
+          "title": "A bridge to Arraymancer",
+          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy nimarray's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array nimarray did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post nimarray for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/nimarray_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
+          "done_when": "A function written against nimarray's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
+          "status": "done",
+          "owner": "Try Arraymancer as a backend",
+          "post": "arraymancer-as-a-backend",
+          "pr": "192"
+        },
         {
           "id": "backends-impact",
           "kind": "research",
@@ -1139,6 +1185,27 @@
           "pr": "234"
         },
         {
+          "id": "milestone-5",
+          "kind": "plan",
+          "title": "Milestone M5, and a look back at phase 4",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 4 the proof is the rows of linalg and fft, what is borrowed against the plain versions, and the two models beside scikit-learn's.",
+          "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "Arrays on a GPU",
+      "outline": true,
+      "goal": "A backend whose numbers live on a GPU, and a program that runs there without a change. It is the hardest test of the interface: a GPU cannot be read one number at a time, it works in float32, and it is fast only when many operations are handed over together. It is also where scikit-learn and SciPy gained most from another array (the post What other backends changed for SciPy and scikit-learn). The way in is WebGPU, chosen by Pietro on 26 December 2026: one program for a Mac, for Linux and for Windows, and later for a browser, which is why the research on WebAssembly is here too. The phase was first planned for any backend that is not our own. Arraymancer is that one since version 0.1.2, and its step moved to phase 4, where it was done.",
+      "open": [
+        "Where the times are taken. GitHub's free runners can test a GPU backend, on Linux with a GPU played by the processor and on Apple's own, but a time that means something needs a machine with a GPU, bought or rented (the post A GPU for nimarray lists the places).",
+        "How does a program say compute this now? A loop that keeps arrays from one round to the next, as an optimiser does, makes the recording backend compute its whole past again at every reading (the post An optimiser beside SciPy's measures it). Reading the numbers out helps, and is not a way to say it. The same backend also refuses a write at a list of positions, so Many searches at once does not run on it, and `w -= step` (the post Watch a line learn). A GPU backend writes down the operations too, so the answer is needed here.",
+        "Is the same recording worth running on the processor, as a lazy CPU backend? A backend that records knows how long each array lives, so it can join the loops and plan its memory before it runs, as the libraries for small devices do (the post Arrays on small devices)."
+      ],
+      "steps": [
+        {
           "id": "wasm-backend-research",
           "kind": "research",
           "title": "Our CPU backend in WebAssembly",
@@ -1166,50 +1233,19 @@
           "done_when": "The conformance test passes for what the backend says it has, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), and a post shows from which size it is faster than the CPU backend.",
           "needs": ["gpu-research"],
           "status": "planned"
-        },
-        {
-          "id": "only-needed-loops",
-          "kind": "build",
-          "title": "Only the loops a program needs",
-          "needs": ["c-abi"],
-          "what": "Found by How small can nimarray get?: a program with every dtype is 344 KB on a Cortex-M7, and 137 KB with only float32, because a loop is chosen when the program runs and so all of them are linked. A switch with the list of dtypes a build keeps (-d:nimarrayDtypes=float32), tried there with a script; one check where an array gets its memory, so that a missing loop can never be asked for. Then see whether a list of operations is worth it. In the same step: asarray takes a list of float32, which today goes through float64.",
-          "done_when": "The switch is on the page Switches and tested on both compilers, a build with every dtype is the same as before, a dtype left out fails with a message that says so, and the sizes are measured again.",
-          "status": "planned"
-        },
-        {
-          "id": "arraymancer-bridge",
-          "kind": "build",
-          "title": "A bridge to Arraymancer",
-          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy nimarray's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array nimarray did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post nimarray for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/nimarray_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
-          "done_when": "A function written against nimarray's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
-          "status": "done",
-          "owner": "Try Arraymancer as a backend",
-          "post": "arraymancer-as-a-backend",
-          "pr": "192"
         }
       ]
     },
     {
       "id": "6",
-      "title": "A first release, and a look back",
+      "title": "The complete library, for Nim and for Python",
       "outline": true,
-      "goal": "A version someone else can install and use: a tag, a changelog, the user guide and the reference complete for what is exported, and what is not done said plainly. And the retrospective of the experiment: what it took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is nimarray's own) that the next libraries can start from.",
+      "goal": "The first release of the whole library: the standard with its two extensions and the backends of the phases before, as a Nim package and as a Python one, released together. The versions 0.1 came out on 25 December 2026, in phases 3 and 4, before the library was complete. With this one comes the checking: scikit-learn's own tests on the Python package, the tests in a real browser, each file of the release tried on its own system, the user guide and the reference complete for what is exported, and what is not done said plainly. And what was learnt: what the experiment took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is nimarray's own) that the next libraries can start from.",
       "open": [
-        "For Pietro: the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer.",
+        "For Pietro: the number of the version, and whether nimarray moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer.",
         "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. And which library comes next."
       ],
       "steps": [
-        {
-          "id": "fresh-pin",
-          "kind": "tooling",
-          "title": "A fresh Nimony, and a way to keep it fresh",
-          "what": "Pietro, 25 December 2026: the Nimony pin should be fresh, and moved from time to time. The pin moves to a commit of the day, the known differences between the two compilers become small programs that can be asked again, and AGENTS.md says when and how to do it. Released as 0.1.1.",
-          "done_when": "The tests pass on the new pin on every route CI has, each difference was asked again or says why not, and the habit is written down.",
-          "owner": "Update Nimony for nimarray 0.1.1",
-          "status": "done",
-          "post": "a-fresh-nimony",
-          "pr": "187"
-        },
         {
           "id": "random-new",
           "needs": ["random"],
@@ -1220,32 +1256,20 @@
           "status": "planned"
         },
         {
-         "id": "python-release",
-         "kind": "research",
-         "title": "Research: how nimarray could be released for Python",
-         "what": "Asked by Pietro (25 December 2026): when nimarray is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, nimarray's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: nimarray for Python is the step `python-package`, which is not done.",
-         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
-         "owner": "Research releasing nimarray for Python",
-         "status": "done",
-         "post": "nimarray-for-python",
-         "pr": 169
-        },
-        {
-         "id": "release-0-1",
-         "kind": "tooling",
-         "title": "nimarray 0.1 for Nim",
-         "what": "A first version for Nim before the library is complete, as one package (the post nimarray for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
-         "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
-         "status": "done",
-         "owner": "Release nimarray 0.1 with a Christmas post",
-         "pr": 177
-        },
-        {
           "id": "python-doors",
           "kind": "research",
           "title": "The ways to offer a library to Python",
           "what": "Asked by Pietro (25 December 2026), as research for uv-add-nimlang: what nimpy gives and costs beside ctypes, and the other ways there are (cffi, Python's stable ABI, HPy, nanobind and what they do that nimpy does not, a door for Nim written on the stable ABI). For each: what one writes, the time of a call, how it follows new versions of Python and the free-threaded one, how errors and arrays cross, how many wheels it takes. It starts from the two doors of the post nimarray for Python and from the two items on nimpy of the page Upstream debt, and looks for the cause of the crash.",
           "done_when": "The post ships with each way tried on the same small Nim library, says when to take which, and lists what nimlang and nimpy could gain. Nothing is sent without Pietro's yes.",
+          "status": "planned"
+        },
+        {
+          "id": "only-needed-loops",
+          "kind": "build",
+          "title": "Only the loops a program needs",
+          "needs": ["c-abi"],
+          "what": "Found by How small can nimarray get?: a program with every dtype is 344 KB on a Cortex-M7, and 137 KB with only float32, because a loop is chosen when the program runs and so all of them are linked. A switch with the list of dtypes a build keeps (-d:nimarrayDtypes=float32), tried there with a script; one check where an array gets its memory, so that a missing loop can never be asked for. Then see whether a list of operations is worth it. In the same step: asarray takes a list of float32, which today goes through float64.",
+          "done_when": "The switch is on the page Switches and tested on both compilers, a build with every dtype is the same as before, a dtype left out fails with a message that says so, and the sizes are measured again.",
           "status": "planned"
         },
         {

@@ -2,7 +2,7 @@
 ## exact ones (reference/scipy/linalg.nim), on every backend. How far each number may be is worked out with the exact answer: a few
 ## roundings times how much it moves when the numbers given move.
 import std/assertions
-import nimarray
+import nimarray except solveTriangular, choSolve
 import ../tools/referee
 import ../reference/scipy/linalg as theirs
 import ../examples/scipy/linalg

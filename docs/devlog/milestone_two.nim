@@ -305,10 +305,11 @@ block:
       "5": "Yes, and half a question lighter: a program can already bring its own backend, since phase 1.",
       "6": "Yes. It waits for all the others."}:
     let p = phase(id)
+    let before = outlineOf24December(id)
     var proof = ""
     for m in milestones:
-      if m.after == id: proof = &"**{m.id}.** {m.title}"
-    table.add &"| **{id}.** {p.title} | {proof} | {verdict} |\n"
+      if m.after == id: proof = &"**{m.id}.** " & (if before.milestone.len > 0: before.milestone else: m.title)
+    table.add &"| **{id}.** {(if before.title.len > 0: before.title else: p.title)} | {proof} | {verdict} |\n"
   nbText: table
 
 nbNote("""
