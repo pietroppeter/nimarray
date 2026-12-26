@@ -230,9 +230,11 @@ nbCode:
   echo fftn(picture).shape
 
 nbNote("""
-Decision [0103](../../decisions/#0103-the-fourier-transforms-are-plain-nim-and-judged-as-a-whole) is proposed. What a user sees of it: `axes` comes before `s`. By name, as the standard asks for both, every order works. By place, `fftn(x, [16, 16], [1, 2])` copied from NumPy reads the lengths as axes, and fails, unless the lengths are so small that they are axes too.
+Decision [0103](../../decisions/#0103-the-fourier-transforms-are-plain-nim-and-judged-as-a-whole) is about this. What a user sees of it: `axes` comes before `s`. By name, as the standard asks for both, every order works. By place, `fftn(x, [16, 16], [1, 2])` copied from NumPy reads the lengths as axes, and fails, unless the lengths are so small that they are axes too.
 
 The reason is Nimony: with NumPy's order, `fftn(x, axes = [1, 2])`, the form people type most, stops its compiler. The other way is NumPy's order, once that is mended there. There is a second, smaller difference: an axis named twice fails, where NumPy transforms it twice.
+
+**Pietro's answer**, 26 December 2026: `axes` first, and the difference marked on the page [Nim 2 and Nimony](../../two-compilers/).
 """, nkQuestion, "For Pietro: `axes` before `s`?")
 
 nbNote("""

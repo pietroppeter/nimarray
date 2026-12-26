@@ -1,0 +1,11 @@
+# The order of two arguments of the Fourier transforms.
+- at: 2026-12-26 05:31
+  phase: 4
+  about: functions
+  context: "NumPy has fftn(x, s, axes). With that order Nimony's compiler stops at fftn(x, axes = [1, 2]), the form people type most. The thread proposed axes first, or NumPy's order with the name left out on Nimony."
+  decision: "Axes first, and the difference marked on the page Nim 2 and Nimony."
+  kind: design
+  weight: ok
+  asked: "Should axes come before s, unlike NumPy?"
+  record: "0103"
+  source: 4LptPGcAiaY73Pdb1HprY1

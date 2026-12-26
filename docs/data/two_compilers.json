@@ -820,10 +820,21 @@
    "title": "A list in brackets beside a named argument",
    "nim2": "`zeros([2], backend = b)` compiles, with any overloads.",
    "nimony": "The compiler stops (*[Bug] addArgsInstConverters*) when the last overload it tries has no argument of that name. The list becomes an `openArray` by a conversion, so every overload is tried a second time with its arguments in order, and the order of the last one is used to build the call, not that of the one chosen (`src/nimony/semcall.nim`).",
-   "do": "Declare last the overload that has every name, or add one that nobody can call (`src/nimarray/compat/lastnames.nim`). A seq instead of a list compiles. The same happens when a list is named and the last overload has another argument without a default before it, and there a seq does not help: put the optional list after the ones the other overloads have (`fftn(x, axes, s)`).",
-   "checked": "here, at the pin, in The first lines a user types (25 December 2026) and Fourier transforms (26 December 2026)",
+   "do": "Declare last the overload that has every name, or add one that nobody can call (`src/nimarray/compat/lastnames.nim`). A seq instead of a list compiles.",
+   "checked": "here, at the pin, in The first lines a user types (25 December 2026)",
    "programs": [
-    "list_and_name",
+    "list_and_name"
+   ]
+  },
+  {
+   "id": "list-after-a-gap",
+   "area": "Generics",
+   "title": "A named list, with an argument left out before it",
+   "nim2": "`rfftn(x, axes = [1, 2])` compiles, also when the longest form is written in NumPy's order, `rfftn(x, s, axes)`.",
+   "nimony": "With NumPy's order the compiler stops (an assertion in `src/nimony/semcall.nim`): the last overload has `s` before `axes`, without a default, and the call does not give it. A seq in place of the list stops it too. Without the name, `rfftn(x, [1, 2])`, it compiles.",
+   "do": "Put an optional list after the ones that the shorter overloads have. So `fftn`, `ifftn`, `rfftn` and `irfftn` are `(x, axes, s)` here, where NumPy has `(x, s, axes)`: with the names both orders work, without them a line copied from NumPy fails (decision 0103). When Nimony compiles it, NumPy's order can be looked at again.",
+   "checked": "here, at the pin, in Fourier transforms (26 December 2026)",
+   "programs": [
     "list_after_a_gap"
    ]
   }

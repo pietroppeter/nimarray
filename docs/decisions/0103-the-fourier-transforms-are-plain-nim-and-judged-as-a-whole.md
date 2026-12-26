@@ -1,10 +1,8 @@
 ---
 title: The Fourier transforms are plain Nim, and judged as a whole
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what a user types
-look: "`fftn(x, axes = [0, 1], s = [8, 8])` has `axes` before `s`, where NumPy has `s` first. By name, as the standard asks, both orders work; by place, a line copied from NumPy fails in nearly every case. The other way is NumPy's order, which does not compile on Nimony today when `axes` is given alone."
 ---
 
 ## Context
@@ -16,7 +14,7 @@ computed, and when an answer is right. NumPy's own last digits depend on how it 
 
 - **No prefix.** `import nimarray` gives `fft`, `rfft`, `fftn`, as it gives `svd` and `eigh`.
 - **`n`, `axis` and `norm` are optional arguments**, with the standard's defaults. Along several axes there are three forms: `fftn(x)`, `fftn(x, axes)` and `fftn(x, axes, s)`. `s` comes with `axes`, as the standard asks,
-  and after it: on Nimony the other order stops the compiler for `fftn(x, axes = [0, 1])`.
+  and after it: on Nimony the other order stops the compiler for `fftn(x, axes = [0, 1])`. Pietro chose this order, 26 December 2026, with the difference marked on the page *Nim 2 and Nimony*.
 - **An axis named twice fails**, where NumPy transforms it twice.
 - **Complex numbers into `rfft`, `rfftn` or `ihfft` fail**, as in NumPy.
 - **Plain Nim outside the backends**, as the decompositions (decision 0097): one code for every backend and target, nothing borrowed (decision 0093). `float32` is computed with `float64` and rounded at the end.
