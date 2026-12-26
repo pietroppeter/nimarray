@@ -269,7 +269,19 @@
          "needed": "Every model that starts from a random place.",
          "talk": "Closed in June 2023, [431](https://github.com/data-apis/array-api/issues/431): libraries disagree on whether a generator is a thing that changes, as in NumPy, or a value handed on, as in JAX.",
          "gives": "Little for us: the same seed would still give other numbers in each library.",
-         "here": ["src/narry/random.nim"]}
+         "here": ["src/narry/random.nim"]},
+        {
+          "title": "A way to say: compute this now",
+          "kind": "question",
+          "state": "noted",
+          "what": "An array may record what is asked and compute later. A loop that keeps arrays from round to round then writes a longer and longer list, and the standard has no word to stop it. narry's recording backend needs none: a trial that keeps what it computed for the arrays a program still holds made a step of our optimiser a hundred times faster (the plan for a GPU).",
+          "needed": "Whoever writes an iterative algorithm for Dask, JAX or MLX. MLX's `eval` and Dask's `persist` are names of their own.",
+          "talk": "Open: [748](https://github.com/data-apis/array-api/issues/748), from February 2024, on what an eager program may ask of a lazy array, and [839](https://github.com/data-apis/array-api/issues/839), from August 2024, which proposes `materialize`. In December 2024 it was called not actionable at the level of the standard.",
+          "gives": "A program that says when, for the libraries that cannot tell by themselves.",
+          "here": [
+            "src/narry/backends/tape.nim"
+          ]
+        }
       ]
     },
     {

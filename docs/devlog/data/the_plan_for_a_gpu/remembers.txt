@@ -1,0 +1,38 @@
+# speed.nim of An optimiser beside SciPy's on narry as it is, then with remembers.patch, on 26 December 2026.
+# target | version | way | steps | microseconds a step
+c | old | cpu | 10 | 78.9
+c | old | records | 10 | 2732.5
+c | old | records, read | 10 | 914.3
+c | old | cpu | 20 | 57.6
+c | old | records | 20 | 4802.1
+c | old | records, read | 20 | 1944.5
+c | old | cpu | 40 | 58.2
+c | old | records | 40 | 12627.5
+c | old | records, read | 40 | 6195.6
+c | new | cpu | 10 | 52.5
+c | new | records | 10 | 97.6
+c | new | records, read | 10 | 100.1
+c | new | cpu | 20 | 56.8
+c | new | records | 20 | 114.0
+c | new | records, read | 20 | 115.1
+c | new | cpu | 40 | 58.3
+c | new | records | 40 | 121.2
+c | new | records, read | 40 | 123.1
+js | old | cpu | 10 | 212.2
+js | old | records | 10 | 8985.9
+js | old | records, read | 10 | 3814.9
+js | old | cpu | 20 | 268.2
+js | old | records | 20 | 30308.8
+js | old | records, read | 20 | 15247.2
+js | old | cpu | 40 | 258.6
+js | old | records | 40 | 79531.5
+js | old | records, read | 40 | 50013.9
+js | new | cpu | 10 | 213.0
+js | new | records | 10 | 718.8
+js | new | records, read | 10 | 563.7
+js | new | cpu | 20 | 252.3
+js | new | records | 20 | 516.8
+js | new | records, read | 20 | 527.7
+js | new | cpu | 40 | 260.5
+js | new | records | 40 | 494.1
+js | new | records, read | 40 | 519.2
