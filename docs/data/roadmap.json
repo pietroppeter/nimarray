@@ -1193,10 +1193,11 @@
           "kind": "tooling",
           "title": "nimarray becomes narry",
           "what": "Asked by Pietro (26 December 2026): a shorter and more playful name, before the library is announced. The package, the import, the switches, the C interface, the site and the repository change name; what is history keeps the old one (decision 0113). The rename is a program, so that it can be run again on a newer main and on open branches.",
-          "done_when": "Everything CI runs passes under the new name, a page at an old address leads to the new one, and a short post counts what changed.",
+          "done_when": "Everything CI runs passes under the new name, the site is at its new address, and a short post counts what changed.",
           "owner": "Rename nimarray to narry",
           "status": "done",
-          "post": "from-nimarray-to-narry"
+          "post": "from-nimarray-to-narry",
+          "pr": "276"
         },
         {
           "id": "milestone-5",

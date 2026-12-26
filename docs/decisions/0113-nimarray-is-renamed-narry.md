@@ -29,5 +29,5 @@ Few people have installed the library, and it has not been announced. The change
 
 - Until the next release narry is installed from its repository. Then Nim's package list gets the name, with nimarray as an alias of it, and the install lines of the site become short again.
 - A program written for 0.1 changes one word, in its imports and switches. The next release says so first.
-- GitHub does not redirect a site. The old pages need a page each that leads to the new ones (`redirects.py`, beside the program), in a repository of their own.
+- GitHub does not redirect a site, so links to the old one stop working. Pietro chose to leave it so: nimarray was very short lived.
 - A measurement that takes the library from a commit before the rename runs from a checkout of that time.

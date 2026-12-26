@@ -135,8 +135,8 @@ nbText: """
 
 - **The repository** leads from its old address to the new one by itself: [GitHub redirects](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository) links, clones and pushes,
   until somebody makes a new repository with the old name. We will not.
-- **The site does not.** The same page of GitHub says that the address of a project's site is the exception. A second program, `redirects.py`, writes a small page for each old address that sends the
-  reader to the new one, with the section they were going to. Those pages have to live in a repository named `pietroppeter.github.io`, which can serve the old folder without taking the old repository's name.
+- **The site does not.** The same page of GitHub says that the address of a project's site is the exception, so a link to a page of the old site no longer works. Every page is at the new address,
+  under the same path. We could have put a page at each old address to lead readers on, and did not: the site had been there for three days, and nobody had announced it.
 
 ## What this changes for narry
 

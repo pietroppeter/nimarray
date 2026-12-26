@@ -17,3 +17,12 @@
   toward: play
   record: "0113"
   source: Tc8mH6vi8VuB7ddQXEUnHK
+- at: 2026-12-26 08:52
+  phase: 4
+  about: docs
+  context: "GitHub does not lead readers from an old site to a new one. We offered to do it with a page at each old address, which needed one more repository."
+  decision: "No pages at the old addresses: nimarray was very short lived."
+  kind: steer
+  weight: own
+  record: "0113"
+  source: 22KY9n7qsgat3q6i6poABd
