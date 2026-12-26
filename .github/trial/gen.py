@@ -32,6 +32,25 @@ fn main(@builtin(global_invocation_id) id: vec3u) {{
     "  }\n" + "".join(f"  if (col < nb && row + {i} < told[0]) {{ zs[(row + {i}) * nb + col] = s{i}; }}\n" for i in r) + "}\n")
 K["block4x4"] = fours(4, 8, 8)
 K["block8x4"] = fours(8, 8, 4)
+def loose(rows, cols, wx, wy):
+    """The same blocks from numbers read one at a time, with a stride along each axis, as narry's arrays lie."""
+    r, q = range(rows), range(cols // 4)
+    ks = range(4)
+    y = "".join(f"    let y{k}{j} = vec4f(" + ", ".join(f"ys[b{k} + {4*j+c} * told[6]]" for c in range(4)) + ");\n" for k in ks for j in q)
+    return (f"{cols*wx} {rows*wy}", heads(0) + f"""@compute @workgroup_size({wx}, {wy})
+fn main(@builtin(global_invocation_id) id: vec3u) {{
+  let row = i32(id.y) * {rows}; let col = i32(id.x) * {cols};
+  if (row >= told[0] || col >= told[2]) {{ return; }}
+""" + "".join(f"  var s{i}{j} = vec4f();\n" for i in r for j in q) + "".join(f"  var a{i} = (row + {i}) * told[3];\n" for i in r) + """  var b0 = col * told[6];
+  for (var k = 0; k < told[1]; k += 4) {
+    let b1 = b0 + told[5]; let b2 = b1 + told[5]; let b3 = b2 + told[5];
+""" + y + "".join(f"    let x{i} = vec4f(xs[a{i}], xs[a{i} + told[4]], xs[a{i} + 2 * told[4]], xs[a{i} + 3 * told[4]]); a{i} += 4 * told[4];\n" for i in r) +
+    "".join(f"    s{i}{j} += x{i}.x * y0{j}; s{i}{j} += x{i}.y * y1{j}; s{i}{j} += x{i}.z * y2{j}; s{i}{j} += x{i}.w * y3{j};\n" for i in r for j in q) +
+    "    b0 = b3 + told[5];\n  }\n" + "".join(f"  if (row + {i} < told[0] && col + {4*j+c} < told[2]) {{ zs[(row + {i}) * told[2] + col + {4*j+c}] = s{i}{j}[{c}]; }}\n" for i in r for j in q for c in range(4)) + "}\n")
+K["loose4x4"] = loose(4, 4, 8, 8)
+K["loose8x4"] = loose(8, 4, 8, 8)
+K["loose4x8"] = loose(4, 8, 8, 8)
+K["loose8x8"] = loose(8, 8, 8, 8)
 def tiles(rows, bn, depth, wx, wy):
     """A group makes `rows` of the answer by `bn` columns; the two tiles it reads are in its own memory."""
     per = rows // wy

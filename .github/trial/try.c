@@ -7,7 +7,7 @@ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 static char *slurp(const char *p, long *n) { FILE *f = fopen(p, "rb"); fseek(f, 0, SEEK_END); *n = ftell(f); rewind(f); char *b = malloc(*n + 1); if (fread(b, 1, *n, f) != (size_t)*n) exit(2); b[*n] = 0; fclose(f); return b; }
 int main(int argc, char **argv) {
   static const int shapes[][3] = {{256,256,256},{512,512,512},{1024,1024,1024},{2048,2048,2048},{100000,32,8},{32,100000,8},{100000,32,32},{4096,256,256},{64,64,64}};
-  if (!narry_gpu_open()) { puts(narry_gpu_problem()); return 1; }
+  if (!narry_gpu_open() || device == NULL) { puts(narry_gpu_problem()); return 1; }
   narry_gpu_patience(100000000);
   printf("gpu %s, %s, cooperative %d\n", narry_gpu_name(), narry_gpu_backend(), cooperative);
   for (size_t s = 0; s < sizeof shapes / sizeof shapes[0]; s++) {
@@ -30,7 +30,7 @@ int main(int argc, char **argv) {
       if (!kernel) kernel = narry_gpu_compile(name, strlen(name), w, len);
       const char *p = narry_gpu_problem();
       if (!kernel || p[0]) { printf("%s: %s\n", name, p); continue; }
-      int32_t told3[32] = {m, k, n};
+      int32_t told3[32] = {m, k, n, k, 1, n, 1};
       double best = 1e9;
       narry_gpu_wait();
       for (int t = 0; t < 7; t++) {

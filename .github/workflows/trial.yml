@@ -22,3 +22,21 @@ jobs:
           echo "===== numpy"
           python3 -m venv /tmp/v && /tmp/v/bin/pip -q install numpy mlx && /tmp/v/bin/python numpys.py
           echo "===== end"
+  # wgpu-native as released does not let a program ask for the GPU's own small products: one word changed, built here
+  cooperative:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone -q --depth 1 --branch v29.0.1.1 --recurse-submodules --shallow-submodules https://github.com/gfx-rs/wgpu-native w
+          cd w
+          sed -i '' 's/wgt::ExperimentalFeatures::disabled()/unsafe { wgt::ExperimentalFeatures::enabled() }/' src/lib.rs
+          grep -n "ExperimentalFeatures::" src/lib.rs
+          cargo build --release 2>&1 | tail -3
+          mkdir -p rel/lib rel/include/webgpu; cp target/release/libwgpu_native.a rel/lib/; cp ffi/wgpu.h ffi/webgpu-headers/webgpu.h rel/include/webgpu/
+          cd ../.github/trial
+          python3 gen.py kernels
+          sh build.sh ../.. ../../w/rel
+          for run in 1 2; do echo "===== begin $run"; COOP=1 ./try kernels/plain.wgsl kernels/block8x4.wgsl kernels/loose8x4.wgsl kernels/coop*.wgsl; done
+          echo "===== end"

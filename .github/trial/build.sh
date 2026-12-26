@@ -13,7 +13,7 @@ def change(a, b):
 change("static WGPUBuffer newBuffer(", "static int unchecked = 0, cooperative = 0;\nstatic WGPUBuffer newBuffer(")
 change("  wish.requiredLimits = &limits;\n", """  wish.requiredLimits = &limits;
   static WGPUFeatureName extra[1] = {(WGPUFeatureName)WGPUNativeFeature_CooperativeMatrix};
-  cooperative = wgpuAdapterHasFeature(adapter, extra[0]);
+  cooperative = getenv("COOP") != NULL && wgpuAdapterHasFeature(adapter, extra[0]);
   if (cooperative) { wish.requiredFeatures = extra; wish.requiredFeatureCount = 1; }
 """)
 change("wgpuDeviceCreateShaderModule(device, &wish);", "unchecked ? wgpuDeviceCreateShaderModuleTrusted(device, &wish, WGPUShaderRuntimeChecks_None) : wgpuDeviceCreateShaderModule(device, &wish);")
