@@ -612,6 +612,14 @@ svg.floor { display: block; width: 100%; max-width: 480px; height: auto; margin:
 .app-axis .app-step { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
 .app-axis .app-value { flex: 0 0 5.4rem; text-align: center; font: 500 .8rem/1.2 var(--mono); color: var(--ink); }
 .app-axis button:disabled { opacity: .35; cursor: default; }
+/* a picture painted pixel by pixel on a canvas, two of them side by side, and a slider between − and + */
+.app-greys { margin: .5rem 0; }
+.app-greys svg, .app-greys canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.app-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.app-pair .app-title { margin-top: .6rem; }
+.app-slide { flex-wrap: nowrap; align-items: center; }
+.app-slide button { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
+.app-slide input { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: var(--secondary); cursor: pointer; }
 """
   result = drawCss() & result   # the library's rules first: the page's own may add to them
 

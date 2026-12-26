@@ -1,0 +1,8 @@
+{
+  "about": "Measured once by measure.sh on the machine named in `machine`. Milliseconds: `apart` is one svd of the bay, `sum` the first ten parts added up. The fastest of eleven rounds of at least 20 ms each.",
+  "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.10GHz, 26 December 2026",
+  "ways": [
+    {"target": "C", "apart": 0.65085646875, "sum": 0.0070215437062937066},
+    {"target": "JavaScript, browser", "apart": 2.7, "sum": 0.14357142857142857}
+  ]
+}
