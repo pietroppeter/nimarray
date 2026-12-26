@@ -749,7 +749,8 @@
           "title": "Waves, and what turns",
           "steps": [
             "fft",
-            "linalg-eig"
+            "linalg-eig",
+            "eig-balance"
           ],
           "side": ["side-telephone-keys", "side-picture-as-a-sound", "side-roots-that-fly", "side-circles-that-draw", "side-tides", "side-helix-x", "side-eight-by-eight", "side-whose-picture", "side-big-product", "side-name-that-tune", "side-stir-it"],
           "why": "The Fourier transforms and the eigenvalues of any table answer in complex numbers. scikit-learn hardly calls them, so they come after what it does. They share nothing with the stretch before, and can run beside it."
@@ -1009,6 +1010,17 @@
           "status": "done",
          "post": "the-eigenvalues-of-any-table",
          "pr": 226
+        },
+        {
+          "id": "eig-balance",
+          "kind": "build",
+          "needs": [
+            "linalg-eig"
+          ],
+          "title": "Balance a table before its eigenvalues",
+          "what": "Found by the side quest Roots that fly. For the table of the polynomial with the roots 1 to 20, whose numbers go from 1 to 14 billion billions, `eigvals` answers 105 twice and eighteen zeros, and says nothing. NumPy finds the roots, because LAPACK balances first: it multiplies a column by a power of two and divides the row of the same place by it, until the two are about as large, which costs no digit (Osborne; Parlett and Reinsch). The judge passes our answer, since it is a few roundings away beside the largest number of the table, so the step also needs hard tables that ask for the values themselves. The toy `balanced` in docs/devlog/data/roots_that_fly/roots.nim does it for one table; a real one belongs in src/nimarray/schur.nim, brings the eigenvectors back, and weighs with the 2-norm: James, Langou and Lowery (arXiv 1401.5766) show that the older rule can spoil an answer.",
+          "done_when": "The eigenvalues of that table are the roots, as close as NumPy's, on every backend; the hard tables of eig still pass, and new ones are judged by their eigenvalues.",
+          "status": "planned"
         },
         {
          "id": "uses-research",
@@ -2092,8 +2104,33 @@
        "title": "Roots that fly",
        "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "started",
-       "owner": "Watch the roots of a polynomial fly"
+       "status": "done",
+       "owner": "Watch the roots of a polynomial fly",
+       "beside": "4",
+       "post": "roots-that-fly",
+       "pr": "249"
+      },
+      {
+       "id": "side-where-roots-could-be",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "A map of where the roots could be",
+       "what": "Proposed by Roots that fly. That post makes one change and follows the roots. Toh and Trefethen (1994) draw every change at once: for each point of the plane, how small a change of the polynomial, or of its table, would put a root there. For a table it is the smallest singular value of the table with the point taken off its diagonal, so the map is a stack of small tables given to `svdvals` in one call. Contour lines around calm roots are circles; around Wilkinson's they are a cloud.",
+       "done_when": "The post ships, its map is computed by nimarray, the reader can choose the roots, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-every-crossing",
+       "needs": [
+        "linalg-eig"
+       ],
+       "kind": "side",
+       "title": "Every place where a curve crosses zero",
+       "what": "Proposed by Roots that fly. Trefethen calls it a myth that finding roots of polynomials is dangerous: written with Chebyshev's polynomials instead of powers, a wiggly curve on an interval gives up all its zeros as the eigenvalues of a table (Specht, Good; it is what Chebfun does). The reader draws a curve, or picks one, and all its crossings appear at once; the same curve in powers of x shows the danger.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
       },
       {
        "id": "side-circles-that-draw",

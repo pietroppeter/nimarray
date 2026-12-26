@@ -1,0 +1,3 @@
+Nim 2.4.4, C | roots: ok (60 digits, three sets of roots, ten changes each; the symmetric table; the balance)
+Nim 2.4.4, JavaScript on Node | roots: ok (60 digits, three sets of roots, ten changes each; the symmetric table; the balance)
+Nimony c50870a | roots: ok (60 digits, three sets of roots, ten changes each; the symmetric table; the balance)
