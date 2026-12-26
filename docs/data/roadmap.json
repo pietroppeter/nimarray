@@ -1920,7 +1920,10 @@
        "what": "Proposed by What linear algebra and Fourier transforms are for. Mark Kac asked in 1966 whether one can hear the shape of a drum. In 1992 Gordon, Webb and Wolpert drew two shapes, of seven triangles each, that have the same pitches, all of them. Both drums on a grid, their eigenvalues side by side, and the two sounds played on the page. How close does a grid get, and what can be heard after all: the area and the length of the edge.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
        "owner": "Show two drums that sound alike",
-       "status": "started"
+       "status": "done",
+       "beside": "4",
+       "post": "two-drums-that-sound-the-same",
+       "pr": "250"
       },
       {
        "id": "side-snap-back",
@@ -2199,6 +2202,17 @@
        "title": "Gauss had it in 1805",
        "what": "Proposed by What linear algebra and Fourier transforms are for. The fast transform is known from Cooley and Tukey's paper of 1965. Heideman, Johnson and Burrus found it in a text Gauss wrote about 1805, to follow the asteroids Pallas and Juno, printed only after his death and in Latin. What Gauss did, on his own numbers, what the others between him and 1965 did, and why it was found so many times: a history, for the step that builds nimarray's own.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-big-drum",
+       "needs": [
+        "linalg-factor"
+      ],
+       "kind": "side",
+       "title": "The lowest tones of a big drum",
+       "what": "Proposed by Two drums that sound the same. The table of a drum of 825 points has 680,625 numbers, nearly all 0, and eigh finds all 825 tones when a dozen are wanted. Lanczos' walk finds the lowest few and never writes the table: it only asks what the table does to a vector, which for a skin is four slices and a subtraction. It is what SciPy's eigsh does. How large a drum can a browser tune, and how many roundings does the walk forgive?",
+       "done_when": "The post ships, its code runs when the page is built, its tones agree with eigh on the drums small enough for both, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
        "status": "planned"
       },
       {

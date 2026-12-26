@@ -1,0 +1,8 @@
+{
+  "about": "The ten lowest eigenvalues measured on the pair of 1992, copied from table II of O. Giraud and K. Thas, Hearing shapes of drums (2010, arXiv 1101.1239), and three computed values its text gives.",
+  "computed": {"who": "Betcke and Trefethen, 2005", "lowest": [2.537943999798, 3.65550971352, 5.17555935622]},
+  "microwaves": {"who": "Sridhar and Kudrolli, 1994", "a": [1.02471, 1.46899, 2.08738, 2.64079, 2.93297, 3.72695, 4.28393, 4.67021, 4.98838, 5.27908],
+                 "b": [1.02481, 1.47194, 2.08831, 2.63985, 2.92949, 3.71892, 4.28388, 4.66917, 4.98531, 5.27278]},
+  "films": {"who": "Even and Pieranski, 1999", "a": [1.000, 1.438, 2.040, 2.571, 2.854, 3.623, 4.184, 4.554, 4.861, 5.150],
+            "b": [1.000, 1.430, 2.027, 2.548, 2.823, 3.570, 4.153, 4.507, 4.811, 5.095]}
+}
