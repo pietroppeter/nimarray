@@ -1,0 +1,11 @@
+# The home page's steps, grouped by phase.
+- at: 2026-12-26 17:38
+  phase: 5
+  about: look
+  context: "The home page showed every step of the roadmap as a tile with its id: 107 of them."
+  decision: "Too many. Group them into something more meaningful: they became a sheet for each phase, which he looked at in a preview before it was merged."
+  kind: review
+  weight: own
+  toward: simple
+  corrects: "a tile for every step on the home page"
+  source: 8Hrt97gHLJw6V2HefkrqX6
