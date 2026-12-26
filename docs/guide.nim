@@ -116,7 +116,7 @@ its answer is an array too, one with no axes, which prints as a single number.
 To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-nimble install https://github.com/pietroppeter/nimarray
+nimble install nimarray
 nim r hello.nim
 ```
 
@@ -610,6 +610,13 @@ parts give the table back. So a program compares that, or the vectors without th
 example "decompositions/signs"
 
 say """
+A symmetric table whose eigenvalues are all above zero, such as a table of covariances, has a square root of a kind: `cholesky` gives the
+triangle that times itself on its side is the table. It fails for any other table, and is the quickest way to ask.
+"""
+
+example "decompositions/cholesky"
+
+say """
 `qr` writes a table as `Q`, whose columns have length one and stand at right angles, times `R`, a triangle. Here too a column
 of `Q` and its row of `R` may change sign together.
 """
@@ -631,7 +638,65 @@ A table that is not symmetric can turn as well as stretch, and a turn has no dir
 example "decompositions/eig"
 
 say """
+## Systems of equations
+
+Two coffees and a cake cost 7, a coffee and three cakes cost 11: how much is each? `solve(A, b)` gives the `x` for which `A ∙ x` is `b`, one
+equation in each row:
+"""
+
+example "systems/solve"
+
+say """
+With a table on the right, each column is a question of its own:
+"""
+
+example "systems/many"
+
+say """
+The line that passes nearest to some points is a system too, which textbooks call the normal equations: where it starts and how steep it is.
+"""
+
+example "systems/fit"
+
+say """
+`inv` is the inverse, and `det` the determinant. To solve a system, `solve` is faster than `inv(A) ∙ b`, and loses fewer digits. The determinant of a large
+table is soon too small or too large for a float, and `slogdet` gives its sign and its logarithm:
+"""
+
+example "systems/det"
+
+say """
+**A table without an inverse** makes `solve` and `inv` fail. But a rounding on the way can leave a very small number where a zero should be, and then
+they answer, with numbers that mean nothing. NumPy does the same. When a table may be of that kind, ask first: `matrixRank(A)` is smaller than its side, or
+`matrixNorm(A, ord = 2) / matrixNorm(A, ord = -2)`, how many times larger an error may become, is near 1e16.
+
 These are plain Nim, the same on every backend and in a browser. The [Benchmark](../benchmark/#decompositions) has how long they take beside NumPy.
+
+## Fourier transforms
+
+A signal is a sum of waves, and `rfft` says how much of each. Here is a second of sound, two hundred numbers long: a wave that goes around 5 times, and one a third as strong
+that goes around 12 times. The size of an answer says how strong its wave is, and `rfftfreq` gives the pitch of each, in turns per second:
+"""
+
+example "fourier/two waves"
+
+say """
+`irfft` is the way back, and it needs the length of the signal when that is odd. Between the two, a program can change the waves: this takes away
+the fast one.
+"""
+
+example "fourier/back"
+
+say """
+The names are the standard's: `rfft` and `irfft` are for real signals, `fft` and `ifft` for complex ones (`fft` also takes a real one, and gives
+the mirrored half too). The signals are along the last axis, or `axis`; every other axis is many signals, transformed in one call:
+"""
+
+example "fourier/many"
+
+say """
+`fftn` and its siblings transform along several axes, such as the two of a picture, and `fftshift` puts pitch zero in the middle, the way such pictures are drawn. Any length is fast, a
+prime one too, though a product of 2, 3 and 5 is fastest: `n` fills a signal with zeros up to one. The last digits are not NumPy's; the distance is a few roundings of the largest number.
 
 ## What an array holds: dtypes
 
@@ -1035,6 +1100,9 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `np.fill_diagonal(A, 0)`, `A.flat[::n + 1] += 0.1` | `diagonal(A)[_] = 0`, `diagonal(A) += 0.1`: the diagonal is written through |
 | `np.linalg.norm(v)`, `np.linalg.norm(A, 1)` | `vectorNorm(v)`, `matrixNorm(A, ord = 1)` |
 | `np.linalg.matrix_power(A, 3)` | `matrixPower(A, 3)` |
+| `np.fft.fft(x)`, `np.fft.rfft(x, n=512)` | `fft(x)`, `rfft(x, n = 512)` |
+| `np.fft.fftn(x, s=(8, 8), axes=(0, 1))` | `fftn(x, axes = [0, 1], s = [8, 8])` |
+| `np.linalg.solve(A, b)`, `np.linalg.inv(A)` | `solve(A, b)`, `inv(A)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
 | `(a > 1) & (a < 4)` | `a > 1 and a < 4` |
@@ -1068,8 +1136,6 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- The rest of linear algebra: `solve`, `inv`, `det`, `cholesky`.
-- Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
   95 in 100 of scikit-learn's.

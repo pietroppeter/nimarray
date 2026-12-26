@@ -94,7 +94,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   there first, and it never holds up a step of a phase. It adds nothing to `src/`: what it
   needs and the library lacks is a toy in the post's own data folder. The page *Side quests*
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
-  update the page in the pull request that learns something about side quests.
+  update the page in the pull request that learns something about side quests. **A finished quest proposes at most one new one**, only if it is
+  better than one already in the pool, and **the list is cleaned up at the plan and at the milestone of each phase**: alike quests are merged, answered ones dropped, and one that two clean-ups
+  passed over leaves (Pietro, 26 December 2026). What leaves goes to `docs/data/side_quests_gone.json`, with its reason.
 - **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
   `main` when Pietro says so.
@@ -118,6 +120,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/reference_complex.py`, which `tools/reference.py` runs in a process of its own with some of
   the processor's instructions turned off: NumPy's complex product changes with the processor,
   and only without them it is the textbook formula, the same bits everywhere.
+- **A Fourier transform is compared as a whole** (decision 0103): every number of it is a sum of the whole signal, so `signal` in a case is how many
+  epsilons of the largest number of the answer each number may be away. 8 are allowed; NumPy and nimarray are each up to about 3 from the exact answer (`docs/devlog/data/fourier_transforms/accuracy.py`).
 - **Cases before code.** A step that builds a function first adds its cases to
   `tools/reference.py` and commits the files it writes, then writes the function against them.
   A function is done when difftest finds NumPy's values on the three targets; its row in
@@ -134,6 +138,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   through them on every backend; `pinv` and `matrixRank`, which have one right answer, are compared with NumPy's (`reference/decompositions/pinv.nim`). A new
   one adds its tables to `tools/decompositions.py` first. A walk that looks for values that are nothing asks beside its neighbours as well as beside the whole
   table, or it never ends on a table whose values are all equal.
+- **Systems of equations are in `src/nimarray/systems.nim`**: `solve`, `inv`, `det`, `slogdet` and `cholesky` cut a table in halves, down to 16 columns, and what stands between
+  the halves is one product (`minusProduct`), the library's own on the CPU backend. So a faster product makes them faster, and their speed is looked for there first. A new solver on triangles uses `down` and `up`. They are
+  judged by `tests/test_systems.nim`: an answer is put back and must give what was asked, and a determinant is compared with the exact one, made with fractions, within how far
+  roundings of the table can move it (`exact_det` in `tools/decompositions.py`). Never ask for NumPy's digits there.
 - The referee compiles on the three targets, so it opens no file and uses no `cast`; keep it so.
 - **Identities on random arrays** (`tests/test_identities.nim`; the post *Proofs that run*) check what the stored
   cases cannot, large arrays: `(m ∙ q).T` is `q.T ∙ m.T`, a sum is the sum of its two parts. A loop that works
@@ -229,8 +237,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   recorded `where` (decision 0053), and what was read as a part of it before fails when used. A test of a function runs on every backend
   (`for backend in Backend`).
 - **The sums and products of the linalg extension are in `linalg.nim`**, and take NumPy's order (`numpy/linalg/_linalg.py`): a norm over
-  several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. What needs the singular values fails
-  through one constant there, `needsSingularValues`, until the decompositions have them.
+  several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. A negative power is the power of `inv`.
 - **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
   `kernels.nim`): the axes are walked from the smallest stride, a run is added in pairs, and
   runs that do not follow each other in memory are gathered 8192 items at a time. Changing
@@ -339,6 +346,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   which is the dtype and the backend of `like`. Inside a function, `like = x` for an array to compute with, `arange(n, backend(x))` for positions.
 - **On Nimony the last overload of a name has every argument's name**, or a list in brackets beside a named argument stops the compiler.
   `compat/lastnames.nim` says why. A new function with a list gets its lines in `tests/test_first_lines.nim`, with each argument by name.
+- **The Fourier transforms are plain Nim outside the backends too** (decision 0103): `src/nimarray/fourier.nim` takes the numbers out, `src/nimarray/waves.nim` works on rows of floats. A signal has the same bits
+  alone and among others (`tests/test_fourier.nim`), so a new loop there does the same arithmetic for one signal and for sixteen. After a change, run `docs/devlog/data/fourier_transforms/measure.sh` and `accuracy.py`.
+- **An optional list goes after the ones an overload already has.** On Nimony `fftn(x, axes = [0, 1])` stops the compiler when the last overload has another argument without a default before `axes`: so it is
+  `fftn(x, axes, s)`, not NumPy's `s, axes`.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
   compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
@@ -692,9 +703,12 @@ src/nimarray/           the library; version.nim has the version
   complexnumbers.nim    one complex number in a program: `1 + 2'j`, its arithmetic, its text
   functions.nim         the functions of the standard, written once
   linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
-  decompositions.nim    qr, eigh, svd, the values alone, pinv and matrixRank: plain Nim, for every backend
+  decompositions.nim    qr, eigh, svd, cholesky, the values alone, pinv and matrixRank, solve, inv, det and slogdet: plain Nim, for every backend
   factors.nim           the solvers under them, on one table (ported in part from LAPACK)
+  fourier.nim           the fft extension: plain Nim, for every backend
+  waves.nim             the transforms under it, on rows of floats: the passes, the chirp, the folding of a real signal
   schur.nim             the solver of eig: an almost triangular table, the QR walk, the vectors of a triangle
+  systems.nim           systems of equations by halves: elimination with pivoting, triangles, Cholesky
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
   operators.nim         the operators: a function under another name, a number on either side, in place
   brackets.nim          indexing with brackets, as Nim writes it, with masks and positions: read and written
@@ -711,7 +725,9 @@ src/nimarray/           the library; version.nim has the version
 nimarray.nimble         the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
+tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
+tests/test_fourier.nim   the transforms: the definition, the way back, every length to 130, stacks, what fails
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test

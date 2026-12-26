@@ -355,7 +355,38 @@ proc decompositions(n: int) {.canFail.} =
   put "eig(s)", cube, abs(eig(s).eigenvalues)
   put "eigvals(s)", cube, abs(eigvals(s))
   put "pinv(s)", cube, pinv(s)
+  let p = matmul(s, s.T) + eye(n) * float(n)
+  put "solve(p, x)", cube, solve(p, s[_, 0])
+  put "solve(p, s)", cube, solve(p, s)
+  put "inv(p)", cube, inv(p)
+  put "slogdet(p)", cube, slogdet(p).logabsdet
+  put "det(p / n)", cube, det(p / float(n))
+  put "cholesky(p)", cube, cholesky(p)
   put "matrixRank(s)", cube, matrixRank(s)
+
+proc transforms(n: int) {.canFail.} =
+  ## One signal of `n` numbers, and `n` numbers as a table of ten columns.
+  let rng = randomState(1)
+  let a = rng.uniform(0.5, 2.0, n)
+  let z = complex(a, rng.uniform(0.5, 2.0, n))
+  let t = reshape(a, [-1, 10])
+  let w = reshape(z, [-1, 10])
+  put "fft(z)", n, fft(z)
+  put "ifft(z)", n, ifft(z)
+  put "rfft(a)", n, rfft(a)
+  put "irfft(z, n)", n, irfft(z, n)
+  put "hfft(z, n)", n, hfft(z, n)
+  put "ihfft(a)", n, ihfft(a)
+  put "fft(w)", n, fft(w)
+  put "rfft(t)", n, rfft(t)
+  put "fftn(w)", n, fftn(w)
+  put "ifftn(w)", n, ifftn(w)
+  put "rfftn(t)", n, rfftn(t)
+  put "irfftn(w)", n, irfftn(w)
+  put "fftfreq(n)", n, abs(fftfreq(n))
+  put "rfftfreq(n)", n, rfftfreq(n)
+  put "fftshift(a)", n, fftshift(a)
+  put "ifftshift(a)", n, ifftshift(a)
 
 proc calls(n: int) {.canFail.} =
   ## What takes the same time whatever the size: views and single numbers. An item is a call.
@@ -419,6 +450,7 @@ proc run() {.canFail.} =
   of "formulas": formulas(size)
   of "product": product(size)
   of "decompositions": decompositions(size)
+  of "transforms": transforms(size)
   of "calls": calls(size)
   of "curves": curves(size)
   of "backend": echo name(defaultBackend)   # which one the program times: run.py asks before it starts

@@ -176,10 +176,11 @@ class Cases:
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
 
-    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0, whole: int = 0):
+    def add_call(self, function: str, label: str, args: dict, out, tol: int = 0, whole: int = 0, signal: int = 0):
         """Records a call that is not one NumPy function: `out` is what NumPy returned for it.
-        For a slice, which Python writes with brackets, and a power, which it writes `**`."""
-        lines = [f"case {label}", f"tol {tol}"] + ([f"whole {whole}"] if whole else [])
+        For a slice, which Python writes with brackets, and a power, which it writes `**`. `signal` is
+        how many epsilons of the largest number of the whole answer each number may be away: for a transform."""
+        lines = [f"case {label}", f"tol {tol}"] + ([f"whole {whole}"] if whole else []) + ([f"signal {signal}"] if signal else [])
         lines += [argument_text(k, v) for k, v in args.items()]
         lines.append(f"out {array_text(out)}")
         self.by_function.setdefault(function, []).extend(lines)
@@ -365,6 +366,7 @@ def build() -> Cases:
     build_formula_gaps(c)
     build_shapes(c)
     build_products(c)
+    build_fourier(c)
     build_random(c)
     build_casting(c)
     return c
@@ -1348,6 +1350,105 @@ def build_products(c: Cases):
                     linalg(c, "matrix_norm", f"{dt}/{shape_label(shape)}/{p}", {"x": np.zeros(shape, dtype=dt), "=ord": p})
 
 
+def fourier(c: Cases, function: str, label: str, args: dict, exact: bool = False):
+    """A case of a function of `np.fft`, whose names the files keep. A `view` in `args` is made of `x`
+    before the call. Every number of a transform is a sum of the whole signal, so what it may be
+    away is measured beside the largest number of the answer (`signal`)."""
+    given = {k.lstrip("="): v for k, v in args.items() if k != "view"}
+    keywords = {k[1:]: v for k, v in args.items() if k.startswith("=")}
+    if "view" in args:
+        given["x"] = VIEWS[args["view"]](given["x"])
+    positional = [v for k, v in given.items() if k not in keywords]
+    with np.errstate(all="ignore"):
+        out = getattr(np.fft, function)(*positional, **keywords)
+    c.add_call(function, label, {k.lstrip("="): v for k, v in args.items()}, out, signal=0 if exact else TOLERANCE["fourier"])
+
+
+def signal(label: str, dt: str, shape) -> np.ndarray:
+    """Numbers between -2 and 2; of a complex dtype, in both parts."""
+    n = int(np.prod(shape, dtype=int))
+    if not dt.startswith("complex"):
+        return uniform(rng(f"fourier/{label}/{dt}"), n).astype(dt).reshape(shape)
+    parts = uniform(rng(f"fourier/{label}/{dt}"), 2 * n).astype("float64" if dt == "complex128" else "float32")
+    return parts.view(dt).reshape(shape)
+
+
+# Every length to 32, then: squares and products of larger primes, primes that are too long for a pass of their
+# own (101, 251, 499), twice one, powers of two and of ten.
+LENGTHS = list(range(1, 33)) + [35, 36, 45, 49, 60, 64, 77, 97, 100, 101, 121, 128, 169, 202, 210, 243, 251, 256, 499, 1000, 1024]
+FEWER = [15, 16, 17, 30, 49, 101, 128]       # of these beyond 12, where the code is the one of another case
+NORMS = ["backward", "ortho", "forward"]
+TO_COMPLEX, TO_REAL = ["fft", "ifft", "rfft", "ihfft"], ["irfft", "hfft"]
+
+
+def build_fourier(c: Cases):
+    """The standard's fft extension (the step Fourier transforms)."""
+    one = TO_COMPLEX + TO_REAL
+    for f in one:
+        real = f in ("rfft", "ihfft")
+        # ---- every length, in both sizes of number
+        for dt in (["float64", "float32"] if real else ["complex128", "complex64"]):
+            for n in LENGTHS:
+                if (dt in ("float32", "complex64") or f in ("ihfft", "hfft")) and n > 12 and n not in FEWER:
+                    continue
+                if f in TO_REAL:
+                    fourier(c, f, f"{dt}/n{n}", {"x": signal(f"{f}/{n}", dt, n // 2 + 1), "=n": n})
+                else:
+                    fourier(c, f, f"{dt}/n{n}", {"x": signal(f"{f}/{n}", dt, n)})
+        # ---- the other dtypes: a real signal, whole numbers, bools
+        for dt in ["float64", "float32", "int8", "int64", "uint8", "bool"]:
+            for n in [1, 2, 7, 12, 15]:
+                x = shaped(f"fourier/{f}/{dt}/{n}", dt, (n,)) if dt[0] in "iub" else signal(f, dt, n)
+                if f in TO_REAL and n == 1:
+                    continue                            # it would be a signal of no length
+                fourier(c, f, f"{dt}/real-n{n}", {"x": x})
+        dt = "float64" if real else "complex128"
+        for norm in NORMS:
+            for n in [1, 5, 8, 12]:
+                fourier(c, f, f"{dt}/{norm}-n{n}", {"x": signal(f"{f}/norm", dt, 7), "=n": n, "=norm": norm})
+        # ---- cut and filled with zeros, along each axis, and of views
+        for shape in [(6,), (4, 5), (3, 4, 5), (2, 9, 3), (0, 4), (4, 0, 2), (1, 1)]:
+            x = signal(f"{f}/{shape}", dt, shape)
+            for axis in range(-1, len(shape)):
+                for n in ([None, 3, 8] if len(shape) > 1 else [None, 1, 3, 8, 11]):
+                    long = shape[axis] if n is None else n
+                    if long < 1 or shape[axis] == 0 or (n is None and f in TO_REAL and long < 2):
+                        continue
+                    fourier(c, f, f"{dt}/{shape_label(shape)}/axis-{axis}-n-{n}", {"x": x, "=n": n, "=axis": axis})
+        x = signal(f"{f}/views", dt, (4, 5, 10))
+        for view in VIEWS:
+            for axis in [0, 1, 2]:
+                fourier(c, f, f"{dt}/4x5x10-{view}/axis-{axis}", {"x": x, "view": view, "=axis": axis})
+        fourier(c, f, f"{dt}/zeros", {"x": np.zeros(6, dtype=dt)})
+    # ---- in several dimensions
+    for f in ["fftn", "ifftn", "rfftn", "irfftn"]:
+        for dt in (["float64", "float32", "int64"] if f == "rfftn" else ["complex128", "complex64", "float64"]):
+            for shape in [(5,), (4, 6), (3, 4, 5), (2, 3, 2, 4)]:
+                x = shaped(f"fourier/{f}/{shape}", dt, shape) if dt == "int64" else signal(f"{f}/{shape}", dt, shape)
+                fourier(c, f, f"{dt}/{shape_label(shape)}/all", {"x": x})
+                for axes in [(0,), (-1,), (0, 1), (1, 0), (-1, 0), (0, 2), (2, 0, 1), (1, 3)]:
+                    if max(axes) >= len(shape) or len({a % len(shape) for a in axes}) < len(axes):
+                        continue
+                    fourier(c, f, f"{dt}/{shape_label(shape)}/axes-{axis_label(axes)}", {"x": x, "=axes": axes})
+                    if dt in ("float64", "complex128"):
+                        for norm in NORMS:
+                            fourier(c, f, f"{dt}/{shape_label(shape)}/axes-{axis_label(axes)}-{norm}-s",
+                                    {"x": x, "=s": (7, 2, 4)[:len(axes)], "=axes": axes, "=norm": norm})
+    # ---- the frequencies, and the middle moved: to the bit
+    for f in ["fftfreq", "rfftfreq"]:
+        for n in [1, 2, 3, 4, 7, 8, 15, 100]:
+            for d in [1.0, 0.1, 1 / 44100, 3.0, -2.0]:
+                fourier(c, f, f"n{n}-d{d:.3g}", {"n": n, "=d": d}, exact=True)
+    for f in ["fftshift", "ifftshift"]:
+        for dt in ["float64", "int32", "bool", "complex64"]:
+            for shape in [(1,), (4,), (5,), (3, 4), (2, 3, 5), (0, 3)]:
+                x = signal(f"{f}/{shape}", dt, shape) if dt == "complex64" else shaped(f"{f}/{shape}", dt, shape)
+                for axes in [None, 0, -1, (0,), (0, 1), (2, 0)]:
+                    if axes is not None and np.max(axes) >= len(shape):
+                        continue
+                    fourier(c, f, f"{dt}/{shape_label(shape)}/axes-{axis_label(axes)}", {"x": x, "=axes": axes}, exact=True)
+
+
 INPLACE = {"iadd": np.add, "isub": np.subtract, "imul": np.multiply, "itruediv": np.divide,
            "ifloordiv": np.floor_divide, "imod": np.remainder, "ipow": np.power}
 
@@ -1812,7 +1913,7 @@ def build_random(c: Cases):
 # A normal draw is a square root of a logarithm times a float: where the logarithm is one unit
 # away the draw can be three (measured on 100,000 draws on each target, in the post *The same
 # random numbers*, docs/devlog/data/the_same_random_numbers/normals.json; decision 0041).
-TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8, "singular_norm": 16,
+TOLERANCE = {"exp": 2, "log": 2, "sin": 2, "cos": 2, "matmul": 4, "tensordot": 4, "vecdot": 4, "matrix_power": 8, "singular_norm": 16, "fourier": 8,
              "standard_normal": 4, "normal": 4, "exponential": 2}
 # singular_norm: the norms 2, -2 and nuc are singular values, found another way than LAPACK's (decision 0092); difftest measured 8
 # on these cases, and float32 is computed with float64 here and with float32 there.

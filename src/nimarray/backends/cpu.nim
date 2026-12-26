@@ -124,7 +124,8 @@ proc values*(a: CpuArray): Values {.canFail.} =
   ## ```
   result = emptyValues(dtype(a), a.shape)
   if isComplex(a.dt):
-    result.f = values(asPairs(a)).f
+    let parts = values(asPairs(a))
+    hand(result.f, parts.f)
     return
   let x = a.buf
   let n = size(a.shape)

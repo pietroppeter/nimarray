@@ -533,6 +533,8 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .ptr text { fill: var(--primary-text); font-size: 13px; }
 .arr .dim { opacity: .5; }
 .arr text.mark { font-size: 14px; }
+.app-slide { display: flex; align-items: center; gap: .6rem; max-width: 420px; margin: .3rem auto; font: 500 .84rem var(--display); color: var(--neutral-8); }
+.app-slide input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .app-legend { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; line-height: 1.4; }
 .app-legend li { display: flex; gap: .6rem; align-items: flex-start; }
 .app-legend svg { flex: none; }
@@ -633,6 +635,22 @@ svg.floor { display: block; width: 100%; max-width: 480px; height: auto; margin:
 .floor .floor-title { fill: var(--ink); font: 600 12px var(--display); }
 .app[data-app="floor"] .tile { cursor: pointer; }
 .floor-switch { justify-content: center; }
+/* an orbit from above, a strip of sky and a row of sightings (the post A planet lost, and found) */
+svg.orbit { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.orbit text { fill: var(--ink); font: 500 11px var(--display); }
+.orbit text.soft { fill: var(--neutral-8); }
+.orbit .axis { stroke: var(--neutral-5); stroke-width: 1; }
+.orbit .grid { stroke: var(--neutral-3); stroke-width: 1; }
+.orbit .path { fill: none; stroke-width: 2; }
+.orbit .thick { stroke-width: 6; stroke-linecap: round; }
+.orbit .was { stroke: var(--neutral-6); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.orbit .ours { stroke: var(--secondary); } .orbit .his { stroke: var(--primary); } .orbit .round { stroke: var(--neutral-7); }
+.orbit .fill-ours { fill: var(--secondary); } .orbit .fill-his { fill: var(--primary); } .orbit .fill-round { fill: var(--neutral-7); }
+.orbit .fill-found { fill: var(--success); } .orbit .fill-seen { fill: var(--ink); } .orbit .fill-sun { fill: var(--warning); stroke: var(--ink); }
+.orbit .fill-moved { fill: var(--warning); stroke: var(--ink); stroke-width: 1.5; }
+.orbit .look { stroke: var(--success); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.orbit .moon { fill: var(--neutral-2); stroke: var(--neutral-6); }
+.orbit .drag { touch-action: none; cursor: ns-resize; }
 .app-sky { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }
@@ -641,6 +659,14 @@ svg.floor { display: block; width: 100%; max-width: 480px; height: auto; margin:
 .app-axis .app-step { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
 .app-axis .app-value { flex: 0 0 5.4rem; text-align: center; font: 500 .8rem/1.2 var(--mono); color: var(--ink); }
 .app-axis button:disabled { opacity: .35; cursor: default; }
+/* a picture painted pixel by pixel on a canvas, two of them side by side, and a slider between − and + */
+.app-greys { margin: .5rem 0; }
+.app-greys svg, .app-greys canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.app-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.app-pair .app-title { margin-top: .6rem; }
+.app-slide { flex-wrap: nowrap; align-items: center; }
+.app-slide button { flex: 0 0 44px; padding: 0; font-size: 1.05rem; }
+.app-slide input { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: var(--secondary); cursor: pointer; }
 """
   result = drawCss() & result   # the library's rules first: the page's own may add to them
 

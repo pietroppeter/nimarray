@@ -1,0 +1,5 @@
+{
+  "about": "What the side quest A backend in WebAssembly wraps, at the version it was measured with: npm install in a scratch folder.",
+  "private": true,
+  "dependencies": { "numpy-ts": "1.8.0" }
+}

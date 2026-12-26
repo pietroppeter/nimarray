@@ -93,6 +93,19 @@ proc loadAlong*(): Phase =
   ## The side quests (`along` in roadmap.json): steps beside the phases, never in their way.
   toPhase(parseFile(dataDir / "roadmap.json")["along"])
 
+proc loadGoneQuests*(): seq[tuple[step: Step, reason, on: string]] =
+  ## The side quests that a clean-up took off the roadmap (docs/data/side_quests_gone.json): merged into another, or dropped.
+  let j = parseFile(dataDir / "side_quests_gone.json")
+  var titles: Table[string, string]
+  for s in loadAlong().steps: titles[s.id] = s.title
+  let steps = toPhase(%*{"id": "", "title": "", "steps": j["steps"]}).steps
+  for k, s in steps:
+    let o = j["steps"][k]
+    doAssert s.id notin titles, "side_quests_gone.json: " & s.id & " is on the roadmap too"
+    let into = o{"into"}.getStr
+    doAssert into.len == 0 or into in titles, "side_quests_gone.json: " & s.id & " is merged into " & into & ", which is not on the roadmap"
+    result.add (s, (if into.len > 0: "Merged into **" & titles[into] & "**." else: o["why"].getStr), o["on"].getStr)
+
 proc postPhases*(): Table[string, string] =
   ## The phase of every post, by its slug: the one its step belongs to on the roadmap or, for a side
   ## quest, the one it ran beside (`beside` in roadmap.json).

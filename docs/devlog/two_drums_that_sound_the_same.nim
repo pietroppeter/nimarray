@@ -355,10 +355,7 @@ Nothing changes in `src/`. The decompositions had their first use by a program t
    vector, and that needs no table at all: four slices and a subtraction. It is a good next piece of SciPy, and a side quest below.
 4. **An equality is a better test than a tolerance.** The wrong edge gave tones within 1% of the right ones, and only two things that must be equal could show it. It is now in the guidelines of the [Side quests](../../side-quests/).
 
-Two side quests are proposed:
-
-- **The lowest tones of a big drum.** Lanczos' walk finds a few modes without ever writing the table. How large a drum can a browser tune?
-- **Draw a drum.** Draw a shape with a finger, and hit it. How different must two drums be before you hear it?
+One side quest is proposed, **The lowest tones of a big drum**: Lanczos' walk finds a few modes without ever writing the table. How large a drum can a browser tune?
 
 ## Sources
 

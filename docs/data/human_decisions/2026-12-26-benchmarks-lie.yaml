@@ -1,0 +1,20 @@
+# Why this library does not push performance far: said in the project's chat.
+- at: 2026-12-26 04:54
+  phase: 4
+  about: speed
+  context: "Decision 0088 keeps our own backends small and fast enough. The agents judge speed with benchmarks, most of them on a virtual machine in the cloud."
+  decision: "One more reason not to push performance here: steering AI in that work takes an expertise he says he lacks, and benchmarks easily lie. To be written down as a warning."
+  kind: steer
+  weight: own
+  toward: simple
+  record: "0088"
+  source: 5yFtCV6mDnzTGWMg2e7c1V
+- at: 2026-12-26 04:55
+  phase: 4
+  about: speed
+  context: "After the wide matrix product he asked for its time on his Mac. It would show no gain: the Mac keeps the plain loops."
+  decision: "No new run on the Mac for that, but a small section on the Benchmark page that sets Claude's cloud beside his Mac."
+  kind: steer
+  weight: own
+  toward: show
+  source: GjxS8qGnC34uifswL4cq3C

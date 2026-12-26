@@ -1,0 +1,6 @@
+every second item                   [0. 2. 4. 6.]
+  .astype('int32')                  [0 1 2 3]
+  .copy().astype('int32')           [0 2 4 6]
+a row, backwards                    [[3. 2. 1.]]
+  matmul with [[1], [2], [3]]       [[3.]]
+  the same, from a copy             [[10.]]

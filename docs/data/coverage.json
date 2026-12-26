@@ -2257,8 +2257,8 @@
    "signature": "(x: array, /, *, upper: bool=False) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "cross",
@@ -2281,8 +2281,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "compared with the exact determinant, made with fractions"
   },
   {
    "name": "diagonal",
@@ -2353,8 +2353,8 @@
    "signature": "(x: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "matmul",
@@ -2461,8 +2461,8 @@
    "signature": "(x: array, /) -> Tuple[array, array]",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "compared with the exact determinant, made with fractions"
   },
   {
    "name": "solve",
@@ -2473,8 +2473,8 @@
    "signature": "(x1: array, x2: array, /) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "judged by what it must satisfy, not by NumPy's digits (decision 0092)"
   },
   {
    "name": "svd",
@@ -2557,7 +2557,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2569,7 +2569,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2581,7 +2581,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2593,7 +2593,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2605,7 +2605,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2617,7 +2617,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2629,7 +2629,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2641,7 +2641,7 @@
    "signature": "(x: array, /, *, s: Optional[Sequence[int]]=None, axes: Optional[Sequence[int]]=None, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2653,7 +2653,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2665,7 +2665,7 @@
    "signature": "(x: array, /, *, n: Optional[int]=None, axis: int=-1, norm: Literal['backward', 'ortho', 'forward']='backward') -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2677,7 +2677,7 @@
    "signature": "(n: int, /, *, d: float=1.0, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2689,7 +2689,7 @@
    "signature": "(n: int, /, *, d: float=1.0, dtype: Optional[dtype]=None, device: Optional[device]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2701,7 +2701,7 @@
    "signature": "(x: array, /, *, axes: Optional[Union[int, Sequence[int]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   },
   {
@@ -2713,7 +2713,7 @@
    "signature": "(x: array, /, *, axes: Optional[Union[int, Sequence[int]]]=None) -> array",
    "accuracy": "",
    "numpy": true,
-   "status": "planned",
+   "status": "done",
    "note": ""
   }
  ]

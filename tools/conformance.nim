@@ -273,7 +273,7 @@ proc operators(c: RefCase; backend: Backend; y: var Array; ok, lacking: var bool
   var good = true
   var known = true
   let updates = f.len > 1 and f[0] == 'i' and hasArg(c, "index")
-  let writes = f == "setitem" or f == "set_block_at" or f == "setitem_overlap" or updates or (f.len > 1 and f[0] == 'i' and hasArg(c, "view"))
+  let writes = f == "setitem" or f == "set_block_at" or f == "setitem_overlap" or updates or (f.len > 1 and f[0] == 'i' and hasArg(c, "view") and hasArg(c, "x1"))
   if writes and not has(backend, capIndexed) and not (has(backend, capMasked) and isMaskWrite(c)):
     lacking = true
     return true
@@ -830,6 +830,58 @@ proc ofParts(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.c
     else: y = sum(slice(reshape(long, @[-1, size(row)]), 1, step = 2).T)
   else: result = false
 
+proc alongAxes(c: RefCase; x: Array; norm: string): Array {.canFail.} =
+  ## A transform along several axes, with the arguments a case has.
+  let f = c.function
+  let axes = arg(c, "axes").ints
+  if hasArg(c, "s"):
+    let s = arg(c, "s").ints
+    if f == "fftn": result = fftn(x, axes, s, norm)
+    elif f == "ifftn": result = ifftn(x, axes, s, norm)
+    elif f == "rfftn": result = rfftn(x, axes, s, norm)
+    else: result = irfftn(x, axes, s, norm)
+  elif hasArg(c, "axes"):
+    if f == "fftn": result = fftn(x, axes, norm)
+    elif f == "ifftn": result = ifftn(x, axes, norm)
+    elif f == "rfftn": result = rfftn(x, axes, norm)
+    else: result = irfftn(x, axes, norm)
+  elif f == "fftn": result = fftn(x, norm)
+  elif f == "ifftn": result = ifftn(x, norm)
+  elif f == "rfftn": result = rfftn(x, norm)
+  else: result = irfftn(x, norm)
+
+proc transforms(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.canFail.} =
+  ## The functions of the step Fourier transforms.
+  let f = c.function
+  result = true
+  ok = true
+  if f == "fftfreq": y = fftfreq(arg(c, "n").intValue, arg(c, "d").floatValue, backend)
+  elif f == "rfftfreq": y = rfftfreq(arg(c, "n").intValue, arg(c, "d").floatValue, backend)
+  elif f == "fft" or f == "ifft" or f == "rfft" or f == "irfft" or f == "hfft" or f == "ihfft":
+    let x = viewed(input(c, "x", backend, ok), c)
+    let n = intOr(arg(c, "n"), unset)
+    let axis = intOr(arg(c, "axis"), -1)
+    let norm = (if hasArg(c, "norm"): arg(c, "norm").str else: "backward")
+    if f == "fft": y = fft(x, n, axis, norm)
+    elif f == "ifft": y = ifft(x, n, axis, norm)
+    elif f == "rfft": y = rfft(x, n, axis, norm)
+    elif f == "irfft": y = irfft(x, n, axis, norm)
+    elif f == "hfft": y = hfft(x, n, axis, norm)
+    else: y = ihfft(x, n, axis, norm)
+  elif f == "fftn" or f == "ifftn" or f == "rfftn" or f == "irfftn":
+    y = alongAxes(c, input(c, "x", backend, ok), (if hasArg(c, "norm"): arg(c, "norm").str else: "backward"))
+  elif f == "fftshift" or f == "ifftshift":
+    let x = input(c, "x", backend, ok)
+    let axes = arg(c, "axes")
+    if f == "fftshift":
+      if axes.kind == "int": y = fftshift(x, axes.intValue)
+      elif axes.kind == "ints": y = fftshift(x, axes.ints)
+      else: y = fftshift(x)
+    elif axes.kind == "int": y = ifftshift(x, axes.intValue)
+    elif axes.kind == "ints": y = ifftshift(x, axes.ints)
+    else: y = ifftshift(x)
+  else: result = false
+
 proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool): bool {.canFail.} =
   ## Computes a case on a backend. False when the library has no such function (or the case has
   ## arguments it does not read yet); `notYet` when it has the function and not for this dtype;
@@ -862,6 +914,9 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     got = toRef(values(answer))
     result = true
   elif ofParts(c, backend, answer, ok):
+    if ok: got = toRef(values(answer))
+    result = ok
+  elif transforms(c, backend, answer, ok):
     if ok: got = toRef(values(answer))
     result = ok
   elif views:
@@ -916,7 +971,7 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     got = toRef(values(apply(op, asarray(x1, backend), asarray(x2, backend))))
     result = true
 
-proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool;
+proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool;
             failure: var string): bool =
   ## `compute`, with a failure of the library caught: it is an error of the case, with its
   ## message, not the end of the test.

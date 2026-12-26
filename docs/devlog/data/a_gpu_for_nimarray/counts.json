@@ -1,0 +1,5 @@
+{
+ "about": "The cases of reference/values/ on 26 December 2026: all of them, and those that name no dtype a WebGPU program lacks (64-bit numbers, 8 and 16-bit integers, complex numbers), counted over the text of each case.",
+ "cases": 19215,
+ "fit_webgpu": 3583
+}

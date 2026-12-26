@@ -1,0 +1,146 @@
+{
+ "about": "What first.nim printed on a laptop, a Mac with an M3 Pro (11 processor cores, 14 GPU cores, macOS 15.7.3): milliseconds, the best of several runs, float32",
+ "machine": "Apple M3 Pro, 11 cores",
+ "gpu": "Apple M3 Pro",
+ "through": "Metal",
+ "hundred_waiting_each": 154.305,
+ "hundred_waiting_once": 3.311,
+ "rows": [
+  {
+   "name": "a + b",
+   "items": 10,
+   "gpu": 1.518,
+   "gpu_with_copies": 1.2577,
+   "nimarray": 0.0009,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 10,
+   "gpu": 1.1027,
+   "gpu_with_copies": 1.4449,
+   "nimarray": 0.0025,
+   "farthest": 1.38e-07
+  },
+  {
+   "name": "a + b",
+   "items": 1000,
+   "gpu": 1.3461,
+   "gpu_with_copies": 1.6059,
+   "nimarray": 0.0004,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 1000,
+   "gpu": 1.1338,
+   "gpu_with_copies": 1.6016,
+   "nimarray": 0.0243,
+   "farthest": 2.75e-07
+  },
+  {
+   "name": "a + b",
+   "items": 10000,
+   "gpu": 1.2435,
+   "gpu_with_copies": 1.7364,
+   "nimarray": 0.0035,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 10000,
+   "gpu": 1.1557,
+   "gpu_with_copies": 1.6229,
+   "nimarray": 0.0763,
+   "farthest": 2.75e-07
+  },
+  {
+   "name": "a + b",
+   "items": 100000,
+   "gpu": 1.0655,
+   "gpu_with_copies": 1.3176,
+   "nimarray": 0.0104,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 100000,
+   "gpu": 1.0648,
+   "gpu_with_copies": 1.7683,
+   "nimarray": 0.3966,
+   "farthest": 2.75e-07
+  },
+  {
+   "name": "a + b",
+   "items": 1000000,
+   "gpu": 1.5519,
+   "gpu_with_copies": 3.2893,
+   "nimarray": 0.1185,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 1000000,
+   "gpu": 1.5309,
+   "gpu_with_copies": 5.1115,
+   "nimarray": 3.7871,
+   "farthest": 2.24e-07
+  },
+  {
+   "name": "a + b",
+   "items": 10000000,
+   "gpu": 1.5169,
+   "gpu_with_copies": 20.74,
+   "nimarray": 1.0341,
+   "farthest": 0.0
+  },
+  {
+   "name": "exp(a) * sin(b)",
+   "items": 10000000,
+   "gpu": 1.5149,
+   "gpu_with_copies": 21.4112,
+   "nimarray": 35.2147,
+   "farthest": 1.16e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 64,
+   "gpu": 1.5496,
+   "gpu_with_copies": 1.6022,
+   "nimarray": 0.0125,
+   "farthest": 2.38e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 256,
+   "gpu": 1.5189,
+   "gpu_with_copies": 1.6905,
+   "nimarray": 0.6847,
+   "farthest": 2.34e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 512,
+   "gpu": 3.0513,
+   "gpu_with_copies": 3.5535,
+   "nimarray": 5.1972,
+   "farthest": 2.38e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 1024,
+   "gpu": 10.63,
+   "gpu_with_copies": 13.4834,
+   "nimarray": 51.7669,
+   "farthest": 2.38e-07
+  },
+  {
+   "name": "a . b (square)",
+   "items": 2048,
+   "gpu": 83.342,
+   "gpu_with_copies": 91.5322,
+   "nimarray": 443.8407,
+   "farthest": 2.39e-07
+  }
+ ]
+}

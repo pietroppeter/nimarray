@@ -76,6 +76,17 @@ proc selfTest*(): int =
   off = c.expected
   off.shape = @[2, 1]
   check(not compare(c, off).ok, "another shape is caught", result)
+  # a number of a transform is measured beside the largest of the answer, not beside itself
+  var transform = c
+  transform.expected.f = @[1.0, 0.0]
+  transform.signal = 2
+  off = transform.expected
+  off.f[1] = 4.0e-16
+  check(compare(transform, off).ok, "a small number near zero passes in a transform", result)
+  off.f[1] = 5.0e-16
+  check(not compare(transform, off).ok, "a larger one is caught", result)
+  transform.expected.f[1] = notANumber()
+  check(not compare(transform, off).ok, "a number for a NaN is caught in a transform", result)
   # a tolerance of one unit in the last place lets one through, not two
   var loose = c
   loose.tol = 1

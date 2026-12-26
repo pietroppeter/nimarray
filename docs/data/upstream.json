@@ -103,6 +103,19 @@
             "src/nimarray/dispatch.nim",
             "src/nimarray/random.nim"
           ]
+        },
+        {
+          "title": "A named list, with an argument left out before it",
+          "kind": "fault",
+          "state": "ready",
+          "findings": [
+            "list-after-a-gap"
+          ],
+          "what": "`made(5, axes = [2])` stops the compiler with an assertion in `semcall.nim` when the last overload has another argument without a default before `axes`, though an overload that fits is there. `reference/differences/list_after_a_gap.nim` shows it in five lines.",
+          "gives": "`fftn(x, s, axes)`, NumPy's order, could be looked at again.",
+          "here": [
+            "src/nimarray/fourier.nim"
+          ]
         }
       ]
     },
