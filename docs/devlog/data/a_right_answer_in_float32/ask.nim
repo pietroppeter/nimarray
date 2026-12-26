@@ -6,6 +6,30 @@ import ../../../../tools/judge32
 
 const careful* = staticRead("careful.wgsl")
 
+proc pieces(source: string): seq[(string, string)] =
+  ## The file cut at every function, record and constant: its name, and its text.
+  for line in source.splitLines:
+    let words = line.split({' ', '(', ':', '<', '>'})
+    if words[0] in ["fn", "struct", "const", "var"]:
+      result.add ((if words[0] == "var": words[2] else: words[1]), "")
+    if result.len > 0 and not line.startsWith("//"): result[^1][1].add line & "\n"
+
+proc needed*(formula: string): string =
+  ## What a formula needs of careful.wgsl, and nothing else, so that a driver has less to read.
+  let all = pieces(careful)
+  var taken = newSeq[bool](all.len)
+  var texts = @[formula]
+  while texts.len > 0:
+    let text = texts.pop
+    var words: seq[string]
+    for w in text.split(AllChars - Letters - Digits - {'_'}): words.add w
+    for i, (name, body) in all:
+      if not taken[i] and name in words:
+        taken[i] = true
+        texts.add body
+  for i, (name, body) in all:
+    if taken[i]: result.add body
+
 type
   Asked* = object
     name*: string                 ## the standard's
@@ -46,7 +70,7 @@ fn main(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) n: ve
   if (i < arrayLength(&zs)) {
     let a = xs[i];
 """ & (if two: "    let b = ys[i];\n" else: "") & "    zs[i] = " & formula & ";\n  }\n}\n"
-  if "c_" in formula or "si" in formula: result.add careful
+  result.add needed(formula)
 
 proc judged*[T](f: Asked; got: T; want, x, y: seq[float]): Judgement =
   mixin `[]`

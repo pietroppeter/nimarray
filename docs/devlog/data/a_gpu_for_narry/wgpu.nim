@@ -121,8 +121,12 @@ proc gotHandle(status: cint, h: pointer, msg: Text, u1, u2: pointer) {.cdecl.} =
   cast[ptr pointer](u1)[] = h
 proc gotMap(status: cint, msg: Text, u1, u2: pointer) {.cdecl.} =
   cast[ptr cint](u1)[] = status
+var gpuErrors*: seq[string]      ## what went wrong, for a program that sets `keepErrors`; otherwise an error ends it
+var keepErrors* = false
+
 proc onError(d: ptr pointer, kind: cint, msg: Text, u1, u2: pointer) {.cdecl.} =
-  quit "GPU error: " & str(msg)
+  if keepErrors: gpuErrors.add str(msg)
+  else: quit "GPU error: " & str(msg)
 
 proc openGpu*(): Gpu =
   result.instance = wgpuCreateInstance(nil)

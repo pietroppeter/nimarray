@@ -21,6 +21,8 @@ var a, b: seq[float]
 couples(1_000_000, a, b)
 let (gx, ga, gb) = (g.upload(small(x)), g.upload(small(a)), g.upload(small(b)))
 let (cx, cp) = (g.room(x.len), g.room(a.len))
+var refused: seq[string]
+keepErrors = true
 for f in asked:
   if only.len > 0 and f.name notin only: continue
   let want = (if f.two: right(f.binary, a, b) else: right(f.unary, x))
@@ -28,6 +30,12 @@ for f in asked:
     if formula == "": continue
     let k = g.kernel(kernelOf(formula, f.two))
     if f.two: go(k, [ga, gb, cp], a.len) else: go(k, [gx, cx], x.len)
+    g.wait()
+    if gpuErrors.len > 0:
+      echo &"refused | {f.name} | {which} | ", gpuErrors[0].splitLines.join(" ")
+      gpuErrors = @[]
+      refused.add f.name
+      continue
     echo line(f, which, judged(f, g.download(if f.two: cp else: cx), want, (if f.two: a else: x), b))
 
 template best(times: int; body: untyped): float =
@@ -49,6 +57,7 @@ if uint64(n * 4) <= g.largest:
   let (gp, gq, c) = (g.upload(p), g.upload(q), g.room(n))
   for f in asked:
     if f.written == "" or (only.len > 0 and f.name notin only): continue
+    if (f.name) in refused: continue
     let inside = f.name in ["asin", "acos", "atanh"]
     var t: array[2, float]
     for i, formula in [f.plain, f.written]:
