@@ -2304,22 +2304,22 @@
       {
         "id": "side-shapes-from-distances",
         "needs": [
-          "side-what-is-a-shader"
+          "gpu-research"
         ],
         "kind": "side",
         "title": "Drawing with distances",
-        "what": "Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so nimarray draws the first ones.",
+        "what": "It follows What is a shader? Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so nimarray draws the first ones.",
         "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught nimarray.",
         "status": "planned"
       },
       {
         "id": "side-life-on-a-gpu",
         "needs": [
-          "side-what-is-a-shader"
+          "gpu-research"
         ],
         "kind": "side",
         "title": "The game of life, on a GPU",
-        "what": "Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which nimarray plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser.",
+        "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which nimarray plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser.",
         "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as nimarray's, and it says what it taught nimarray.",
         "status": "planned"
       },
