@@ -286,9 +286,19 @@ proc unary*(op: UnaryOp; a: CpuArray): CpuArray {.canFail.} =
 # loop names that row once: with the same row under two names gcc has to suppose that writing an
 # item changes the next one read, and does them one by one.
 
-proc isFree(a: CpuArray): bool =
+proc isFree*(a: CpuArray): bool =
   ## Whether nobody else can see the array's numbers change: one owner for the array, one for the
-  ## numbers (a view is another), and neither is read-only.
+  ## numbers (a view is another), and neither is read-only. False where owners are not counted. The tape asks it before
+  ## it writes over what it has computed.
+  ##
+  ## ```nim
+  ## let a = own(asarray([1, 2, 3]), CpuArray)
+  ## let view = slice(a, 0, 0, 2, 1)
+  ## echo isFree(a)
+  ## ```
+  ## ```text
+  ## false
+  ## ```
   result = alone(a) and alone(a.buf) and not a.buf.frozen and not a.readOnly
 
 proc liesAs(a: CpuArray; shape, order: seq[int]): bool =
