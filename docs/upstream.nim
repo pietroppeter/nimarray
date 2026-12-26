@@ -36,6 +36,8 @@ for t in data["targets"]:
     for f in i["here"]:
       doAssert fileExists(root / f.getStr), name & ": no file " & f.getStr
       listed.add f.getStr
+    for f in t{"fields"}.getElems:
+      doAssert i{f.getStr}.getStr.len > 0, name & ": no `" & f.getStr & "`, which " & t["name"].getStr & " asks for"
     discard programs(i)
     inc total
     if i["state"].getStr == "ready": inc ready
@@ -100,7 +102,10 @@ for t in data["targets"]:
 """
   nbCards "Items for " & t["name"].getStr:
     for i in t["items"]:
-      var how = i["what"].getStr & "\n\n**When it lands.** " & i["gives"].getStr & "\n"
+      var how = i["what"].getStr & "\n\n"
+      if i{"needed"}.getStr.len > 0: how.add "**Who needs it.** " & i["needed"].getStr & "\n\n"
+      if i{"talk"}.getStr.len > 0: how.add "**In the standard.** " & i["talk"].getStr & "\n\n"
+      how.add "**When it lands.** " & i["gives"].getStr & "\n"
       let files = i["here"].mapIt(it.getStr)
       if files.len > 0:
         how.add "\n*Here:* " & files.mapIt(&"[{it.extractFilename}]({repoUrl}{it})").join(", ") & "\n"
@@ -138,6 +143,8 @@ remove it. Code ported from another project, such as NumPy's random numbers, is 
 ## Keeping this page
 
 - A pull request that works around another project, or copies a piece from a sister one, adds an item to `docs/data/upstream.json`.
+- A step that builds a piece of SciPy or scikit-learn adds what the Array API standard was missing, with who needs it and where the standard's
+  discussion is.
 - A file of `src/` that starts with `## upstream:` must be in an item, or the page does not build.
 - When a pin moves, the items of that project are looked at again. One that landed takes our copy with it.
 - When Pietro sends one, its state becomes *sent*, with the link.
