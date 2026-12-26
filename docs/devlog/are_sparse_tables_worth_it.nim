@@ -416,7 +416,7 @@ nbText: """
 nbNote(&"""
 All times are of the cloud's machine, one thread unless it says otherwise, and the fastest of a few rounds. The answers of each way were compared with those of the others, except for the full table of all the words, which was not made. The two crossings of narry are for Nim 2 and gcc.
 The models were sorted into three by reading their code for what they do with the table, not by running it, and the counts of scikit-learn's code are of words in its text: a test that mentions sparse tables may be about something else too.
-**Not checked**: `float32`; tables with many more rows; a graph of neighbours or a sparse system on narry; anything on a GPU; and systems from real meshes, because the collection where they are kept, [SuiteSparse](https://sparse.tamu.edu/), could not be reached from here.
+**Not checked**: `float32`; tables with many more rows; a graph of neighbours or a sparse system on narry; anything on a GPU; and systems from real meshes.
 """, nkDone, "What was checked, and what was not")
 
 nbText: """
