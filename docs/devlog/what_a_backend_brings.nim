@@ -183,6 +183,9 @@ nbNote("""
 nbNote("""
 **Should phase 5, *More than one real backend*, aim at a GPU?** Its two candidates, a lazy CPU backend and Arraymancer, compute on the same processor as our own, where a swap brings the least. A GPU array is where every large gain above comes from, and it would test the interface
 hardest: it cannot be read one number at a time. We would keep the order of the phases, and open phase 5 with a small trial of one GPU array. It needs a machine with a GPU, which we do not have here.
+
+**Pietro's answer** (26 December 2026): a GPU focus might make sense, since a lot of work on backends was expected anyway, and there is a lot to learn about GPUs first. He asked for a research step before any trial: what people use to
+time this kind of work, whether they buy machines or rent them, and which places rent one. It is the step *A GPU for nimarray: what it is, and how to get one* on the [roadmap](../../roadmap/).
 """, nkQuestion, "For Pietro")
 
 nbText: """

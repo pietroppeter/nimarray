@@ -1,0 +1,20 @@
+# A GPU for phase 5, and what to find out first.
+- at: 2026-12-26 04:16
+  phase: 5
+  about: backends
+  context: "The post What a backend brings asked whether phase 5 should aim at a GPU: every large gain of scikit-learn on another array is on one. It suggested a small trial of one GPU array."
+  decision: "A GPU focus might make sense, since much work on backends was expected anyway. Research comes before a trial."
+  kind: steer
+  weight: ok
+  toward: wider
+  asked: "Should phase 5, More than one real backend, aim at a GPU?"
+  source: WwbbUnsMZceY3Nkb9MN7eC
+- at: 2026-12-26 04:16
+  phase: 5
+  about: research
+  context: "The same message. No machine here has a GPU that the usual libraries use."
+  decision: "A research step on GPUs: how people get machines to time this work (bought, rented), which places rent one, and the wider context."
+  kind: start
+  weight: own
+  toward: research
+  source: WwbbUnsMZceY3Nkb9MN7eC
