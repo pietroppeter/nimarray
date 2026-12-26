@@ -2,10 +2,11 @@
 ## The same program runs on Metal (a Mac), Vulkan (Linux) and DirectX 12 (Windows).
 const wgpuHome {.strdefine.} = "wgpu"
 {.passC: "-I" & wgpuHome & "/include/webgpu".}
-{.passL: wgpuHome & "/lib/libwgpu_native.a -lm".}
+when defined(windows): {.passL: wgpuHome & "/lib/libwgpu_native.dll.a".}      # and wgpu_native.dll beside the program
+else: {.passL: wgpuHome & "/lib/libwgpu_native.a -lm".}
 when defined(macosx):
   {.passL: "-framework Metal -framework QuartzCore -framework Foundation -framework CoreFoundation -framework CoreGraphics -framework IOKit -lobjc".}
-else:
+elif not defined(windows):
   {.passL: "-ldl -lpthread".}
 {.push header: "wgpu.h".}
 type
@@ -120,8 +121,12 @@ proc gotHandle(status: cint, h: pointer, msg: Text, u1, u2: pointer) {.cdecl.} =
   cast[ptr pointer](u1)[] = h
 proc gotMap(status: cint, msg: Text, u1, u2: pointer) {.cdecl.} =
   cast[ptr cint](u1)[] = status
+var gpuErrors*: seq[string]      ## what went wrong, for a program that sets `keepErrors`; otherwise an error ends it
+var keepErrors* = false
+
 proc onError(d: ptr pointer, kind: cint, msg: Text, u1, u2: pointer) {.cdecl.} =
-  quit "GPU error: " & str(msg)
+  if keepErrors: gpuErrors.add str(msg)
+  else: quit "GPU error: " & str(msg)
 
 proc openGpu*(): Gpu =
   result.instance = wgpuCreateInstance(nil)
