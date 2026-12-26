@@ -1556,8 +1556,44 @@
         "title": "A picture in few numbers",
         "what": "Proposed by The plan for linear algebra. A singular value decomposition writes a picture as a sum of simple ones, each a column times a row, the most important first. Move a slider on the page and see how few of them are enough, for a drawing, for a mosaic, and for noise, which never gets simple. It is the shortest way to see what a decomposition is for.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
-        "status": "started",
-        "owner": "Draw a picture in few numbers"
+        "status": "done",
+        "owner": "Draw a picture in few numbers",
+        "beside": "4",
+        "post": "a-picture-in-few-numbers",
+        "pr": "248"
+      },
+      {
+        "id": "side-still-street",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "The street without the people",
+        "what": "Proposed by A picture in few numbers. Lay each frame of a film out as one row of a table. What stands still is alike in every row, so it is the first part of the decomposition, and what is still missing is whoever walks by. A small drawn film, so that the truth is known, and a slider for the parts; where it fails (someone who stands still for half of the film) is as interesting as where it works.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-digit-strokes",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "Every digit from a few strokes",
+        "what": "Proposed by A picture in few numbers. The handwritten digits that the logistic regression learnt from, 64 pixels each, as sums of a few shared pictures: which pictures they are, sliders to mix a digit of your own, and how few are enough to tell a 3 from an 8 with the model of examples/scikit_learn/.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-guess-the-missing",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "Guess the pixels that are missing",
+        "what": "Proposed by A picture in few numbers. The bay of Heal a picture with half of its pixels lost, filled by asking for few parts in place of smooth neighbours: guess, take the first parts, put the known pixels back, and again. It is the idea behind guessing which film someone will like. Against the healing of that post, on the same holes, and on the mosaic, where it should win.",
+        "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
+        "status": "planned"
       },
       {
         "id": "side-telephone-keys",
