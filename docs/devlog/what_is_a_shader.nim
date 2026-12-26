@@ -151,12 +151,13 @@ runs at the angle `a`. Add a few that point in different directions, and pattern
 nbSvg addedWaves(), "Waves of the same length, added. Two and three give a pattern that repeats like a tiled floor. Five, seven and eleven do not."
 
 nbHowMade """
-`waves` is called with 1, 2, 3, 5, 7 and 11 waves, on the same row and column.
+`waves` is called with 1, 2, 3, 5, 7 and 11 waves, on the same row and column. The idea is Keegan McAllister's (see the sources).
 """ & codeOf("", "addedWaves")
 
 nbText: """
 Three waves give a floor of triangles and hexagons. With five the picture has a fivefold symmetry around its centre, and no floor
-that repeats can have that. Patterns like it, ordered and never repeating, are called *quasicrystals*.
+that repeats can have that. Patterns like it, ordered and never repeating, are called *quasicrystals*. The idea to
+draw them by adding waves is from [Keegan McAllister](https://mainisusuallyafunction.blogspot.com/2011/10/quasicrystals-as-sums-of-waves-in-plane.html), who did it with arrays in Haskell.
 
 In narry, `x` is a row, `y` a column, and `total` the whole picture:
 """ & codeOf("waves.nim", "waves") & """
@@ -251,11 +252,16 @@ multiply two tables, which a function of one pixel cannot.
 
 ## Where it comes from
 
-The name is from shading: working out how light or dark a surface is where the lamp reaches it. The function that did it kept the name when it began to do everything else.
+The name is from *shading*: working out how light or dark a surface is where a lamp reaches it. In 1984 the formula for that was already called a **shader**, and it was one formula
+for everything in the picture. That does not fit marble and velvet. Robert Cook's paper *Shade Trees*, of that year, let each kind of surface have its own. In 1990 Pat Hanrahan and Jim Lawson
+described a whole language to write them in, with shaders for lamps and shaders for surfaces. All this was for pictures that could take their time.
 
-For a long time the function was built into the graphics card, and a program could only choose among a few. In March 2001 NVIDIA's GeForce 3 let programs bring
-their own, with one unit for corners and four for pixels. A year later ATI's R300 series had more of them, and could count with floats and repeat a loop. An early paper on using these cards for astronomy says that this laid the foundation of computing on GPUs.
-The first version of CUDA came with the GeForce 8, where the units for corners and for pixels had become one kind.
+On a graphics card the formulas stayed built in for longer. In March 2001 NVIDIA's GeForce 3 let programs bring their own, with one unit for corners and
+four for pixels. A year later ATI's R300 series had more units, and could count with floats and repeat a loop.
+
+Then people looked at the pixels and saw items of an array. In 2004 a group at Stanford presented Brook, a language to compute on graphics cards, with products of tables and Fourier
+transforms among its examples. Ian Buck is its first author, and Pat Hanrahan, of the shaders of 1990, its last. The first version of CUDA came with the GeForce 8, where the
+units for corners and for pixels had become one kind.
 
 So the order of events is the one of this post: first a function for a pixel, then somebody noticed that a pixel is an item of an array.
 
@@ -272,6 +278,11 @@ So the order of events is the one of this post: first a function for a pixel, th
 
 - [WebGPU Shading Language](https://www.w3.org/TR/WGSL/), W3C: what the vertex, fragment and compute stages do (13.1), that a pixel's place is its middle, and how
   wrong a cosine may be. [WebGPU](https://www.w3.org/TR/webgpu/), W3C, for the rest of the code.
+- Robert L. Cook, [Shade trees](https://history.siggraph.org/learning/shade-trees-by-cook/), 1984, and Pat Hanrahan and Jim Lawson,
+  [A language for shading and lighting calculations](https://history.siggraph.org/?p=122073), 1990: we read the abstracts, not the papers.
+- Ian Buck and others, [Brook for GPUs](https://graphics.stanford.edu/papers/brookgpu/), 2004, the abstract.
+- Keegan McAllister, [Quasicrystals as sums of waves in the plane](https://mainisusuallyafunction.blogspot.com/2011/10/quasicrystals-as-sums-of-waves-in-plane.html), 2011:
+  the idea of the waves, there with seven of them and an array library for Haskell.
 - R. Townsend, [Fast Calculation of the Lomb-Scargle Periodogram Using Graphics Processing Units](https://arxiv.org/abs/1007.1658), 2010: its introduction tells the way from the
   GeForce 3 to computing on GPUs.
 - [The Nvidia GeForce3 launched 25 years ago](https://www.tomshardware.com/pc-components/gpus/the-geforce3-launched-25-years-ago-underappreciated-at-launch-its-impact-shaped-the-industry), Tom's Hardware, 2026: the GeForce 8 and CUDA.
