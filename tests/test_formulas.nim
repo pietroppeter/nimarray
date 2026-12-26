@@ -34,7 +34,7 @@ proc main() {.canFail.} =
   for c in file.cases:
     var first = true
     for backend in Backend:
-      if writes(c.label) and not has(backend, capIndexed): continue   # the tape is not written to
+      if writes(c.label) and not has(backend, capIndexed): continue
       var ok = true
       var arguments: seq[Array] = @[]
       for a in c.args:

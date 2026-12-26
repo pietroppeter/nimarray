@@ -1,0 +1,13 @@
+a step of the optimiser | 100 | 94.9 | 243.7
+a formula and its sum | 100 | 5.2 | 13.0
+a step of the optimiser | 1000 | 340.8 | 497.6
+a formula and its sum | 1000 | 20.7 | 30.8
+a step of the optimiser | 10000 | 3129.1 | 3259.4
+a formula and its sum | 10000 | 180.3 | 194.7
+a step down, in place | 100 | 10.0 | 23.7
+a logistic regression | 100 | 3444.1 | 4193.0
+a step down, in place | 10000 | 247.2 | 295.1
+a logistic regression | 10000 | 37434.0 | 40794.7
+a round of life | 1024 | 216.7 | 490.5
+a round of life | 65536 | 13950.9 | 23668.5
+a number written, then read | 1000 | 2.7 | 20.2

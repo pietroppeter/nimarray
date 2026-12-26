@@ -108,6 +108,9 @@ const cpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capRe
 proc emptyCpuArray*(): CpuArray = CpuArray(own: Owned(h: 0'u))
   ## An array with no item yet, to `load` values into.
 
+proc isFree*(a: CpuArray): bool = false
+  ## Whether nobody else can see the array's numbers change: the library does not say.
+
 proc dtype*(a: CpuArray): DType =
   if h(a) == 0'u: result = dtFloat64
   else: result = DType(narry_dtype(h(a)))

@@ -164,7 +164,7 @@ proc updating() {.canFail.} =
   assert $few == "[11, 19, 11, 12]" and $m[1] == "[5, 10, 6, 7]"
 
 proc recording() {.canFail.} =
-  # one value through a mask is recorded; every other write is refused
+  # a write is recorded, and every name of the array and every part of it sees it
   let t = asarray(@[1.0, -2.0, 3.0], backend = bkTape)
   let same = t
   t[t < 0] = 0
@@ -176,16 +176,20 @@ proc recording() {.canFail.} =
   let table = reshape(arange(6, backend = bkTape), @[2, 3], copy = true)
   table[_, asarray(@[true, false, true])] = 9
   assert $table == "[[9, 1, 9], [9, 4, 9]]"
-  assert refuses((t[@[0]] = 1.0)) and refuses((t[t > 0] = asarray(@[1.0, 2.0, 3.0], backend = bkTape)))
-  assert refuses(t[@[0]] += 1) and refuses((t[0] = 1.0)) and $t == "[2.0, 1.0, 5.0]"
-  # a part of an array is recorded apart from it: it is not written, and one from before a
-  # write fails, where a view would see the write
+  t[@[0]] = 4.0
+  t[t > 1] = asarray(@[2.0, 5.0], backend = bkTape)
+  t[0] -= 1.0
+  t[@[0, 1]] += 1
+  assert $same == "[2.0, 2.0, 5.0]"
+  # a part sees a write into its array, and a write into a part is a write into the array;
+  # what was computed before the write stays as it was
   let before = t[0 .. 1]
   let sum1 = sum(t)
-  assert refuses((before[before > 0] = 1)) and toFloat(sum(before)) == 3.0
+  before[before > 0] = 3
+  assert $t == "[3.0, 3.0, 5.0]" and toFloat(sum(before)) == 6.0
   t[t > 1] = 1
-  assert fails(values(before)) and fails(before + 1) and fails(sum(before)) and fails(before[0])
-  assert toFloat(sum1) == 8.0 and $t[0 .. 1] == "[1.0, 1.0]"
+  assert $before == "[1.0, 1.0]" and $(before + 1) == "[2.0, 2.0]" and toFloat(item(before[0], [])) == 1.0
+  assert toFloat(sum1) == 9.0 and $t[0 .. 1] == "[1.0, 1.0]"
   # a copy is an array of its own, and a read-only array is not written
   let apart = copy(t)
   t[t > 0] = 7
