@@ -48,7 +48,7 @@ proc floats(n: int): seq[float] =
 
 proc newGrid*(rows, cols, w: int): Grid =
   ## A table of zeros.
-  result = Grid(rows: rows, cols: cols, w: w, at: @[])
+  result = Grid(rows: asPlace(rows), cols: asPlace(cols), w: asPlace(w), at: @[])
   hand(result.at, floats(rows * cols * w))
 
 proc onesDown*(rows, cols, w: int): Grid =
@@ -112,6 +112,10 @@ proc conjugate(a: var Grid) =
 
 proc addTimes*(y: Row[float]; yo: int; x: Row[float]; xo, n, w: int; re, im: float) {.inline.} =
   ## y = y + a x, for a number a = re + im i.
+  let yo = asPlace(yo)
+  let xo = asPlace(xo)
+  let n = asPlace(n)
+  let w = asPlace(w)
   var k = 0
   if w == 1:
     while k < n:
@@ -127,6 +131,10 @@ proc addTimes*(y: Row[float]; yo: int; x: Row[float]; xo, n, w: int; re, im: flo
 
 proc along*(x: Row[float]; xo: int; y: Row[float]; yo, n, w: int; conjugate: bool; re, im: var float) {.inline.} =
   ## The sum of the products of `x` (its conjugate, when asked) and `y`.
+  let xo = asPlace(xo)
+  let yo = asPlace(yo)
+  let n = asPlace(n)
+  let w = asPlace(w)
   var k = 0
   if w == 1:
     var a = 0.0
@@ -164,6 +172,9 @@ proc along*(x: Row[float]; xo: int; y: Row[float]; yo, n, w: int; conjugate: boo
 
 proc turn(a: Row[float]; xo, yo, n: int; c, s: float) {.inline.} =
   ## Turns two rows towards each other: x = c x + s y, y = c y - s x.
+  let xo = asPlace(xo)
+  let yo = asPlace(yo)
+  let n = asPlace(n)
   var k = 0
   while k < n:
     let x = a[xo + k]

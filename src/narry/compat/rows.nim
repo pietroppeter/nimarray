@@ -29,6 +29,11 @@ when defined(js):
   proc `[]`*[T](r: Row[T]; i: int): T {.importjs: "#[#]".}
   proc `[]=`*[T](r: Row[T]; i: int; v: T) {.importjs: "#[#] = #".}
 
+  proc asPlace*(x: int): int {.importjs: "(#|0)".}
+    ## `x`, a place in a row or a length, said to be a whole number. JavaScript has one kind of number, and an engine works out by itself which
+    ## ones are whole. It loses count when a place has been through an object or a division, keeps it as a fraction, and turns it back into
+    ## a place for every item of a loop. So a loop says it once, before it starts.
+
   proc holes[T](s: seq[T]; n: int) {.importjs: "# = new Array(#)".}
 
   proc unwritten*[T](n: Natural; zeros = false): seq[T] =
@@ -53,6 +58,9 @@ when defined(js):
       # item says which one it will be.
       if n > 0: rowOf(result)[0] = (when T is SomeFloat: T(0.5) else: default(T))
 else:
+  template asPlace*(x: int): int = x
+    ## A place in a row, as it is: only JavaScript has to be told that it is whole.
+
   proc unwritten*[T](n: int; zeros = false): seq[T] {.inline.} =
     result = newSeqUninit[T](n)
     if zeros and n > 0:
