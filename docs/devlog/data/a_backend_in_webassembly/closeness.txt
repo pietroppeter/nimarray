@@ -1,0 +1,1889 @@
+# function, dtype, what numpy-ts was asked, cases, wrong cases, farthest value in units in the last place, an example
+as it is	abs	float64	absolute	1	0	0	
+as it is	abs	float32	absolute	1	0	0	
+as it is	abs	int8	absolute	1	0	0	
+as it is	abs	int32	absolute	1	0	0	
+as it is	abs	int64	absolute	1	0	0	
+as it is	abs	uint8	absolute	1	0	0	
+as it is	abs	uint64	absolute	1	0	0	
+as it is	abs	complex128	absolute	2	1	far	abs complex128/hard [0]: 7ff0000000000000, NumPy's is 699a20df0dcd3af0 (far apart)
+as it is	abs	complex64	absolute	2	1	far	abs complex64/hard [1]: 7fc00000, NumPy's is 7f800000 (far apart)
+as it is	acos	float64	arccos	1	0	1	
+as it is	acos	float32	arccos	1	0	1	
+as it is	acos	complex128	arccos	2	2	far	acos complex128/hard [3]: bff5124271980433, NumPy's is 3ff5124271980434 (far apart)
+as it is	acos	complex64	arccos	2	1	far	acos complex64/hard [3]: bfa89214, NumPy's is 3fa89214 (far apart)
+as it is	acosh	float64	arccosh	1	1	far	acosh float64/edges-and-random [13]: 40862e42fefa39ef, NumPy's is 408633ce8fb9f87e (6096987078287 ulp apart)
+as it is	acosh	float32	arccosh	1	1	far	acosh float32/edges-and-random [21]: 44317218, NumPy's is 7f800000 (far apart)
+as it is	acosh	complex128	arccosh	2	2	far	acosh complex128/hard [0]: bca0000000000000, NumPy's is 0000000000000000 (far apart)
+as it is	acosh	complex64	arccosh	2	2	far	acosh complex64/hard [0]: a5000000, NumPy's is 00000000 (far apart)
+as it is	add	float64	add astype	23	0	0	
+as it is	add	float32	add astype	25	0	0	
+as it is	add	int8	add astype	32	0	0	
+as it is	add	int32	add astype	12	0	0	
+as it is	add	int64	add astype	14	0	0	
+as it is	add	uint8	add astype	13	0	0	
+as it is	add	uint64	add astype	18	0	0	
+as it is	add	bool	astype add	19	0	0	
+as it is	add	int16	astype add	11	0	0	
+as it is	add	uint16	astype add	8	0	0	
+as it is	add	uint32	astype add	7	0	0	
+as it is	add	complex128	add astype	27	0	0	
+as it is	add	complex64	add astype	27	0	0	
+as it is	all	bool	all	26	0	0	
+as it is	all	int8	all	26	0	0	
+as it is	all	int64	all	26	0	0	
+as it is	all	uint8	all	26	0	0	
+as it is	all	uint64	all	26	0	0	
+as it is	all	float32	all	29	0	0	
+as it is	all	float64	all	29	0	0	
+as it is	all	complex128	all	13	0	0	
+as it is	all	complex64	all	13	0	0	
+as it is	any	bool	any	26	0	0	
+as it is	any	int8	any	26	0	0	
+as it is	any	int64	any	26	0	0	
+as it is	any	uint8	any	26	0	0	
+as it is	any	uint64	any	26	0	0	
+as it is	any	float32	any	29	0	0	
+as it is	any	float64	any	29	0	0	
+as it is	any	complex128	any	13	0	0	
+as it is	any	complex64	any	13	0	0	
+as it is	argmax	bool	argmax copy	28	0	0	
+as it is	argmax	int8	argmax copy	28	0	0	
+as it is	argmax	int16	argmax copy	28	0	0	
+as it is	argmax	int32	argmax copy	28	0	0	
+as it is	argmax	int64	argmax copy	28	0	0	
+as it is	argmax	uint8	argmax copy	28	0	0	
+as it is	argmax	uint16	argmax copy	28	0	0	
+as it is	argmax	uint32	argmax copy	28	0	0	
+as it is	argmax	uint64	argmax copy	28	0	0	
+as it is	argmax	float32	argmax copy	34	5	0	argmax float32/special [0]: 5, NumPy's is 3
+as it is	argmax	float64	argmax copy	34	5	0	argmax float64/special [0]: 5, NumPy's is 3
+as it is	argmin	bool	argmin copy	28	0	0	
+as it is	argmin	int8	argmin copy	28	0	0	
+as it is	argmin	int16	argmin copy	28	0	0	
+as it is	argmin	int32	argmin copy	28	0	0	
+as it is	argmin	int64	argmin copy	28	0	0	
+as it is	argmin	uint8	argmin copy	28	0	0	
+as it is	argmin	uint16	argmin copy	28	0	0	
+as it is	argmin	uint32	argmin copy	28	0	0	
+as it is	argmin	uint64	argmin copy	28	0	0	
+as it is	argmin	float32	argmin copy	34	5	0	argmin float32/special [0]: 7, NumPy's is 3
+as it is	argmin	float64	argmin copy	34	5	0	argmin float64/special [0]: 7, NumPy's is 3
+as it is	argsort	bool	argsort	9	0	0	
+as it is	argsort	int8	argsort	9	0	0	
+as it is	argsort	int16	argsort	9	0	0	
+as it is	argsort	int32	argsort	9	0	0	
+as it is	argsort	int64	argsort	9	0	0	
+as it is	argsort	uint8	argsort	9	0	0	
+as it is	argsort	uint16	argsort	9	0	0	
+as it is	argsort	uint32	argsort	9	0	0	
+as it is	argsort	uint64	argsort	9	0	0	
+as it is	argsort	float32	argsort	9	0	0	
+as it is	argsort	float64	argsort	9	0	0	
+as it is	asarray	int8	astype	3	0	0	
+as it is	asarray	uint8	astype	3	0	0	
+as it is	asarray	bool	astype	3	0	0	
+as it is	asarray	float32	astype	1	0	0	
+as it is	asin	float64	arcsin	1	0	1	
+as it is	asin	float32	arcsin	1	0	1	
+as it is	asin	complex128	arcsin	2	2	far	asin complex128/hard [3]: 3ff5124271980434, NumPy's is bff5124271980434 (far apart)
+as it is	asin	complex64	arcsin	2	1	far	asin complex64/hard [3]: 3fa89214, NumPy's is bfa89214 (far apart)
+as it is	asinh	float64	arcsinh	1	1	far	asinh float64/edges-and-random [13]: 40862e42fefa39ef, NumPy's is 408633ce8fb9f87e (6096987078287 ulp apart)
+as it is	asinh	float32	arcsinh	1	1	far	asinh float32/edges-and-random [15]: 00000000, NumPy's is 00800000 (8388608 ulp apart)
+as it is	asinh	complex128	arcsinh	2	2	far	asinh complex128/hard [2]: 3ff5124271980434, NumPy's is bff5124271980434 (far apart)
+as it is	asinh	complex64	arcsinh	2	1	far	asinh complex64/hard [2]: 3fa89214, NumPy's is bfa89214 (far apart)
+as it is	astype	bool	copy astype	13	0	0	
+as it is	astype	int8	astype copy	13	0	0	
+as it is	astype	int16	astype copy	11	0	0	
+as it is	astype	int32	astype copy	11	0	0	
+as it is	astype	int64	astype copy	13	0	0	
+as it is	astype	uint8	astype copy	13	0	0	
+as it is	astype	uint16	astype copy	11	0	0	
+as it is	astype	uint32	astype copy	11	0	0	
+as it is	astype	uint64	astype copy	11	0	0	
+as it is	astype	float32	astype copy	13	0	0	
+as it is	astype	float64	astype copy	16	2	0	astype float64-to-int32/3x4-every-second [4]: 1, NumPy's is 0
+as it is	astype	complex128	astype	1	0	0	
+as it is	astype	complex64	astype	1	0	0	
+as it is	atan	float64	arctan	1	0	1	
+as it is	atan	float32	arctan	1	0	1	
+as it is	atan	complex128	arctan	2	1	far	atan complex128/hard [2]: bff921fb54442d18, NumPy's is 3ff921fb54442d18 (far apart)
+as it is	atan	complex64	arctan	2	1	far	atan complex64/hard [2]: bfc90fdb, NumPy's is 3fc90fdb (far apart)
+as it is	atan2	float64	arctan2	6	1	far	atan2 float64/edges [1]: 0000000000000000, NumPy's is 400921fb54442d18 (far apart)
+as it is	atan2	float32	arctan2 astype	17	1	far	atan2 float32/edges [1]: 00000000, NumPy's is 40490fdb (far apart)
+as it is	atan2	int8	astype arctan2	1	0	1	
+as it is	atan2	int64	astype arctan2	1	0	0	
+as it is	atan2	uint8	astype arctan2	1	0	1	
+as it is	atanh	float64	arctanh	1	1	far	atanh float64/edges-and-random [4]: 3fb9af93cd234415, NumPy's is 3fb9af93cd234412 (3 ulp apart)
+as it is	atanh	float32	arctanh	1	1	8388608	atanh float32/edges-and-random [15]: 00000000, NumPy's is 00800000 (8388608 ulp apart)
+as it is	atanh	complex128	arctanh	2	1	far	atanh complex128/hard [2]: 3fe193ea7aad030a, NumPy's is 3fe193ea7aad030b (1 ulp apart)
+as it is	atanh	complex64	arctanh	2	1	far	atanh complex64/hard [3]: 3fc90fdb, NumPy's is bfc90fdb (far apart)
+as it is	bitwise_and	int8	bitwise_and astype	5	0	0	
+as it is	bitwise_and	int16	bitwise_and	4	0	0	
+as it is	bitwise_and	int32	bitwise_and astype	5	0	0	
+as it is	bitwise_and	int64	bitwise_and	4	0	0	
+as it is	bitwise_and	uint8	bitwise_and astype	6	0	0	
+as it is	bitwise_and	uint16	bitwise_and	4	0	0	
+as it is	bitwise_and	uint32	bitwise_and	4	0	0	
+as it is	bitwise_and	uint64	bitwise_and	4	0	0	
+as it is	bitwise_and	bool	bitwise_and astype	2	0	0	
+as it is	bitwise_invert	int8	bitwise_not	1	0	0	
+as it is	bitwise_invert	int16	bitwise_not	1	0	0	
+as it is	bitwise_invert	int32	bitwise_not	1	0	0	
+as it is	bitwise_invert	int64	bitwise_not	1	0	0	
+as it is	bitwise_invert	uint8	bitwise_not	1	0	0	
+as it is	bitwise_invert	uint16	bitwise_not	1	0	0	
+as it is	bitwise_invert	uint32	bitwise_not	1	0	0	
+as it is	bitwise_invert	uint64	bitwise_not	1	0	0	
+as it is	bitwise_invert	bool	bitwise_not	1	0	0	
+as it is	bitwise_left_shift	int8	left_shift astype	4	2	0	bitwise_left_shift int8/every-distance [17]: 16, NumPy's is 0
+as it is	bitwise_left_shift	int16	left_shift	3	2	0	bitwise_left_shift int16/every-distance [17]: 16, NumPy's is 0
+as it is	bitwise_left_shift	int32	left_shift astype	4	2	0	bitwise_left_shift int32/every-distance [15]: 1, NumPy's is 0
+as it is	bitwise_left_shift	int64	left_shift	3	2	0	bitwise_left_shift int64/every-distance [14]: -2147483648, NumPy's is -9223372036854775808
+as it is	bitwise_left_shift	uint8	left_shift astype	5	1	0	bitwise_left_shift uint8/every-distance [15]: 16, NumPy's is 0
+as it is	bitwise_left_shift	uint16	left_shift	3	1	0	bitwise_left_shift uint16/every-distance [15]: 16, NumPy's is 0
+as it is	bitwise_left_shift	uint32	left_shift	3	2	0	bitwise_left_shift uint32/every-distance [13]: 1, NumPy's is 0
+as it is	bitwise_left_shift	uint64	left_shift	3	2	0	bitwise_left_shift uint64/every-distance [12]: 18446744071562067968, NumPy's is 9223372036854775808
+as it is	bitwise_or	int8	bitwise_or astype	5	0	0	
+as it is	bitwise_or	int16	bitwise_or	4	0	0	
+as it is	bitwise_or	int32	bitwise_or astype	5	0	0	
+as it is	bitwise_or	int64	bitwise_or	4	0	0	
+as it is	bitwise_or	uint8	bitwise_or astype	6	0	0	
+as it is	bitwise_or	uint16	bitwise_or	4	0	0	
+as it is	bitwise_or	uint32	bitwise_or	4	0	0	
+as it is	bitwise_or	uint64	bitwise_or	4	0	0	
+as it is	bitwise_or	bool	bitwise_or	1	0	0	
+as it is	bitwise_right_shift	int8	right_shift astype	4	2	0	bitwise_right_shift int8/every-distance [67]: 7, NumPy's is 0
+as it is	bitwise_right_shift	int16	right_shift	3	2	0	bitwise_right_shift int16/every-distance [67]: 2047, NumPy's is 0
+as it is	bitwise_right_shift	int32	right_shift astype	4	2	0	bitwise_right_shift int32/every-distance [15]: 1, NumPy's is 0
+as it is	bitwise_right_shift	int64	right_shift	3	2	0	bitwise_right_shift int64/every-distance [15]: 1, NumPy's is 0
+as it is	bitwise_right_shift	uint8	right_shift astype	5	1	0	bitwise_right_shift uint8/every-distance [55]: 15, NumPy's is 0
+as it is	bitwise_right_shift	uint16	right_shift	3	1	0	bitwise_right_shift uint16/every-distance [55]: 4095, NumPy's is 0
+as it is	bitwise_right_shift	uint32	right_shift	3	2	0	bitwise_right_shift uint32/every-distance [13]: 1, NumPy's is 0
+as it is	bitwise_right_shift	uint64	right_shift	3	2	0	bitwise_right_shift uint64/every-distance [13]: 1, NumPy's is 0
+as it is	bitwise_xor	int8	bitwise_xor astype	5	0	0	
+as it is	bitwise_xor	int16	bitwise_xor	14	0	0	
+as it is	bitwise_xor	int32	bitwise_xor astype	5	0	0	
+as it is	bitwise_xor	int64	bitwise_xor	4	0	0	
+as it is	bitwise_xor	uint8	bitwise_xor astype	6	0	0	
+as it is	bitwise_xor	uint16	bitwise_xor	4	0	0	
+as it is	bitwise_xor	uint32	bitwise_xor	4	0	0	
+as it is	bitwise_xor	uint64	bitwise_xor	4	0	0	
+as it is	bitwise_xor	bool	bitwise_xor	1	0	0	
+as it is	block_at	float64	take multiply add	9	0	0	
+as it is	block_at	int16	take multiply add	9	0	0	
+as it is	ceil	float64	ceil	1	0	0	
+as it is	ceil	float32	ceil	1	0	0	
+as it is	ceil	int8	ceil	1	0	0	
+as it is	ceil	int16	ceil	1	0	0	
+as it is	ceil	int32	ceil	1	0	0	
+as it is	ceil	int64	ceil	1	0	0	
+as it is	ceil	uint8	ceil	1	0	0	
+as it is	ceil	uint16	ceil	1	0	0	
+as it is	ceil	uint32	ceil	1	0	0	
+as it is	ceil	uint64	ceil	1	0	0	
+as it is	clip	int8	maximum minimum astype	5	0	0	
+as it is	clip	int16	maximum minimum	4	0	0	
+as it is	clip	int32	maximum minimum	4	0	0	
+as it is	clip	int64	maximum minimum	4	0	0	
+as it is	clip	uint8	maximum minimum	4	0	0	
+as it is	clip	uint16	maximum minimum	4	0	0	
+as it is	clip	uint32	maximum minimum	4	0	0	
+as it is	clip	uint64	maximum minimum	4	0	0	
+as it is	clip	float32	maximum minimum	4	3	far	clip float32/scalars [23]: bf000000, NumPy's is 7fc00000 (far apart)
+as it is	clip	float64	maximum minimum	4	3	far	clip float64/scalars [23]: bfe0000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	concat	int8	astype	2	0	0	
+as it is	concat	bool	astype	1	0	0	
+as it is	concat	complex128	astype	1	0	0	
+as it is	concat	complex64	astype	1	0	0	
+as it is	conj	complex128	conj	2	0	0	
+as it is	conj	complex64	conj	2	0	0	
+as it is	copysign	float64	copysign	16	1	far	copysign float64/float-edges [23]: 8000000000000000, NumPy's is 0000000000000000 (0 ulp apart)
+as it is	copysign	float32	copysign astype	7	1	far	copysign float32/float-edges [23]: 80000000, NumPy's is 00000000 (0 ulp apart)
+as it is	copysign	int8	astype copysign	1	0	0	
+as it is	copysign	int64	astype copysign	1	0	0	
+as it is	copysign	uint8	astype copysign	1	0	0	
+as it is	cos	float64	cos	1	1	far	cos float64/edges-and-random [13]: 7ff0000000000000, NumPy's is bfefffe62ecfab75 (far apart)
+as it is	cos	float32	cos	1	1	far	cos float32/edges-and-random [13]: ff800000, NumPy's is 3f5a5f96 (far apart)
+as it is	cos	complex128	cos	2	1	far	cos complex128/hard [5]: 7ff8000000000000, NumPy's is 0000000000000000 (far apart)
+as it is	cos	complex64	cos	2	1	far	cos complex64/hard [5]: 7fc00000, NumPy's is 00000000 (far apart)
+as it is	cosh	float64	cosh	1	1	far	cosh float64/edges-and-random [23]: 7ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	cosh	float32	cosh	1	1	far	cosh float32/edges-and-random [23]: 7f800000, NumPy's is 7fc00000 (far apart)
+as it is	cosh	complex128	cosh	2	1	far	cosh complex128/hard [5]: 7ff8000000000000, NumPy's is 0000000000000000 (far apart)
+as it is	cosh	complex64	cosh	2	1	far	cosh complex64/hard [5]: 7fc00000, NumPy's is 00000000 (far apart)
+as it is	count_nonzero	bool	sum	7	0	0	
+as it is	count_nonzero	int8	astype sum	7	0	0	
+as it is	count_nonzero	int64	astype sum	7	0	0	
+as it is	count_nonzero	uint8	astype sum	7	0	0	
+as it is	count_nonzero	uint64	astype sum	7	0	0	
+as it is	count_nonzero	float32	astype sum	7	0	0	
+as it is	count_nonzero	float64	astype sum	7	0	0	
+as it is	count_nonzero	complex128	sum	13	0	0	
+as it is	count_nonzero	complex64	sum	13	0	0	
+as it is	cross	int8	multiply subtract astype	8	1	far	cross mixed/int8+float32 [0]: 4325f3b6, NumPy's is c33f8186 (far apart)
+as it is	cross	int64	multiply subtract	7	0	0	
+as it is	cross	uint8	multiply subtract	7	0	0	
+as it is	cross	uint64	multiply subtract	7	0	0	
+as it is	cross	float32	multiply subtract	7	0	0	
+as it is	cross	float64	multiply subtract	7	0	0	
+as it is	cross	complex128	multiply subtract astype	2	1	far	cross complex128/3x4+float32/0 [0]: bfe27b3af87ab988, NumPy's is bff3344c06d569d9 (4707082533777489 ulp apart)
+as it is	cross	complex64	multiply subtract astype	2	2	far	cross complex64/4x3 [3]: 40c0ff22, NumPy's is 40c0ff23 (1 ulp apart)
+as it is	cumulative_prod	bool	cumprod	12	0	0	
+as it is	cumulative_prod	int8	cumprod	12	2	0	cumulative_prod int8/n40 [11]: 4302362215929872384, NumPy's is 4302362215929884672
+as it is	cumulative_prod	int64	cumprod	12	0	0	
+as it is	cumulative_prod	uint8	cumprod	12	0	0	
+as it is	cumulative_prod	uint64	cumprod	12	0	0	
+as it is	cumulative_prod	float32	cumprod	13	9	2	cumulative_prod float32/n5 [2]: be4b71a1, NumPy's is be4b71a2 (1 ulp apart)
+as it is	cumulative_prod	float64	cumprod	13	0	0	
+as it is	cumulative_prod	complex128	cumprod	4	0	0	
+as it is	cumulative_prod	complex64	cumprod	4	4	90	cumulative_prod complex64/n20 [2]: 3f7623ca, NumPy's is 3f7623c9 (1 ulp apart)
+as it is	cumulative_sum	bool	cumsum	12	0	0	
+as it is	cumulative_sum	int8	cumsum	12	0	0	
+as it is	cumulative_sum	int64	cumsum	12	0	0	
+as it is	cumulative_sum	uint8	cumsum	12	0	0	
+as it is	cumulative_sum	uint64	cumsum	12	0	0	
+as it is	cumulative_sum	float32	cumsum	13	0	0	
+as it is	cumulative_sum	float64	cumsum	13	0	0	
+as it is	cumulative_sum	complex128	cumsum	4	0	0	
+as it is	cumulative_sum	complex64	cumsum	4	4	4	cumulative_sum complex64/n20 [6]: c014d5e0, NumPy's is c014d5df (1 ulp apart)
+as it is	diff	int8	subtract	27	0	0	
+as it is	diff	int64	subtract astype	28	0	0	
+as it is	diff	uint8	subtract	27	0	0	
+as it is	diff	uint64	subtract	27	0	0	
+as it is	diff	float32	subtract	27	0	0	
+as it is	diff	float64	subtract	27	0	0	
+as it is	diff	complex128	subtract	1	0	0	
+as it is	diff	complex64	subtract	1	0	0	
+as it is	divide	float64	divide astype	21	2	2	divide mixed/float64+complex128 [2]: bfebca7861bc751a, NumPy's is bfebca7861bc751b (1 ulp apart)
+as it is	divide	float32	divide astype	21	2	2	divide mixed/float32+complex128 [0]: 3fe6d651a63b84f2, NumPy's is 3fe6d651a63b84f1 (1 ulp apart)
+as it is	divide	int8	astype divide	25	2	2	divide mixed/int8+complex128 [0]: c04b6d11d33647b8, NumPy's is c04b6d11d33647b7 (1 ulp apart)
+as it is	divide	int16	astype divide	6	0	0	
+as it is	divide	int32	astype divide	7	0	0	
+as it is	divide	int64	astype divide	8	2	2	divide mixed/int64+complex128 [0]: c3cba45a8846d563, NumPy's is c3cba45a8846d562 (1 ulp apart)
+as it is	divide	uint8	astype divide	10	2	2	divide mixed/uint8+complex128 [2]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+as it is	divide	uint16	astype divide	6	0	0	
+as it is	divide	uint32	astype divide	6	0	0	
+as it is	divide	uint64	astype divide	6	0	0	
+as it is	divide	bool	astype divide	8	4	far	divide mixed/bool+complex128 [1]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+as it is	divide	complex128	divide astype	28	26	far	divide complex128/hard [0]: 0000000000000000, NumPy's is 16587e92154ef7ac (far apart)
+as it is	divide	complex64	divide astype	28	24	far	divide complex64/hard [4]: 3f800000, NumPy's is 3f7ffffe (2 ulp apart)
+as it is	equal	float64	equal astype	17	0	0	
+as it is	equal	float32	equal astype	17	0	0	
+as it is	equal	int8	equal astype	20	0	0	
+as it is	equal	int32	equal astype	5	0	0	
+as it is	equal	int64	equal astype	7	0	0	
+as it is	equal	uint8	equal astype	10	0	0	
+as it is	equal	uint64	equal astype	15	0	0	
+as it is	equal	bool	equal astype	6	0	0	
+as it is	equal	int16	astype equal	7	0	0	
+as it is	equal	uint16	equal astype	6	0	0	
+as it is	equal	uint32	equal astype	4	0	0	
+as it is	equal	complex128	equal astype	27	2	0	equal complex128/broadcast/3x1+1x4 [4]: 1, NumPy's is 0
+as it is	equal	complex64	equal astype	27	2	0	equal complex64/broadcast/3x1+1x4 [4]: 1, NumPy's is 0
+as it is	exp	float64	exp	1	1	far	exp float64/edges-and-random [23]: 7ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	exp	float32	exp	1	1	far	exp float32/edges-and-random [23]: 7f3504a4, NumPy's is 7fc00000 (far apart)
+as it is	exp	complex128	exp	2	1	far	exp complex128/hard [0]: 7ff0000000000000, NumPy's is 7fb680f430846cc9 (far apart)
+as it is	exp	complex64	exp	2	1	far	exp complex64/hard [2]: 7fc00000, NumPy's is 00000000 (far apart)
+as it is	expm1	float64	expm1	1	0	1	
+as it is	expm1	float32	expm1	1	0	1	
+as it is	expm1	complex128	expm1	2	1	640172613	expm1 complex128/hard [0]: 3ddb7ce000000000, NumPy's is 3ddb7cdfd9d7bdbb (640172613 ulp apart)
+as it is	expm1	complex64	expm1	2	1	6	expm1 complex64/hard [4]: 00000000, NumPy's is 80000000 (0 ulp apart)
+as it is	eye		equal copy astype	77	0	0	
+as it is	floor	float64	floor	1	0	0	
+as it is	floor	float32	floor	1	0	0	
+as it is	floor	int8	floor	1	0	0	
+as it is	floor	int16	floor	1	0	0	
+as it is	floor	int32	floor	1	0	0	
+as it is	floor	int64	floor	1	0	0	
+as it is	floor	uint8	floor	1	0	0	
+as it is	floor	uint16	floor	1	0	0	
+as it is	floor	uint32	floor	1	0	0	
+as it is	floor	uint64	floor	1	0	0	
+as it is	floor_divide	int8	floor_divide astype	15	0	0	
+as it is	floor_divide	int32	floor_divide	4	1	0	int32/edges: numpy-ts refused, floor_divide: divide result unrepresentable
+as it is	floor_divide	int64	floor_divide astype	5	2	0	int64/edges: numpy-ts refused, floor_divide: divide result unrepresentable
+as it is	floor_divide	uint8	floor_divide astype	5	0	0	
+as it is	floor_divide	uint64	floor_divide	14	0	0	
+as it is	floor_divide	int16	floor_divide	2	0	0	
+as it is	floor_divide	uint16	floor_divide	2	0	0	
+as it is	floor_divide	uint32	floor_divide	2	0	0	
+as it is	floor_divide	float64	floor_divide	17	3	far	floor_divide float64/float-edges [52]: 4024000000000000, NumPy's is 4022000000000000 (562949953421312 ulp apart)
+as it is	floor_divide	float32	floor_divide astype	8	3	far	floor_divide float32/float-edges [52]: 41200000, NumPy's is 41100000 (1048576 ulp apart)
+as it is	getitem	float64	take multiply add	27	0	0	
+as it is	getitem	int16	take multiply add	27	0	0	
+as it is	getitem	bool	take multiply add	27	0	0	
+as it is	greater	float64	less	15	0	0	
+as it is	greater	float32	less	5	0	0	
+as it is	greater	int8	less astype	16	0	0	
+as it is	greater	int32	less astype	5	0	0	
+as it is	greater	int64	less astype	5	0	0	
+as it is	greater	uint8	less astype	6	0	0	
+as it is	greater	uint64	less astype	15	0	0	
+as it is	greater	bool	less astype	4	0	0	
+as it is	greater	int16	astype less	5	0	0	
+as it is	greater	uint16	less astype	4	0	0	
+as it is	greater	uint32	less astype	4	0	0	
+as it is	greater_equal	float64	less_equal	15	0	0	
+as it is	greater_equal	float32	less_equal	5	0	0	
+as it is	greater_equal	int8	less_equal astype	18	0	0	
+as it is	greater_equal	int32	less_equal astype	5	0	0	
+as it is	greater_equal	int64	less_equal astype	5	0	0	
+as it is	greater_equal	uint8	less_equal astype	8	0	0	
+as it is	greater_equal	uint64	less_equal astype	15	0	0	
+as it is	greater_equal	bool	less_equal astype	4	0	0	
+as it is	greater_equal	int16	astype less_equal	7	0	0	
+as it is	greater_equal	uint16	less_equal astype	6	0	0	
+as it is	greater_equal	uint32	less_equal astype	4	0	0	
+as it is	hypot	float64	hypot	16	1	far	hypot float64/edges [13]: 7ff0000000000000, NumPy's is 7fefffffffffffff (far apart)
+as it is	hypot	float32	hypot astype	7	1	far	hypot float32/edges [13]: 7f800000, NumPy's is 7f7fffff (far apart)
+as it is	hypot	int8	astype hypot	1	0	0	
+as it is	hypot	int64	astype hypot	1	0	1	
+as it is	hypot	uint8	astype hypot	1	0	0	
+as it is	iadd	float64	add copyto astype	6	0	0	
+as it is	iadd	float32	add copyto astype	7	0	0	
+as it is	iadd	int8	add copyto astype	7	0	0	
+as it is	iadd	int64	add copyto astype	6	0	0	
+as it is	iadd	uint8	add copyto astype	6	0	0	
+as it is	iadd	uint64	add copyto	5	0	0	
+as it is	iadd	int16	astype add copyto sum take multiply	117	0	0	
+as it is	iadd	complex128	add copyto astype	9	0	0	
+as it is	iadd	complex64	add copyto astype	9	0	0	
+as it is	iadd_block_at	float64	take multiply add	18	0	0	
+as it is	iadd_block_at	int16	take multiply add	18	0	0	
+as it is	ifloordiv	int8	floor_divide copyto	5	0	0	
+as it is	ifloordiv	int64	floor_divide copyto	5	2	0	ifloordiv int64/3x4-number [1]: -3074457345618258602, NumPy's is -3074457345618258603
+as it is	ifloordiv	uint8	floor_divide copyto	5	0	0	
+as it is	ifloordiv	uint64	floor_divide copyto	5	0	0	
+as it is	ifloordiv	float64	floor_divide copyto	1	0	0	
+as it is	ifloordiv	float32	floor_divide copyto	1	0	0	
+as it is	imod	int8	remainder copyto	5	0	0	
+as it is	imod	int64	remainder copyto	5	0	0	
+as it is	imod	uint8	remainder copyto	5	0	0	
+as it is	imod	uint64	remainder copyto	5	0	0	
+as it is	imod	float64	remainder copyto	1	0	0	
+as it is	imod	float32	remainder copyto	1	0	0	
+as it is	imul	float64	multiply copyto sum take add	122	0	0	
+as it is	imul	float32	multiply copyto	6	0	0	
+as it is	imul	int8	multiply copyto	5	0	0	
+as it is	imul	int64	multiply copyto	5	0	0	
+as it is	imul	uint8	multiply copyto	5	0	0	
+as it is	imul	uint64	multiply copyto	5	0	0	
+as it is	imul	complex128	multiply copyto	8	0	0	
+as it is	imul	complex64	multiply copyto	8	2	5	imul complex64/3x4-whole-array [5]: 3e727ccb, NumPy's is 3e727cc8 (3 ulp apart)
+as it is	ipow	float64	multiply sum take add copyto	60	0	0	
+as it is	ipow	float32	multiply copyto	2	0	0	
+as it is	ipow	int8	power copyto	2	0	0	
+as it is	ipow	uint64	power copyto	2	0	0	
+as it is	isfinite	bool	isfinite	1	0	0	
+as it is	isfinite	int8	isfinite	1	0	0	
+as it is	isfinite	int16	isfinite	1	0	0	
+as it is	isfinite	int32	isfinite	1	0	0	
+as it is	isfinite	int64	isfinite	1	0	0	
+as it is	isfinite	uint8	isfinite	1	0	0	
+as it is	isfinite	uint16	isfinite	1	0	0	
+as it is	isfinite	uint32	isfinite	1	0	0	
+as it is	isfinite	uint64	isfinite	1	0	0	
+as it is	isfinite	float32	isfinite	1	0	0	
+as it is	isfinite	float64	isfinite	1	0	0	
+as it is	isfinite	complex128	isfinite	2	0	0	
+as it is	isfinite	complex64	isfinite	2	0	0	
+as it is	isin	bool	sort searchsorted minimum take equal logical_not	8	0	0	
+as it is	isin	int8	sort searchsorted minimum take equal logical_not astype	13	0	0	
+as it is	isin	int64	sort searchsorted minimum take equal logical_not astype	13	0	0	
+as it is	isin	uint8	sort searchsorted minimum take equal logical_not astype	13	0	0	
+as it is	isin	uint64	sort searchsorted minimum take equal logical_not	12	0	0	
+as it is	isin	float32	sort searchsorted minimum take equal logical_not	12	0	0	
+as it is	isin	float64	sort searchsorted minimum take equal logical_not	12	0	0	
+as it is	isinf	float64	isinf	1	0	0	
+as it is	isinf	float32	isinf	1	0	0	
+as it is	isinf	int8	isinf	1	0	0	
+as it is	isinf	int16	isinf	1	0	0	
+as it is	isinf	int32	isinf	1	0	0	
+as it is	isinf	int64	isinf	1	0	0	
+as it is	isinf	uint8	isinf	1	0	0	
+as it is	isinf	uint16	isinf	1	0	0	
+as it is	isinf	uint32	isinf	1	0	0	
+as it is	isinf	uint64	isinf	1	0	0	
+as it is	isinf	bool	isinf	1	0	0	
+as it is	isinf	complex128	isinf	2	0	0	
+as it is	isinf	complex64	isinf	2	0	0	
+as it is	isnan	bool	isnan	1	0	0	
+as it is	isnan	int8	isnan	1	0	0	
+as it is	isnan	int16	isnan	1	0	0	
+as it is	isnan	int32	isnan	1	0	0	
+as it is	isnan	int64	isnan	1	0	0	
+as it is	isnan	uint8	isnan	1	0	0	
+as it is	isnan	uint16	isnan	1	0	0	
+as it is	isnan	uint32	isnan	1	0	0	
+as it is	isnan	uint64	isnan	1	0	0	
+as it is	isnan	float32	isnan	1	0	0	
+as it is	isnan	float64	isnan	1	0	0	
+as it is	isnan	complex128	isnan	2	0	0	
+as it is	isnan	complex64	isnan	2	0	0	
+as it is	isub	float64	subtract copyto	5	0	0	
+as it is	isub	float32	subtract copyto sum take multiply add	121	0	0	
+as it is	isub	int8	subtract copyto	5	0	0	
+as it is	isub	int64	subtract copyto	5	0	0	
+as it is	isub	uint8	subtract copyto	5	0	0	
+as it is	isub	uint64	subtract copyto	5	0	0	
+as it is	isub	complex128	subtract copyto	8	0	0	
+as it is	isub	complex64	subtract copyto	8	0	0	
+as it is	itruediv	float64	divide copyto	5	0	0	
+as it is	itruediv	float32	divide copyto	5	0	0	
+as it is	itruediv	complex128	divide copyto	8	8	far	itruediv complex128/3x4-whole-complex [2]: bfd8fff12b40d1e8, NumPy's is bfd8fff12b40d1e7 (1 ulp apart)
+as it is	itruediv	complex64	divide copyto	8	8	far	itruediv complex64/3x4-whole-complex [2]: 3f49b85b, NumPy's is 3f49b85a (1 ulp apart)
+as it is	less	float64	less	15	0	0	
+as it is	less	float32	less	16	0	0	
+as it is	less	int8	less astype	19	0	0	
+as it is	less	int32	less astype	5	0	0	
+as it is	less	int64	less astype	6	0	0	
+as it is	less	uint8	less astype	8	0	0	
+as it is	less	uint64	less astype	15	0	0	
+as it is	less	bool	less astype	4	0	0	
+as it is	less	int16	astype less	7	0	0	
+as it is	less	uint16	less astype	6	0	0	
+as it is	less	uint32	less astype	4	0	0	
+as it is	less_equal	float64	less_equal	15	0	0	
+as it is	less_equal	float32	less_equal	5	0	0	
+as it is	less_equal	int8	less_equal astype	16	0	0	
+as it is	less_equal	int32	less_equal astype	5	0	0	
+as it is	less_equal	int64	less_equal astype	5	0	0	
+as it is	less_equal	uint8	less_equal astype	6	0	0	
+as it is	less_equal	uint64	less_equal astype	15	0	0	
+as it is	less_equal	bool	less_equal astype	4	0	0	
+as it is	less_equal	int16	astype less_equal	5	0	0	
+as it is	less_equal	uint16	less_equal astype	4	0	0	
+as it is	less_equal	uint32	less_equal astype	4	0	0	
+as it is	log	float64	log	1	0	1	
+as it is	log	float32	log	1	1	1998748	log float32/edges-and-random [16]: c2b00f34, NumPy's is c2ce8ed0 (1998748 ulp apart)
+as it is	log	complex128	log	2	1	far	log complex128/hard [8]: 7ff0000000000000, NumPy's is 40862c579e3609a5 (far apart)
+as it is	log	complex64	log	2	0	820	
+as it is	log10	float64	log10	1	1	270084560122195	log10 float64/edges-and-random [16]: c0733f424bcb5221, NumPy's is c07434e6420f4374 (270084560122195 ulp apart)
+as it is	log10	float32	log10	1	1	1736090	log10 float32/edges-and-random [16]: c218ec5a, NumPy's is c23369f4 (1736090 ulp apart)
+as it is	log10	complex128	log10	2	0	10	
+as it is	log10	complex64	log10	2	0	1	
+as it is	log1p	float64	log1p	1	1	far	log1p float64/edges-and-random [21]: 7ff8000000000000, NumPy's is 7ff0000000000000 (far apart)
+as it is	log1p	float32	log1p	1	1	far	log1p float32/edges-and-random [21]: 7fc00000, NumPy's is 7f800000 (far apart)
+as it is	log1p	complex128	log1p	2	0	2	
+as it is	log1p	complex64	log1p	2	0	2	
+as it is	log2	float64	log2	1	1	228698418577408	log2 float64/edges-and-random [16]: c08ff80000000000, NumPy's is c090c80000000000 (228698418577408 ulp apart)
+as it is	log2	float32	log2	1	1	1507328	log2 float32/edges-and-random [16]: c2fe0000, NumPy's is c3150000 (1507328 ulp apart)
+as it is	log2	complex128	log2	2	0	9	
+as it is	log2	complex64	log2	2	0	2	
+as it is	logaddexp	float64	logaddexp	16	2	far	logaddexp float64/edges [2]: 3ff5031eafefb050, NumPy's is 3ff5031eafefb049 (7 ulp apart)
+as it is	logaddexp	float32	logaddexp astype	7	1	far	logaddexp float32/edges [525]: 7fc00000, NumPy's is 7f800000 (far apart)
+as it is	logaddexp	int8	astype logaddexp	1	0	0	
+as it is	logaddexp	int64	astype logaddexp	1	0	0	
+as it is	logaddexp	uint8	astype logaddexp	1	0	0	
+as it is	logical_and	bool	logical_and	2	0	0	
+as it is	logical_not	bool	logical_not	1	0	0	
+as it is	logical_or	bool	logical_or	1	0	0	
+as it is	logical_xor	bool	logical_xor	1	0	0	
+as it is	matmul	int8	matmul astype	11	0	0	
+as it is	matmul	int32	matmul	10	9	0	matmul int32/2x3@3x4 [0]: 2147481600, NumPy's is 2147481493
+as it is	matmul	int64	matmul	10	0	0	
+as it is	matmul	uint8	matmul	10	0	0	
+as it is	matmul	uint64	matmul	10	0	0	
+as it is	matmul	bool	matmul	10	0	0	
+as it is	matmul	float32	matmul	21	0	1	
+as it is	matmul	float64	matmul	21	0	2	
+as it is	matmul	complex128	matmul	5	0	206	
+as it is	matmul	complex64	matmul	5	0	77	
+as it is	matrix_norm	float32	multiply sum sqrt absolute max min	86	12	far	matrix_norm float32/3x4/fro [0]: 40961db2, NumPy's is 40961db3 (1 ulp apart)
+as it is	matrix_norm	float64	multiply sum sqrt absolute max min	86	4	far	matrix_norm float64/12x15-every-second/fro [0]: 40279e3caaf18c00, NumPy's is 40279e3caaf18c01 (1 ulp apart)
+as it is	matrix_norm	int8	astype multiply sum sqrt absolute max min	64	0	8	
+as it is	matrix_norm	uint8	astype multiply sum sqrt absolute max min	64	0	5	
+as it is	matrix_norm	bool	astype multiply sum sqrt absolute max min	40	0	0	
+as it is	matrix_norm	complex128	conj multiply sum sqrt absolute max min	5	0	1	
+as it is	matrix_norm	complex64	conj multiply sum sqrt absolute max min	5	1	2	matrix_norm complex64/2x3x4/fro [0]: 40a4cb43, NumPy's is 40a4cb42 (1 ulp apart)
+as it is	matrix_power	bool	equal copy matmul	22	0	0	
+as it is	matrix_power	int8	equal astype copy matmul	22	0	0	
+as it is	matrix_power	int64	equal astype copy matmul	22	0	0	
+as it is	matrix_power	uint8	equal astype copy matmul	22	0	0	
+as it is	matrix_power	float32	equal astype copy matmul	26	0	1	
+as it is	matrix_power	float64	equal astype copy matmul	26	0	3	
+as it is	matrix_power	complex128	equal astype copy matmul	5	0	0	
+as it is	matrix_power	complex64	equal astype copy matmul	5	0	0	
+as it is	max	bool	max	26	0	0	
+as it is	max	int8	max	26	0	0	
+as it is	max	int16	max	26	0	0	
+as it is	max	int32	max	26	0	0	
+as it is	max	int64	max	26	0	0	
+as it is	max	uint8	max	26	0	0	
+as it is	max	uint16	max	26	0	0	
+as it is	max	uint32	max	26	0	0	
+as it is	max	uint64	max	26	0	0	
+as it is	max	float32	max	39	7	far	max float32/special [0]: 7f800000, NumPy's is 7fc00000 (far apart)
+as it is	max	float64	max	39	6	far	max float64/special [0]: 7ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	maximum	bool	maximum	1	0	0	
+as it is	maximum	int8	maximum astype	7	0	0	
+as it is	maximum	int16	maximum astype	6	0	0	
+as it is	maximum	int32	maximum astype	6	0	0	
+as it is	maximum	int64	maximum astype	6	0	0	
+as it is	maximum	uint8	maximum astype	6	0	0	
+as it is	maximum	uint16	maximum astype	6	0	0	
+as it is	maximum	uint32	maximum astype	6	0	0	
+as it is	maximum	uint64	maximum astype	6	0	0	
+as it is	maximum	float32	maximum	6	1	far	maximum float32/edges [552]: 00000000, NumPy's is 7fc00000 (far apart)
+as it is	maximum	float64	maximum	6	1	far	maximum float64/edges [552]: 0000000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	mean	float32	divide sum	49	17	32	mean float32/n8 [0]: bef0c0e8, NumPy's is bef0c0ea (2 ulp apart)
+as it is	mean	float64	divide sum	49	13	103	mean float64/n100 [0]: 3fbcb002fdb12121, NumPy's is 3fbcb002fdb12120 (1 ulp apart)
+as it is	mean	int8	divide astype sum	32	0	0	
+as it is	mean	int64	divide astype sum	32	3	far	mean int64/2x3x4-all [0]: c024955555555555, NumPy's is bfa5555555555555 (far apart)
+as it is	mean	uint8	divide astype sum	32	0	0	
+as it is	mean	bool	divide astype sum	32	0	0	
+as it is	mean	complex128	sum divide	45	37	757	mean complex128/n3 [0]: bfd89e770d8c3cb3, NumPy's is bfd89e770d8c3cb2 (1 ulp apart)
+as it is	mean	complex64	sum astype divide	45	30	68	mean complex64/n3 [1]: 3d9f2234, NumPy's is 3d9f2235 (1 ulp apart)
+as it is	meshgrid	bool	copy	12	0	0	
+as it is	meshgrid	int8	copy	12	0	0	
+as it is	meshgrid	int16	copy	12	0	0	
+as it is	meshgrid	int32	copy	12	0	0	
+as it is	meshgrid	int64	copy	20	0	0	
+as it is	meshgrid	uint8	copy	12	0	0	
+as it is	meshgrid	uint16	copy	12	0	0	
+as it is	meshgrid	uint32	copy	12	0	0	
+as it is	meshgrid	uint64	copy	12	0	0	
+as it is	meshgrid	float32	copy	12	0	0	
+as it is	meshgrid	float64	copy	12	0	0	
+as it is	min	bool	min	26	0	0	
+as it is	min	int8	min	26	0	0	
+as it is	min	int16	min	26	0	0	
+as it is	min	int32	min	26	0	0	
+as it is	min	int64	min	26	0	0	
+as it is	min	uint8	min	26	0	0	
+as it is	min	uint16	min	26	0	0	
+as it is	min	uint32	min	26	0	0	
+as it is	min	uint64	min	26	0	0	
+as it is	min	float32	min	39	7	far	min float32/special [0]: ff800000, NumPy's is 7fc00000 (far apart)
+as it is	min	float64	min	39	7	far	min float64/special [0]: fff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	minimum	bool	minimum	1	0	0	
+as it is	minimum	int8	minimum astype	6	0	0	
+as it is	minimum	int16	minimum astype	6	0	0	
+as it is	minimum	int32	minimum astype	6	0	0	
+as it is	minimum	int64	minimum astype	6	0	0	
+as it is	minimum	uint8	minimum astype	6	0	0	
+as it is	minimum	uint16	minimum astype	6	0	0	
+as it is	minimum	uint32	minimum astype	6	0	0	
+as it is	minimum	uint64	minimum astype	6	0	0	
+as it is	minimum	float32	minimum	6	1	far	minimum float32/edges [552]: 00000000, NumPy's is 7fc00000 (far apart)
+as it is	minimum	float64	minimum	6	1	far	minimum float64/edges [552]: 0000000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	multiply	float64	multiply astype	22	0	0	
+as it is	multiply	float32	multiply astype	23	0	0	
+as it is	multiply	int8	multiply astype	23	0	0	
+as it is	multiply	int32	multiply astype	6	1	0	multiply int32/random [8]: -1537641216, NumPy's is -1537641100
+as it is	multiply	int64	multiply astype	9	0	0	
+as it is	multiply	uint8	multiply astype	8	0	0	
+as it is	multiply	uint64	multiply astype	16	0	0	
+as it is	multiply	bool	astype multiply	8	0	0	
+as it is	multiply	int16	multiply astype	4	0	0	
+as it is	multiply	uint16	multiply astype	4	0	0	
+as it is	multiply	uint32	multiply astype	4	0	0	
+as it is	multiply	complex128	multiply astype	28	0	0	
+as it is	multiply	complex64	multiply astype	28	13	far	multiply complex64/hard [0]: 337ffffe, NumPy's is 00000000 (far apart)
+as it is	negative	float64	negative	1	1	0	negative float64/edges-and-random [0]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+as it is	negative	float32	negative	1	1	0	negative float32/edges-and-random [0]: 00000000, NumPy's is 80000000 (0 ulp apart)
+as it is	negative	int8	negative	1	0	0	
+as it is	negative	int32	negative	1	0	0	
+as it is	negative	int64	negative	1	0	0	
+as it is	negative	uint8	negative	1	0	0	
+as it is	negative	uint64	negative	1	0	0	
+as it is	negative	complex128	negative	2	1	0	negative complex128/edges [0]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+as it is	negative	complex64	negative	2	1	0	negative complex64/edges [0]: 00000000, NumPy's is 80000000 (0 ulp apart)
+as it is	nextafter	float64	nextafter	9	0	0	
+as it is	nextafter	float32	nextafter astype	10	9	far	nextafter float32/float-edges [2]: 00000000, NumPy's is 00000001 (1 ulp apart)
+as it is	nextafter	int8	astype nextafter	1	1	1	nextafter mixed/int8+float32 [0]: 42fe0000, NumPy's is 42fdffff (1 ulp apart)
+as it is	nextafter	int64	astype nextafter	1	0	0	
+as it is	nextafter	uint8	astype nextafter	1	1	1	nextafter mixed/uint8+float32 [0]: 437f0000, NumPy's is 437effff (1 ulp apart)
+as it is	nonzero	bool	copy	4	0	0	
+as it is	nonzero	int8	astype copy	5	0	0	
+as it is	nonzero	int64	astype copy	5	0	0	
+as it is	nonzero	uint8	astype copy	5	0	0	
+as it is	nonzero	uint64	astype copy	5	0	0	
+as it is	nonzero	float32	astype copy	5	0	0	
+as it is	nonzero	float64	astype copy	5	0	0	
+as it is	not_equal	float64	equal bitwise_not	15	0	0	
+as it is	not_equal	float32	equal bitwise_not	5	0	0	
+as it is	not_equal	int8	equal bitwise_not astype	16	0	0	
+as it is	not_equal	int32	equal bitwise_not astype	5	0	0	
+as it is	not_equal	int64	equal bitwise_not astype	5	0	0	
+as it is	not_equal	uint8	equal bitwise_not astype	6	0	0	
+as it is	not_equal	uint64	equal bitwise_not astype	15	0	0	
+as it is	not_equal	bool	equal bitwise_not astype	4	0	0	
+as it is	not_equal	int16	astype equal bitwise_not	5	0	0	
+as it is	not_equal	uint16	equal bitwise_not astype	4	0	0	
+as it is	not_equal	uint32	equal bitwise_not astype	4	0	0	
+as it is	not_equal	complex128	equal bitwise_not	20	2	0	not_equal complex128/broadcast/3x1+1x4 [4]: 0, NumPy's is 1
+as it is	not_equal	complex64	equal bitwise_not	20	2	0	not_equal complex64/broadcast/3x1+1x4 [4]: 0, NumPy's is 1
+as it is	outer	int8	multiply astype	4	0	0	
+as it is	outer	int64	multiply	3	0	0	
+as it is	outer	uint8	multiply	3	0	0	
+as it is	outer	uint64	multiply	3	0	0	
+as it is	outer	float32	multiply	3	0	0	
+as it is	outer	float64	multiply	3	0	0	
+as it is	outer	complex128	multiply	1	0	0	
+as it is	outer	complex64	multiply	1	1	1	outer complex64/3+4 [1]: bf2c54c3, NumPy's is bf2c54c4 (1 ulp apart)
+as it is	positive	float64	positive	1	0	0	
+as it is	positive	float32	positive	1	0	0	
+as it is	positive	int8	positive	1	0	0	
+as it is	positive	int16	positive	1	0	0	
+as it is	positive	int32	positive	1	0	0	
+as it is	positive	int64	positive	1	0	0	
+as it is	positive	uint8	positive	1	0	0	
+as it is	positive	uint16	positive	1	0	0	
+as it is	positive	uint32	positive	1	0	0	
+as it is	positive	uint64	positive	1	0	0	
+as it is	positive	complex128	positive	2	0	0	
+as it is	positive	complex64	positive	2	0	0	
+as it is	pow	float64	power multiply sqrt reciprocal	14	2	45658781	pow float64/edges [316]: 46551cb453b9534d, NumPy's is 46551cb453b95384 (55 ulp apart)
+as it is	pow	float32	power astype multiply sqrt reciprocal	15	0	1	
+as it is	pow	int8	power astype sqrt multiply reciprocal	12	1	1	pow int8/whole [30]: 0, NumPy's is -85
+as it is	pow	int16	power astype sqrt multiply reciprocal	11	1	0	pow int16/whole [30]: 0, NumPy's is -5717
+as it is	pow	int32	power astype sqrt multiply reciprocal	11	3	1	pow int32/whole [30]: 0, NumPy's is 2111105451
+as it is	pow	int64	power astype sqrt multiply reciprocal	12	0	1	
+as it is	pow	uint8	power astype sqrt multiply reciprocal	12	1	0	pow uint8/whole [30]: 0, NumPy's is 171
+as it is	pow	uint16	power astype sqrt multiply reciprocal	11	1	1	pow uint16/whole [30]: 0, NumPy's is 59819
+as it is	pow	uint32	power astype sqrt multiply reciprocal	11	3	0	pow uint32/whole [30]: 0, NumPy's is 2111105451
+as it is	pow	uint64	power astype sqrt multiply reciprocal	11	0	0	
+as it is	pow	complex128	power multiply reciprocal sqrt	15	7	176	pow complex128/hard [16]: c30000000000002e, NumPy's is c300000000000000 (46 ulp apart)
+as it is	pow	complex64	power multiply reciprocal sqrt	15	7	far	pow complex64/whole [1]: bbf6edee, NumPy's is bbf6ede4 (10 ulp apart)
+as it is	prod	bool	prod astype	36	0	0	
+as it is	prod	int8	prod astype	41	6	0	prod int8/3x4-all [0]: -9223372036854775808, NumPy's is -7758492012083900416
+as it is	prod	int64	prod astype	31	0	0	
+as it is	prod	uint8	prod astype	36	0	0	
+as it is	prod	uint64	prod	26	0	0	
+as it is	prod	float32	prod astype	53	6	8	prod float32/n100 [0]: 30c77754, NumPy's is 30c77753 (1 ulp apart)
+as it is	prod	float64	prod astype	53	9	32	prod float64/n100 [0]: bcd4979671b9a7d7, NumPy's is bcd4979671b9a7de (7 ulp apart)
+as it is	prod	int32	astype prod	5	0	0	
+as it is	prod	complex128	prod	16	3	2	prod complex128/2x3x4/axis-axes0+2 [0]: c027810b1de29a77, NumPy's is c027810b1de29a76 (1 ulp apart)
+as it is	prod	complex64	prod	16	14	58	prod complex64/n9 [1]: 42ec5002, NumPy's is 42ec5003 (1 ulp apart)
+as it is	random_choice	uint32	take	8	0	0	
+as it is	random_choice	int64	take	4	0	0	
+as it is	random_permutation	uint32	take	6	0	0	
+as it is	random_permutation	int64	take	3	0	0	
+as it is	random_shuffle	uint32	take copyto	10	0	0	
+as it is	random_shuffle	int64	take copyto	5	0	0	
+as it is	reciprocal	float64	reciprocal	1	0	0	
+as it is	reciprocal	float32	reciprocal	1	0	0	
+as it is	reciprocal	complex128	reciprocal	2	2	far	reciprocal complex128/hard [0]: 0000000000000000, NumPy's is 16587e92154ef7ac (far apart)
+as it is	reciprocal	complex64	reciprocal	2	2	far	reciprocal complex64/hard [4]: 7fc00000, NumPy's is 00000000 (far apart)
+as it is	remainder	int8	remainder astype	5	0	0	
+as it is	remainder	int32	remainder	4	0	0	
+as it is	remainder	int64	remainder astype	5	0	0	
+as it is	remainder	uint8	remainder astype	5	0	0	
+as it is	remainder	uint64	remainder	4	0	0	
+as it is	remainder	int16	remainder	2	0	0	
+as it is	remainder	uint16	remainder	2	0	0	
+as it is	remainder	uint32	remainder	2	0	0	
+as it is	remainder	float64	remainder	7	2	far	remainder float64/float-edges [3]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+as it is	remainder	float32	remainder astype	18	2	far	remainder float32/float-edges [3]: 00000000, NumPy's is 80000000 (0 ulp apart)
+as it is	repeat	bool	copy take	11	0	0	
+as it is	repeat	int8	copy take	11	0	0	
+as it is	repeat	int64	copy take	11	0	0	
+as it is	repeat	uint8	copy take	11	0	0	
+as it is	repeat	uint64	copy take	11	0	0	
+as it is	repeat	float32	copy take	11	0	0	
+as it is	repeat	float64	copy take	11	0	0	
+as it is	repeat	complex128	copy	1	0	0	
+as it is	repeat	complex64	copy	1	0	0	
+as it is	roll	bool	copy	1	0	0	
+as it is	roll	int8	copy	1	0	0	
+as it is	roll	int64	copy	1	0	0	
+as it is	roll	uint8	copy	1	0	0	
+as it is	roll	uint64	copy	1	0	0	
+as it is	roll	float32	copy	1	0	0	
+as it is	roll	float64	copy	1	0	0	
+as it is	round	int8	rint	1	0	0	
+as it is	round	int16	rint	1	0	0	
+as it is	round	int32	rint	1	0	0	
+as it is	round	int64	rint	1	1	0	round int64/edges-and-random [7]: 9223372036854775807, NumPy's is 9223372036854775806
+as it is	round	uint8	rint	1	0	0	
+as it is	round	uint16	rint	1	0	0	
+as it is	round	uint32	rint	1	0	0	
+as it is	round	uint64	rint	1	1	0	round uint64/edges-and-random [7]: 18446744073709551615, NumPy's is 18446744073709551614
+as it is	round	float32	rint	2	0	0	
+as it is	round	float64	rint	2	0	0	
+as it is	round	complex128	rint	2	0	0	
+as it is	round	complex64	rint	2	0	0	
+as it is	searchsorted	int8	searchsorted take	7	0	0	
+as it is	searchsorted	int16	searchsorted take	7	0	0	
+as it is	searchsorted	int32	searchsorted take	7	0	0	
+as it is	searchsorted	int64	searchsorted take	7	0	0	
+as it is	searchsorted	uint8	searchsorted take	7	0	0	
+as it is	searchsorted	uint16	searchsorted take	7	0	0	
+as it is	searchsorted	uint32	searchsorted take	7	0	0	
+as it is	searchsorted	uint64	searchsorted take	7	0	0	
+as it is	searchsorted	float32	searchsorted take	7	7	0	searchsorted float32/left [3]: 0, NumPy's is 24
+as it is	searchsorted	float64	searchsorted take	7	7	0	searchsorted float64/left [3]: 0, NumPy's is 24
+as it is	set_block_at	float64	take multiply add	18	0	0	
+as it is	set_block_at	int16	take multiply add	18	0	0	
+as it is	setitem	float64	copyto	17	0	0	
+as it is	setitem	int16	copyto	17	0	0	
+as it is	setitem	uint8	copyto where sum take multiply add	155	0	0	
+as it is	setitem	bool	copyto where sum take multiply add	229	0	0	
+as it is	setitem	float32	copyto astype where sum take multiply add	140	0	0	
+as it is	setitem	int64	astype copyto	1	0	0	
+as it is	setitem	complex128	copyto astype	16	0	0	
+as it is	setitem	complex64	copyto astype	16	0	0	
+as it is	setitem_overlap	int32	copy copyto	2	0	0	
+as it is	sign	float64	sign	1	1	far	sign float64/edges-and-random [23]: 0000000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	sign	float32	sign	1	1	far	sign float32/edges-and-random [23]: 00000000, NumPy's is 7fc00000 (far apart)
+as it is	sign	int8	sign	1	0	0	
+as it is	sign	int16	sign	1	0	0	
+as it is	sign	int32	sign	1	0	0	
+as it is	sign	int64	sign	1	0	0	
+as it is	sign	uint8	sign	1	0	0	
+as it is	sign	uint16	sign	1	0	0	
+as it is	sign	uint32	sign	1	0	0	
+as it is	sign	uint64	sign	1	0	0	
+as it is	sign	complex128	sign	2	1	far	sign complex128/hard [6]: 7ff8000000000000, NumPy's is 3ff0000000000000 (far apart)
+as it is	sign	complex64	sign	2	1	far	sign complex64/hard [6]: 7fc00000, NumPy's is 3f800000 (far apart)
+as it is	signbit	float64	signbit	1	0	0	
+as it is	signbit	float32	signbit	1	0	0	
+as it is	sin	float64	sin	1	1	far	sin float64/edges-and-random [11]: 3ca1a64c66245c07, NumPy's is 3ca1a62633145c07 (164065443840 ulp apart)
+as it is	sin	float32	sin	1	1	far	sin float32/edges-and-random [13]: 7f800000, NumPy's is bf0599b3 (far apart)
+as it is	sin	complex128	sin	2	1	far	sin complex128/hard [5]: 7ff8000000000000, NumPy's is 0000000000000000 (far apart)
+as it is	sin	complex64	sin	2	1	far	sin complex64/hard [5]: 7fc00000, NumPy's is 00000000 (far apart)
+as it is	sinh	float64	sinh	1	1	far	sinh float64/edges-and-random [4]: 3fb9a487337b59b8, NumPy's is 3fb9a487337b59b3 (5 ulp apart)
+as it is	sinh	float32	sinh	1	1	8388608	sinh float32/edges-and-random [15]: 00000000, NumPy's is 00800000 (8388608 ulp apart)
+as it is	sinh	complex128	sinh	2	1	far	sinh complex128/hard [4]: 7ff8000000000000, NumPy's is 0000000000000000 (far apart)
+as it is	sinh	complex64	sinh	2	1	far	sinh complex64/hard [4]: 7fc00000, NumPy's is 00000000 (far apart)
+as it is	sort	bool	sort	10	0	0	
+as it is	sort	int8	sort	10	0	0	
+as it is	sort	int16	sort	10	0	0	
+as it is	sort	int32	sort	10	0	0	
+as it is	sort	int64	sort	10	0	0	
+as it is	sort	uint8	sort	10	0	0	
+as it is	sort	uint16	sort	10	0	0	
+as it is	sort	uint32	sort	10	0	0	
+as it is	sort	uint64	sort	10	0	0	
+as it is	sort	float32	sort	10	1	0	sort float32/n100 [66]: 80000000, NumPy's is 00000000 (0 ulp apart)
+as it is	sort	float64	sort	10	1	0	sort float64/n100 [34]: 8000000000000000, NumPy's is 0000000000000000 (0 ulp apart)
+as it is	sqrt	float64	sqrt	1	0	0	
+as it is	sqrt	float32	sqrt	1	0	0	
+as it is	sqrt	complex128	sqrt	2	1	far	sqrt complex128/hard [3]: 4000000000000000, NumPy's is c000000000000000 (far apart)
+as it is	sqrt	complex64	sqrt	2	1	far	sqrt complex64/hard [3]: 40000000, NumPy's is c0000000 (far apart)
+as it is	square	float64	multiply	1	0	0	
+as it is	square	float32	multiply	1	0	0	
+as it is	square	int8	multiply	1	0	0	
+as it is	square	int16	multiply	1	0	0	
+as it is	square	int32	multiply	1	0	0	
+as it is	square	int64	multiply	1	0	0	
+as it is	square	uint8	multiply	1	0	0	
+as it is	square	uint16	multiply	1	0	0	
+as it is	square	uint32	multiply	1	1	0	square uint32/edges-and-random [6]: 0, NumPy's is 1
+as it is	square	uint64	multiply	1	0	0	
+as it is	square	complex128	multiply	2	0	0	
+as it is	square	complex64	multiply	2	1	far	square complex64/hard [4]: 00000000, NumPy's is 7fc00000 (far apart)
+as it is	stack	int8	astype	1	0	0	
+as it is	std	float32	divide sqrt sum subtract multiply	56	18	2	std float32/n100 [0]: 3f965df6, NumPy's is 3f965df5 (1 ulp apart)
+as it is	std	float64	divide sqrt sum subtract multiply	56	14	2	std float64/n100 [0]: 3ff3b741e9d0e621, NumPy's is 3ff3b741e9d0e622 (1 ulp apart)
+as it is	std	int8	divide sqrt astype sum subtract multiply	35	8	2	std int8/n100 [0]: 404dc93c94b8902d, NumPy's is 404dc93c94b8902e (1 ulp apart)
+as it is	std	int64	divide sqrt astype sum subtract multiply	35	0	0	
+as it is	std	uint8	divide sqrt astype sum subtract multiply	35	7	3	std uint8/n100 [0]: 4040e0259f336f8a, NumPy's is 4040e0259f336f89 (1 ulp apart)
+as it is	std	uint64	divide sqrt astype sum subtract multiply	35	10	32	std uint64/n9 [0]: 43d41cfe93ff519b, NumPy's is 43d41cfe93ff5199 (2 ulp apart)
+as it is	std	bool	divide sqrt astype sum subtract multiply	35	4	2	std bool/n100 [0]: 3fdf5a7cecdb684a, NumPy's is 3fdf5a7cecdb684b (1 ulp apart)
+as it is	std	complex128	sum divide subtract multiply add sqrt	3	0	0	
+as it is	std	complex64	sum astype divide subtract multiply add sqrt	3	0	0	
+as it is	subtract	float64	subtract astype	18	0	0	
+as it is	subtract	float32	subtract astype	18	0	0	
+as it is	subtract	int8	subtract astype	18	0	0	
+as it is	subtract	int32	subtract astype	6	0	0	
+as it is	subtract	int64	subtract astype	8	0	0	
+as it is	subtract	uint8	subtract astype	8	0	0	
+as it is	subtract	uint64	subtract astype	16	0	0	
+as it is	subtract	bool	astype subtract	4	0	0	
+as it is	subtract	int16	subtract astype	4	0	0	
+as it is	subtract	uint16	subtract astype	4	0	0	
+as it is	subtract	uint32	subtract astype	4	0	0	
+as it is	subtract	complex128	subtract astype	26	0	0	
+as it is	subtract	complex64	subtract astype	26	0	0	
+as it is	sum	float64	sum astype add	76	22	4821331	sum float64/n129 [0]: c0303b71bbb1d1c5, NumPy's is c0303b71bbb1d1c4 (1 ulp apart)
+as it is	sum	float32	sum astype	75	27	72	sum float32/n9 [0]: c02fe88f, NumPy's is c02fe890 (1 ulp apart)
+as it is	sum	bool	sum astype	36	0	0	
+as it is	sum	int8	sum astype	41	0	0	
+as it is	sum	int16	sum	26	0	0	
+as it is	sum	int32	sum astype	31	0	0	
+as it is	sum	int64	sum astype	31	0	0	
+as it is	sum	uint8	sum astype	36	0	0	
+as it is	sum	uint16	sum	26	0	0	
+as it is	sum	uint32	sum	26	0	0	
+as it is	sum	uint64	sum	26	0	0	
+as it is	sum	complex128	sum	46	20	2048	sum complex128/n64 [0]: 4028a771231e41b6, NumPy's is 4028a771231e41b5 (1 ulp apart)
+as it is	sum	complex64	sum	46	30	2048	sum complex64/n5 [1]: 3df1acce, NumPy's is 3df1acd0 (2 ulp apart)
+as it is	sum_tiled	complex64	copy sum	3	3	105	sum_tiled complex64/n10000 [0]: c4bf785f, NumPy's is c4bf77f6 (105 ulp apart)
+as it is	take	bool	take	9	0	0	
+as it is	take	int8	take	9	0	0	
+as it is	take	int64	take	9	0	0	
+as it is	take	uint8	take	9	0	0	
+as it is	take	uint64	take	9	0	0	
+as it is	take	float32	take	9	0	0	
+as it is	take	float64	take	9	0	0	
+as it is	take	complex128	take	1	0	0	
+as it is	take	complex64	take	1	0	0	
+as it is	take_along_axis	bool	add take copy	21	0	0	
+as it is	take_along_axis	int8	add take copy	21	0	0	
+as it is	take_along_axis	int64	add take copy	21	0	0	
+as it is	take_along_axis	uint8	add take copy	21	0	0	
+as it is	take_along_axis	uint64	add take copy	21	0	0	
+as it is	take_along_axis	float32	add take copy	21	0	0	
+as it is	take_along_axis	float64	add take copy	21	0	0	
+as it is	tan	float64	tan	1	1	far	tan float64/edges-and-random [11]: bca1a64c66245c07, NumPy's is bca1a62633145c07 (164065443840 ulp apart)
+as it is	tan	float32	tan	1	1	far	tan float32/edges-and-random [13]: e2033ab9, NumPy's is bf1c9eca (far apart)
+as it is	tan	complex128	tan	2	1	far	tan complex128/hard [1]: 7ff8000000000000, NumPy's is 3ff0000000000000 (far apart)
+as it is	tan	complex64	tan	2	1	far	tan complex64/hard [1]: 7fc00000, NumPy's is 3f800000 (far apart)
+as it is	tanh	float64	tanh	1	1	far	tanh float64/edges-and-random [23]: 3ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+as it is	tanh	float32	tanh	1	1	far	tanh float32/edges-and-random [23]: 3f800000, NumPy's is 7fc00000 (far apart)
+as it is	tanh	complex128	tanh	2	2	far	tanh complex128/hard [0]: 7ff8000000000000, NumPy's is 3ff0000000000000 (far apart)
+as it is	tanh	complex64	tanh	2	1	far	tanh complex64/hard [0]: 7fc00000, NumPy's is 3f800000 (far apart)
+as it is	tensordot	int8	matmul copy astype	11	0	0	
+as it is	tensordot	int64	matmul copy	10	0	0	
+as it is	tensordot	uint8	matmul copy	10	0	0	
+as it is	tensordot	uint64	matmul copy	10	0	0	
+as it is	tensordot	bool	matmul copy	10	0	0	
+as it is	tensordot	float32	matmul copy	20	0	1	
+as it is	tensordot	float64	matmul copy	20	0	2	
+as it is	tile	bool	copy	19	0	0	
+as it is	tile	int8	copy	19	0	0	
+as it is	tile	int64	copy	19	0	0	
+as it is	tile	uint8	copy	19	0	0	
+as it is	tile	uint64	copy	19	0	0	
+as it is	tile	float32	copy	19	0	0	
+as it is	tile	float64	copy	19	0	0	
+as it is	trace	int8	sum astype	48	3	far	trace int8/40x40-as-int64 [0]: 511, NumPy's is -49
+as it is	trace	int64	sum	43	0	0	
+as it is	trace	uint8	sum astype	48	4	far	trace uint8/40x40-as-int8 [0]: -48, NumPy's is 11
+as it is	trace	uint64	sum	43	0	0	
+as it is	trace	float32	sum astype	46	3	far	trace float32/40x40 [0]: 400838e0, NumPy's is 400838e2 (2 ulp apart)
+as it is	trace	float64	sum astype	46	3	13641538	trace float64/40x40 [0]: 402beafeac73a2fd, NumPy's is 402beafeac73a2fc (1 ulp apart)
+as it is	trace	complex128	sum	6	0	0	
+as it is	trace	complex64	sum	6	0	0	
+as it is	tril	bool	less_equal where	10	0	0	
+as it is	tril	int8	less_equal where	10	0	0	
+as it is	tril	int16	less_equal where	10	0	0	
+as it is	tril	int32	less_equal where	10	0	0	
+as it is	tril	int64	less_equal where	10	0	0	
+as it is	tril	uint8	less_equal where	10	0	0	
+as it is	tril	uint16	less_equal where	10	0	0	
+as it is	tril	uint32	less_equal where	10	0	0	
+as it is	tril	uint64	less_equal where	10	0	0	
+as it is	tril	float32	less_equal where	11	0	0	
+as it is	tril	float64	less_equal where	11	0	0	
+as it is	triu	bool	less_equal where	10	0	0	
+as it is	triu	int8	less_equal where	10	0	0	
+as it is	triu	int16	less_equal where	10	0	0	
+as it is	triu	int32	less_equal where	10	0	0	
+as it is	triu	int64	less_equal where	10	0	0	
+as it is	triu	uint8	less_equal where	10	0	0	
+as it is	triu	uint16	less_equal where	10	0	0	
+as it is	triu	uint32	less_equal where	10	0	0	
+as it is	triu	uint64	less_equal where	10	0	0	
+as it is	triu	float32	less_equal where	11	0	0	
+as it is	triu	float64	less_equal where	11	0	0	
+as it is	trunc	float64	trunc	1	0	0	
+as it is	trunc	float32	trunc	1	0	0	
+as it is	trunc	int8	trunc	1	0	0	
+as it is	trunc	int16	trunc	1	0	0	
+as it is	trunc	int32	trunc	1	0	0	
+as it is	trunc	int64	trunc	1	0	0	
+as it is	trunc	uint8	trunc	1	0	0	
+as it is	trunc	uint16	trunc	1	0	0	
+as it is	trunc	uint32	trunc	1	0	0	
+as it is	trunc	uint64	trunc	1	0	0	
+as it is	unique_all	bool	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_all	int8	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_all	int64	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_all	uint8	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_all	uint64	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_all	float32	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_all	float64	argsort take equal logical_not subtract astype cumsum	24	0	0	
+as it is	unique_counts	bool	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_counts	int8	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_counts	int64	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_counts	uint8	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_counts	uint64	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_counts	float32	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_counts	float64	argsort take equal logical_not subtract	12	0	0	
+as it is	unique_inverse	bool	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_inverse	int8	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_inverse	int64	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_inverse	uint8	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_inverse	uint64	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_inverse	float32	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_inverse	float64	argsort take equal logical_not subtract astype cumsum	12	0	0	
+as it is	unique_values	bool	sort equal logical_not	5	0	0	
+as it is	unique_values	int8	sort equal logical_not	5	0	0	
+as it is	unique_values	int64	sort equal logical_not	5	0	0	
+as it is	unique_values	uint8	sort equal logical_not	5	0	0	
+as it is	unique_values	uint64	sort equal logical_not	5	0	0	
+as it is	unique_values	float32	sort equal logical_not	5	0	0	
+as it is	unique_values	float64	sort equal logical_not	5	0	0	
+as it is	var	float32	divide sum subtract multiply	56	19	2	var float32/n9 [0]: 3f9e70b4, NumPy's is 3f9e70b5 (1 ulp apart)
+as it is	var	float64	divide sum subtract multiply	56	19	3	var float64/n9 [0]: 3ff631206a2ac6ca, NumPy's is 3ff631206a2ac6cb (1 ulp apart)
+as it is	var	int8	divide astype sum subtract multiply	35	2	4	var int8/n1000 [0]: 40aa7f044156e268, NumPy's is 40aa7f044156e264 (4 ulp apart)
+as it is	var	int64	divide astype sum subtract multiply	35	0	0	
+as it is	var	uint8	divide astype sum subtract multiply	35	6	5	var uint8/n100 [0]: 4093cc907c84b5dc, NumPy's is 4093cc907c84b5dd (1 ulp apart)
+as it is	var	uint64	divide astype sum subtract multiply	35	11	65	var uint64/n9 [0]: 47b948b0fcd6e9e4, NumPy's is 47b948b0fcd6e9e0 (4 ulp apart)
+as it is	var	bool	divide astype sum subtract multiply	35	7	4	var bool/n9 [0]: 3fcc71c71c71c71e, NumPy's is 3fcc71c71c71c71c (2 ulp apart)
+as it is	var	complex128	sum divide subtract multiply add	23	7	6	var complex128/n8 [0]: 40042619a5bebf49, NumPy's is 40042619a5bebf48 (1 ulp apart)
+as it is	var	complex64	sum astype divide subtract multiply add	23	5	2	var complex64/n8 [0]: 4035a90a, NumPy's is 4035a90c (2 ulp apart)
+as it is	vecdot	int8	matmul copy astype	9	0	0	
+as it is	vecdot	int64	matmul copy	8	0	0	
+as it is	vecdot	uint8	matmul copy	8	0	0	
+as it is	vecdot	uint64	matmul copy	8	0	0	
+as it is	vecdot	bool	matmul copy	8	0	0	
+as it is	vecdot	float32	matmul copy	16	0	1	
+as it is	vecdot	float64	matmul copy	16	0	1	
+as it is	vecdot	complex128	conj matmul	1	0	0	
+as it is	vecdot	complex64	conj matmul	1	0	0	
+as it is	vector_norm	float32	equal logical_not astype sum absolute multiply sqrt max min power reciprocal copy	227	17	far	vector_norm float32/3x4/1/axis-all [0]: 40e8afeb, NumPy's is 40e8afea (1 ulp apart)
+as it is	vector_norm	float64	equal logical_not astype sum absolute multiply sqrt max min power reciprocal copy	227	5	far	vector_norm float64/2x3x4/1/axis-all [0]: 40371170be1cbf96, NumPy's is 40371170be1cbf95 (1 ulp apart)
+as it is	vector_norm	int8	astype equal logical_not sum absolute multiply sqrt max min power reciprocal copy	153	0	2	
+as it is	vector_norm	uint8	astype equal logical_not sum absolute multiply sqrt max min power reciprocal copy	153	0	1	
+as it is	vector_norm	bool	astype equal logical_not sum absolute multiply sqrt max min power reciprocal copy	153	0	1	
+as it is	vector_norm	complex128	equal logical_not astype sum copy absolute conj multiply sqrt max min power reciprocal	16	0	1	
+as it is	vector_norm	complex64	equal logical_not astype sum copy absolute conj multiply sqrt max min power reciprocal	16	1	2	vector_norm complex64/2x3x4/2/axis-axis1 [0]: 4054cd58, NumPy's is 4054cd59 (1 ulp apart)
+as it is	where	bool	where astype	130	0	0	
+WebAssembly at every size	abs	float64	absolute	1	0	0	
+WebAssembly at every size	abs	float32	absolute	1	0	0	
+WebAssembly at every size	abs	int8	absolute	1	0	0	
+WebAssembly at every size	abs	int32	absolute	1	0	0	
+WebAssembly at every size	abs	int64	absolute	1	0	0	
+WebAssembly at every size	abs	uint8	absolute	1	0	0	
+WebAssembly at every size	abs	uint64	absolute	1	0	0	
+WebAssembly at every size	abs	complex128	absolute	2	1	far	abs complex128/hard [0]: 7ff0000000000000, NumPy's is 699a20df0dcd3af0 (far apart)
+WebAssembly at every size	abs	complex64	absolute	2	1	far	abs complex64/hard [1]: 7fc00000, NumPy's is 7f800000 (far apart)
+WebAssembly at every size	acos	float64	arccos	1	0	1	
+WebAssembly at every size	acos	float32	arccos	1	0	1	
+WebAssembly at every size	acos	complex128	arccos	2	2	far	acos complex128/hard [3]: bff5124271980433, NumPy's is 3ff5124271980434 (far apart)
+WebAssembly at every size	acos	complex64	arccos	2	1	far	acos complex64/hard [3]: bfa89214, NumPy's is 3fa89214 (far apart)
+WebAssembly at every size	acosh	float64	arccosh	1	1	far	acosh float64/edges-and-random [13]: 40862e42fefa39ef, NumPy's is 408633ce8fb9f87e (6096987078287 ulp apart)
+WebAssembly at every size	acosh	float32	arccosh	1	1	far	acosh float32/edges-and-random [21]: 44317218, NumPy's is 7f800000 (far apart)
+WebAssembly at every size	acosh	complex128	arccosh	2	2	far	acosh complex128/hard [0]: bca0000000000000, NumPy's is 0000000000000000 (far apart)
+WebAssembly at every size	acosh	complex64	arccosh	2	2	far	acosh complex64/hard [0]: a5000000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	add	float64	add astype	23	0	0	
+WebAssembly at every size	add	float32	add astype	25	0	0	
+WebAssembly at every size	add	int8	add astype	32	0	0	
+WebAssembly at every size	add	int32	add astype	12	0	0	
+WebAssembly at every size	add	int64	add astype	14	0	0	
+WebAssembly at every size	add	uint8	add astype	13	0	0	
+WebAssembly at every size	add	uint64	add astype	18	0	0	
+WebAssembly at every size	add	bool	astype add	19	0	0	
+WebAssembly at every size	add	int16	astype add	11	0	0	
+WebAssembly at every size	add	uint16	astype add	8	0	0	
+WebAssembly at every size	add	uint32	astype add	7	0	0	
+WebAssembly at every size	add	complex128	add astype	27	0	0	
+WebAssembly at every size	add	complex64	add astype	27	0	0	
+WebAssembly at every size	all	bool	all	26	0	0	
+WebAssembly at every size	all	int8	all	26	0	0	
+WebAssembly at every size	all	int64	all	26	0	0	
+WebAssembly at every size	all	uint8	all	26	0	0	
+WebAssembly at every size	all	uint64	all	26	0	0	
+WebAssembly at every size	all	float32	all	29	0	0	
+WebAssembly at every size	all	float64	all	29	0	0	
+WebAssembly at every size	all	complex128	all	13	0	0	
+WebAssembly at every size	all	complex64	all	13	0	0	
+WebAssembly at every size	any	bool	any	26	0	0	
+WebAssembly at every size	any	int8	any	26	0	0	
+WebAssembly at every size	any	int64	any	26	0	0	
+WebAssembly at every size	any	uint8	any	26	0	0	
+WebAssembly at every size	any	uint64	any	26	0	0	
+WebAssembly at every size	any	float32	any	29	0	0	
+WebAssembly at every size	any	float64	any	29	0	0	
+WebAssembly at every size	any	complex128	any	13	0	0	
+WebAssembly at every size	any	complex64	any	13	0	0	
+WebAssembly at every size	argmax	bool	argmax copy	28	0	0	
+WebAssembly at every size	argmax	int8	argmax copy	28	0	0	
+WebAssembly at every size	argmax	int16	argmax copy	28	0	0	
+WebAssembly at every size	argmax	int32	argmax copy	28	0	0	
+WebAssembly at every size	argmax	int64	argmax copy	28	0	0	
+WebAssembly at every size	argmax	uint8	argmax copy	28	0	0	
+WebAssembly at every size	argmax	uint16	argmax copy	28	0	0	
+WebAssembly at every size	argmax	uint32	argmax copy	28	0	0	
+WebAssembly at every size	argmax	uint64	argmax copy	28	0	0	
+WebAssembly at every size	argmax	float32	argmax copy	34	3	0	argmax float32/special [0]: 5, NumPy's is 3
+WebAssembly at every size	argmax	float64	argmax copy	34	3	0	argmax float64/special [0]: 5, NumPy's is 3
+WebAssembly at every size	argmin	bool	argmin copy	28	0	0	
+WebAssembly at every size	argmin	int8	argmin copy	28	0	0	
+WebAssembly at every size	argmin	int16	argmin copy	28	0	0	
+WebAssembly at every size	argmin	int32	argmin copy	28	0	0	
+WebAssembly at every size	argmin	int64	argmin copy	28	0	0	
+WebAssembly at every size	argmin	uint8	argmin copy	28	0	0	
+WebAssembly at every size	argmin	uint16	argmin copy	28	0	0	
+WebAssembly at every size	argmin	uint32	argmin copy	28	0	0	
+WebAssembly at every size	argmin	uint64	argmin copy	28	0	0	
+WebAssembly at every size	argmin	float32	argmin copy	34	3	0	argmin float32/special [0]: 7, NumPy's is 3
+WebAssembly at every size	argmin	float64	argmin copy	34	3	0	argmin float64/special [0]: 7, NumPy's is 3
+WebAssembly at every size	argsort	bool	argsort	9	0	0	
+WebAssembly at every size	argsort	int8	argsort	9	0	0	
+WebAssembly at every size	argsort	int16	argsort	9	0	0	
+WebAssembly at every size	argsort	int32	argsort	9	0	0	
+WebAssembly at every size	argsort	int64	argsort	9	0	0	
+WebAssembly at every size	argsort	uint8	argsort	9	0	0	
+WebAssembly at every size	argsort	uint16	argsort	9	0	0	
+WebAssembly at every size	argsort	uint32	argsort	9	0	0	
+WebAssembly at every size	argsort	uint64	argsort	9	0	0	
+WebAssembly at every size	argsort	float32	argsort	9	0	0	
+WebAssembly at every size	argsort	float64	argsort	9	0	0	
+WebAssembly at every size	asarray	int8	astype	3	0	0	
+WebAssembly at every size	asarray	uint8	astype	3	0	0	
+WebAssembly at every size	asarray	bool	astype	3	0	0	
+WebAssembly at every size	asarray	float32	astype	1	0	0	
+WebAssembly at every size	asin	float64	arcsin	1	0	1	
+WebAssembly at every size	asin	float32	arcsin	1	0	1	
+WebAssembly at every size	asin	complex128	arcsin	2	2	far	asin complex128/hard [3]: 3ff5124271980434, NumPy's is bff5124271980434 (far apart)
+WebAssembly at every size	asin	complex64	arcsin	2	1	far	asin complex64/hard [3]: 3fa89214, NumPy's is bfa89214 (far apart)
+WebAssembly at every size	asinh	float64	arcsinh	1	1	far	asinh float64/edges-and-random [13]: 40862e42fefa39ef, NumPy's is 408633ce8fb9f87e (6096987078287 ulp apart)
+WebAssembly at every size	asinh	float32	arcsinh	1	1	far	asinh float32/edges-and-random [15]: 00000000, NumPy's is 00800000 (8388608 ulp apart)
+WebAssembly at every size	asinh	complex128	arcsinh	2	2	far	asinh complex128/hard [2]: 3ff5124271980434, NumPy's is bff5124271980434 (far apart)
+WebAssembly at every size	asinh	complex64	arcsinh	2	1	far	asinh complex64/hard [2]: 3fa89214, NumPy's is bfa89214 (far apart)
+WebAssembly at every size	astype	bool	copy astype	13	0	0	
+WebAssembly at every size	astype	int8	astype copy	13	0	0	
+WebAssembly at every size	astype	int16	astype copy	11	0	0	
+WebAssembly at every size	astype	int32	astype copy	11	0	0	
+WebAssembly at every size	astype	int64	astype copy	13	0	0	
+WebAssembly at every size	astype	uint8	astype copy	13	0	0	
+WebAssembly at every size	astype	uint16	astype copy	11	0	0	
+WebAssembly at every size	astype	uint32	astype copy	11	0	0	
+WebAssembly at every size	astype	uint64	astype copy	11	0	0	
+WebAssembly at every size	astype	float32	astype copy	13	0	0	
+WebAssembly at every size	astype	float64	astype copy	16	2	0	astype float64-to-int32/3x4-every-second [4]: 1, NumPy's is 0
+WebAssembly at every size	astype	complex128	astype	1	0	0	
+WebAssembly at every size	astype	complex64	astype	1	0	0	
+WebAssembly at every size	atan	float64	arctan	1	0	1	
+WebAssembly at every size	atan	float32	arctan	1	0	1	
+WebAssembly at every size	atan	complex128	arctan	2	1	far	atan complex128/hard [2]: bff921fb54442d18, NumPy's is 3ff921fb54442d18 (far apart)
+WebAssembly at every size	atan	complex64	arctan	2	1	far	atan complex64/hard [2]: bfc90fdb, NumPy's is 3fc90fdb (far apart)
+WebAssembly at every size	atan2	float64	arctan2	6	1	far	atan2 float64/edges [1]: 0000000000000000, NumPy's is 400921fb54442d18 (far apart)
+WebAssembly at every size	atan2	float32	arctan2 astype	17	1	far	atan2 float32/edges [1]: 00000000, NumPy's is 40490fdb (far apart)
+WebAssembly at every size	atan2	int8	astype arctan2	1	0	1	
+WebAssembly at every size	atan2	int64	astype arctan2	1	0	1	
+WebAssembly at every size	atan2	uint8	astype arctan2	1	0	1	
+WebAssembly at every size	atanh	float64	arctanh	1	1	far	atanh float64/edges-and-random [4]: 3fb9af93cd234415, NumPy's is 3fb9af93cd234412 (3 ulp apart)
+WebAssembly at every size	atanh	float32	arctanh	1	1	8388608	atanh float32/edges-and-random [15]: 00000000, NumPy's is 00800000 (8388608 ulp apart)
+WebAssembly at every size	atanh	complex128	arctanh	2	1	far	atanh complex128/hard [2]: 3fe193ea7aad030a, NumPy's is 3fe193ea7aad030b (1 ulp apart)
+WebAssembly at every size	atanh	complex64	arctanh	2	1	far	atanh complex64/hard [3]: 3fc90fdb, NumPy's is bfc90fdb (far apart)
+WebAssembly at every size	bitwise_and	int8	bitwise_and astype	5	0	0	
+WebAssembly at every size	bitwise_and	int16	bitwise_and	4	0	0	
+WebAssembly at every size	bitwise_and	int32	bitwise_and astype	5	0	0	
+WebAssembly at every size	bitwise_and	int64	bitwise_and	4	0	0	
+WebAssembly at every size	bitwise_and	uint8	bitwise_and astype	6	0	0	
+WebAssembly at every size	bitwise_and	uint16	bitwise_and	4	0	0	
+WebAssembly at every size	bitwise_and	uint32	bitwise_and	4	0	0	
+WebAssembly at every size	bitwise_and	uint64	bitwise_and	4	0	0	
+WebAssembly at every size	bitwise_and	bool	bitwise_and astype	2	0	0	
+WebAssembly at every size	bitwise_invert	int8	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	int16	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	int32	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	int64	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	uint8	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	uint16	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	uint32	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	uint64	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_invert	bool	bitwise_not	1	0	0	
+WebAssembly at every size	bitwise_left_shift	int8	left_shift astype	4	2	0	bitwise_left_shift int8/every-distance [17]: 16, NumPy's is 0
+WebAssembly at every size	bitwise_left_shift	int16	left_shift	3	2	0	bitwise_left_shift int16/every-distance [17]: 16, NumPy's is 0
+WebAssembly at every size	bitwise_left_shift	int32	left_shift astype	4	2	0	bitwise_left_shift int32/every-distance [15]: 1, NumPy's is 0
+WebAssembly at every size	bitwise_left_shift	int64	left_shift	3	2	0	bitwise_left_shift int64/every-distance [14]: -2147483648, NumPy's is -9223372036854775808
+WebAssembly at every size	bitwise_left_shift	uint8	left_shift astype	5	1	0	bitwise_left_shift uint8/every-distance [15]: 16, NumPy's is 0
+WebAssembly at every size	bitwise_left_shift	uint16	left_shift	3	1	0	bitwise_left_shift uint16/every-distance [15]: 16, NumPy's is 0
+WebAssembly at every size	bitwise_left_shift	uint32	left_shift	3	2	0	bitwise_left_shift uint32/every-distance [13]: 1, NumPy's is 0
+WebAssembly at every size	bitwise_left_shift	uint64	left_shift	3	2	0	bitwise_left_shift uint64/every-distance [12]: 18446744071562067968, NumPy's is 9223372036854775808
+WebAssembly at every size	bitwise_or	int8	bitwise_or astype	5	0	0	
+WebAssembly at every size	bitwise_or	int16	bitwise_or	4	0	0	
+WebAssembly at every size	bitwise_or	int32	bitwise_or astype	5	0	0	
+WebAssembly at every size	bitwise_or	int64	bitwise_or	4	0	0	
+WebAssembly at every size	bitwise_or	uint8	bitwise_or astype	6	0	0	
+WebAssembly at every size	bitwise_or	uint16	bitwise_or	4	0	0	
+WebAssembly at every size	bitwise_or	uint32	bitwise_or	4	0	0	
+WebAssembly at every size	bitwise_or	uint64	bitwise_or	4	0	0	
+WebAssembly at every size	bitwise_or	bool	bitwise_or	1	0	0	
+WebAssembly at every size	bitwise_right_shift	int8	right_shift astype	4	2	0	bitwise_right_shift int8/every-distance [67]: 7, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	int16	right_shift	3	2	0	bitwise_right_shift int16/every-distance [67]: 2047, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	int32	right_shift astype	4	2	0	bitwise_right_shift int32/every-distance [15]: 1, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	int64	right_shift	3	2	0	bitwise_right_shift int64/every-distance [15]: 1, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	uint8	right_shift astype	5	1	0	bitwise_right_shift uint8/every-distance [55]: 15, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	uint16	right_shift	3	1	0	bitwise_right_shift uint16/every-distance [55]: 4095, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	uint32	right_shift	3	1	0	bitwise_right_shift uint32/every-distance [13]: 1, NumPy's is 0
+WebAssembly at every size	bitwise_right_shift	uint64	right_shift	3	2	0	bitwise_right_shift uint64/every-distance [13]: 1, NumPy's is 0
+WebAssembly at every size	bitwise_xor	int8	bitwise_xor astype	5	0	0	
+WebAssembly at every size	bitwise_xor	int16	bitwise_xor	14	0	0	
+WebAssembly at every size	bitwise_xor	int32	bitwise_xor astype	5	0	0	
+WebAssembly at every size	bitwise_xor	int64	bitwise_xor	4	0	0	
+WebAssembly at every size	bitwise_xor	uint8	bitwise_xor astype	6	0	0	
+WebAssembly at every size	bitwise_xor	uint16	bitwise_xor	4	0	0	
+WebAssembly at every size	bitwise_xor	uint32	bitwise_xor	4	0	0	
+WebAssembly at every size	bitwise_xor	uint64	bitwise_xor	4	0	0	
+WebAssembly at every size	bitwise_xor	bool	bitwise_xor	1	0	0	
+WebAssembly at every size	block_at	float64	take multiply add	9	0	0	
+WebAssembly at every size	block_at	int16	take multiply add	9	0	0	
+WebAssembly at every size	ceil	float64	ceil	1	0	0	
+WebAssembly at every size	ceil	float32	ceil	1	0	0	
+WebAssembly at every size	ceil	int8	ceil	1	0	0	
+WebAssembly at every size	ceil	int16	ceil	1	0	0	
+WebAssembly at every size	ceil	int32	ceil	1	0	0	
+WebAssembly at every size	ceil	int64	ceil	1	0	0	
+WebAssembly at every size	ceil	uint8	ceil	1	0	0	
+WebAssembly at every size	ceil	uint16	ceil	1	0	0	
+WebAssembly at every size	ceil	uint32	ceil	1	0	0	
+WebAssembly at every size	ceil	uint64	ceil	1	0	0	
+WebAssembly at every size	clip	int8	maximum minimum astype	5	0	0	
+WebAssembly at every size	clip	int16	maximum minimum	4	0	0	
+WebAssembly at every size	clip	int32	maximum minimum	4	0	0	
+WebAssembly at every size	clip	int64	maximum minimum	4	0	0	
+WebAssembly at every size	clip	uint8	maximum minimum	4	0	0	
+WebAssembly at every size	clip	uint16	maximum minimum	4	0	0	
+WebAssembly at every size	clip	uint32	maximum minimum	4	0	0	
+WebAssembly at every size	clip	uint64	maximum minimum	4	0	0	
+WebAssembly at every size	clip	float32	maximum minimum	4	3	far	clip float32/scalars [23]: bf000000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	clip	float64	maximum minimum	4	3	far	clip float64/scalars [23]: bfe0000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	concat	int8	astype	2	0	0	
+WebAssembly at every size	concat	bool	astype	1	0	0	
+WebAssembly at every size	concat	complex128	astype	1	0	0	
+WebAssembly at every size	concat	complex64	astype	1	0	0	
+WebAssembly at every size	conj	complex128	conj	2	0	0	
+WebAssembly at every size	conj	complex64	conj	2	0	0	
+WebAssembly at every size	copysign	float64	copysign	16	1	far	copysign float64/float-edges [23]: 8000000000000000, NumPy's is 0000000000000000 (0 ulp apart)
+WebAssembly at every size	copysign	float32	copysign astype	7	1	far	copysign float32/float-edges [23]: 80000000, NumPy's is 00000000 (0 ulp apart)
+WebAssembly at every size	copysign	int8	astype copysign	1	0	0	
+WebAssembly at every size	copysign	int64	astype copysign	1	0	0	
+WebAssembly at every size	copysign	uint8	astype copysign	1	0	0	
+WebAssembly at every size	cos	float64	cos	1	1	far	cos float64/edges-and-random [13]: 7ff0000000000000, NumPy's is bfefffe62ecfab75 (far apart)
+WebAssembly at every size	cos	float32	cos	1	1	far	cos float32/edges-and-random [13]: ff800000, NumPy's is 3f5a5f96 (far apart)
+WebAssembly at every size	cos	complex128	cos	2	1	far	cos complex128/hard [0]: 7ff0000000000000, NumPy's is 7fd57c636cf4f5f8 (far apart)
+WebAssembly at every size	cos	complex64	cos	2	1	far	cos complex64/hard [5]: 7fc00000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	cosh	float64	cosh	1	1	far	cosh float64/edges-and-random [23]: 7ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	cosh	float32	cosh	1	1	far	cosh float32/edges-and-random [23]: 7f800000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	cosh	complex128	cosh	2	1	far	cosh complex128/hard [5]: 7ff8000000000000, NumPy's is 0000000000000000 (far apart)
+WebAssembly at every size	cosh	complex64	cosh	2	1	far	cosh complex64/hard [5]: 7fc00000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	count_nonzero	bool	sum	7	0	0	
+WebAssembly at every size	count_nonzero	int8	astype sum	7	0	0	
+WebAssembly at every size	count_nonzero	int64	astype sum	7	0	0	
+WebAssembly at every size	count_nonzero	uint8	astype sum	7	0	0	
+WebAssembly at every size	count_nonzero	uint64	astype sum	7	0	0	
+WebAssembly at every size	count_nonzero	float32	astype sum	7	0	0	
+WebAssembly at every size	count_nonzero	float64	astype sum	7	0	0	
+WebAssembly at every size	count_nonzero	complex128	sum	13	0	0	
+WebAssembly at every size	count_nonzero	complex64	sum	13	0	0	
+WebAssembly at every size	cross	int8	multiply subtract astype	8	1	far	cross mixed/int8+float32 [0]: 4325f3b6, NumPy's is c33f8186 (far apart)
+WebAssembly at every size	cross	int64	multiply subtract	7	0	0	
+WebAssembly at every size	cross	uint8	multiply subtract	7	0	0	
+WebAssembly at every size	cross	uint64	multiply subtract	7	0	0	
+WebAssembly at every size	cross	float32	multiply subtract	7	0	0	
+WebAssembly at every size	cross	float64	multiply subtract	7	0	0	
+WebAssembly at every size	cross	complex128	multiply subtract astype	2	1	far	cross complex128/3x4+float32/0 [0]: bfe27b3af87ab988, NumPy's is bff3344c06d569d9 (4707082533777489 ulp apart)
+WebAssembly at every size	cross	complex64	multiply subtract astype	2	2	far	cross complex64/4x3 [3]: 40c0ff22, NumPy's is 40c0ff23 (1 ulp apart)
+WebAssembly at every size	cumulative_prod	bool	cumprod	12	0	0	
+WebAssembly at every size	cumulative_prod	int8	cumprod	12	2	0	cumulative_prod int8/n40 [11]: 4302362215929872384, NumPy's is 4302362215929884672
+WebAssembly at every size	cumulative_prod	int64	cumprod	12	0	0	
+WebAssembly at every size	cumulative_prod	uint8	cumprod	12	0	0	
+WebAssembly at every size	cumulative_prod	uint64	cumprod	12	0	0	
+WebAssembly at every size	cumulative_prod	float32	cumprod	13	9	2	cumulative_prod float32/n5 [2]: be4b71a1, NumPy's is be4b71a2 (1 ulp apart)
+WebAssembly at every size	cumulative_prod	float64	cumprod	13	0	0	
+WebAssembly at every size	cumulative_prod	complex128	cumprod	4	0	0	
+WebAssembly at every size	cumulative_prod	complex64	cumprod	4	4	90	cumulative_prod complex64/n20 [2]: 3f7623ca, NumPy's is 3f7623c9 (1 ulp apart)
+WebAssembly at every size	cumulative_sum	bool	cumsum	12	0	0	
+WebAssembly at every size	cumulative_sum	int8	cumsum	12	0	0	
+WebAssembly at every size	cumulative_sum	int64	cumsum	12	0	0	
+WebAssembly at every size	cumulative_sum	uint8	cumsum	12	0	0	
+WebAssembly at every size	cumulative_sum	uint64	cumsum	12	0	0	
+WebAssembly at every size	cumulative_sum	float32	cumsum	13	0	0	
+WebAssembly at every size	cumulative_sum	float64	cumsum	13	0	0	
+WebAssembly at every size	cumulative_sum	complex128	cumsum	4	0	0	
+WebAssembly at every size	cumulative_sum	complex64	cumsum	4	4	4	cumulative_sum complex64/n20 [6]: c014d5e0, NumPy's is c014d5df (1 ulp apart)
+WebAssembly at every size	diff	int8	subtract	27	0	0	
+WebAssembly at every size	diff	int64	subtract astype	28	0	0	
+WebAssembly at every size	diff	uint8	subtract	27	0	0	
+WebAssembly at every size	diff	uint64	subtract	27	0	0	
+WebAssembly at every size	diff	float32	subtract	27	0	0	
+WebAssembly at every size	diff	float64	subtract	27	0	0	
+WebAssembly at every size	diff	complex128	subtract	1	0	0	
+WebAssembly at every size	diff	complex64	subtract	1	0	0	
+WebAssembly at every size	divide	float64	divide astype	21	2	2	divide mixed/float64+complex128 [2]: bfebca7861bc751a, NumPy's is bfebca7861bc751b (1 ulp apart)
+WebAssembly at every size	divide	float32	divide astype	21	2	2	divide mixed/float32+complex128 [0]: 3fe6d651a63b84f2, NumPy's is 3fe6d651a63b84f1 (1 ulp apart)
+WebAssembly at every size	divide	int8	astype divide	25	2	2	divide mixed/int8+complex128 [0]: c04b6d11d33647b8, NumPy's is c04b6d11d33647b7 (1 ulp apart)
+WebAssembly at every size	divide	int16	astype divide	6	0	0	
+WebAssembly at every size	divide	int32	astype divide	7	0	0	
+WebAssembly at every size	divide	int64	astype divide	8	2	2	divide mixed/int64+complex128 [0]: c3cba45a8846d563, NumPy's is c3cba45a8846d562 (1 ulp apart)
+WebAssembly at every size	divide	uint8	astype divide	10	2	2	divide mixed/uint8+complex128 [2]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+WebAssembly at every size	divide	uint16	astype divide	6	0	0	
+WebAssembly at every size	divide	uint32	astype divide	6	0	0	
+WebAssembly at every size	divide	uint64	astype divide	6	0	0	
+WebAssembly at every size	divide	bool	astype divide	8	4	far	divide mixed/bool+complex128 [1]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+WebAssembly at every size	divide	complex128	divide astype	28	26	far	divide complex128/hard [0]: 0000000000000000, NumPy's is 16587e92154ef7ac (far apart)
+WebAssembly at every size	divide	complex64	divide astype	28	25	far	divide complex64/hard [0]: 00000000, NumPy's is 15779688 (far apart)
+WebAssembly at every size	equal	float64	equal astype	17	0	0	
+WebAssembly at every size	equal	float32	equal astype	17	0	0	
+WebAssembly at every size	equal	int8	equal astype	20	0	0	
+WebAssembly at every size	equal	int32	equal astype	5	0	0	
+WebAssembly at every size	equal	int64	equal astype	7	0	0	
+WebAssembly at every size	equal	uint8	equal astype	10	0	0	
+WebAssembly at every size	equal	uint64	equal astype	15	0	0	
+WebAssembly at every size	equal	bool	equal astype	6	0	0	
+WebAssembly at every size	equal	int16	astype equal	7	0	0	
+WebAssembly at every size	equal	uint16	equal astype	6	0	0	
+WebAssembly at every size	equal	uint32	equal astype	4	0	0	
+WebAssembly at every size	equal	complex128	equal astype	27	2	0	equal complex128/broadcast/3x1+1x4 [4]: 1, NumPy's is 0
+WebAssembly at every size	equal	complex64	equal astype	27	2	0	equal complex64/broadcast/3x1+1x4 [4]: 1, NumPy's is 0
+WebAssembly at every size	exp	float64	exp	1	1	far	exp float64/edges-and-random [23]: 7ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	exp	float32	exp	1	1	far	exp float32/edges-and-random [23]: 7f3504a4, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	exp	complex128	exp	2	1	far	exp complex128/hard [0]: 7ff0000000000000, NumPy's is 7fb680f430846cc9 (far apart)
+WebAssembly at every size	exp	complex64	exp	2	1	far	exp complex64/hard [2]: 7fc00000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	expm1	float64	expm1	1	0	1	
+WebAssembly at every size	expm1	float32	expm1	1	0	1	
+WebAssembly at every size	expm1	complex128	expm1	2	1	640172613	expm1 complex128/hard [0]: 3ddb7ce000000000, NumPy's is 3ddb7cdfd9d7bdbb (640172613 ulp apart)
+WebAssembly at every size	expm1	complex64	expm1	2	1	6	expm1 complex64/hard [4]: 00000000, NumPy's is 80000000 (0 ulp apart)
+WebAssembly at every size	eye		equal copy astype	77	0	0	
+WebAssembly at every size	floor	float64	floor	1	0	0	
+WebAssembly at every size	floor	float32	floor	1	0	0	
+WebAssembly at every size	floor	int8	floor	1	0	0	
+WebAssembly at every size	floor	int16	floor	1	0	0	
+WebAssembly at every size	floor	int32	floor	1	0	0	
+WebAssembly at every size	floor	int64	floor	1	0	0	
+WebAssembly at every size	floor	uint8	floor	1	0	0	
+WebAssembly at every size	floor	uint16	floor	1	0	0	
+WebAssembly at every size	floor	uint32	floor	1	0	0	
+WebAssembly at every size	floor	uint64	floor	1	0	0	
+WebAssembly at every size	floor_divide	int8	floor_divide astype	15	0	0	
+WebAssembly at every size	floor_divide	int32	floor_divide	4	1	0	int32/edges: numpy-ts refused, floor_divide: divide result unrepresentable
+WebAssembly at every size	floor_divide	int64	floor_divide astype	5	1	0	int64/edges: numpy-ts refused, floor_divide: divide result unrepresentable
+WebAssembly at every size	floor_divide	uint8	floor_divide astype	5	0	0	
+WebAssembly at every size	floor_divide	uint64	floor_divide	14	0	0	
+WebAssembly at every size	floor_divide	int16	floor_divide	2	0	0	
+WebAssembly at every size	floor_divide	uint16	floor_divide	2	0	0	
+WebAssembly at every size	floor_divide	uint32	floor_divide	2	0	0	
+WebAssembly at every size	floor_divide	float64	floor_divide	17	3	far	floor_divide float64/float-edges [52]: 4024000000000000, NumPy's is 4022000000000000 (562949953421312 ulp apart)
+WebAssembly at every size	floor_divide	float32	floor_divide astype	8	3	far	floor_divide float32/float-edges [52]: 41200000, NumPy's is 41100000 (1048576 ulp apart)
+WebAssembly at every size	getitem	float64	take multiply add	27	0	0	
+WebAssembly at every size	getitem	int16	take multiply add	27	0	0	
+WebAssembly at every size	getitem	bool	take multiply add	27	0	0	
+WebAssembly at every size	greater	float64	less	15	0	0	
+WebAssembly at every size	greater	float32	less	5	0	0	
+WebAssembly at every size	greater	int8	less astype	16	0	0	
+WebAssembly at every size	greater	int32	less astype	5	0	0	
+WebAssembly at every size	greater	int64	less astype	5	0	0	
+WebAssembly at every size	greater	uint8	less astype	6	0	0	
+WebAssembly at every size	greater	uint64	less astype	15	0	0	
+WebAssembly at every size	greater	bool	less astype	4	0	0	
+WebAssembly at every size	greater	int16	astype less	5	0	0	
+WebAssembly at every size	greater	uint16	less astype	4	0	0	
+WebAssembly at every size	greater	uint32	less astype	4	0	0	
+WebAssembly at every size	greater_equal	float64	less_equal	15	0	0	
+WebAssembly at every size	greater_equal	float32	less_equal	5	0	0	
+WebAssembly at every size	greater_equal	int8	less_equal astype	18	0	0	
+WebAssembly at every size	greater_equal	int32	less_equal astype	5	0	0	
+WebAssembly at every size	greater_equal	int64	less_equal astype	5	0	0	
+WebAssembly at every size	greater_equal	uint8	less_equal astype	8	0	0	
+WebAssembly at every size	greater_equal	uint64	less_equal astype	15	0	0	
+WebAssembly at every size	greater_equal	bool	less_equal astype	4	0	0	
+WebAssembly at every size	greater_equal	int16	astype less_equal	7	0	0	
+WebAssembly at every size	greater_equal	uint16	less_equal astype	6	0	0	
+WebAssembly at every size	greater_equal	uint32	less_equal astype	4	0	0	
+WebAssembly at every size	hypot	float64	hypot	16	1	far	hypot float64/edges [13]: 7ff0000000000000, NumPy's is 7fefffffffffffff (far apart)
+WebAssembly at every size	hypot	float32	hypot astype	7	1	far	hypot float32/edges [13]: 7f800000, NumPy's is 7f7fffff (far apart)
+WebAssembly at every size	hypot	int8	astype hypot	1	0	0	
+WebAssembly at every size	hypot	int64	astype hypot	1	0	0	
+WebAssembly at every size	hypot	uint8	astype hypot	1	0	1	
+WebAssembly at every size	iadd	float64	add copyto astype	6	0	0	
+WebAssembly at every size	iadd	float32	add copyto astype	7	0	0	
+WebAssembly at every size	iadd	int8	add copyto astype	7	0	0	
+WebAssembly at every size	iadd	int64	add copyto astype	6	0	0	
+WebAssembly at every size	iadd	uint8	add copyto astype	6	0	0	
+WebAssembly at every size	iadd	uint64	add copyto	5	0	0	
+WebAssembly at every size	iadd	int16	astype add copyto sum take multiply	117	0	0	
+WebAssembly at every size	iadd	complex128	add copyto astype	9	0	0	
+WebAssembly at every size	iadd	complex64	add copyto astype	9	0	0	
+WebAssembly at every size	iadd_block_at	float64	take multiply add	18	0	0	
+WebAssembly at every size	iadd_block_at	int16	take multiply add	18	0	0	
+WebAssembly at every size	ifloordiv	int8	floor_divide copyto	5	0	0	
+WebAssembly at every size	ifloordiv	int64	floor_divide copyto	5	1	0	ifloordiv int64/3x4-every-second-number [1]: -3074457345618258602, NumPy's is -3074457345618258603
+WebAssembly at every size	ifloordiv	uint8	floor_divide copyto	5	0	0	
+WebAssembly at every size	ifloordiv	uint64	floor_divide copyto	5	0	0	
+WebAssembly at every size	ifloordiv	float64	floor_divide copyto	1	0	0	
+WebAssembly at every size	ifloordiv	float32	floor_divide copyto	1	0	0	
+WebAssembly at every size	imod	int8	remainder copyto	5	0	0	
+WebAssembly at every size	imod	int64	remainder copyto	5	0	0	
+WebAssembly at every size	imod	uint8	remainder copyto	5	0	0	
+WebAssembly at every size	imod	uint64	remainder copyto	5	0	0	
+WebAssembly at every size	imod	float64	remainder copyto	1	1	8	imod float64/3x4-0.3 [1]: 3fb86043e3d195a0, NumPy's is 3fb86043e3d1959c (4 ulp apart)
+WebAssembly at every size	imod	float32	remainder copyto	1	1	8	imod float32/3x4-0.3 [4]: 3e67d8d0, NumPy's is 3e67d8cc (4 ulp apart)
+WebAssembly at every size	imul	float64	multiply copyto sum take add	122	0	0	
+WebAssembly at every size	imul	float32	multiply copyto	6	0	0	
+WebAssembly at every size	imul	int8	multiply copyto	5	0	0	
+WebAssembly at every size	imul	int64	multiply copyto	5	0	0	
+WebAssembly at every size	imul	uint8	multiply copyto	5	0	0	
+WebAssembly at every size	imul	uint64	multiply copyto	5	0	0	
+WebAssembly at every size	imul	complex128	multiply copyto	8	0	0	
+WebAssembly at every size	imul	complex64	multiply copyto	8	1	4	imul complex64/3x4-reversed-array [2]: 3f74b4e3, NumPy's is 3f74b4e4 (1 ulp apart)
+WebAssembly at every size	ipow	float64	multiply sum take add copyto	60	0	0	
+WebAssembly at every size	ipow	float32	multiply copyto	2	0	0	
+WebAssembly at every size	ipow	int8	power copyto	2	0	0	
+WebAssembly at every size	ipow	uint64	power copyto	2	0	0	
+WebAssembly at every size	isfinite	bool	isfinite	1	0	0	
+WebAssembly at every size	isfinite	int8	isfinite	1	0	0	
+WebAssembly at every size	isfinite	int16	isfinite	1	0	0	
+WebAssembly at every size	isfinite	int32	isfinite	1	0	0	
+WebAssembly at every size	isfinite	int64	isfinite	1	0	0	
+WebAssembly at every size	isfinite	uint8	isfinite	1	0	0	
+WebAssembly at every size	isfinite	uint16	isfinite	1	0	0	
+WebAssembly at every size	isfinite	uint32	isfinite	1	0	0	
+WebAssembly at every size	isfinite	uint64	isfinite	1	0	0	
+WebAssembly at every size	isfinite	float32	isfinite	1	0	0	
+WebAssembly at every size	isfinite	float64	isfinite	1	0	0	
+WebAssembly at every size	isfinite	complex128	isfinite	2	0	0	
+WebAssembly at every size	isfinite	complex64	isfinite	2	0	0	
+WebAssembly at every size	isin	bool	sort searchsorted minimum take equal logical_not	8	0	0	
+WebAssembly at every size	isin	int8	sort searchsorted minimum take equal logical_not astype	13	0	0	
+WebAssembly at every size	isin	int64	sort searchsorted minimum take equal logical_not astype	13	0	0	
+WebAssembly at every size	isin	uint8	sort searchsorted minimum take equal logical_not astype	13	0	0	
+WebAssembly at every size	isin	uint64	sort searchsorted minimum take equal logical_not	12	0	0	
+WebAssembly at every size	isin	float32	sort searchsorted minimum take equal logical_not	12	0	0	
+WebAssembly at every size	isin	float64	sort searchsorted minimum take equal logical_not	12	0	0	
+WebAssembly at every size	isinf	float64	isinf	1	0	0	
+WebAssembly at every size	isinf	float32	isinf	1	0	0	
+WebAssembly at every size	isinf	int8	isinf	1	0	0	
+WebAssembly at every size	isinf	int16	isinf	1	0	0	
+WebAssembly at every size	isinf	int32	isinf	1	0	0	
+WebAssembly at every size	isinf	int64	isinf	1	0	0	
+WebAssembly at every size	isinf	uint8	isinf	1	0	0	
+WebAssembly at every size	isinf	uint16	isinf	1	0	0	
+WebAssembly at every size	isinf	uint32	isinf	1	0	0	
+WebAssembly at every size	isinf	uint64	isinf	1	0	0	
+WebAssembly at every size	isinf	bool	isinf	1	0	0	
+WebAssembly at every size	isinf	complex128	isinf	2	0	0	
+WebAssembly at every size	isinf	complex64	isinf	2	0	0	
+WebAssembly at every size	isnan	bool	isnan	1	0	0	
+WebAssembly at every size	isnan	int8	isnan	1	0	0	
+WebAssembly at every size	isnan	int16	isnan	1	0	0	
+WebAssembly at every size	isnan	int32	isnan	1	0	0	
+WebAssembly at every size	isnan	int64	isnan	1	0	0	
+WebAssembly at every size	isnan	uint8	isnan	1	0	0	
+WebAssembly at every size	isnan	uint16	isnan	1	0	0	
+WebAssembly at every size	isnan	uint32	isnan	1	0	0	
+WebAssembly at every size	isnan	uint64	isnan	1	0	0	
+WebAssembly at every size	isnan	float32	isnan	1	0	0	
+WebAssembly at every size	isnan	float64	isnan	1	0	0	
+WebAssembly at every size	isnan	complex128	isnan	2	0	0	
+WebAssembly at every size	isnan	complex64	isnan	2	0	0	
+WebAssembly at every size	isub	float64	subtract copyto	5	0	0	
+WebAssembly at every size	isub	float32	subtract copyto sum take multiply add	121	0	0	
+WebAssembly at every size	isub	int8	subtract copyto	5	0	0	
+WebAssembly at every size	isub	int64	subtract copyto	5	0	0	
+WebAssembly at every size	isub	uint8	subtract copyto	5	0	0	
+WebAssembly at every size	isub	uint64	subtract copyto	5	0	0	
+WebAssembly at every size	isub	complex128	subtract copyto	8	0	0	
+WebAssembly at every size	isub	complex64	subtract copyto	8	0	0	
+WebAssembly at every size	itruediv	float64	divide copyto	5	0	0	
+WebAssembly at every size	itruediv	float32	divide copyto	5	0	0	
+WebAssembly at every size	itruediv	complex128	divide copyto	8	8	far	itruediv complex128/3x4-whole-complex [2]: bfd8fff12b40d1e8, NumPy's is bfd8fff12b40d1e7 (1 ulp apart)
+WebAssembly at every size	itruediv	complex64	divide copyto	8	8	far	itruediv complex64/3x4-whole-complex [2]: 3f49b85b, NumPy's is 3f49b85a (1 ulp apart)
+WebAssembly at every size	less	float64	less	15	0	0	
+WebAssembly at every size	less	float32	less	16	0	0	
+WebAssembly at every size	less	int8	less astype	19	0	0	
+WebAssembly at every size	less	int32	less astype	5	0	0	
+WebAssembly at every size	less	int64	less astype	6	0	0	
+WebAssembly at every size	less	uint8	less astype	8	0	0	
+WebAssembly at every size	less	uint64	less astype	15	0	0	
+WebAssembly at every size	less	bool	less astype	4	0	0	
+WebAssembly at every size	less	int16	astype less	7	0	0	
+WebAssembly at every size	less	uint16	less astype	6	0	0	
+WebAssembly at every size	less	uint32	less astype	4	0	0	
+WebAssembly at every size	less_equal	float64	less_equal	15	0	0	
+WebAssembly at every size	less_equal	float32	less_equal	5	0	0	
+WebAssembly at every size	less_equal	int8	less_equal astype	16	0	0	
+WebAssembly at every size	less_equal	int32	less_equal astype	5	0	0	
+WebAssembly at every size	less_equal	int64	less_equal astype	5	0	0	
+WebAssembly at every size	less_equal	uint8	less_equal astype	6	0	0	
+WebAssembly at every size	less_equal	uint64	less_equal astype	15	0	0	
+WebAssembly at every size	less_equal	bool	less_equal astype	4	0	0	
+WebAssembly at every size	less_equal	int16	astype less_equal	5	0	0	
+WebAssembly at every size	less_equal	uint16	less_equal astype	4	0	0	
+WebAssembly at every size	less_equal	uint32	less_equal astype	4	0	0	
+WebAssembly at every size	log	float64	log	1	0	1	
+WebAssembly at every size	log	float32	log	1	1	1998748	log float32/edges-and-random [16]: c2b00f34, NumPy's is c2ce8ed0 (1998748 ulp apart)
+WebAssembly at every size	log	complex128	log	2	1	far	log complex128/hard [3]: 400921fb54442d18, NumPy's is c00921fb54442d18 (far apart)
+WebAssembly at every size	log	complex64	log	2	1	far	log complex64/hard [3]: 40490fdb, NumPy's is c0490fdb (far apart)
+WebAssembly at every size	log10	float64	log10	1	1	270084560122195	log10 float64/edges-and-random [16]: c0733f424bcb5221, NumPy's is c07434e6420f4374 (270084560122195 ulp apart)
+WebAssembly at every size	log10	float32	log10	1	1	1736090	log10 float32/edges-and-random [16]: c218ec5a, NumPy's is c23369f4 (1736090 ulp apart)
+WebAssembly at every size	log10	complex128	log10	2	1	far	log10 complex128/hard [3]: 3ff5d47c4cb2fba0, NumPy's is bff5d47c4cb2fba0 (far apart)
+WebAssembly at every size	log10	complex64	log10	2	1	far	log10 complex64/hard [3]: 3faea3e2, NumPy's is bfaea3e3 (far apart)
+WebAssembly at every size	log1p	float64	log1p	1	1	far	log1p float64/edges-and-random [21]: 7ff8000000000000, NumPy's is 7ff0000000000000 (far apart)
+WebAssembly at every size	log1p	float32	log1p	1	1	far	log1p float32/edges-and-random [21]: 7fc00000, NumPy's is 7f800000 (far apart)
+WebAssembly at every size	log1p	complex128	log1p	2	0	2	
+WebAssembly at every size	log1p	complex64	log1p	2	0	2	
+WebAssembly at every size	log2	float64	log2	1	1	228698418577408	log2 float64/edges-and-random [16]: c08ff80000000000, NumPy's is c090c80000000000 (228698418577408 ulp apart)
+WebAssembly at every size	log2	float32	log2	1	1	1507328	log2 float32/edges-and-random [16]: c2fe0000, NumPy's is c3150000 (1507328 ulp apart)
+WebAssembly at every size	log2	complex128	log2	2	1	far	log2 complex128/hard [3]: 40122123045b5deb, NumPy's is c0122123045b5deb (far apart)
+WebAssembly at every size	log2	complex64	log2	2	1	far	log2 complex64/hard [3]: 40910918, NumPy's is c0910918 (far apart)
+WebAssembly at every size	logaddexp	float64	logaddexp	16	4	far	logaddexp float64/edges [2]: 3ff5031eafefb050, NumPy's is 3ff5031eafefb049 (7 ulp apart)
+WebAssembly at every size	logaddexp	float32	logaddexp astype	7	2	far	logaddexp float32/edges [525]: 7fc00000, NumPy's is 7f800000 (far apart)
+WebAssembly at every size	logaddexp	int8	astype logaddexp	1	0	0	
+WebAssembly at every size	logaddexp	int64	astype logaddexp	1	0	0	
+WebAssembly at every size	logaddexp	uint8	astype logaddexp	1	0	0	
+WebAssembly at every size	logical_and	bool	logical_and	2	0	0	
+WebAssembly at every size	logical_not	bool	logical_not	1	0	0	
+WebAssembly at every size	logical_or	bool	logical_or	1	0	0	
+WebAssembly at every size	logical_xor	bool	logical_xor	1	0	0	
+WebAssembly at every size	matmul	int8	matmul astype	11	0	0	
+WebAssembly at every size	matmul	int32	matmul	10	0	0	
+WebAssembly at every size	matmul	int64	matmul	10	1	0	int64/3@3: numpy-ts refused, matmul: Cannot convert 1331 to a BigInt
+WebAssembly at every size	matmul	uint8	matmul	10	0	0	
+WebAssembly at every size	matmul	uint64	matmul	10	1	0	uint64/3@3: numpy-ts refused, matmul: Cannot convert 1996 to a BigInt
+WebAssembly at every size	matmul	bool	matmul	10	0	0	
+WebAssembly at every size	matmul	float32	matmul	21	0	2	
+WebAssembly at every size	matmul	float64	matmul	21	0	1	
+WebAssembly at every size	matmul	complex128	matmul	5	0	206	
+WebAssembly at every size	matmul	complex64	matmul	5	0	77	
+WebAssembly at every size	matrix_norm	float32	multiply sum sqrt absolute max min	86	20	far	matrix_norm float32/3x4/-inf [0]: 406e0d89, NumPy's is 406e0d8a (1 ulp apart)
+WebAssembly at every size	matrix_norm	float64	multiply sum sqrt absolute max min	86	4	far	matrix_norm float64/12x15-every-second/fro [0]: 40279e3caaf18c00, NumPy's is 40279e3caaf18c01 (1 ulp apart)
+WebAssembly at every size	matrix_norm	int8	astype multiply sum sqrt absolute max min	64	0	8	
+WebAssembly at every size	matrix_norm	uint8	astype multiply sum sqrt absolute max min	64	0	5	
+WebAssembly at every size	matrix_norm	bool	astype multiply sum sqrt absolute max min	40	0	0	
+WebAssembly at every size	matrix_norm	complex128	conj multiply sum sqrt absolute max min	5	0	1	
+WebAssembly at every size	matrix_norm	complex64	conj multiply sum sqrt absolute max min	5	0	1	
+WebAssembly at every size	matrix_power	bool	equal copy matmul	22	0	0	
+WebAssembly at every size	matrix_power	int8	equal astype copy matmul	22	0	0	
+WebAssembly at every size	matrix_power	int64	equal astype copy matmul	22	0	0	
+WebAssembly at every size	matrix_power	uint8	equal astype copy matmul	22	0	0	
+WebAssembly at every size	matrix_power	float32	equal astype copy matmul	26	0	2	
+WebAssembly at every size	matrix_power	float64	equal astype copy matmul	26	0	1	
+WebAssembly at every size	matrix_power	complex128	equal astype copy matmul	5	0	0	
+WebAssembly at every size	matrix_power	complex64	equal astype copy matmul	5	0	0	
+WebAssembly at every size	max	bool	max	26	0	0	
+WebAssembly at every size	max	int8	max	26	0	0	
+WebAssembly at every size	max	int16	max	26	0	0	
+WebAssembly at every size	max	int32	max	26	0	0	
+WebAssembly at every size	max	int64	max	26	0	0	
+WebAssembly at every size	max	uint8	max	26	0	0	
+WebAssembly at every size	max	uint16	max	26	0	0	
+WebAssembly at every size	max	uint32	max	26	11	0	max uint32/n1 [0]: 0, NumPy's is 4294967295
+WebAssembly at every size	max	uint64	max	26	0	0	
+WebAssembly at every size	max	float32	max	39	7	far	max float32/special [0]: 7f800000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	max	float64	max	39	6	far	max float64/special [0]: 7ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	maximum	bool	maximum	1	0	0	
+WebAssembly at every size	maximum	int8	maximum astype	7	0	0	
+WebAssembly at every size	maximum	int16	maximum astype	6	0	0	
+WebAssembly at every size	maximum	int32	maximum astype	6	0	0	
+WebAssembly at every size	maximum	int64	maximum astype	6	0	0	
+WebAssembly at every size	maximum	uint8	maximum astype	6	0	0	
+WebAssembly at every size	maximum	uint16	maximum astype	6	0	0	
+WebAssembly at every size	maximum	uint32	maximum astype	6	0	0	
+WebAssembly at every size	maximum	uint64	maximum astype	6	0	0	
+WebAssembly at every size	maximum	float32	maximum	6	1	far	maximum float32/edges [552]: 00000000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	maximum	float64	maximum	6	1	far	maximum float64/edges [552]: 0000000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	mean	float32	divide sum	49	23	32	mean float32/n9 [0]: 3d33f908, NumPy's is 3d33f90a (2 ulp apart)
+WebAssembly at every size	mean	float64	divide sum	49	11	103	mean float64/n7 [0]: bfdd5a14982dfd28, NumPy's is bfdd5a14982dfd26 (2 ulp apart)
+WebAssembly at every size	mean	int8	divide astype sum	32	0	0	
+WebAssembly at every size	mean	int64	divide astype sum	32	7	far	mean int64/n9 [0]: 4000e38e38e38e39, NumPy's is c02bc71c71c71c72 (far apart)
+WebAssembly at every size	mean	uint8	divide astype sum	32	0	0	
+WebAssembly at every size	mean	bool	divide astype sum	32	0	0	
+WebAssembly at every size	mean	complex128	sum divide	45	37	757	mean complex128/n3 [0]: bfd89e770d8c3cb3, NumPy's is bfd89e770d8c3cb2 (1 ulp apart)
+WebAssembly at every size	mean	complex64	sum astype divide	45	30	68	mean complex64/n4 [0]: bf1d49bc, NumPy's is bf1d49bb (1 ulp apart)
+WebAssembly at every size	meshgrid	bool	copy	12	0	0	
+WebAssembly at every size	meshgrid	int8	copy	12	0	0	
+WebAssembly at every size	meshgrid	int16	copy	12	0	0	
+WebAssembly at every size	meshgrid	int32	copy	12	0	0	
+WebAssembly at every size	meshgrid	int64	copy	20	0	0	
+WebAssembly at every size	meshgrid	uint8	copy	12	0	0	
+WebAssembly at every size	meshgrid	uint16	copy	12	0	0	
+WebAssembly at every size	meshgrid	uint32	copy	12	0	0	
+WebAssembly at every size	meshgrid	uint64	copy	12	0	0	
+WebAssembly at every size	meshgrid	float32	copy	12	0	0	
+WebAssembly at every size	meshgrid	float64	copy	12	0	0	
+WebAssembly at every size	min	bool	min	26	0	0	
+WebAssembly at every size	min	int8	min	26	0	0	
+WebAssembly at every size	min	int16	min	26	0	0	
+WebAssembly at every size	min	int32	min	26	0	0	
+WebAssembly at every size	min	int64	min	26	0	0	
+WebAssembly at every size	min	uint8	min	26	0	0	
+WebAssembly at every size	min	uint16	min	26	0	0	
+WebAssembly at every size	min	uint32	min	26	1	0	min uint32/n1 [0]: 0, NumPy's is 4294967295
+WebAssembly at every size	min	uint64	min	26	0	0	
+WebAssembly at every size	min	float32	min	39	7	far	min float32/special [0]: ff800000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	min	float64	min	39	5	far	min float64/special [0]: fff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	minimum	bool	minimum	1	0	0	
+WebAssembly at every size	minimum	int8	minimum astype	6	0	0	
+WebAssembly at every size	minimum	int16	minimum astype	6	0	0	
+WebAssembly at every size	minimum	int32	minimum astype	6	0	0	
+WebAssembly at every size	minimum	int64	minimum astype	6	0	0	
+WebAssembly at every size	minimum	uint8	minimum astype	6	0	0	
+WebAssembly at every size	minimum	uint16	minimum astype	6	0	0	
+WebAssembly at every size	minimum	uint32	minimum astype	6	0	0	
+WebAssembly at every size	minimum	uint64	minimum astype	6	0	0	
+WebAssembly at every size	minimum	float32	minimum	6	1	far	minimum float32/edges [552]: 00000000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	minimum	float64	minimum	6	1	far	minimum float64/edges [552]: 0000000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	multiply	float64	multiply astype	22	0	0	
+WebAssembly at every size	multiply	float32	multiply astype	23	0	0	
+WebAssembly at every size	multiply	int8	multiply astype	23	0	0	
+WebAssembly at every size	multiply	int32	multiply astype	6	0	0	
+WebAssembly at every size	multiply	int64	multiply astype	9	0	0	
+WebAssembly at every size	multiply	uint8	multiply astype	8	0	0	
+WebAssembly at every size	multiply	uint64	multiply astype	16	0	0	
+WebAssembly at every size	multiply	bool	astype multiply	8	0	0	
+WebAssembly at every size	multiply	int16	multiply astype	4	0	0	
+WebAssembly at every size	multiply	uint16	multiply astype	4	0	0	
+WebAssembly at every size	multiply	uint32	multiply astype	4	0	0	
+WebAssembly at every size	multiply	complex128	multiply astype	28	0	0	
+WebAssembly at every size	multiply	complex64	multiply astype	28	10	27	multiply complex64/broadcast/3x1+1x4 [1]: 3f10e466, NumPy's is 3f10e467 (1 ulp apart)
+WebAssembly at every size	negative	float64	negative	1	1	0	negative float64/edges-and-random [0]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+WebAssembly at every size	negative	float32	negative	1	1	0	negative float32/edges-and-random [0]: 00000000, NumPy's is 80000000 (0 ulp apart)
+WebAssembly at every size	negative	int8	negative	1	0	0	
+WebAssembly at every size	negative	int32	negative	1	0	0	
+WebAssembly at every size	negative	int64	negative	1	0	0	
+WebAssembly at every size	negative	uint8	negative	1	0	0	
+WebAssembly at every size	negative	uint64	negative	1	0	0	
+WebAssembly at every size	negative	complex128	negative	2	1	0	negative complex128/edges [0]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+WebAssembly at every size	negative	complex64	negative	2	1	0	negative complex64/edges [0]: 00000000, NumPy's is 80000000 (0 ulp apart)
+WebAssembly at every size	nextafter	float64	nextafter	9	0	0	
+WebAssembly at every size	nextafter	float32	nextafter astype	10	9	far	nextafter float32/float-edges [2]: 00000000, NumPy's is 00000001 (1 ulp apart)
+WebAssembly at every size	nextafter	int8	astype nextafter	1	1	1	nextafter mixed/int8+float32 [0]: 42fe0000, NumPy's is 42fdffff (1 ulp apart)
+WebAssembly at every size	nextafter	int64	astype nextafter	1	0	0	
+WebAssembly at every size	nextafter	uint8	astype nextafter	1	1	1	nextafter mixed/uint8+float32 [0]: 437f0000, NumPy's is 437effff (1 ulp apart)
+WebAssembly at every size	nonzero	bool	copy	4	0	0	
+WebAssembly at every size	nonzero	int8	astype copy	5	0	0	
+WebAssembly at every size	nonzero	int64	astype copy	5	0	0	
+WebAssembly at every size	nonzero	uint8	astype copy	5	0	0	
+WebAssembly at every size	nonzero	uint64	astype copy	5	0	0	
+WebAssembly at every size	nonzero	float32	astype copy	5	0	0	
+WebAssembly at every size	nonzero	float64	astype copy	5	0	0	
+WebAssembly at every size	not_equal	float64	equal bitwise_not	15	0	0	
+WebAssembly at every size	not_equal	float32	equal bitwise_not	5	0	0	
+WebAssembly at every size	not_equal	int8	equal bitwise_not astype	16	0	0	
+WebAssembly at every size	not_equal	int32	equal bitwise_not astype	5	0	0	
+WebAssembly at every size	not_equal	int64	equal bitwise_not astype	5	0	0	
+WebAssembly at every size	not_equal	uint8	equal bitwise_not astype	6	0	0	
+WebAssembly at every size	not_equal	uint64	equal bitwise_not astype	15	0	0	
+WebAssembly at every size	not_equal	bool	equal bitwise_not astype	4	0	0	
+WebAssembly at every size	not_equal	int16	astype equal bitwise_not	5	0	0	
+WebAssembly at every size	not_equal	uint16	equal bitwise_not astype	4	0	0	
+WebAssembly at every size	not_equal	uint32	equal bitwise_not astype	4	0	0	
+WebAssembly at every size	not_equal	complex128	equal bitwise_not	20	2	0	not_equal complex128/broadcast/3x1+1x4 [4]: 0, NumPy's is 1
+WebAssembly at every size	not_equal	complex64	equal bitwise_not	20	2	0	not_equal complex64/broadcast/3x1+1x4 [4]: 0, NumPy's is 1
+WebAssembly at every size	outer	int8	multiply astype	4	0	0	
+WebAssembly at every size	outer	int64	multiply	3	0	0	
+WebAssembly at every size	outer	uint8	multiply	3	0	0	
+WebAssembly at every size	outer	uint64	multiply	3	0	0	
+WebAssembly at every size	outer	float32	multiply	3	0	0	
+WebAssembly at every size	outer	float64	multiply	3	0	0	
+WebAssembly at every size	outer	complex128	multiply	1	0	0	
+WebAssembly at every size	outer	complex64	multiply	1	1	1	outer complex64/3+4 [1]: bf2c54c3, NumPy's is bf2c54c4 (1 ulp apart)
+WebAssembly at every size	positive	float64	positive	1	0	0	
+WebAssembly at every size	positive	float32	positive	1	0	0	
+WebAssembly at every size	positive	int8	positive	1	0	0	
+WebAssembly at every size	positive	int16	positive	1	0	0	
+WebAssembly at every size	positive	int32	positive	1	0	0	
+WebAssembly at every size	positive	int64	positive	1	0	0	
+WebAssembly at every size	positive	uint8	positive	1	0	0	
+WebAssembly at every size	positive	uint16	positive	1	0	0	
+WebAssembly at every size	positive	uint32	positive	1	0	0	
+WebAssembly at every size	positive	uint64	positive	1	0	0	
+WebAssembly at every size	positive	complex128	positive	2	0	0	
+WebAssembly at every size	positive	complex64	positive	2	0	0	
+WebAssembly at every size	pow	float64	power multiply sqrt reciprocal	14	2	45658781	pow float64/edges [316]: 46551cb453b9534d, NumPy's is 46551cb453b95384 (55 ulp apart)
+WebAssembly at every size	pow	float32	power astype multiply sqrt reciprocal	15	0	1	
+WebAssembly at every size	pow	int8	power astype sqrt multiply reciprocal	12	1	1	pow int8/whole [30]: 0, NumPy's is -85
+WebAssembly at every size	pow	int16	power astype sqrt multiply reciprocal	11	1	1	pow int16/whole [30]: 0, NumPy's is -5717
+WebAssembly at every size	pow	int32	power astype sqrt multiply reciprocal	11	2	3	pow int32/whole [30]: 0, NumPy's is 2111105451
+WebAssembly at every size	pow	int64	power astype sqrt multiply reciprocal	12	1	11	pow number/int64/array-1.5 [0]: 45d6a09e667f3bc2, NumPy's is 45d6a09e667f3bcd (11 ulp apart)
+WebAssembly at every size	pow	uint8	power astype sqrt multiply reciprocal	12	1	2	pow uint8/whole [30]: 0, NumPy's is 171
+WebAssembly at every size	pow	uint16	power astype sqrt multiply reciprocal	11	2	4	pow uint16/whole [30]: 0, NumPy's is 59819
+WebAssembly at every size	pow	uint32	power astype sqrt multiply reciprocal	11	2	3	pow uint32/whole [30]: 0, NumPy's is 2111105451
+WebAssembly at every size	pow	uint64	power astype sqrt multiply reciprocal	11	1	7	pow number/uint64/array-1.5 [0]: 45effffffffffff9, NumPy's is 45f0000000000000 (7 ulp apart)
+WebAssembly at every size	pow	complex128	power multiply reciprocal sqrt	15	7	176	pow complex128/hard [16]: c30000000000002e, NumPy's is c300000000000000 (46 ulp apart)
+WebAssembly at every size	pow	complex64	power multiply reciprocal sqrt	15	5	far	pow complex64/whole [1]: bbf6edee, NumPy's is bbf6ede4 (10 ulp apart)
+WebAssembly at every size	prod	bool	prod astype	36	0	0	
+WebAssembly at every size	prod	int8	prod astype	41	2	1	prod int8-as-float32/3x4-all [0]: 62b642b3, NumPy's is 62b642b2 (1 ulp apart)
+WebAssembly at every size	prod	int64	prod astype	31	0	0	
+WebAssembly at every size	prod	uint8	prod astype	36	3	0	uint8-as-int32/3x4-axis0: numpy-ts refused, astype: Cannot mix BigInt and other types, use explicit conversions
+WebAssembly at every size	prod	uint64	prod	26	0	0	
+WebAssembly at every size	prod	float32	prod astype	53	16	8	prod float32/n8 [0]: 3ea8b055, NumPy's is 3ea8b054 (1 ulp apart)
+WebAssembly at every size	prod	float64	prod astype	53	19	32	prod float64/n9 [0]: 3ff79ac61abe7ac3, NumPy's is 3ff79ac61abe7ac2 (1 ulp apart)
+WebAssembly at every size	prod	int32	astype prod	5	0	0	
+WebAssembly at every size	prod	complex128	prod	16	3	2	prod complex128/2x3x4/axis-axes0+2 [0]: c027810b1de29a77, NumPy's is c027810b1de29a76 (1 ulp apart)
+WebAssembly at every size	prod	complex64	prod	16	7	8	prod complex64/n9 [1]: 42ec5002, NumPy's is 42ec5003 (1 ulp apart)
+WebAssembly at every size	random_choice	uint32	take	8	0	0	
+WebAssembly at every size	random_choice	int64	take	4	0	0	
+WebAssembly at every size	random_permutation	uint32	take	6	0	0	
+WebAssembly at every size	random_permutation	int64	take	3	0	0	
+WebAssembly at every size	random_shuffle	uint32	take copyto	10	0	0	
+WebAssembly at every size	random_shuffle	int64	take copyto	5	0	0	
+WebAssembly at every size	reciprocal	float64	reciprocal	1	0	0	
+WebAssembly at every size	reciprocal	float32	reciprocal	1	0	0	
+WebAssembly at every size	reciprocal	complex128	reciprocal	2	2	far	reciprocal complex128/hard [0]: 0000000000000000, NumPy's is 16587e92154ef7ac (far apart)
+WebAssembly at every size	reciprocal	complex64	reciprocal	2	2	far	reciprocal complex64/hard [4]: 7fc00000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	remainder	int8	remainder astype	5	1	208	remainder mixed/int8+float32 [0]: 3f07f100, NumPy's is 3f07f101 (1 ulp apart)
+WebAssembly at every size	remainder	int32	remainder	4	0	0	
+WebAssembly at every size	remainder	int64	remainder astype	5	1	far	remainder mixed/int64+float64 [0]: 0000000000000000, NumPy's is 3ff0820790b0d744 (far apart)
+WebAssembly at every size	remainder	uint8	remainder astype	5	1	2624	remainder mixed/uint8+float32 [0]: 3daf8000, NumPy's is 3daf827e (638 ulp apart)
+WebAssembly at every size	remainder	uint64	remainder	4	0	0	
+WebAssembly at every size	remainder	int16	remainder	2	0	0	
+WebAssembly at every size	remainder	uint16	remainder	2	0	0	
+WebAssembly at every size	remainder	uint32	remainder	2	0	0	
+WebAssembly at every size	remainder	float64	remainder	7	3	far	remainder float64/float-edges [3]: 0000000000000000, NumPy's is 8000000000000000 (0 ulp apart)
+WebAssembly at every size	remainder	float32	remainder astype	18	4	far	remainder float32/float-edges [3]: 00000000, NumPy's is 80000000 (0 ulp apart)
+WebAssembly at every size	repeat	bool	copy take	11	0	0	
+WebAssembly at every size	repeat	int8	copy take	11	0	0	
+WebAssembly at every size	repeat	int64	copy take	11	0	0	
+WebAssembly at every size	repeat	uint8	copy take	11	0	0	
+WebAssembly at every size	repeat	uint64	copy take	11	0	0	
+WebAssembly at every size	repeat	float32	copy take	11	0	0	
+WebAssembly at every size	repeat	float64	copy take	11	0	0	
+WebAssembly at every size	repeat	complex128	copy	1	0	0	
+WebAssembly at every size	repeat	complex64	copy	1	0	0	
+WebAssembly at every size	roll	bool	copy	1	0	0	
+WebAssembly at every size	roll	int8	copy	1	0	0	
+WebAssembly at every size	roll	int64	copy	1	0	0	
+WebAssembly at every size	roll	uint8	copy	1	0	0	
+WebAssembly at every size	roll	uint64	copy	1	0	0	
+WebAssembly at every size	roll	float32	copy	1	0	0	
+WebAssembly at every size	roll	float64	copy	1	0	0	
+WebAssembly at every size	round	int8	rint	1	0	0	
+WebAssembly at every size	round	int16	rint	1	0	0	
+WebAssembly at every size	round	int32	rint	1	0	0	
+WebAssembly at every size	round	int64	rint	1	1	0	round int64/edges-and-random [7]: 9223372036854775807, NumPy's is 9223372036854775806
+WebAssembly at every size	round	uint8	rint	1	0	0	
+WebAssembly at every size	round	uint16	rint	1	0	0	
+WebAssembly at every size	round	uint32	rint	1	0	0	
+WebAssembly at every size	round	uint64	rint	1	1	0	round uint64/edges-and-random [7]: 18446744073709551615, NumPy's is 18446744073709551614
+WebAssembly at every size	round	float32	rint	2	0	0	
+WebAssembly at every size	round	float64	rint	2	0	0	
+WebAssembly at every size	round	complex128	rint	2	0	0	
+WebAssembly at every size	round	complex64	rint	2	0	0	
+WebAssembly at every size	searchsorted	int8	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	int16	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	int32	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	int64	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	uint8	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	uint16	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	uint32	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	uint64	searchsorted take	7	0	0	
+WebAssembly at every size	searchsorted	float32	searchsorted take	7	3	0	searchsorted float32/left [3]: 26, NumPy's is 24
+WebAssembly at every size	searchsorted	float64	searchsorted take	7	3	0	searchsorted float64/left [3]: 26, NumPy's is 24
+WebAssembly at every size	set_block_at	float64	take multiply add	18	0	0	
+WebAssembly at every size	set_block_at	int16	take multiply add	18	0	0	
+WebAssembly at every size	setitem	float64	copyto	17	0	0	
+WebAssembly at every size	setitem	int16	copyto	17	0	0	
+WebAssembly at every size	setitem	uint8	copyto where sum take multiply add	155	0	0	
+WebAssembly at every size	setitem	bool	copyto where sum take multiply add	229	0	0	
+WebAssembly at every size	setitem	float32	copyto astype where sum take multiply add	140	0	0	
+WebAssembly at every size	setitem	int64	astype copyto	1	0	0	
+WebAssembly at every size	setitem	complex128	copyto astype	16	0	0	
+WebAssembly at every size	setitem	complex64	copyto astype	16	0	0	
+WebAssembly at every size	setitem_overlap	int32	copy copyto	2	0	0	
+WebAssembly at every size	sign	float64	sign	1	1	far	sign float64/edges-and-random [23]: 0000000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	sign	float32	sign	1	1	far	sign float32/edges-and-random [23]: 00000000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	sign	int8	sign	1	0	0	
+WebAssembly at every size	sign	int16	sign	1	0	0	
+WebAssembly at every size	sign	int32	sign	1	0	0	
+WebAssembly at every size	sign	int64	sign	1	0	0	
+WebAssembly at every size	sign	uint8	sign	1	0	0	
+WebAssembly at every size	sign	uint16	sign	1	0	0	
+WebAssembly at every size	sign	uint32	sign	1	0	0	
+WebAssembly at every size	sign	uint64	sign	1	0	0	
+WebAssembly at every size	sign	complex128	sign	2	1	far	sign complex128/hard [6]: 7ff8000000000000, NumPy's is 3ff0000000000000 (far apart)
+WebAssembly at every size	sign	complex64	sign	2	1	far	sign complex64/hard [6]: 7fc00000, NumPy's is 3f800000 (far apart)
+WebAssembly at every size	signbit	float64	signbit	1	0	0	
+WebAssembly at every size	signbit	float32	signbit	1	0	0	
+WebAssembly at every size	sin	float64	sin	1	1	far	sin float64/edges-and-random [11]: 3ca1a64c66245c07, NumPy's is 3ca1a62633145c07 (164065443840 ulp apart)
+WebAssembly at every size	sin	float32	sin	1	1	far	sin float32/edges-and-random [13]: 7f800000, NumPy's is bf0599b3 (far apart)
+WebAssembly at every size	sin	complex128	sin	2	1	far	sin complex128/hard [0]: 7ff0000000000000, NumPy's is 7fe0bb2c7615833c (far apart)
+WebAssembly at every size	sin	complex64	sin	2	1	far	sin complex64/hard [5]: 7fc00000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	sinh	float64	sinh	1	1	far	sinh float64/edges-and-random [4]: 3fb9a487337b59b8, NumPy's is 3fb9a487337b59b3 (5 ulp apart)
+WebAssembly at every size	sinh	float32	sinh	1	1	8388608	sinh float32/edges-and-random [15]: 00000000, NumPy's is 00800000 (8388608 ulp apart)
+WebAssembly at every size	sinh	complex128	sinh	2	1	far	sinh complex128/hard [4]: 7ff8000000000000, NumPy's is 0000000000000000 (far apart)
+WebAssembly at every size	sinh	complex64	sinh	2	1	far	sinh complex64/hard [4]: 7fc00000, NumPy's is 00000000 (far apart)
+WebAssembly at every size	sort	bool	sort	10	0	0	
+WebAssembly at every size	sort	int8	sort	10	0	0	
+WebAssembly at every size	sort	int16	sort	10	0	0	
+WebAssembly at every size	sort	int32	sort	10	0	0	
+WebAssembly at every size	sort	int64	sort	10	0	0	
+WebAssembly at every size	sort	uint8	sort	10	0	0	
+WebAssembly at every size	sort	uint16	sort	10	0	0	
+WebAssembly at every size	sort	uint32	sort	10	0	0	
+WebAssembly at every size	sort	uint64	sort	10	0	0	
+WebAssembly at every size	sort	float32	sort	10	1	0	sort float32/n100 [66]: 80000000, NumPy's is 00000000 (0 ulp apart)
+WebAssembly at every size	sort	float64	sort	10	1	0	sort float64/n100 [34]: 8000000000000000, NumPy's is 0000000000000000 (0 ulp apart)
+WebAssembly at every size	sqrt	float64	sqrt	1	0	0	
+WebAssembly at every size	sqrt	float32	sqrt	1	0	0	
+WebAssembly at every size	sqrt	complex128	sqrt	2	1	far	sqrt complex128/hard [3]: 4000000000000000, NumPy's is c000000000000000 (far apart)
+WebAssembly at every size	sqrt	complex64	sqrt	2	1	far	sqrt complex64/hard [3]: 40000000, NumPy's is c0000000 (far apart)
+WebAssembly at every size	square	float64	multiply	1	0	0	
+WebAssembly at every size	square	float32	multiply	1	0	0	
+WebAssembly at every size	square	int8	multiply	1	0	0	
+WebAssembly at every size	square	int16	multiply	1	0	0	
+WebAssembly at every size	square	int32	multiply	1	0	0	
+WebAssembly at every size	square	int64	multiply	1	0	0	
+WebAssembly at every size	square	uint8	multiply	1	0	0	
+WebAssembly at every size	square	uint16	multiply	1	0	0	
+WebAssembly at every size	square	uint32	multiply	1	0	0	
+WebAssembly at every size	square	uint64	multiply	1	0	0	
+WebAssembly at every size	square	complex128	multiply	2	0	0	
+WebAssembly at every size	square	complex64	multiply	2	0	0	
+WebAssembly at every size	stack	int8	astype	1	0	0	
+WebAssembly at every size	std	float32	divide sqrt sum subtract multiply	56	23	2	std float32/n100 [0]: 3f965df6, NumPy's is 3f965df5 (1 ulp apart)
+WebAssembly at every size	std	float64	divide sqrt sum subtract multiply	56	14	2	std float64/n100 [0]: 3ff3b741e9d0e621, NumPy's is 3ff3b741e9d0e622 (1 ulp apart)
+WebAssembly at every size	std	int8	divide sqrt astype sum subtract multiply	35	7	2	std int8/n100 [0]: 404dc93c94b8902d, NumPy's is 404dc93c94b8902e (1 ulp apart)
+WebAssembly at every size	std	int64	divide sqrt astype sum subtract multiply	35	1	1	std int64/special [0]: 43cf8d6bc21a583b, NumPy's is 43cf8d6bc21a583c (1 ulp apart)
+WebAssembly at every size	std	uint8	divide sqrt astype sum subtract multiply	35	7	3	std uint8/n100 [0]: 4040e0259f336f8a, NumPy's is 4040e0259f336f89 (1 ulp apart)
+WebAssembly at every size	std	uint64	divide sqrt astype sum subtract multiply	35	9	32	std uint64/n9 [0]: 43d41cfe93ff519a, NumPy's is 43d41cfe93ff5199 (1 ulp apart)
+WebAssembly at every size	std	bool	divide sqrt astype sum subtract multiply	35	4	1	std bool/n100 [0]: 3fdf5a7cecdb684a, NumPy's is 3fdf5a7cecdb684b (1 ulp apart)
+WebAssembly at every size	std	complex128	sum divide subtract multiply add sqrt	3	0	0	
+WebAssembly at every size	std	complex64	sum astype divide subtract multiply add sqrt	3	0	0	
+WebAssembly at every size	subtract	float64	subtract astype	18	0	0	
+WebAssembly at every size	subtract	float32	subtract astype	18	0	0	
+WebAssembly at every size	subtract	int8	subtract astype	18	0	0	
+WebAssembly at every size	subtract	int32	subtract astype	6	0	0	
+WebAssembly at every size	subtract	int64	subtract astype	8	0	0	
+WebAssembly at every size	subtract	uint8	subtract astype	8	0	0	
+WebAssembly at every size	subtract	uint64	subtract astype	16	0	0	
+WebAssembly at every size	subtract	bool	astype subtract	4	0	0	
+WebAssembly at every size	subtract	int16	subtract astype	4	0	0	
+WebAssembly at every size	subtract	uint16	subtract astype	4	0	0	
+WebAssembly at every size	subtract	uint32	subtract astype	4	0	0	
+WebAssembly at every size	subtract	complex128	subtract astype	26	0	0	
+WebAssembly at every size	subtract	complex64	subtract astype	26	0	0	
+WebAssembly at every size	sum	float64	sum astype add	76	29	4821331	sum float64/n129 [0]: c0303b71bbb1d1c5, NumPy's is c0303b71bbb1d1c4 (1 ulp apart)
+WebAssembly at every size	sum	float32	sum astype	75	37	72	sum float32/n100 [0]: 3fb97754, NumPy's is 3fb9775a (6 ulp apart)
+WebAssembly at every size	sum	bool	sum astype	36	0	0	
+WebAssembly at every size	sum	int8	sum astype	41	0	0	
+WebAssembly at every size	sum	int16	sum	26	0	0	
+WebAssembly at every size	sum	int32	sum astype	31	1	0	sum int32/special [0]: -2147483635, NumPy's is 2147483661
+WebAssembly at every size	sum	int64	sum astype	31	0	0	
+WebAssembly at every size	sum	uint8	sum astype	36	0	0	
+WebAssembly at every size	sum	uint16	sum	26	0	0	
+WebAssembly at every size	sum	uint32	sum	26	11	0	sum uint32/n1 [0]: 0, NumPy's is 4294967295
+WebAssembly at every size	sum	uint64	sum	26	0	0	
+WebAssembly at every size	sum	complex128	sum	46	20	2048	sum complex128/n64 [0]: 4028a771231e41b6, NumPy's is 4028a771231e41b5 (1 ulp apart)
+WebAssembly at every size	sum	complex64	sum	46	30	2048	sum complex64/n5 [0]: 40a388fa, NumPy's is 40a388f9 (1 ulp apart)
+WebAssembly at every size	sum_tiled	complex64	copy sum	3	3	105	sum_tiled complex64/n10000 [0]: c4bf785f, NumPy's is c4bf77f6 (105 ulp apart)
+WebAssembly at every size	take	bool	take	9	0	0	
+WebAssembly at every size	take	int8	take	9	0	0	
+WebAssembly at every size	take	int64	take	9	0	0	
+WebAssembly at every size	take	uint8	take	9	0	0	
+WebAssembly at every size	take	uint64	take	9	0	0	
+WebAssembly at every size	take	float32	take	9	0	0	
+WebAssembly at every size	take	float64	take	9	0	0	
+WebAssembly at every size	take	complex128	take	1	0	0	
+WebAssembly at every size	take	complex64	take	1	0	0	
+WebAssembly at every size	take_along_axis	bool	add take copy	21	0	0	
+WebAssembly at every size	take_along_axis	int8	add take copy	21	0	0	
+WebAssembly at every size	take_along_axis	int64	add take copy	21	0	0	
+WebAssembly at every size	take_along_axis	uint8	add take copy	21	0	0	
+WebAssembly at every size	take_along_axis	uint64	add take copy	21	0	0	
+WebAssembly at every size	take_along_axis	float32	add take copy	21	0	0	
+WebAssembly at every size	take_along_axis	float64	add take copy	21	0	0	
+WebAssembly at every size	tan	float64	tan	1	1	far	tan float64/edges-and-random [11]: bca1a64c66245c07, NumPy's is bca1a62633145c07 (164065443840 ulp apart)
+WebAssembly at every size	tan	float32	tan	1	1	far	tan float32/edges-and-random [13]: e2033ab9, NumPy's is bf1c9eca (far apart)
+WebAssembly at every size	tan	complex128	tan	2	1	far	tan complex128/hard [1]: 7ff8000000000000, NumPy's is 3ff0000000000000 (far apart)
+WebAssembly at every size	tan	complex64	tan	2	1	far	tan complex64/hard [1]: 7fc00000, NumPy's is 3f800000 (far apart)
+WebAssembly at every size	tanh	float64	tanh	1	1	far	tanh float64/edges-and-random [23]: 3ff0000000000000, NumPy's is 7ff8000000000000 (far apart)
+WebAssembly at every size	tanh	float32	tanh	1	1	far	tanh float32/edges-and-random [23]: 3f800000, NumPy's is 7fc00000 (far apart)
+WebAssembly at every size	tanh	complex128	tanh	2	2	far	tanh complex128/hard [0]: 7ff8000000000000, NumPy's is 3ff0000000000000 (far apart)
+WebAssembly at every size	tanh	complex64	tanh	2	1	far	tanh complex64/hard [0]: 7fc00000, NumPy's is 3f800000 (far apart)
+WebAssembly at every size	tensordot	int8	matmul copy astype	11	0	0	
+WebAssembly at every size	tensordot	int64	matmul copy	10	0	0	
+WebAssembly at every size	tensordot	uint8	matmul copy	10	0	0	
+WebAssembly at every size	tensordot	uint64	matmul copy	10	0	0	
+WebAssembly at every size	tensordot	bool	matmul copy	10	0	0	
+WebAssembly at every size	tensordot	float32	matmul copy	20	0	1	
+WebAssembly at every size	tensordot	float64	matmul copy	20	0	2	
+WebAssembly at every size	tile	bool	copy	19	0	0	
+WebAssembly at every size	tile	int8	copy	19	0	0	
+WebAssembly at every size	tile	int64	copy	19	0	0	
+WebAssembly at every size	tile	uint8	copy	19	0	0	
+WebAssembly at every size	tile	uint64	copy	19	0	0	
+WebAssembly at every size	tile	float32	copy	19	0	0	
+WebAssembly at every size	tile	float64	copy	19	0	0	
+WebAssembly at every size	trace	int8	sum astype	48	3	far	trace int8/40x40-as-int64 [0]: 511, NumPy's is -49
+WebAssembly at every size	trace	int64	sum	43	0	0	
+WebAssembly at every size	trace	uint8	sum astype	48	4	far	trace uint8/40x40-as-int8 [0]: -48, NumPy's is 11
+WebAssembly at every size	trace	uint64	sum	43	0	0	
+WebAssembly at every size	trace	float32	sum astype	46	3	far	trace float32/40x40 [0]: 400838e0, NumPy's is 400838e2 (2 ulp apart)
+WebAssembly at every size	trace	float64	sum astype	46	3	13641538	trace float64/40x40 [0]: 402beafeac73a2fd, NumPy's is 402beafeac73a2fc (1 ulp apart)
+WebAssembly at every size	trace	complex128	sum	6	0	0	
+WebAssembly at every size	trace	complex64	sum	6	0	0	
+WebAssembly at every size	tril	bool	less_equal where	10	0	0	
+WebAssembly at every size	tril	int8	less_equal where	10	0	0	
+WebAssembly at every size	tril	int16	less_equal where	10	0	0	
+WebAssembly at every size	tril	int32	less_equal where	10	0	0	
+WebAssembly at every size	tril	int64	less_equal where	10	0	0	
+WebAssembly at every size	tril	uint8	less_equal where	10	0	0	
+WebAssembly at every size	tril	uint16	less_equal where	10	0	0	
+WebAssembly at every size	tril	uint32	less_equal where	10	0	0	
+WebAssembly at every size	tril	uint64	less_equal where	10	0	0	
+WebAssembly at every size	tril	float32	less_equal where	11	0	0	
+WebAssembly at every size	tril	float64	less_equal where	11	0	0	
+WebAssembly at every size	triu	bool	less_equal where	10	0	0	
+WebAssembly at every size	triu	int8	less_equal where	10	0	0	
+WebAssembly at every size	triu	int16	less_equal where	10	0	0	
+WebAssembly at every size	triu	int32	less_equal where	10	0	0	
+WebAssembly at every size	triu	int64	less_equal where	10	0	0	
+WebAssembly at every size	triu	uint8	less_equal where	10	0	0	
+WebAssembly at every size	triu	uint16	less_equal where	10	0	0	
+WebAssembly at every size	triu	uint32	less_equal where	10	0	0	
+WebAssembly at every size	triu	uint64	less_equal where	10	0	0	
+WebAssembly at every size	triu	float32	less_equal where	11	0	0	
+WebAssembly at every size	triu	float64	less_equal where	11	0	0	
+WebAssembly at every size	trunc	float64	trunc	1	0	0	
+WebAssembly at every size	trunc	float32	trunc	1	0	0	
+WebAssembly at every size	trunc	int8	trunc	1	0	0	
+WebAssembly at every size	trunc	int16	trunc	1	0	0	
+WebAssembly at every size	trunc	int32	trunc	1	0	0	
+WebAssembly at every size	trunc	int64	trunc	1	0	0	
+WebAssembly at every size	trunc	uint8	trunc	1	0	0	
+WebAssembly at every size	trunc	uint16	trunc	1	0	0	
+WebAssembly at every size	trunc	uint32	trunc	1	0	0	
+WebAssembly at every size	trunc	uint64	trunc	1	0	0	
+WebAssembly at every size	unique_all	bool	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_all	int8	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_all	int64	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_all	uint8	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_all	uint64	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_all	float32	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_all	float64	argsort take equal logical_not subtract astype cumsum	24	0	0	
+WebAssembly at every size	unique_counts	bool	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_counts	int8	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_counts	int64	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_counts	uint8	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_counts	uint64	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_counts	float32	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_counts	float64	argsort take equal logical_not subtract	12	0	0	
+WebAssembly at every size	unique_inverse	bool	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_inverse	int8	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_inverse	int64	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_inverse	uint8	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_inverse	uint64	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_inverse	float32	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_inverse	float64	argsort take equal logical_not subtract astype cumsum	12	0	0	
+WebAssembly at every size	unique_values	bool	sort equal logical_not	5	0	0	
+WebAssembly at every size	unique_values	int8	sort equal logical_not	5	0	0	
+WebAssembly at every size	unique_values	int64	sort equal logical_not	5	0	0	
+WebAssembly at every size	unique_values	uint8	sort equal logical_not	5	0	0	
+WebAssembly at every size	unique_values	uint64	sort equal logical_not	5	0	0	
+WebAssembly at every size	unique_values	float32	sort equal logical_not	5	0	0	
+WebAssembly at every size	unique_values	float64	sort equal logical_not	5	0	0	
+WebAssembly at every size	var	float32	divide sum subtract multiply	56	24	2	var float32/3x4-axis1 [1]: 3e989857, NumPy's is 3e989858 (1 ulp apart)
+WebAssembly at every size	var	float64	divide sum subtract multiply	56	17	3	var float64/n1000 [0]: 3ff4e92bf8b74db6, NumPy's is 3ff4e92bf8b74db7 (1 ulp apart)
+WebAssembly at every size	var	int8	divide astype sum subtract multiply	35	5	4	var int8/n9-correction1 [0]: 40baf9b1c71c71c8, NumPy's is 40baf9b1c71c71c7 (1 ulp apart)
+WebAssembly at every size	var	int64	divide astype sum subtract multiply	35	1	3	var int64/special [0]: 47af1c71c71c71c5, NumPy's is 47af1c71c71c71c8 (3 ulp apart)
+WebAssembly at every size	var	uint8	divide astype sum subtract multiply	35	5	5	var uint8/n9-correction1 [0]: 40b60d8000000001, NumPy's is 40b60d8000000000 (1 ulp apart)
+WebAssembly at every size	var	uint64	divide astype sum subtract multiply	35	10	65	var uint64/n9 [0]: 47b948b0fcd6e9e2, NumPy's is 47b948b0fcd6e9e0 (2 ulp apart)
+WebAssembly at every size	var	bool	divide astype sum subtract multiply	35	6	4	var bool/n100 [0]: 3fcf8a0902de00ce, NumPy's is 3fcf8a0902de00d2 (4 ulp apart)
+WebAssembly at every size	var	complex128	sum divide subtract multiply add	23	5	6	var complex128/n63 [0]: 40063516ab7aefee, NumPy's is 40063516ab7aeff0 (2 ulp apart)
+WebAssembly at every size	var	complex64	sum astype divide subtract multiply add	23	5	1	var complex64/n8 [0]: 4035a90b, NumPy's is 4035a90c (1 ulp apart)
+WebAssembly at every size	vecdot	int8	matmul copy astype	9	0	0	
+WebAssembly at every size	vecdot	int64	matmul copy	8	0	0	
+WebAssembly at every size	vecdot	uint8	matmul copy	8	0	0	
+WebAssembly at every size	vecdot	uint64	matmul copy	8	0	0	
+WebAssembly at every size	vecdot	bool	matmul copy	8	0	0	
+WebAssembly at every size	vecdot	float32	matmul copy	16	0	1	
+WebAssembly at every size	vecdot	float64	matmul copy	16	0	1	
+WebAssembly at every size	vecdot	complex128	conj matmul	1	0	0	
+WebAssembly at every size	vecdot	complex64	conj matmul	1	0	0	
+WebAssembly at every size	vector_norm	float32	equal logical_not astype sum absolute multiply sqrt max min power reciprocal copy	227	23	far	vector_norm float32/3x4/1/axis-axis1 [0]: 3fe033e4, NumPy's is 3fe033e5 (1 ulp apart)
+WebAssembly at every size	vector_norm	float64	equal logical_not astype sum absolute multiply sqrt max min power reciprocal copy	227	9	2	vector_norm float64/3x4/1/axis-all [0]: 4028b7e043057634, NumPy's is 4028b7e043057633 (1 ulp apart)
+WebAssembly at every size	vector_norm	int8	astype equal logical_not sum absolute multiply sqrt max min power reciprocal copy	153	0	4	
+WebAssembly at every size	vector_norm	uint8	astype equal logical_not sum absolute multiply sqrt max min power reciprocal copy	153	0	4	
+WebAssembly at every size	vector_norm	bool	astype equal logical_not sum absolute multiply sqrt max min power reciprocal copy	153	0	1	
+WebAssembly at every size	vector_norm	complex128	equal logical_not astype sum copy absolute conj multiply sqrt max min power reciprocal	16	0	1	
+WebAssembly at every size	vector_norm	complex64	equal logical_not astype sum copy absolute conj multiply sqrt max min power reciprocal	16	0	2	
+WebAssembly at every size	where	bool	where astype	130	0	0	

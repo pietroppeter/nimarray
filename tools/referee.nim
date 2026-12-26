@@ -529,7 +529,7 @@ proc shapeText(shape: seq[int]): string =
 
 proc ulpText(d: float): string =
   if d >= farUlp: result = "far apart"
-  else: result = $int(d) & " ulp apart"
+  else: result = $int64(d) & " ulp apart"     # an `int` has 32 bits on JavaScript
 
 proc nearAsNumbers*(gotRe, gotIm, wantRe, wantIm: float; single: bool; epsilons: int): bool =
   ## Whether a complex number is within `epsilons` epsilons of the modulus of the one wanted. An
