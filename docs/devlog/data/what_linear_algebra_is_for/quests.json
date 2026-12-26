@@ -1,0 +1,44 @@
+{
+ "about": "The side quests this post plans, by their ids in docs/data/roadmap.json: the ones beside the phase, and the ones for the pool. before is what The plan for linear algebra had beside the phase.",
+ "before": [
+  "side-skewed-views",
+  "side-few-numbers",
+  "side-settle-faster",
+  "side-graphs-in-a-matrix",
+  "side-telephone-keys",
+  "side-picture-as-a-sound",
+  "side-seven-products",
+  "side-one-product-every-core"
+ ],
+ "beside": [
+  "side-lost-planet",
+  "side-sand-on-a-plate",
+  "side-two-drums",
+  "side-snap-back",
+  "side-ranking-the-web",
+  "side-onegin",
+  "side-lights-out",
+  "side-roots-that-fly",
+  "side-circles-that-draw",
+  "side-tides",
+  "side-helix-x",
+  "side-eight-by-eight",
+  "side-whose-picture",
+  "side-big-product",
+  "side-name-that-tune",
+  "side-stir-it"
+ ],
+ "pool": [
+  "side-map-of-the-posts",
+  "side-random-tables",
+  "side-shadows",
+  "side-cut-in-two",
+  "side-follow-the-finger",
+  "side-overshoot",
+  "side-steady-hand",
+  "side-mountains",
+  "side-inside-a-scanner",
+  "side-stripes-away",
+  "side-gauss-and-the-fft"
+ ]
+}

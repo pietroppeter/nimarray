@@ -719,9 +719,7 @@
             "linalg-products",
             "first-lines"
           ],
-          "side": [
-            "side-skewed-views"
-          ],
+          "side": ["side-skewed-views"],
           "why": "Two correct decompositions differ in signs and last digits, so the way to compare them comes before the first one is built. The products need no decomposition and are what 46 of scikit-learn's own tests wait for. What a user types first is settled now, before more programs are written."
         },
         {
@@ -733,10 +731,7 @@
             "table-by-vector",
             "borrowing"
           ],
-          "side": [
-            "side-few-numbers",
-            "side-settle-faster"
-          ],
+          "side": ["side-few-numbers", "side-settle-faster", "side-lost-planet", "side-sand-on-a-plate", "side-two-drums", "side-snap-back"],
           "why": "The singular values and the eigenvectors of a symmetric table come first, because scikit-learn calls them most; systems share nothing with them and run beside. A plain decomposition does not wait for what we borrow, and the question of what to borrow is better asked beside our own, with a product as wide as the processor."
         },
         {
@@ -747,9 +742,7 @@
             "every-number",
             "uses-research"
           ],
-          "side": [
-            "side-graphs-in-a-matrix"
-          ],
+          "side": ["side-graphs-in-a-matrix", "side-ranking-the-web", "side-onegin", "side-lights-out"],
           "why": "As in the phase before, a program says what is missing. Two models of scikit-learn stand on the decompositions, and on a least squares that the standard does not have."
         },
         {
@@ -758,10 +751,7 @@
             "fft",
             "linalg-eig"
           ],
-          "side": [
-            "side-telephone-keys",
-            "side-picture-as-a-sound"
-          ],
+          "side": ["side-telephone-keys", "side-picture-as-a-sound", "side-roots-that-fly", "side-circles-that-draw", "side-tides", "side-helix-x", "side-eight-by-eight", "side-whose-picture", "side-big-product", "side-name-that-tune", "side-stir-it"],
           "why": "The Fourier transforms and the eigenvalues of any table answer in complex numbers. scikit-learn hardly calls them, so they come after what it does. They share nothing with the stretch before, and can run beside it."
         },
         {
@@ -776,10 +766,7 @@
             "short-rows",
             "largest-on-a-mac"
           ],
-          "side": [
-            "side-seven-products",
-            "side-one-product-every-core"
-          ],
+          "side": ["side-seven-products", "side-one-product-every-core"],
           "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. What was chosen to borrow goes behind a switch, and is compared with plain versions that are right."
         },
         {
@@ -1026,7 +1013,9 @@
          "what": "Asked by Pietro (26 December 2026, review of The plan for linear algebra): linear algebra and the Fourier transform are full of fun applications. Research the uses and the people behind them (a lost planet found by least squares, sand on a vibrating plate, the web ranked by an eigenvector, tides, the X of a helix, a picture kept in a tenth of its numbers), from their sources, and plan side quests from it, each with a picture or something to move on the page: at least twice, if not three times, the ones planned beside this phase.",
          "done_when": "The post ships with its sources, the new side quests are on the roadmap and on the page Side quests with what each needs, and the post gives the numbers: how many were planned beside the phase before, and how many are now.",
          "owner": "Set up the nimarray stage",
-         "status": "started"
+         "status": "done",
+          "post": "what-linear-algebra-is-for",
+          "pr": 236
         },
         {
           "id": "fast-linalg",
@@ -1110,6 +1099,15 @@
           "what": "Proposed by Pietro (26 December 2026): research WebAssembly for the JavaScript side, starting by testing our own CPU backend there. The library with a C interface (decision 0087) compiled to WebAssembly and reached from a program compiled with `nim js`: does the referee pass, how fast are its loops with and without vector instructions beside the loops of `nim js` and beside numpy-ts, what a call across costs, and where the numbers should live (copied in and out for each call, or in WebAssembly's memory from the start, as numpy-ts does), with who frees them, since `nim js` runs no destructor behind a reference. It ends by proposing whether this becomes a backend, and how a program asks for it.",
           "done_when": "The post ships with the referee's result in WebAssembly, the times beside `nim js` and numpy-ts in Node and in a browser, and a proposal.",
           "status": "planned"
+        },
+        {
+          "id": "gpu-research",
+          "kind": "research",
+          "title": "A GPU for nimarray: what it is, and how to get one",
+          "what": "Asked by Pietro (26 December 2026), who answered the question of the post What a backend brings: a GPU focus for this phase might make sense, and there is a lot to learn first. What a GPU is beside a processor and why arrays suit it; the kinds there are (NVIDIA's, AMD's, Intel's, Apple's inside a Mac, the ones a browser reaches) and the ways to program each (CUDA, Metal, Vulkan, OpenCL, SYCL, WebGPU); the array libraries that run on them and what Nim has; how the projects that publish GPU timings get their machines (bought, rented, lent, free notebooks), the places that rent one with their prices on the day, and what the GPU of a Mac can run. Tried where it can be: on a Mac's GPU, and in a browser.",
+          "done_when": "The post ships with its sources, a table of the ways to get a GPU with prices and the date they were read, what was run and where, and a proposal for the first GPU backend of this phase with what it costs to test.",
+          "owner": "Research GPUs for nimarray",
+          "status": "started"
         },
         {
           "id": "only-needed-loops",
@@ -1951,6 +1949,303 @@
         "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript proposes numpy-ts first (476 of NumPy's functions, the standard's dtypes, kernels in WebAssembly), and jax-js later for a GPU; Pietro chooses. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
         "done_when": "The post ships, the backend passes the conformance test for the capabilities it says it has, and the times beside the reference backend are on the page.",
         "status": "planned"
+      },
+      {
+       "id": "side-lost-planet",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "A planet lost, and found with least squares",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-sand-on-a-plate",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "Sand on a plate",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Chladni drew a bow along a plate strewn with sand in 1787, and the sand ran to the lines that stay still. Napoleon's academy offered a prize for the mathematics, which Sophie Germain won in 1816, and Ritz computed the figures in 1909. The lines are where an eigenvector of the plate is zero. A slider for the pitch, the figure for each, and why two notes of the same pitch can give many figures.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-two-drums",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "Two drums that sound the same",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Mark Kac asked in 1966 whether one can hear the shape of a drum. In 1992 Gordon, Webb and Wolpert drew two shapes, of seven triangles each, that have the same pitches, all of them. Both drums on a grid, their eigenvalues side by side, and the two sounds played on the page. How close does a grid get, and what can be heard after all: the area and the length of the edge.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-snap-back",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "Snap back",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Two copies of a shape, one turned and shaken: which turn lays one on the other best? The answer is three lines with a singular value decomposition, known to psychologists since 1966 and to chemists, who lay molecules on each other with it, since Kabsch's note of 1976. The reader turns a drawing with a finger and the page turns it back, and says by how much; then a mirror image, which no turn can mend.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-ranking-the-web",
+       "needs": [
+        "linalg-eig"
+       ],
+       "kind": "side",
+       "title": "Which page matters most?",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Brin and Page ranked the web of 1998 by a walk that follows links at random: the share of time it spends on a page is an eigenvector of the table of links. The same on a small web the reader can change, a link at a time, and on this site's own pages, whose links the build already knows. What a page with no way out does to the walk, and what the 15 jumps in a hundred are for.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-onegin",
+       "needs": [
+        "linalg-eig"
+       ],
+       "kind": "side",
+       "title": "The first chain: vowels and consonants",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. In 1913 Markov counted by hand, in the first 20,000 letters of Eugene Onegin, how often a vowel follows a vowel. It was the first chain named after him, made to show that probability can deal with things that depend on what came before. The count again on a text in the public domain, the table of two rows, where it settles, and a page that writes nonsense in the voice of a text, a letter, then two, then three at a time.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-lights-out",
+       "needs": [
+        "linalg-solve"
+       ],
+       "kind": "side",
+       "title": "Lights Out",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A toy of the 1990s: 25 lights, and pressing one flips it and its neighbours. Which presses put them all out is a system of 25 equations where 1 + 1 is 0, as Anderson and Feil showed in 1998, and only one start in four can be solved. The game on the page, playable, with a button that shows the presses that solve it, found by elimination on whole numbers modulo two: a toy in the post's folder, beside the library's own `solve`.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-roots-that-fly",
+       "needs": [
+        "linalg-eig"
+       ],
+       "kind": "side",
+       "title": "Roots that fly",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-circles-that-draw",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Circles that draw",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Any closed line a finger can draw is a sum of circles turning at whole speeds, each riding on the one before: Ptolemy's epicycles, with Fourier's recipe for their sizes. The reader draws, the transform finds the circles, and the page draws the line again with 2, 5, 20 or all of them. What the largest circles say, and why a corner needs so many.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-tides",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "A machine that knew the tide",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. The tide in a harbour is a sum of a few waves whose periods come from the moon and the sun, and only their sizes belong to the harbour. Kelvin's machine of the 1870s added them with wheels and a wire; Doodson's machines at Bidston, by Liverpool, gave the tables for 6 June 1944. A year of heights from a harbour, the waves a transform finds in it, the wheels turning on the page, and next month predicted. The data are chosen by their licence.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-helix-x",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "The X of a helix",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Photo 51, taken in May 1952 by Raymond Gosling, Rosalind Franklin's student at King's College London, shows an X. An X-ray picture is the size of a Fourier transform of what the rays crossed, and a helix gives an X. The reader draws a zigzag, a helix, two helices one above the other, and sees the picture each would give: what the angle of the X says, what the missing spot says, and what such a picture cannot say.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-eight-by-eight",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "A photograph, eight by eight",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Every JPEG is cut in squares of 8 by 8, each written as a sum of 64 patterns of waves of cosines, the transform Ahmed, Natarajan and Rao published in 1974. The patterns, a square taken apart, and a slider for how much is thrown away, until the squares show. Beside it the same picture kept by the singular values of A picture in few numbers: which one wins, on a drawing and on a photograph.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-whose-picture",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Whose picture is it?",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A transform gives each wave a size and a place to start, its phase. Take the sizes from one picture and the phases from another, as Oppenheim and Lim did in 1981: what comes back is the picture the phases came from. Two pictures, a slider between them for the sizes and one for the phases, and why the edges of things live in the phases.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-big-product",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "A product of a million digits",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Multiplying two numbers as at school takes a step for every pair of digits. Schönhage and Strassen saw in 1971 that the digits of a product are what a transform turns into a plain multiplication, and in 2019 Harvey and van der Hoeven reached the time everybody had expected. Two numbers of a million digits multiplied on the page, checked against the slow way on a part, and the size where the rounding of `float64` gives a wrong digit.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-name-that-tune",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Name that tune",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A telephone hears a few seconds of a song in a noisy room and names it. Wang's paper of 2003 says how: keep only the peaks of the spectrogram, a constellation, and look for pairs of stars the same distance apart. A few tunes made on the page, one played under noise and from the middle, and the moment the right one stands out. It follows A sound as a picture.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-stir-it",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Stir it",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Jos Stam's solver of 2001 moves a fluid on a square whose edges meet, and fits on a page of C, because on such a square a transform turns the hard step into a division. The same with nimarray's transforms: ink on the page, stirred with a finger. What the transform spares, and what it costs in a browser.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-map-of-the-posts",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "A map of these posts",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Deerwester, Dumais and others showed in 1990 that a singular value decomposition of a table of words by documents puts texts about the same thing near each other, even when they share few words. The devlog itself as the table: a map of its posts on the page, a word typed by the reader and the posts nearest to it, and the posts the map puts in the wrong place.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-random-tables",
+       "needs": [
+        "linalg-eig"
+       ],
+       "kind": "side",
+       "title": "What random tables have in common",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Fill a symmetric table with random numbers and its eigenvalues pile up in a half circle, as Wigner found in the 1950s looking for the levels of heavy nuclei; fill any table and they fill a disc, as Ginibre found in 1965. Press a button for another table and watch the same picture come back, for dice, for coins, for bell curves.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-shadows",
+       "needs": [
+        "linalg-solve"
+       ],
+       "kind": "side",
+       "title": "A picture from its shadows",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A scanner sees only sums along lines, and the picture is what solves them all. Kaczmarz's method of 1937 takes one line at a time and moves the picture just enough to agree with it; the first scanner of Hounsfield used a relative of it. A drawing, its shadows from a few angles, and the picture coming back line by line; how many angles are enough, and what a missing angle does.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-cut-in-two",
+       "needs": [
+        "linalg-factor"
+       ],
+       "kind": "side",
+       "title": "Where to cut a network",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Fiedler showed in 1973 that the second smallest eigenvalue of a table made from a network says how well it holds together, and its eigenvector says where to cut; Hall had drawn networks with such vectors in 1970. A network the reader can change, laid out by two eigenvectors and cut by one. It sits beside Graphs in a matrix.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-follow-the-finger",
+       "needs": [
+        "linalg-solve"
+       ],
+       "kind": "side",
+       "title": "Follow the finger",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Kalman's filter of 1960 mixes what a model expects with what an instrument says, each weighed by how much it is trusted; Stanley Schmidt at NASA Ames turned it into the navigation of Apollo. A finger moves on the page, the page sees it through noise and now and then not at all, and the filter follows. The two dials, trust in the model and trust in the instrument, are the reader's.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-overshoot",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "The overshoot that never goes away",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Add waves to make a step, and beside the step the sum goes too far, by about a tenth of the jump, however many waves are added. Wilbraham saw it in 1848, Gibbs explained it in a letter of 1899, and it carries his name. A slider for the number of waves, the overshoot measured, and where it shows in a JPEG and in a sound.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-steady-hand",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "A steady hand, afterwards",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A photograph taken with a shaking hand is the sharp one, smeared by the path of the hand. Dividing by the smear in the transform gives the sharp one back, and a little noise ruins it, unless the division is held back where the smear left nothing, as Wiener's filter does. A slider for the noise and one for the caution.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-mountains",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Mountains from noise",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. Give every wave of a random picture a size that falls with its pitch, and the picture is a landscape; how fast the sizes fall is how rough it is. Voss made his fractal forgeries this way in the 1980s. A slider for the roughness, a sea level, and the same in one dimension, played as a sound: white, pink and brown noise.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-inside-a-scanner",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "What a magnet scanner measures",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A magnetic resonance scanner does not measure a picture. It measures its transform, a point at a time, and the picture is one inverse transform away. Measure only the middle and the picture is soft; only the edge, and it is an outline; every second line, and it folds over itself. The reader chooses what is measured.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-stripes-away",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Stripes away",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. A scan of a printed photograph has the dots of the print, and a picture taken through a fence has the fence. A regular pattern is a few bright points in the transform: the reader taps them away and the pattern is gone, with a little of the picture.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-gauss-and-the-fft",
+       "needs": [
+        "fft"
+       ],
+       "kind": "side",
+       "title": "Gauss had it in 1805",
+       "what": "Proposed by What linear algebra and Fourier transforms are for. The fast transform is known from Cooley and Tukey's paper of 1965. Heideman, Johnson and Burrus found it in a text Gauss wrote about 1805, to follow the asteroids Pallas and Juno, printed only after his death and in Latin. What Gauss did, on his own numbers, what the others between him and 1965 did, and why it was found so many times: a history, for the step that builds nimarray's own.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
       }
     ]
   }
