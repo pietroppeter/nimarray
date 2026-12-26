@@ -21,7 +21,7 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
   side times a vector, `X.T ∙ g`, is level with NumPy's on one thread, and a fit of scikit-learn's on nimarray takes about half the time. In a browser
   the same products of `float64` take about half the time. Every bit of every answer is as before (the post *A table times a vector*).
 - **The largest and the smallest of each short row** (`max(z, axis = 1)` with fewer than 32 numbers in a row) take a third of the time on C at ten numbers, and a ninth at two. In a browser `float32` and
-  whole numbers no longer fall behind `float64`: a product of two `float32` tables takes an eighth of the time, a sum of an `int32` array a twentieth. Every bit of every answer is as before (the post *Short rows*).
+  whole numbers no longer fall behind `float64`: a product of two `float32` tables takes an eighth of the time, a sum of an `int32` array a twentieth. Every bit of every answer is as before (the post *Short rows*, #277).
 - **A plain number in every function of two arrays** that the standard allows one: `remainder(x, 360)`, `add(1, x)`, `greater(x, 0.5)`, `logicalAnd(mask, true)`, `searchsorted(marks, 20)`,
   and any mix of bounds in `clip` (`clip(x, max = 2.5)`, `clip(x, 1, 2.5)`). An operator and its function accept the same things (the post *A plain number in every function*, #274).
 - **Systems of equations**: `solve`, `inv`, `det`, `slogdet` and `cholesky`, and a negative power in `matrixPower`. The names of the standard's linalg extension are now all
