@@ -1,7 +1,7 @@
 ---
 title: nimarray is renamed narry
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-26
 touches: what a user types
 look: Old posts are renamed too, because their code runs on every build and a reader copies it. The other way is to leave their words as they were, beside code that says narry.
@@ -11,6 +11,8 @@ look: Old posts are renamed too, because their code runs on every build and a re
 
 The library has been called nimarray since its first day. Pietro, on 26 December 2026, wanted something short and playful, with "n array" or parts of it, and thought of narry. In an old
 dialect of English *nary a* means "not a single one": nary a dependency, and nary a loop for you to write. It is also n and array, with n for Nim or for any number of dimensions.
+
+He said of the name that it was "really growing on me", and on the same day chose to rename now and to release later.
 
 Few people have installed the library, and it has not been announced. The change costs least now.
 
@@ -25,6 +27,7 @@ Few people have installed the library, and it has not been announced. The change
 
 ## Consequences
 
+- Until the next release narry is installed from its repository. Then Nim's package list gets the name, with nimarray as an alias of it, and the install lines of the site become short again.
 - A program written for 0.1 changes one word, in its imports and switches. The next release says so first.
 - GitHub does not redirect a site. The old pages need a page each that leads to the new ones (`redirects.py`, beside the program), in a repository of their own.
 - A measurement that takes the library from a commit before the rename runs from a checkout of that time.

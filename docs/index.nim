@@ -29,7 +29,7 @@ nbText: &"""
 Version {narryVersion} is the first to install:
 
 ```sh
-nimble install narry
+nimble install "https://github.com/pietroppeter/narry@#head"
 ```
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers

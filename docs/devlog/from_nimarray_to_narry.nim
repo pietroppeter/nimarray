@@ -77,6 +77,8 @@ nbText: &"""
 The last row is the surprise. A name does not stay a name: it becomes `import narry/draw`, `-d:narryStop`, `narry_backends`, `libnarry.a`, `NARRY_ABI`, and a function in C for each thing a backend can do.
 One file even got shorter: the codes in `narry.h` are written by a program that fills its lines, and three letters fewer in each code save two lines.
 
+narry has no release yet, so for now it is installed from its repository, as the [user guide](../../guide/) says. The releases up to 0.1.2 are still nimarray's.
+
 For a program that uses the library the change is one word, wherever it stands. There is no module with the old name that hands on to the new one: a few people have installed 0.1, and a second name would be with us for years.
 **An old switch is the one to watch**: `-d:nimarrayStop` is not an error, it is simply no longer read.
 

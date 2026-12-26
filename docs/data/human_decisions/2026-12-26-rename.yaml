@@ -1,0 +1,19 @@
+- at: 2026-12-26 07:32
+  phase: 4
+  about: posts
+  context: "The library was about to get a new name, and nobody had said what to write about it."
+  decision: "A short devlog post on the rename, with its jokes and references, and how many things it changed. What is released already matters less."
+  kind: steer
+  weight: own
+  toward: play
+  source: Tc8mH6vi8VuB7ddQXEUnHK
+- at: 2026-12-26 08:48
+  phase: 4
+  about: goal
+  context: "He had asked for something short and playful with n array in it, and thought of narry. The rename was ready as a draft, with a release 0.2.0 recommended beside it."
+  decision: "nimarray becomes narry now, and the release comes later."
+  kind: steer
+  weight: chose
+  toward: play
+  record: "0113"
+  source: Tc8mH6vi8VuB7ddQXEUnHK
