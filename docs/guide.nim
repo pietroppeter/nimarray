@@ -672,6 +672,32 @@ they answer, with numbers that mean nothing. NumPy does the same. When a table m
 
 These are plain Nim, the same on every backend and in a browser. The [Benchmark](../benchmark/#decompositions) has how long they take beside NumPy.
 
+## Fourier transforms
+
+A signal is a sum of waves, and `rfft` says how much of each. Here is a second of sound, two hundred numbers long: a wave that goes around 5 times, and one a third as strong
+that goes around 12 times. The size of an answer says how strong its wave is, and `rfftfreq` gives the pitch of each, in turns per second:
+"""
+
+example "fourier/two waves"
+
+say """
+`irfft` is the way back, and it needs the length of the signal when that is odd. Between the two, a program can change the waves: this takes away
+the fast one.
+"""
+
+example "fourier/back"
+
+say """
+The names are the standard's: `rfft` and `irfft` are for real signals, `fft` and `ifft` for complex ones (`fft` also takes a real one, and gives
+the mirrored half too). The signals are along the last axis, or `axis`; every other axis is many signals, transformed in one call:
+"""
+
+example "fourier/many"
+
+say """
+`fftn` and its siblings transform along several axes, such as the two of a picture, and `fftshift` puts pitch zero in the middle, the way such pictures are drawn. Any length is fast, a
+prime one too, though a product of 2, 3 and 5 is fastest: `n` fills a signal with zeros up to one. The last digits are not NumPy's; the distance is a few roundings of the largest number.
+
 ## What an array holds: dtypes
 
 Every item of an array has the same type, its dtype, and arithmetic happens in that type. A
@@ -1072,6 +1098,8 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `np.fill_diagonal(A, 0)`, `A.flat[::n + 1] += 0.1` | `diagonal(A)[_] = 0`, `diagonal(A) += 0.1`: the diagonal is written through |
 | `np.linalg.norm(v)`, `np.linalg.norm(A, 1)` | `vectorNorm(v)`, `matrixNorm(A, ord = 1)` |
 | `np.linalg.matrix_power(A, 3)` | `matrixPower(A, 3)` |
+| `np.fft.fft(x)`, `np.fft.rfft(x, n=512)` | `fft(x)`, `rfft(x, n = 512)` |
+| `np.fft.fftn(x, s=(8, 8), axes=(0, 1))` | `fftn(x, axes = [0, 1], s = [8, 8])` |
 | `np.linalg.solve(A, b)`, `np.linalg.inv(A)` | `solve(A, b)`, `inv(A)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
@@ -1106,7 +1134,6 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make
   95 in 100 of scikit-learn's.

@@ -118,6 +118,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `tools/reference_complex.py`, which `tools/reference.py` runs in a process of its own with some of
   the processor's instructions turned off: NumPy's complex product changes with the processor,
   and only without them it is the textbook formula, the same bits everywhere.
+- **A Fourier transform is compared as a whole** (decision 0103): every number of it is a sum of the whole signal, so `signal` in a case is how many
+  epsilons of the largest number of the answer each number may be away. 8 are allowed; NumPy and nimarray are each up to about 3 from the exact answer (`docs/devlog/data/fourier_transforms/accuracy.py`).
 - **Cases before code.** A step that builds a function first adds its cases to
   `tools/reference.py` and commits the files it writes, then writes the function against them.
   A function is done when difftest finds NumPy's values on the three targets; its row in
@@ -342,6 +344,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   which is the dtype and the backend of `like`. Inside a function, `like = x` for an array to compute with, `arange(n, backend(x))` for positions.
 - **On Nimony the last overload of a name has every argument's name**, or a list in brackets beside a named argument stops the compiler.
   `compat/lastnames.nim` says why. A new function with a list gets its lines in `tests/test_first_lines.nim`, with each argument by name.
+- **The Fourier transforms are plain Nim outside the backends too** (decision 0103): `src/nimarray/fourier.nim` takes the numbers out, `src/nimarray/waves.nim` works on rows of floats. A signal has the same bits
+  alone and among others (`tests/test_fourier.nim`), so a new loop there does the same arithmetic for one signal and for sixteen. After a change, run `docs/devlog/data/fourier_transforms/measure.sh` and `accuracy.py`.
+- **An optional list goes after the ones an overload already has.** On Nimony `fftn(x, axes = [0, 1])` stops the compiler when the last overload has another argument without a default before `axes`: so it is
+  `fftn(x, axes, s)`, not NumPy's `s, axes`.
 - **No forward declaration of a procedure that can fail**: on Nim 2 `canFail` is empty, a declaration
   without a body is taken to raise anything, and every user's `{.raises: ArrayError.}` stops
   compiling. The guide's whole program (`guide/nimony.nim`) catches it. Order the procedures instead.
@@ -697,6 +703,8 @@ src/nimarray/           the library; version.nim has the version
   linalg.nim            the linalg extension's sums and products: outer, cross, trace, matrixPower, the norms
   decompositions.nim    qr, eigh, svd, cholesky, the values alone, pinv and matrixRank, solve, inv, det and slogdet: plain Nim, for every backend
   factors.nim           the solvers under them, on one table (ported in part from LAPACK)
+  fourier.nim           the fft extension: plain Nim, for every backend
+  waves.nim             the transforms under it, on rows of floats: the passes, the chirp, the folding of a real signal
   schur.nim             the solver of eig: an almost triangular table, the QR walk, the vectors of a triangle
   systems.nim           systems of equations by halves: elimination with pivoting, triangles, Cholesky
   limits.nim            the limits of a dtype, resultType with arrays and numbers, the standard's inspection
@@ -717,6 +725,7 @@ tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScr
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
 tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
+tests/test_fourier.nim   the transforms: the definition, the way back, every length to 130, stacks, what fails
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test

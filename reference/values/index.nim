@@ -50,6 +50,10 @@ import equal_values
 import exp_values
 import expm1_values
 import eye_values
+import fft_values
+import fftfreq_values
+import fftn_values
+import fftshift_values
 import finfo_values
 import flip_values
 import floor_values
@@ -59,16 +63,23 @@ import full_like_values
 import getitem_values
 import greater_values
 import greater_equal_values
+import hfft_values
 import hypot_values
 import iadd_values
 import iadd_block_at_values
+import ifft_values
+import ifftn_values
+import ifftshift_values
 import ifloordiv_values
+import ihfft_values
 import iinfo_values
 import imag_values
 import imod_values
 import imul_values
 import index_array_values
 import ipow_values
+import irfft_values
+import irfftn_values
 import isdtype_values
 import isfinite_values
 import isin_values
@@ -128,6 +139,9 @@ import reshape_values
 import result_type_values
 import result_type_many_values
 import result_type_number_values
+import rfft_values
+import rfftfreq_values
+import rfftn_values
 import roll_values
 import round_values
 import searchsorted_values
@@ -223,6 +237,10 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("exp", expCases))
   result.add (("expm1", expm1Cases))
   result.add (("eye", eyeCases))
+  result.add (("fft", fftCases))
+  result.add (("fftfreq", fftfreqCases))
+  result.add (("fftn", fftnCases))
+  result.add (("fftshift", fftshiftCases))
   result.add (("finfo", finfoCases))
   result.add (("flip", flipCases))
   result.add (("floor", floorCases))
@@ -232,16 +250,23 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("getitem", getitemCases))
   result.add (("greater", greaterCases))
   result.add (("greater_equal", greaterEqualCases))
+  result.add (("hfft", hfftCases))
   result.add (("hypot", hypotCases))
   result.add (("iadd", iaddCases))
   result.add (("iadd_block_at", iaddBlockAtCases))
+  result.add (("ifft", ifftCases))
+  result.add (("ifftn", ifftnCases))
+  result.add (("ifftshift", ifftshiftCases))
   result.add (("ifloordiv", ifloordivCases))
+  result.add (("ihfft", ihfftCases))
   result.add (("iinfo", iinfoCases))
   result.add (("imag", imagCases))
   result.add (("imod", imodCases))
   result.add (("imul", imulCases))
   result.add (("index_array", indexArrayCases))
   result.add (("ipow", ipowCases))
+  result.add (("irfft", irfftCases))
+  result.add (("irfftn", irfftnCases))
   result.add (("isdtype", isdtypeCases))
   result.add (("isfinite", isfiniteCases))
   result.add (("isin", isinCases))
@@ -301,6 +326,9 @@ proc referenceValues*(): seq[(string, string)] =
   result.add (("result_type", resultTypeCases))
   result.add (("result_type_many", resultTypeManyCases))
   result.add (("result_type_number", resultTypeNumberCases))
+  result.add (("rfft", rfftCases))
+  result.add (("rfftfreq", rfftfreqCases))
+  result.add (("rfftn", rfftnCases))
   result.add (("roll", rollCases))
   result.add (("round", roundCases))
   result.add (("searchsorted", searchsortedCases))

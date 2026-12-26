@@ -67,6 +67,8 @@ const toKnow = """
 - Decompositions: `svd(x).U`, `.S`, `.Vh`, `eigh(x).eigenvalues`, `.eigenvectors`, `qr(x).Q`, `.R`, and `svdvals`,
   `eigvalsh`, `pinv`, `matrixRank`; `eig` and `eigvals`, for any square table, always give complex numbers, in no order; `cholesky(x)`, lower unless `upper = true`. A vector may point either way, as in NumPy: compare what the parts give
   back, or `abs`, never the vectors with NumPy's.
+- Fourier transforms have no prefix: `fft`, `ifft`, `rfft`, `irfft`, `fftn`, `fftfreq`, `fftshift` and the others of the standard. `irfft(z, n = 7)` for an
+  odd length. `fftn(x, axes = [0, 1], s = [8, 8])`: `axes` comes before `s`, so name them. Compare with NumPy within a few epsilons of the largest number of the answer.
 - Systems of equations: `solve(A, b)` (not `inv(A) ∙ b`), `inv`, `det`, and `slogdet(x).sign`, `.logabsdet`. `b` with one axis is one right side; a
   table has one in each column. `solve` and `inv` raise for a table without an inverse, and `cholesky` for one that is not positive.
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
