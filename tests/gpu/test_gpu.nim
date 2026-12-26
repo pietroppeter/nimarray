@@ -205,7 +205,7 @@ proc products() {.canFail.} =
   let r = randomState(5)
   let pick = r.randint(0, 9, [120, 8])
   for turn in 0 ..< 120:
-    proc at(k: int): int {.canFail.} = int(toFloat(item(pick, [turn, k])))
+    template at(k: int): int = int(toFloat(item(pick, [turn, k])))
     let along = longs[at(0)]
     let dtype = [dtFloat32, dtInt32, dtUint32][at(1) mod 3]
     var a = @[sizes[at(2)], along]
