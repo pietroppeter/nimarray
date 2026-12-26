@@ -199,6 +199,8 @@ nbNote("""
 **Proposed in [decision 0115](../../decisions/#0115-a-backend-without-64-bits-makes-float32-when-no-dtype-is-asked-for):** on a backend without 64 bits, what nobody named is `float32`, and a whole number `int32`. Every other backend stays as it is. A dtype that a program names is never changed: `zeros(3, dtFloat64, bkGpu)` fails, and says why.
 
 The other way is to fail in both cases, so that nobody gets seven digits without having asked. It is stricter, and then a program that names no dtype does not run on a GPU without a change, which is what this phase is for.
+
+**Pietro's answer** (26 December 2026): yes, `float32` there. The record is accepted, and the post [A backend with no float64](../a-backend-with-no-float64/) carries it out.
 """, nkQuestion, "For Pietro")
 
 nbText: """

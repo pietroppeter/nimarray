@@ -1,0 +1,11 @@
+# What an array holds, on a backend with no numbers of 64 bits.
+- at: 2026-12-26 17:13
+  phase: 5
+  about: dtypes
+  context: "Most GPUs have no float64, and WebGPU has no number of 64 bits. An array made without naming a dtype is float64 everywhere else. The other option was that such a line fails until the program names float32. By then the recommended option was built, in a draft."
+  decision: "On such a backend it is float32, and whole numbers are int32. A dtype that is named never changes."
+  kind: design
+  weight: ok
+  asked: "Make zeros(3, bkGpu) float32 when no dtype is named?"
+  record: "0115"
+  source: SPkshyF2AHofkmqiZsZAxq

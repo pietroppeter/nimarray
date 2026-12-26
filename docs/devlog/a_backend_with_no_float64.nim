@@ -66,8 +66,10 @@ What came out:
 """
 
 nbNote("""
-What `zeros(3)` answers there is [decision 0115](../../decisions/#0115-a-backend-without-64-bits-makes-float32-when-no-dtype-is-asked-for), which is proposed and waits for Pietro. This post is that proposal, built, so that it can be judged
-by what it does. The other way, that such a line fails until the program writes `dtFloat32`, needs one procedure to answer differently (`fitted`, below).
+What should `zeros(3)` answer there? It can be `float32`, the most the backend has, or it can fail until the program writes `dtFloat32`, so that nobody gets fewer digits without having asked. The second needs one procedure to answer
+differently (`fitted`, below).
+
+**Pietro's answer** (26 December 2026): yes, `float32` there. [Decision 0115](../../decisions/#0115-a-backend-without-64-bits-makes-float32-when-no-dtype-is-asked-for) is accepted, and this post is how it works.
 """, nkQuestion, "For Pietro")
 
 nbText: """
