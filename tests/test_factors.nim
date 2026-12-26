@@ -117,7 +117,7 @@ proc testRefusals(backend: Backend) {.raises: ArrayError.} =
 
 for backend in Backend:
   let n = testDecompositions(backend)
-  assert n == 145
+  assert n == 152
   try:
     assert testSingleAnswers(backend) == 44
     testRefusals(backend)

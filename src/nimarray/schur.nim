@@ -1,5 +1,6 @@
 ## Internal: the eigenvalues and eigenvectors of any square table, in plain Nim, for `eig` and `eigvals`. A table that is not symmetric can turn as
-## well as stretch, so everything here is in complex numbers, also for a real table. Three steps: mirrors make the table almost a triangle (one
+## well as stretch, so everything here is in complex numbers, also for a real table. Four steps: the table is balanced
+## (its numbers brought to about one size); mirrors make it almost a triangle (one
 ## diagonal is left under the main one: a Hessenberg table); small turns walk that diagonal away, with a shift that makes the last number go first
 ## (the QR walk, with Wilkinson's shift); and the vectors of the triangle that is left are found from the bottom up, and turned back.
 ##
@@ -48,6 +49,115 @@ proc squareRoot(re, im: float; outRe, outIm: var float) =
     else:
       outRe = abs(im) / (2.0 * s)
       outIm = if im < 0.0: -s else: s
+
+const farthest = 2.582249878086909e120       # 2 to the 400: no number is multiplied by more, so nothing overflows on the way back
+
+proc lengthOf(g: Row[float]; start, step, count: int): float =
+  ## The square root of the sum of the squares of `count` complex numbers, `step` apart. Divided by the largest first: a square of 1e-170 is nothing.
+  var top = 0.0
+  var i = 0
+  while i < count:
+    let at = 2 * (start + i * step)
+    top = max(top, max(abs(g[at]), abs(g[at + 1])))
+    i = i + 1
+  result = 0.0
+  if top > 0.0:
+    i = 0
+    while i < count:
+      let at = 2 * (start + i * step)
+      let p = g[at] / top
+      let r = g[at + 1] / top
+      result = result + p * p + r * r
+      i = i + 1
+    result = top * sqrt(result)
+
+proc balance(a: var Grid; order: var seq[int]; by: var seq[float]) =
+  ## The same eigenvalues in a table that is easier to walk. First the values that can be read off are put in the corners: a row with nothing beside its
+  ## diagonal goes to the bottom, a column with nothing beside it to the left. Then, for what is left, column `i` is multiplied by a power of two and row `i` divided by it, until the two are
+  ## about as long. A power of two costs no digit. Without this a table with numbers of very different size loses the small ones,
+  ## and with them eigenvalues (the post *Eigenvalues that were lost*).
+  ##
+  ## The method is Osborne's and Parlett and Reinsch's, as LAPACK's `zgebal` does it, written from its description. The lengths count the number on the diagonal too, as James, Langou
+  ## and Lowery say (arXiv 1401.5766): without it a table that needs nothing is pulled apart, and its vectors are spoilt.
+  ##
+  ## Place `k` of the table that comes out was `order[k]`, and an eigenvector's number there is to be multiplied by `by[k]`.
+  let n = a.rows
+  let g = rowToWrite(a.at)
+  order = @[]
+  by = @[]
+  var i = 0
+  while i < n:
+    order.add i
+    by.add 1.0
+    i = i + 1
+  var low = 0
+  var high = n - 1
+  var corner = 0            # 0: rows for the bottom, 1: columns for the left, 2: done
+  while corner < 2 and low < high:
+    var found = -1
+    i = high
+    while i >= low and found < 0:
+      var alone = true
+      var j = low
+      while j <= high and alone:
+        let at = if corner == 0: 2 * (i * n + j) else: 2 * (j * n + i)
+        if j != i and (g[at] != 0.0 or g[at + 1] != 0.0): alone = false
+        j = j + 1
+      if alone: found = i
+      i = i - 1
+    if found < 0:
+      corner = corner + 1
+    else:
+      let to = if corner == 0: high else: low
+      if found != to:
+        swap(order[found], order[to])
+        var k = 0
+        while k < 2 * n:
+          let x = g[2 * found * n + k]
+          g[2 * found * n + k] = g[2 * to * n + k]
+          g[2 * to * n + k] = x
+          k = k + 1
+        k = 0
+        while k < n:
+          var part = 0
+          while part < 2:
+            let x = g[2 * (k * n + found) + part]
+            g[2 * (k * n + found) + part] = g[2 * (k * n + to) + part]
+            g[2 * (k * n + to) + part] = x
+            part = part + 1
+          k = k + 1
+      if corner == 0: high = high - 1
+      else: low = low + 1
+  var moved = low < high
+  while moved:
+    moved = false
+    i = low
+    while i <= high:
+      var column = lengthOf(g, low * n + i, n, high - low + 1)
+      var row = lengthOf(g, i * n + low, 1, high - low + 1)
+      let before = column + row
+      var f = 1.0
+      if column > 0.0 and row > 0.0:
+        while column < row * 0.5 and by[i] * f < farthest:
+          column = column * 2.0
+          row = row * 0.5
+          f = f * 2.0
+        while column * 0.5 >= row and by[i] * f > 1.0 / farthest:
+          column = column * 0.5
+          row = row * 2.0
+          f = f * 0.5
+      if f != 1.0 and column + row < 0.95 * before:
+        moved = true
+        by[i] = by[i] * f
+        var k = 0
+        while k < n:
+          if k != i:
+            g[2 * (k * n + i)] = g[2 * (k * n + i)] * f
+            g[2 * (k * n + i) + 1] = g[2 * (k * n + i) + 1] * f
+            g[2 * (i * n + k)] = g[2 * (i * n + k)] / f
+            g[2 * (i * n + k) + 1] = g[2 * (i * n + k) + 1] / f
+          k = k + 1
+      i = i + 1
 
 proc almostTriangle(a: var Grid; q: var Grid; vectors: bool) =
   ## Mirrors from both sides empty each column under the first diagonal below the main one. `q` collects them: the table that came in
@@ -152,22 +262,42 @@ proc almostTriangle(a: var Grid; q: var Grid; vectors: bool) =
 
 proc size1(g: Row[float]; at: int): float {.inline.} = abs(g[at]) + abs(g[at + 1])
 
-proc walkToTriangle(a: var Grid; q: var Grid; vectors: bool) {.canFail.} =
+proc pieces(a: Grid): seq[float] =
+  ## For each place on the diagonal of an almost triangular table, how large the piece it is in is: the square root of the sum of its squares. Where the number under
+  ## the diagonal is zero the table falls apart into pieces that know nothing of each other's size, and a rounding of a large one is not a rounding of a small one.
+  let n = a.rows
+  let g = rowOf(a.at)
+  result = @[]
+  var first = 0
+  while first < n:
+    var last = first
+    while last < n - 1 and (g[2 * ((last + 1) * n + last)] != 0.0 or g[2 * ((last + 1) * n + last) + 1] != 0.0): last = last + 1
+    var sum = 0.0
+    var i = first
+    while i <= last:
+      var j = first
+      while j <= last:
+        let at = 2 * (i * n + j)
+        sum = sum + g[at] * g[at] + g[at + 1] * g[at + 1]
+        j = j + 1
+      i = i + 1
+    i = first
+    while i <= last:
+      result.add sqrt(sum)
+      i = i + 1
+    first = last + 1
+
+proc walkToTriangle(a: var Grid; q: var Grid; sizes: seq[float]; vectors: bool) {.canFail.} =
   ## The QR walk on an almost triangular table. Each sweep takes a shift away from the diagonal, turns the rows so that the diagonal below
   ## the main one is zero, turns the columns the same way, and puts the shift back. The shift is the eigenvalue of the last two rows that is nearest to the last
   ## number, which makes the last number under the diagonal go to nothing fast; then the table is one row shorter. Without `vectors`
-  ## only the part still walked is turned.
+  ## only the part still walked is turned. `sizes` are from `pieces`.
   let n = a.rows
   let g = rowToWrite(a.at)
   let z = rowToWrite(q.at)
   var turns: seq[float] = @[]
   hand(turns, unwritten[float](4 * n + 4))
   let t = rowToWrite(turns)
-  var whole = 0.0
-  var k = 0
-  while k < n * n:
-    whole = whole + size1(g, 2 * k)
-    k = k + 1
   var last = n - 1
   var sweeps = 0
   while last >= 0:
@@ -175,7 +305,7 @@ proc walkToTriangle(a: var Grid; q: var Grid; vectors: bool) {.canFail.} =
     var first = last
     while first > 0:
       var near = size1(g, 2 * ((first - 1) * n + first - 1)) + size1(g, 2 * (first * n + first))
-      if near == 0.0: near = whole
+      if near == 0.0: near = sizes[first]
       if size1(g, 2 * (first * n + first - 1)) <= eps * near:
         g[2 * (first * n + first - 1)] = 0.0
         g[2 * (first * n + first - 1) + 1] = 0.0
@@ -297,9 +427,9 @@ proc walkToTriangle(a: var Grid; q: var Grid; vectors: bool) {.canFail.} =
         g[2 * (i * n + i) + 1] = g[2 * (i * n + i) + 1] + shiftIm
         i = i + 1
 
-proc vectorsOf(a: Grid; q: Grid): Grid =
+proc vectorsOf(a: Grid; q: Grid; order: seq[int]; by: seq[float]): Grid =
   ## The eigenvectors, one in each column, of the table whose triangle is `a` and whose turns are `q`. The vector of a triangle for the value at place
-  ## `k` is found from place `k` up, one number at a time; `q` turns it back. Each has length one, and its largest number is real and above zero.
+  ## `k` is found from place `k` up, one number at a time; `q` turns it back, and `order` and `by` undo `balance`. Each has length one, and its largest number is real and above zero.
   let n = a.rows
   hand(result, newGrid(n, n, 2))
   let g = rowOf(a.at)
@@ -366,11 +496,13 @@ proc vectorsOf(a: Grid; q: Grid): Grid =
         sumRe = sumRe + (pRe * x[2 * j] - pIm * x[2 * j + 1])
         sumIm = sumIm + (pRe * x[2 * j + 1] + pIm * x[2 * j])
         j = j + 1
-      y[2 * row] = sumRe
-      y[2 * row + 1] = sumIm
+      sumRe = sumRe * by[row]
+      sumIm = sumIm * by[row]
+      y[2 * order[row]] = sumRe
+      y[2 * order[row] + 1] = sumIm
       if abs(sumRe) + abs(sumIm) > top:
         top = abs(sumRe) + abs(sumIm)
-        topAt = row
+        topAt = order[row]
       row = row + 1
     if top > 0.0:
       var length = 0.0
@@ -394,8 +526,9 @@ proc vectorsOf(a: Grid; q: Grid): Grid =
         row = row + 1
     k = k + 1
 
-proc eigOf*(a: Grid; vectors: bool; values: var seq[float]; v: var Grid) {.canFail.} =
+proc eigOf*(a: Grid; vectors: bool; values, sizes: var seq[float]; v: var Grid) {.canFail.} =
   ## The eigenvalues of a square table, as pairs of floats in the order the walk leaves them, and, when asked, the eigenvectors in the columns of `v`.
+  ## `sizes` says for each value how large the part of the table is that it was found in: its error is a few roundings of that.
   let n = a.rows
   var left = Grid(rows: 0, cols: 0, w: 2, at: @[])
   hand(left.at, inComplex(a).at)
@@ -410,8 +543,12 @@ proc eigOf*(a: Grid; vectors: bool; values: var seq[float]; v: var Grid) {.canFa
   while k < n:
     turned[2 * (k * n + k)] = 1.0
     k = k + 1
+  var order: seq[int] = @[]
+  var by: seq[float] = @[]
+  balance(left, order, by)
   almostTriangle(left, q, vectors)
-  walkToTriangle(left, q, vectors)
+  sizes = pieces(left)
+  walkToTriangle(left, q, sizes, vectors)
   values = @[]
   let g = rowOf(left.at)
   k = 0
@@ -420,7 +557,7 @@ proc eigOf*(a: Grid; vectors: bool; values: var seq[float]; v: var Grid) {.canFa
     values.add g[2 * (k * n + k) + 1]
     k = k + 1
   if vectors:
-    let found = vectorsOf(left, q)
+    let found = vectorsOf(left, q, order, by)
     v.rows = n
     v.cols = n
     v.w = 2
