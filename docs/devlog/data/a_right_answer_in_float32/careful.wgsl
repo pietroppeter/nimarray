@@ -49,28 +49,29 @@ fn wide(a: u32, b: u32) -> vec2u {
 
 // ---- Division and square root, to the last bit
 
-// the float32 nearest to q / 2^24 * 2^e, for q of 25 bits; `more` says that something was left out
-fn packed(q0: u32, more0: bool, e: i32, sign: u32) -> f32 {
+// the bits of the float32 nearest to q / 2^24 * 2^e, for q of 25 bits; `more` says that something was left out. The answer stays a whole
+// number until the last moment: as a float32, on DirectX a zero lost its sign on the way
+fn packed(q0: u32, more0: bool, e: i32, sign: u32) -> u32 {
   var q = q0; var more = more0; var biased = e + 127;
-  if (biased > 254) { return num(infinite | sign); }
+  if (biased > 254) { return infinite | sign; }
   if (biased < 1) {
     let extra = u32(1 - biased);
-    if (extra > 25u) { return num(sign); }
+    if (extra > 25u) { return sign; }
     more = more || (q & ((1u << extra) - 1u)) != 0u;
     q = q >> extra;
     biased = 1;
     let m = (q >> 1u) + select(0u, 1u, (q & 1u) == 1u && (more || (q & 2u) != 0u));
-    return num(m | sign);
+    return m | sign;
   }
   let m = (q >> 1u) + select(0u, 1u, (q & 1u) == 1u && (more || (q & 2u) != 0u));
-  return num(((u32(biased - 1) << 23u) + m) | sign);
+  return ((u32(biased - 1) << 23u) + m) | sign;
 }
 
-fn c_divide(a: f32, b: f32) -> f32 {
+fn divided(a: f32, b: f32) -> u32 {
   let sign = (bits(a) ^ bits(b)) & 0x80000000u;
-  if (is_nan(a) || is_nan(b) || (is_inf(a) && is_inf(b)) || (is_zero(a) && is_zero(b))) { return nan(); }
-  if (is_inf(a) || is_zero(b)) { return num(infinite | sign); }
-  if (is_inf(b) || is_zero(a)) { return num(sign); }
+  if (is_nan(a) || is_nan(b) || (is_inf(a) && is_inf(b)) || (is_zero(a) && is_zero(b))) { return not_a_number; }
+  if (is_inf(a) || is_zero(b)) { return infinite | sign; }
+  if (is_inf(b) || is_zero(a)) { return sign; }
   let x = whole(a); let y = whole(b);
   let less = x.m < y.m;
   let shift = select(24u, 25u, less);
@@ -82,6 +83,7 @@ fn c_divide(a: f32, b: f32) -> f32 {
   for (var i = 0; i < 16 && left >= d; i++) { q += 1u; left -= d; }
   return packed(q, left != 0, x.e - y.e - select(0, 1, less), sign);
 }
+fn c_divide(a: f32, b: f32) -> f32 { return num(divided(a, b)); }
 
 fn c_sqrt(x: f32) -> f32 {
   if (is_nan(x) || is_zero(x)) { return x; }
@@ -95,7 +97,7 @@ fn c_sqrt(x: f32) -> f32 {
   var left = i32((m << 24u) - q * q);
   for (var i = 0; i < 16 && left < 0; i++) { q -= 1u; left += i32(2u * q + 1u); }
   for (var i = 0; i < 16 && left > i32(2u * q); i++) { left -= i32(2u * q + 1u); q += 1u; }
-  return packed(q, left != 0, e / 2 + 12, 0u);
+  return num(packed(q, left != 0, e / 2 + 12, 0u));
 }
 
 // ---- Exponentials
@@ -336,9 +338,10 @@ fn c_asinh(x: f32) -> f32 {
   if (size_bits(x) >= 0x7f800000u || size_bits(x) < 0x39000000u) { return x; }
   let a = size(x);
   if (a < 0.5) { let z = x * x; return x + x * z * (-0.166666666 + z * (0.0749999145 + z * (-0.0446398159 + z * (0.0303302549 + z * (-0.0218948134 + z * (0.0148492582 - z * 0.0065890406)))))); }
-  var y = 0.0;
-  if (a > 4096.0) { y = log_up(a, 1.0); }
-  else { y = c_log1p(a + a * a / (1.0 + sqrt(1.0 + a * a))); }
+  // above 4096 it is the logarithm of 2a: that of a, and of 2
+  let far = a > 4096.0;
+  let b = select(a, 1.0, far);
+  let y = c_log1p(select(b + b * b / (1.0 + sqrt(1.0 + b * b)), a - 1.0, far)) + select(0.0, 0.693147181, far);
   return select(y, -y, x < 0.0);
 }
 fn c_acosh(x: f32) -> f32 {
@@ -465,38 +468,39 @@ fn left_over(x: Whole, y: Whole) -> u32 {
   for (var i = 0; i < 40 && d > 0; i++) { let s = min(d, 8); r = (r << u32(s)) % y.m; d -= s; }
   return r;
 }
-fn c_remainder(a: f32, b: f32) -> f32 {
-  if (is_nan(a) || is_nan(b) || is_inf(a) || is_zero(b)) { return nan(); }
-  if (is_inf(b)) { if (is_zero(a)) { return sign_of(0.0, b); } if (minus(a) == minus(b)) { return a; } return b; }
-  if (size_bits(a) < size_bits(b)) {
-    if (is_zero(a)) { return sign_of(0.0, b); }
-    return select(a, a + b, minus(a) != minus(b));
-  }
+fn remains(a: f32, b: f32) -> u32 {                  // its bits
+  let zero = bits(b) & 0x80000000u;                  // Python's remainder has the sign of b
+  if (is_nan(a) || is_nan(b) || is_inf(a) || is_zero(b)) { return not_a_number; }
+  if (is_zero(a)) { return zero; }
+  if (is_inf(b)) { return select(bits(b), bits(a), minus(a) == minus(b)); }
+  if (size_bits(a) < size_bits(b)) { return select(bits(a), bits(a + b), minus(a) != minus(b)); }
   let y = whole(b);
   var r = left_over(whole(a), y);
-  if (r == 0u) { return sign_of(0.0, b); }
-  if (minus(a) != minus(b)) { r = y.m - r; }          // Python's remainder has the sign of b
+  if (r == 0u) { return zero; }
+  if (minus(a) != minus(b)) { r = y.m - r; }
   let z = countLeadingZeros(r) - 7u;                 // 25 bits, for `packed`
-  return packed(r << z, false, y.e + 24 - i32(z), bits(b) & 0x80000000u);
+  return packed(r << z, false, y.e + 24 - i32(z), zero);
 }
-fn c_floor_divide(a: f32, b: f32) -> f32 {
-  if (is_nan(a) || is_nan(b) || (is_inf(a) && is_inf(b)) || (is_zero(a) && is_zero(b))) { return nan(); }
-  if (is_zero(b)) { return num(infinite | ((bits(a) ^ bits(b)) & 0x80000000u)); }
-  if (is_inf(a)) { return nan(); }
-  let q = c_divide(a, b);
-  if (is_inf(q)) { return q; }
+fn c_remainder(a: f32, b: f32) -> f32 { return num(remains(a, b)); }
+
+fn whole_part(a: f32, b: f32) -> u32 {                // of a / b, its bits
+  if (is_inf(a) && !is_zero(b)) { return not_a_number; }
+  let q = divided(a, b);
+  let part = q & 0x7fffffffu;
+  if (part >= 0x7f800000u) { return q; }
+  let below = (q >> 31u) == 1u;
+  if (part < 0x00800000u) { return select(q & 0x80000000u, 0xbf800000u, below && !is_zero(a)); }
   // the nearest whole number, one less when the division was rounded up to it
-  let f = floor(q);
-  if (size_bits(q) < 0x00800000u) { return select(sign_of(0.0, q), -1.0, minus(q) && !is_zero(a)); }
-  if (f == q && size(q) < 16777216.0) {
+  let f = floor(num(q));
+  if (part < 0x4b800000u && f == num(q)) {
     let y = whole(b);
     let r = left_over(whole(a), y);
     let up_to = r + r > y.m;
-    if (minus(q)) { if (r != 0u && !up_to) { return f - 1.0; } }
-    else if (up_to) { return f - 1.0; }
+    if ((below && r != 0u && !up_to) || (!below && up_to)) { return bits(f - 1.0); }
   }
-  return f;
+  return bits(f);
 }
+fn c_floor_divide(a: f32, b: f32) -> f32 { return num(whole_part(a, b)); }
 fn c_nextafter(x: f32, y: f32) -> f32 {
   if (is_nan(x) || is_nan(y)) { return nan(); }
   if (bits(x) == bits(y) || (is_zero(x) && is_zero(y))) { return y; }
