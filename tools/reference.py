@@ -1505,6 +1505,29 @@ def build_operators(c: Cases):
                 c.add(f, f"number/{dt}/3-array", {"x1": 3, "x2": x})
             c.add(f, f"number/{dt}/array-0.5", {"x1": x, "x2": 0.5})
             c.add(f, f"number/{dt}/0.5-array", {"x1": 0.5, "x2": x})
+    # the same in every function of two arrays that takes a number, whatever its operator is
+    for dt in REAL:
+        x = shaped(f"number/{dt}", dt, (2, 3))
+        if dt == "bool":
+            for v in [True, False]:
+                for f in ["logical_and", "logical_or", "logical_xor", "bitwise_and", "bitwise_or", "bitwise_xor", "equal", "not_equal"]:
+                    c.add(f, f"number/bool/array-{v}", {"x1": x, "x2": v})
+                    c.add(f, f"number/bool/{v}-array", {"x1": v, "x2": x})
+            continue
+        for v in [0.5, 7]:
+            for f in ["floor_divide", "remainder"]:
+                c.add(f, f"number/{dt}/array-{v}-function", {"x1": x, "x2": v})
+                c.add(f, f"number/{dt}/{v}-array-function", {"x1": v, "x2": np.where(x == 0, 1, x).astype(dt)})
+        base = np.sort(x.ravel(), stable=True)
+        for v in [3, 0.5, float(base[2]) if dt.startswith("float") else int(base[2])]:
+            for side in ["left", "right"]:
+                c.add("searchsorted", f"number/{dt}/{v}-{side}", {"x1": base, "x2": v, "=side": side})
+            c.add("searchsorted", f"number/{dt}/{v}-sorter", {"x1": x.ravel(), "x2": v, "=sorter": np.argsort(x.ravel(), stable=True)})
+        lows, highs = shaped(f"clip/{dt}/lo", dt, (3,)), shaped(f"clip/{dt}/hi", "float32", (3,))
+        for label, lo, hi in [("0.5-7", 0.5, 7), ("2-7.5", 2, 7.5), ("0.5-none", 0.5, None), ("none-7.5", None, 7.5),
+                              ("array-7", lows, 7), ("array-7.5", lows, 7.5), ("array-none", lows, None),
+                              ("2-array", 2, highs), ("0.5-array", 0.5, highs), ("none-array", None, highs)]:
+            c.add_call("clip", f"{dt}/number-{label}", {"x": x, "min": lo, "max": hi}, np.clip(x, lo, hi))
     for dt in ["int8", "uint8", "int16", "uint16"]:
         x = shaped(f"number/{dt}", dt, (2, 3))
         for f in ["equal", "less", "greater_equal"]:

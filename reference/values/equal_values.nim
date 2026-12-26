@@ -514,6 +514,26 @@ tol 0
 arg x1 float 3fe0000000000000
 in x2 float64 2,3 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
 out bool 2,3 : 0 0 0 0 0 0
+case number/bool/array-True
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 bool 1
+out bool 2,3 : 0 0 1 0 1 0
+case number/bool/True-array
+tol 0
+arg x1 bool 1
+in x2 bool 2,3 : 0 0 1 0 1 0
+out bool 2,3 : 0 0 1 0 1 0
+case number/bool/array-False
+tol 0
+in x1 bool 2,3 : 0 0 1 0 1 0
+arg x2 bool 0
+out bool 2,3 : 1 1 0 1 0 1
+case number/bool/False-array
+tol 0
+arg x1 bool 0
+in x2 bool 2,3 : 0 0 1 0 1 0
+out bool 2,3 : 1 1 0 1 0 1
 case number/int8/array-70000
 tol 0
 in x1 int8 2,3 : 127 -128 4 -74 -66 -77

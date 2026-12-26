@@ -1,0 +1,21 @@
+# The numbers of sections and figures in a review's export, and where the review mode goes on Upstream debt.
+- at: 2026-12-26 07:33
+  phase: 4
+  about: posts
+  context: "Posts had just got numbered sections and figures. A review's export still named a section by its title only. Asked whether to add the number."
+  decision: "Yes, change the review mode so that an export names the number."
+  kind: design
+  weight: ok
+  toward: show
+  source: 1CJHoBR7it8CjBqze1uMqA
+- at: 2026-12-26 07:34
+  phase: 4
+  about: framework
+  context: "The review mode had just been moved from nimib to Operetta on the page Upstream debt."
+  decision: "Note it more for nimib: Operetta has the ask of a review mode, nimib owns its mechanics."
+  kind: steer
+  weight: own
+  toward: factory
+  corrects: "2026-12-26 06:57"
+  record: "0082"
+  source: FPqFipZwdXFewUaPduUAXe

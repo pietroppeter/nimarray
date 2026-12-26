@@ -5,6 +5,6 @@
 ## numbers live is its backend, both values (decisions 0011 and 0015). This file and everything
 ## it imports compile on Nim 2.4, on Nimony and with `nim js` (decisions 0002 and 0008).
 
-import narry/[version, dtypes, complexnumbers, values, scalars, shapes, reshaping, ops, backend, functions, linalg, decompositions, fourier, limits, operators, brackets, random]
+import narry/[version, dtypes, complexnumbers, values, scalars, shapes, reshaping, ops, backend, functions, linalg, decompositions, fourier, limits, operators, withnumbers, brackets, random]
 import narry/compat/[failing, single, printing, inplace]
-export version, dtypes, complexnumbers, values, scalars, shapes, reshaping, ops, backend, functions, linalg, decompositions, fourier, limits, operators, brackets, random, failing, single, printing, inplace
+export version, dtypes, complexnumbers, values, scalars, shapes, reshaping, ops, backend, functions, linalg, decompositions, fourier, limits, operators, withnumbers, brackets, random, failing, single, printing, inplace

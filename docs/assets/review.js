@@ -56,6 +56,24 @@
     });
     return found;
   }
+  // the number a numbered page shows at a heading (2, or 2.1), counted as its style counts it;
+  // '' on a page without numbers. Asked when exporting, so an older comment gets it too.
+  function sectionNumber(id) {
+    var section = 0, part = 0, number = '';
+    if (!id) return number;
+    root.querySelectorAll('h2.numbered, h3.numbered').forEach(function (h) {
+      if (number) return;
+      if (h.tagName === 'H2') { section += 1; part = 0; } else part += 1;
+      if (h.id === id) number = part ? section + '.' + part : String(section);
+    });
+    return number;
+  }
+  // the number of the figure a selection is in ('3' for #figure-3), or ''
+  function figureOf(node) {
+    var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    var fig = el && el.closest ? el.closest('[id^="figure-"]') : null;
+    return fig ? fig.id.slice(7) : '';
+  }
   function describe(range) {
     var idx = textIndex();
     var s = pointToIndex(idx, range.startContainer, range.startOffset);
@@ -63,7 +81,8 @@
     var quote = idx.text.slice(s, e);
     if (!quote.trim()) return null;
     return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
-             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer) };
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer),
+             figure: figureOf(range.startContainer) };
   }
   function locate(note, idx) {
     // every place the quote is, scored by how much of its context matches; the best wins
@@ -139,7 +158,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
         return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
-                 section: n.section, text: n.text, replacement: n.replacement, at: n.at, images: n.images,
+                 section: n.section, figure: n.figure || '', text: n.text, replacement: n.replacement, at: n.at, images: n.images,
                  commit: n.commit || page.commit || '' };
       })));
       full = false;
@@ -433,6 +452,9 @@
       var where = !n.quote ? 'On the whole page'
                 : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
                 : 'At the top';
+      var number = n.quote && n.section ? sectionNumber(n.section.id) : '';
+      if (number) where += ', section ' + number;
+      if (n.quote && n.figure) where += ', figure ' + n.figure;
       out.push('## ' + (i + 1) + '. ' + where, '');
       if (n.from && n.from !== version) out.push('From page revision ' + n.from + (n.commit ? ' (commit ' + n.commit + ')' : '') + '.', '');
       if (n.quote) {

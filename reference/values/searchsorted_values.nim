@@ -544,4 +544,544 @@ in x1 float64 26 : 4004000000000000 8000000000000000 0000000000000000 7ff8000000
 in x2 float64 26 : fff0000000000000 bfffc484a1384b22 bff8000000000000 bff8000000000000 bff3ba98b3dd3de6 bff08c8d10e47ad6 bfdfb9feb03cc490 8000000000000000 0000000000000000 0000000000000000 8000000000000000 3f50624dd2f1a9fc 3fcbe40a32a05240 3fcd7f9ed7c01260 3fd7a8922e3dff18 3fdb1b56729e79c0 3fea556db6c350e0 3fef92c9428d0c94 3fefb59cd89eba3c 3ffc2c2d5860b9a2 4004000000000000 4004000000000000 401c000000000000 7ff0000000000000 7ff8000000000000 7ff8000000000000
 in sorter int64 26 : 7 17 16 4 12 22 14 20 1 2 8 9 11 15 21 25 19 18 24 23 0 6 13 5 3 10
 out int64 26 : 0 1 3 3 5 5 6 8 8 8 8 12 14 14 14 14 15 15 15 18 20 20 22 23 24 24
+case number/int8/3-left
+tol 0
+in x1 int8 6 : -128 -77 -74 -66 4 127
+arg x2 int 3
+arg side str left
+out int64 - : 4
+case number/int8/3-right
+tol 0
+in x1 int8 6 : -128 -77 -74 -66 4 127
+arg x2 int 3
+arg side str right
+out int64 - : 4
+case number/int8/3-sorter
+tol 0
+in x1 int8 6 : 127 -128 4 -74 -66 -77
+arg x2 int 3
+in sorter int64 6 : 1 5 3 4 2 0
+out int64 - : 4
+case number/int8/0.5-left
+tol 0
+in x1 int8 6 : -128 -77 -74 -66 4 127
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 4
+case number/int8/0.5-right
+tol 0
+in x1 int8 6 : -128 -77 -74 -66 4 127
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 4
+case number/int8/0.5-sorter
+tol 0
+in x1 int8 6 : 127 -128 4 -74 -66 -77
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 5 3 4 2 0
+out int64 - : 4
+case number/int8/-74-left
+tol 0
+in x1 int8 6 : -128 -77 -74 -66 4 127
+arg x2 int -74
+arg side str left
+out int64 - : 2
+case number/int8/-74-right
+tol 0
+in x1 int8 6 : -128 -77 -74 -66 4 127
+arg x2 int -74
+arg side str right
+out int64 - : 3
+case number/int8/-74-sorter
+tol 0
+in x1 int8 6 : 127 -128 4 -74 -66 -77
+arg x2 int -74
+in sorter int64 6 : 1 5 3 4 2 0
+out int64 - : 2
+case number/int16/3-left
+tol 0
+in x1 int16 6 : -32768 -44 17 91 93 32767
+arg x2 int 3
+arg side str left
+out int64 - : 2
+case number/int16/3-right
+tol 0
+in x1 int16 6 : -32768 -44 17 91 93 32767
+arg x2 int 3
+arg side str right
+out int64 - : 2
+case number/int16/3-sorter
+tol 0
+in x1 int16 6 : 32767 -32768 91 17 -44 93
+arg x2 int 3
+in sorter int64 6 : 1 4 3 2 5 0
+out int64 - : 2
+case number/int16/0.5-left
+tol 0
+in x1 int16 6 : -32768 -44 17 91 93 32767
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 2
+case number/int16/0.5-right
+tol 0
+in x1 int16 6 : -32768 -44 17 91 93 32767
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 2
+case number/int16/0.5-sorter
+tol 0
+in x1 int16 6 : 32767 -32768 91 17 -44 93
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 4 3 2 5 0
+out int64 - : 2
+case number/int16/17-left
+tol 0
+in x1 int16 6 : -32768 -44 17 91 93 32767
+arg x2 int 17
+arg side str left
+out int64 - : 2
+case number/int16/17-right
+tol 0
+in x1 int16 6 : -32768 -44 17 91 93 32767
+arg x2 int 17
+arg side str right
+out int64 - : 3
+case number/int16/17-sorter
+tol 0
+in x1 int16 6 : 32767 -32768 91 17 -44 93
+arg x2 int 17
+in sorter int64 6 : 1 4 3 2 5 0
+out int64 - : 2
+case number/int32/3-left
+tol 0
+in x1 int32 6 : -2147483648 -85 22 24 55 2147483647
+arg x2 int 3
+arg side str left
+out int64 - : 2
+case number/int32/3-right
+tol 0
+in x1 int32 6 : -2147483648 -85 22 24 55 2147483647
+arg x2 int 3
+arg side str right
+out int64 - : 2
+case number/int32/3-sorter
+tol 0
+in x1 int32 6 : 2147483647 -2147483648 24 55 22 -85
+arg x2 int 3
+in sorter int64 6 : 1 5 4 2 3 0
+out int64 - : 2
+case number/int32/0.5-left
+tol 0
+in x1 int32 6 : -2147483648 -85 22 24 55 2147483647
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 2
+case number/int32/0.5-right
+tol 0
+in x1 int32 6 : -2147483648 -85 22 24 55 2147483647
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 2
+case number/int32/0.5-sorter
+tol 0
+in x1 int32 6 : 2147483647 -2147483648 24 55 22 -85
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 5 4 2 3 0
+out int64 - : 2
+case number/int32/22-left
+tol 0
+in x1 int32 6 : -2147483648 -85 22 24 55 2147483647
+arg x2 int 22
+arg side str left
+out int64 - : 2
+case number/int32/22-right
+tol 0
+in x1 int32 6 : -2147483648 -85 22 24 55 2147483647
+arg x2 int 22
+arg side str right
+out int64 - : 3
+case number/int32/22-sorter
+tol 0
+in x1 int32 6 : 2147483647 -2147483648 24 55 22 -85
+arg x2 int 22
+in sorter int64 6 : 1 5 4 2 3 0
+out int64 - : 2
+case number/int64/3-left
+tol 0
+in x1 int64 6 : -9223372036854775808 -77 12 31 73 9223372036854775807
+arg x2 int 3
+arg side str left
+out int64 - : 2
+case number/int64/3-right
+tol 0
+in x1 int64 6 : -9223372036854775808 -77 12 31 73 9223372036854775807
+arg x2 int 3
+arg side str right
+out int64 - : 2
+case number/int64/3-sorter
+tol 0
+in x1 int64 6 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 int 3
+in sorter int64 6 : 1 2 3 5 4 0
+out int64 - : 2
+case number/int64/0.5-left
+tol 0
+in x1 int64 6 : -9223372036854775808 -77 12 31 73 9223372036854775807
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 2
+case number/int64/0.5-right
+tol 0
+in x1 int64 6 : -9223372036854775808 -77 12 31 73 9223372036854775807
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 2
+case number/int64/0.5-sorter
+tol 0
+in x1 int64 6 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 2 3 5 4 0
+out int64 - : 2
+case number/int64/12-left
+tol 0
+in x1 int64 6 : -9223372036854775808 -77 12 31 73 9223372036854775807
+arg x2 int 12
+arg side str left
+out int64 - : 2
+case number/int64/12-right
+tol 0
+in x1 int64 6 : -9223372036854775808 -77 12 31 73 9223372036854775807
+arg x2 int 12
+arg side str right
+out int64 - : 3
+case number/int64/12-sorter
+tol 0
+in x1 int64 6 : 9223372036854775807 -9223372036854775808 -77 12 73 31
+arg x2 int 12
+in sorter int64 6 : 1 2 3 5 4 0
+out int64 - : 2
+case number/uint8/3-left
+tol 0
+in x1 uint8 6 : 0 10 28 45 93 255
+arg x2 int 3
+arg side str left
+out int64 - : 1
+case number/uint8/3-right
+tol 0
+in x1 uint8 6 : 0 10 28 45 93 255
+arg x2 int 3
+arg side str right
+out int64 - : 1
+case number/uint8/3-sorter
+tol 0
+in x1 uint8 6 : 255 0 93 45 10 28
+arg x2 int 3
+in sorter int64 6 : 1 4 5 3 2 0
+out int64 - : 1
+case number/uint8/0.5-left
+tol 0
+in x1 uint8 6 : 0 10 28 45 93 255
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 1
+case number/uint8/0.5-right
+tol 0
+in x1 uint8 6 : 0 10 28 45 93 255
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 1
+case number/uint8/0.5-sorter
+tol 0
+in x1 uint8 6 : 255 0 93 45 10 28
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 4 5 3 2 0
+out int64 - : 1
+case number/uint8/28-left
+tol 0
+in x1 uint8 6 : 0 10 28 45 93 255
+arg x2 int 28
+arg side str left
+out int64 - : 2
+case number/uint8/28-right
+tol 0
+in x1 uint8 6 : 0 10 28 45 93 255
+arg x2 int 28
+arg side str right
+out int64 - : 3
+case number/uint8/28-sorter
+tol 0
+in x1 uint8 6 : 255 0 93 45 10 28
+arg x2 int 28
+in sorter int64 6 : 1 4 5 3 2 0
+out int64 - : 2
+case number/uint16/3-left
+tol 0
+in x1 uint16 6 : 0 2 11 59 63 65535
+arg x2 int 3
+arg side str left
+out int64 - : 2
+case number/uint16/3-right
+tol 0
+in x1 uint16 6 : 0 2 11 59 63 65535
+arg x2 int 3
+arg side str right
+out int64 - : 2
+case number/uint16/3-sorter
+tol 0
+in x1 uint16 6 : 65535 0 2 63 59 11
+arg x2 int 3
+in sorter int64 6 : 1 2 5 4 3 0
+out int64 - : 2
+case number/uint16/0.5-left
+tol 0
+in x1 uint16 6 : 0 2 11 59 63 65535
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 1
+case number/uint16/0.5-right
+tol 0
+in x1 uint16 6 : 0 2 11 59 63 65535
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 1
+case number/uint16/0.5-sorter
+tol 0
+in x1 uint16 6 : 65535 0 2 63 59 11
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 2 5 4 3 0
+out int64 - : 1
+case number/uint16/11-left
+tol 0
+in x1 uint16 6 : 0 2 11 59 63 65535
+arg x2 int 11
+arg side str left
+out int64 - : 2
+case number/uint16/11-right
+tol 0
+in x1 uint16 6 : 0 2 11 59 63 65535
+arg x2 int 11
+arg side str right
+out int64 - : 3
+case number/uint16/11-sorter
+tol 0
+in x1 uint16 6 : 65535 0 2 63 59 11
+arg x2 int 11
+in sorter int64 6 : 1 2 5 4 3 0
+out int64 - : 2
+case number/uint32/3-left
+tol 0
+in x1 uint32 6 : 0 10 57 76 82 4294967295
+arg x2 int 3
+arg side str left
+out int64 - : 1
+case number/uint32/3-right
+tol 0
+in x1 uint32 6 : 0 10 57 76 82 4294967295
+arg x2 int 3
+arg side str right
+out int64 - : 1
+case number/uint32/3-sorter
+tol 0
+in x1 uint32 6 : 4294967295 0 82 57 10 76
+arg x2 int 3
+in sorter int64 6 : 1 4 3 5 2 0
+out int64 - : 1
+case number/uint32/0.5-left
+tol 0
+in x1 uint32 6 : 0 10 57 76 82 4294967295
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 1
+case number/uint32/0.5-right
+tol 0
+in x1 uint32 6 : 0 10 57 76 82 4294967295
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 1
+case number/uint32/0.5-sorter
+tol 0
+in x1 uint32 6 : 4294967295 0 82 57 10 76
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 4 3 5 2 0
+out int64 - : 1
+case number/uint32/57-left
+tol 0
+in x1 uint32 6 : 0 10 57 76 82 4294967295
+arg x2 int 57
+arg side str left
+out int64 - : 2
+case number/uint32/57-right
+tol 0
+in x1 uint32 6 : 0 10 57 76 82 4294967295
+arg x2 int 57
+arg side str right
+out int64 - : 3
+case number/uint32/57-sorter
+tol 0
+in x1 uint32 6 : 4294967295 0 82 57 10 76
+arg x2 int 57
+in sorter int64 6 : 1 4 3 5 2 0
+out int64 - : 2
+case number/uint64/3-left
+tol 0
+in x1 uint64 6 : 0 23 26 38 95 18446744073709551615
+arg x2 int 3
+arg side str left
+out int64 - : 1
+case number/uint64/3-right
+tol 0
+in x1 uint64 6 : 0 23 26 38 95 18446744073709551615
+arg x2 int 3
+arg side str right
+out int64 - : 1
+case number/uint64/3-sorter
+tol 0
+in x1 uint64 6 : 18446744073709551615 0 23 38 95 26
+arg x2 int 3
+in sorter int64 6 : 1 2 5 3 4 0
+out int64 - : 1
+case number/uint64/0.5-left
+tol 0
+in x1 uint64 6 : 0 23 26 38 95 18446744073709551615
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 1
+case number/uint64/0.5-right
+tol 0
+in x1 uint64 6 : 0 23 26 38 95 18446744073709551615
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 1
+case number/uint64/0.5-sorter
+tol 0
+in x1 uint64 6 : 18446744073709551615 0 23 38 95 26
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 1 2 5 3 4 0
+out int64 - : 1
+case number/uint64/26-left
+tol 0
+in x1 uint64 6 : 0 23 26 38 95 18446744073709551615
+arg x2 int 26
+arg side str left
+out int64 - : 2
+case number/uint64/26-right
+tol 0
+in x1 uint64 6 : 0 23 26 38 95 18446744073709551615
+arg x2 int 26
+arg side str right
+out int64 - : 3
+case number/uint64/26-sorter
+tol 0
+in x1 uint64 6 : 18446744073709551615 0 23 38 95 26
+arg x2 int 26
+in sorter int64 6 : 1 2 5 3 4 0
+out int64 - : 2
+case number/float32/3-left
+tol 0
+in x1 float32 6 : bfec32f6 bfb4f46f bfb08955 3fa2c29e 3fa8db35 3fe82f73
+arg x2 int 3
+arg side str left
+out int64 - : 6
+case number/float32/3-right
+tol 0
+in x1 float32 6 : bfec32f6 bfb4f46f bfb08955 3fa2c29e 3fa8db35 3fe82f73
+arg x2 int 3
+arg side str right
+out int64 - : 6
+case number/float32/3-sorter
+tol 0
+in x1 float32 6 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 int 3
+in sorter int64 6 : 3 0 5 4 2 1
+out int64 - : 6
+case number/float32/0.5-left
+tol 0
+in x1 float32 6 : bfec32f6 bfb4f46f bfb08955 3fa2c29e 3fa8db35 3fe82f73
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 3
+case number/float32/0.5-right
+tol 0
+in x1 float32 6 : bfec32f6 bfb4f46f bfb08955 3fa2c29e 3fa8db35 3fe82f73
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 3
+case number/float32/0.5-sorter
+tol 0
+in x1 float32 6 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 3 0 5 4 2 1
+out int64 - : 3
+case number/float32/-1.3791910409927368-left
+tol 0
+in x1 float32 6 : bfec32f6 bfb4f46f bfb08955 3fa2c29e 3fa8db35 3fe82f73
+arg x2 float bff6112aa0000000
+arg side str left
+out int64 - : 2
+case number/float32/-1.3791910409927368-right
+tol 0
+in x1 float32 6 : bfec32f6 bfb4f46f bfb08955 3fa2c29e 3fa8db35 3fe82f73
+arg x2 float bff6112aa0000000
+arg side str right
+out int64 - : 3
+case number/float32/-1.3791910409927368-sorter
+tol 0
+in x1 float32 6 : bfb4f46f 3fe82f73 3fa8db35 bfec32f6 3fa2c29e bfb08955
+arg x2 float bff6112aa0000000
+in sorter int64 6 : 3 0 5 4 2 1
+out int64 - : 2
+case number/float64/3-left
+tol 0
+in x1 float64 6 : bff61d2ce89884c4 bfe904d47ea6288c 3ff41b4425901172 3ff8c028b0103084 3ffa9bce89bc2c7c 3ffda27959cdea16
+arg x2 int 3
+arg side str left
+out int64 - : 6
+case number/float64/3-right
+tol 0
+in x1 float64 6 : bff61d2ce89884c4 bfe904d47ea6288c 3ff41b4425901172 3ff8c028b0103084 3ffa9bce89bc2c7c 3ffda27959cdea16
+arg x2 int 3
+arg side str right
+out int64 - : 6
+case number/float64/3-sorter
+tol 0
+in x1 float64 6 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 int 3
+in sorter int64 6 : 3 0 1 4 5 2
+out int64 - : 6
+case number/float64/0.5-left
+tol 0
+in x1 float64 6 : bff61d2ce89884c4 bfe904d47ea6288c 3ff41b4425901172 3ff8c028b0103084 3ffa9bce89bc2c7c 3ffda27959cdea16
+arg x2 float 3fe0000000000000
+arg side str left
+out int64 - : 2
+case number/float64/0.5-right
+tol 0
+in x1 float64 6 : bff61d2ce89884c4 bfe904d47ea6288c 3ff41b4425901172 3ff8c028b0103084 3ffa9bce89bc2c7c 3ffda27959cdea16
+arg x2 float 3fe0000000000000
+arg side str right
+out int64 - : 2
+case number/float64/0.5-sorter
+tol 0
+in x1 float64 6 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 float 3fe0000000000000
+in sorter int64 6 : 3 0 1 4 5 2
+out int64 - : 2
+case number/float64/1.2566567866607241-left
+tol 0
+in x1 float64 6 : bff61d2ce89884c4 bfe904d47ea6288c 3ff41b4425901172 3ff8c028b0103084 3ffa9bce89bc2c7c 3ffda27959cdea16
+arg x2 float 3ff41b4425901172
+arg side str left
+out int64 - : 2
+case number/float64/1.2566567866607241-right
+tol 0
+in x1 float64 6 : bff61d2ce89884c4 bfe904d47ea6288c 3ff41b4425901172 3ff8c028b0103084 3ffa9bce89bc2c7c 3ffda27959cdea16
+arg x2 float 3ff41b4425901172
+arg side str right
+out int64 - : 3
+case number/float64/1.2566567866607241-sorter
+tol 0
+in x1 float64 6 : bfe904d47ea6288c 3ff41b4425901172 3ffda27959cdea16 bff61d2ce89884c4 3ff8c028b0103084 3ffa9bce89bc2c7c
+arg x2 float 3ff41b4425901172
+in sorter int64 6 : 3 0 1 4 5 2
+out int64 - : 2
 """
