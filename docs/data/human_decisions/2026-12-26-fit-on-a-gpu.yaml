@@ -1,0 +1,64 @@
+# Seven proposed decisions that he accepted in two messages.
+- at: 2026-12-26 20:25
+  phase: 5
+  about: backends
+  context: "A GPU's own sin, log and thirty others are often wrong in float32. The other option was to use them as they are, as fast as they come."
+  decision: "A function may be a few last digits off, about as NumPy is, so the GPU backend writes its own."
+  kind: design
+  weight: ok
+  record: "0117"
+  source: Rgp77xxnpLanQuVBHhUhHk
+- at: 2026-12-26 20:25
+  phase: 5
+  about: backends
+  context: "A formula on a GPU can run as one kernel, which is faster, or as one for each operation. A part of it that two answers use may be computed twice."
+  decision: "A formula runs as one piece, and gives the same bits as step by step."
+  kind: design
+  weight: ok
+  record: "0122"
+  source: Rgp77xxnpLanQuVBHhUhHk
+- at: 2026-12-26 20:28
+  phase: 5
+  about: backends
+  context: "A matrix product with a small answer and many steps leaves most of a GPU idle. The other option was to add in order, as before, about ten times slower there."
+  decision: "It is added in pieces, so its last digits may change, as with long sums."
+  kind: design
+  weight: ok
+  record: "0123"
+  source: NHw1hWSgjkr7g9LjaYLHu1
+- at: 2026-12-26 20:28
+  phase: 5
+  about: backends
+  context: "A backend that records did the whole past of a loop again each time a number was read. The other option was a word a program types to say compute this now."
+  decision: "It remembers what it has computed, and records every write."
+  kind: design
+  weight: ok
+  record: "0116"
+  source: NHw1hWSgjkr7g9LjaYLHu1
+- at: 2026-12-26 20:28
+  phase: 5
+  about: backends
+  context: "In a page the matrix product and the sort are slow in JavaScript. The other option was a whole backend in WebAssembly, whose memory nobody gives back while a page computes."
+  decision: "Only the heavy loops come along in WebAssembly, and the arrays stay in JavaScript."
+  kind: design
+  weight: ok
+  record: "0119"
+  source: NHw1hWSgjkr7g9LjaYLHu1
+- at: 2026-12-26 20:28
+  phase: 5
+  about: functions
+  context: "eig of a real table can have complex answers. The other option was a second solver for real tables, as LAPACK has."
+  decision: "One solver, in complex numbers, and always a complex answer."
+  kind: design
+  weight: ok
+  record: "0100"
+  source: NHw1hWSgjkr7g9LjaYLHu1
+- at: 2026-12-26 20:28
+  phase: 5
+  about: framework
+  context: "How the versions are numbered while the library is young. The other option was to promise that nothing a user types changes."
+  decision: "At 0.x a minor release may change what users type, and the changelog says what to change."
+  kind: design
+  weight: ok
+  record: "0077"
+  source: NHw1hWSgjkr7g9LjaYLHu1

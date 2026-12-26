@@ -1,10 +1,8 @@
 ---
 title: What a right answer in float32 is
 domain: The reference
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what stays inside
-look: "A GPU backend writes its own `sin`, `log` and thirty others, because the GPU's are often wrong. They can be slower, and a program cannot ask for the GPU's own. The other way is to use the GPU's functions and accept their answers, as fast as they come."
 ---
 
 ## Context

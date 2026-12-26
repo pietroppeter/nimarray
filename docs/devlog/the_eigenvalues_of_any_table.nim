@@ -45,7 +45,7 @@ narry has `eig` and `eigvals`, the last two decompositions of the standard: the 
 
 - **All {all.len} hard tables pass the judge**, on every backend and on the three targets; the farthest answer is {formatFloat(worst, ffDecimal, 1)} roundings from perfect, where the limit is {int(allowed)}. The {refusals} tables that hold a NaN or an infinity fail, as in NumPy.
 - **One solver, in complex numbers, serves real and complex tables.** LAPACK has two. Ours is the shorter way, and it leaves a little dust on a real table, which is swept
-  ([decision 0100](../../decisions/#0100-eig-is-computed-in-complex-numbers-and-sweeps-the-dust-of-a-real-table), proposed).
+  ([decision 0100](../../decisions/#0100-eig-is-computed-in-complex-numbers-and-sweeps-the-dust-of-a-real-table)).
 - **Beside NumPy**: `eig` on a table with 200 columns takes {beside("eig(s)", 200)} times NumPy's time, `eigvals` {beside("eigvals(s)", 200)}. With 10 columns they take {beside("eig(s)", 10)} and {beside("eigvals(s)", 10)}.
 
 ## A table that turns
@@ -132,7 +132,7 @@ The judge allows an answer 30 roundings; the sweep can use 4 of them.
 """
 
 nbNote("""
-Decision [0100](../../decisions/#0100-eig-is-computed-in-complex-numbers-and-sweeps-the-dust-of-a-real-table) is proposed. The part that a user sees: a real eigenvalue of a real table prints as `2.0+0.0j`, by a
+Decision [0100](../../decisions/#0100-eig-is-computed-in-complex-numbers-and-sweeps-the-dust-of-a-real-table) says so. The part that a user sees: a real eigenvalue of a real table prints as `2.0+0.0j`, by a
 rule that sweeps what is within 4 roundings of zero. The other way is LAPACK's second solver for real tables, which makes no dust and is about as much code again. Nothing waits for the answer: the second solver would come in behind the same two names.
 """, nkQuestion, "For Pietro: one solver and a sweep, or a second solver for real tables?")
 

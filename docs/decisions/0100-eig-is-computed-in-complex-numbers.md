@@ -1,10 +1,8 @@
 ---
 title: eig is computed in complex numbers, and sweeps the dust of a real table
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: For a real table, an imaginary part of an eigenvalue that is within a few roundings of zero is set to zero, and the vector's largest number is made real. The other way is a second solver for real tables, as LAPACK has, which never makes the dust.
 ---
 
 ## Context

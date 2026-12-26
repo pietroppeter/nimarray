@@ -725,7 +725,10 @@ proc to*(a: Array; backend: Backend): Array {.canFail.} =
   ## ```text
   ## bkTape [1.0, 2.0]
   ## ```
-  if backendAt(a) == backend: result = a
+  if backendAt(a) == backend: return a
+  checkHeld(dtype(a), backend)
+  if backend == bkCpu: result = toCpuAt(a)
+  elif backendAt(a) == bkCpu: result = fromCpuAt(a, backend)
   else: result = asarray(values(a), backend)
 
 proc `$`*(a: Array): string =

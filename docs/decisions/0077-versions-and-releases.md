@@ -1,10 +1,8 @@
 ---
 title: Versions and releases
 domain: How we work
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: how we work
-look: While the version is 0.x, a change to what a user types moves the middle number, and nothing else is promised. The other way: promise that a 0.1 program keeps compiling for some time.
 ---
 
 ## Context

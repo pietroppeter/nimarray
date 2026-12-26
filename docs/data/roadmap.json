@@ -1357,7 +1357,10 @@
             "one-kernel",
             "gpu-product"
           ],
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "done",
+          "post": "a-model-that-learns-on-a-gpu",
+          "pr": 0
         },
         {
           "id": "gpu-in-a-page",
@@ -1599,7 +1602,7 @@
           "needs": [
             "wasm-backend-research"
           ],
-          "what": "Decided by the research Our loops in WebAssembly (decision 0119, proposed): compiled with nim js, the CPU backend hands the matrix product and the sort (and argsort) of float64 and float32 to loops of ours compiled to WebAssembly, carried in the program as text, and copies the numbers in and out. Start from heavy.nim in the post's data folder, 1.5 KB. To find out: from which size it pays for each shape (a table times a vector reads each number once, so it does not); how much solve, eigh and svd gain, since they spend their time in products; whether an array that is read again and again should stay there for the length of one call of a decomposition. The plain loops answer when a page forbids WebAssembly.",
+          "what": "Decided by the research Our loops in WebAssembly (decision 0119): compiled with nim js, the CPU backend hands the matrix product and the sort (and argsort) of float64 and float32 to loops of ours compiled to WebAssembly, carried in the program as text, and copies the numbers in and out. Start from heavy.nim in the post's data folder, 1.5 KB. To find out: from which size it pays for each shape (a table times a vector reads each number once, so it does not); how much solve, eigh and svd gain, since they spend their time in products; whether an array that is read again and again should stay there for the length of one call of a decomposition. The plain loops answer when a page forbids WebAssembly.",
           "done_when": "The referee and the identities pass on JavaScript with the loops and without, the bits are the same, CI compiles the file again and compares it, and the benchmark has the times in a browser.",
           "status": "planned"
         },

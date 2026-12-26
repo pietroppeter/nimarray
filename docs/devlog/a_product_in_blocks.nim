@@ -223,7 +223,7 @@ Adding in pieces changes the order of the additions, so the last digits change. 
 | `X.T ∙ e`, 8 classes | {mac(wide).offPlain:.5f} | {mac(wide).offBlocks:.5f} |
 | `X.T ∙ X` | {mac("32 x 100000 x 32").offPlain:.5f} | {mac("32 x 100000 x 32").offBlocks:.5f} |
 
-A long sum in one go adds small numbers to a large one, and each time the end of the small one is cut off. In pieces the sums stay small until the end. NumPy adds a long row in pieces for the same reason. Pietro said yes to another last digit for long sums on a GPU, and [decision 0123](../../decisions/#0123-on-a-gpu-a-product-is-made-in-blocks-and-a-long-one-in-pieces) proposes the same
+A long sum in one go adds small numbers to a large one, and each time the end of the small one is cut off. In pieces the sums stay small until the end. NumPy adds a long row in pieces for the same reason. Pietro said yes to another last digit for long sums on a GPU, and [decision 0123](../../decisions/#0123-on-a-gpu-a-product-is-made-in-blocks-and-a-long-one-in-pieces) says the same
 for long products.
 """
 nbNote("""
@@ -237,7 +237,7 @@ nbText: &"""
 
 - `∙` on a GPU works in blocks, for `float32`, `int32` and `uint32`, stacks and views included. A program changes nothing.
 - The plain kernel is still there as the check. `gpuPlainProducts(true)` brings it back.
-- A product with a small answer and 1,024 steps or more is added in pieces: decision 0123, which waits for Pietro.
+- A product with a small answer and 1,024 steps or more is added in pieces: decision 0123.
 - Next is a model that learns on the GPU, and its two products are ready.
 
 Not checked: graphics cards of NVIDIA and AMD, and a Mac that is not shared. On Linux, where a processor plays the GPU, blocks are {times(narry["linux|" & side1024].plain, narry["linux|" & side1024].blocks)} times faster than before at side 1,024.

@@ -1,10 +1,8 @@
 ---
 title: On a GPU a formula is one kernel, with the bits of its steps
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what stays inside
-look: "A formula that two answers use may be computed twice: the first time on the way to the first answer, and the second time to stay. The other way is to write every step of a formula into memory, which costs every formula something and saves only the ones that are used again."
 ---
 
 ## Context

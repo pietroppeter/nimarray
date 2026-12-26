@@ -6,6 +6,7 @@ import std/[assertions, monotimes]
 import narry/defaults
 import ../../tools/referee
 import ../../reference/formulas as values
+import ../../examples/scikit_learn/logistic_regression
 import ../../formulas/formulas
 when defined(nimony): import std/syncio
 include narry/compat/canfail
@@ -291,6 +292,36 @@ proc aRoomTooLarge() {.canFail.} =
   assert failed
   assert $ones([2], backend = bkGpu) == "[1.0, 1.0]"
 
+proc thereAndBack() {.canFail.} =
+  ## Between the two memories nothing is shared, and an array keeps its axes however it lies in memory.
+  for rows in [3, 30000]:                                   # the numbers of a small array are kept by the processor too
+    let a = reshape(astype(arange(rows * 4), dtFloat32), [rows, 4])
+    let there = to(a, bkGpu)
+    a[1, 1] = 100.0
+    assert toFloat(there[1, 1]) == 5.0
+    let back = to(there, bkCpu)
+    back[1, 1] = 200.0
+    assert toFloat(there[1, 1]) == 5.0 and toFloat(to(there, bkCpu)[1, 1]) == 5.0
+    let part = to(there.T[2, 1 .. 2], bkCpu)
+    assert $part == "[6.0, 10.0]"
+    part[0] = 0.0
+    assert toFloat(there[1, 2]) == 6.0
+    assert toBool(all(to(to(back.T, bkGpu), bkCpu) == back.T)) and toBool(all(to(there.T, bkCpu) == to(there, bkCpu).T))
+  assert $to(to(asarray([true, false]), bkGpu), bkCpu) == "[true, false]" and size(to(zeros([0, 3], dtFloat32), bkGpu)) == 0
+  assert fails(to(asarray([1.0]), bkGpu)) and fails(to(asarray([1]), bkGpu))
+
+proc aFitWaitsOnceALook() {.canFail.} =
+  ## The optimiser stays with the processor, so a look at the loss and its slopes is one wait, however many steps it remembers.
+  let r = randomState(1)
+  let X = astype(reshape(r.standardNormal(1200), [300, 4]), dtFloat32)
+  let y = astype(sum(X, axis = 1) + astype(r.standardNormal(300), dtFloat32) > 0.0, dtInt32)
+  let before = gpuCounts().waits
+  let m = logisticRegression().fit(to(X, bkGpu), to(y, bkGpu))
+  let waits = gpuCounts().waits - before
+  assert m.converged and backend(m.coef) == bkGpu
+  assert waits <= m.nIter + 12, $waits & " waits for " & $m.nIter & " steps"
+  assert toFloat(max(abs(to(m.coef, bkCpu) - logisticRegression().fit(X, y).coef))) < 1.0e-4
+
 proc all() {.canFail.} =
   onlyReadingWaits()
   memoryIsUsedAgain()
@@ -303,6 +334,8 @@ proc all() {.canFail.} =
   everyFormula()
   randomPrograms()
   products()
+  thereAndBack()
+  aFitWaitsOnceALook()
   aWaitWaits()
   theProcessorAnswers()
   longSums()
