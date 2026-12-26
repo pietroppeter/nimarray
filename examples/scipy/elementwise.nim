@@ -8,6 +8,7 @@
 ## answers are SciPy's, to the bit (tests/test_scipy_elementwise.nim). The names are SciPy's, in camelCase.
 import std/math
 import narry
+import ../floats
 
 const
   converged* = 0          ## done, as the tolerances ask; for a bracket: found
@@ -136,8 +137,7 @@ type Start = object
 
 proc start(f: Elementwise; xs, limits, args: seq[Array]): Start {.raises: ArrayError.} =
   # broadcast everything together, take the places as floats, and ask `f` at each of them
-  var float = resultType(xs & limits)
-  if not isdtype(float, "real floating"): float = dtFloat64
+  var float = floatOf(resultType(xs & limits), backend(xs[0]))
   let all = broadcastArrays(xs & limits & args)
   result = Start(shape: shape(all[0]), xs: @[], fs: @[], limits: @[], args: @[])
   for i in 0 ..< all.len:
@@ -150,7 +150,7 @@ proc start(f: Elementwise; xs, limits, args: seq[Array]): Start {.raises: ArrayE
     if shape(fx) != shape(x): fail("the function must give an array of the shape of x: " & $shape(x) & ", not " & $shape(fx))
     result.fs.add fx
   # the function may answer with more digits than the places have: then the places get them too
-  for fx in result.fs: float = resultType(float, dtype(fx))
+  for fx in result.fs: float = resultType(float, fx)
   if not isdtype(float, "real floating"): fail("the function must give real numbers, not " & $float)
   for a in mitems(result.xs): a = astype(a, float)
   for a in mitems(result.fs): a = astype(a, float)
@@ -344,12 +344,11 @@ proc given(x: Array): bool {.raises: ArrayError.} = ndim(x) > 0 or not toBool(is
 proc orElse(x: Array; other: float; like: Array): Array {.raises: ArrayError.} =
   # in the dtype of `like`, so that a bound nobody asked for does not turn float32 into float64
   if given(x): x
-  else: asarray(other, if isdtype(dtype(like), "real floating"): dtype(like) else: dtFloat64, backend(like))
+  else: asarray(other, floatOf(like), backend(like))
 
 proc floats(arrays: seq[Array]): seq[Array] {.raises: ArrayError.} =
   # broadcast together, and all of one dtype, a float
-  var float = resultType(arrays)
-  if not isdtype(float, "real floating"): float = dtFloat64
+  let float = floatOf(resultType(arrays), backend(arrays[0]))
   result = broadcastArrays(arrays)
   for a in mitems(result): a = astype(a, float)
 

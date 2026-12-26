@@ -8,6 +8,7 @@
 when defined(nimony):
   import std/syncio
 import narry
+import narry/compat/single
 import referee
 import ../reference/values/index
 
@@ -488,10 +489,10 @@ proc thirty(c: RefCase; backend: Backend; y: var Array; ok: var bool): bool {.ca
     if start.kind == "int":
       a = float(start.intValue)
       b = float(arg(c, "stop").intValue)
-    var d = dtFloat64
-    if hasArg(c, "dtype"): d = dtypeNamed(arg(c, "dtype").str, good)
     let endpoint = (if hasArg(c, "endpoint"): arg(c, "endpoint").boolValue else: true)
-    y = linspace(a, b, arg(c, "num").intValue, endpoint, d, backend)
+    if hasArg(c, "dtype"):
+      y = linspace(a, b, arg(c, "num").intValue, endpoint, dtypeNamed(arg(c, "dtype").str, good), backend)
+    else: y = linspace(a, b, arg(c, "num").intValue, endpoint, backend)
   elif f == "sum" or f == "prod" or f == "mean" or f == "max" or f == "min" or f == "any" or
        f == "all" or f == "count_nonzero":
     y = reduction(c, viewed(input(c, "x", backend, good), c), ok)
@@ -1086,6 +1087,49 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     got = toRef(values(apply(op, asarray(x1, backend), asarray(x2, backend))))
     result = true
 
+proc held(name: string; backend: Backend): bool =
+  var ok = false
+  result = dtypeNamed(name, ok) in dtypes(arrayNamespaceInfo(), backend)
+
+proc narrowed(a: var RefArray; backend: Backend): bool =
+  ## Whole numbers of 64 bits as 32, for a backend that has only those: false when one does not fit, or the dtype is another one it lacks.
+  result = true
+  if held(a.dtype, backend): return
+  if a.dtype == "int64":
+    for x in a.i:
+      if x < -2147483648'i64 or x > 2147483647'i64: return false
+    a.dtype = "int32"
+  elif a.dtype == "uint64":
+    for x in a.u:
+      if x > 4294967295'u64: return false
+    a.dtype = "uint32"
+  else: result = false
+
+proc asked*(c: RefCase; backend: Backend; good: var bool): RefCase =
+  ## The case as a backend without every dtype can be asked it. `good` is false when it cannot: the case is about a dtype the backend lacks.
+  ## Whole numbers have 32 bits there, and where NumPy answers `float64` to numbers that are not, the answer is NumPy's rounded to `float32`,
+  ## two units in the last place allowed for what was rounded on the way.
+  result = c
+  good = true
+  if held("int64", backend) and held("float64", backend) and held("complex128", backend): return
+  let f = c.function
+  if f == "finfo" or f == "iinfo" or f == "can_cast" or f == "result_type_many" or f == "result_type_number":
+    return                                      # about dtypes alone, whatever backend there is
+  if f == "dtypes" or ((f == "irfft" or f == "hfft") and not held("complex64", backend)):
+    good = false                                # a list of all of them; a transform that starts from complex numbers
+  for k in 0 ..< result.args.len:
+    let name = result.args[k].name
+    if result.args[k].kind == "array" and name != "seed" and name != "low" and name != "high":
+      if not narrowed(result.args[k].arr, backend): good = false
+    elif name == "dtype" and not held(result.args[k].str, backend): good = false
+    elif result.args[k].kind == "complex": good = false
+  if result.expected.dtype == "float64" and not held("float64", backend):
+    result.expected.dtype = "float32"
+    for k in 0 ..< result.expected.f.len: result.expected.f[k] = toSingle(result.expected.f[k])
+    if result.tol < 2: result.tol = 2
+    if f == "arange": result.signal = 4         # NumPy adds up a step already rounded
+  elif not narrowed(result.expected, backend): good = false
+
 proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool;
             failure: var string): bool =
   ## `compute`, with a failure of the library caught: it is an error of the case, with its
@@ -1114,8 +1158,13 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
     var notSame = 0
     var maxUlp = 0.0
     var tolerance = 0
-    for c in file.cases:
+    for given in file.cases:
       result.cases = result.cases + 1
+      var there = true
+      let c = asked(given, backend, there)
+      if not there:
+        result.lacking = result.lacking + 1
+        continue
       var got = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
       var notYet = false
       var lacking = false
@@ -1147,7 +1196,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
           (if maxUlp >= farUlp: "far" else: $int64(maxUlp) & " ulp"), " away (", tolerance, " allowed)"
   if not quiet:
     echo "conformance ", name(backend), ": ", result.compared, " of ", result.functions, " functions compared, ",
-      result.casesCompared, " of ", result.cases, " cases, ", result.notYet, " not yet, ", result.lacking, " need a capability it lacks, ", result.values, " values, ",
+      result.casesCompared, " of ", result.cases, " cases, ", result.notYet, " not yet, ", result.lacking, " need a capability or a dtype it lacks, ", result.values, " values, ",
       result.errors, " errors"
 
 proc promotion*(quiet: bool): Tally =

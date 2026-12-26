@@ -13,6 +13,7 @@
 ## echo fit.x, " after ", fit.nit, " steps: ", fit.why
 ## ```
 import narry
+import ../floats
 import search
 
 type
@@ -57,8 +58,9 @@ proc lbfgs*(x0: Array; gtol = 1e-5; ftol = 1e7 * eps; maxiter = 15000; maxcor = 
   ## A descent that starts at `x0`, an array with one axis. The options and their defaults are SciPy's: it stops when no slope is
   ## over `gtol`, when a step lowers the function by less than `ftol` of it, after `maxiter` steps or
   ## `maxfun` looks. It remembers `maxcor` steps, and looks `maxls` times along a direction before it gives it up.
+  ## It walks in the dtype of `x0`: `float32` stays so, where SciPy would turn it into `float64`.
   if ndim(x0) != 1: fail("lbfgs: x0 has " & $ndim(x0) & " axes, and must have one")
-  let x = astype(x0, dtFloat64)
+  let x = astype(x0, floatOf(x0))
   result = Descent(x: x, fun: 0.0, jac: x, nit: 0, nfev: 0, why: walking, gtol: gtol, ftol: ftol, maxiter: maxiter,
                    maxcor: maxcor, maxls: maxls, maxfun: maxfun, x0: x, jac0: x, d: x, fun0: 0.0, slope0: 0.0,
                    memory: @[], search: startSearch(0.0, -1.0, 1.0), tries: 0)
@@ -121,7 +123,7 @@ proc tell*(w: var Descent; fun: float; jac: Array) {.raises: ArrayError.} =
   if shape(jac) != shape(w.x):
     fail("tell: the gradient has shape " & $shape(jac) & ", and x has " & $shape(w.x))
   w.fun = fun
-  w.jac = astype(jac, dtFloat64)
+  w.jac = astype(jac, dtype(w.x))
   inc w.nfev
   if w.nfev == 1:
     let steepest = largest(w.jac)

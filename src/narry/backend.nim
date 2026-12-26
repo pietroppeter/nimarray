@@ -19,7 +19,7 @@
 ## passing. To add one from another package: the page *Backends*.
 import dtypes, values, scalars, ops, shapes, concepts
 import compat/[failing, handing]
-import dispatch
+import dispatch, defaults
 include compat/canfail
 export concepts.Capability
 
@@ -127,6 +127,7 @@ proc asarray*(v: Values; backend: Backend = defaultBackend): Array {.canFail.} =
   ## [1.0, 2.5]
   ## bkTape
   ## ```
+  checkHeld(v.dtype, backend)
   result = loadAt(v, backend)
 
 proc values*(a: Array): Values {.canFail.} =
@@ -248,6 +249,7 @@ proc astype*(a: Array; to: DType; copy: bool = true): Array {.canFail.} =
   ## [1, 0, 255, 0]
   ## false true
   ## ```
+  checkHeld(to, backend(a))
   result = astypeAt(a, to, copy)
 
 # ---- Indexed
@@ -568,6 +570,7 @@ proc filled*(dtype: DType; shape: seq[int]; s: Scalar; backend: Backend = defaul
   ## ```text
   ## [[1.5, 1.5], [1.5, 1.5]]
   ## ```
+  checkHeld(dtype, backend)
   result = filledAt(dtype, shape, s, backend)
 
 proc select*(c, a, b: Array): Array {.canFail.} =

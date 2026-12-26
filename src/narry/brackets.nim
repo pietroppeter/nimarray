@@ -23,7 +23,7 @@
 ## The brackets are templates, one form for each number of indices, up to six. Each index goes
 ## through `ix` (`compat/syntax.nim`), which looks at it before its type is known: that is
 ## what lets `_` be written.
-import dtypes, values, scalars, complexnumbers, shapes, backend, functions
+import dtypes, values, scalars, complexnumbers, shapes, backend, functions, defaults
 import compat/syntax
 export syntax
 import compat/failing
@@ -420,7 +420,8 @@ proc picked(a: Array; indices: openArray[Index]): Picked {.canFail.} =
     if i.kind == ikArray:
       if result.by.len == 0: result.at = axis
       # a list written between the brackets goes to the backend of the array it picks from
-      let by = if i.by[0].backend == a.backend: i.by[0] else: to(i.by[0], a.backend)
+      let by = if i.by[0].backend == a.backend: i.by[0]
+               else: to(astype(i.by[0], fitted(i.by[0].dtype, a.backend), copy = false), a.backend)
       let covers = if isMask(by): ndim(by) else: 1
       var k = 0
       while k < covers:
@@ -464,7 +465,7 @@ proc places(p: Picked): Array {.canFail.} =
     let n = s[p.at + k]
     let own = take(arange(n, backend = by.backend), by, axis = 0)
     if k == 0: result = own
-    else: result = add(multiply(result, filled(dtInt64, @[], scalar(n), by.backend)), own)
+    else: result = add(multiply(result, filled(fitted(dtInt64, by.backend), @[], scalar(n), by.backend)), own)
     k = k + 1
 
 proc took(x: Array; p: Picked): Array {.canFail.} =

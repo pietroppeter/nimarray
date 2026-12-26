@@ -5,6 +5,7 @@
 ## business (tests/test_referee.nim).
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -18,6 +19,7 @@ proc sameInts(a, b: seq[int]): bool =
 
 proc main() {.canFail.} =
   for backend in Backend:
+    if not held(dtInt8, backend): continue
     let small = asarray(@[1, 2, 3], dtInt8, backend)
     let floats = asarray(@[0.5, 1.5], dtFloat32, backend)
     let bools = asarray(@[true, false], backend)

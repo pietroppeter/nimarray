@@ -4,6 +4,7 @@
 import std/assertions
 import std/math
 import narry
+import narry/defaults
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression
 import ../reference/scipy/optimize as scipysOptimize
@@ -166,6 +167,7 @@ proc testManners() {.raises: ArrayError.} =
 
 proc main() {.raises: ArrayError.} =
   for backend in Backend:
+    if not held(dtFloat64, backend): continue            # tests/test_half_the_digits.nim has the examples in float32
     testDescents(backend)
     testRegressions(backend)
   testSearch()

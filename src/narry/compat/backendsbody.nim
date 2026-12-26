@@ -115,6 +115,8 @@ while i < total:
   i = i + 1
 
 request(code, list, "nameAt(b: Backend): string", "b", "", "result = \"$f\"", "")
+request(code, list, "dtypesAt(b: Backend): set[DType]", "b", "",
+  "when declared($fDTypes): result = $fDTypes\nelse: result = {dtBool .. dtComplex128}", "")
 request(code, list, "hasAt(b: Backend; c: Capability): bool", "b", "", "result = c in $fCapabilities", "")
 code.add "proc backendAt*(a: Array): Backend =\n  result = a.bk\n"
 code.add "proc lacks(b: Backend; what: string) {.canFail.} =\n" &

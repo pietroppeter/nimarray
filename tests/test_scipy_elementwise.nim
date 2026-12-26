@@ -5,6 +5,7 @@
 ## the function lets them be, and how often it asked may differ by a little.
 import std/assertions
 import narry
+import narry/defaults
 import ../examples/scipy/elementwise
 import ../reference/scipy/elementwise as answers
 import ../tools/referee
@@ -161,6 +162,7 @@ proc main() {.raises: ArrayError.} =
   var every = 0
   for c in file.cases: every = every + c.answers.len
   for backend in Backend:
+    if not held(dtFloat64, backend): continue            # tests/test_half_the_digits.nim has the examples in float32
     # a problem that is done leaves the arrays and its answer goes to its place: that is indexing
     if not has(backend, capIndexed): continue
     var t = Tally(answers: 0, items: 0, moved: 0, asked: 0, far: 0.0)

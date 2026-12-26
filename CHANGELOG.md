@@ -8,6 +8,9 @@ site's Decisions page).
 
 - **The backend that records (`bkTape`) can be written to**: `w -= step`, `a[0] = 1`, `a[@[2, 0]] = x`, and a write into a part of an array, which the array sees. A part that was read before a
   write sees it too, where it failed before. It also keeps the numbers of every array the program holds, so a loop that carries arrays computes each round once.
+- **A backend can have fewer dtypes** (decision 0115, proposed), as a GPU does: it names them in one constant. What a program makes there without naming a dtype is `float32` or `int32`, and a dtype it names fails when
+  the backend lacks it, with the ones it has. Nothing changes on the backends of the library.
+- **The examples keep the dtype of their data**: a logistic regression or an optimiser given `float32` computes and answers in `float32`, where it turned everything into `float64`.
 - **`acosh` of a number below -1 is NaN with every C library.** On Alpine Linux, whose C library is musl, it was a number.
 
 ## 0.2.0 (26 December 2026)
