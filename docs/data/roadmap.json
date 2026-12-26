@@ -1098,7 +1098,7 @@
           "owner": "Research GPUs for nimarray",
           "status": "done",
           "post": "a-gpu-for-nimarray",
-          "pr": 0
+          "pr": 238
         },
         {
           "id": "gpu-first",
