@@ -1070,6 +1070,15 @@
           "pr": "211"
         },
         {
+          "id": "javascript-arrays",
+          "kind": "research",
+          "title": "Array libraries in JavaScript",
+          "what": "Asked by Pietro (26 December 2026): how do array libraries work in JavaScript? From their sources: what the language gives (typed arrays, and what was proposed and did not arrive), the libraries that add shape and strides in plain JavaScript (ndarray, NumJs, stdlib, math.js), the ones that compute elsewhere (TensorFlow.js and ONNX Runtime Web on WebGL, WebGPU and WebAssembly; NumPy itself through Pyodide), which projects depend on each, and a measurement of the main ones in Node beside nimarray compiled with `nim js`. It ends by saying which one is the best candidate to wrap as a backend for JavaScript (the side quest A JavaScript library as a backend).",
+          "done_when": "The post ships with its sources, the dependents of each library, the measurement, and the candidate to wrap with the reasons.",
+          "owner": "Research array libraries in JavaScript",
+          "status": "started"
+        },
+        {
           "id": "only-needed-loops",
           "kind": "build",
           "title": "Only the loops a program needs",
@@ -1900,6 +1909,14 @@
         "title": "Neighbours in one walk",
         "what": "Proposed by How snow crystals grow, where a step of a model made of roll and where went over the floor about a hundred times. The sum of a tile's neighbours written three ways (six rolls, slices of a padded array, a loop by hand as a toy in the post's folder), timed on the three targets and on the recording backend, for Life and for the hexagonal floor. Does a request for it earn its place among the few a backend answers, or do slices do?",
         "done_when": "The post ships with the timings of the three ways on the three targets, and says whether to propose a request.",
+        "status": "planned"
+      },
+      {
+        "id": "side-javascript-backend",
+        "kind": "side",
+        "title": "A JavaScript library as a backend",
+        "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript says which one and why. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
+        "done_when": "The post ships, the backend passes the conformance test for the capabilities it says it has, and the times beside the reference backend are on the page.",
         "status": "planned"
       }
     ]
