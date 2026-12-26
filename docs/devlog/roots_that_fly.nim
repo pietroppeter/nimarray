@@ -1,4 +1,4 @@
-## devlog: 26 Dec 2026 05:30 side.22 | Roots that fly | Twenty roots in a row, and one number changed by less than a billionth of itself: ten of them leave the line. Move the slider and watch. Then keep the same twenty numbers in a table, where nothing moves.
+## devlog: 26 Dec 2026 05:31 side.22 | Roots that fly | Twenty roots in a row, and one number changed by less than a billionth of itself: ten of them leave the line. Move the slider and watch. Then keep the same twenty numbers in a table, where nothing moves.
 ## kind: side
 import std/[strutils, strformat, math]
 import nimib, tabelline, tabelline/nimib
