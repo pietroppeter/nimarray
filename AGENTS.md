@@ -70,7 +70,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   them, such as what was sent back twice, what was reversed, and what was left to the agents and
   still waits for him (Pietro, 25 December 2026; decision 0044). What the next phase does in detail is in the article
   of that plan step, which the post links and does not repeat (decision 0050). While a phase runs, a new step goes to the
-  phase it belongs to, not to the one under way, unless the milestone needs it.
+  phase it belongs to, not to the one under way, unless the milestone needs it. A step of a later phase that is
+  done early moves to the phase it was done in, and the later phase's goal and milestone are looked at again: they may be
+  about something else by then (Pietro, 26 December 2026). Only the research a phase starts from stays with it.
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
   build it, or becomes a step of its own with a *done when* (the look back at phase 1).
 - **Before a release, read what users of the library found awkward** (the milestone posts, the steps with what waits) and decide

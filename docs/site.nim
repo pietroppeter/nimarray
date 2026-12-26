@@ -120,6 +120,14 @@ proc postPhases*(): Table[string, string] =
     doAssert known, "roadmap.json: " & s.id & " has a post, so it needs `beside`: the id of the phase it ran beside"
     result[s.post] = s.beside
 
+proc outlineOf24December*(id: string): tuple[title, milestone: string] =
+  ## The title of a phase and of its milestone before 26 December 2026, when Pietro gave phases 5 and 6 another
+  ## subject: the posts written until then discuss the phases as they were. Empty for a phase that kept its own.
+  case id
+  of "5": ("More than one real backend", "More than one real backend")
+  of "6": ("A first release, and a look back", "Released, and looked back on")
+  else: ("", "")
+
 proc loadMilestones*(): seq[Milestone] =
   ## The milestones of the roadmap (`milestones` in roadmap.json), or none.
   let j = parseFile(dataDir / "roadmap.json")
