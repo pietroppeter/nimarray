@@ -1227,7 +1227,7 @@
           "owner": "Set up the narry stage",
           "status": "done",
           "post": "the-plan-for-a-gpu",
-          "pr": "PLANPR"
+          "pr": 288
         },
         {
           "id": "gpu-research",
