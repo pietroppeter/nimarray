@@ -1,0 +1,22 @@
+# The workflow that ran timed.nim on GitHub's Mac, on 26 December 2026. It was removed after the trial: GitHub ran it from .github/workflows/.
+name: GPU formulas
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  formulas:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/nim
+          curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-macosx_arm64.tar.xz"
+          tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
+          export PATH="$HOME/.local/nim/bin:$PATH"
+          sh tools/gpu.sh r --hints:off --warnings:off tests/gpu/test_gpu.nim || true
+          sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:timed docs/devlog/data/one_kernel_for_a_whole_formula/timed.nim
+          echo "===== begin 1"; ./timed; echo "===== begin 2"; ./timed; echo "===== end"
+      - run: |
+          export PATH="$HOME/.local/nim/bin:$PATH"
+          sh tools/gpu.sh r --hints:off --warnings:off tests/all.nim

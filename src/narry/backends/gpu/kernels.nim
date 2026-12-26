@@ -1,20 +1,20 @@
 ## Internal: the kernels of the GPU backend, as text in WGSL. A kernel is a small program that a crowd of workers runs at once, each
 ## knowing only its number (`id`), and here a worker's number is the place of an item in reading order.
 ##
-## There are four shapes of kernel, and everything the backend computes is one of them with a formula put in:
+## There are three shapes of kernel, and everything the backend computes is one of them:
 ##
-## - `itemKernel`: an item of the answer from an item of each of one, two or three arrays;
-## - `foldKernel`: up to `foldLen` items along an axis become one (a sum, the largest);
-## - `productKernel`: an item of a matrix product;
-## - `fillKernel`: one number everywhere.
+## - `itemKernel`: an item of the answer from an item of each of some arrays, by the steps of a `Recipe`: one operation, or a
+##   whole formula;
+## - `foldKernel`: up to `foldLen` items along an axis become one (a sum, the largest). An item may be computed by a recipe too;
+## - `productKernel`: an item of a matrix product.
 ##
-## What a kernel is told (how many items there are, shapes, strides, offsets) comes in one row of `toldLen` whole numbers, so
-## a kernel is compiled once for each formula, and not for each shape.
+## What a kernel is told (how many items there are, shapes, strides, offsets, the numbers of the formula) comes in one row of
+## whole numbers, so a kernel is compiled once for each formula, and not for each shape or each number.
 import ../../dtypes, ../../ops
 import careful
 
 const
-  toldLen* = 48          ## how many whole numbers a kernel is told
+  toldLen* = 32          ## how many whole numbers the kernel of a product is told
   maxAxes* = 8           ## the most axes a kernel can walk
   workers* = 64          ## how many workers are in a group
   foldLen* = 128         ## how many items one worker folds: what NumPy adds up as one block
@@ -188,63 +188,142 @@ proc needed(text: string): string =
   for i in 0 ..< names.len:
     if taken[i]: result.add bodies[i]
 
-# ---- Item by item
+# ---- Recipes
 #
-# What the kernel is told: 0 the items, 1 the workers in a row of groups, 3 the axes, 4 to 7 where a, b, c and the
-# answer start, and then either 8 to 11 how far each steps (`flat`), or 8 to 15 the lengths of the axes and from 16 on
-# the strides of a, of b, of c and of the answer, eight each.
+# What one kernel computes for an item: numbers read from rooms, numbers it is told, and one operation after the other on
+# them. A formula of a program such as `tanh(a * b) + 0.01 * a` is a recipe of four steps.
 
-const letters = "abcz"
+type
+  ArgKind* = enum
+    akRead       ## a number read from a room
+    akTold       ## a number that is the same for every item
+    akStep       ## the answer of a step before this one
+    akNow        ## what is in the array that the kernel writes over
+
+  Arg* = object
+    ## Where a step takes one of its numbers from.
+    kind*: ArgKind
+    at*: int               ## which one of that kind
+
+  Step* = object
+    ## One operation: its text is written with `a`, `b` and `c`, which stand for `args`.
+    what*: int             ## the number of the operation, for the name of the kernel
+    text*: string
+    args*: seq[Arg]
+    source*, answer*: DType
+
+  Recipe* = object
+    rooms*: seq[DType]     ## the rooms it reads
+    reads*: seq[int]       ## each way to read: of which room
+    told*: seq[DType]      ## the numbers that are the same for every item
+    steps*: seq[Step]
+
+proc nameOf*(r: Recipe; form: string): string =
+  ## A short text that two recipes share only when they are the same kernel. It is made for every kernel that runs, and the
+  ## kernel's own text only for a new one.
+  result = form
+  for d in r.rooms: result.add $ord(d) & ","
+  result.add "|"
+  for k in r.reads: result.add $k & ","
+  result.add "|"
+  for d in r.told: result.add $ord(d) & ","
+  for s in r.steps:
+    result.add ";" & $s.what & "." & $ord(s.source)
+    for a in s.args: result.add "rtsn"[ord(a.kind)] & $a.at
+
+proc word(a: Arg): string =
+  case a.kind
+  of akRead: result = "x" & $a.at
+  of akTold: result = "k" & $a.at
+  of akStep: result = "v" & $a.at
+  of akNow: result = "now"
+
+# A driver's compiler rewrites a formula as if its numbers were the numbers of mathematics: a product and a sum become one
+# operation, `0 - x` becomes `-x`, `x - x` becomes 0. Between two kernels it cannot, and inside one it must not either, or the
+# last bit of an answer depends on which operations were joined. So a float goes from one step to the next through `kept`,
+# which changes none of its bits, by a 0 that the compiler does not know is one.
+const keptText = "fn kept(x: f32) -> f32 { return bitcast<f32>(bitcast<u32>(x) ^ u32(told[6])); }\n"
+
+proc written(s: Step): string =
+  ## The text of the step, with the numbers it works on in place of `a`, `b` and `c`.
+  result = ""
+  var words: seq[string] = @[]
+  for k in 0 ..< s.args.len:
+    var again = false
+    for j in 0 ..< k:
+      if s.args[j].kind == s.args[k].kind and s.args[j].at == s.args[k].at: again = true
+    words.add(if again and s.source == dtFloat32: "kept(" & word(s.args[k]) & ")" else: word(s.args[k]))
+  let t = s.text
+  for i in 0 ..< t.len:
+    let which = ord(t[i]) - ord('a')
+    let alone = (i == 0 or not isInName(t[i - 1])) and (i + 1 == t.len or not isInName(t[i + 1]))
+    if alone and which >= 0 and which < s.args.len: result.add words[which]
+    else: result.add t[i]
+
+# ---- What the kernels are told
+#
+# 0 the items, 1 the workers in a row of groups, 2 the items along the axis that a fold walks, 3 the axes, 4 the runs of a fold for
+# each item of the answer, 5 whether to add in NumPy's order for numbers that lie together, 6 always 0, 8 to 15 the lengths of the
+# axes. From 16 on ten for each way to read, and the last ten for the answer: where it starts, one step (along the
+# only axis when there is one, and along the axis that goes in a fold), and eight strides. Then the numbers of the formula.
+
+const
+  waysAt* = 16           ## where the ways to read start in what a kernel is told
+  wayLen* = 10           ## how many numbers one takes
 
 proc binding(at: int; name, access, dtype: string): string =
   "@group(0) @binding(" & $at & ") var<storage, " & access & "> " & name & ": array<" & dtype & ">;\n"
 
-proc place(slot: int): string = "i" & letters[slot]
-  ## The name of the place of an array's item.
+proc toldAt(way, k: int): string = "told[" & $(waysAt + wayLen * way + k) & "]"
 
 const start = "@compute @workgroup_size(64)\nfn main(@builtin(global_invocation_id) id: vec3u) {\n" &
               "  let i = i32(id.x) + i32(id.y) * told[1];\n  if (i >= told[0]) { return; }\n"
 
-proc itemKernel*(formula: string; given: openArray[DType]; answer: DType; flat, over: bool): string =
-  ## The formula for every item. `flat`: each array is read with one step. `over`: the item that is there is `a`, and what is
-  ## given is `b` and `c`.
-  let first = (if over: 1 else: 0)
+proc bindings(r: Recipe; answer: DType): string =
   result = ""
-  for k in 0 ..< given.len: result.add binding(k, "all_" & letters[k + first], "read", typeName(given[k]))
-  result.add binding(given.len, "zs", "read_write", typeName(answer))
-  result.add binding(given.len + 1, "told", "read", "i32")
+  for k in 0 ..< r.rooms.len: result.add binding(k, "r" & $k, "read", typeName(r.rooms[k]))
+  result.add binding(r.rooms.len, "zs", "read_write", typeName(answer))
+  result.add binding(r.rooms.len + 1, "told", "read", "i32")
+  result.add keptText
+
+proc sameForAll(r: Recipe): string =
+  ## The numbers that every item shares, by name.
+  result = ""
+  let first = waysAt + wayLen * (r.reads.len + 1)
+  for k in 0 ..< r.told.len:
+    let bits = "told[" & $(first + k) & "]"
+    result.add "  let k" & $k & " = " & (if r.told[k] == dtInt32: bits else: "bitcast<" & typeName(r.told[k]) & ">(" & bits & ")") & ";\n"
+
+proc stepsOf(r: Recipe; more: bool): string =
+  ## The steps, one after the other. `more`: something else is done with the last one.
+  result = ""
+  for k in 0 ..< r.steps.len:
+    let s = written(r.steps[k])
+    let isLast = k == r.steps.len - 1 and not more
+    result.add "  let v" & $k & " = " & (if r.steps[k].answer == dtFloat32 and not isLast: "kept(" & s & ")" else: s) & ";\n"
+
+proc itemKernel*(r: Recipe; answer: DType; flat, over: bool): string =
+  ## The recipe for every item: its last step is the answer. `flat`: each array is read with one step. `over`: the recipe
+  ## also uses the number it writes over.
+  let ways = r.reads.len + 1
   var body = start
   if flat:
-    for k in 0 .. given.len:
-      let slot = (if k == given.len: 3 else: k + first)
-      body.add "  let " & place(slot) & " = told[" & $(4 + slot) & "] + i * told[" & $(8 + slot) & "];\n"
+    for w in 0 ..< ways: body.add "  let p" & $w & " = " & toldAt(w, 0) & " + i * " & toldAt(w, 1) & ";\n"
   else:
-    for k in 0 .. given.len:
-      let slot = (if k == given.len: 3 else: k + first)
-      body.add "  var " & place(slot) & " = told[" & $(4 + slot) & "];\n"
+    for w in 0 ..< ways: body.add "  var p" & $w & " = " & toldAt(w, 0) & ";\n"
     body.add "  var left = u32(i);\n  for (var d = told[3] - 1; d >= 0; d--) {\n" &
              "    let n = u32(told[8 + d]); let at = i32(left % n); left = left / n;\n"
-    for k in 0 .. given.len:
-      let slot = (if k == given.len: 3 else: k + first)
-      body.add "    " & place(slot) & " += at * told[" & $(16 + 8 * slot) & " + d];\n"
+    for w in 0 ..< ways: body.add "    p" & $w & " += at * told[" & $(waysAt + wayLen * w + 2) & " + d];\n"
     body.add "  }\n"
-  if over: body.add "  let a = zs[iz];\n"
-  for k in 0 ..< given.len:
-    let letter = "" & letters[k + first]
-    body.add "  let " & letter & " = all_" & letter & "[i" & letter & "];\n"
-  body.add "  zs[iz] = " & formula & ";\n}\n"
-  result.add needed(formula)
-  result.add body
-
-proc fillKernel*(): string =
-  ## One number everywhere: its 32 bits are what 2 says, whatever the dtype.
-  result = binding(0, "zs", "read_write", "i32") & binding(1, "told", "read", "i32") & start & "  zs[i] = told[2];\n}\n"
+  for w in 0 ..< r.reads.len: body.add "  let x" & $w & " = r" & $r.reads[w] & "[p" & $w & "];\n"
+  if over: body.add "  let now = zs[p" & $(ways - 1) & "];\n"
+  let steps = stepsOf(r, false)
+  body.add sameForAll(r) & steps & "  zs[p" & $(ways - 1) & "] = v" & $(r.steps.len - 1) & ";\n}\n"
+  result = bindings(r, answer) & needed(steps) & body
 
 # ---- Folds
 #
-# Worker i folds the items from r * foldLen on of the answer's item o, where i is o * runs + r. Told: 0 and 1 as above, 2 the
-# items along the axis, 3 the axes that stay, 4 where the array starts, 5 the step along the axis, 6 the runs for each item of the
-# answer, 7 whether to add in NumPy's order for numbers that lie together, 8 to 15 the axes that stay and 16 to 23 their strides.
+# Worker i folds the items from run * foldLen on of the answer's item o, where i is o * runs + run.
 
 proc foldFormula(op: ReduceOp; d: DType): string =
   case op
@@ -256,34 +335,41 @@ proc foldFormula(op: ReduceOp; d: DType): string =
   of rAll: result = "s & x"
   of rArgmax, rArgmin: result = ""
 
-proc foldKernel*(op: ReduceOp; d, answer: DType): string =
-  ## Up to `foldLen` items become one.
+proc foldKernel*(op: ReduceOp; r: Recipe; last: Arg; d, answer: DType): string =
+  ## Up to `foldLen` items become one. An item is what `last` names in the recipe, a number of dtype `d`: one that is
+  ## read, when what is folded is an array, or the last step of a formula.
   let f = foldFormula(op, d)
   # a truth is folded as a 1 or a 0, and everything else as it is
   let asTruth = op == rAny or op == rAll
-  let item = (if asTruth: castFormula(d, dtBool) elif d == answer: "a" else: typeName(answer) & "(a)")
+  let one = Step(what: 0, text: (if asTruth: castFormula(d, dtBool) elif d == answer: "a" else: typeName(answer) & "(a)"),
+                 args: @[last], source: d, answer: answer)
   let t = typeName(answer)
   let isFloatSum = op == rSum and d == dtFloat32
-  var body = "fn item(at: i32) -> " & t & " { let a = xs[at]; return " & item & "; }\n" & start &
-    "  let r = i % told[6]; var left = u32(i / told[6]); var at = told[4];\n" &
-    "  for (var d = told[3] - 1; d >= 0; d--) {\n" &
-    "    let n = u32(told[8 + d]); at += i32(left % n) * told[16 + d]; left = left / n;\n  }\n" &
-    "  let n = min(told[2] - r * " & $foldLen & ", " & $foldLen & "); let step = told[5];\n" &
-    "  at += r * " & $foldLen & " * step;\n"
+  let steps = stepsOf(r, true)
+  var body = ""
+  for w in 0 ..< r.reads.len: body.add "var<private> p" & $w & ": i32;\n"
+  body.add "fn item(j: i32) -> " & t & " {\n"
+  for w in 0 ..< r.reads.len: body.add "  let x" & $w & " = r" & $r.reads[w] & "[p" & $w & " + j * " & toldAt(w, 1) & "];\n"
+  body.add sameForAll(r) & steps & "  return " & written(one) & ";\n}\n" & start &
+    "  let run = i % told[4]; var left = u32(i / told[4]);\n"
+  for w in 0 ..< r.reads.len: body.add "  p" & $w & " = " & toldAt(w, 0) & " + run * " & $foldLen & " * " & toldAt(w, 1) & ";\n"
+  body.add "  for (var d = told[3] - 1; d >= 0; d--) {\n    let n = u32(told[8 + d]); let at = i32(left % n); left = left / n;\n"
+  for w in 0 ..< r.reads.len: body.add "    p" & $w & " += at * told[" & $(waysAt + wayLen * w + 2) & " + d];\n"
+  body.add "  }\n  let n = min(told[2] - run * " & $foldLen & ", " & $foldLen & ");\n"
   if isFloatSum:
     # NumPy adds a block of numbers in eight rows, and then the rows two by two: more exact than one after the other
-    body.add "  if (told[7] == 1 && n >= 8) {\n" &
-      "    var p = vec4f(item(at), item(at + step), item(at + 2 * step), item(at + 3 * step));\n" &
-      "    var q = vec4f(item(at + 4 * step), item(at + 5 * step), item(at + 6 * step), item(at + 7 * step));\n" &
-      "    var j = 8;\n    for (; j + 8 <= n; j += 8) {\n      let k = at + j * step;\n" &
-      "      p += vec4f(item(k), item(k + step), item(k + 2 * step), item(k + 3 * step));\n" &
-      "      q += vec4f(item(k + 4 * step), item(k + 5 * step), item(k + 6 * step), item(k + 7 * step));\n    }\n" &
+    body.add "  if (told[5] == 1 && n >= 8) {\n" &
+      "    var p = vec4f(item(0), item(1), item(2), item(3));\n" &
+      "    var q = vec4f(item(4), item(5), item(6), item(7));\n" &
+      "    var j = 8;\n    for (; j + 8 <= n; j += 8) {\n" &
+      "      p += vec4f(item(j), item(j + 1), item(j + 2), item(j + 3));\n" &
+      "      q += vec4f(item(j + 4), item(j + 5), item(j + 6), item(j + 7));\n    }\n" &
       "    var s = ((p.x + p.y) + (p.z + p.w)) + ((q.x + q.y) + (q.z + q.w));\n" &
-      "    for (; j < n; j++) { s += item(at + j * step); }\n    zs[i] = no_minus_zero(s);\n    return;\n  }\n"
-  body.add "  var s = item(at);\n  for (var j = 1; j < n; j++) { let x = item(at + j * step); s = " & f & "; }\n  zs[i] = " &
+      "    for (; j < n; j++) { s += item(j); }\n    zs[i] = no_minus_zero(s);\n    return;\n  }\n"
+  body.add "  var s = item(0);\n  for (var j = 1; j < n; j++) { let x = item(j); s = " & f & "; }\n  zs[i] = " &
            (if isFloatSum: "no_minus_zero(s)" else: "s") & ";\n}\n"
-  result = binding(0, "xs", "read", typeName(d)) & binding(1, "zs", "read_write", t) & binding(2, "told", "read", "i32") &
-           needed(f & " " & item & (if isFloatSum: " no_minus_zero" else: "")) & body
+  result = bindings(r, answer) &
+           needed(f & " " & written(one) & (if isFloatSum: " no_minus_zero " else: " ") & steps) & body
 
 # ---- The matrix product
 #
