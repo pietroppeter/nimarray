@@ -8,11 +8,12 @@ import ../blocks, ../site
 nbInit
 nb.usePost()
 
-let roadmap = loadRoadmap()
+let roadmap = parseFile(docsDir / "devlog" / "data" / "a_stage_for_an_array" / "roadmap_that_day.json")["phases"]
 let measured = parseFile(docsDir / "devlog" / "data" / "a_stage_for_an_array" / "measured.json")
 let buildSeconds = measured["nimony_build_seconds"].getInt
-var steps = 0
-for p in roadmap: steps += p.steps.len
+var beads: seq[(string, Status)]
+for p in roadmap:
+  for s in p["steps"]: beads.add (s["id"].getStr, toStatus(s["status"].getStr))
 
 nbText: &"""
 Pietro wants to know how much of SciPy and scikit-learn can be written in Nim. Both stand on an
@@ -132,10 +133,10 @@ checked: macOS and Windows, and Nim's own `devel` branch.
 nbText: &"""
 ## The roadmap
 
-The roadmap has {steps} steps in {roadmap.len} phases. Each bead is a step:
+The roadmap has {beads.len} steps in {roadmap.len} phases. Each bead is a step:
 """
 
-nbPipeline roadmap.pipeline("../../roadmap/")
+nbPipeline beads
 
 nbText: """
 Phase 0 is this stage, a referee that compares narry's values with NumPy's, the explainer
