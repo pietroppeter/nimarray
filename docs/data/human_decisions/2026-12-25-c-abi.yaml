@@ -2,8 +2,8 @@
 - at: 2026-12-25 15:13
   phase: 4
   about: backends
-  context: "A release had only source. nanuq gives static libraries with each release, and a first build of nimarray took most of a minute."
-  decision: "Look at nimarray as a static library, at a performance article about compile times, and at giving libraries with a release."
+  context: "A release had only source. nanuq gives static libraries with each release, and a first build of narry took most of a minute."
+  decision: "Look at narry as a static library, at a performance article about compile times, and at giving libraries with a release."
   kind: start
   weight: own
   toward: wider

@@ -7,15 +7,15 @@ import data/a_snowflake_with_a_crank/[check, still]
 
 nbInit
 nb.usePost(toc = false)      # the crank comes first, then the contents
-let measured = parseFile(docsDir / "devlog" / "data" / "how_small_can_nimarray_get" / "measured.json")["crystal"]
+let measured = parseFile(docsDir / "devlog" / "data" / "how_small_can_narry_get" / "measured.json")["crystal"]
 proc millions(dtype: string): string = formatFloat(measured[dtype]["instructions"].getFloat / 1e6, ffDecimal, 1)
-nb.builtWith("docs/devlog/data/how_small_can_nimarray_get/start.c", "What an emulated processor needs before a program starts, and the counters this post reads.")
+nb.builtWith("docs/devlog/data/how_small_can_narry_get/start.c", "What an emulated processor needs before a program starts, and the counters this post reads.")
 
 nbText: """
 Turn the crank with your finger, or with the mouse. Each bit of a turn is a moment in the life of a snow crystal, and the crystal belongs to the name on the screen.
 """
 
-nbInteractive("crank", still(grownTo("nimarray", 4000)), """
+nbInteractive("crank", still(grownTo("narry", 4000)), """
 **The arrows** change the name, **A** makes one up, and **B** shows the water in the air: watch the dark ring grow around the ice, where the crystal has drunk it.
 """)
 nbAppScript("data/a_snowflake_with_a_crank/app.nim")
@@ -125,7 +125,7 @@ and we found none ready for a program of ours. [One site](https://emulators.org/
 - **A program written for a computer runs on a console as it is.** What had to be chosen was the dtype, and that is one argument.
 - **`float32` is worth keeping good.** It was the dtype for large data; it is also the one for small machines. That it agrees with NumPy to the last bit, over hundreds of steps, was not a given.
 - **It cannot run under Nim's checks for infinities and NaNs** (`--infChecks:on`, `--nanChecks:on`). They are off unless a program asks, and an array library needs both numbers. The [user guide](../../guide/) now says so.
-- **It is large for what it does**, and why is in [How small can narry get?](../how-small-can-nimarray-get/), which also has the step that would make it smaller.
+- **It is large for what it does**, and why is in [How small can narry get?](../how-small-can-narry-get/), which also has the step that would make it smaller.
 
 **Next quests it suggests**: Life on the console, where the board is `uint8` and the crank goes *back* in time too, with the generations kept in an array; and the microphone as a picture of sound, once there are Fourier transforms.
 

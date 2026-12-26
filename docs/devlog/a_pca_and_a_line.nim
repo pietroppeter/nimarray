@@ -19,7 +19,7 @@ let here = docsDir / "devlog" / "data" / "a_pca_and_a_line"
 let theirs = parseFile(here / "theirs.json")
 let measured = parseFile(here / "times.json")
 let tests = parseFile(here / "tests.json")
-let testsBefore = parseFile(docsDir / "devlog" / "data" / "nimarray_for_python" / "results.json")
+let testsBefore = parseFile(docsDir / "devlog" / "data" / "narry_for_python" / "results.json")
 
 proc numbers(name: string): seq[float] =
   if theirs[name].kind != JArray: return @[theirs[name].getFloat]
@@ -52,7 +52,7 @@ This phase built linear algebra into narry: ways to take a table of numbers apar
 - **A PCA** (principal component analysis) looks at rows with many numbers and finds the few directions that tell the rows apart best. Below, 178 wines with 13 measurements each become 178 points on a page, and the three growers who made them can be seen.
 - **A linear regression** draws the straight line that misses a cloud of points least. Below, it goes through 442 people with diabetes.
 - **Both give scikit-learn's answers**, on Nim 2, on Nimony and in JavaScript.
-- **scikit-learn's own tests now all pass on narry.** In [narry for Python](../nimarray-for-python/) we ran the {nowPass} of its tests that accept another library's arrays. {stopped} stopped, each at a piece of linear algebra we did not have. Now all {nowPass} pass.
+- **scikit-learn's own tests now all pass on narry.** In [narry for Python](../narry-for-python/) we ran the {nowPass} of its tests that accept another library's arrays. {stopped} stopped, each at a piece of linear algebra we did not have. Now all {nowPass} pass.
 
 ## Thirteen numbers for a wine
 
@@ -269,7 +269,7 @@ nbText: """
 ## Sources
 
 - scikit-learn 1.10.0: `PCA`, `LinearRegression`, `svd_flip` and the tests of its array API support, read and run; the wine and diabetes tables come with it.
-- [narry for Python](../nimarray-for-python/), for the package and the first run of the tests; [A triangle, and the answer that misses least](../a-triangle-and-a-least-squares/), for `lstsq`.
+- [narry for Python](../narry-for-python/), for the package and the first run of the tests; [A triangle, and the answer that misses least](../a-triangle-and-a-least-squares/), for `lstsq`.
 """
 
 nbSave

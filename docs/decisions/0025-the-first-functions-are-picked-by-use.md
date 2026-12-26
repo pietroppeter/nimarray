@@ -20,7 +20,7 @@ recommended yes: it replaces a guess with a measure, and the step had not starte
 
 Pietro, 24 December 2026: "Ok with recommended approach".
 
-The functions nimarray builds first are taken, in order, from the ranking in
+The functions narry builds first are taken, in order, from the ranking in
 `docs/devlog/data/where_arrays_are_used/survey.json`, in the standard's spelling. What a
 logistic regression needs and the ranking puts lower (a matrix product, indexing) is added,
 because milestone M2 depends on it.

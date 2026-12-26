@@ -20,7 +20,7 @@ Proposed by the thread that prepared 0.1.
 - **`MAJOR.MINOR.PATCH`, starting at 0.1.0.** While it is 0.x, a minor release may change what a user
   types, and its changelog says what to change. A patch release only fixes. 1.0.0 is for when the
   interface is meant to stay, which is Pietro's call.
-- **One version, four places**: `nimarray.nimble`, `src/nimarray/version.nim`, a section of
+- **One version, four places**: `narry.nimble`, `src/narry/version.nim`, a section of
   `CHANGELOG.md`, and the tag. `tools/installcheck.nim` fails when the first three do not agree.
 - **Before a tag**, `nim r tools/installcheck.nim` installs the package with nimble in a folder of
   its own and compares the installed copy with NumPy's values on the three targets.
@@ -29,5 +29,5 @@ Proposed by the thread that prepared 0.1.
 
 ## Consequences
 
-- Who depends on nimarray should name a version (`requires "nimarray == 0.1.0"`) or a commit.
+- Who depends on narry should name a version (`requires "narry == 0.1.0"`) or a commit.
 - The check takes about 40 seconds and does not run in CI. It is a step of the release.

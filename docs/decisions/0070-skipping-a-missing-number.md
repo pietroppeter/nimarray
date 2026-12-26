@@ -22,7 +22,7 @@ the formulas that skip a NaN live, until scikit-learn and SciPy were tried. The 
 
 - A formula that skips a missing number is **written beside the estimator or the statistic that skips**, with `isnan`
   and `where`, or with a mask between the brackets.
-- **There is no module for them, and none in nimarray.** When a third program needs the same formula, it moves to a module outside `src/`.
+- **There is no module for them, and none in narry.** When a third program needs the same formula, it moves to a module outside `src/`.
 
 ## Consequences
 

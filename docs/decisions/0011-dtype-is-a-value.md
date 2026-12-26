@@ -21,11 +21,11 @@ file read when the program runs holds a type the compiler cannot see. The other 
 the same forum thread: a loop over floats must be written for floats somewhere, and a fixed
 list of dtypes cannot hold a user's own element type, such as a number with a unit.
 
-The post asked Pietro which one nimarray takes. On 24 December 2026 he answered: dtype.
+The post asked Pietro which one narry takes. On 24 December 2026 he answered: dtype.
 
 ## Decision
 
-- An array of nimarray has one type whatever it holds. What it holds is its `dtype`, a value
+- An array of narry has one type whatever it holds. What it holds is its `dtype`, a value
   that can be read, compared and passed around when the program runs, as the standard says.
 - The concepts ask a backend for a `dtype`, not for a generic parameter. Functions of the
   standard that take or return a dtype (`astype`, `result_type`, `can_cast`, `finfo`, `iinfo`,

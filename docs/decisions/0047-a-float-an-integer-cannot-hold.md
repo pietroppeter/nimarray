@@ -14,11 +14,11 @@ implementation-dependent, C leaves every one of them undefined, and NumPy passes
 with a warning. Decision 0004 says NumPy says the values; here it says two. NumPy 2.5.5, on one
 machine, casts -3e9 from `float32` to `uint32` as 1294967296 when the number is alone in its
 array and as 2147483648 when it is in a longer one
-(`docs/devlog/data/casts_and_limits/numpy_casts.json`). nimarray has no warnings.
+(`docs/devlog/data/casts_and_limits/numpy_casts.json`). narry has no warnings.
 
 Three ways were weighed:
 
-1. **Fail**, with `ArrayError`. Nothing wrong gets through. But no function of nimarray fails on
+1. **Fail**, with `ArrayError`. Nothing wrong gets through. But no function of narry fails on
    the numbers of an array one by one today (an integer divided by zero is 0, a large one wraps
    around), a backend that records would fail later and elsewhere, and a GPU cannot do it.
 2. **What NumPy gives on an x86 machine.** It is the reference on the machine that wrote the

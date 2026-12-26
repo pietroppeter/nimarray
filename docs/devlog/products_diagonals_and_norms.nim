@@ -316,7 +316,7 @@ The order is a number or a word, as two forms of the function, so `ord = 1`, `or
 - The sums and products of the linalg extension have a module of their own, `linalg.nim`. The decompositions get
   another, and add the three missing norms to `matrixNorm` when the singular values are there.
 - scikit-learn's own tests, run through narry, stopped at `diagonal` 27 times, at `trace` 13 and at `outer` 6
-  (the post [narry for Python](../nimarray-for-python/)). Those names are there now.
+  (the post [narry for Python](../narry-for-python/)). Those names are there now.
 - A program that comes from NumPy and wrote `np.fill_diagonal(A, 0)` writes `diagonal(A)[_] = 0`. The user guide
   and `llms.txt` say so.
 

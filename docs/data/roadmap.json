@@ -29,7 +29,7 @@
       "id": "M5",
       "title": "The extensions",
       "after": "4",
-      "proof": "The rows of linalg and fft say done, each with its plain version checked against NumPy, and what is borrowed checked against the plain version; two models of scikit-learn that stand on a decomposition give its answers."
+      "proof": "The rows of linalg and fft say done, each checked on Nim, on Nimony and on JavaScript, against NumPy where there is one right answer and by what the answer must satisfy where there are several; and two models of scikit-learn that stand on a decomposition give its answers."
     },
     {
       "id": "M6",
@@ -56,7 +56,7 @@
           "title": "The stage: rules, setup, CI on two compilers, the site",
           "what": "AGENTS.md adapted from nimaki, the pin in reference/PIN and on every page, a setup script that builds the pinned Nimony, one test run on Nim, on Nimony and on JavaScript in CI, the roadmap with owners, decision records, the nimib skeleton in a look of its own and its first post.",
           "done_when": "CI is green on both compilers, the site builds and deploys from main, links and drift checks pass.",
-          "owner": "Propose nimarray project setup",
+          "owner": "Propose narry project setup",
           "status": "done",
           "post": "a-stage-for-an-array",
           "pr": "1"
@@ -133,7 +133,7 @@
           "title": "Labels and chunks: should narry take pieces of xarray and Zarr?",
           "what": "A research article Pietro asked for (24 December 2026): whether it makes sense to put some of what xarray and Zarr do in narry. What xarray adds on top of an array (names for the axes, coordinates, picking by label, datasets) and what Zarr is (an array stored in chunks, compressed, its two formats, reading only what is asked for), each from the ground up; what Julia, Rust and the Array API standard did with the same pieces; which pieces are small and sit naturally beside Array and which are a library of their own; what each would cost and where it would go on the roadmap. It adds nothing to src/.",
           "done_when": "The article ships with its sources and its data, gives Pietro options to choose among with a recommendation, and says what it changes for narry.",
-          "owner": "Assess xarray and Zarr for nimarray",
+          "owner": "Assess xarray and Zarr for narry",
           "status": "done",
           "post": "labels-and-chunks",
           "pr": "48"
@@ -144,7 +144,7 @@
           "title": "An API reference made from the source, with examples that run",
           "what": "tools/apidoc.nim reads every exported name of src/ with its doc comment and its examples; the page Reference shows them; a check in CI fails when a name has no doc comment, a function has no example, or an example does not print what it says.",
           "done_when": "The page lists what src/ exports today, and the check fails on an undocumented name, a function without an example and a wrong output.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "docs-that-cannot-lie",
           "pr": "20"
@@ -284,7 +284,7 @@
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 1 the proof is the formulas of a logistic regression (formulas/formulas.nim) with NumPy's values on the three targets, and NumPy's random numbers. The retrospective says why the phase was messy: steps added while it ran (it started with five and held nineteen), a decision on syntax proposed before its research, steps moved out late, side quests and research in between.",
           "done_when": "The steps random and open-backends are merged, and the post is on the site with the proof run in it. Pietro handed over the evening's decisions, so he reads the retrospective, and the question it asks, after it ships.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "milestone-two",
           "pr": "102"
         }
@@ -362,7 +362,7 @@
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why, before most of it is built. The order of the steps, which research comes before which build step, which side quests run beside them, what can go wrong, and what waits for Pietro.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "the-plan-for-phase-2",
           "pr": "99"
         },
@@ -519,7 +519,7 @@
           "title": "Milestone M3, and a look back at phase 2",
           "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 2 the proof is the coverage map: every row outside the two extensions done, counted on the page. Speed left over, for the look back to place: a read at pairs of positions (`p[rows, columns]`) takes three times a `take` on C and nearly four in a browser, 86 ns an item there (the side quest Heal a picture).",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the split into phases has been looked at again.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "milestone-three",
           "pr": "136"
@@ -551,10 +551,7 @@
             "optimiser",
             "scipy-function"
           ],
-          "side": [
-            "side-three-arrays",
-            "side-formula-slope"
-          ],
+          "side": [],
           "why": "They share nothing but the way to compare, so they run side by side. A formula that writes its own slope is what an optimiser asks for."
         },
         {
@@ -565,7 +562,6 @@
             "profile-a-fit"
           ],
           "side": [
-            "side-one-loop-browser",
             "side-matmul-tiles"
           ],
           "why": "The regression stands on the optimiser. Its profile comes after it, and says what is worth borrowing."
@@ -596,7 +592,7 @@
           "what": "The step that opens the phase (decision 0050): an article with the two orders the road could take, what scikit-learn calls, whether the library is ready to be used, and the steps of this phase. Pietro chose this phase before linear algebra (decision 0066).",
           "done_when": "The article ships with Pietro's answer in it, and the roadmap shows the order it argues for.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "two-ways-from-here",
           "pr": "138"
         },
@@ -703,25 +699,25 @@
           "pr": "182"
         },
         {
-         "id": "python-release",
-         "kind": "research",
-         "title": "Research: how narry could be released for Python",
-         "what": "Asked by Pietro (25 December 2026): when narry is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, narry's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: narry for Python is the step `python-package`, which is not done.",
-         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
-         "owner": "Research releasing nimarray for Python",
-         "status": "done",
-         "post": "nimarray-for-python",
-         "pr": 169
+          "id": "python-release",
+          "kind": "research",
+          "title": "Research: how narry could be released for Python",
+          "what": "Asked by Pietro (25 December 2026): when narry is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, narry's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: narry for Python is the step `python-package`, which is not done.",
+          "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
+          "owner": "Research releasing narry for Python",
+          "status": "done",
+          "post": "narry-for-python",
+          "pr": 169
         },
         {
-         "id": "release-0-1",
-         "kind": "tooling",
-         "title": "nimarray 0.1 for Nim",
-         "what": "A first version for Nim before the library is complete, as one package (the post narry for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
-         "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
-         "status": "done",
-         "owner": "Release nimarray 0.1 with a Christmas post",
-         "pr": 177
+          "id": "release-0-1",
+          "kind": "tooling",
+          "title": "narry 0.1 for Nim",
+          "what": "A first version for Nim before the library is complete, as one package (the post narry for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
+          "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
+          "status": "done",
+          "owner": "Release narry 0.1 with a Christmas post",
+          "pr": 177
         },
         {
           "id": "milestone-4",
@@ -729,7 +725,7 @@
           "title": "Milestone M4, and a look back at the usage phase",
           "what": "The step that closes the phase (decision 0042). The regression and the piece of SciPy run on the page beside the answers of the originals. It gathers what every step of the phase found missing or awkward into one list, and gives each item a step on the roadmap or a reason to leave it. Then the look back, the changes to AGENTS.md, and the split into phases. Already on the list, from Which piece of SciPy: a function of one number carried over an array, with broadcasting (a special function written as a loop was nine times as fast as with arrays); and from the side quest Watch a line learn: `stack([a, b])` takes plain brackets, while `asarray([1.0, 2.0])` does not compile and wants `@[1.0, 2.0]`. From Many searches at once: an argument that may be left out has no value to stand for it (a NaN with no axes does, in examples/scipy/elementwise.nim); and a plain number does not go where a function wants an array, so a start is typed `asarray(0.0)`, which is float64 also beside float32. From A logistic regression like scikit-learn's: classes with names (`cat`, `dog`) cannot be in an array; every new array must be told its backend (`zeros(@[k], backend = backend(X))`), and forgetting it shows only on another backend; `asarray(x, bkTape)` does not compile, because the second place is the dtype; a program that compiles on Nimony both ways includes a file of `compat/`; and `expit`, `logsumexp` and `softmax`, now in examples/scipy/special.nim, were written three times. From Where a fit spends its time: the largest of each short row (`max(z, axis = 1)` on rows of ten) takes 7% of a fit on C, 2.4 ns a number; and in JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until then.",
           "done_when": "The other steps are merged, the post is on the site with the proof run in it, every gap found has a step or a reason, and the next phase has its plan step.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "milestone-four",
           "pr": "184"
@@ -739,7 +735,7 @@
     {
       "id": "4",
       "title": "Linear algebra and Fourier transforms",
-      "goal": "Comes after the usage phase (decision 0066), which says what is called and what is slow. The two extensions of the standard: linalg (25 names) and fft (14). The plain versions in Nim come first and are the default (decision 0006); the fast ones are borrowed behind a switch.",
+      "goal": "The two extensions of the standard: linalg (25 names) and fft (14), in plain Nim, on every backend and in a browser. It came after the usage phase (decision 0066), which said what is called and what is slow. Nothing was borrowed for speed (decision 0093): a large decomposition is three to five times slower than NumPy's, and a stronger backend is there for who needs more.",
       "order": [
         {
           "title": "Say what a right answer is",
@@ -749,8 +745,8 @@
             "linalg-products",
             "first-lines"
           ],
-          "side": ["side-skewed-views"],
-          "why": "Two correct decompositions differ in signs and last digits, so the way to compare them comes before the first one is built. The products need no decomposition and are what 46 of scikit-learn's own tests wait for. What a user types first is settled now, before more programs are written."
+          "side": [],
+          "why": "Two correct decompositions differ in signs and last digits, so the way to compare them comes before the first one is built. The products need no decomposition and are what 46 of scikit-learn's own tests wait for. What a user types first was settled here, before more programs are written."
         },
         {
           "title": "The decompositions, and what a fast one adds",
@@ -761,7 +757,11 @@
             "table-by-vector",
             "borrowing"
           ],
-          "side": ["side-few-numbers", "side-settle-faster", "side-lost-planet", "side-sand-on-a-plate", "side-two-drums", "side-snap-back"],
+          "side": [
+            "side-few-numbers",
+            "side-lost-planet",
+            "side-two-drums"
+          ],
           "why": "The singular values and the eigenvectors of a symmetric table come first, because scikit-learn calls them most; systems share nothing with them and run beside. A plain decomposition does not wait for what we borrow, and the question of what to borrow is better asked beside our own, with a product as wide as the processor."
         },
         {
@@ -770,11 +770,10 @@
             "linalg-beyond",
             "decomposition-models",
             "triangles",
-            "every-number",
             "uses-research",
             "numbers-welcome"
           ],
-          "side": ["side-graphs-in-a-matrix", "side-ranking-the-web", "side-onegin", "side-lights-out"],
+          "side": [],
           "why": "As in the phase before, a program says what is missing. Two models of scikit-learn stand on the decompositions, and on a least squares that the standard does not have."
         },
         {
@@ -784,7 +783,10 @@
             "linalg-eig",
             "eig-balance"
           ],
-          "side": ["side-picture-as-a-sound", "side-roots-that-fly", "side-circles-that-draw", "side-tides", "side-helix-x", "side-eight-by-eight", "side-whose-picture", "side-big-product", "side-name-that-tune", "side-stir-it"],
+          "side": [
+            "side-roots-that-fly",
+            "side-name-that-tune"
+          ],
           "why": "The Fourier transforms and the eigenvalues of any table answer in complex numbers. scikit-learn hardly calls them, so they come after what it does. They share nothing with the stretch before, and can run beside it."
         },
         {
@@ -795,11 +797,11 @@
             "slow-loops",
             "c-abi",
             "fast-linalg",
-            "wide-elsewhere",
-            "short-rows",
-            "largest-on-a-mac"
+            "short-rows"
           ],
-          "side": ["side-seven-products"],
+          "side": [
+            "side-matmul-tiles"
+          ],
           "why": "The benchmark, the first slow loops and the backend as a library (which made the first build shorter) are done already. Nothing is borrowed (decision 0093): the last steps look for what our own loops still waste."
         },
         {
@@ -812,7 +814,11 @@
             "how-small",
             "javascript-arrays"
           ],
-          "side": [],
+          "side": [
+            "side-playdate",
+            "side-snow-crystals",
+            "side-javascript-backend"
+          ],
           "why": "Pietro asked for these while linear algebra was under way. Arraymancer as a backend is the proof phase 5 was first planned for, and the research posts turned that phase to the GPU."
         },
         {
@@ -826,10 +832,6 @@
           "why": "The proof, and the look back, under the name the library will be announced with."
         }
       ],
-      "open": [
-        "For Pietro, as a decision quiz: what to borrow for speed (BLAS and LAPACK from the system, a library compiled with the program, something in the browser) and what stays plain Nim. It is the first package dependency of src/, and hard to undo. The plan (The plan for linear algebra) has a first number: a plain eigenvalue solver in Nim is as fast as LAPACK up to about 50 columns, and four to six times slower at 200 and 500, so the question is about large tables only.",
-        "Fortran libraries store by columns, as the manual of 1956 said. The side quest The first arrays shows that Fortran's order of an array is narry's order of its transpose: can a matrix be handed to a borrowed routine as a transposed view, with no copy, and which routines need the copy anyway?"
-      ],
       "steps": [
         {
           "id": "plan-4",
@@ -837,7 +839,7 @@
           "title": "The plan for phase 4",
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the steps listed here, written before the usage phase, and asks of each whether it still holds; it puts them in order, with the research before the build steps it informs and side quests beside them (the matrix product in tiles is one). From that article: scikit-learn calls the SVD and the eigenvectors of a symmetric matrix far more than `solve`, and ten functions the standard does not have, a triangular solve and a least squares among them.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "the-plan-for-linear-algebra",
           "pr": "206"
@@ -854,34 +856,26 @@
           "pr": "219"
         },
         {
-          "id": "every-number",
-          "kind": "build",
-          "title": "A function of one number, for a whole array",
-          "what": "Found by Which piece of SciPy: a special function needs a formula of its own for each number, and written as a loop it was nine times as fast as with arrays, but narry has no way to carry a function of one number over an array. NumPy has the ufunc and `vectorize`. To decide: the name, whether the function is known when the program is built (then C can put it in the loop) or is a value, how many arrays it takes and how they broadcast, the dtype of the answer, and what a recording backend does. The special functions of SciPy that more models need, the logarithm of the gamma function first, stand on it.",
-          "done_when": "The incomplete gamma function of docs/devlog/data/which_piece_of_scipy/ is written with it, as fast as the loop typed by hand within a tenth, with broadcasting, on the three targets.",
-          "status": "planned"
+          "id": "benchmark",
+          "kind": "tooling",
+          "title": "How fast is narry beside NumPy?",
+          "what": "Asked by Pietro (25 December 2026): is the backend that mirrors NumPy as fast as NumPy? A benchmark kept in the repository, not run in CI, and a living page that shows its last run: every function that computes at 10, 1,000 and a million items, ten typical operations at five sizes up to ten million, on Nim 2, on Nimony and in JavaScript, beside NumPy on one thread. Every significant update of the page is published with a post of a new kind, performance, that says where narry is slower or faster, and why.",
+          "done_when": "The page is on the site, one command takes the timings again, the answers of both are checked to be equal, and the first post explains the largest differences with a measurement each.",
+          "owner": "Benchmark narry against NumPy",
+          "status": "done",
+          "post": "as-fast-as-numpy",
+          "pr": "189"
         },
         {
-         "id": "benchmark",
-         "kind": "tooling",
-         "title": "How fast is narry beside NumPy?",
-         "what": "Asked by Pietro (25 December 2026): is the backend that mirrors NumPy as fast as NumPy? A benchmark kept in the repository, not run in CI, and a living page that shows its last run: every function that computes at 10, 1,000 and a million items, ten typical operations at five sizes up to ten million, on Nim 2, on Nimony and in JavaScript, beside NumPy on one thread. Every significant update of the page is published with a post of a new kind, performance, that says where narry is slower or faster, and why.",
-         "done_when": "The page is on the site, one command takes the timings again, the answers of both are checked to be equal, and the first post explains the largest differences with a measurement each.",
-         "owner": "Benchmark nimarray against NumPy",
-         "status": "done",
-         "post": "as-fast-as-numpy",
-         "pr": "189"
-        },
-        {
-         "id": "benchmark-two-machines",
-         "kind": "tooling",
-         "title": "The benchmark on a Mac, and with Arraymancer",
-         "what": "Asked by Pietro (25 December 2026): the benchmark on his Mac as well as on the cloud machine, and then on both with the Arraymancer backend. The page Benchmark shows the machines side by side, and a post says which differences belong to the machine and which to us.",
-         "done_when": "Both runs are in the repository, the page shows them, and the post explains the largest differences.",
-         "owner": "Benchmark nimarray against NumPy",
-         "status": "done",
-         "post": "two-machines-one-benchmark",
-         "pr": "197"
+          "id": "benchmark-two-machines",
+          "kind": "tooling",
+          "title": "The benchmark on a Mac, and with Arraymancer",
+          "what": "Asked by Pietro (25 December 2026): the benchmark on his Mac as well as on the cloud machine, and then on both with the Arraymancer backend. The page Benchmark shows the machines side by side, and a post says which differences belong to the machine and which to us.",
+          "done_when": "Both runs are in the repository, the page shows them, and the post explains the largest differences.",
+          "owner": "Benchmark narry against NumPy",
+          "status": "done",
+          "post": "two-machines-one-benchmark",
+          "pr": "197"
         },
         {
           "id": "slow-loops",
@@ -889,18 +883,10 @@
           "title": "The slow loops that need nothing borrowed",
           "what": "What the first run of the benchmark found slow for no good reason (the post Is narry as fast as NumPy?). Two were tried there: `single` in `compat/single.nim` without `inline`, which makes every `float32` number wait for a call on Nim 2, and a loop for items in a row for the functions of one number, where `sqrt` on `float64` gained and `sqrt` on `float32` did not. Then the functions that make more than they need: `repeat` (a list of every position), `all` and `any` (one item at a time), `round` (tests where the processor has an instruction), `arange` (a list, then a copy) and `nonzero` (every position, then a pick). The run on a Mac (Two machines, one benchmark) adds `max` and `min`, five times slower than NumPy there and even in the cloud, and says that `inline` pays more there.",
           "done_when": "Each is timed before and after on the three targets with tools/bench/run.py, the referee finds the same bits, and a post of kind performance says what was gained.",
-          "owner": "Benchmark nimarray against NumPy",
+          "owner": "Benchmark narry against NumPy",
           "status": "done",
           "post": "the-slow-loops",
           "pr": "200"
-        },
-        {
-          "id": "largest-on-a-mac",
-          "kind": "build",
-          "title": "The largest number, quickly with both compilers",
-          "what": "Left by slow-loops: `max` and `min` are five to nine times slower than NumPy on a Mac, and even in the cloud. A loop that keeps the NaNs apart from the comparison is up to twice as fast with clang and up to four times slower with gcc (the post The slow loops, one reason each, and its tried.json). Find a loop that is good with both, or choose it by the compiler in a compatibility module, and time it on a Mac, together with what slow-loops gained there.",
-          "done_when": "max and min are within 1.25 of NumPy's time or close to it with both compilers at a million items, with the same bits, and the Mac's run on the page Benchmark is a new one.",
-          "status": "planned"
         },
         {
           "id": "c-abi",
@@ -909,7 +895,7 @@
           "what": "The CPU backend built once as a static library (the default) and linked from Nim and from Nimony, with the two runtimes kept apart; and an option to compile it from source with the program. Build time, speed and size measured for each. It also fixes how an array is made from bytes that already exist, with a type and a shape and without a copy: Where arrays are used asked for it for C code, and Labels and chunks for a reader of Zarr stores. Strides count items in the CPU backend (decision 0021): multiply by the item size where a buffer is handed to C. Aligned buffers were left for the first fast kernel, behind a switch. It says from its first day what it promises about change, and the interface carries a version number: How NumPy started found that Numeric and numarray were kept apart by the C interface SciPy was built on, and that Travis Oliphant's first regret about NumPy is a promise never to break its ABI. The post narry for Python asks two things of it: the address of an array's numbers, so that Python and Arraymancer read them without a copy (DLPack stands on it), and one call at a time, since four threads on a Python without its lock crash the try-out (nimaki's decision 0026 has a way).",
           "done_when": "One library file links into a Nim client and a Nimony client, the same clients build from source with the option, and all pass the referee.",
           "status": "done",
-          "owner": "Build nimarray as a static library",
+          "owner": "Build narry as a static library",
           "post": "what-a-first-build-costs",
           "pr": "207"
         },
@@ -923,15 +909,6 @@
           "owner": "Speed up table times vector",
           "post": "a-product-as-wide-as-the-processor",
           "pr": "233"
-        },
-        {
-          "id": "wide-elsewhere",
-          "kind": "build",
-          "needs": ["wide-product"],
-          "title": "The wide product on Nimony and on a Mac",
-          "what": "Left by A product as wide as the processor (decision 0096): the blocks and kernels of src/narry/backends/cpu/widebody.nim are for Nim 2 with gcc or clang on a processor of Intel's or AMD's. On Nimony the product of two tables is now two to three times slower than on Nim 2: find out whether Nimony can name a C compiler's vector types, or needs another way. On a Mac a register holds two float64, as the plain loop already uses: measure on one whether a tile kept in registers helps there, and add a kernel if it does.",
-          "done_when": "The product of two tables takes the same time on Nimony as on Nim 2, the bits are the same, and a post has the times on a Mac, with a kernel there if it pays.",
-          "status": "planned"
         },
         {
           "id": "table-by-vector",
@@ -950,7 +927,7 @@
           "title": "A number in every function of two arrays",
           "what": "Found by A planet lost, and found with least squares: `x % 360.0`, `maximum(x, 0.01)` and `atan2(x, 1.0)` take a plain number on either side, and `remainder(x, 360.0)`, the function under `%`, does not compile. Go through the standard's functions of two arrays, list the ones that refuse a number, and give them the forms `maximum` has.",
           "done_when": "Every function of two arrays that the standard allows a number in takes one on either side, with the dtype NumPy gives, on the three targets.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-number-in-every-function",
           "pr": "274"
@@ -962,7 +939,7 @@
           "what": "Two loops of ours that Where a fit spends its time found slow, and that need nothing borrowed. The largest of each short row, `max(z, axis = 1)` on rows of ten, takes 7% of a fit on C, 2.4 ns a number. In JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until that step made them five times faster. Time them with the backend that holds a stopwatch (docs/devlog/data/where_a_fit_spends_its_time/watch.nim).",
           "done_when": "Both are timed before and after, and the referee finds the same bits.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "short-rows",
           "pr": "277"
         },
@@ -986,7 +963,7 @@
           "title": "When are two decompositions the same?",
           "what": "Research before the first decomposition. An eigenvector may point either way, two equal eigenvalues leave a choice of a whole plane, and the last digits move with the machine, so NumPy's numbers cannot be compared one by one (in the plan's trial, half of the vectors had the other sign). What to check instead: that the parts give the table back, that the vectors are at right angles and of length one, that the values are NumPy's within a measured distance. What to do with the sign: leave it as it falls, or fix it as scikit-learn's svd_flip does afterwards. Which tables break a solver: equal values, values that are almost equal, a table of zeros, very large and very small numbers, more columns than rows, no rows at all. How NumPy, SciPy, the standard's own tests and LAPACK's test for it, from their sources.",
           "done_when": "A record says how the referee compares a decomposition, tools/decompositions.nim can do it on the three targets, and the hard tables are in reference/decompositions/ with NumPy's answers.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "when-two-decompositions-are-the-same",
           "pr": "214"
@@ -1008,7 +985,7 @@
           "title": "Solving a linear system",
           "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step When are two decompositions the same? decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in narry (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way). Write it in blocks on our own matrix product, as solve.nim of the post What to borrow for speed does: systems are the largest tables that scikit-learn's examples ask for, up to 6,309 equations. Left by the step Products, norms and what needs no decomposition: a negative power in `matrixPower`, which is the power of the inverse, and fails until there is `inv`.",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "solving-a-system-by-halves",
           "pr": "239"
@@ -1016,11 +993,13 @@
         {
           "id": "linalg-factor",
           "kind": "build",
-          "needs": ["same-decomposition"],
+          "needs": [
+            "same-decomposition"
+          ],
           "title": "QR, eigenvalues and singular values",
           "what": "`qr`, `eigh`, `eigvalsh`, `svd`, `svdvals`, and what stands on them: `pinv`, `matrixRank`, the norms that need singular values. Plain versions first: the plan has a trial of `eigh` in Nim (docs/devlog/data/the_plan_for_linear_algebra/eigen.nim), Householder's mirrors and QL, as fast as LAPACK up to about 50 columns; compare it by hand with EISPACK's and JAMA's before building on it. The cases are there before the code: reference/decompositions/, judged by tools/decompositions.nim (decision 0092). The trial passes on all of them but the numbers near 1e300 and 1e-300, which one division by a power of two mends, and it never ends on a NaN: look for one first. The SVD is called most, so it comes first. scikit-learn's own tests wait for these (the post narry for Python): 70 stop at `svd`, 9 at `eigh`, 4 at `qr`, 4 at `eigvalsh`, 2 at `pinv`. Better, start from wider.nim of the post What to borrow for speed: the same method in an order that spares the memory, about half the trial's time at 500 columns. Nothing is borrowed for speed (decision 0093): the documentation of each decomposition says that large tables are several times slower than NumPy's. Left by the step Products, norms and what needs no decomposition: `matrixNorm` with `ord` 2, -2 and `\"nuc\"`, which are the largest, the smallest and the sum of the singular values; they fail through `needsSingularValues` in `linalg.nim` until then, and their cases go in `MATRIX_NORMS` of tools/reference.py.",
           "done_when": "Their rows say done, each checked against NumPy by what the decomposition must satisfy.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "qr-eigenvalues-and-singular-values",
           "pr": "221"
@@ -1035,7 +1014,7 @@
           "title": "A triangle, a least squares, and who asks for them",
           "what": "Ten names scikit-learn calls are not in the standard (the post Two ways from here): SciPy's `solve_triangular`, `cho_solve`, `lstsq`, `pinvh`, NumPy's `multi_dot`, and solvers for large sparse tables. The library follows the standard, so these are an example, examples/scipy/linalg.nim, written with what the library has: a triangular system, a system from a Cholesky factor, and a least squares. SciPy's names and answers, asked by tools/fits.py. If one cannot be written well without reaching inside the library, that is a finding for the milestone. The sparse ones are left out and said so.",
           "done_when": "The three give SciPy's answers on the three targets, and the post says what a user of the library was missing.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-triangle-and-a-least-squares",
           "pr": "266"
@@ -1050,7 +1029,7 @@
           "title": "Two models that stand on a decomposition",
           "what": "The phase's own test by use: a PCA (the directions in which the points spread most) and a linear regression by least squares, as scikit-learn writes them, in examples/scikit_learn/, with its names and answers. PCA fixes the signs of its directions after the decomposition (svd_flip), so its numbers can be compared one by one. Then scikit-learn's own tests are run again on narry with the try-out of the post narry for Python: 136 stopped at a name of linear algebra.",
           "done_when": "Both models give scikit-learn's answers on the three targets, and of the 136 tests that stopped, the post says how many pass and why the others do not.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-pca-and-a-line",
           "pr": "269"
@@ -1058,11 +1037,13 @@
         {
           "id": "triangles",
           "kind": "build",
-          "needs": ["linalg-beyond"],
+          "needs": [
+            "linalg-beyond"
+          ],
           "title": "Solving with a triangle, in the library",
           "what": "`solveTriangular` and `choSolve` as functions of narry (decision 0111), over `down` and `up` of src/narry/systems.nim, for stacks as `solve` does, a triangle being the lower one unless `upper = true`. The example in examples/scipy/linalg.nim stays, as the plain version they are tested against, and its cases (reference/scipy/linalg.nim) are theirs too. The user guide lists them beside `solve`; the coverage map stays the standard's.",
           "done_when": "Both pass SciPy's cases on every backend and the three targets, and at 200 equations `choSolve` takes a small part of the time of `solve`.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "a-triangle-and-a-least-squares",
           "pr": "273"
@@ -1087,10 +1068,10 @@
           "title": "The eigenvalues of any table",
           "what": "`eig` and `eigvals`, two names of the linalg extension that belonged to no step until the plan looked. A table that is not symmetric can turn as well as stretch, so its eigenvalues are complex numbers, and the method is another one: a Hessenberg table and the QR walk. scikit-learn never calls them; the standard has them, so the milestone counts them.",
           "done_when": "Their rows say done, checked as the step When are two decompositions the same? says.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
-         "post": "the-eigenvalues-of-any-table",
-         "pr": 226
+          "post": "the-eigenvalues-of-any-table",
+          "pr": 226
         },
         {
           "id": "eig-balance",
@@ -1101,31 +1082,33 @@
           "title": "Balance a table before its eigenvalues",
           "what": "Found by the side quest Roots that fly. For the table of the polynomial with the roots 1 to 20, whose numbers go from 1 to 14 billion billions, `eigvals` answers 105 twice and eighteen zeros, and says nothing. NumPy finds the roots, because LAPACK balances first: it multiplies a column by a power of two and divides the row of the same place by it, until the two are about as large, which costs no digit (Osborne; Parlett and Reinsch). The judge passes our answer, since it is a few roundings away beside the largest number of the table, so the step also needs hard tables that ask for the values themselves. The toy `balanced` in docs/devlog/data/roots_that_fly/roots.nim does it for one table; a real one belongs in src/narry/schur.nim, brings the eigenvectors back, and weighs with the 2-norm: James, Langou and Lowery (arXiv 1401.5766) show that the older rule can spoil an answer.",
           "done_when": "The eigenvalues of that table are the roots, as close as NumPy's, on every backend; the hard tables of eig still pass, and new ones are judged by their eigenvalues.",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "status": "done",
           "post": "eigenvalues-that-were-lost",
           "pr": "262"
         },
         {
-         "id": "uses-research",
-         "kind": "research",
-         "title": "What linear algebra and Fourier transforms are for",
-         "what": "Asked by Pietro (26 December 2026, review of The plan for linear algebra): linear algebra and the Fourier transform are full of fun applications. Research the uses and the people behind them (a lost planet found by least squares, sand on a vibrating plate, the web ranked by an eigenvector, tides, the X of a helix, a picture kept in a tenth of its numbers), from their sources, and plan side quests from it, each with a picture or something to move on the page: at least twice, if not three times, the ones planned beside this phase.",
-         "done_when": "The post ships with its sources, the new side quests are on the roadmap and on the page Side quests with what each needs, and the post gives the numbers: how many were planned beside the phase before, and how many are now.",
-         "owner": "Set up the nimarray stage",
-         "status": "done",
+          "id": "uses-research",
+          "kind": "research",
+          "title": "What linear algebra and Fourier transforms are for",
+          "what": "Asked by Pietro (26 December 2026, review of The plan for linear algebra): linear algebra and the Fourier transform are full of fun applications. Research the uses and the people behind them (a lost planet found by least squares, sand on a vibrating plate, the web ranked by an eigenvector, tides, the X of a helix, a picture kept in a tenth of its numbers), from their sources, and plan side quests from it, each with a picture or something to move on the page: at least twice, if not three times, the ones planned beside this phase.",
+          "done_when": "The post ships with its sources, the new side quests are on the roadmap and on the page Side quests with what each needs, and the post gives the numbers: how many were planned beside the phase before, and how many are now.",
+          "owner": "Set up the narry stage",
+          "status": "done",
           "post": "what-linear-algebra-is-for",
           "pr": 236
         },
         {
           "id": "fast-linalg",
           "kind": "build",
-          "needs": ["borrowing"],
+          "needs": [
+            "borrowing"
+          ],
           "title": "What our own linear algebra still wastes",
           "what": "Planned as the fast versions, borrowed; decision 0093 chose to borrow nothing for speed. So: what our own code still wastes. In a browser an engine took the places in a table for floats, and telling it once that they are whole makes eigh and svd of 200 rows about one and a half times as fast, eig and the values alone a fifth. On C mirrors in blocks and turns two at a time were built, timed and left out: the first helps only qr of large tables, the second is faster with one compiler and slower with the other. The two ideas left by the Fourier transforms (a pass that cuts in eight, the points of the circle kept) are dropped: within three times NumPy's time is what we accept.",
           "done_when": "The decompositions are timed before and after on C and in JavaScript, with the same bits, and the post says what was tried and left out.",
           "status": "done",
-          "owner": "Set up the nimarray stage",
+          "owner": "Set up the narry stage",
           "post": "whole-numbers-in-a-browser",
           "pr": "280"
         },
@@ -1135,7 +1118,7 @@
           "title": "A fresh Nimony, and a way to keep it fresh",
           "what": "Pietro, 25 December 2026: the Nimony pin should be fresh, and moved from time to time. The pin moves to a commit of the day, the known differences between the two compilers become small programs that can be asked again, and AGENTS.md says when and how to do it. Released as 0.1.1.",
           "done_when": "The tests pass on the new pin on every route CI has, each difference was asked again or says why not, and the habit is written down.",
-          "owner": "Update Nimony for nimarray 0.1.1",
+          "owner": "Update Nimony for narry 0.1.1",
           "status": "done",
           "post": "a-fresh-nimony",
           "pr": "187"
@@ -1144,7 +1127,7 @@
           "id": "arraymancer-bridge",
           "kind": "build",
           "title": "A bridge to Arraymancer",
-          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy narry's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array narry did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post narry for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/nimarray_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
+          "what": "Arraymancer's Tensor[T] is the array Nim has (the post Tensors and arrays in Nim found this step). A small adapter, outside the core, makes it satisfy narry's concepts, and data crosses in both directions without a copy. It is the proof that the interface fits an array narry did not write, and its page says where the two differ (broadcasting is `+.` there and `+` here). Nim 2 only: Arraymancer does not compile on Nimony or to JavaScript. The post narry for Python put Arraymancer's matrix product behind a backend from outside (docs/devlog/data/narry_for_python/arraymancer_backend/), used by scikit-learn: 2 times faster at 1000 by 1000, with the numbers copied. In the way: the flags of Arraymancer's own nim.cfg have to be repeated, its product did not compile for two float types at once (an error about a destructor of Tiles, Nim 2.4.4), and arraymancer/laser/tensor/datatypes must be imported by hand.",
           "done_when": "A function written against narry's concepts runs unchanged on the reference backend and on an Arraymancer tensor, with the same values, and a round trip shares the storage.",
           "status": "done",
           "owner": "Try Arraymancer as a backend",
@@ -1157,7 +1140,7 @@
           "title": "What other backends changed for SciPy and scikit-learn",
           "what": "Asked by Pietro (25 December 2026): what the array backends brought to SciPy and scikit-learn, which benchmarks there are, and which people and organisations switched. From the sources, with who measured what on which machine, and a small measurement of our own on one processor, where narry and Arraymancer stand.",
           "done_when": "The post ships, tells measurements from vendors' claims, names who switched with a source for each, and says what it changes for our plans on backends.",
-          "owner": "Research releasing nimarray for Python",
+          "owner": "Research releasing narry for Python",
           "status": "done",
           "post": "what-a-backend-brings",
           "pr": 209
@@ -1179,9 +1162,9 @@
           "title": "How small can narry get?",
           "what": "Asked by Pietro (25 December 2026): should small devices be kept in mind for our own backends? The smallest program with an array, compiled for a Cortex-M7: how large it is, what makes it so, what a build with fewer dtypes saves, and whether narry's tests pass there on an emulated processor. With it, the principle for our own backends (decision 0088).",
           "done_when": "The sizes are measured, the tests run on an emulated Cortex-M7, and the principle is a decision.",
-          "owner": "Try nimarray on a Playdate",
+          "owner": "Try narry on a Playdate",
           "status": "done",
-          "post": "how-small-can-nimarray-get",
+          "post": "how-small-can-narry-get",
           "pr": "211"
         },
         {
@@ -1221,9 +1204,12 @@
           "id": "milestone-5",
           "kind": "plan",
           "title": "Milestone M5, and a look back at phase 4",
-          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; holds the retrospective of the phase: what went well, what was messy, and the changes to AGENTS.md that follow; and looks at the split into phases as a whole (decision 0043). What the next phase does, step by step, is discussed in that phase's own opening article (decision 0050), which this post links. For phase 4 the proof is the rows of linalg and fft, what is borrowed against the plain versions, and the two models beside scikit-learn's.",
+          "what": "The step that closes the phase (decision 0042). Its post shows the milestone reached, with the proof run on the page; lists what the phase built and its side quests; looks back at what went well and what was messy, with the changes to AGENTS.md that follow; reviews the human decisions; and looks at the split into phases as a whole (decision 0043). The side quests are cleaned up in the same pull request. Its proof is the rows of linalg and fft, and the two models beside scikit-learn's.",
           "done_when": "The other steps of the phase are merged, the post is on the site with the proof run in it, and the next phase has its goal, its milestone and its plan step.",
-          "status": "planned"
+          "status": "done",
+          "owner": "Set up the narry stage",
+          "post": "milestone-five",
+          "pr": "281"
         }
       ]
     },
@@ -1239,10 +1225,20 @@
       ],
       "steps": [
         {
+          "id": "plan-5",
+          "kind": "plan",
+          "title": "The plan for phase 5",
+          "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the outline above and the steps already here, and settles the order. To answer in it: how a program says compute this now, which a GPU backend needs and the recording one already lacks; what the default float is where there is no float64; what the referee allows a float32 answer; what a kernel for the solvers would be, since the decompositions and the Fourier transforms are plain Nim that takes the numbers out; and which side quests on shaders run beside the build steps.",
+          "done_when": "The article ships, and the roadmap shows the order it argues for.",
+          "status": "planned"
+        },
+        {
           "id": "wasm-backend-research",
           "kind": "research",
           "title": "Our CPU backend in WebAssembly",
-          "needs": ["javascript-arrays"],
+          "needs": [
+            "javascript-arrays"
+          ],
           "what": "Proposed by Pietro (26 December 2026): research WebAssembly for the JavaScript side, starting by testing our own CPU backend there. The library with a C interface (decision 0087) compiled to WebAssembly and reached from a program compiled with `nim js`: does the referee pass, how fast are its loops with and without vector instructions beside the loops of `nim js` and beside numpy-ts, what a call across costs, and where the numbers should live (copied in and out for each call, or in WebAssembly's memory from the start, as numpy-ts does), with who frees them, since `nim js` runs no destructor behind a reference. It ends by proposing whether this becomes a backend, and how a program asks for it.",
           "done_when": "The post ships with the referee's result in WebAssembly, the times beside `nim js` and numpy-ts in Node and in a browser, and a proposal.",
           "status": "planned"
@@ -1253,9 +1249,9 @@
           "title": "A GPU for narry: what it is, and how to get one",
           "what": "Asked by Pietro (26 December 2026), who answered the question of the post What a backend brings: a GPU focus for this phase might make sense, and there is a lot to learn first. What a GPU is beside a processor and why arrays suit it; the kinds there are (NVIDIA's, AMD's, Intel's, Apple's inside a Mac, the ones a browser reaches) and the ways to program each (CUDA, Metal, Vulkan, OpenCL, SYCL, WebGPU); the array libraries that run on them and what Nim has; how the projects that publish GPU timings get their machines (bought, rented, lent, free notebooks), the places that rent one with their prices on the day, and what the GPU of a Mac can run. Tried where it can be: on a Mac's GPU, and in a browser.",
           "done_when": "The post ships with its sources, a table of the ways to get a GPU with prices and the date they were read, what was run and where, and a proposal for the first GPU backend of this phase with what it costs to test.",
-          "owner": "Research GPUs for nimarray",
+          "owner": "Research GPUs for narry",
           "status": "done",
-          "post": "a-gpu-for-nimarray",
+          "post": "a-gpu-for-narry",
           "pr": 238
         },
         {
@@ -1264,7 +1260,9 @@
           "title": "A first backend on a GPU, as small as it can be",
           "what": "Proposed by the post A GPU for narry: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
           "done_when": "The conformance test passes for what the backend says it has, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), and a post shows from which size it is faster than the CPU backend.",
-          "needs": ["gpu-research"],
+          "needs": [
+            "gpu-research"
+          ],
           "status": "planned"
         }
       ]
@@ -1281,7 +1279,9 @@
       "steps": [
         {
           "id": "random-new",
-          "needs": ["random"],
+          "needs": [
+            "random"
+          ],
           "kind": "build",
           "title": "NumPy's newer random numbers",
           "what": "NumPy's newer generator (`np.random.default_rng`, PCG64) beside the legacy one, which stays: Pietro agreed to it on 25 December 2026 (decision 0041). NumPy recommends it for new code: it is faster for normal and exponential draws, and seeds are turned into starting states with more care. scikit-learn still takes only the old one, and may switch one day. The names (`random`, `integers`, `standardNormal`) do not clash with the ones there are. NumPy may change this stream between versions, so the numbers follow the pin.",
@@ -1300,33 +1300,35 @@
           "id": "only-needed-loops",
           "kind": "build",
           "title": "Only the loops a program needs",
-          "needs": ["c-abi"],
+          "needs": [
+            "c-abi"
+          ],
           "what": "Found by How small can narry get?: a program with every dtype is 344 KB on a Cortex-M7, and 137 KB with only float32, because a loop is chosen when the program runs and so all of them are linked. A switch with the list of dtypes a build keeps (-d:narryDtypes=float32), tried there with a script; one check where an array gets its memory, so that a missing loop can never be asked for. Then see whether a list of operations is worth it. In the same step: asarray takes a list of float32, which today goes through float64.",
           "done_when": "The switch is on the page Switches and tested on both compilers, a build with every dtype is the same as before, a dtype left out fails with a message that says so, and the sizes are measured again.",
           "status": "planned"
         },
         {
-         "id": "ready-made-libraries",
-         "needs": [
-          "c-abi"
-         ],
-         "kind": "tooling",
-         "title": "Ready-made libraries in a release",
-         "what": "Pietro, on 25 December 2026, said yes to libraries to download with each release, as nanuq has them, once the C interface is stable (the post What a first build costs). A workflow that runs when a release is published, builds `libnarry.a` and `narry.h` for Linux and macOS, on Intel and on ARM, runs the C program of `tests/library/` against each, and attaches them. Windows needs another way to keep the two Nim runtimes apart. A nimble package should be able to build the library too: today `tools/library.nim` is only in a checkout. Then look at decision 0087 again: whether the library becomes the default, as decision 0003 has it.",
-         "done_when": "A release has the files, each tested on its own system, and the page Backends says how a program uses one.",
-         "status": "planned"
+          "id": "ready-made-libraries",
+          "needs": [
+            "c-abi"
+          ],
+          "kind": "tooling",
+          "title": "Ready-made libraries in a release",
+          "what": "Pietro, on 25 December 2026, said yes to libraries to download with each release, as nanuq has them, once the C interface is stable (the post What a first build costs). A workflow that runs when a release is published, builds `libnarry.a` and `narry.h` for Linux and macOS, on Intel and on ARM, runs the C program of `tests/library/` against each, and attaches them. Windows needs another way to keep the two Nim runtimes apart. A nimble package should be able to build the library too: today `tools/library.nim` is only in a checkout. Then look at decision 0087 again: whether the library becomes the default, as decision 0003 has it.",
+          "done_when": "A release has the files, each tested on its own system, and the page Backends says how a program uses one.",
+          "status": "planned"
         },
         {
-         "id": "python-package",
-         "needs": [
-          "c-abi",
-          "release-0-1"
-         ],
-         "kind": "build",
-         "title": "The Python package",
-         "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. narry for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python. From the post A PCA and a line: scikit-learn's Ridge catches LinAlgError when a system has no single answer, and goes another way; narry has one kind of error, so the package has to tell that one from the others (a kind of ArrayError, or a field in it), and not by its words.",
-         "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
-         "status": "planned"
+          "id": "python-package",
+          "needs": [
+            "c-abi",
+            "release-0-1"
+          ],
+          "kind": "build",
+          "title": "The Python package",
+          "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. narry for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/narry_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python. From the post A PCA and a line: scikit-learn's Ridge catches LinAlgError when a system has no single answer, and goes another way; narry has one kind of error, so the package has to tell that one from the others (a kind of ArrayError, or a field in it), and not by its words.",
+          "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
+          "status": "planned"
         },
         {
           "id": "browser-test",
@@ -1346,7 +1348,10 @@
         },
         {
           "id": "markdown-pages",
-          "needs": ["llms-txt", "user-guide"],
+          "needs": [
+            "llms-txt",
+            "user-guide"
+          ],
           "kind": "tooling",
           "title": "Pages in Markdown, with a button to copy them",
           "what": "Proposed by Docs that agents can read (option C, for the living pages; decision 0031 took option B and leaves this one open). The user guide and the other living pages are also served as Markdown, each named in the head of its page and linked from llms.txt, with a button on the page to copy it, as Great Docs, ExDoc and pkgdown do. Each block of docs/blocks.nim says how it is written in Markdown. The dated posts stay as they are.",
@@ -1359,6 +1364,33 @@
           "title": "A guide for agents that use narry",
           "what": "A living page for a coding agent asked to write a program with narry, as the page For agents building narry is for one changing the library: how to add it to a project, the few idioms to follow, the traps agents meet, and where the Reference and the user guide answer the rest. It holds what those pages do not say and copies neither. From Docs that agents can read (decision 0031): it is written as a skill, skills/narry/SKILL.md; the page is that file rendered, as For agents building narry is AGENTS.md rendered, the same file installs in an agent (the repository as a plugin, as tabelline), and a rule enters it with a case that fails without it. A step down the road (Pietro, 24 December 2026): it comes after the user guide, when there is enough to use.",
           "done_when": "The page builds, its examples run in CI, an agent that has only the page writes a small program that compiles on Nim and on Nimony, and the page has its card on the home page under Use it.",
+          "status": "planned"
+        },
+        {
+          "id": "every-number",
+          "kind": "build",
+          "title": "A function of one number, for a whole array",
+          "what": "Found by Which piece of SciPy: a special function needs a formula of its own for each number, and written as a loop it was nine times as fast as with arrays, but narry has no way to carry a function of one number over an array. NumPy has the ufunc and `vectorize`. To decide: the name, whether the function is known when the program is built (then C can put it in the loop) or is a value, how many arrays it takes and how they broadcast, the dtype of the answer, and what a recording backend does. The special functions of SciPy that more models need, the logarithm of the gamma function first, stand on it. Moved here from phase 4 when that phase closed: no step of linear algebra needed it, and the special functions of SciPy, which do, belong to the checking of the whole library.",
+          "done_when": "The incomplete gamma function of docs/devlog/data/which_piece_of_scipy/ is written with it, as fast as the loop typed by hand within a tenth, with broadcasting, on the three targets.",
+          "status": "planned"
+        },
+        {
+          "id": "largest-on-a-mac",
+          "kind": "build",
+          "title": "The largest number, quickly with both compilers",
+          "what": "Left by slow-loops: `max` and `min` are five to nine times slower than NumPy on a Mac, and even in the cloud. A loop that keeps the NaNs apart from the comparison is up to twice as fast with clang and up to four times slower with gcc (the post The slow loops, one reason each, and its tried.json). Find a loop that is good with both, or choose it by the compiler in a compatibility module, and time it on a Mac, together with what slow-loops gained there. Moved here from phase 4 when that phase closed: it wants a Mac, and this phase tries every file of a release on its own system.",
+          "done_when": "max and min are within 1.25 of NumPy's time or close to it with both compilers at a million items, with the same bits, and the Mac's run on the page Benchmark is a new one.",
+          "status": "planned"
+        },
+        {
+          "id": "wide-elsewhere",
+          "kind": "build",
+          "needs": [
+            "wide-product"
+          ],
+          "title": "The wide product on Nimony and on a Mac",
+          "what": "Left by A product as wide as the processor (decision 0096): the blocks and kernels of src/narry/backends/cpu/widebody.nim are for Nim 2 with gcc or clang on a processor of Intel's or AMD's. On Nimony the product of two tables is now two to three times slower than on Nim 2: find out whether Nimony can name a C compiler's vector types, or needs another way. On a Mac a register holds two float64, as the plain loop already uses: measure on one whether a tile kept in registers helps there, and add a kernel if it does. Moved here from phase 4 when that phase closed, for the same reason as the largest number on a Mac.",
+          "done_when": "The product of two tables takes the same time on Nimony as on Nim 2, the bits are the same, and a post has the times on a Mac, with a kernel there if it pays.",
           "status": "planned"
         }
       ]
@@ -1407,12 +1439,12 @@
       },
       {
         "id": "side-three-arrays",
-        "next": 3,
         "kind": "side",
         "title": "Three arrays from first principles: classic, GPU, tracer",
         "what": "What an array is, built three times from nothing: a classic array (a buffer, a shape, strides), a GPU array (the data lives elsewhere and every operation is a request), and a tracer (no data at all: operations are recorded and compiled later). Small enough to read whole, and the reason narry's concepts are split as they are.",
         "done_when": "The post ships, each of the three runs on the page as far as a page can run it, and it says what it taught narry.",
-        "status": "planned"
+        "status": "planned",
+        "next": 1
       },
       {
         "id": "side-first-arrays",
@@ -1436,7 +1468,9 @@
       },
       {
         "id": "side-iverson-examples",
-        "needs": ["operators-brackets"],
+        "needs": [
+          "operators-brackets"
+        ],
         "kind": "side",
         "title": "Iverson's examples, run again",
         "what": "A playful side quest proposed by The first arrays: the one-line programs of the APL\\360 paper of 1967 and of the Turing lecture of 1979, written with narry's operators and functions. Which ones are as short, which are awkward, and which need something the library lacks.",
@@ -1465,7 +1499,9 @@
       },
       {
         "id": "side-sums-that-remember",
-        "needs": ["faster-loops"],
+        "needs": [
+          "faster-loops"
+        ],
         "kind": "side",
         "title": "Sums that do not forget",
         "what": "Proposed by Proofs that run. Adding a million floats loses digits, and how many depends on the order: left to right, in pairs as narry and NumPy do, or with the error carried along, as Kahan did. The same numbers added in each way, with the lost digits drawn on the page, and the true sum from whole numbers.",
@@ -1474,7 +1510,10 @@
       },
       {
         "id": "side-graphs-in-a-matrix",
-        "needs": ["masks", "linalg-factor"],
+        "needs": [
+          "masks",
+          "linalg-factor"
+        ],
         "kind": "side",
         "title": "Graphs in a matrix",
         "what": "Proposed by Iverson's examples, run again. The Turing lecture of 1979 stores a graph as a table of zeros and ones and finds what is reachable, and a tree that spans it, in a line or three. The same with narry, drawn on the page, with the shortest roads by the product of sums and minimums that the library does not have. It takes in the quest Where to cut a network: Fiedler showed in 1973 that the second smallest eigenvalue of a table made from a network says how well it holds together, and its eigenvector where to cut (Hall, 1970, drew networks with such vectors).",
@@ -1523,7 +1562,9 @@
       },
       {
         "id": "side-life",
-        "needs": ["operators-brackets"],
+        "needs": [
+          "operators-brackets"
+        ],
         "kind": "side",
         "title": "Game of Life on an array",
         "what": "A playful side quest, once there are views and elementwise functions: Conway's Game of Life in a few lines of narry, drawn on the page, on both compilers.",
@@ -1536,7 +1577,9 @@
       },
       {
         "id": "side-mandelbrot",
-        "needs": ["operators-brackets"],
+        "needs": [
+          "operators-brackets"
+        ],
         "kind": "side",
         "title": "A Mandelbrot set, broadcast",
         "what": "A playful side quest, once there is broadcasting: the Mandelbrot set computed without a loop over pixels, as NumPy tutorials do it, and what it costs.",
@@ -1549,7 +1592,9 @@
       },
       {
         "id": "side-cache-lines",
-        "needs": ["cpu-backend"],
+        "needs": [
+          "cpu-backend"
+        ],
         "kind": "side",
         "title": "Are smaller strides faster?",
         "what": "Proposed by Pictures of an array. Pauli Virtanen's Advanced NumPy chapter draws a cache line and asks the question. Measure it: the same array walked by rows and by columns, on C and on JavaScript, with the picture of what the processor reads. Why arrays? has a first number: four million floats in one block summed by columns took about three times what they took by rows, on C (docs/devlog/data/why_arrays/measured.json).",
@@ -1570,7 +1615,9 @@
       },
       {
         "id": "side-temporaries",
-        "needs": ["operators-brackets"],
+        "needs": [
+          "operators-brackets"
+        ],
         "kind": "side",
         "title": "What does `a + b * c` cost?",
         "what": "Proposed by Why arrays?. Saying an operation once for the whole array has a price: every operation makes a whole new array before the next one starts. Measure it against the one loop a programmer would write, on C and on JavaScript, and see what recording the operations and running them together would save. On Nimony, also try the type plugin `std/deps/avoidtemps`, which is in the Nimony of the pin ([lib/std/deps/avoidtemps.nim](https://github.com/nim-lang/nimony/blob/26f2211905e14a2dd85bf632e31a509c88907201/lib/std/deps/avoidtemps.nim), used by `std/vectors`): attached to a type, it rewrites `let e = a*b + c - d` into one copy followed by `*=`, `+=` and `-=`. It removes the temporaries but does not join the operations into one loop: measure both.",
@@ -1596,7 +1643,7 @@
         ],
         "kind": "side",
         "title": "Axes with names",
-        "what": "Proposed by Why so many dimensions?, and given its task by Labels and chunks. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. A thin layer of names over the real Array: an object with an Array and a name for each axis, written only with the standard's functions (reductions along an axis, permute_dims, expand_dims, take, broadcasting), on the weather of Why so many dimensions?. What the standard did not give it is the finding. It can start when The first thirty functions is done, and it adds nothing to src/.",
+        "what": "Proposed by Why so many dimensions?, and given its task by Labels and chunks. With four axes, picking by the number of an axis is hard to read and easy to get wrong, and the standard has no names. A thin layer of names over the real Array: an object with an Array and a name for each axis, written only with the standard's functions (reductions along an axis, permute_dims, expand_dims, take, broadcasting), on the weather of Why so many dimensions?. What the standard did not give it is the finding. It can start when The first thirty functions is done, and it adds nothing to src/. It takes in the quest A real weather store: the names of the axes come from a published Zarr store, read by a small reader in the post's folder.",
         "done_when": "The post ships, with its sources, and says what it taught narry.",
         "status": "planned"
       },
@@ -1643,20 +1690,13 @@
       },
       {
         "id": "side-picture-as-a-sound",
-        "needs": ["complex"],
+        "needs": [
+          "complex"
+        ],
         "kind": "side",
         "title": "A picture as a sound",
         "what": "Proposed by A sound as a picture. The way back from a spectrogram starts from any picture: take a drawing as the strengths, make the sound that has it, play it, and compute its spectrogram again to see how much of the drawing is left.",
         "done_when": "The post ships, its sound is computed in the page and plays only when pressed, and it says what it taught narry.",
-        "status": "planned"
-      },
-      {
-        "id": "side-weather-store",
-        "needs": ["cpu-backend"],
-        "kind": "side",
-        "title": "A real weather store",
-        "what": "Proposed by Labels and chunks. Once the CPU backend is there: read a published Zarr store of weather data into narry arrays, with a small reader in the post's folder (the description, the chunks, and one codec to decompress them), and only the chunks a question needs. It shows what an array made from existing bytes must look like before the C ABI step fixes it, and hands the store's dimension_names to the names layer if Axes with names is done.",
-        "done_when": "The post ships, a map and a time series are read from the real store when the page is built or from a copy kept beside it, and it says what it taught narry.",
         "status": "planned"
       },
       {
@@ -1676,14 +1716,6 @@
         "pr": "196"
       },
       {
-        "id": "side-ufunc",
-        "kind": "side",
-        "title": "The ufunc, from `ofunc` to today",
-        "what": "Proposed by How NumPy started. Jim Hugunin's function object of 1995, with its reduction, accumulation and outer product, beside the requests a narry backend answers (`apply`, `reduce`, `scan`): what thirty years added, and whether a function of narry should be an object too.",
-        "done_when": "The post ships, with its sources, its examples run when the page is built, and it says what it taught narry.",
-        "status": "planned"
-      },
-      {
         "id": "side-missing-values",
         "needs": [
           "masks"
@@ -1700,7 +1732,9 @@
       },
       {
         "id": "side-heal-a-picture",
-        "needs": ["masks"],
+        "needs": [
+          "masks"
+        ],
         "kind": "side",
         "title": "Heal a picture",
         "what": "Proposed by A number that is not there. Punch holes in a picture and fill each with the mean of the neighbours that are there, again and again, until the holes close: masks, slices or roll, and a sum that skips. A button in the page makes a hole and watches it heal.",
@@ -1736,17 +1770,7 @@
         "status": "planned"
       },
       {
-        "id": "side-one-loop-browser",
-        "next": 5,
-        "kind": "side",
-        "title": "One loop in a browser",
-        "what": "Proposed by A plugin that knows arrays. Nobody counts the owners of an array in JavaScript, so there every operation still makes a new one. A macro of Nim 2 can read a whole expression, as the Nimony plugin of that post does: write over what an operator has just made, then join the operations in one loop, and measure both in a browser, on ten items and on a million. Its counts on the formulas are in that post: 24 expressions, 9 of one shape and of float64, 7 more if a number inside an array is read once.",
-        "done_when": "The post ships with its measurements, the macro changes no bit of any formula, and it says whether the library should do any of it.",
-        "status": "planned"
-      },
-      {
         "id": "side-formula-slope",
-        "next": 4,
         "kind": "side",
         "title": "A formula that knows its slope",
         "what": "Proposed by A plugin that knows arrays. A program that reads a formula can also write its derivative: a macro, or a plugin on Nimony, that takes a loss and writes its gradient, checked against `logistic-gradient` of the collection of formulas and against small differences. What it needs to know about shapes is the finding.",
@@ -1766,14 +1790,6 @@
         "pr": "130"
       },
       {
-        "id": "side-new-memory",
-        "kind": "side",
-        "title": "Where does a new array's time go?",
-        "what": "Proposed by What does `a + b * c` cost?. Asking for 8 MB cost a quarter of the time of the one loop there. Follow one request for memory down to the system: the pages, the zeros, what Nim's allocator keeps and what it gives back, and what a pool of buffers would save, on C and in a browser. It takes in the quest A drawer for small blocks: NumPy keeps freed small blocks, seven of each size, and hands them out again; the same as a toy in Nim beside Nim's own allocator.",
-        "done_when": "The post ships with its measurements and how they were made.",
-        "status": "planned"
-      },
-      {
         "id": "side-small-arrays",
         "needs": [
           "cpu-backend"
@@ -1787,26 +1803,6 @@
         "beside": "2",
         "post": "the-price-of-a-small-array",
         "pr": "118"
-      },
-      {
-        "id": "side-apl-life",
-        "kind": "side",
-        "title": "Life in one line of APL",
-        "what": "Proposed by Game of Life on an array. The most famous line of APL is a Game of Life, by John Scholes. Take it apart symbol by symbol, from its sources, and write each piece with narry: it rotates the board where that post moves a window, so it needs `roll` (a toy in its folder if the library has none yet), and it says what an outer product of functions would be here.",
-        "done_when": "The post ships, with its sources, its code runs when the page is built, and it says what it taught narry.",
-        "status": "planned"
-      },
-      {
-        "id": "side-rule-110",
-        "next": 7,
-        "needs": [
-          "functions"
-        ],
-        "kind": "side",
-        "title": "Rule 110, a row at a time",
-        "what": "Proposed by Game of Life on an array. The game in one dimension: a row of cells, and a rule that looks at a cell and its two neighbours. Three views of the row make a number from 0 to 7 for each cell, and `take` reads the next cell from a table of eight. All 256 rules from one line, each drawn as an array of generations by cells.",
-        "done_when": "The post ships and its code runs when the page is built.",
-        "status": "planned"
       },
       {
         "id": "side-watch-it-learn",
@@ -1830,7 +1826,9 @@
       },
       {
         "id": "side-draw-a-digit",
-        "needs": ["linalg-factor"],
+        "needs": [
+          "linalg-factor"
+        ],
         "kind": "side",
         "title": "Draw a digit",
         "what": "Proposed by A logistic regression like scikit-learn's. The reader draws a digit with a finger, and the regression fitted there says which it is and which pixels decided, with narry compiled for the browser. Draw a 1 one column farther right and watch it become a 9: a regression adds up pixels and knows nothing of shapes. The coefficients and the 1797 digits are in docs/devlog/data/a_logistic_regression_like_scikit_learns/. It takes in the quest Every digit from a few strokes: the same digits as sums of a few shared pictures (svd), with sliders to mix one of your own, and how few pictures are enough to tell a 3 from an 8.",
@@ -1846,27 +1844,15 @@
         "status": "planned"
       },
       {
-        "id": "side-buddhabrot",
-        "needs": [
-          "masks"
-        ],
-        "kind": "side",
-        "title": "The paths of the points that leave",
-        "what": "Proposed by A Mandelbrot set, broadcast. For every point that leaves the Mandelbrot set, mark each place it passes through on its way out: the marks make another picture, the Buddhabrot. It adds many times at the same place, which a write at a list of places does not do and the standard has no name for (NumPy has `add.at` and `bincount`).",
-        "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
-        "status": "planned"
-      },
-      {
         "id": "side-deep-zoom",
         "kind": "side",
         "title": "How deep can a picture go?",
-        "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told.",
+        "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told. It takes in the quest The paths of the points that leave: mark every place a point passes through on its way out, and the marks make another picture, the Buddhabrot.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned"
       },
       {
         "id": "side-small-pictures",
-        "next": 6,
         "kind": "side",
         "title": "A picture made of small pictures",
         "what": "Proposed by A matrix product that fits the cache. Rebuild a photograph from thousands of tiny ones, each spot with its closest match. Finding all the matches is one very large matrix product, so it shows the Arraymancer backend at its best, on a site whose look is a mosaic. It needs a set of free photographs.",
@@ -1885,7 +1871,7 @@
         "id": "side-eight",
         "kind": "side",
         "title": "Things that move: an eight for three stars",
-        "what": "Proposed by Which piece of SciPy, which has a solver (SciPy's `solve_ivp`, RK45) working in its data folder. Three stars that chase each other along an eight, foxes and rabbits, a swing: computed on the page and moving in it, with something to push. How a solver chooses its steps, seen.",
+        "what": "Proposed by Which piece of SciPy, which has a solver (SciPy's `solve_ivp`, RK45) working in its data folder. Three stars that chase each other along an eight, foxes and rabbits, a swing: computed on the page and moving in it, with something to push. How a solver chooses its steps, seen. It takes in the quest The pull of Jupiter: the sun, the planets and Ceres pull each other through a century, and the reader makes Jupiter ten times heavier.",
         "done_when": "The post ships, the motion is computed in the browser by narry, and it says what it taught narry.",
         "status": "planned"
       },
@@ -1906,7 +1892,7 @@
         "title": "narry on a Playdate",
         "what": "Asked by Pietro (25 December 2026). A Playdate is a small console with a crank, a black and white screen of 400 by 240, a Cortex-M7 processor and 16 MB of memory: the smallest computer narry has been asked to run on. How big is a minimal program for that processor, which dtypes and loops make it big, and what would a build with only float32 save? Then the snowflake of the release post, grown by the console itself: what it takes in memory and in time, what Nim's bindings to the Playdate SDK need, and how to put it on a real one. Only what builds without the console and its SDK is tested here.",
         "done_when": "The sizes are measured for the Cortex-M7, the snowflake grows the same crystal there (in an emulated processor, or on the console), and the post says how to try it and what it taught narry about small devices.",
-        "owner": "Try nimarray on a Playdate",
+        "owner": "Try narry on a Playdate",
         "status": "done",
         "beside": "4",
         "post": "a-snowflake-with-a-crank",
@@ -1928,24 +1914,8 @@
         "id": "side-snow-3d",
         "kind": "side",
         "title": "Snow in three dimensions",
-        "what": "Proposed by How snow crystals grow. Gravner and Griffeath's third paper (2007) gives the crystal a thickness: tiles are hexagonal prisms, a tile has eight neighbours, and plates, columns, ridges and hollow prisms come out. Write it with narry on an array with three axes, grow a plate and a column, and draw an array with depth so that a phone shows it.",
+        "what": "Proposed by How snow crystals grow. Gravner and Griffeath's third paper (2007) gives the crystal a thickness: tiles are hexagonal prisms, a tile has eight neighbours, and plates, columns, ridges and hollow prisms come out. Write it with narry on an array with three axes, grow a plate and a column, and draw an array with depth so that a phone shows it. It takes in the quest A crystal that falls: Nakaya called a snow crystal a letter from the sky, so change the weather while it grows and see whether its six arms stay alike.",
         "done_when": "The post ships, a plate and a column are grown by narry, the mass is kept, and it says what it taught narry.",
-        "status": "planned"
-      },
-      {
-        "id": "side-falling-crystal",
-        "kind": "side",
-        "title": "A crystal that falls",
-        "what": "Proposed by How snow crystals grow. Nakaya called a snow crystal a letter from the sky: its shape records the weather it fell through. Change the vapour and the melting of Gravner and Griffeath's model while one crystal grows, as a path through a cloud would, and test the two halves of the sentence: do the six arms stay alike, and do two paths give two crystals? In the page, a reader draws the path.",
-        "done_when": "The post ships, a reader can choose the weather while a crystal grows in the page, and it says what it taught narry.",
-        "status": "planned"
-      },
-      {
-        "id": "side-neighbour-sums",
-        "kind": "side",
-        "title": "Neighbours in one walk",
-        "what": "Proposed by How snow crystals grow, where a step of a model made of roll and where went over the floor about a hundred times. The sum of a tile's neighbours written three ways (six rolls, slices of a padded array, a loop by hand as a toy in the post's folder), timed on the three targets and on the recording backend, for Life and for the hexagonal floor. Does a request for it earn its place among the few a backend answers, or do slices do?",
-        "done_when": "The post ships with the timings of the three ways on the three targets, and says whether to propose a request.",
         "status": "planned"
       },
       {
@@ -1961,284 +1931,276 @@
         "pr": "255"
       },
       {
-       "id": "side-lost-planet",
-       "needs": [
-        "linalg-factor"
-       ],
-       "kind": "side",
-       "title": "A planet lost, and found with least squares",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "owner": "Find a lost planet with least squares",
-       "status": "done",
-       "post": "a-planet-lost-and-found",
-       "pr": "252",
-       "beside": "4"
+        "id": "side-lost-planet",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "A planet lost, and found with least squares",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "owner": "Find a lost planet with least squares",
+        "status": "done",
+        "post": "a-planet-lost-and-found",
+        "pr": "252",
+        "beside": "4"
       },
       {
-       "id": "side-sand-on-a-plate",
-       "needs": [
-        "linalg-factor"
-       ],
-       "kind": "side",
-       "title": "Sand on a plate",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Chladni drew a bow along a plate strewn with sand in 1787, and the sand ran to the lines that stay still. Napoleon's academy offered a prize for the mathematics, which Sophie Germain won in 1816, and Ritz computed the figures in 1909. The lines are where an eigenvector of the plate is zero. A slider for the pitch, the figure for each, and why two notes of the same pitch can give many figures.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-sand-on-a-plate",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "Sand on a plate",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Chladni drew a bow along a plate strewn with sand in 1787, and the sand ran to the lines that stay still. Napoleon's academy offered a prize for the mathematics, which Sophie Germain won in 1816, and Ritz computed the figures in 1909. The lines are where an eigenvector of the plate is zero. A slider for the pitch, the figure for each, and why two notes of the same pitch can give many figures.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-two-drums",
-       "needs": [
-        "linalg-factor"
-       ],
-       "kind": "side",
-       "title": "Two drums that sound the same",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Mark Kac asked in 1966 whether one can hear the shape of a drum. In 1992 Gordon, Webb and Wolpert drew two shapes, of seven triangles each, that have the same pitches, all of them. Both drums on a grid, their eigenvalues side by side, and the two sounds played on the page. How close does a grid get, and what can be heard after all: the area and the length of the edge.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "owner": "Show two drums that sound alike",
-       "status": "done",
-       "beside": "4",
-       "post": "two-drums-that-sound-the-same",
-       "pr": "250"
+        "id": "side-two-drums",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "Two drums that sound the same",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Mark Kac asked in 1966 whether one can hear the shape of a drum. In 1992 Gordon, Webb and Wolpert drew two shapes, of seven triangles each, that have the same pitches, all of them. Both drums on a grid, their eigenvalues side by side, and the two sounds played on the page. How close does a grid get, and what can be heard after all: the area and the length of the edge.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "owner": "Show two drums that sound alike",
+        "status": "done",
+        "beside": "4",
+        "post": "two-drums-that-sound-the-same",
+        "pr": "250"
       },
       {
-       "id": "side-snap-back",
-       "needs": [
-        "linalg-factor"
-       ],
-       "kind": "side",
-       "title": "Snap back",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Two copies of a shape, one turned and shaken: which turn lays one on the other best? The answer is three lines with a singular value decomposition, known to psychologists since 1966 and to chemists, who lay molecules on each other with it, since Kabsch's note of 1976. The reader turns a drawing with a finger and the page turns it back, and says by how much; then a mirror image, which no turn can mend.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-snap-back",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "Snap back",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Two copies of a shape, one turned and shaken: which turn lays one on the other best? The answer is three lines with a singular value decomposition, known to psychologists since 1966 and to chemists, who lay molecules on each other with it, since Kabsch's note of 1976. The reader turns a drawing with a finger and the page turns it back, and says by how much; then a mirror image, which no turn can mend.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-ranking-the-web",
-       "needs": [
-        "linalg-eig"
-       ],
-       "kind": "side",
-       "title": "Which page matters most?",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Brin and Page ranked the web of 1998 by a walk that follows links at random: the share of time it spends on a page is an eigenvector of the table of links. The same on a small web the reader can change, a link at a time, and on this site's own pages, whose links the build already knows. What a page with no way out does to the walk, and what the 15 jumps in a hundred are for.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-ranking-the-web",
+        "needs": [
+          "linalg-eig"
+        ],
+        "kind": "side",
+        "title": "Which page matters most?",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Brin and Page ranked the web of 1998 by a walk that follows links at random: the share of time it spends on a page is an eigenvector of the table of links. The same on a small web the reader can change, a link at a time, and on this site's own pages, whose links the build already knows. What a page with no way out does to the walk, and what the 15 jumps in a hundred are for.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-onegin",
-       "needs": [
-        "linalg-eig"
-       ],
-       "kind": "side",
-       "title": "The first chain: vowels and consonants",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. In 1913 Markov counted by hand, in the first 20,000 letters of Eugene Onegin, how often a vowel follows a vowel. It was the first chain named after him, made to show that probability can deal with things that depend on what came before. The count again on a text in the public domain, the table of two rows, where it settles, and a page that writes nonsense in the voice of a text, a letter, then two, then three at a time.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-onegin",
+        "needs": [
+          "linalg-eig"
+        ],
+        "kind": "side",
+        "title": "The first chain: vowels and consonants",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. In 1913 Markov counted by hand, in the first 20,000 letters of Eugene Onegin, how often a vowel follows a vowel. It was the first chain named after him, made to show that probability can deal with things that depend on what came before. The count again on a text in the public domain, the table of two rows, where it settles, and a page that writes nonsense in the voice of a text, a letter, then two, then three at a time.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned",
+        "next": 7
       },
       {
-       "id": "side-lights-out",
-       "needs": [
-        "linalg-solve"
-       ],
-       "kind": "side",
-       "title": "Lights Out",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. A toy of the 1990s: 25 lights, and pressing one flips it and its neighbours. Which presses put them all out is a system of 25 equations where 1 + 1 is 0, as Anderson and Feil showed in 1998, and only one start in four can be solved. The game on the page, playable, with a button that shows the presses that solve it, found by elimination on whole numbers modulo two: a toy in the post's folder, beside the library's own `solve`.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-lights-out",
+        "needs": [
+          "linalg-solve"
+        ],
+        "kind": "side",
+        "title": "Lights Out",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. A toy of the 1990s: 25 lights, and pressing one flips it and its neighbours. Which presses put them all out is a system of 25 equations where 1 + 1 is 0, as Anderson and Feil showed in 1998, and only one start in four can be solved. The game on the page, playable, with a button that shows the presses that solve it, found by elimination on whole numbers modulo two: a toy in the post's folder, beside the library's own `solve`.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned",
+        "next": 6
       },
       {
-       "id": "side-roots-that-fly",
-       "needs": [
-        "linalg-eig"
-       ],
-       "kind": "side",
-       "title": "Roots that fly",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "done",
-       "owner": "Watch the roots of a polynomial fly",
-       "beside": "4",
-       "post": "roots-that-fly",
-       "pr": "249"
+        "id": "side-roots-that-fly",
+        "needs": [
+          "linalg-eig"
+        ],
+        "kind": "side",
+        "title": "Roots that fly",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "done",
+        "owner": "Watch the roots of a polynomial fly",
+        "beside": "4",
+        "post": "roots-that-fly",
+        "pr": "249"
       },
       {
-       "id": "side-every-crossing",
-       "needs": [
-        "linalg-eig"
-       ],
-       "kind": "side",
-       "title": "Every place where a curve crosses zero",
-       "what": "Proposed by Roots that fly. Trefethen calls it a myth that finding roots of polynomials is dangerous: written with Chebyshev's polynomials instead of powers, a wiggly curve on an interval gives up all its zeros as the eigenvalues of a table (Specht, Good; it is what Chebfun does). The reader draws a curve, or picks one, and all its crossings appear at once; the same curve in powers of x shows the danger.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-every-crossing",
+        "needs": [
+          "linalg-eig"
+        ],
+        "kind": "side",
+        "title": "Every place where a curve crosses zero",
+        "what": "Proposed by Roots that fly. Trefethen calls it a myth that finding roots of polynomials is dangerous: written with Chebyshev's polynomials instead of powers, a wiggly curve on an interval gives up all its zeros as the eigenvalues of a table (Specht, Good; it is what Chebfun does). The reader draws a curve, or picks one, and all its crossings appear at once; the same curve in powers of x shows the danger.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-circles-that-draw",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "Circles that draw",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Any closed line a finger can draw is a sum of circles turning at whole speeds, each riding on the one before: Ptolemy's epicycles, with Fourier's recipe for their sizes. The reader draws, the transform finds the circles, and the page draws the line again with 2, 5, 20 or all of them. What the largest circles say, and why a corner needs so many. It takes in the quest The overshoot that never goes away: beside a jump the sum of waves goes too far by about a tenth, however many are added (Wilbraham 1848, Gibbs 1899), measured with the same slider.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-circles-that-draw",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "Circles that draw",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Any closed line a finger can draw is a sum of circles turning at whole speeds, each riding on the one before: Ptolemy's epicycles, with Fourier's recipe for their sizes. The reader draws, the transform finds the circles, and the page draws the line again with 2, 5, 20 or all of them. What the largest circles say, and why a corner needs so many. It takes in the quest The overshoot that never goes away: beside a jump the sum of waves goes too far by about a tenth, however many are added (Wilbraham 1848, Gibbs 1899), measured with the same slider.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned",
+        "next": 5
       },
       {
-       "id": "side-tides",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "A machine that knew the tide",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. The tide in a harbour is a sum of a few waves whose periods come from the moon and the sun, and only their sizes belong to the harbour. Kelvin's machine of the 1870s added them with wheels and a wire; Doodson's machines at Bidston, by Liverpool, gave the tables for 6 June 1944. A year of heights from a harbour, the waves a transform finds in it, the wheels turning on the page, and next month predicted. The data are chosen by their licence.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-tides",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "A machine that knew the tide",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. The tide in a harbour is a sum of a few waves whose periods come from the moon and the sun, and only their sizes belong to the harbour. Kelvin's machine of the 1870s added them with wheels and a wire; Doodson's machines at Bidston, by Liverpool, gave the tables for 6 June 1944. A year of heights from a harbour, the waves a transform finds in it, the wheels turning on the page, and next month predicted. The data are chosen by their licence.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-helix-x",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "The X of a helix",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Photo 51, taken in May 1952 by Raymond Gosling, Rosalind Franklin's student at King's College London, shows an X. An X-ray picture is the size of a Fourier transform of what the rays crossed, and a helix gives an X. The reader draws a zigzag, a helix, two helices one above the other, and sees the picture each would give: what the angle of the X says, what the missing spot says, and what such a picture cannot say.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-helix-x",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "The X of a helix",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Photo 51, taken in May 1952 by Raymond Gosling, Rosalind Franklin's student at King's College London, shows an X. An X-ray picture is the size of a Fourier transform of what the rays crossed, and a helix gives an X. The reader draws a zigzag, a helix, two helices one above the other, and sees the picture each would give: what the angle of the X says, what the missing spot says, and what such a picture cannot say.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-eight-by-eight",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "A photograph, eight by eight",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Every JPEG is cut in squares of 8 by 8, each written as a sum of 64 patterns of waves of cosines, the transform Ahmed, Natarajan and Rao published in 1974. The patterns, a square taken apart, and a slider for how much is thrown away, until the squares show. Beside it the same picture kept by the singular values of A picture in few numbers: which one wins, on a drawing and on a photograph. It takes in the quest A real photograph: the picture is a photograph of our own, read into an array of bytes with the shape (rows, columns, 3), and what the library lacked for it is written down.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-eight-by-eight",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "A photograph, eight by eight",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Every JPEG is cut in squares of 8 by 8, each written as a sum of 64 patterns of waves of cosines, the transform Ahmed, Natarajan and Rao published in 1974. The patterns, a square taken apart, and a slider for how much is thrown away, until the squares show. Beside it the same picture kept by the singular values of A picture in few numbers: which one wins, on a drawing and on a photograph. It takes in the quest A real photograph: the picture is a photograph of our own, read into an array of bytes with the shape (rows, columns, 3), and what the library lacked for it is written down.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-whose-picture",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "Whose picture is it?",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. A transform gives each wave a size and a place to start, its phase. Take the sizes from one picture and the phases from another, as Oppenheim and Lim did in 1981: what comes back is the picture the phases came from. Two pictures, a slider between them for the sizes and one for the phases, and why the edges of things live in the phases.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-whose-picture",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "Whose picture is it?",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. A transform gives each wave a size and a place to start, its phase. Take the sizes from one picture and the phases from another, as Oppenheim and Lim did in 1981: what comes back is the picture the phases came from. Two pictures, a slider between them for the sizes and one for the phases, and why the edges of things live in the phases.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-big-product",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "A product of a million digits",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Multiplying two numbers as at school takes a step for every pair of digits. Schönhage and Strassen saw in 1971 that the digits of a product are what a transform turns into a plain multiplication, and in 2019 Harvey and van der Hoeven reached the time everybody had expected. Two numbers of a million digits multiplied on the page, checked against the slow way on a part, and the size where the rounding of `float64` gives a wrong digit.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-big-product",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "A product of a million digits",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Multiplying two numbers as at school takes a step for every pair of digits. Schönhage and Strassen saw in 1971 that the digits of a product are what a transform turns into a plain multiplication, and in 2019 Harvey and van der Hoeven reached the time everybody had expected. Two numbers of a million digits multiplied on the page, checked against the slow way on a part, and the size where the rounding of `float64` gives a wrong digit.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-name-that-tune",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "Name that tune",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. A telephone hears a few seconds of a song in a noisy room and names it. Wang's paper of 2003 says how: keep only the peaks of the spectrogram, a constellation, and look for pairs of stars the same distance apart. A few tunes made on the page, one played under noise and from the middle, and the moment the right one stands out. It follows A sound as a picture. It takes in the quest Which keys were pressed?, as its simpler first case: each key of an old telephone plays two pitches at once, and a number is read back from the sound under noise.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "owner": "Name a song from its sound",
-       "status": "done",
-       "beside": "4",
-       "post": "name-that-tune",
-       "pr": "263"
+        "id": "side-name-that-tune",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "Name that tune",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. A telephone hears a few seconds of a song in a noisy room and names it. Wang's paper of 2003 says how: keep only the peaks of the spectrogram, a constellation, and look for pairs of stars the same distance apart. A few tunes made on the page, one played under noise and from the middle, and the moment the right one stands out. It follows A sound as a picture. It takes in the quest Which keys were pressed?, as its simpler first case: each key of an old telephone plays two pitches at once, and a number is read back from the sound under noise.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "owner": "Name a song from its sound",
+        "status": "done",
+        "beside": "4",
+        "post": "name-that-tune",
+        "pr": "263"
       },
       {
-       "id": "side-stir-it",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "Stir it",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Jos Stam's solver of 2001 moves a fluid on a square whose edges meet, and fits on a page of C, because on such a square a transform turns the hard step into a division. The same with narry's transforms: ink on the page, stirred with a finger. What the transform spares, and what it costs in a browser.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-stir-it",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "Stir it",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Jos Stam's solver of 2001 moves a fluid on a square whose edges meet, and fits on a page of C, because on such a square a transform turns the hard step into a division. The same with narry's transforms: ink on the page, stirred with a finger. What the transform spares, and what it costs in a browser.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-map-of-the-posts",
-       "needs": [
-        "linalg-factor"
-       ],
-       "kind": "side",
-       "title": "A map of these posts",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Deerwester, Dumais and others showed in 1990 that a singular value decomposition of a table of words by documents puts texts about the same thing near each other, even when they share few words. The devlog itself as the table: a map of its posts on the page, a word typed by the reader and the posts nearest to it, and the posts the map puts in the wrong place.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-map-of-the-posts",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "A map of these posts",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Deerwester, Dumais and others showed in 1990 that a singular value decomposition of a table of words by documents puts texts about the same thing near each other, even when they share few words. The devlog itself as the table: a map of its posts on the page, a word typed by the reader and the posts nearest to it, and the posts the map puts in the wrong place.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-random-tables",
-       "needs": [
-        "linalg-eig"
-       ],
-       "kind": "side",
-       "title": "What random tables have in common",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Fill a symmetric table with random numbers and its eigenvalues pile up in a half circle, as Wigner found in the 1950s looking for the levels of heavy nuclei; fill any table and they fill a disc, as Ginibre found in 1965. Press a button for another table and watch the same picture come back, for dice, for coins, for bell curves.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-random-tables",
+        "needs": [
+          "linalg-eig"
+        ],
+        "kind": "side",
+        "title": "What random tables have in common",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Fill a symmetric table with random numbers and its eigenvalues pile up in a half circle, as Wigner found in the 1950s looking for the levels of heavy nuclei; fill any table and they fill a disc, as Ginibre found in 1965. Press a button for another table and watch the same picture come back, for dice, for coins, for bell curves.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-shadows",
-       "needs": [
-        "linalg-solve"
-       ],
-       "kind": "side",
-       "title": "A picture from its shadows",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. A scanner sees only sums along lines, and the picture is what solves them all. Kaczmarz's method of 1937 takes one line at a time and moves the picture just enough to agree with it; the first scanner of Hounsfield used a relative of it. A drawing, its shadows from a few angles, and the picture coming back line by line; how many angles are enough, and what a missing angle does.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-shadows",
+        "needs": [
+          "linalg-solve"
+        ],
+        "kind": "side",
+        "title": "A picture from its shadows",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. A scanner sees only sums along lines, and the picture is what solves them all. Kaczmarz's method of 1937 takes one line at a time and moves the picture just enough to agree with it; the first scanner of Hounsfield used a relative of it. A drawing, its shadows from a few angles, and the picture coming back line by line; how many angles are enough, and what a missing angle does. It takes in the quest What a magnet scanner measures: that scanner measures the transform of a picture, a point at a time, and the reader chooses which part of it is measured.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-follow-the-finger",
-       "needs": [
-        "linalg-solve"
-       ],
-       "kind": "side",
-       "title": "Follow the finger",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Kalman's filter of 1960 mixes what a model expects with what an instrument says, each weighed by how much it is trusted; Stanley Schmidt at NASA Ames turned it into the navigation of Apollo. A finger moves on the page, the page sees it through noise and now and then not at all, and the filter follows. The two dials, trust in the model and trust in the instrument, are the reader's.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-follow-the-finger",
+        "needs": [
+          "linalg-solve"
+        ],
+        "kind": "side",
+        "title": "Follow the finger",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Kalman's filter of 1960 mixes what a model expects with what an instrument says, each weighed by how much it is trusted; Stanley Schmidt at NASA Ames turned it into the navigation of Apollo. A finger moves on the page, the page sees it through noise and now and then not at all, and the filter follows. The two dials, trust in the model and trust in the instrument, are the reader's.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-steady-hand",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "A steady hand, afterwards",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. A photograph taken with a shaking hand is the sharp one, smeared by the path of the hand. Dividing by the smear in the transform gives the sharp one back, and a little noise ruins it, unless the division is held back where the smear left nothing, as Wiener's filter does. A slider for the noise and one for the caution. It takes in the quest Stripes away: a regular pattern, the dots of a print or a fence, is a few bright points in the transform, and the reader taps them away.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-steady-hand",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "A steady hand, afterwards",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. A photograph taken with a shaking hand is the sharp one, smeared by the path of the hand. Dividing by the smear in the transform gives the sharp one back, and a little noise ruins it, unless the division is held back where the smear left nothing, as Wiener's filter does. A slider for the noise and one for the caution. It takes in the quest Stripes away: a regular pattern, the dots of a print or a fence, is a few bright points in the transform, and the reader taps them away.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-mountains",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "Mountains from noise",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. Give every wave of a random picture a size that falls with its pitch, and the picture is a landscape; how fast the sizes fall is how rough it is. Voss made his fractal forgeries this way in the 1980s. A slider for the roughness, a sea level, and the same in one dimension, played as a sound: white, pink and brown noise.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
-      },
-      {
-       "id": "side-inside-a-scanner",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "What a magnet scanner measures",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. A magnetic resonance scanner does not measure a picture. It measures its transform, a point at a time, and the picture is one inverse transform away. Measure only the middle and the picture is soft; only the edge, and it is an outline; every second line, and it folds over itself. The reader chooses what is measured.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-mountains",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "Mountains from noise",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. Give every wave of a random picture a size that falls with its pitch, and the picture is a landscape; how fast the sizes fall is how rough it is. Voss made his fractal forgeries this way in the 1980s. A slider for the roughness, a sea level, and the same in one dimension, played as a sound: white, pink and brown noise.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
         "id": "side-what-is-a-shader",
@@ -2249,7 +2211,8 @@
         "title": "What is a shader?",
         "what": "Asked by Pietro (26 December 2026) for the GPU phase: shaders look like fun, and the idea itself is still hard. From what he knows already: a function of one pixel's position that gives its colour. The same picture twice, made by narry with broadcasting, as in A Mandelbrot set, broadcast, and by a shader; then what changes when the picture moves, and why a kernel for arrays is the same thing. In the browser, on the reader's own GPU through WebGPU, with a still picture where there is none.",
         "done_when": "The post ships, its shader runs in the reader's browser, the same picture made by narry is beside it, and it says what it taught narry.",
-        "status": "planned"
+        "status": "planned",
+        "next": 2
       },
       {
         "id": "side-shapes-from-distances",
@@ -2260,7 +2223,8 @@
         "title": "Drawing with distances",
         "what": "It follows What is a shader? Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so narry draws the first ones.",
         "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught narry.",
-        "status": "planned"
+        "status": "planned",
+        "next": 3
       },
       {
         "id": "side-life-on-a-gpu",
@@ -2269,55 +2233,48 @@
         ],
         "kind": "side",
         "title": "The game of life, on a GPU",
-        "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which narry plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser.",
+        "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which narry plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser. It takes in the quest Neighbours in one walk: the sum of the neighbours written three ways (rolls, slices of a padded array, a loop by hand), timed, and whether a request for it earns its place.",
         "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as narry's, and it says what it taught narry.",
+        "status": "planned",
+        "next": 4
+      },
+      {
+        "id": "side-gauss-and-the-fft",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "Gauss had it in 1805",
+        "what": "Proposed by What linear algebra and Fourier transforms are for. The fast transform is known from Cooley and Tukey's paper of 1965. Heideman, Johnson and Burrus found it in a text Gauss wrote about 1805, to follow the asteroids Pallas and Juno, printed only after his death and in Latin. What Gauss did, on his own numbers, what the others between him and 1965 did, and why it was found so many times: a history, for the step that builds narry's own.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
         "status": "planned"
       },
       {
-       "id": "side-gauss-and-the-fft",
-       "needs": [
-        "fft"
-       ],
-       "kind": "side",
-       "title": "Gauss had it in 1805",
-       "what": "Proposed by What linear algebra and Fourier transforms are for. The fast transform is known from Cooley and Tukey's paper of 1965. Heideman, Johnson and Burrus found it in a text Gauss wrote about 1805, to follow the asteroids Pallas and Juno, printed only after his death and in Latin. What Gauss did, on his own numbers, what the others between him and 1965 did, and why it was found so many times: a history, for the step that builds narry's own.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-big-drum",
+        "needs": [
+          "linalg-factor"
+        ],
+        "kind": "side",
+        "title": "The lowest tones of a big drum",
+        "what": "Proposed by Two drums that sound the same. The table of a drum of 825 points has 680,625 numbers, nearly all 0, and eigh finds all 825 tones when a dozen are wanted. Lanczos' walk finds the lowest few and never writes the table: it only asks what the table does to a vector, which for a skin is four slices and a subtraction. It is what SciPy's eigsh does. How large a drum can a browser tune, and how many roundings does the walk forgive?",
+        "done_when": "The post ships, its code runs when the page is built, its tones agree with eigh on the drums small enough for both, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-big-drum",
-       "needs": [
-        "linalg-factor"
-      ],
-       "kind": "side",
-       "title": "The lowest tones of a big drum",
-       "what": "Proposed by Two drums that sound the same. The table of a drum of 825 points has 680,625 numbers, nearly all 0, and eigh finds all 825 tones when a dozen are wanted. Lanczos' walk finds the lowest few and never writes the table: it only asks what the table does to a vector, which for a skin is four slices and a subtraction. It is what SciPy's eigsh does. How large a drum can a browser tune, and how many roundings does the walk forgive?",
-       "done_when": "The post ships, its code runs when the page is built, its tones agree with eigh on the drums small enough for both, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-where-am-i",
+        "kind": "side",
+        "title": "How a phone knows where it is",
+        "what": "Proposed by A planet lost, and found with least squares. A receiver hears a few satellites, and each tells it the time and where it is. Four unknowns, the place and the error of its own clock, and the same steps of least squares that found Ceres. The reader moves the satellites, hides some behind a building, and sees how unsure the place becomes, and in which direction.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       },
       {
-       "id": "side-nine-bodies",
-       "kind": "side",
-       "title": "The pull of Jupiter",
-       "what": "Proposed by A planet lost, and found with least squares, whose ellipse is alone with the sun. Let the sun, the planets and Ceres pull each other, all the pairs in one array, step by step through a century. How fast Ceres leaves its ellipse, what a careless way of stepping does to the energy, and what the reader sees when Jupiter is made ten times heavier.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
-      },
-      {
-       "id": "side-where-am-i",
-       "kind": "side",
-       "title": "How a phone knows where it is",
-       "what": "Proposed by A planet lost, and found with least squares. A receiver hears a few satellites, and each tells it the time and where it is. Four unknowns, the place and the error of its own clock, and the same steps of least squares that found Ceres. The reader moves the satellites, hides some behind a building, and sees how unsure the place becomes, and in which direction.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
-      },
-      {
-       "id": "side-forgiving-line",
-       "kind": "side",
-       "title": "A line that forgives",
-       "what": "Proposed by A planet lost, and found with least squares, where a square followed one wild sighting and a size did not. The rules in between (Huber's, Tukey's and others) and the people who made them. The reader drags one point away from a line and sees when each rule lets go of it, and what each pays for that when nothing is wild.",
-       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
-       "status": "planned"
+        "id": "side-forgiving-line",
+        "kind": "side",
+        "title": "A line that forgives",
+        "what": "Proposed by A planet lost, and found with least squares, where a square followed one wild sighting and a size did not. The rules in between (Huber's, Tukey's and others) and the people who made them. The reader drags one point away from a line and sees when each rule lets go of it, and what each pays for that when nothing is wild.",
+        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       }
     ]
   }

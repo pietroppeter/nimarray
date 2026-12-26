@@ -37,12 +37,12 @@ check a port of scikit-learn number by number, the port must draw the numbers Nu
 
 ## Decision
 
-- nimarray has NumPy's legacy generator: `randomState(seed)` gives a `RandomState`, and the
+- narry has NumPy's legacy generator: `randomState(seed)` gives a `RandomState`, and the
   draws are calls on it, with NumPy's names in camelCase (`rng.randn(2, 3)`,
   `rng.randomSample(@[2, 3])`, `rng.randint(0, 10, 5)`, `rng.permutation(8)`,
   `rng.shuffle(x)`, `rng.choice(10, 3, replace = false)`, `rng.normal(0.0, 1.0, 5)`,
   `rng.uniform(-1.0, 1.0, 5)`, `rng.exponential(1.0, 5)`). A draw without a size is one number.
-- It is part of `import nimarray` (the module is `src/nimarray/random.nim`).
+- It is part of `import narry` (the module is `src/narry/random.nim`).
 - There is no generator hidden in the library, and no generator without a seed: the same
   program draws the same numbers every time, and two parts of a program share a generator only
   by passing it.
@@ -54,8 +54,8 @@ check a port of scikit-learn number by number, the port must draw the numbers Nu
   the measurement is the one above. This adds a line to decision 0009's list.
 
 Proposed by the step `random`. The first two points are the public interface. Pietro was asked
-about them on a card with three options: these names in `import nimarray`, the same names in
-`import nimarray/random`, or the names of NumPy's new generator on the old stream. Before
+about them on a card with three options: these names in `import narry`, the same names in
+`import narry/random`, or the names of NumPy's new generator on the old stream. Before
 answering it he handed the choice over ("Keep working and take decision yourself. I will review
 tomorrow", 24 December 2026), and the agents took the first option, the one recommended.
 

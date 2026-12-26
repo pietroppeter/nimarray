@@ -169,7 +169,7 @@ No pull request has a review or a comment of his on its code: he steers by readi
 
 Pietro also asked whether threads should be renamed from time to time. Collecting these numbers gave an answer from experience. A title is how a person finds a thread in a long list, so it should follow
 the goal: *Iterate on the Abaco look* had become wrong once Abaco was not the look. But the roadmap names the owner of a step by the title of its thread, and there a new title breaks the link: the main line, for
-example, still owns {repo["steps"]["owned_by_an_old_title"]["Build narry, phase by phase"].getInt} steps under its earlier names, such as *Set up the nimarray stage*. So a thread takes a new title when its goal changes, and the list of sessions keeps the titles it had before.
+example, still owns {repo["steps"]["owned_by_an_old_title"]["Build narry, phase by phase"].getInt} steps under its earlier names, such as *Set up the narry stage*. So a thread takes a new title when its goal changes, and the list of sessions keeps the titles it had before.
 
 ## What this changes for narry
 

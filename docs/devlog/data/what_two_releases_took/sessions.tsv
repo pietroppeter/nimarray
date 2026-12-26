@@ -1,7 +1,7 @@
 # The sessions of the project up to 26 December 2026, 09:05 UTC, one a line: what each used, as its own running total. Read by collect.py, whose first comment says how to write this file.
 kind	title	was	start	last	cost_usd	input	cache_read	cache_write	output
 coordination	Project coordinator 1		2026-12-23T18:43	2026-12-23T23:13	12.3705	6495	26813726	301140	66932
-the main line	Build narry, phase by phase	Set up the nimarray stage; Propose nimarray project setup	2026-12-23T18:50	2026-12-26T09:04	191.4284	869226	271860794	8577104	1362826
+the main line	Build narry, phase by phase	Set up the narry stage; Propose narry project setup	2026-12-23T18:50	2026-12-26T09:04	191.4284	869226	271860794	8577104	1362826
 tools and site	Iterate on the site's look	Iterate on the Abaco look	2026-12-23T21:47	2026-12-24T12:25	29.1409	2050	35064936	1035130	138488
 research	Research arrays in other languages		2026-12-23T21:47	2026-12-24T08:02	22.2602	287469	24739179	856582	110110
 research	Research the Array API standard		2026-12-23T21:47	2026-12-24T07:57	21.9675	14343	25823167	839264	84420
@@ -14,7 +14,7 @@ side quest	Explain why arrays exist		2026-12-24T07:49	2026-12-24T08:58	17.1971	2
 build	Build the reference CPU backend		2026-12-24T08:30	2026-12-24T10:30	24.8180	5668	33075504	610416	209681
 research	Research where arrays are used		2026-12-24T08:45	2026-12-24T10:24	16.0214	5674	21743080	444499	112808
 side quest	Show why arrays have many dimensions		2026-12-24T08:45	2026-12-24T10:03	13.3289	146	18287449	324990	111685
-research	Assess xarray and Zarr for nimarray		2026-12-24T09:52	2026-12-24T10:21	10.6055	164	17294644	256070	76116
+research	Assess xarray and Zarr for narry		2026-12-24T09:52	2026-12-24T10:21	10.6055	164	17294644	256070	76116
 build	Add a standard way to draw arrays		2026-12-24T10:30	2026-12-24T15:27	33.6998	46564	48204032	983561	209102
 build	Build the first thirty functions		2026-12-24T10:30	2026-12-24T11:37	27.7219	3929	37675122	640664	247493
 build	Build operators and brackets		2026-12-24T11:37	2026-12-24T15:37	36.5156	4692	54685204	1029495	226450
@@ -58,21 +58,21 @@ tools and site	Keep scikit-learn and SciPy answers		2026-12-25T05:30	2026-12-25T
 side quest	Watch a line learn from points		2026-12-25T05:30	2026-12-25T06:12	5.2277	70	8982222	287013	56630
 side quest	Run Iverson's proofs on random arrays		2026-12-25T05:30	2026-12-25T06:06	7.3377	3204	11377684	449348	72611
 coordination	Project coordinator 5		2026-12-25T05:47	2026-12-25T13:44	23.1023	55572	58006261	1078188	139864
-research	Research GPUs for nimarray	Research releasing nimarray for Python	2026-12-25T06:14	2026-12-26T06:01	43.1389	540735	59400722	2725791	341456
+research	Research GPUs for narry	Research releasing narry for Python	2026-12-25T06:14	2026-12-26T06:01	43.1389	540735	59400722	2725791	341456
 build	Build SciPy's root finder family		2026-12-25T06:21	2026-12-25T06:58	7.8846	2497	12879233	449332	85094
 build	Build the optimiser for a fit		2026-12-25T06:37	2026-12-25T07:31	10.0729	118425	17454627	574412	109813
-release	Release nimarray 0.1 with a Christmas post		2026-12-25T06:55	2026-12-25T23:43	58.1567	557527	75658443	3349949	319809
+release	Release narry 0.1 with a Christmas post		2026-12-25T06:55	2026-12-25T23:43	58.1567	557527	75658443	3349949	319809
 build	Build a logistic regression like scikit-learn's		2026-12-25T07:13	2026-12-25T07:53	5.7276	75	10062262	324941	55576
 research	Measure where a fit spends time		2026-12-25T07:53	2026-12-25T09:11	7.6831	1857	12697646	448060	77306
-tools and site	Benchmark nimarray against NumPy		2026-12-25T09:15	2026-12-26T05:21	34.1528	22924	52627087	2186645	303556
-release	Update Nimony for nimarray 0.1.1		2026-12-25T09:58	2026-12-25T14:58	13.4488	177791	19026633	1007277	88548
+tools and site	Benchmark narry against NumPy		2026-12-25T09:15	2026-12-26T05:21	34.1528	22924	52627087	2186645	303556
+release	Update Nimony for narry 0.1.1		2026-12-25T09:58	2026-12-25T14:58	13.4488	177791	19026633	1007277	88548
 tools and site	Show page revisions in review mode		2026-12-25T10:02	2026-12-25T10:19	3.6738	71	6812490	230111	23349
 tools and site	Track our upstream debt		2026-12-25T12:01	2026-12-26T07:21	12.9320	408304	14626810	1075394	93713
 build	Try Arraymancer as a backend		2026-12-25T12:37	2026-12-25T17:14	19.2110	6741	35875748	1077349	168625
 coordination	Project coordinator 6		2026-12-25T14:16	2026-12-25T22:17	31.2866	25817	78127295	1095339	152421
 side quest	Show how a fast matrix product works		2026-12-25T14:40	2026-12-25T15:22	8.9362	47996	15206798	513625	91665
-build	Build nimarray as a static library		2026-12-25T16:23	2026-12-25T22:55	24.3764	5896	44998148	1467128	180081
-side quest	Try nimarray on a Playdate		2026-12-25T17:08	2026-12-25T19:19	24.1812	113130	34505821	1216566	137770
+build	Build narry as a static library		2026-12-25T16:23	2026-12-25T22:55	24.3764	5896	44998148	1467128	180081
+side quest	Try narry on a Playdate		2026-12-25T17:08	2026-12-25T19:19	24.1812	113130	34505821	1216566	137770
 research	Research array libraries on small devices		2026-12-25T17:09	2026-12-25T17:58	8.5030	79726	13339041	538986	77775
 research	Research what to borrow for speed		2026-12-25T17:50	2026-12-26T06:07	28.6375	148254	41368618	1171407	149909
 build	Smooth the first lines users type		2026-12-25T17:50	2026-12-25T18:52	13.6313	10949	20564058	667269	106452
@@ -84,7 +84,7 @@ side quest	Publish the Playdate snowflake repo		2026-12-25T18:32	2026-12-25T23:2
 tools and site	Add the Nim forum skill		2026-12-25T18:39	2026-12-25T18:52	3.5863	36	3004509	153421	13201
 side quest	Research how snow crystals grow		2026-12-25T18:57	2026-12-25T23:58	37.7608	62290	53284730	1130426	227281
 coordination	Project coordinator 7		2026-12-25T22:42	2026-12-26T06:37	20.5232	40654	40444476	952748	81174
-tools and site	Make the snowflake nimarray's emoji		2026-12-25T23:21	2026-12-25T23:34	4.1886	48	4304695	185905	8790
+tools and site	Make the snowflake narry's emoji		2026-12-25T23:21	2026-12-25T23:34	4.1886	48	4304695	185905	8790
 side quest	Wrap a JavaScript array library as backend	Research array libraries in JavaScript	2026-12-26T00:16	2026-12-26T05:58	37.4239	136875	54501690	1657228	232928
 build	Build the Fourier transforms		2026-12-26T04:38	2026-12-26T05:48	12.2715	1898	22872433	624808	134197
 side quest	Show two drums that sound alike		2026-12-26T04:48	2026-12-26T06:47	13.7251	104471	24020407	774737	136877

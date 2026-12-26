@@ -3,7 +3,7 @@
   phase: 3
   about: roadmap
   context: "Phase 6 planned a first release for Nim only, once the library is complete."
-  decision: "nimarray is released for Python as well as for Nim, with `uv add nimlang` and with nimaki's way; first an article on how, and on what it allows, such as scikit-learn with an Arraymancer backend."
+  decision: "narry is released for Python as well as for Nim, with `uv add nimlang` and with nimaki's way; first an article on how, and on what it allows, such as scikit-learn with an Arraymancer backend."
   kind: start
   weight: own
   toward: wider

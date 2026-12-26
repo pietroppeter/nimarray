@@ -11,11 +11,11 @@ The library follows the Array API standard, which has `cholesky` and nothing to 
 in three linear models. Written as an example, with what a program can call (`examples/scipy/linalg.nim`), they are right to the last digits, and slow: a triangle is solved one unknown at a time, and each unknown
 costs a few small arrays. With 200 equations, solving from the factor takes longer than `solve` from the start, so there is no reason to keep the factor (the post *A triangle, and the answer that misses least*).
 
-The library has the fast code already, in `src/nimarray/systems.nim`, where `solve` and `cholesky` use it. A program cannot reach it.
+The library has the fast code already, in `src/narry/systems.nim`, where `solve` and `cholesky` use it. A program cannot reach it.
 
 ## Decision
 
-- **`solveTriangular` and `choSolve` become functions of nimarray**, over the solver that is there, with stacks as `solve` has them.
+- **`solveTriangular` and `choSolve` become functions of narry**, over the solver that is there, with stacks as `solve` has them.
 - **They follow the library's `cholesky`**: a triangle is the lower one unless `upper = true` is said. SciPy's default is the upper one. `solveTriangular(a, b; upper = false; trans = 0; unitDiagonal = false)`, and `choSolve(L, b; upper = false)` with the
   factor as an argument, not a pair.
 - **`lstsq` stays an example.** It is one call of `svd` and two products, and loses nothing by being outside.

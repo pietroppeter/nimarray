@@ -18,7 +18,7 @@ Three facts weigh on the choice.
 - **The length of `a[m]` is known only once the mask is computed.** A backend that records
   cannot give its shape. `a[m] = 0` has no such problem: it is `where(m, 0, a)`. The standard
   lets a library leave masks out. JAX refuses, Dask goes on with an unknown shape, MLX has the
-  write and not the read. nimarray's `nonzero` and `uniqueValues` already read the numbers and
+  write and not the read. narry's `nonzero` and `uniqueValues` already read the numbers and
   go on.
 - **Two arrays of positions mean pairs in NumPy and in the standard, and a block in Julia, R
   and MATLAB.** NumPy's own shape is surprising when a slice stands between them.

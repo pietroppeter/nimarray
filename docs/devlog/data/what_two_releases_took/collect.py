@@ -153,7 +153,7 @@ if "--no-github" not in sys.argv:
     prs, page = [], 1
     while True:
         got = json.loads(subprocess.run(
-            ["gh", "api", f"repos/pietroppeter/nimarray/pulls?state=all&per_page=100&page={page}"],
+            ["gh", "api", f"repos/pietroppeter/narry/pulls?state=all&per_page=100&page={page}"],
             capture_output=True, text=True, check=True).stdout)
         prs += [{"number": p["number"], "created": p["created_at"], "merged": p["merged_at"],
                  "closed": p["closed_at"]} for p in got if p["created_at"] < until]

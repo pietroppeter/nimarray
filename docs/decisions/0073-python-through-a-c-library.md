@@ -9,8 +9,8 @@ look: Which door a Python package goes through. The other way is nimpy, whose ca
 
 ## Context
 
-Pietro, 25 December 2026: nimarray is to be released as a Nim package and as a Python library, with `uv add nimlang` and with what
-nimaki uses, and maybe parts of it earlier. The post [nimarray for Python](../devlog/nimarray-for-python/) tried both
+Pietro, 25 December 2026: narry is to be released as a Nim package and as a Python library, with `uv add nimlang` and with what
+nimaki uses, and maybe parts of it earlier. The post [narry for Python](../devlog/narry-for-python/) tried both
 ways and gave the result to scikit-learn.
 
 - A C library called with `ctypes` ran on every Python tried, and loaded on the free-threaded one. The module made with nimpy crashed there, and its
@@ -28,7 +28,7 @@ looks at the tradeoffs, and may bring a new record.
 - **nimlang builds the wheels** once it can bring Nim 2.4 and take Nim's flags. Until then `cibuildwheel` does, as in nimaki. Every wheel is checked on the system it is for.
 - **The names of the standard are written in Python**, `__array_namespace__` among them (decision 0063). They are a layer over the library, with no arithmetic of its own.
 - **One package**, for Nim and for Python. A part is a module to import, not a package.
-- What the package lends from NumPy while nimarray lacks it, linear algebra, is said in its documentation and goes away with phase 4.
+- What the package lends from NumPy while narry lacks it, linear algebra, is said in its documentation and goes away with phase 4.
 
 ## Consequences
 

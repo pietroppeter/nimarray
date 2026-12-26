@@ -1,0 +1,941 @@
+{
+ "about": "The phase about linear algebra as git has it: its steps when it opened and when it ended, and every merge between. Written by history.py.",
+ "at_the_start": [
+  "plan-4",
+  "first-lines",
+  "every-number",
+  "short-rows",
+  "borrowing",
+  "linalg-products",
+  "linalg-solve",
+  "linalg-factor",
+  "fft",
+  "fast-linalg",
+  "milestone-5"
+ ],
+ "at_the_end": [
+  "plan-4",
+  "first-lines",
+  "every-number",
+  "benchmark",
+  "benchmark-two-machines",
+  "slow-loops",
+  "largest-on-a-mac",
+  "c-abi",
+  "wide-product",
+  "wide-elsewhere",
+  "table-by-vector",
+  "numbers-welcome",
+  "short-rows",
+  "borrowing",
+  "same-decomposition",
+  "linalg-products",
+  "linalg-solve",
+  "linalg-factor",
+  "linalg-beyond",
+  "decomposition-models",
+  "triangles",
+  "fft",
+  "linalg-eig",
+  "eig-balance",
+  "uses-research",
+  "fast-linalg",
+  "fresh-pin",
+  "arraymancer-bridge",
+  "backends-impact",
+  "small-devices-research",
+  "how-small",
+  "javascript-arrays",
+  "rename",
+  "milestone-5"
+ ],
+ "merges": [
+  {
+   "when": "2026-12-25T09:53:39+00:00",
+   "title": "Claim: a benchmark beside NumPy",
+   "pr": 185,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T10:12:43+00:00",
+   "title": "Say \"Page revision\", not \"Version\", in the review mode; CI survives nim-lang.org",
+   "pr": 186,
+   "claim": false,
+   "library": false,
+   "files": 8
+  },
+  {
+   "when": "2026-12-25T10:28:47+00:00",
+   "title": "A fresh Nimony, and the differences between the compilers as programs",
+   "pr": 187,
+   "claim": false,
+   "library": false,
+   "files": 73
+  },
+  {
+   "when": "2026-12-25T10:41:36+00:00",
+   "title": "narry 0.1.1",
+   "pr": 188,
+   "claim": false,
+   "library": true,
+   "files": 4
+  },
+  {
+   "when": "2026-12-25T11:00:54+00:00",
+   "title": "A benchmark beside NumPy, its page, and the first post on performance",
+   "pr": 189,
+   "claim": false,
+   "library": false,
+   "files": 30
+  },
+  {
+   "when": "2026-12-25T12:16:23+00:00",
+   "title": "The benchmark runs on a Mac too, a file for each machine",
+   "pr": 191,
+   "claim": false,
+   "library": false,
+   "files": 6
+  },
+  {
+   "when": "2026-12-25T14:26:00+00:00",
+   "title": "Arraymancer as a backend a program asks for",
+   "pr": 192,
+   "claim": false,
+   "library": true,
+   "files": 19
+  },
+  {
+   "when": "2026-12-25T14:33:58+00:00",
+   "title": "narry 0.1.2",
+   "pr": 193,
+   "claim": false,
+   "library": true,
+   "files": 4
+  },
+  {
+   "when": "2026-12-25T14:47:03+00:00",
+   "title": "Claim: a matrix product that fits the cache",
+   "pr": 194,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T14:56:01+00:00",
+   "title": "Side quest for later: a small GPT, through the interface",
+   "pr": 195,
+   "claim": false,
+   "library": false,
+   "files": 2
+  },
+  {
+   "when": "2026-12-25T15:09:43+00:00",
+   "title": "Upstream debt: a page for what could move to another project",
+   "pr": 190,
+   "claim": false,
+   "library": false,
+   "files": 9
+  },
+  {
+   "when": "2026-12-25T15:19:26+00:00",
+   "title": "Side quest: a matrix product that fits the cache",
+   "pr": 196,
+   "claim": false,
+   "library": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-25T15:31:02+00:00",
+   "title": "Two machines, one benchmark: a Mac, and Arraymancer",
+   "pr": 197,
+   "claim": false,
+   "library": false,
+   "files": 12
+  },
+  {
+   "when": "2026-12-25T15:31:21+00:00",
+   "title": "Arraymancer's product on an Apple processor: say what was measured",
+   "pr": 198,
+   "claim": false,
+   "library": false,
+   "files": 3
+  },
+  {
+   "when": "2026-12-25T15:41:17+00:00",
+   "title": "Claim the step on slow loops",
+   "pr": 199,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T16:39:13+00:00",
+   "title": "Faster loops: round, float32, repeat and others, with the same bits",
+   "pr": 200,
+   "claim": false,
+   "library": true,
+   "files": 19
+  },
+  {
+   "when": "2026-12-25T16:49:29+00:00",
+   "title": "The Arraymancer backend's matrix product, before 0.1.2",
+   "pr": 201,
+   "claim": false,
+   "library": true,
+   "files": 4
+  },
+  {
+   "when": "2026-12-25T17:19:36+00:00",
+   "title": "Claim the step on arrays on small devices",
+   "pr": 203,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T17:21:40+00:00",
+   "title": "Claim the side quest: narry on a Playdate",
+   "pr": 204,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T17:31:00+00:00",
+   "title": "The benchmark's cloud run, on 0.1.2",
+   "pr": 202,
+   "claim": false,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T17:37:50+00:00",
+   "title": "Claim: the plan for linear algebra",
+   "pr": 205,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T17:47:30+00:00",
+   "title": "The plan for linear algebra: what a right answer is comes first, and plain Nim before anything borrowed",
+   "pr": 206,
+   "claim": false,
+   "library": false,
+   "files": 7
+  },
+  {
+   "when": "2026-12-25T17:55:10+00:00",
+   "title": "Claim: when are two decompositions the same?",
+   "pr": 210,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T17:55:41+00:00",
+   "title": "Arrays on small devices: a research post",
+   "pr": 208,
+   "claim": false,
+   "library": false,
+   "files": 23
+  },
+  {
+   "when": "2026-12-25T18:02:16+00:00",
+   "title": "Claim: what to borrow for linear algebra",
+   "pr": 212,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T18:02:49+00:00",
+   "title": "Claim: what a user types first",
+   "pr": 213,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T18:08:46+00:00",
+   "title": "The CPU backend as a static library with a C interface, and what a first build costs",
+   "pr": 207,
+   "claim": false,
+   "library": true,
+   "files": 50
+  },
+  {
+   "when": "2026-12-25T18:15:17+00:00",
+   "title": "When are two decompositions the same? A judge, hard tables, a post",
+   "pr": 214,
+   "claim": false,
+   "library": false,
+   "files": 20
+  },
+  {
+   "when": "2026-12-25T18:19:38+00:00",
+   "title": "Claim: products, norms and what needs no decomposition",
+   "pr": 215,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T18:24:29+00:00",
+   "title": "What a backend brings: a research post, and ctypes for now (0073)",
+   "pr": 209,
+   "claim": false,
+   "library": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-25T18:26:59+00:00",
+   "title": "How small can narry get, and a snowflake with a crank",
+   "pr": 211,
+   "claim": false,
+   "library": false,
+   "files": 33
+  },
+  {
+   "when": "2026-12-25T18:34:09+00:00",
+   "title": "Claim: QR, eigenvalues and singular values",
+   "pr": 216,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T18:50:22+00:00",
+   "title": "What to borrow for speed: the research, and decision 0093 (nothing yet)",
+   "pr": 217,
+   "claim": false,
+   "library": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-25T18:51:46+00:00",
+   "title": "The first lines a user types: plain brackets, like, nothing to include",
+   "pr": 219,
+   "claim": false,
+   "library": true,
+   "files": 63
+  },
+  {
+   "when": "2026-12-25T19:09:01+00:00",
+   "title": "Posts have a code and a number: side.16 in place of 25 Dec AM",
+   "pr": 218,
+   "claim": false,
+   "library": false,
+   "files": 87
+  },
+  {
+   "when": "2026-12-25T19:14:49+00:00",
+   "title": "Claim: how snow crystals grow (side quest)",
+   "pr": 223,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T19:22:37+00:00",
+   "title": "Products, diagonals and norms: the linalg extension's sums and products, and a diagonal that is written through",
+   "pr": 220,
+   "claim": false,
+   "library": true,
+   "files": 52
+  },
+  {
+   "when": "2026-12-25T19:36:06+00:00",
+   "title": "QR, eigenvalues and singular values: seven functions in plain Nim, and a post",
+   "pr": 221,
+   "claim": false,
+   "library": true,
+   "files": 35
+  },
+  {
+   "when": "2026-12-25T19:44:39+00:00",
+   "title": "Claim: the eigenvalues of any table",
+   "pr": 224,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-25T22:42:29+00:00",
+   "title": "Loops in a browser are fast again: a new array was copied once more, and a test counts copies now",
+   "pr": 225,
+   "claim": false,
+   "library": true,
+   "files": 11
+  },
+  {
+   "when": "2026-12-25T22:54:14+00:00",
+   "title": "The eigenvalues of any table: eig and eigvals, in plain Nim (build.21, decision 0100)",
+   "pr": 226,
+   "claim": false,
+   "library": true,
+   "files": 19
+  },
+  {
+   "when": "2026-12-25T23:06:15+00:00",
+   "title": "How snow crystals grow: four models, their history and people (side quest), and formulas with local KaTeX",
+   "pr": 227,
+   "claim": false,
+   "library": false,
+   "files": 60
+  },
+  {
+   "when": "2026-12-25T23:34:19+00:00",
+   "title": "The snowflake is narry's emoji: the pages' icon, the README's title, the home page's",
+   "pr": 228,
+   "claim": false,
+   "library": false,
+   "files": 5
+  },
+  {
+   "when": "2026-12-25T23:41:18+00:00",
+   "title": "How snow crystals grow: the array turning into hexagons, a button for it on every floor, and what noise does",
+   "pr": 229,
+   "claim": false,
+   "library": false,
+   "files": 7
+  },
+  {
+   "when": "2026-12-25T23:58:15+00:00",
+   "title": "How snow crystals grow: a paragraph about Kenneth Libbrecht, with his site",
+   "pr": 230,
+   "claim": false,
+   "library": false,
+   "files": 2
+  },
+  {
+   "when": "2026-12-26T00:00:41+00:00",
+   "title": "A table times a vector: thin products as fast as the memory allows, with the same bits",
+   "pr": 222,
+   "claim": false,
+   "library": true,
+   "files": 18
+  },
+  {
+   "when": "2026-12-26T00:05:12+00:00",
+   "title": "Claim: a matrix product as wide as the processor",
+   "pr": 231,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T00:28:50+00:00",
+   "title": "Claim: array libraries in JavaScript",
+   "pr": 232,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T01:00:15+00:00",
+   "title": "A product as wide as the processor: two tables multiplied in a third of the time, with the same bits",
+   "pr": 233,
+   "claim": false,
+   "library": true,
+   "files": 18
+  },
+  {
+   "when": "2026-12-26T04:06:02+00:00",
+   "title": "A whole number in a sentence has no point after it; claim the research on what linear algebra is for",
+   "pr": 235,
+   "claim": false,
+   "library": false,
+   "files": 7
+  },
+  {
+   "when": "2026-12-26T04:21:32+00:00",
+   "title": "What linear algebra and Fourier transforms are for: research, and 27 side quests planned from it (research.19)",
+   "pr": 236,
+   "claim": false,
+   "library": false,
+   "files": 5
+  },
+  {
+   "when": "2026-12-26T04:25:16+00:00",
+   "title": "Claim: a GPU for narry, with Pietro's answer on phase 5",
+   "pr": 237,
+   "claim": false,
+   "library": false,
+   "files": 3
+  },
+  {
+   "when": "2026-12-26T04:37:43+00:00",
+   "title": "Array libraries in JavaScript: how they work, who depends on them, which one to wrap (research.18)",
+   "pr": 234,
+   "claim": false,
+   "library": false,
+   "files": 18
+  },
+  {
+   "when": "2026-12-26T04:43:55+00:00",
+   "title": "A GPU for narry: what it is, and how to get one (research.20)",
+   "pr": 238,
+   "claim": false,
+   "library": false,
+   "files": 12
+  },
+  {
+   "when": "2026-12-26T04:50:25+00:00",
+   "title": "Claim: the Fourier transforms",
+   "pr": 240,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T04:54:52+00:00",
+   "title": "Claim: a JavaScript library as a backend (side.19)",
+   "pr": 241,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T04:59:31+00:00",
+   "title": "Claim: two drums that sound the same",
+   "pr": 245,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T04:59:52+00:00",
+   "title": "Claim: a picture in few numbers",
+   "pr": 243,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T04:59:56+00:00",
+   "title": "Claim: roots that fly",
+   "pr": 244,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T05:00:39+00:00",
+   "title": "Claim: a planet lost, and found with least squares",
+   "pr": 242,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T05:08:21+00:00",
+   "title": "WebGPU first: Pietro's answer",
+   "pr": 247,
+   "claim": false,
+   "library": false,
+   "files": 3
+  },
+  {
+   "when": "2026-12-26T05:14:28+00:00",
+   "title": "Benchmarks easily lie: a warning, and the cloud beside a Mac",
+   "pr": 246,
+   "claim": false,
+   "library": false,
+   "files": 3
+  },
+  {
+   "when": "2026-12-26T05:15:56+00:00",
+   "title": "A picture in few numbers: a sum of simple pictures, with a slider (side.23)",
+   "pr": 248,
+   "claim": false,
+   "library": false,
+   "files": 15
+  },
+  {
+   "when": "2026-12-26T05:24:22+00:00",
+   "title": "Solving a linear system: solve, inv, det, slogdet and cholesky",
+   "pr": 239,
+   "claim": false,
+   "library": true,
+   "files": 41
+  },
+  {
+   "when": "2026-12-26T05:25:47+00:00",
+   "title": "A primer on NVIDIA's names, and side quests on shaders",
+   "pr": 251,
+   "claim": false,
+   "library": false,
+   "files": 3
+  },
+  {
+   "when": "2026-12-26T05:33:15+00:00",
+   "title": "Roots that fly: twenty roots, one tiny change (side.22)",
+   "pr": 249,
+   "claim": false,
+   "library": false,
+   "files": 13
+  },
+  {
+   "when": "2026-12-26T05:34:08+00:00",
+   "title": "Install narry by name",
+   "pr": 253,
+   "claim": false,
+   "library": false,
+   "files": 3
+  },
+  {
+   "when": "2026-12-26T05:37:24+00:00",
+   "title": "A backend in WebAssembly: numpy-ts behind a narry array (side.19)",
+   "pr": 255,
+   "claim": false,
+   "library": false,
+   "files": 20
+  },
+  {
+   "when": "2026-12-26T05:43:46+00:00",
+   "title": "Fourier transforms: the standard's fourteen, in plain Nim (build.23)",
+   "pr": 254,
+   "claim": false,
+   "library": true,
+   "files": 56
+  },
+  {
+   "when": "2026-12-26T05:48:00+00:00",
+   "title": "A planet lost, and found with least squares (side.21)",
+   "pr": 252,
+   "claim": false,
+   "library": false,
+   "files": 13
+  },
+  {
+   "when": "2026-12-26T05:51:54+00:00",
+   "title": "A picture in few numbers: name the outer product in the opening, and say what is added up (review)",
+   "pr": 257,
+   "claim": false,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T05:52:02+00:00",
+   "title": "Roots that fly: cite only what was read",
+   "pr": 258,
+   "claim": false,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T05:52:44+00:00",
+   "title": "The numbers of a Mac's GPU in the post A GPU for narry",
+   "pr": 260,
+   "claim": false,
+   "library": false,
+   "files": 4
+  },
+  {
+   "when": "2026-12-26T05:56:19+00:00",
+   "title": "Clean up the side quests: ten merged, ten dropped, and a rule for the list",
+   "pr": 259,
+   "claim": false,
+   "library": false,
+   "files": 7
+  },
+  {
+   "when": "2026-12-26T06:06:50+00:00",
+   "title": "What to borrow for speed: review, round 1",
+   "pr": 256,
+   "claim": false,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T06:09:32+00:00",
+   "title": "Two drums that sound the same (side.20)",
+   "pr": 250,
+   "claim": false,
+   "library": false,
+   "files": 22
+  },
+  {
+   "when": "2026-12-26T06:14:50+00:00",
+   "title": "Claim: name that tune",
+   "pr": 261,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T06:20:39+00:00",
+   "title": "Balance a table before its eigenvalues",
+   "pr": 262,
+   "claim": false,
+   "library": true,
+   "files": 18
+  },
+  {
+   "when": "2026-12-26T06:28:16+00:00",
+   "title": "Name that tune (side.24)",
+   "pr": 263,
+   "claim": false,
+   "library": false,
+   "files": 15
+  },
+  {
+   "when": "2026-12-26T06:30:28+00:00",
+   "title": "Claim: a triangle, a least squares",
+   "pr": 264,
+   "claim": true,
+   "library": false,
+   "files": 1
+  },
+  {
+   "when": "2026-12-26T06:42:27+00:00",
+   "title": "A triangle, and the answer that misses least",
+   "pr": 266,
+   "claim": false,
+   "library": false,
+   "files": 17
+  },
+  {
+   "when": "2026-12-26T06:43:47+00:00",
+   "title": "Two drums: review, round 1, and one loudspeaker for every page",
+   "pr": 265,
+   "claim": false,
+   "library": false,
+   "files": 12
+  },
+  {
+   "when": "2026-12-26T07:00:25+00:00",
+   "title": "Eigenvalues that were lost: review, round 1",
+   "pr": 267,
+   "claim": false,
+   "library": false,
+   "files": 5
+  },
+  {
+   "when": "2026-12-26T07:07:08+00:00",
+   "title": "Name that tune: the telephone's keys sound long enough to hear",
+   "pr": 268,
+   "claim": false,
+   "library": false,
+   "files": 4
+  },
+  {
+   "when": "2026-12-26T07:12:06+00:00",
+   "title": "Upstream debt: what the Array API standard could have",
+   "pr": 270,
+   "claim": false,
+   "library": false,
+   "files": 4
+  },
+  {
+   "when": "2026-12-26T07:20:21+00:00",
+   "title": "A PCA and a linear regression as scikit-learn writes them",
+   "pr": 269,
+   "claim": false,
+   "library": false,
+   "files": 26
+  },
+  {
+   "when": "2026-12-26T07:29:21+00:00",
+   "title": "The sections and the figures of a post are numbered; the docs setup is Operetta's on Upstream debt",
+   "pr": 271,
+   "claim": false,
+   "library": false,
+   "files": 5
+  },
+  {
+   "when": "2026-12-26T07:36:42+00:00",
+   "title": "Roadmap: phase 5 is about a GPU, phase 6 about the complete library",
+   "pr": 272,
+   "claim": false,
+   "library": false,
+   "files": 8
+  },
+  {
+   "when": "2026-12-26T07:45:02+00:00",
+   "title": "solveTriangular and choSolve join the library",
+   "pr": 273,
+   "claim": false,
+   "library": true,
+   "files": 18
+  },
+  {
+   "when": "2026-12-26T08:09:42+00:00",
+   "title": "A review's export names the number of the section and of the figure; the review mode's mechanics are nimib's on Upstream debt",
+   "pr": 275,
+   "claim": false,
+   "library": false,
+   "files": 6
+  },
+  {
+   "when": "2026-12-26T08:19:23+00:00",
+   "title": "A plain number in every function of two arrays",
+   "pr": 274,
+   "claim": false,
+   "library": true,
+   "files": 28
+  },
+  {
+   "when": "2026-12-26T08:57:36+00:00",
+   "title": "nimarray becomes narry",
+   "pr": 276,
+   "claim": false,
+   "library": true,
+   "files": 873
+  },
+  {
+   "when": "2026-12-26T09:26:59+00:00",
+   "title": "Short rows, and the other dtypes in a browser",
+   "pr": 277,
+   "claim": false,
+   "library": true,
+   "files": 22
+  }
+ ],
+ "steps": [
+  {
+   "id": "benchmark",
+   "started": "2026-12-25T09:53:39+00:00",
+   "done": "2026-12-25T11:00:54+00:00"
+  },
+  {
+   "id": "benchmark-two-machines",
+   "started": "",
+   "done": "2026-12-25T15:31:02+00:00"
+  },
+  {
+   "id": "slow-loops",
+   "started": "2026-12-25T15:41:17+00:00",
+   "done": "2026-12-25T16:39:13+00:00"
+  },
+  {
+   "id": "same-decomposition",
+   "started": "2026-12-25T17:55:10+00:00",
+   "done": "2026-12-25T18:15:17+00:00"
+  },
+  {
+   "id": "borrowing",
+   "started": "2026-12-25T18:02:16+00:00",
+   "done": "2026-12-25T18:50:22+00:00"
+  },
+  {
+   "id": "first-lines",
+   "started": "2026-12-25T18:02:49+00:00",
+   "done": "2026-12-25T18:51:46+00:00"
+  },
+  {
+   "id": "c-abi",
+   "started": "",
+   "done": "2026-12-25T18:08:46+00:00"
+  },
+  {
+   "id": "linalg-products",
+   "started": "2026-12-25T18:19:38+00:00",
+   "done": "2026-12-25T19:22:37+00:00"
+  },
+  {
+   "id": "table-by-vector",
+   "started": "2026-12-25T18:24:29+00:00",
+   "done": "2026-12-26T00:00:41+00:00"
+  },
+  {
+   "id": "linalg-factor",
+   "started": "2026-12-25T18:34:09+00:00",
+   "done": "2026-12-25T19:36:06+00:00"
+  },
+  {
+   "id": "linalg-eig",
+   "started": "2026-12-25T19:44:39+00:00",
+   "done": "2026-12-25T22:54:14+00:00"
+  },
+  {
+   "id": "wide-product",
+   "started": "2026-12-26T00:05:12+00:00",
+   "done": "2026-12-26T01:00:15+00:00"
+  },
+  {
+   "id": "uses-research",
+   "started": "2026-12-26T04:06:02+00:00",
+   "done": "2026-12-26T04:21:32+00:00"
+  },
+  {
+   "id": "fft",
+   "started": "2026-12-26T04:50:25+00:00",
+   "done": "2026-12-26T05:43:46+00:00"
+  },
+  {
+   "id": "linalg-solve",
+   "started": "",
+   "done": "2026-12-26T05:24:22+00:00"
+  },
+  {
+   "id": "eig-balance",
+   "started": "2026-12-26T05:56:19+00:00",
+   "done": "2026-12-26T06:20:39+00:00"
+  },
+  {
+   "id": "linalg-beyond",
+   "started": "2026-12-26T06:30:28+00:00",
+   "done": "2026-12-26T06:42:27+00:00"
+  },
+  {
+   "id": "decomposition-models",
+   "started": "",
+   "done": "2026-12-26T07:20:21+00:00"
+  },
+  {
+   "id": "triangles",
+   "started": "2026-12-26T07:20:21+00:00",
+   "done": "2026-12-26T07:45:02+00:00"
+  },
+  {
+   "id": "fresh-pin",
+   "started": "",
+   "done": "2026-12-26T07:36:42+00:00"
+  },
+  {
+   "id": "arraymancer-bridge",
+   "started": "",
+   "done": "2026-12-26T07:36:42+00:00"
+  },
+  {
+   "id": "backends-impact",
+   "started": "",
+   "done": "2026-12-26T07:36:42+00:00"
+  },
+  {
+   "id": "small-devices-research",
+   "started": "",
+   "done": "2026-12-26T07:36:42+00:00"
+  },
+  {
+   "id": "how-small",
+   "started": "",
+   "done": "2026-12-26T07:36:42+00:00"
+  },
+  {
+   "id": "javascript-arrays",
+   "started": "",
+   "done": "2026-12-26T07:36:42+00:00"
+  },
+  {
+   "id": "numbers-welcome",
+   "started": "",
+   "done": "2026-12-26T08:19:23+00:00"
+  },
+  {
+   "id": "rename",
+   "started": "",
+   "done": "2026-12-26T08:57:36+00:00"
+  },
+  {
+   "id": "short-rows",
+   "started": "",
+   "done": "2026-12-26T09:26:59+00:00"
+  }
+ ],
+ "library_changed": "77 files changed, 12179 insertions(+), 4947 deletions(-)"
+}

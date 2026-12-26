@@ -3,12 +3,12 @@
 import std/[json, math, os, strformat, strutils]
 import nimib
 import ../blocks
-import data/a_gpu_for_nimarray/pictures
+import data/a_gpu_for_narry/pictures
 
 nbInit
 nb.usePost()
 
-let here = docsDir / "devlog" / "data" / "a_gpu_for_nimarray"
+let here = docsDir / "devlog" / "data" / "a_gpu_for_narry"
 let
   apple = parseFile(here / "apple_runner.json")
   linux = parseFile(here / "linux_runner.json")

@@ -1,0 +1,9 @@
+# Heard while the phase about linear algebra was closing.
+- at: 2026-12-26 09:01
+  phase: 4
+  about: roadmap
+  context: "Two steps on speed were left in phase 4, and three more that need a Mac, Nimony or SciPy's special functions. The proposal: finish the first two, write the closing post, release 0.2.0, and move what is not done."
+  decision: "Aim for closing phase 4."
+  kind: steer
+  weight: ok
+  toward: factory
