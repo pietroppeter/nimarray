@@ -1,0 +1,87 @@
+machine | Apple M1 (Virtual), 3 cores
+built | cpu
+a loop for each ray | float64 | one core | 120 | 1 | 1.378
+a loop for each ray | float64 | four threads | 120 | 1 | 0.730
+bkCpu | float64 | rays as columns, everyRay | 120 | 19200 | 13.247
+bkCpu | float64 | rays as columns, onlyThose | 120 | 19200 | 5.833
+bkCpu | float32 | rays as columns, everyRay | 120 | 19200 | 8.833
+bkCpu | float32 | rays as columns, onlyThose | 120 | 19200 | 4.204
+a loop for each ray | float64 | one core | 240 | 1 | 5.752
+a loop for each ray | float64 | four threads | 240 | 1 | 2.902
+bkCpu | float64 | rays as columns, everyRay | 240 | 76800 | 55.860
+bkCpu | float64 | rays as columns, onlyThose | 240 | 76800 | 22.707
+bkCpu | float64 | rays as columns, onlyThose | 240 | 2560 | 32.093
+bkCpu | float32 | rays as columns, everyRay | 240 | 76800 | 36.938
+bkCpu | float32 | rays as columns, onlyThose | 240 | 76800 | 15.809
+bkCpu | float32 | rays as columns, onlyThose | 240 | 2560 | 26.272
+a loop for each ray | float64 | one core | 480 | 1 | 23.083
+a loop for each ray | float64 | four threads | 480 | 1 | 9.865
+bkCpu | float64 | rays as columns, everyRay | 480 | 307200 | 311.273
+bkCpu | float64 | rays as columns, onlyThose | 480 | 307200 | 121.088
+bkCpu | float32 | rays as columns, everyRay | 480 | 307200 | 185.699
+bkCpu | float32 | rays as columns, onlyThose | 480 | 307200 | 84.115
+a loop for each ray | float64 | one core | 960 | 1 | 98.929
+a loop for each ray | float64 | four threads | 960 | 1 | 31.148
+bkCpu | float64 | rays as columns, onlyThose | 960 | 1228800 | 482.672
+bkCpu | float32 | rays as columns, onlyThose | 960 | 1228800 | 293.762
+built | cpu-row
+bkCpu | float64 | rays as rows, everyRay | 120 | 19200 | 35.951
+bkCpu | float64 | rays as rows, onlyThose | 120 | 19200 | 15.665
+bkCpu | float32 | rays as rows, everyRay | 120 | 19200 | 33.448
+bkCpu | float32 | rays as rows, onlyThose | 120 | 19200 | 14.633
+bkCpu | float64 | rays as rows, everyRay | 240 | 76800 | 161.215
+bkCpu | float64 | rays as rows, onlyThose | 240 | 76800 | 68.246
+bkCpu | float64 | rays as rows, onlyThose | 240 | 2560 | 75.477
+bkCpu | float32 | rays as rows, everyRay | 240 | 76800 | 142.431
+bkCpu | float32 | rays as rows, onlyThose | 240 | 76800 | 59.844
+bkCpu | float32 | rays as rows, onlyThose | 240 | 2560 | 78.541
+bkCpu | float64 | rays as rows, everyRay | 480 | 307200 | 696.013
+bkCpu | float64 | rays as rows, onlyThose | 480 | 307200 | 301.242
+bkCpu | float32 | rays as rows, everyRay | 480 | 307200 | 643.212
+bkCpu | float32 | rays as rows, onlyThose | 480 | 307200 | 262.769
+bkCpu | float64 | rays as rows, onlyThose | 960 | 1228800 | 1542.722
+bkCpu | float32 | rays as rows, onlyThose | 960 | 1228800 | 1220.394
+built | arraymancer
+bkArraymancer | float64 | rays as columns, everyRay | 120 | 19200 | 47.050
+bkArraymancer | float64 | rays as columns, onlyThose | 120 | 19200 | 20.245
+bkArraymancer | float32 | rays as columns, everyRay | 120 | 19200 | 48.439
+bkArraymancer | float32 | rays as columns, onlyThose | 120 | 19200 | 19.433
+bkArraymancer | float64 | rays as columns, everyRay | 240 | 76800 | 199.995
+bkArraymancer | float64 | rays as columns, onlyThose | 240 | 76800 | 93.740
+bkArraymancer | float64 | rays as columns, onlyThose | 240 | 2560 | 114.442
+bkArraymancer | float32 | rays as columns, everyRay | 240 | 76800 | 215.539
+bkArraymancer | float32 | rays as columns, onlyThose | 240 | 76800 | 81.852
+bkArraymancer | float32 | rays as columns, onlyThose | 240 | 2560 | 107.735
+bkArraymancer | float64 | rays as columns, everyRay | 480 | 307200 | 934.906
+bkArraymancer | float64 | rays as columns, onlyThose | 480 | 307200 | 372.668
+bkArraymancer | float32 | rays as columns, everyRay | 480 | 307200 | 712.530
+bkArraymancer | float32 | rays as columns, onlyThose | 480 | 307200 | 309.794
+bkArraymancer | float64 | rays as columns, onlyThose | 960 | 1228800 | 1372.436
+bkArraymancer | float32 | rays as columns, onlyThose | 960 | 1228800 | 1348.730
+built | arraymancer-row
+bkArraymancer | float64 | rays as rows, everyRay | 120 | 19200 | 53.626
+bkArraymancer | float64 | rays as rows, onlyThose | 120 | 19200 | 22.347
+bkArraymancer | float32 | rays as rows, everyRay | 120 | 19200 | 49.311
+bkArraymancer | float32 | rays as rows, onlyThose | 120 | 19200 | 22.378
+bkArraymancer | float64 | rays as rows, everyRay | 240 | 76800 | 221.105
+bkArraymancer | float64 | rays as rows, onlyThose | 240 | 76800 | 115.192
+bkArraymancer | float64 | rays as rows, onlyThose | 240 | 2560 | 104.209
+bkArraymancer | float32 | rays as rows, everyRay | 240 | 76800 | 207.687
+bkArraymancer | float32 | rays as rows, onlyThose | 240 | 76800 | 97.942
+bkArraymancer | float32 | rays as rows, onlyThose | 240 | 2560 | 129.773
+bkArraymancer | float64 | rays as rows, everyRay | 480 | 307200 | 923.696
+bkArraymancer | float64 | rays as rows, onlyThose | 480 | 307200 | 413.013
+bkArraymancer | float32 | rays as rows, everyRay | 480 | 307200 | 952.052
+bkArraymancer | float32 | rays as rows, onlyThose | 480 | 307200 | 390.351
+bkArraymancer | float64 | rays as rows, onlyThose | 960 | 1228800 | 1865.692
+bkArraymancer | float32 | rays as rows, onlyThose | 960 | 1228800 | 1698.822
+built | gpu
+bkGpu | float32 | rays as columns, everyRay | 120 | 19200 | 46.136
+bkGpu | float32 | rays as columns, onlyThose | 120 | 19200 | 54.955
+bkGpu | float32 | rays as columns, everyRay | 240 | 76800 | 48.487
+bkGpu | float32 | rays as columns, onlyThose | 240 | 76800 | 67.216
+bkGpu | float32 | rays as columns, onlyThose | 240 | 2560 | 1423.591
+bkGpu | float32 | rays as columns, everyRay | 480 | 307200 | 137.799
+bkGpu | float32 | rays as columns, onlyThose | 480 | 307200 | 126.209
+bkGpu | float32 | rays as columns, everyRay | 960 | 1228800 | 565.182
+bkGpu | float32 | rays as columns, onlyThose | 960 | 1228800 | 356.073

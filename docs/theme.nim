@@ -723,6 +723,10 @@ svg.orbit { display: block; width: 100%; max-width: 480px; height: auto; margin:
 /* a picture painted pixel by pixel on a canvas, two of them side by side, and a slider between − and + */
 .app-greys { margin: .5rem 0; }
 .app-greys svg, .app-greys canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+/* a photograph with its own colours, that turns under a finger (the post Rays through a glass ball) */
+.app-photo { margin: .5rem 0; }
+.app-photo svg, .app-photo canvas { display: block; width: 100%; height: auto; border-radius: var(--sheet); }
+.app-photo canvas { touch-action: pan-y; cursor: grab; }
 .app-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .app-pair .app-title { margin-top: .6rem; }
 .app-slide { flex-wrap: nowrap; align-items: center; }

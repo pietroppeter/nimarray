@@ -1,0 +1,61 @@
+name: i1.39,9,|0,1,|9,;66.9r0r1;23.9s0;66.9t0r0;64.9s1s2
+@group(0) @binding(0) var<storage, read> r0: array<f32>;
+@group(0) @binding(1) var<storage, read> r1: array<f32>;
+@group(0) @binding(2) var<storage, read_write> zs: array<f32>;
+@group(0) @binding(3) var<storage, read> told: array<i32>;
+fn kept(x: f32) -> f32 { return bitcast<f32>(bitcast<u32>(x) ^ u32(told[6])); }
+var<private> infinite: u32 = 0x7f800000u;
+
+fn bits(x: f32) -> u32 { return bitcast<u32>(x); }
+fn num(b: u32) -> f32 { return bitcast<f32>(b); }
+fn size_bits(x: f32) -> u32 { return bitcast<u32>(x) & 0x7fffffffu; }
+fn size(x: f32) -> f32 { return bitcast<f32>(bitcast<u32>(x) & 0x7fffffffu); }
+fn is_nan(x: f32) -> bool { return size_bits(x) > 0x7f800000u; }
+fn sign_of(y: f32, x: f32) -> f32 { return num((bits(y) & 0x7fffffffu) | (bits(x) & 0x80000000u)); }
+fn inf() -> f32 { return num(infinite); }
+
+fn up(y: f32, k: i32) -> f32 {
+  let e = i32(size_bits(y) >> 23u) + k;
+  if (e >= 255) { return inf(); }
+  if (e > 0) { return num(bits(y) + (bitcast<u32>(k) << 23u)); }
+  if (e < -30) { return 0.0; }
+  return num(bits(y) + (bitcast<u32>(k + 32) << 23u)) * 2.32830644e-10;
+}
+
+fn exp_poly(r: f32) -> f32 { return r + r * r * (0.5 + r * (0.166665183 + r * (0.0416662042 + r * (0.00836895371 + r * 0.00139506003)))); }
+
+fn exp_up(x: f32, j: i32) -> f32 {
+  if (is_nan(x)) { return x; }
+  if (x > 90.0) { return inf(); }
+  if (x < -105.0) { return 0.0; }
+  let k = floor(x * 1.44269504 + 0.5);
+  let r = (x - k * 0.693145752) - k * 1.42860677e-6;
+  let n = i32(k) + j;
+  if (n > 128) { return inf(); }
+  return up(1.0 + exp_poly(r), n);
+}
+fn c_tanh(x: f32) -> f32 {
+  if (is_nan(x) || size_bits(x) < 0x39000000u) { return x; }
+  let a = size(x);
+  if (a > 10.0) { return sign_of(1.0, x); }
+  if (a > 0.55) { return sign_of(1.0 - 2.0 / (exp_up(2.0 * a, 0) + 1.0), x); }
+  let z = x * x;
+  return x + x * z * (-0.333333327 + z * (0.133332946 + z * (-0.0539597822 + z * (0.0217836926 + z * (-0.00841654297 + z * 0.00239869192)))));
+}
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let i = i32(id.x) + i32(id.y) * told[1];
+  if (i >= told[0]) { return; }
+  let p0 = told[16] + i * told[17];
+  let p1 = told[26] + i * told[27];
+  let p2 = told[36] + i * told[37];
+  let x0 = r0[p0];
+  let x1 = r1[p1];
+  let k0 = bitcast<f32>(told[46]);
+  let v0 = kept(x0 * x1);
+  let v1 = kept(c_tanh(v0));
+  let v2 = kept(k0 * x0);
+  let v3 = v1 + v2;
+  zs[p2] = v3;
+}
+

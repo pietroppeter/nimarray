@@ -39,6 +39,7 @@ type
     waits*: int            ## how many times the program waited for it
     rooms*: int            ## how many pieces of its memory were made
     byProcessor*: int      ## how many requests had no kernel, and were answered by the CPU backend
+    compiled*: int         ## how many kernels were compiled: one for each formula
 
 proc narry_gpu_open(): int32 {.importc, cdecl.}
 proc narry_gpu_name(): cstring {.importc, cdecl.}
@@ -53,9 +54,9 @@ proc narry_gpu_give_back(room: uint64) {.importc, cdecl.}
 proc narry_gpu_put(room: uint64; at: int64; numbers: pointer; bytes: int64) {.importc, cdecl.}
 proc narry_gpu_get(room: uint64; at: int64; numbers: pointer; bytes: int64): int32 {.importc, cdecl.}
 proc narry_gpu_answered_by_processor() {.importc, cdecl.}
-proc narry_gpu_has_kernel(number: int32): int32 {.importc, cdecl.}
-proc narry_gpu_kernel(number: int32; wgsl: pointer; length: int64) {.importc, cdecl.}
-proc narry_gpu_run(number: int32; rooms: pointer; roomCount: int32; numbers: pointer; count, x, y: int32) {.importc, cdecl.}
+proc narry_gpu_kernel(name: pointer; length: int64): uint64 {.importc, cdecl.}
+proc narry_gpu_compile(name: pointer; nameLength: int64; wgsl: pointer; length: int64): uint64 {.importc, cdecl.}
+proc narry_gpu_run(kernel: uint64; rooms: pointer; roomCount: int32; numbers: pointer; count, x, y: int32) {.importc, cdecl.}
 
 proc `=wasMoved`(x: var Room) = x.h = 0'u64
 proc `=destroy`(x: Room) =
@@ -81,10 +82,10 @@ proc gpuCounts*(): GpuCounts =
   ## What the GPU was asked since the program started.
   result = GpuCounts(kernels: int(narry_gpu_count(0'i32)), lists: int(narry_gpu_count(1'i32)),
                      waits: int(narry_gpu_count(2'i32)), rooms: int(narry_gpu_count(3'i32)),
-                     byProcessor: int(narry_gpu_count(4'i32)))
+                     byProcessor: int(narry_gpu_count(4'i32)), compiled: int(narry_gpu_count(5'i32)))
 
-proc gpuWait*() {.canFail.} =
-  ## Waits until the GPU has done all it was asked: for measuring. A program that reads its numbers does not need it.
+proc waitForAll*() {.canFail.} =
+  ## Waits until the GPU has done all that was written on the list.
   ready()
   narry_gpu_wait()
   complain()
@@ -118,21 +119,27 @@ proc textStart(s: string): pointer =
   when defined(nimony): result = readRawData(s)
   else: result = unsafeAddr s[0]
 
-proc hasKernel*(number: int): bool = narry_gpu_has_kernel(int32(number)) != 0'i32
-  ## Whether the kernel with this number was compiled before.
+proc findKernel*(name: string): uint64 = narry_gpu_kernel(textStart(name), int64(name.len))
+  ## The kernel that was compiled under this name, or 0.
 
-proc compile*(number: int; wgsl: string) {.canFail.} =
-  ## Compiles a kernel for the GPU of this machine, and gives it a number, below 4096.
+proc compile*(name, wgsl: string): uint64 {.canFail.} =
+  ## Compiles a kernel for the GPU of this machine, and keeps it under a name.
   ready()
-  narry_gpu_kernel(int32(number), textStart(wgsl), int64(wgsl.len))
+  result = narry_gpu_compile(textStart(name), int64(name.len), textStart(wgsl), int64(wgsl.len))
   complain()
+
+proc refuseSize*(bytes: int) {.canFail.} =
+  ## Fails when the GPU has no room of so many bytes: an array may be asked for long before its room is.
+  ready()
+  if int64(bytes) > narry_gpu_largest():
+    fail("an array of " & $bytes & " bytes: the most this GPU has for one is " & $narry_gpu_largest())
 
 proc handle*(r: Room): uint64 = r.h
   ## What `run` is given for a room.
 
-proc run*(number: int; rooms: openArray[uint64]; told: openArray[int32]; x, y: int) =
+proc run*(kernel: uint64; rooms: openArray[uint64]; told: openArray[int32]; x, y: int) =
   ## Writes a kernel on the list, for x times y groups of workers. `told` is what it is told.
-  narry_gpu_run(int32(number), unsafeAddr rooms[0], int32(rooms.len), unsafeAddr told[0], int32(told.len), int32(x), int32(y))
+  narry_gpu_run(kernel, unsafeAddr rooms[0], int32(rooms.len), unsafeAddr told[0], int32(told.len), int32(x), int32(y))
 
 proc countProcessor*() = narry_gpu_answered_by_processor()
   ## One more request that had no kernel.

@@ -1,0 +1,4 @@
+# The share of the time of profile.nim, in percent, by function (Node, 26 December 2026).
+nimCopyAux | 70.2
+nimCopy | 9.7
+garbage collector | 7.5
