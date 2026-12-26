@@ -90,7 +90,7 @@ nbText: """
 
 This is the tune of [Why so many dimensions?](../why-many-dimensions/), two seconds long: eight
 short notes over two long ones. Time runs to the right and pitch goes up. The more a mark stands out from the page, the stronger the sound. Press
-**play it**, and a line follows the sound. (No sound on a phone? Look at its silent switch.)
+**play it**, and a line follows the sound.
 """
 
 nbInteractive("lens", lensPanel(theTune(), false, 1), """
@@ -108,8 +108,8 @@ nbHowMade """
 array is turned, so that time runs to the right, and equal neighbours become one rectangle:
 """ & codeOf("picture.nim", "levels", "picture") & """
 
-**4. The sound you hear** is the same array, handed to the browser's loudspeaker. The line over the picture asks the clock of the sound where it is:
-""" & codeOf("audio.nim", "play") & """
+**4. The sound you hear** is the same array, written as a WAV file in memory and handed to the browser. The line over the picture asks the sound how far it is:
+""" & codeOf("loudspeaker.nim", "wav", "playSamples") & """
 
 The picture with names and the equalizer, further down, are made by the same `picture`.
 
@@ -118,7 +118,7 @@ The picture with names and the equalizer, further down, are made by the same `pi
 - The recipe with whole arrays: Jake VanderPlas, [*Understanding the FFT Algorithm*](https://jakevdp.github.io/blog/2013/08/28/understanding-the-fft/).
 - The first such pictures: W. Koenig, H. K. Dunn and L. Y. Lacy, [*The Sound Spectrograph*](https://languagelog.ldc.upenn.edu/myl/koenig1946.pdf), 1946.
 - The hill: [Hann function](https://en.wikipedia.org/wiki/Hann_function).
-- The loudspeaker: the [Web Audio API](https://www.w3.org/TR/webaudio/).
+- The loudspeaker: the [audio element](https://html.spec.whatwg.org/multipage/media.html) of HTML.
 - The tune: [Why so many dimensions?](../why-many-dimensions/), file `scenes.nim`.
 """
 

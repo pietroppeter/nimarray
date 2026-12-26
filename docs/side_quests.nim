@@ -86,6 +86,7 @@ pull request.
    ([Fortran 90](../devlog/fortran-90-in-plain-sight/)).
    A quest that makes a sound plays it only when its button is pressed, and a line on its picture
    says where the sound is ([A sound as a picture](../devlog/a-sound-as-a-picture/)).
+   Every sound goes through `playSamples` of that post's `loudspeaker.nim`, an audio element: Web Audio stayed silent on an iPhone, with no error.
    A quest that repeats a step until nothing moves says how far it still is from its rest, not only how
    small the last step was: a slow walk looks finished long before it is
    ([Heal a picture](../devlog/heal-a-picture/)).
