@@ -740,7 +740,8 @@
             "linalg-beyond",
             "decomposition-models",
             "every-number",
-            "uses-research"
+            "uses-research",
+            "numbers-welcome"
           ],
           "side": ["side-graphs-in-a-matrix", "side-ranking-the-web", "side-onegin", "side-lights-out"],
           "why": "As in the phase before, a program says what is missing. Two models of scikit-learn stand on the decompositions, and on a least squares that the standard does not have."
@@ -895,6 +896,14 @@
           "post": "a-table-times-a-vector",
           "pr": "222",
           "owner": "Speed up table times vector"
+        },
+        {
+          "id": "numbers-welcome",
+          "kind": "build",
+          "title": "A number in every function of two arrays",
+          "what": "Found by A planet lost, and found with least squares: `x % 360.0`, `maximum(x, 0.01)` and `atan2(x, 1.0)` take a plain number on either side, and `remainder(x, 360.0)`, the function under `%`, does not compile. Go through the standard's functions of two arrays, list the ones that refuse a number, and give them the forms `maximum` has.",
+          "done_when": "Every function of two arrays that the standard allows a number in takes one on either side, with the dtype NumPy gives, on the three targets.",
+          "status": "planned"
         },
         {
           "id": "short-rows",
@@ -1974,7 +1983,9 @@
        "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
        "owner": "Find a lost planet with least squares",
-       "status": "started",
+       "status": "done",
+       "post": "a-planet-lost-and-found",
+       "pr": "252",
        "beside": "4"
       },
       {
@@ -2262,6 +2273,30 @@
        "kind": "side",
        "title": "Gauss had it in 1805",
        "what": "Proposed by What linear algebra and Fourier transforms are for. The fast transform is known from Cooley and Tukey's paper of 1965. Heideman, Johnson and Burrus found it in a text Gauss wrote about 1805, to follow the asteroids Pallas and Juno, printed only after his death and in Latin. What Gauss did, on his own numbers, what the others between him and 1965 did, and why it was found so many times: a history, for the step that builds nimarray's own.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-nine-bodies",
+       "kind": "side",
+       "title": "The pull of Jupiter",
+       "what": "Proposed by A planet lost, and found with least squares, whose ellipse is alone with the sun. Let the sun, the planets and Ceres pull each other, all the pairs in one array, step by step through a century. How fast Ceres leaves its ellipse, what a careless way of stepping does to the energy, and what the reader sees when Jupiter is made ten times heavier.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-where-am-i",
+       "kind": "side",
+       "title": "How a phone knows where it is",
+       "what": "Proposed by A planet lost, and found with least squares. A receiver hears a few satellites, and each tells it the time and where it is. Four unknowns, the place and the error of its own clock, and the same steps of least squares that found Ceres. The reader moves the satellites, hides some behind a building, and sees how unsure the place becomes, and in which direction.",
+       "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
+       "status": "planned"
+      },
+      {
+       "id": "side-forgiving-line",
+       "kind": "side",
+       "title": "A line that forgives",
+       "what": "Proposed by A planet lost, and found with least squares, where a square followed one wild sighting and a size did not. The rules in between (Huber's, Tukey's and others) and the people who made them. The reader drags one point away from a line and sees when each rule lets go of it, and what each pays for that when nothing is wild.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
        "status": "planned"
       }

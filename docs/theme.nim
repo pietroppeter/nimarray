@@ -604,6 +604,22 @@ svg.floor { display: block; width: 100%; max-width: 480px; height: auto; margin:
 .floor .floor-title { fill: var(--ink); font: 600 12px var(--display); }
 .app[data-app="floor"] .tile { cursor: pointer; }
 .floor-switch { justify-content: center; }
+/* an orbit from above, a strip of sky and a row of sightings (the post A planet lost, and found) */
+svg.orbit { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.orbit text { fill: var(--ink); font: 500 11px var(--display); }
+.orbit text.soft { fill: var(--neutral-8); }
+.orbit .axis { stroke: var(--neutral-5); stroke-width: 1; }
+.orbit .grid { stroke: var(--neutral-3); stroke-width: 1; }
+.orbit .path { fill: none; stroke-width: 2; }
+.orbit .thick { stroke-width: 6; stroke-linecap: round; }
+.orbit .was { stroke: var(--neutral-6); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.orbit .ours { stroke: var(--secondary); } .orbit .his { stroke: var(--primary); } .orbit .round { stroke: var(--neutral-7); }
+.orbit .fill-ours { fill: var(--secondary); } .orbit .fill-his { fill: var(--primary); } .orbit .fill-round { fill: var(--neutral-7); }
+.orbit .fill-found { fill: var(--success); } .orbit .fill-seen { fill: var(--ink); } .orbit .fill-sun { fill: var(--warning); stroke: var(--ink); }
+.orbit .fill-moved { fill: var(--warning); stroke: var(--ink); stroke-width: 1.5; }
+.orbit .look { stroke: var(--success); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.orbit .moon { fill: var(--neutral-2); stroke: var(--neutral-6); }
+.orbit .drag { touch-action: none; cursor: ns-resize; }
 .app-sky { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
 .app-axes { display: grid; gap: .35rem; margin: .6rem 0; }
 .app-axis, .app-axis.app-buttons { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; margin-top: 0; }

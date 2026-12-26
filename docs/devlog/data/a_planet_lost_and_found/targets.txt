@@ -1,0 +1,3 @@
+Nim 2.4.4, C | orbit: ok (SciPy's orbit, misses and December; Gauss's seven places; six sightings met; the tape)
+Nim 2.4.4, JavaScript on Node | orbit: ok (SciPy's orbit, misses and December; Gauss's seven places; six sightings met; the tape)
+Nimony c50870a | orbit: ok (SciPy's orbit, misses and December; Gauss's seven places; six sightings met; the tape)
