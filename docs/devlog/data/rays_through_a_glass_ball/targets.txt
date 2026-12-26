@@ -1,0 +1,12 @@
+Nim | the loops: 8 pictures of 48 by 64 are theirs
+Nim | light: the law of refraction, the mirror, a direction one long, the way back
+Nim | glass that bends nothing (index 1) cannot be seen
+Nim | the focus: where the books say, for water, glass and heavy glass
+JavaScript | the loops: 8 pictures of 48 by 64 are theirs
+JavaScript | light: the law of refraction, the mirror, a direction one long, the way back
+JavaScript | glass that bends nothing (index 1) cannot be seen
+JavaScript | the focus: where the books say, for water, glass and heavy glass
+Nimony | the loops: 8 pictures of 48 by 64 are theirs
+Nimony | light: the law of refraction, the mirror, a direction one long, the way back
+Nimony | glass that bends nothing (index 1) cannot be seen
+Nimony | the focus: where the books say, for water, glass and heavy glass

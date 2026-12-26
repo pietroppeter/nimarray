@@ -1,0 +1,124 @@
+machine | 4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.10GHz
+built | cpu
+a loop for each ray | float64 | one core | 120 | 1 | 1.781
+a loop for each ray | float64 | four threads | 120 | 1 | 0.603
+bkCpu | float64 | rays as columns, everyRay | 120 | 19200 | 23.862
+bkCpu | float64 | rays as columns, onlyThose | 120 | 19200 | 11.454
+bkCpu | float32 | rays as columns, everyRay | 120 | 19200 | 15.424
+bkCpu | float32 | rays as columns, onlyThose | 120 | 19200 | 6.424
+a loop for each ray | float64 | one core | 240 | 1 | 8.711
+a loop for each ray | float64 | four threads | 240 | 1 | 2.184
+bkCpu | float64 | rays as columns, everyRay | 240 | 76800 | 153.018
+bkCpu | float64 | rays as columns, onlyThose | 240 | 76800 | 59.507
+bkCpu | float64 | rays as columns, onlyThose | 240 | 2560 | 45.154
+bkCpu | float32 | rays as columns, everyRay | 240 | 76800 | 88.708
+bkCpu | float32 | rays as columns, onlyThose | 240 | 76800 | 35.256
+bkCpu | float32 | rays as columns, onlyThose | 240 | 2560 | 48.101
+a loop for each ray | float64 | one core | 480 | 1 | 32.666
+a loop for each ray | float64 | four threads | 480 | 1 | 8.869
+bkCpu | float64 | rays as columns, everyRay | 480 | 307200 | 850.637
+bkCpu | float64 | rays as columns, onlyThose | 480 | 307200 | 414.801
+bkCpu | float32 | rays as columns, everyRay | 480 | 307200 | 522.747
+bkCpu | float32 | rays as columns, onlyThose | 480 | 307200 | 230.185
+a loop for each ray | float64 | one core | 960 | 1 | 139.665
+a loop for each ray | float64 | four threads | 960 | 1 | 39.758
+bkCpu | float64 | rays as columns, onlyThose | 960 | 1228800 | 1981.426
+bkCpu | float32 | rays as columns, onlyThose | 960 | 1228800 | 1072.327
+built | cpu-row
+bkCpu | float64 | rays as rows, everyRay | 120 | 19200 | 95.196
+bkCpu | float64 | rays as rows, onlyThose | 120 | 19200 | 36.268
+bkCpu | float32 | rays as rows, everyRay | 120 | 19200 | 47.937
+bkCpu | float32 | rays as rows, onlyThose | 120 | 19200 | 30.643
+bkCpu | float64 | rays as rows, everyRay | 240 | 76800 | 397.087
+bkCpu | float64 | rays as rows, onlyThose | 240 | 76800 | 171.834
+bkCpu | float64 | rays as rows, onlyThose | 240 | 2560 | 167.844
+bkCpu | float32 | rays as rows, everyRay | 240 | 76800 | 317.066
+bkCpu | float32 | rays as rows, onlyThose | 240 | 76800 | 130.884
+bkCpu | float32 | rays as rows, onlyThose | 240 | 2560 | 144.321
+bkCpu | float64 | rays as rows, everyRay | 480 | 307200 | 1643.906
+bkCpu | float64 | rays as rows, onlyThose | 480 | 307200 | 697.091
+bkCpu | float32 | rays as rows, everyRay | 480 | 307200 | 1293.144
+bkCpu | float32 | rays as rows, onlyThose | 480 | 307200 | 527.638
+bkCpu | float64 | rays as rows, onlyThose | 960 | 1228800 | 3059.165
+bkCpu | float32 | rays as rows, onlyThose | 960 | 1228800 | 2460.189
+built | arraymancer
+bkArraymancer | float64 | rays as columns, everyRay | 120 | 19200 | 75.025
+bkArraymancer | float64 | rays as columns, onlyThose | 120 | 19200 | 31.443
+bkArraymancer | float32 | rays as columns, everyRay | 120 | 19200 | 66.679
+bkArraymancer | float32 | rays as columns, onlyThose | 120 | 19200 | 27.822
+bkArraymancer | float64 | rays as columns, everyRay | 240 | 76800 | 360.441
+bkArraymancer | float64 | rays as columns, onlyThose | 240 | 76800 | 147.604
+bkArraymancer | float64 | rays as columns, onlyThose | 240 | 2560 | 148.216
+bkArraymancer | float32 | rays as columns, everyRay | 240 | 76800 | 277.257
+bkArraymancer | float32 | rays as columns, onlyThose | 240 | 76800 | 121.860
+bkArraymancer | float32 | rays as columns, onlyThose | 240 | 2560 | 144.251
+bkArraymancer | float64 | rays as columns, everyRay | 480 | 307200 | 1622.830
+bkArraymancer | float64 | rays as columns, onlyThose | 480 | 307200 | 670.539
+bkArraymancer | float32 | rays as columns, everyRay | 480 | 307200 | 1308.836
+bkArraymancer | float32 | rays as columns, onlyThose | 480 | 307200 | 517.087
+bkArraymancer | float64 | rays as columns, onlyThose | 960 | 1228800 | 2632.557
+bkArraymancer | float32 | rays as columns, onlyThose | 960 | 1228800 | 2217.143
+built | arraymancer-row
+bkArraymancer | float64 | rays as rows, everyRay | 120 | 19200 | 89.580
+bkArraymancer | float64 | rays as rows, onlyThose | 120 | 19200 | 27.136
+bkArraymancer | float32 | rays as rows, everyRay | 120 | 19200 | 86.572
+bkArraymancer | float32 | rays as rows, onlyThose | 120 | 19200 | 36.492
+bkArraymancer | float64 | rays as rows, everyRay | 240 | 76800 | 436.257
+bkArraymancer | float64 | rays as rows, onlyThose | 240 | 76800 | 185.302
+bkArraymancer | float64 | rays as rows, onlyThose | 240 | 2560 | 198.032
+bkArraymancer | float32 | rays as rows, everyRay | 240 | 76800 | 380.223
+bkArraymancer | float32 | rays as rows, onlyThose | 240 | 76800 | 161.122
+bkArraymancer | float32 | rays as rows, onlyThose | 240 | 2560 | 187.247
+bkArraymancer | float64 | rays as rows, everyRay | 480 | 307200 | 2046.668
+bkArraymancer | float64 | rays as rows, onlyThose | 480 | 307200 | 821.707
+bkArraymancer | float32 | rays as rows, everyRay | 480 | 307200 | 1201.863
+bkArraymancer | float32 | rays as rows, onlyThose | 480 | 307200 | 464.120
+bkArraymancer | float64 | rays as rows, onlyThose | 960 | 1228800 | 4267.393
+bkArraymancer | float32 | rays as rows, onlyThose | 960 | 1228800 | 2545.489
+built | arraymancer4
+bkArraymancer | float64 | rays as columns, everyRay | 120 | 19200 | 36.212
+bkArraymancer | float64 | rays as columns, onlyThose | 120 | 19200 | 20.187
+bkArraymancer | float32 | rays as columns, everyRay | 120 | 19200 | 31.138
+bkArraymancer | float32 | rays as columns, onlyThose | 120 | 19200 | 18.882
+bkArraymancer | float64 | rays as columns, everyRay | 240 | 76800 | 140.566
+bkArraymancer | float64 | rays as columns, onlyThose | 240 | 76800 | 63.816
+bkArraymancer | float64 | rays as columns, onlyThose | 240 | 2560 | 185.385
+bkArraymancer | float32 | rays as columns, everyRay | 240 | 76800 | 116.064
+bkArraymancer | float32 | rays as columns, onlyThose | 240 | 76800 | 58.933
+bkArraymancer | float32 | rays as columns, onlyThose | 240 | 2560 | 198.321
+bkArraymancer | float64 | rays as columns, everyRay | 480 | 307200 | 623.249
+bkArraymancer | float64 | rays as columns, onlyThose | 480 | 307200 | 269.779
+bkArraymancer | float32 | rays as columns, everyRay | 480 | 307200 | 448.445
+bkArraymancer | float32 | rays as columns, onlyThose | 480 | 307200 | 199.468
+bkArraymancer | float64 | rays as columns, onlyThose | 960 | 1228800 | 1202.206
+bkArraymancer | float32 | rays as columns, onlyThose | 960 | 1228800 | 875.076
+built | arraymancer4-row
+bkArraymancer | float64 | rays as rows, everyRay | 120 | 19200 | 53.085
+bkArraymancer | float64 | rays as rows, onlyThose | 120 | 19200 | 27.213
+bkArraymancer | float32 | rays as rows, everyRay | 120 | 19200 | 38.721
+bkArraymancer | float32 | rays as rows, onlyThose | 120 | 19200 | 20.355
+bkArraymancer | float64 | rays as rows, everyRay | 240 | 76800 | 178.109
+bkArraymancer | float64 | rays as rows, onlyThose | 240 | 76800 | 79.698
+bkArraymancer | float64 | rays as rows, onlyThose | 240 | 2560 | 195.790
+bkArraymancer | float32 | rays as rows, everyRay | 240 | 76800 | 165.255
+bkArraymancer | float32 | rays as rows, onlyThose | 240 | 76800 | 71.159
+bkArraymancer | float32 | rays as rows, onlyThose | 240 | 2560 | 192.944
+bkArraymancer | float64 | rays as rows, everyRay | 480 | 307200 | 837.889
+bkArraymancer | float64 | rays as rows, onlyThose | 480 | 307200 | 371.589
+bkArraymancer | float32 | rays as rows, everyRay | 480 | 307200 | 686.566
+bkArraymancer | float32 | rays as rows, onlyThose | 480 | 307200 | 295.501
+bkArraymancer | float64 | rays as rows, onlyThose | 960 | 1228800 | 1689.137
+bkArraymancer | float32 | rays as rows, onlyThose | 960 | 1228800 | 1070.559
+built | javascript, Node v22.24.0
+a loop for each ray | float64 | one core | 120 | 1 | 219.976
+bkCpu | float64 | rays as columns, everyRay | 120 | 19200 | 273.031
+bkCpu | float64 | rays as columns, onlyThose | 120 | 19200 | 112.164
+bkCpu | float32 | rays as columns, everyRay | 120 | 19200 | 261.988
+bkCpu | float32 | rays as columns, onlyThose | 120 | 19200 | 108.064
+a loop for each ray | float64 | one core | 240 | 1 | 881.959
+bkCpu | float64 | rays as columns, everyRay | 240 | 76800 | 1019.417
+bkCpu | float64 | rays as columns, onlyThose | 240 | 76800 | 449.184
+bkCpu | float64 | rays as columns, onlyThose | 240 | 2560 | 358.730
+bkCpu | float32 | rays as columns, everyRay | 240 | 76800 | 1191.554
+bkCpu | float32 | rays as columns, onlyThose | 240 | 76800 | 467.811
+bkCpu | float32 | rays as columns, onlyThose | 240 | 2560 | 434.389
