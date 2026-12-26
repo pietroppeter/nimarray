@@ -9,3 +9,12 @@
   toward: simple
   corrects: "a tile for every step on the home page"
   source: 8Hrt97gHLJw6V2HefkrqX6
+- at: 2026-12-26 18:15
+  phase: 5
+  about: framework
+  context: "Looking at the phases on the home page: useful to follow the work today, less so once the library is complete."
+  decision: "A project has two parts: a build-up that ends with an announcement, then upkeep, with users, feedback and a first period open to breaking changes. At the end the home page turns to users, with a showcase, and a post replays the build-up in time."
+  kind: steer
+  weight: own
+  toward: factory
+  source: WD9RZ9denMGSerqVTx9U6e
