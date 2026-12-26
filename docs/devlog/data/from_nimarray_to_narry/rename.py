@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # The rename of nimarray to narry, as a program: run it on any commit that still says nimarray, and the
-# same commit says narry. It needs only Python and git.
+# same commit says narry. It needs only Python and git. It was run twice: the first time it left the decision
+# records, the addresses of three posts and other history as they were, and the second time it did not.
 #
 #   python3 rename.py                 rename the checkout in the current folder (nothing uncommitted), and write
 #                                     counts.json beside this file
@@ -13,26 +14,20 @@ POST = "docs/devlog/from_nimarray_to_narry.nim"
 NEW = {"nimarray": "narry", "Nimarray": "Narry", "NIMARRAY": "NARRY"}
 NAME = re.compile("nimarray|Nimarray|NIMARRAY")
 
-# History, which keeps the name it was written with: a file here is not opened.
-HISTORY = [
-    (r"docs/decisions/00\d\d-|docs/decisions/01(0\d|1[012])-", "decision records"),
-    (r"docs/data/human_decisions/", "human decisions"),
-    (r"docs/data/side_quests_gone\.json", "side quests that left"),
+# A file here is not opened.
+CLOSED = [
     (r".*\.(patch|diff)$", "patches for an old commit"),
-    (re.escape(HERE) + "|" + re.escape(POST) + r"|docs/decisions/0113-", "this step"),
+    (re.escape(HERE) + "|" + re.escape(POST) + r"|docs/decisions/0113-|docs/data/human_decisions/2026-12-26-rename\.yaml", "this step"),
 ]
 # Pieces of text that keep the old name wherever they are.
 KEEP = re.compile("|".join([
-    r"a[_-]gpu[_-]for[_-]nimarray|how[_-]small[_-]can[_-]nimarray[_-]get|nimarray[_-]for[_-]python",  # a post keeps its address
-    r"\b0\d\d\d-[a-z0-9-]*nimarray[a-z0-9-]*",                                        # the address of a decision record
-    r'"owner": "[^"]*"',                                                             # the title of a thread
-    r'\["nimarray", "Nim"|name: "nimarray", dtype|grownTo\("nimarray"',                               # a snowflake: its name is its seed
-    r"(?<=/blob/)[0-9a-f]{7,40}/[^ )\"]*",                                           # a file as it was at a commit
+    r"(?i:nimarray\W?(?:_to_|to)\W?narry)",                            # this step's post, by its address or its title
+    r"nimarray[ -](?:becomes|became|is[ -]renamed|is now called)[ -]",   # what says that the name changed
+    r"(?:called|narry was) nimarray\b",
+    r"(?<=/blob/)[0-9a-f]{7,40}/[^ )\"]*",                             # a file as it was at a commit
 ]))
-# In what is dated, the versions that were released under the old name.
-RELEASED = re.compile(KEEP.pattern + r"|nimarray 0\.1(\.\d)?\b")
-DATED = re.compile(r"docs/devlog/|docs/data/roadmap\.json")
-
+# A post whose address had the old name: a commit that has this file has been through the whole rename.
+DONE = "docs/devlog/a_gpu_for_narry.nim"
 
 def git(*args, **kw):
     return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE, **kw).stdout.decode().rstrip("\n")
@@ -60,7 +55,7 @@ def rename():
     changed, lines, times, kept, areas, forms, links = [], 0, 0, Counter(), Counter(), Counter(), 0
     moved = []
     for path in git("ls-files").split("\n"):
-        why = next((why for pattern, why in HISTORY if re.match(pattern, path)), None)
+        why = next((why for pattern, why in CLOSED if re.match(pattern, path)), None)
         with open(path, "rb") as f: raw = f.read()
         try: text = raw.decode()
         except UnicodeDecodeError: continue
@@ -73,8 +68,8 @@ def rename():
             cut = re.search(r"^## 0\.1\.2 ", text, re.M).start()
             body, rest = text[:cut], text[cut:]
             kept["releases"] += len(NAME.findall(rest))
-        new, done, left = renamed(body, RELEASED if DATED.match(path) else KEEP)
-        if left: kept["addresses of posts, titles of threads, releases, a snowflake"] += left
+        new, done, left = renamed(body, KEEP)
+        if left: kept["words about the rename, and links to an old commit"] += left
         if done:
             changed.append(path)
             times += done
@@ -83,7 +78,7 @@ def rename():
             forms.update(re.findall(r"\w*(?:nimarray|Nimarray|NIMARRAY)\w*", KEEP.sub("", body)))
             areas["/".join(path.split("/")[:2]) if path.startswith(("docs/", "reference/")) else path.split("/")[0]] += done
             with open(path, "wb") as f: f.write((new + rest).encode())
-        # the file itself: the folders and the names, but for the address of a post
+        # the file itself: the folders and the names
         to = renamed(path, KEEP)[0]
         if to != path: moved.append([path, to])
     for path, to in moved:
@@ -96,8 +91,8 @@ def rename():
 
 
 def tree(commit):
-    """The files of a commit after the rename, as a git tree, made in a folder of its own. A commit that says narry stays as it is."""
-    if subprocess.run(["git", "cat-file", "-e", commit + ":src/narry.nim"], stderr=subprocess.DEVNULL).returncode == 0:
+    """The files of a commit after the rename, as a git tree, made in a folder of its own. A commit that has been through it stays as it is."""
+    if subprocess.run(["git", "cat-file", "-e", f"{commit}:{DONE}"], stderr=subprocess.DEVNULL).returncode == 0:
         return git("rev-parse", commit + "^{tree}")
     script = os.path.abspath(__file__)
     with tempfile.TemporaryDirectory() as tmp:
@@ -110,7 +105,7 @@ def tree(commit):
 
 
 def sync(main):
-    """Merge `main`, which says narry, into a branch that says nimarray, or the other way round.
+    """Merge `main`, which says narry, into a branch that says nimarray, everywhere or only here and there.
 
     A plain merge would meet the rename in every file. So both sides, and the commit they started from, are renamed
     first, and only then merged: what is left to solve is what the two really wrote in the same place."""

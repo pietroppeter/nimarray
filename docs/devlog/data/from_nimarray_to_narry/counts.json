@@ -1,20 +1,21 @@
 {
  "about": "What rename.py changed, and what it left.",
  "commit": "ed1b7c6",
- "files": 817,
- "allFiles": 1727,
- "lines": 3752,
- "times": 4329,
- "moved": 82,
+ "files": 890,
+ "allFiles": 1725,
+ "lines": 3978,
+ "times": 4585,
+ "moved": 133,
  "links": 71,
- "words": 197,
+ "words": 200,
  "areas": {
-  "docs/devlog": 2489,
+  "docs/devlog": 2526,
   "src": 561,
-  "docs/data": 286,
+  "docs/data": 379,
   "tests": 256,
   "reference/values": 183,
   "tools": 153,
+  "docs/decisions": 126,
   "AGENTS.md": 76,
   "docs/backends.nim": 36,
   "docs/guide.nim": 36,
@@ -51,11 +52,8 @@
   "reference/formulas.nim": 1
  },
  "kept": {
-  "decision records": 126,
-  "addresses of posts, titles of threads, releases, a snowflake": 77,
-  "human decisions": 37,
-  "side quests that left": 19,
   "patches for an old commit": 10,
-  "releases": 5
+  "releases": 5,
+  "words about the rename, and links to an old commit": 3
  }
 }
