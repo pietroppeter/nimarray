@@ -70,7 +70,7 @@ borrowing, and what each way costs. The choice is Pietro's, and his answer is at
 - **BLAS** stands for *Basic Linear Algebra Subprograms*. It is a list of small jobs: a product of two tables, a sum of two columns, a triangle solved. It began as a list of names and arguments, not as a program, so that every maker of computers could write a fast one for theirs.
 - **LAPACK** stands for *Linear Algebra PACKage*. It is the large jobs: solve a system, find eigenvalues, take a table apart. It is written *on top of* BLAS, and arranged so that most of the work is products of tables.
 
-Both are Fortran, and both are older than most of their users. The BLAS came in three rounds, called levels, each for the computers of its day. Level 1 is jobs on one column, such as the sum of two: it was published in 1979, and the routine that still
+Both are Fortran, and both are older than most of their users. The BLAS came in three rounds, called levels, each for the computers of its day. Level 1 is jobs on one column, such as the sum of two: it is from the late 1970s, and the routine that still
 ships carries the line "jack dongarra, linpack, 3/11/78". Level 2, a table times a column, was written in 1986 for the vector computers. Level 3, a table times a table, was written in 1989, when computers had got a cache and a slow memory behind it: a product
 of two tables is the job that can be cut into blocks that fit the cache.
 
@@ -284,7 +284,6 @@ nbText: &"""
 - Julia: [libblastrampoline](https://github.com/JuliaLinearAlgebra/libblastrampoline), whose README lists the libraries it can switch between.
 - BLAS and LAPACK: the dates and the names are from the [reference LAPACK](https://github.com/Reference-LAPACK/lapack/tree/v3.12.1), which holds the reference BLAS too: its [README](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/README.md) (version 1.0), and the comments of
   [`ddot.f`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/BLAS/SRC/ddot.f), [`dgemv.f`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/BLAS/SRC/dgemv.f) and [`dgemm.f`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.1/BLAS/SRC/dgemm.f).
-  The first paper is Lawson, Hanson, Kincaid and Krogh, [Basic Linear Algebra Subprograms for Fortran usage](https://doi.org/10.1145/355841.355847), 1979, which was not read. What LINPACK and EISPACK were, and why LAPACK replaced them, is as the LAPACK Users' Guide tells it; the guide itself was not read for this post.
 - Rust: [faer](https://github.com/sarah-quinones/faer-rs), by sarah quiñones. Its lines were counted in the source. Its [benchmarks on an AMD Ryzen 7](https://faer.veganb.tw/benchmarks/minipc/) (22 September 2025) are plots without numbers: the ratios here were read off the `f64`, one thread plots for the self-adjoint eigenvalues and for LU with partial pivoting.
 - Field Van Zee, Robert van de Geijn and Gregorio Quintana-Ortí, [Restructuring the tridiagonal and bidiagonal QR algorithms for performance](https://doi.org/10.1145/2535371), ACM Transactions on Mathematical Software 40 (3), 2014, read in the [authors' copy](https://repositori.uji.es/handle/10234/123806) at Universitat Jaume I. The quotations are from its conclusions; the sizes from section 9.3, the 60% from section 9.2.
 - Licences: OpenBLAS, BLIS, LAPACK and PocketFFT are BSD; faer is MIT; Arraymancer is Apache 2.0.
