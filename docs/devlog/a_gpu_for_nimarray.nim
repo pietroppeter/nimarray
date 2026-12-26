@@ -13,6 +13,8 @@ let
   apple = parseFile(here / "apple_runner.json")
   linux = parseFile(here / "linux_runner.json")
   mlx = parseFile(here / "apple_runner_mlx.json")
+  mac = parseFile(here / "mac.json")
+  macMlx = parseFile(here / "mac_mlx.json")
   prices = parseFile(here / "prices.json")
 
 proc at(run: JsonNode; name: string; items: int): JsonNode =
@@ -32,29 +34,26 @@ proc price(who, key: string): float =
 proc money(x: float): string = "$" & formatFloat(x, ffDecimal, 2)
 
 let
-  add1000 = apple.at("a + b", 1000)
-  add10M = apple.at("a + b", 10_000_000)
-  expM = apple.at("exp(a) * sin(b)", 1_000_000)
   exp10M = apple.at("exp(a) * sin(b)", 10_000_000)
-  mlxExp10M = mlx.at("exp(a) * sin(b)", 10_000_000)
-  mlxMat = mlx.at("a @ b (square)", 4096)
-  mlxFit = mlx.at("X.T @ g", 1_000_000)
-  mlxFit2 = mlx.at("X @ w", 1_000_000)
   each = apple.f("hundred_waiting_each")
   once = apple.f("hundred_waiting_once")
+  macAdd = mac.at("a + b", 10_000_000)
+  macExp = mac.at("exp(a) * sin(b)", 10_000_000)
+  macMat = mac.at("a . b (square)", 2048)
+  macMlxAdd = macMlx.at("a + b", 10_000_000)
+  macMlxExp = macMlx.at("exp(a) * sin(b)", 10_000_000)
+  macMlxMat = macMlx.at("a @ b (square)", 2048)
+  macMlxFit = macMlx.at("X.T @ g", 1_000_000)
+  macMlxFit2 = macMlx.at("X @ w", 1_000_000)
+  macEach = mac.f("hundred_waiting_each")
+  macOnce = mac.f("hundred_waiting_once")
   t4 = price("Modal", "small_price")
   freeHours = int(prices.f("modal_free_credits") / t4 / 5) * 5
 
-# How many of NumPy's stored cases name no dtype that a WebGPU program lacks
-var cases, fits32 = 0
-for path in walkFiles(docsDir.parentDir / "reference" / "values" / "*.nim"):
-  for part in readFile(path).split("\ncase ")[1 .. ^1]:
-    inc cases
-    var fits = true
-    for word in ["float64", "complex64", "complex128", "int64", "uint64", "int8", "uint8", "int16", "uint16"]:
-      for line in part.splitLines:
-        if word in line.splitWhitespace: fits = false
-    if fits: inc fits32
+let
+  counts = parseFile(here / "counts.json")
+  cases = counts["cases"].getInt
+  fits32 = counts["fit_webgpu"].getInt
 
 nbText: &"""
 The post [What a backend brings](../what-a-backend-brings/) found that other arrays make scikit-learn much faster only on a GPU, and asked if the next backend should aim at one. Pietro answered that it might make sense, and asked what comes first: does a Mac have a GPU? How do people benchmark on one, do they buy machines or rent them? Is Modal a reasonable choice?
@@ -65,7 +64,7 @@ The post [What a backend brings](../what-a-backend-brings/) found that other arr
 - **People do all of it: buy, rent, borrow.** Projects with many users keep machines of their own or have them lent. Smaller ones rent by the minute, only when a pull request asks. Single people use a free notebook.
 - **Modal is a good choice for us.** It bills by the second, its small GPU costs {money(t4)} an hour, and its free plan has ${prices["modal_free_credits"].getInt} of credits each month, about {freeHours} hours of that GPU.
 - **We can start with no money at all.** GitHub's free Mac runners have an Apple GPU that programs can use. Nim ran there, on the GPU, and its answers agree with nimarray's.
-- **A GPU is slow to start and fast once it runs.** Adding a thousand numbers took {num(add1000.f("gpu"))} ms on that Mac's GPU, thousands of times the processor's time. `exp(a) * sin(b)` on ten million numbers was {times(exp10M, "nimarray", "gpu")} times faster than nimarray.
+- **A GPU is slow to start and fast once it runs.** On Pietro's Mac, `exp(a) * sin(b)` on ten million numbers was more than ten times faster on the GPU than with nimarray on the processor. Adding ten numbers took more than a thousand times longer.
 - **Most GPUs that people own do not like `float64`.** Apple's has none. That matters more to nimarray than any price: our numbers are `float64` unless you say otherwise.
 
 ## What a GPU is
@@ -129,32 +128,35 @@ Each maker has its own way in, and a few ways work for all.
 
 """
 nbNote("""
-**Pietro's Mac has an M3 Pro**, whose GPU has 14 or 18 cores, depending on the model. An Apple core is not a processor's core: each holds many of the small workers. So the machine is fine for learning, for writing the backend and for timing it. What it cannot tell us is how fast a CUDA backend is.
+**Pietro's Mac has an M3 Pro**, with 11 processor cores and 14 GPU cores. An Apple core is not a processor's core: each holds many of the small workers. So the machine is fine for learning, for writing the backend and for timing it. What it cannot tell us is how fast a CUDA backend is.
 """, nkInfo, "The Mac on the desk")
 
 nbText: &"""
 ## Our first sums on a GPU
 
-We wrote about 200 lines of Nim over wgpu-native, and ran the same program on two machines that GitHub gives for free to public repositories. Everything is in `float32`, and every answer was compared with nimarray's.
+We wrote about 200 lines of Nim over wgpu-native, and ran the same program on three machines: Pietro's Mac, and two that GitHub gives for free to public repositories. Everything is in `float32`, and every answer was compared with nimarray's.
 
-- **A Mac**, a virtual one with 3 cores of an M1. It shows a real GPU to its programs, "{apple["gpu"].getStr}".
-- **A Linux machine with no GPU.** There Mesa, the open source drivers, [plays the part of one](https://docs.mesa3d.org/drivers/llvmpipe.html) on the processor.
+- **Pietro's Mac**, a laptop with an M3 Pro.
+- **GitHub's Mac**, a virtual one with 3 cores of an M1. It shows a real GPU to its programs, "{apple["gpu"].getStr}".
+- **GitHub's Linux machine, with no GPU.** There Mesa, the open source drivers, [plays the part of one](https://docs.mesa3d.org/drivers/llvmpipe.html) on the processor.
 """
 
-nbSvg(curves(apple, ["a + b", "exp(a) * sin(b)"]), "**The Mac runner: time of one operation, with the numbers already on the GPU.** Both axes are logarithmic, from 10 items to 10 million. The GPU's line is flat for a long time, because what it pays is the start. For the exponential and the sine it wins from about a million items. For the addition it never does.")
+nbSvg(curves(mac, ["a + b", "exp(a) * sin(b)"]), "**Pietro's Mac: time of one operation, with the numbers already on the GPU.** Both axes are logarithmic, from 10 items to 10 million. The GPU's line is flat for a long time, because what it pays is the start. For the exponential and the sine it wins from about a million items. For the addition it never does.")
 
 nbText: &"""
 Three things to read there.
 
-**The start costs about a millisecond on this machine**, whatever the size. For an array of ten numbers that is everything. A real Mac may take less, since this one is virtual.
+**A call costs about a millisecond**, whatever the size. For an array of ten numbers that is everything. Apple's own library pays much less, as we see below, so most of it is not the GPU's fault.
 
-**The kind of work decides.** An addition is so cheap that the time goes to moving numbers through memory, and here both sides use the same memory. At ten million items the GPU took {num(add10M.f("gpu"))} ms and the processor {num(add10M.f("nimarray"))}. An exponential and a sine are real arithmetic: {num(exp10M.f("gpu"))} ms against {num(exp10M.f("nimarray"))}.
+**The kind of work decides.** An addition is so cheap that the time goes to moving numbers through memory, and in a Mac both sides use the same memory. At ten million items the GPU took {num(macAdd.f("gpu"))} ms and the processor {num(macAdd.f("nimarray"))}. An exponential and a sine are real arithmetic: {num(macExp.f("gpu"))} ms against {num(macExp.f("nimarray"))}.
 
-**Copies can eat the gain.** With the numbers sent and the answer brought back every time, the {num(exp10M.f("gpu"))} ms become {num(exp10M.f("gpu_with_copies"))}, which is no better than the processor. Our program does not skip the copies on a Mac's shared memory, and a better one could.
+**Copies can eat the gain.** With the numbers sent and the answer brought back every time, the {num(macExp.f("gpu"))} ms become {num(macExp.f("gpu_with_copies"))}. Our program does not use the memory that a Mac shares, and a better one could.
+
+GitHub's Mac tells the same story with other numbers. The same operation took {num(exp10M.f("gpu"))} ms on the GPU and {num(exp10M.f("nimarray"))} on the processor.
 
 ### Waiting is what hurts
 
-We also did a hundred small additions, each on the answer of the one before. When the program waited for the GPU after every addition, they took {num(each)} ms. When it sent all hundred and waited once, they took {num(once)}, which is {num(each / once)} times less.
+We also did a hundred small additions, each on the answer of the one before. When the program waited for the GPU after every addition, they took {num(macEach)} ms on Pietro's Mac. When it sent all hundred and waited once, they took {num(macOnce)}, which is {num(macEach / macOnce)} times less. On GitHub's Mac it was {num(each)} ms against {num(once)}.
 """
 
 nbNote("""
@@ -164,16 +166,28 @@ nimarray's `tape` backend already works this way: it writes down each operation,
 nbText: &"""
 ### How fast it can be when it is done well
 
-Our kernels are the simplest ones that work. To see what a GPU gives in expert hands, we ran [MLX](https://github.com/ml-explore/mlx), Apple's own array library, beside NumPy on the same Mac runner:
+Our kernels are the simplest ones that work. To see what a GPU gives in expert hands, we ran [MLX](https://github.com/ml-explore/mlx), Apple's own array library, on the same Macs. This is Pietro's, in milliseconds, with GitHub's Linux processor in the first row. The first two columns are for ten million items, the last for two square tables of side 2,048.
 
-| operation | NumPy, ms | MLX on the GPU, ms | |
+| | `a + b` | `exp(a) * sin(b)` | product |
 |---|---|---|---|
-| `exp(a) * sin(b)`, 10 million | {num(mlxExp10M.f("numpy"))} | {num(mlxExp10M.f("mlx"))} | {times(mlxExp10M, "numpy", "mlx")} times faster |
-| product of two tables, side 4,096 | {num(mlxMat.f("numpy"))} | {num(mlxMat.f("mlx"))} | {times(mlxMat, "numpy", "mlx")} times faster |
-| `X @ w`, a million rows of 20 | {num(mlxFit2.f("numpy"))} | {num(mlxFit2.f("mlx"))} | {times(mlxFit2, "mlx", "numpy")} times slower |
-| `X.T @ g`, the same table | {num(mlxFit.f("numpy"))} | {num(mlxFit.f("mlx"))} | {times(mlxFit, "mlx", "numpy")} times slower |
+| Linux, nimarray | {num(linux.at("a + b", 10_000_000).f("nimarray"))} | {num(linux.at("exp(a) * sin(b)", 10_000_000).f("nimarray"))} | {num(linux.at("a . b (square)", 2048).f("nimarray"))} |
+| Mac, nimarray | {num(macAdd.f("nimarray"))} | {num(macExp.f("nimarray"))} | {num(macMat.f("nimarray"))} |
+| Mac, NumPy | {num(macMlxAdd.f("numpy"))} | {num(macMlxExp.f("numpy"))} | {num(macMlxMat.f("numpy"))} |
+| Mac's GPU, our kernels | {num(macAdd.f("gpu"))} | {num(macExp.f("gpu"))} | {num(macMat.f("gpu"))} |
+| Mac's GPU, MLX | {num(macMlxAdd.f("mlx"))} | {num(macMlxExp.f("mlx"))} | {num(macMlxMat.f("mlx"))} |
 
-The last two rows are the products inside a logistic regression on a table with few columns. **On this small GPU, that fit would not get faster.** The gains that scikit-learn publishes come from larger tables and larger GPUs.
+- **Item by item, our simple kernels are as good as MLX's** on large arrays, give or take the noise.
+- **For the product of two tables they are not.** Ours is {num(macMat.f("nimarray") / macMat.f("gpu"))} times faster than nimarray on the processor, and still {num(macMat.f("gpu") / macMlxMat.f("numpy"))} times slower than NumPy with no GPU at all, which hands the product to Apple's own library. MLX is {times(macMlxMat, "numpy", "mlx")} times faster than NumPy.
+- **MLX starts sooner.** Its addition of ten numbers takes {num(macMlx.at("a + b", 10).f("mlx"))} ms, and ours {num(mac.at("a + b", 10).f("gpu"))}. So most of the millisecond is probably in how our program waits for an answer through wgpu-native. We have not looked into it yet.
+
+And the two products inside a logistic regression, on a million rows of 20 columns:
+
+| | NumPy | MLX on the GPU | |
+|---|---|---|---|
+| `X @ w` | {num(macMlxFit2.f("numpy"))} | {num(macMlxFit2.f("mlx"))} | {times(macMlxFit2, "numpy", "mlx")} times faster |
+| `X.T @ g` | {num(macMlxFit.f("numpy"))} | {num(macMlxFit.f("mlx"))} | {times(macMlxFit, "mlx", "numpy")} times slower |
+
+**Together they take about the same time**, so a fit on a table with few columns would gain little from this GPU. On GitHub's smaller Mac both were slower on the GPU. The gains that scikit-learn publishes come from larger tables and larger GPUs.
 """
 
 nbText: &"""
@@ -189,7 +203,7 @@ The [Array API standard](https://data-apis.org/array-api/latest/API_specificatio
 
 It changes our tests too. Of the {insertSep($cases, ',')} cases where we compare nimarray with NumPy, {insertSep($fits32, ',')} use nothing that WebGPU lacks. The others need a type of 64 bits, a small integer or a complex number. The backend would answer that it does not have them, which our interface already allows, and `float32` cases would have to be added for what is left thin.
 
-And answers will not be the same bits. A GPU has its own `exp`. Ours were within {formatFloat(expM.f("farthest") * 1e7, ffDecimal, 1)} parts in ten million, a few units in the last place of a `float32`.
+And answers will not be the same bits. A GPU has its own `exp`. Ours were within {formatFloat(mac.at("exp(a) * sin(b)", 1000).f("farthest") * 1e7, ffDecimal, 1)} parts in ten million, a few units in the last place of a `float32`.
 
 ## How others get their machines
 
@@ -355,7 +369,7 @@ nbText: &"""
 - **The default float may depend on the backend.** Today it is `float64` everywhere, and an array made with no dtype would fail on a GPU without one. The step has to settle this, and it is a choice about what a user types.
 - **The tests need more in `float32`.** {insertSep($fits32, ',')} cases of {insertSep($cases, ',')} could run on WebGPU today.
 - **The benchmark page would name the GPU**, beside the machine, and would time from three starting points: numbers already there, numbers copied each time, and many operations with one wait.
-- **`oneLoop()` has a cousin here.** Joining `a + b * c` into one loop saves memory traffic on a processor. On a GPU it also saves the start of a kernel, about a millisecond each on the machine we tried.
+- **`oneLoop()` has a cousin here.** Joining `a + b * c` into one loop saves memory traffic on a processor. On a GPU it also saves the start of a kernel, and the wait between two of them.
 
 ## Sources
 
@@ -366,7 +380,7 @@ nbText: &"""
 - Tim Head, [scikit-learn's GPU tests](https://blog.scientific-python.org/scikit-learn/gpu-ci/), August 2024. The other projects: their workflow files, read in December 2026. Who owns SciPy's machine is not written there.
 - GitHub: [the runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [their prices](https://docs.github.com/en/billing/reference/actions-runner-pricing). The GPU runner needs a paid plan.
 - Prices: the sellers' pages. We did not rent anything, so what we say of Modal comes from its documentation and price list.
-- Our times: the best of several runs, once, on GitHub's shared machines ({apple["machine"].getStr}; {linux["machine"].getStr}). Read the ratios. A laptop with a real M3 Pro will give other numbers.
+- Our times: the best of several runs, once, on Pietro's laptop ({mac["machine"].getStr}, 14 GPU cores, macOS 15.7.3), with other programs open, and on GitHub's shared machines ({apple["machine"].getStr}; {linux["machine"].getStr}). Read the ratios. On the laptop a second run gave nearly the same times above a millisecond, with one large exception: `exp(a) * sin(b)` at ten million on the GPU took twice as long, 3.0 ms.
 """
 
 nbSave
