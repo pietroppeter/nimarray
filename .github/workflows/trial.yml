@@ -1,0 +1,24 @@
+name: GPU products
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  products:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          file=deps/wgpu.zip; mkdir -p deps
+          curl -sSfL --retry 4 -o $file https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-macos-aarch64-release.zip
+          unzip -q $file -d deps/w
+          cd .github/trial
+          python3 gen.py kernels
+          sh build.sh ../.. ../../deps/w
+          cc -O2 -w -I../../deps/w/include/webgpu -o polls polls.c ../../deps/w/lib/libwgpu_native.a -lm -framework Metal -framework QuartzCore -framework Foundation -framework CoreFoundation -framework CoreGraphics -framework IOKit -lobjc
+          ./polls
+          rest=$(ls kernels/*.wgsl | grep -v plain)
+          for run in 1 2; do echo "===== begin $run"; ./try kernels/plain.wgsl $rest; done
+          echo "===== numpy"
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install numpy mlx && /tmp/v/bin/python numpys.py
+          echo "===== end"
