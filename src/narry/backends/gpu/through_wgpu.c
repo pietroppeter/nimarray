@@ -199,7 +199,8 @@ static void waitForIt(const int *done) {
   int64_t start = nanoseconds();
   counts[2] += 1;
   while (nanoseconds() - start < patience) {
-    WGPUBool idle = wgpuDevicePoll(device, 0, NULL);
+    /* wgpu.h says that the answer has 32 bits, and the library fills 8 of them: on Intel's processors the others are whatever was there */
+    int idle = (unsigned char)wgpuDevicePoll(device, 0, NULL) != 0;
     if (done == NULL ? idle : *done) return;
   }
   do wgpuDevicePoll(device, 1, NULL); while (done != NULL && !*done);

@@ -1,8 +1,8 @@
 ## The GPU backend (`src/narry/backends/gpu.nim`), beside the suite: when it waits, what it asks the processor for, and what
 ## becomes of its memory. Run it with `sh tools/gpu.sh r tests/gpu/test_gpu.nim`.
 import narry, narry/compat/failing
-from narry/backends/gpu import gpuCounts, gpuName, gpuTogether, gpuWait
-import std/assertions
+from narry/backends/gpu import gpuCounts, gpuName, gpuTogether, gpuWait, gpuPatience
+import std/[assertions, monotimes]
 import narry/defaults
 import ../../tools/referee
 import ../../reference/formulas as values
@@ -197,6 +197,21 @@ proc randomPrograms() {.canFail.} =
         assert sameBits(answers[0][k], answers[way][k])
   gpuTogether(16)
 
+proc aWaitWaits() {.canFail.} =
+  ## After a wait the GPU has nothing left to do: a second one, which goes to sleep until it is told, is over at once.
+  let x = ones([700, 700], backend = bkGpu)
+  let y = matmul(x, x)
+  gpuPatience(1_000_000_000)
+  let start = getMonoTime()
+  gpuWait()
+  let first = getMonoTime()
+  gpuPatience(0)
+  gpuWait()
+  let second = getMonoTime()
+  gpuPatience(2_000_000)
+  assert second.ticks - first.ticks < first.ticks - start.ticks
+  assert toFloat(y[3, 4]) == 700.0
+
 proc theProcessorAnswers() {.canFail.} =
   ## What has no kernel is right all the same, and counted.
   let x = asarray([3.0, 1.0, 2.0], bkGpu)
@@ -234,6 +249,7 @@ proc all() {.canFail.} =
   manyArrays()
   everyFormula()
   randomPrograms()
+  aWaitWaits()
   theProcessorAnswers()
   longSums()
   when failuresCanBeCaught: aRoomTooLarge()

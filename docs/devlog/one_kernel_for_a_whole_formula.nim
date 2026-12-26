@@ -202,6 +202,8 @@ On Linux, where Mesa plays the GPU with four cores of a processor, the middle ga
 
 Our first run of this gave other numbers, and they were wrong: many formulas took 7.3 ms, whatever they were. That was the wait. After two milliseconds the program goes to sleep, and [being told](../an-array-in-a-gpu/#what-a-wait-costs) that the GPU is done takes about five more. Here the program asks again and again.
 
+Linux had a wait of its own, which ended too early. The program asks the library "are you done?", and wgpu-native answers with 8 bits where its header says 32, so narry read a yes in whatever was in the other 24. Times came out about a quarter too short. Answers were never wrong, because reading numbers waits in another way. It is mended, a test looks at it, and the numbers here are from after.
+
 ## What was computed on the way
 
 Joining has a price that we had to look for. Here `e` is used twice:
