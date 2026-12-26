@@ -1288,7 +1288,10 @@
           ],
           "what": "Proposed by Pietro (26 December 2026): research WebAssembly for the JavaScript side, starting by testing our own CPU backend there. The library with a C interface (decision 0087) compiled to WebAssembly and reached from a program compiled with `nim js`: does the referee pass, how fast are its loops with and without vector instructions beside the loops of `nim js` and beside numpy-ts, what a call across costs, and where the numbers should live (copied in and out for each call, or in WebAssembly's memory from the start, as numpy-ts does), with who frees them, since `nim js` runs no destructor behind a reference. It ends by proposing whether this becomes a backend, and how a program asks for it.",
           "done_when": "The post ships with the referee's result in WebAssembly, the times beside `nim js` and numpy-ts in Node and in a browser, and a proposal.",
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "done",
+          "post": "our-loops-in-webassembly",
+          "pr": 297
         },
         {
           "id": "gpu-first",
@@ -1567,6 +1570,17 @@
           "title": "The largest number, quickly with both compilers",
           "what": "Left by slow-loops: `max` and `min` are five to nine times slower than NumPy on a Mac, and even in the cloud. A loop that keeps the NaNs apart from the comparison is up to twice as fast with clang and up to four times slower with gcc (the post The slow loops, one reason each, and its tried.json). Find a loop that is good with both, or choose it by the compiler in a compatibility module, and time it on a Mac, together with what slow-loops gained there. Moved here from phase 4 when that phase closed: it wants a Mac, and this phase tries every file of a release on its own system.",
           "done_when": "max and min are within 1.25 of NumPy's time or close to it with both compilers at a million items, with the same bits, and the Mac's run on the page Benchmark is a new one.",
+          "status": "planned"
+        },
+        {
+          "id": "loops-in-webassembly",
+          "kind": "build",
+          "title": "The product and the sort of a page, in WebAssembly",
+          "needs": [
+            "wasm-backend-research"
+          ],
+          "what": "Decided by the research Our loops in WebAssembly (decision 0119, proposed): compiled with nim js, the CPU backend hands the matrix product and the sort (and argsort) of float64 and float32 to loops of ours compiled to WebAssembly, carried in the program as text, and copies the numbers in and out. Start from heavy.nim in the post's data folder, 1.5 KB. To find out: from which size it pays for each shape (a table times a vector reads each number once, so it does not); how much solve, eigh and svd gain, since they spend their time in products; whether an array that is read again and again should stay there for the length of one call of a decomposition. The plain loops answer when a page forbids WebAssembly.",
+          "done_when": "The referee and the identities pass on JavaScript with the loops and without, the bits are the same, CI compiles the file again and compares it, and the benchmark has the times in a browser.",
           "status": "planned"
         },
         {

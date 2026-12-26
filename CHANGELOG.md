@@ -8,6 +8,7 @@ site's Decisions page).
 
 - **The backend that records (`bkTape`) can be written to**: `w -= step`, `a[0] = 1`, `a[@[2, 0]] = x`, and a write into a part of an array, which the array sees. A part that was read before a
   write sees it too, where it failed before. It also keeps the numbers of every array the program holds, so a loop that carries arrays computes each round once.
+- **`acosh` of a number below -1 is NaN with every C library.** On Alpine Linux, whose C library is musl, it was a number.
 
 ## 0.2.0 (26 December 2026)
 
