@@ -1,4 +1,4 @@
-## `sklearn.decomposition.PCA`, written with nimarray: the directions in which a cloud of points spreads most, and the points seen along them.
+## `sklearn.decomposition.PCA`, written with narry: the directions in which a cloud of points spreads most, and the points seen along them.
 ## Many columns become a few, and as much as possible of the differences between the rows is kept.
 ##
 ## ```nim
@@ -9,7 +9,7 @@
 ##
 ## `fit` gives back the fitted model (decision 0078). Names are scikit-learn's in camelCase, without the underscore at the end of what was
 ## learnt. A direction may point either way: scikit-learn's rule is used, by which its largest number is positive.
-import nimarray
+import narry
 import checks
 
 type

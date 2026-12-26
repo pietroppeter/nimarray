@@ -4,7 +4,7 @@ import std/[strutils, strformat, os, json, sequtils]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import data/proofs_that_run/[chains, check, slopes, pictures]
 from data/proofs_that_run/proofs import nil
 
@@ -99,13 +99,13 @@ You need little APL to follow. `P` evaluates a polynomial, `+/` is a sum, `*` is
 item of `c`, and `¯1+⍳⍴b` counts 0, 1, 2 along `b`. The notes 1 to 3 say that × distributes over +, that products can be taken in another
 order, and that powers add up.
 
-In nimarray every line becomes an array, kept beside its text:
+In narry every line becomes an array, kept beside its text:
 """ & code("productOfPolynomials") & """
 Now give it numbers. Any will do, so let a generator choose:
 """
 
 nbCode:
-  import nimarray
+  import narry
   let rng = randomState(1979)
   let b = rng.randint(-9, 10, 4)
   let c = rng.randint(-9, 10, 3)
@@ -157,7 +157,7 @@ large table and meeting there. The table has every number of `m` times every num
 
 Two tools are needed. The first is `m∘.×n`, the table of all products, which is `tensordot(m, n, axes = 0)`. The second
 is APL's strangest transpose. `1 3 3 2⍉a` says where each axis of `a` goes: the first to place 1, the last to place 2, and the two in the middle
-*both* to place 3. Two axes in one place are walked together, along the diagonal. nimarray has no such function, so here is a toy:
+*both* to place 3. Two axes in one place are walked together, along the diagonal. narry has no such function, so here is a toy:
 """ & code("transposeBy") & """
 With it a matrix product is a table, a diagonal and a sum. This is the lecture's identity D.13:
 """
@@ -177,7 +177,7 @@ column says how often the answer changed, even by its last bit, from the line ab
 """
 chainTable("Product of three")
 
-nbFold "The same proof in nimarray":
+nbFold "The same proof in narry":
   nbText: code("productOfThree")
 
 nbText: """
@@ -303,7 +303,7 @@ lines agree, a person checks that the reasons are reasons.
 
 ## Does it belong in our own tests?
 
-nimarray's tests compare it with NumPy: tens of thousands of cases, each with NumPy's answer stored in a file. Are proofs worth
+narry's tests compare it with NumPy: tens of thousands of cases, each with NumPy's answer stored in a file. Are proofs worth
 adding? We took five copies of the library, planted a bug in each, and asked who notices. We chose
 bugs that show only in larger arrays, because long loops go through their numbers in blocks, and small cases never reach the second one.
 """
@@ -346,7 +346,7 @@ assert same(min(v), not max(not v))                # De Morgan's law, on numbers
 assert same((m ∙ q).T, q.T ∙ m.T)
 ```
 
-It found no bug in nimarray as it is today. It does not replace NumPy's answers, which say what a function *is*: a
+It found no bug in narry as it is today. It does not replace NumPy's answers, which say what a function *is*: a
 `sin` that computes a `cos` is as smooth and as consistent as the right one.
 
 ## What was checked, and what was not
@@ -357,12 +357,12 @@ It found no bug in nimarray as it is today. It does not replace NumPy's answers,
 
 - Two examples the lecture prints with its proofs: the ten slopes of section 4.9, from the first four lines of the proof, and the matrix of section 2.4.
 - The floats in the tables are from this page's build, on C: {trials} rounds, numbers between -1 and 1. Another seed changes the percentages a little.
-- The true slopes come from Python's fractions, on the same random numbers: nimarray's generator draws NumPy's.
+- The true slopes come from Python's fractions, on the same random numbers: narry's generator draws NumPy's.
 - The APL was not run, only our translation. The proofs of D.12 and D.13 themselves go item by item, and we ran what they prove, not
   their lines.
 - The proofs ran on the reference backend. The new test runs on both.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are carried out:
 
@@ -376,7 +376,7 @@ Nothing changes in `src/`. The lessons are carried out:
 
 Two side quests are proposed:
 
-- **Sums that do not forget.** Adding a million floats loses digits, and there are old tricks to keep them: adding in pairs, as nimarray does, or carrying the
+- **Sums that do not forget.** Adding a million floats loses digits, and there are old tricks to keep them: adding in pairs, as narry does, or carrying the
   error along, as Kahan did. Watch the lost digits on the page.
 - **Numbers that hurt.** The random arrays here seldom held the number that hurts. Collect the ones that do (the largest, zero with a
   minus, NaN, a list already sorted) and see which identities survive them.

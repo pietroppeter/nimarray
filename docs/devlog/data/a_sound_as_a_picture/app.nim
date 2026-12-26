@@ -1,8 +1,8 @@
 ## The figures to press of the post *A sound as a picture*, compiled with `nim js` when the page
-## is built. It is nimarray in the browser: every picture and every sound is computed there by
+## is built. It is narry in the browser: every picture and every sound is computed there by
 ## sound.nim. A sound plays only when its button is pressed.
 import std/[dom, strutils]
-import nimarray
+import narry
 import audio, panels, picture, tune
 
 proc attr(node: Element; name: string): string =

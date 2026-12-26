@@ -138,9 +138,9 @@ with NaNs, infinities and zeros of both signs, read forwards, backwards, on thei
 nbNote("The times on a Mac. Its processor guesses too, but its registers and its compiler are others: that is for the step that measures there.", nkQuestion, "Not checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
-- `eachRun` (`src/nimarray/backends/cpu/buffers.nim`) goes over the runs of a table with the innermost axis in a loop of its own. A new loop over short rows uses it.
+- `eachRun` (`src/narry/backends/cpu/buffers.nim`) goes over the runs of a table with the innermost axis in a loop of its own. A new loop over short rows uses it.
 - A loop whose time depends on the numbers, and not only on how many there are, is guessing. Time it on sorted numbers too.
 - The site's [benchmark](../../benchmark/) had this case all along: `max(t, axis = 1)` on a million numbers in rows of ten took 3.9 ns on C where the largest of all of them took 0.4. NumPy took 5.9, so ours looked good beside it, and nobody asked. A loop is also worth comparing with its own sisters.
 

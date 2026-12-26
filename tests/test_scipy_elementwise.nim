@@ -1,10 +1,10 @@
-## `scipy.optimize.elementwise`, written with nimarray (examples/scipy/elementwise.nim), beside SciPy's
+## `scipy.optimize.elementwise`, written with narry (examples/scipy/elementwise.nim), beside SciPy's
 ## answers (reference/scipy/elementwise.nim, written by tools/fits.py): every answer of every case is the
 ## same bits, also why a search ended and how often it asked. Where the function has a `sin` or an `exp`,
 ## which differ in the last digit from one target to another, the places are as near as the rounding of
 ## the function lets them be, and how often it asked may differ by a little.
 import std/assertions
-import nimarray
+import narry
 import ../examples/scipy/elementwise
 import ../reference/scipy/elementwise as answers
 import ../tools/referee

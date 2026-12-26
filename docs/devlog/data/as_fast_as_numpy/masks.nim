@@ -1,7 +1,7 @@
 ## Picking half of a million items with a mask without a pattern, and with one that repeats: a processor guesses
 ## which way a test will go, and only the first makes it guess wrong. The same as masks.py.
 import std/monotimes
-import nimarray
+import narry
 
 const n = 1_000_000
 let rng = randomState(1)

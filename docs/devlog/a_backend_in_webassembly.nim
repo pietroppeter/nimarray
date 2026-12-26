@@ -1,4 +1,4 @@
-## devlog: 26 Dec 2026 05:19 side.19 | A backend in WebAssembly | numpy-ts, NumPy's functions for JavaScript, wrapped as a nimarray backend: it passes every test nimarray has, makes a matrix product more than nine times faster in a browser, and showed us where a library that computes well still needs a referee.
+## devlog: 26 Dec 2026 05:19 side.19 | A backend in WebAssembly | numpy-ts, NumPy's functions for JavaScript, wrapped as a narry backend: it passes every test narry has, makes a matrix product more than nine times faster in a browser, and showed us where a library that computes well still needs a referee.
 ## kind: side
 import std/[os, strformat, strutils, tables, sequtils, sets, math]
 import nimib
@@ -28,7 +28,7 @@ proc ns(place, way, which: string; size: int): string =
   let x = time(place, way, which, size)
   if x >= 10: $int(round(x)) elif x >= 1: formatFloat(x, ffDecimal, 1) else: formatFloat(x, ffDecimal, 2)
 proc faster(place, which: string; size: int): string =
-  ## How many times faster numpy-ts makes it than the backend of nimarray.
+  ## How many times faster numpy-ts makes it than the backend of narry.
   let x = time(place, "cpu", which, size) / time(place, "numpyts", which, size)
   if x >= 9.5: $int(round(x)) else: formatFloat(x, ffDecimal, 1)
 
@@ -58,7 +58,7 @@ proc timings(place, title, subtitle: string) =
     colsLabel:
       what: ""
       size: "Size"
-      cpu: "nimarray"
+      cpu: "narry"
       numpyts: "wrapped"
       alone: "alone"
     fmtNumber(["cpu", "numpyts", "alone"], decimals = 2)
@@ -149,14 +149,14 @@ nbText: &"""
 Pietro asked for this one: *as a side quest we could also try to wrap one as an alternative backend for JS*. The
 research before it, [Array libraries in JavaScript](../array-libraries-in-javascript/), proposed
 [numpy-ts](https://github.com/dupontcyborg/numpy-ts), by Nicolas Dupont: 476 of NumPy's functions for JavaScript, with the loops
-written in Zig, compiled to WebAssembly, on numbers that live in WebAssembly's memory. Now a nimarray program built with
+written in Zig, compiled to WebAssembly, on numbers that live in WebAssembly's memory. Now a narry program built with
 `nim js` can compute on it, and not a word of the program changes.
 
 What came out:
 
 - **It works, and it is exact.** The backend is one file of {backendLines} lines, outside the library. It gives NumPy's answer on
-  all {casesCompared} cases of nimarray's referee, and all {testFiles} files of nimarray's tests pass on it.
-- **A matrix product is {faster("browser", "matmul", 100)} times faster** in a browser than on nimarray's own backend. `exp` on a million numbers is
+  all {casesCompared} cases of narry's referee, and all {testFiles} files of narry's tests pass on it.
+- **A matrix product is {faster("browser", "matmul", 100)} times faster** in a browser than on narry's own backend. `exp` on a million numbers is
   {faster("browser", "exp", 1000000)} times faster, a sum of two such arrays {faster("browser", "add", 1000000)} times.
 - **On small arrays it is slower**, up to {int(round(time("browser", "numpyts", "add", 10) / time("browser", "cpu", "add", 10)))} times on ten numbers. So arrays of fewer than 1,000 items never reach numpy-ts.
 - **It is not exact by itself.** Sent everything, numpy-ts misses NumPy's answer in {totals[asItIs].wrong} of {insertSep($totals[asItIs].cases, ',')}
@@ -170,7 +170,7 @@ nbText: """
 This is what a user writes. The backend is chosen when the array is made, and everything after follows the array:
 
 ```nim
-import nimarray
+import narry
 
 let X = asarray(rows, bkNumpyts)        # the only word that changes
 let y = asarray(labels, bkNumpyts)
@@ -181,7 +181,7 @@ echo X.T ∙ (p - y)
 It is built with two flags, which say where the backend is and what it is called:
 
 ```sh
-nim js --path:<the folder> -d:nimarrayBackends=numpyts program.nim
+nim js --path:<the folder> -d:narryBackends=numpyts program.nim
 ```
 
 In Node the program finds the library with `require`. In a page, a small script loads it first and leaves it in
@@ -189,15 +189,15 @@ In Node the program finds the library with `require`. In a page, a small script 
 
 ## How it is made
 
-A nimarray backend answers a few requests: make an array, combine two, fold an axis, read it in another shape (the page
+A narry backend answers a few requests: make an array, combine two, fold an axis, read it in another shape (the page
 [Backends](../../backends/) lists them). This one gives each to whoever answers it right.
 """
 
 nbMermaid("""flowchart TD
-  P[A program calls a function] --> N[nimarray asks the backend]
+  P[A program calls a function] --> N[narry asks the backend]
   N --> V{What is it?}
   V -->|a view| S[New shape and strides, no loop]
-  V -->|fewer than 1,000 items| C[nimarray's own loops]
+  V -->|fewer than 1,000 items| C[narry's own loops]
   V -->|numpy-ts is right here| W[numpy-ts, in WebAssembly]
   V -->|numpy-ts differs from NumPy| C
   C --> M[(The same memory)]
@@ -206,13 +206,13 @@ nbMermaid("""flowchart TD
 
 nbText: """
 **The array.** numpy-ts keeps the numbers in a *typed array*: a window on a block of memory, here WebAssembly's.
-(An array of fewer than 1,000 items stays in a typed array of JavaScript.) nimarray keeps beside it how to read them. Both libraries count strides in items, so nothing is translated:
+(An array of fewer than 1,000 items stays in a typed array of JavaScript.) narry keeps beside it how to read them. Both libraries count strides in items, so nothing is translated:
 """
 nbText: codeOf("numpyts.nim", "NumpytsArray")
 
 nbText: """
 **A view asks numpy-ts nothing.** A slice, a transpose, a column are new shapes and strides on the same memory. This is
-nimarray's own arithmetic, and it is why views cost the same here as on any backend:
+narry's own arithmetic, and it is why views cost the same here as on any backend:
 """
 nbText: codeOf("numpyts.nim", "slice")
 
@@ -224,9 +224,9 @@ the dtype the standard asks for, lie in one block, and share memory with nobody.
 nbText: codeOf("numpyts.nim", "binary")
 
 nbText: """
-**The surprise is how the rest goes to nimarray's loops.** The plan was to copy the numbers out of WebAssembly, compute, and copy
+**The surprise is how the rest goes to narry's loops.** The plan was to copy the numbers out of WebAssembly, compute, and copy
 them back. But a `seq` of Nim is a plain `Array` in JavaScript, and a loop asks it for only two things: `x.length`
-and `x[i]`. A typed array answers both the same way. So the backend hands nimarray's loops the typed array itself and calls it a
+and `x[i]`. A typed array answers both the same way. So the backend hands narry's loops the typed array itself and calls it a
 `seq`. That is one line, and the numbers stay where they are:
 """
 nbText: codeOf("numpyts.nim", "lent", "bufferOf")
@@ -239,7 +239,7 @@ WebAssembly's memory, in Node. An answer that is an array is still copied in, on
 nbText: """
 ## How close is numpy-ts to NumPy?
 
-nimarray has a referee: thousands of calls with what NumPy answered, down to the last bit. It was written to check nimarray. It can
+narry has a referee: thousands of calls with what NumPy answered, down to the last bit. It was written to check narry. It can
 check any library that can stand behind an `Array`. So before choosing who answers what, every case was sent to numpy-ts.
 
 There are two answers to measure, because numpy-ts has two sets of loops: arrays of fewer than about 32 items are computed in JavaScript, and larger ones in
@@ -255,7 +255,7 @@ nbSvg(mosaic(), "A row for each function of numpy-ts, a column for each dtype, w
   "**Blue**: the last digits differ, by at most 100 units. **Gold**: at least one other answer, often on one corner only. " &
   &"Empty: never asked alone. {counted[mkSame]} of {answeredCells} tiles are green, and {wholly} of {single.len} rows are green all along.")
 nbHowMade: """
-Each case of the referee is a call and NumPy's answer. The program below makes the call through nimarray, with every request sent to
+Each case of the referee is a call and NumPy's answer. The program below makes the call through narry, with every request sent to
 numpy-ts, notes which functions of numpy-ts were asked, and compares. A case that asked for one function alone is a vote on the
 tile of that function and dtype. The cases are written by NumPy itself (`tools/reference.py`).
 
@@ -280,7 +280,7 @@ bits loses its last ones. The same call on a longer array is exact.
 
 ### Two wrong answers on views
 
-These two are not corners. This is numpy-ts alone, with no nimarray near it:
+These two are not corners. This is numpy-ts alone, with no narry near it:
 """
 nbShown(readFile(here / "views.mjs").split("\n").filterIt(not it.startsWith("//")).join("\n").strip, readFile(here / "views.txt"))
 nbText: """
@@ -304,8 +304,8 @@ number, there was no NaN in it. That costs a small part of the `exp`, and buys t
 nbText: &"""
 ## What it costs and what it saves
 
-Nanoseconds for each item, the fastest of eight rounds, in {browserVersion}. *nimarray* is the backend a program has by
-default, *wrapped* the one of this post. *Alone* is numpy-ts called from JavaScript with no nimarray, giving back the memory of each answer at once.
+Nanoseconds for each item, the fastest of eight rounds, in {browserVersion}. *narry* is the backend a program has by
+default, *wrapped* the one of this post. *Alone* is numpy-ts called from JavaScript with no narry, giving back the memory of each answer at once.
 """
 timings("browser", "In a browser", "Nanoseconds an item (an item of a product is one multiplication), less is better")
 nbFold "The same in Node":
@@ -321,10 +321,10 @@ Measured on {machine["machine"]}, one process or one page for each number.
 - **`sum` is not faster at all**, by choice: numpy-ts adds in another order, and its last digit is not NumPy's. Being exact costs
   {ns("browser", "numpyts", "sum", 1000000)} ns instead of {ns("browser", "alone", "sum", 1000000)}.
 - **The slope of a logistic regression**, a step of a real fit, gains little: {faster("browser", "step", 10000)} times on ten thousand rows. It is two products of a table and a
-  vector with six short steps between them. nimarray's own loops for that product, made faster in
+  vector with six short steps between them. narry's own loops for that product, made faster in
   [A table times a vector](../a-table-times-a-vector/), beat numpy-ts when the table lies on its side, so the backend uses them there.
 - **A small call costs {formatFloat(time("browser", "numpyts", "add", 10) * 10 / 1000, ffDecimal, 1)} microseconds** instead of
-  {formatFloat(time("browser", "cpu", "add", 10) * 10 / 1000, ffDecimal, 1)}, even though nimarray's loops do the work: the answer needs a typed array, numpy-ts's object around it, and a copy.
+  {formatFloat(time("browser", "cpu", "add", 10) * 10 / 1000, ffDecimal, 1)}, even though narry's loops do the work: the answer needs a typed array, numpy-ts's object around it, and a copy.
 
 ## Memory that comes back late
 
@@ -344,7 +344,7 @@ never the 8 MB behind it. So it is in no hurry. Adding two arrays again and agai
 When it is full, nothing breaks. numpy-ts says so once, and from then on puts its answers in ordinary JavaScript memory. The numbers are the same, and the additions
 take {memory["sync 1000000"][5]} ns instead of {memory["dispose 1000000"][5]}. The times of the table above are what a program sees, so on the largest arrays they are times after that point.
 
-Nobody can call `dispose` for a nimarray program, because nobody knows when it is done with an array. On C, Nim knows, and nimarray uses it to
+Nobody can call `dispose` for a narry program, because nobody knows when it is done with an array. On C, Nim knows, and narry uses it to
 [write an answer over an operand nobody needs](../an-array-nobody-can-name/). In a browser there is no such count.
 """
 
@@ -354,14 +354,14 @@ Not checked: Firefox and Safari. The tests ran in Node, the times in Node and in
 """
 
 nbText: """
-## What this taught nimarray
+## What this taught narry
 
-- **The door for backends holds.** A library nobody wrote with nimarray in mind went behind it without a change in `src/`, views and writes through views
+- **The door for backends holds.** A library nobody wrote with narry in mind went behind it without a change in `src/`, views and writes through views
   included. This is the second real one after Arraymancer, and the first outside C.
-- **The referee is worth something beyond nimarray.** It said in seconds where another library is NumPy and where it is not.
+- **The referee is worth something beyond narry.** It said in seconds where another library is NumPy and where it is not.
 - **Identities find what cases miss.** The wrong product on views passed the whole referee, and
   an identity on random tables stopped it at once. A new backend runs the whole test suite, not the referee alone.
-- **nimarray's loops run on any typed array as they are.** This is the most useful find for what comes next, the research on
+- **narry's loops run on any typed array as they are.** This is the most useful find for what comes next, the research on
   [our own CPU backend in WebAssembly](../../roadmap/): the numbers could live in WebAssembly's memory from the start, with today's loops for
   what is not compiled yet, and no copy between the two.
 - **Whoever does that must solve memory first.** Speed was the easy part here. A backend in WebAssembly needs to know when an array is dropped, or it
@@ -377,7 +377,7 @@ seventeen thousand cases to see. The version is 1.8.0; a later one may well answ
 - [numpy-ts](https://github.com/dupontcyborg/numpy-ts) by Nicolas Dupont, MIT, version 1.8.0 from npm: `src/common/storage.ts` (the memory and its strides),
   `src/common/ndarray-core.ts` (`astype`), `src/common/ops/linalg.ts` (the product), `src/common/wasm/` (when a loop goes to WebAssembly).
 - [`FinalizationRegistry`](https://github.com/mdn/content/blob/main/files/en-us/web/javascript/reference/global_objects/finalizationregistry/index.md) on MDN: how a program is told that an object was collected, and MDN's advice to avoid it where possible.
-- NumPy's values: nimarray's referee, `reference/values/`, written by NumPy at the pin.
+- NumPy's values: narry's referee, `reference/values/`, written by NumPy at the pin.
 - In this devlog: [Array libraries in JavaScript](../array-libraries-in-javascript/), [Proofs that run](../proofs-that-run/), and the page [Backends](../../backends/).
 """
 

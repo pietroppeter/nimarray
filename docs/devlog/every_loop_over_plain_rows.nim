@@ -3,14 +3,14 @@
 import std/[strutils, strformat, json, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/what_does_a_plus_b_times_c_cost/chart
 
 nbInit
 nb.usePost()
 nb.builtWith("docs/decisions/0061-one-check-for-a-walk-and-a-mask-for-take.md", "The record this post proposes.")
 nb.builtWith("tests/test_pieces.nim", "The test that counts pieces of memory.")
-nb.builtWith("src/nimarray/compat/handing.nim", "How a result is handed on without a copy in a browser.")
+nb.builtWith("src/narry/compat/handing.nim", "How a result is handed on without a copy in a browser.")
 
 let root = docsDir.parentDir
 let measured = parseFile(docsDir / "devlog" / "data" / "every_loop_over_plain_rows" / "measured.json")
@@ -87,26 +87,26 @@ A walk over an array is regular: it starts somewhere and steps by fixed amounts,
 will touch are known before it moves. They are compared with the length of the row, once:
 """
 
-nbText: source("src/nimarray/backends/cpu/buffers.nim", "proc checkWalk", "const uncounted")
+nbText: source("src/narry/backends/cpu/buffers.nim", "proc checkWalk", "const uncounted")
 
 nbText: """
 Then the loop runs with nothing in the way. A loop is written once, as a template that takes the body:
 """
 
-nbText: source("src/nimarray/backends/cpu/buffers.nim", "template runsBy", "template pairs")
+nbText: source("src/narry/backends/cpu/buffers.nim", "template runsBy", "template pairs")
 
 nbText: """
 For a body as short as a comparison, C gains a lot when it knows that the items follow each other: it then takes 2, 4 or
 16 of them with one instruction. So there the loop is written four times, and the steps pick one:
 """
 
-nbText: source("src/nimarray/backends/cpu/buffers.nim", "template quickPairs", "proc bufferLen")
+nbText: source("src/narry/backends/cpu/buffers.nim", "template quickPairs", "proc bufferLen")
 
 nbText: """
 And this is all that is left of a comparison:
 """
 
-nbText: source("src/nimarray/backends/cpu/comparisons.nim", "proc floatComparison", "proc signedComparison")
+nbText: source("src/narry/backends/cpu/comparisons.nim", "proc floatComparison", "proc signedComparison")
 
 nbText: table("a million items, ns an item", million, [("`a < b`", "a < b"), ("`a < b` on bytes", "bytes <"),
   ("`abs(a)`", "abs"), ("`sqrt(a)`", "sqrt"), ("`floor(a)`", "floor"), ("`a // b`", "a // b"), ("`where(m, a, b)`", "where"), ("bits of `int64`", "int64 and"),
@@ -163,7 +163,7 @@ nbText: """
 The backend counts the trues, then writes their places down. The second loop has no `if`:
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "proc truesOf", "proc numbersOf")
+nbText: source("src/narry/backends/cpu.nim", "proc truesOf", "proc numbersOf")
 
 nbText: """
 Every place is written, and `at` moves only when it was a true, so the next one goes over a false. An `if`
@@ -174,8 +174,8 @@ The same request then rewrote four functions that read their numbers out of the 
 whole: sort, compare each item with the one before, keep where they differ.
 """
 
-nbText: source("src/nimarray/functions.nim", "proc firsts", "proc uniqueValues")
-nbText: source("src/nimarray/functions.nim", "  let ordered = sort(reshape(x, @[-1]))", "type Grouped")
+nbText: source("src/narry/functions.nim", "proc firsts", "proc uniqueValues")
+nbText: source("src/narry/functions.nim", "  let ordered = sort(reshape(x, @[-1]))", "type Grouped")
 
 nbText: table("a million items, ns an item", million, [("`a[mask]`", "a[mask]"), ("`w[mask] += 1`", "w[mask] += 1"), ("`w[mask] = 0`", "w[mask] = 0"),
   ("`nonzero(mask)`", "nonzero"), ("`a[places]`", "a[places]"), ("`takeAlongAxis`", "takeAlongAxis"), ("`sort`", "sort"), ("`argsort`", "argsort"),
@@ -210,7 +210,7 @@ array](../the-price-of-a-small-array/) counted pieces of memory: a new array is 
 item and then a reshape to drop the axis, with four copies of the shape between them. It is now one request, `pick`, and asks for five.
 """
 
-nbText: source("src/nimarray/backends/cpu.nim", "  let left = a.shape.len - 1", "proc broadcastTo")
+nbText: source("src/narry/backends/cpu.nim", "  let left = a.shape.len - 1", "proc broadcastTo")
 
 nbText: table("one call, ns", 1, [("`a[1]`", "a[1]"), ("`a[1, 2]`", "a[1, 2]"), ("`a[_, 1]`", "a[_, 1]"), ("`row[1 .. 2]`", "row[1 .. 2]"),
   ("`a.T`", "a.T"), ("`row + row`", "row + row"), ("`row + 1.0`", "row + 1.0"), ("`sum(row)`", "sum(row)"), ("`item(a, [1, 2])`", "item(a, [1, 2])")])
@@ -240,7 +240,7 @@ passed the old ones. The same happens to every small object. One element of an a
 by each procedure it went through on its way out. A result is now handed on:
 """
 
-nbText: source("src/nimarray/compat/handing.nim", "when defined(js)", "zzz")
+nbText: source("src/narry/compat/handing.nim", "when defined(js)", "zzz")
 
 nbText: """
 One more thing is about how a browser stores numbers. An array of small whole numbers is kept one way, and one of
@@ -316,7 +316,7 @@ with zeros on Nimony. The page [Nim 2 and Nimony](../../two-compilers/) has the 
 
 nbNote("""
 [Decision 0061](../../decisions/#0061-one-check-for-a-whole-walk-and-a-mask-where-positions-go) says it: one check for a whole walk instead of one for each
-index, in every build; new memory that is not zeros; masks that go to the backend. And two new names in `import nimarray`: `pick(a, axis, at)`, which is `a[at]`, and
+index, in every build; new memory that is not zeros; masks that go to the backend. And two new names in `import narry`: `pick(a, axis, at)`, which is `a[at]`, and
 `takeWhere(a, mask, axis)`, which NumPy calls `compress`. Would you keep the names?
 
 **Pietro's answer**, 25 December 2026: keep both public. They help where the axis is a variable, and can still change before the first release.
@@ -341,12 +341,12 @@ nbText: """
 ## What was checked, and what was not
 
 - The library's tests pass on Nim 2, Nimony and JavaScript, with the backend from outside, and on Nimony with
-  `-d:nimarrayStop`. The referee's cases, the formulas, the 1720 chains of views and the 700 orders have NumPy's
+  `-d:narryStop`. The referee's cases, the formulas, the 1720 chains of views and the 700 orders have NumPy's
   answers as before, and no tolerance was widened.
 - `tests/test_reuse.nim`, the attempts to have an array overwritten, passes with `--mm:arc` too, with new cases for complex numbers.
 - Not checked: any compiler but gcc, any processor but one from Intel, a real browser (Node has the engine of Chrome).
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **Loops have one shape**, and the [file for agents](../../agents/) says how to write one: rows, one check, a body.
 - **A function whose answer depends on the numbers is written with a mask**, and runs on any backend.

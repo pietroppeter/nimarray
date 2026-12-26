@@ -1,4 +1,4 @@
 ## The formulas of `expressions.nim`, as they always run.
-import nimarray
-include nimarray/compat/canfail
+import narry
+include narry/compat/canfail
 include expressions

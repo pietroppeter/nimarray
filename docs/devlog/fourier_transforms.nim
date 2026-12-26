@@ -2,14 +2,14 @@
 ## kind: build
 import std/[strutils, strformat, json, os, math, algorithm]
 import nimib, tabelline, tabelline/nimib
-import nimarray
+import narry
 import ../blocks, ../site
 import data/fourier_transforms/pictures
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/fourier.nim", "the functions a user calls")
-nb.builtWith("src/nimarray/waves.nim", "the transforms, on rows of floats")
+nb.builtWith("src/narry/fourier.nim", "the functions a user calls")
+nb.builtWith("src/narry/waves.nim", "the transforms, on rows of floats")
 nb.builtWith("tests/test_fourier.nim", "the test, on every backend")
 
 let here = docsDir / "devlog" / "data" / "fourier_transforms"
@@ -35,7 +35,7 @@ for f in walkFiles(docsDir.parentDir / "reference" / "values" / "*fft*_values.ni
 doAssert cases > 2000, $cases
 
 nbText: &"""
-nimarray has the standard's fourteen Fourier functions: `fft` and `rfft`, their ways back, the same along several axes, and what goes with them.
+narry has the standard's fourteen Fourier functions: `fft` and `rfft`, their ways back, the same along several axes, and what goes with them.
 
 - **They agree with NumPy** on {insertSep($cases, ',')} stored cases, on every backend, on Nim 2, on Nimony and on JavaScript. Every length is fast, a prime one too.
 - **They are as exact as NumPy's.** The farthest answer found is {short(worst("c", "c_real", "js", "js_real"))} roundings of its largest number from the true one; NumPy's is {short(worst("numpy", "numpy_real"))}.
@@ -104,7 +104,7 @@ nbCode:
 nbText: &"""
 Each half can be cut again, and so on down to single numbers. Cutting in four at a time needs fewer products still, so 1,024 numbers take {perPass(1024)} passes. A length that has threes and fives in it is cut in three and in five.
 Our passes are written the way T. G. Stockham arranged them: each reads one row and writes another, and the answer comes out in order, with no shuffling at the end. This is the pass that cuts in two, the smallest:
-""" & codeOf("src/nimarray/waves.nim", "two") & """
+""" & codeOf("src/narry/waves.nim", "two") & """
 
 `x` is read and `y` written; the real and the imaginary parts are rows of their own, so the loop is on floats. The loop over `q` does the same arithmetic on numbers that stand side by side, so a C compiler does several at a time.
 
@@ -132,9 +132,9 @@ the chirp is quicker, in C and in a browser. We timed both ways for lengths arou
 """
 
 nbFold "The pass that cuts in four, and the one for any odd number":
-  nbText: codeOf("src/nimarray/waves.nim", "four", "odd")
+  nbText: codeOf("src/narry/waves.nim", "four", "odd")
 nbFold "The chirp":
-  nbText: codeOf("src/nimarray/waves.nim", "aroundFor")
+  nbText: codeOf("src/narry/waves.nim", "aroundFor")
 
 nbText: &"""
 ## Many signals at once
@@ -158,10 +158,10 @@ To know whether 8 is fair, both were compared with the definition itself, summed
 var dots: seq[Distances]
 for r in far:
   if r["n"].getInt <= 256: dots.add (r["n"].getInt, r["numpy"].getFloat, r["c"].getFloat)
-nbSvg distancePicture(dots, 8.0), &"**How far from the exact answer**, for complex signals of 1 to 256 numbers, in roundings of the largest number. The middle one is {short(middle(\"numpy\"))} for NumPy and {short(middle(\"c\"))} for nimarray."
+nbSvg distancePicture(dots, 8.0), &"**How far from the exact answer**, for complex signals of 1 to 256 numbers, in roundings of the largest number. The middle one is {short(middle(\"numpy\"))} for NumPy and {short(middle(\"c\"))} for narry."
 
 nbHowMade """
-`accuracy.py` makes a random signal for each length, sums the definition in numbers of 80 bits (`longdouble` on an Intel processor, 2,000 times finer than a float), runs NumPy and nimarray on the same signal, and writes the largest distance of each answer to `accuracy.json`. The heart of it:
+`accuracy.py` makes a random signal for each length, sums the definition in numbers of 80 bits (`longdouble` on an Intel processor, 2,000 times finer than a float), runs NumPy and narry on the same signal, and writes the largest distance of each answer to `accuracy.json`. The heart of it:
 
 ```python
 turns = 2 * PI * np.arange(n, dtype=np.longdouble) / n
@@ -202,7 +202,7 @@ let timedTable = tabella(timed):
 nbTable timedTable
 
 nbText: &"""
-With clang in place of gcc the times are close to these (`speed.json` has them). Where nimarray is behind, and why:
+With clang in place of gcc the times are close to these (`speed.json` has them). Where narry is behind, and why:
 
 - **Many signals along the rows** is the widest gap. Of its {short(ns("pieces", "whole"))} ns a number, {short(ns("pieces", "out") + ns("pieces", "in"))} go to copying the numbers out of the backend and the answer back in, the price of one code for every backend. The transforms themselves take
   {short(ns("pieces", "transforms"))}, still more than all of NumPy's {short(ns("numpy", "many-fft-125x512"))}. It is not wider registers: NumPy's file holds no instruction for the wide ones, so it works on two floats at a time, as ours does. A likely reason is the number of passes: 512 takes ours five, and a pass
@@ -243,7 +243,7 @@ Not checked: an ARM processor, `float32` beyond NumPy's cases, and signals longe
 """, nkDone, "What was checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - The fourteen rows of the `fft` extension say done on the [coverage map](../../coverage/), and the [user guide](../../guide/#fourier-transforms) has a section on them.
 - The transforms are outside the backends, as the decompositions are, so a backend from outside has them without a line. One that has its own, on a GPU say, would need a request; there is none until such a backend asks.

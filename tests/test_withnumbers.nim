@@ -3,9 +3,9 @@
 ## number as an array, and takes the dtype the number takes beside an operator. The values are the
 ## referee's business (tests/test_referee.nim).
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc same(a, b: Array): bool {.canFail.} =
   ## The same dtype, shape and numbers.

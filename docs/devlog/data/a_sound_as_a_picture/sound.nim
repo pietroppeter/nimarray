@@ -1,10 +1,10 @@
 ## A sound as a picture: the frames of a sound, a Fourier transform of all of them at once, the
-## strengths, and the way back to a sound. It is nimarray used as any program would use it;
+## strengths, and the way back to a sound. It is narry used as any program would use it;
 ## `fourier` is a toy, for lengths that are powers of two (the library's own is a later step).
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 # ------------------------------------------------------------------ three Fourier transforms
 # Each takes an array (signals, n) and transforms every signal, all in the same calls.

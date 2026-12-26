@@ -1,5 +1,5 @@
 ## The lowest point of a function, as `scipy.optimize.minimize(method="L-BFGS-B")` finds it, written
-## with nimarray (decisions 0067 and 0069). It takes SciPy's steps: the same first step, the same search along a
+## with narry (decisions 0067 and 0069). It takes SciPy's steps: the same first step, the same search along a
 ## direction, the same memory and the same rules to stop. It has no bounds, so the direction comes from the
 ## textbook's two loops, and there is no matrix. Options and results have SciPy's names.
 ##
@@ -12,7 +12,7 @@
 ##   fit.tell(value, slopes)
 ## echo fit.x, " after ", fit.nit, " steps: ", fit.why
 ## ```
-import nimarray
+import narry
 import search
 
 type

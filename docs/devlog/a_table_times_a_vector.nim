@@ -2,13 +2,13 @@
 ## kind: performance
 import std/[json, strformat, strutils]
 import nimib
-import nimarray, nimarray/draw
+import narry, narry/draw
 import ../blocks, ../benchmarks
 
 nbInit
 nb.usePost()
 nb.builtWith("docs/devlog/data/what_a_backend_brings/thin.py", "The products of a fit, timed from Python: from the post What a backend brings.")
-nb.builtWith("docs/devlog/data/what_a_backend_brings/same_path.py", "The fit of scikit-learn's, timed on NumPy and on nimarray: from the same post.")
+nb.builtWith("docs/devlog/data/what_a_backend_brings/same_path.py", "The fit of scikit-learn's, timed on NumPy and on narry: from the same post.")
 
 const here = docsDir / "devlog" / "data" / "a_table_times_a_vector"
 let
@@ -57,14 +57,14 @@ const all = ["X @ w", "X.T @ g", "F @ w", "F.T @ g", "g @ X", "X @ W, three colu
 nbNote(&"""
 - **A tall table on its side times a vector, `X.T ∙ g`, is {gain("float64", 100_000, 20, "X.T @ g", "gcc")} times faster**: {t("float64", 100_000, 20, "X.T @ g", "before_gcc")} ns for each multiplication before, {t("float64", 100_000, 20, "X.T @ g", "after_gcc")} now, and NumPy takes {t("float64", 100_000, 20, "X.T @ g", "numpy")}, on one thread, for 100,000 rows of 20.
 - **Not one bit of an answer changed.** Each sum still takes its products from the first to the last. What changed is which sums are worked on together.
-- **A fit of scikit-learn's on nimarray takes {ms(fit(fitAfter, "nimarray_ms"))} ms where it took {ms(fit(fitBefore, "nimarray_ms"))}**, at 100,000 rows; on NumPy, through the same path, it takes {ms(fit(fitAfter, "numpy_same_path_ms"))}.
+- **A fit of scikit-learn's on narry takes {ms(fit(fitAfter, "narry_ms"))} ms where it took {ms(fit(fitBefore, "narry_ms"))}**, at 100,000 rows; on NumPy, through the same path, it takes {ms(fit(fitAfter, "numpy_same_path_ms"))}.
 - **There were two reasons, and they are different.** One loop walked the memory against the way it lies. The other could not be faster however the memory lay: a sum has to wait for itself.
 - **A browser gained too**: `X.T ∙ g` takes {t("float64", 100_000, 20, "X.T @ g", "after_js")} ns a multiplication in JavaScript where it took {t("float64", 100_000, 20, "X.T @ g", "before_js")}. There the new loops are for `float64` and for a right side of up to 16 columns: the site's benchmark showed what they cost beyond that.
 - **The wide product is another step**, the next one. This one is about products with a thin side.
 """, nkDone, "What we found")
 
 nbText: &"""
-The post [What a backend brings](../what-a-backend-brings/) ran scikit-learn's logistic regression on nimarray and asked why it was two to three times slower than on NumPy. The answer was one line of the fit:
+The post [What a backend brings](../what-a-backend-brings/) ran scikit-learn's logistic regression on narry and asked why it was two to three times slower than on NumPy. The answer was one line of the fit:
 a tall table, turned on its side, times a vector. This step is that line, and the ones near it.
 
 All times are nanoseconds for one multiplication and its addition, the best of many rounds, on one thread. The table has 100,000 rows of 20 numbers unless it says otherwise.
@@ -109,7 +109,7 @@ fast when the numbers follow each other, because it fetches them in lines of eig
 The additions do not have to be made in that order. Only *each sum* has its order. So take a row of `X` as it lies in memory, 20 numbers side by side: they belong to 20 different sums, one each. Multiply them all by the `g` of
 that row and add each to its own sum. Then the next row. The memory is read once, front to back, and every sum has received its products in the right order, since row 0 came before row 1.
 
-""" & codeOf("src/nimarray/backends/cpu/product.nim", "add", "sumsTogether") & &"""
+""" & codeOf("src/narry/backends/cpu/product.nim", "add", "sumsTogether") & &"""
 
 The innermost loop is over `c`, the sums, and all it reads lies side by side: `x[i + c]`, `z[at + c]`. That is a loop a C compiler writes with the wide instructions of a processor, four numbers at a time or more. Four rows are
 taken in one walk, so that a sum is fetched and stored once for four products. And 1024 sums go together at most: a table may have a million columns, and its sums should stay near.
@@ -165,7 +165,7 @@ had the time anyway.
 """
 
 nbFold "The whole loop: sumsOfRows":
-  nbText codeOf("src/nimarray/backends/cpu/product.nim", "sumsOfRows")
+  nbText codeOf("src/narry/backends/cpu/product.nim", "sumsOfRows")
 
 nbText: &"""
 | table times a vector | before | after | NumPy |
@@ -194,7 +194,7 @@ next step.
 The table on its side times a few columns, `X.T ∙ G`, has the trouble of the first reason again. There the product is made the other way round. `(G.T ∙ X).T` is the same table of numbers: a product of two numbers is the same
 either way, and each sum takes its products in the same order. But now the small table is on the left and `X` is read row after row.
 
-""" & codeOf("src/nimarray/backends/cpu/product.nim", "turned") & &"""
+""" & codeOf("src/narry/backends/cpu/product.nim", "turned") & &"""
 
 | three columns on the right | before | after | NumPy |
 |---|---:|---:|---:|
@@ -203,7 +203,7 @@ either way, and each sum takes its products in the same order. But now the small
 
 One procedure chooses, for each product, by its shape and by how the left side lies in memory. `xr` is how far apart two rows of the left side are in memory, and `xc` two numbers of one row: 1 means side by side.
 
-""" & codeOf("src/nimarray/backends/cpu/product.nim", "fewColumns", "enoughRows", "rowsMultiplied") & """
+""" & codeOf("src/narry/backends/cpu/product.nim", "fewColumns", "enoughRows", "rowsMultiplied") & """
 """
 
 nbText: """
@@ -269,18 +269,18 @@ scikit-learn's `LogisticRegression` on 100,000 rows of 20, on one thread, with t
 
 | | before | after |
 |---|---:|---:|
-| the fit on nimarray | {ms(fit(fitBefore, "nimarray_ms"))} | {ms(fit(fitAfter, "nimarray_ms"))} |
+| the fit on narry | {ms(fit(fitBefore, "narry_ms"))} | {ms(fit(fitAfter, "narry_ms"))} |
 | of which in the products | {ms(inside(fitBefore, "matmul"))} | {ms(inside(fitAfter, "matmul"))} |
 | the fit on NumPy, through the same path | {ms(fit(fitBefore, "numpy_same_path_ms"))} | {ms(fit(fitAfter, "numpy_same_path_ms"))} |
 | the fit on NumPy, as scikit-learn runs it | {ms(fit(fitBefore, "numpy_compiled_ms"))} | {ms(fit(fitAfter, "numpy_compiled_ms"))} |
 
 The two lines of NumPy are the same program in both columns: they say how much the machine moved between the two runs. The products alone, called from Python, in milliseconds:
 
-| | nimarray before | nimarray after | NumPy |
+| | narry before | narry after | NumPy |
 |---|---:|---:|---:|
-| `X @ w` | {ms(product(fitBefore, "X @ w", "nimarray_ms"))} | {ms(product(fitAfter, "X @ w", "nimarray_ms"))} | {ms(product(fitAfter, "X @ w", "numpy_ms"))} |
-| `X.T @ g` | {ms(product(fitBefore, "X.T @ g", "nimarray_ms"))} | {ms(product(fitAfter, "X.T @ g", "nimarray_ms"))} | {ms(product(fitAfter, "X.T @ g", "numpy_ms"))} |
-| `X.T @ X` | {ms(product(fitBefore, "X.T @ X", "nimarray_ms"))} | {ms(product(fitAfter, "X.T @ X", "nimarray_ms"))} | {ms(product(fitAfter, "X.T @ X", "numpy_ms"))} |
+| `X @ w` | {ms(product(fitBefore, "X @ w", "narry_ms"))} | {ms(product(fitAfter, "X @ w", "narry_ms"))} | {ms(product(fitAfter, "X @ w", "numpy_ms"))} |
+| `X.T @ g` | {ms(product(fitBefore, "X.T @ g", "narry_ms"))} | {ms(product(fitAfter, "X.T @ g", "narry_ms"))} | {ms(product(fitAfter, "X.T @ g", "numpy_ms"))} |
+| `X.T @ X` | {ms(product(fitBefore, "X.T @ X", "narry_ms"))} | {ms(product(fitAfter, "X.T @ X", "narry_ms"))} | {ms(product(fitAfter, "X.T @ X", "numpy_ms"))} |
 
 What is left of the fit is no longer the products: the logarithms, `where`, and many small arrays made on the way.
 
@@ -315,9 +315,9 @@ The roadmap has two steps about products. This one, *A table on its side, times 
 They meet at the line that `fewColumns` draws. Left of it the loops of this post work; right of it, today's loop for tables, which the wide product replaces from some size up. The wide product was going to leave thin products
 alone, and can: they are done.
 
-## What this changes for nimarray
+## What this changes for narry
 
-- **Four loops for a product where there was one**, in `src/nimarray/backends/cpu/product.nim`, and one procedure that chooses. The Arraymancer backend sends its thin and small products to the same procedure, and gains with it.
+- **Four loops for a product where there was one**, in `src/narry/backends/cpu/product.nim`, and one procedure that chooses. The Arraymancer backend sends its thin and small products to the same procedure, and gains with it.
 - **The tests have identities for thin products** at every size where a loop changes, and the step has a program that compares every bit before and after. The notes for agents say to run both after a change to a product.
 - **The page [Benchmark](../../benchmark/) has a new run.** Its one thin product, `matmul(s, x)`, a square table times a vector, moved with it.
 - **Decision 0096 was reserved for this step and is not used**: nothing here is a choice a user sees.

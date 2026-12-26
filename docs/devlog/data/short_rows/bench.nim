@@ -2,9 +2,9 @@
 ## dtype: a line per case, `name|nanoseconds a number`. Built twice by measure.sh, with the library before and after the
 ## step. `bench check` prints a digest of every answer instead, which must be the same both times.
 import timing        # the clock of the post *How array loops get fast*
-import nimarray
+import narry
 import std/[os, math]
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 let checking = paramCount() > 0 and paramStr(1) == "check"
 var kept = 0

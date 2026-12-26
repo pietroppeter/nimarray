@@ -1,9 +1,9 @@
-## devlog: 25 Dec 2026 C side.7 | A Mandelbrot set, broadcast | The most famous picture in mathematics from a row, a column and two lines of nimarray, without a loop over points. An explorer to tap, what it costs beside plain loops and NumPy, and what the library lacked.
+## devlog: 25 Dec 2026 C side.7 | A Mandelbrot set, broadcast | The most famous picture in mathematics from a row, a column and two lines of narry, without a loop over points. An explorer to tap, what it costs beside plain loops and NumPy, and what the library lacked.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/a_mandelbrot_set_broadcast/[mandelbrot, picture, check]
 import data/what_does_a_plus_b_times_c_cost/chart
 
@@ -61,10 +61,10 @@ const
   middle = 300        # rows of the picture the text speaks of: 300 by 400 points
   operations = 12     # in one turn: 6 products, 4 sums and differences, a comparison, a count
 let
-  libraryC = at("C", middle, "nimarray")
+  libraryC = at("C", middle, "narry")
   loopsC = at("C", middle, "loops")
   loopsAllC = at("C", middle, "loops_all")
-  libraryJs = at(browser, middle, "nimarray")
+  libraryJs = at(browser, middle, "narry")
   loopsJs = at(browser, middle, "loops")
   numpyReals = at("NumPy", middle, "two_reals")
   numpyComplex = at("NumPy", middle, "one_complex")
@@ -79,7 +79,7 @@ let
   areas = measured["area"]["areas"]
 
 proc perOperation(rows: int): string =
-  formatFloat(at("C", rows, "nimarray") / float(50 * operations), ffDecimal, 1)
+  formatFloat(at("C", rows, "narry") / float(50 * operations), ffDecimal, 1)
 proc opNs(node: JsonNode; what: string): string = formatFloat(node[what].getFloat, ffDecimal, 1)
 
 let targetsTable = block:
@@ -97,7 +97,7 @@ let areaTable = block:
 nbText: """
 The roadmap asks for the Mandelbrot set "computed without a loop over pixels, as NumPy
 tutorials do it, and what it costs". It is a good test for a young library, because it is
-made of broadcasting, and because it wants two things nimarray does not have yet: complex
+made of broadcasting, and because it wants two things narry does not have yet: complex
 numbers, and a mask between the brackets.
 """
 
@@ -117,7 +117,7 @@ nbNote(&"""
 nbText: """
 ## Tap it
 
-Each frame of this picture is one turn of the computation, done by nimarray in your browser
+Each frame of this picture is one turn of the computation, done by narry in your browser
 on an array of 105 by 140 points. Purple points have not left yet. The others are grey,
 darker the longer they stayed.
 """
@@ -181,7 +181,7 @@ from the origin, it never comes back. So for each point we count the turns it st
 
 ## A row and a column
 
-nimarray has no complex dtype, so `z` is two arrays, `zr` and `zi`, and `c` is two arrays
+narry has no complex dtype, so `z` is two arrays, `zr` and `zi`, and `c` is two arrays
 too. But not two pictures. The part across is the same in every row, so it is **one row**.
 The part up is the same in every column, so it is **one column**:
 """
@@ -324,10 +324,10 @@ nbSvg(barChart(@[
   Bar(name: "loops that do all 50 turns", value: loopsAllC, colour: 1),
   Bar(name: "NumPy, one complex array", value: numpyComplex, colour: 0),
   Bar(name: "NumPy, two real arrays", value: numpyReals, colour: 0),
-  Bar(name: "nimarray, two real arrays", value: libraryC, colour: 2)],
+  Bar(name: "narry, two real arrays", value: libraryC, colour: 2)],
   "nanoseconds a point, 50 turns, on C",
-  "Bar chart: the Mandelbrot set by loops, by NumPy and by nimarray, in nanoseconds a point"),
-  &"**The same picture, five ways.** The two in the middle are {numpyName}. nimarray and *NumPy, two real arrays* do the same {operations} operations a turn.")
+  "Bar chart: the Mandelbrot set by loops, by NumPy and by narry, in nanoseconds a point"),
+  &"**The same picture, five ways.** The two in the middle are {numpyName}. narry and *NumPy, two real arrays* do the same {operations} operations a turn.")
 
 nbText: &"""
 The distance from the first bar to the last has two parts.
@@ -342,15 +342,15 @@ computed again in the second line, so that each line can be read alone.) The pos
 [What does `a + b * c` cost?](../what-does-a-plus-b-times-c-cost/) found this price on two
 operations. Here the size of the picture shows where it comes from:
 
-| points | loops that stop | nimarray | for each operation |
+| points | loops that stop | narry | for each operation |
 |---:|---:|---:|---:|
-| 9 × 12 | {ns(at("C", 9, "loops"))} | {ns(at("C", 9, "nimarray"))} | {perOperation(9)} |
-| 90 × 120 | {ns(at("C", 90, "loops"))} | {ns(at("C", 90, "nimarray"))} | {perOperation(90)} |
-| 300 × 400 | {ns(at("C", 300, "loops"))} | {ns(at("C", 300, "nimarray"))} | {perOperation(300)} |
-| 384 × 512 | {ns(at("C", 384, "loops"))} | {ns(at("C", 384, "nimarray"))} | {perOperation(384)} |
-| 750 × 1000 | {ns(at("C", 750, "loops"))} | {ns(at("C", 750, "nimarray"))} | {perOperation(750)} |
+| 9 × 12 | {ns(at("C", 9, "loops"))} | {ns(at("C", 9, "narry"))} | {perOperation(9)} |
+| 90 × 120 | {ns(at("C", 90, "loops"))} | {ns(at("C", 90, "narry"))} | {perOperation(90)} |
+| 300 × 400 | {ns(at("C", 300, "loops"))} | {ns(at("C", 300, "narry"))} | {perOperation(300)} |
+| 384 × 512 | {ns(at("C", 384, "loops"))} | {ns(at("C", 384, "narry"))} | {perOperation(384)} |
+| 750 × 1000 | {ns(at("C", 750, "loops"))} | {ns(at("C", 750, "narry"))} | {perOperation(750)} |
 
-The loops cost about the same at every size. An operation of nimarray costs {perOperation(90)} ns an item on
+The loops cost about the same at every size. An operation of narry costs {perOperation(90)} ns an item on
 ten thousand points and {perOperation(750)} on 750 thousand, though the arithmetic is the same.
 Ten thousand float64 are 86 KB, and a few such arrays fit in the processor's own memory;
 750 thousand are 6 MB each. That is a reading of the numbers and not a profile, and it
@@ -361,14 +361,14 @@ a column by broadcasting takes the same as adding a whole array ({opNs(op, "add_
 {opNs(op, "add_column")} against {opNs(op, "add")}): **broadcasting is free**. The slowest is the
 count, bools added to integers, at {opNs(op, "count")}: the bools are first turned into an array of int64.
 
-**In a browser** the loops are as fast as on C, and nimarray takes {times(libraryJs, loopsJs)} times as
+**In a browser** the loops are as fast as on C, and narry takes {times(libraryJs, loopsJs)} times as
 long: {ns(libraryJs)} ns a point against {ns(loopsJs)}. One product takes {opNs(opJs, "multiply")} ns an item and the count {opNs(opJs, "count")}. The explorer above has few points for this reason.
 
 ## Letting the points go
 
 The first of the two parts can be won back without a loop over points. Dan Goodman's idea,
 told in Nicolas Rougier's book, is to keep in the arrays only the points that have not left.
-In NumPy it is a mask between the brackets: `z = z[near]`. nimarray has no such thing yet,
+In NumPy it is a mask between the brackets: `z = z[near]`. narry has no such thing yet,
 but it has `nonzero`, which says where an array is true, and `take`, which picks items by
 their places:
 """
@@ -387,12 +387,12 @@ It wins only when there is much to skip. On 90 by 120 points, on C:
 
 | turns | all the points | only the living | loops that stop |
 |---:|---:|---:|---:|
-| 50 | {ns(more(50, "nimarray"))} | {ns(more(50, "living"))} | {ns(more(50, "loops"))} |
-| 200 | {ns(more(200, "nimarray"))} | {ns(more(200, "living"))} | {ns(more(200, "loops"))} |
-| 800 | {ns(more(800, "nimarray"))} | {ns(more(800, "living"))} | {ns(more(800, "loops"))} |
+| 50 | {ns(more(50, "narry"))} | {ns(more(50, "living"))} | {ns(more(50, "loops"))} |
+| 200 | {ns(more(200, "narry"))} | {ns(more(200, "living"))} | {ns(more(200, "loops"))} |
+| 800 | {ns(more(800, "narry"))} | {ns(more(800, "living"))} | {ns(more(800, "loops"))} |
 
 With 50 turns the bookkeeping costs more than it saves. NumPy gains from the same idea at
-once: {ns(numpyLiving)} ns against {ns(numpyComplex)}, on 300 by 400 points, where nimarray goes from
+once: {ns(numpyLiving)} ns against {ns(numpyComplex)}, on 300 by 400 points, where narry goes from
 {ns(libraryC)} to {ns(at("C", middle, "living"))}. One reason is in the measurements: `nonzero` takes {opNs(op, "nonzero")} ns an
 item, as much as eight products, because it reads the whole array out of its backend,
 and each turn calls it twice.
@@ -425,9 +425,9 @@ targets, as NumPy's do.
   of 256 by 512 points, which looked slow: a wider window shows more of the set, so its
   points need more turns. It was the picture, not the power of two.
 - Not checked: that memory is the reason an operation costs more on large pictures; how
-  much of the time in a browser is new arrays. nimarray was not timed on Nimony.
+  much of the time in a browser is new arrays. narry was not timed on Nimony.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`: a side quest uses the library as it is. What it found is filed in
 the [roadmap](../../roadmap/).

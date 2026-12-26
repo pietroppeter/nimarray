@@ -1,7 +1,7 @@
 ## Three tables whose eigenvalues are known, for the post *Eigenvalues that were lost*, and what `eigvals` answers. Run by the page with the library as it is;
 ## `before.txt` is what it printed with the library before the step (`git worktree add /tmp/before dfa0e36`, then `nim r --path:/tmp/before/src asked.nim`).
 import std/[strutils, math]
-import nimarray
+import narry
 
 proc fromRoots*(roots: seq[float]): Array {.raises: ArrayError.} =
   ## The table whose eigenvalues are the roots of a polynomial: minus its coefficients in the first row, ones under the diagonal.

@@ -1,5 +1,5 @@
 {
- "about": "Every function, method and constant of the Array API standard, and where nimarray stands on it. Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and `note` are written by hand and kept. Shown by docs/coverage.nim.",
+ "about": "Every function, method and constant of the Array API standard, and where narry stands on it. Written by tools/coverage.py from the standard's stubs; `status` (planned, started, done, left out) and `note` are written by hand and kept. Shown by docs/coverage.nim.",
  "standard": "2025.12",
  "source": "https://github.com/data-apis/array-api/tree/d016d578040d151707a5b7dd2ba1e55f48a8d511/src/array_api_stubs/_2025_12",
  "numpy": "2.5.5",
@@ -134,7 +134,7 @@
    "accuracy": "",
    "numpy": true,
    "status": "left out",
-   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import nimarray`, and the compiler finds the functions of an `Array` (decision 0063)."
+   "note": "How a Python program asks an array for the module of its library. A Nim program writes `import narry`, and the compiler finds the functions of an `Array` (decision 0063)."
   },
   {
    "name": "__bool__",

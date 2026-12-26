@@ -1,10 +1,10 @@
 ## Runs the three candidates on SciPy's questions and compares: the same bits, or how far.
 import std/[assertions, math]
-import nimarray
+import narry
 import roots, orbits, gamma, questions, expected
 import ../../../../tools/referee
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 when defined(nimony):
   import std/syncio

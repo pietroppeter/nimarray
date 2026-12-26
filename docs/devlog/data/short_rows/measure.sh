@@ -1,5 +1,5 @@
 #!/bin/sh
-# Takes the timings of the post *Short rows* and writes measured.json: bench.nim on nimarray at the commit below, the last one
+# Takes the timings of the post *Short rows* and writes measured.json: bench.nim on narry at the commit below, the last one
 # before the step, and on the src/ of this checkout, with gcc, with clang and in JavaScript (Node); the largest of each row in NumPy; and
 # what each request of a fit took (profile.nim of the post *Where a fit spends its time*). About seven minutes on a quiet
 # machine. It stops when an answer of the two versions differs. Run by hand: the page reads the file.
@@ -24,8 +24,8 @@ for which in before after; do     # outside the repository, whose nim.cfg puts i
   (cd "$work/$which" && nim c --cc:clang $flags --nimcache:clang -o:bench_clang bench.nim) &
   (cd "$work/$which" && nim js $flags -d:nodejs --nimcache:js -o:bench.js bench.nim) &
   wait
-  (cd "$work/$which" && nim c $flags -d:nimarrayBackends=watch --nimcache:profile -o:profile_c here/profile.nim) &
-  (cd "$work/$which" && nim js $flags -d:nodejs -d:nimarrayBackends=watch --nimcache:profilejs -o:profile.js here/profile.nim) &
+  (cd "$work/$which" && nim c $flags -d:narryBackends=watch --nimcache:profile -o:profile_c here/profile.nim) &
+  (cd "$work/$which" && nim js $flags -d:nodejs -d:narryBackends=watch --nimcache:profilejs -o:profile.js here/profile.nim) &
   wait
 done
 for program in ./bench_gcc ./bench_clang "node bench.js"; do

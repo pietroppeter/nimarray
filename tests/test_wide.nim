@@ -2,9 +2,9 @@
 ## floats that are not whole numbers, where the order of the additions shows. Only where the product can be wide
 ## (Nim 2 on C with gcc or clang, a processor of Intel's or AMD's) and is compiled with the program; elsewhere this
 ## file has nothing to run.
-import nimarray/backends/cpu/product
-when wideHere and not defined(nimarrayLibrary):
-  import nimarray
+import narry/backends/cpu/product
+when wideHere and not defined(narryLibrary):
+  import narry
 
   proc same(a, b: Array): bool = a.dtype == b.dtype and a.shape == b.shape and toBool(all(a == b))
 

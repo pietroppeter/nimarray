@@ -1,10 +1,14 @@
 # Changelog
 
-Every release of nimarray, newest first. A version is `MAJOR.MINOR.PATCH` and its tag is
+Every release of narry, newest first. A version is `MAJOR.MINOR.PATCH` and its tag is
 `vMAJOR.MINOR.PATCH`; how the numbers move is decision 0077 (*Versions and releases*, on the
 site's Decisions page).
 
 ## Unreleased
+
+**nimarray is now called narry** (decision 0113; the post *From nimarray to narry*). In a program, `nimarray` becomes `narry` wherever it is
+written: `import narry`, `import narry/draw`, the switches (`-d:narryStop`, `-d:narryBackends`, `-d:narryLibrary`, `-d:narryPlainProduct`), the module
+`narry_backends`, and in C `narry.h`, `narry_add` and `NARRY_ABI`. An old switch is not read any more, and nothing says so. Nothing else changed with the name. Releases up to 0.1.2 are nimarray's.
 
 What a user types first is shorter (decision 0094). A program written for 0.1 needs no edit, except where it is named here.
 
@@ -16,9 +20,9 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
   dtype cannot hold now fails, as one number did and as in NumPy 2: `asarray(@[1, 300], dtInt8)` was 1 and 44. For numbers that wrap around, `astype`.
 - **A product of two tables of floats takes a third of the time**, on Nim 2 with gcc or clang, on a processor of Intel's or AMD's: the product goes in blocks, with a
   kernel as wide as the processor's registers, chosen when the program runs (decision 0096; the post *A product as wide as the processor*, #233). Every bit of every answer is as
-  before, on every machine. `-d:nimarrayPlainProduct` builds a program without it. JavaScript, Nimony and a Mac keep the loop they had.
+  before, on every machine. `-d:narryPlainProduct` builds a program without it. JavaScript, Nimony and a Mac keep the loop they had.
 - **A table times a vector is up to twelve times faster**, and a table times a few columns about twice: the products a fit asks for. A tall table on its
-  side times a vector, `X.T ∙ g`, is level with NumPy's on one thread, and a fit of scikit-learn's on nimarray takes about half the time. In a browser
+  side times a vector, `X.T ∙ g`, is level with NumPy's on one thread, and a fit of scikit-learn's on narry takes about half the time. In a browser
   the same products of `float64` take about half the time. Every bit of every answer is as before (the post *A table times a vector*).
 - **The largest and the smallest of each short row** (`max(z, axis = 1)` with fewer than 32 numbers in a row) take a third of the time on C at ten numbers, and a ninth at two. In a browser `float32` and
   whole numbers no longer fall behind `float64`: a product of two `float32` tables takes an eighth of the time, a sum of an `int32` array a twentieth. Every bit of every answer is as before (the post *Short rows*, #277).
@@ -34,8 +38,8 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
 - **A diagonal is a view that can be written**: `diagonal(A) += 0.1` changes `A`, where NumPy's is read-only (decision 0095).
 - **A first release build in a third of the time.** The loops of the CPU backend are in nine files in place of one, which the C compiler takes several
   at a time (the post *What a first build costs*). They are as fast as before.
-- **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on
-  Nimony. C programs can use it too, with `nimarray.h`, also on memory that they already have (the page *Backends*; decision 0087).
+- **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:narryLibrary=<the file>` links it, on Nim and on
+  Nimony. C programs can use it too, with `narry.h`, also on memory that they already have (the page *Backends*; decision 0087).
 - **In a browser, reading an array out and picking with a mask copy less.** The numbers were copied once or twice more on the way.
 - **`solveTriangular(L, b)` and `choSolve(L, b)`**, which the standard does not have (decision 0111): a system whose table is a triangle, and one whose table's `cholesky` was kept. With 200 equations and one
   right side they take about a tenth and a sixth of the time of `solve`. They read the lower half unless `upper = true`.

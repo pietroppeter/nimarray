@@ -2,7 +2,7 @@
 ## - In both pairs, each drum has as many points as the other, and the same tones.
 ## - `carry` turns every movement of one drum into one of the other, checked in whole numbers, and loses none (its rank is full).
 ## - The lowest tone of the pair of 1992 beside the published value; hit where six triangles meet, the pair of 1994 moves alike.
-import nimarray
+import narry
 import drums, pairs, carry
 
 proc apart*(a, b: Array): float {.raises: ArrayError.} = toFloat(max(abs(a - b)))

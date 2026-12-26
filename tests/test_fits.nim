@@ -1,10 +1,10 @@
 ## scikit-learn's and SciPy's answers (reference/scikit_learn/ and reference/scipy/, written by
-## tools/fits.py) are read, and agree with themselves: nimarray draws the same data from the same
+## tools/fits.py) are read, and agree with themselves: narry draws the same data from the same
 ## seed, computes the same loss and slope at a given point, finds no slope at the lowest point, and
 ## the same probabilities from the same coefficients. Nothing is fitted here: tests/test_optimize.nim
 ## and tests/test_logistic_regression.nim do. The functions of examples/scipy/special.nim are compared with SciPy's.
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression
 import answers

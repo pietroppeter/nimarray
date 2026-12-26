@@ -1,8 +1,8 @@
 ## The valley to walk in of the post *How an optimiser stops*, compiled with `nim js` when the page is
-## built: walk.nim itself, on nimarray, in the browser. The page calls `firstPanel` too, for what is shown
+## built: walk.nim itself, on narry, in the browser. The page calls `firstPanel` too, for what is shown
 ## before the script runs.
 import std/strutils
-import nimarray
+import narry
 import walk, check, chart
 
 type Hiker* = object

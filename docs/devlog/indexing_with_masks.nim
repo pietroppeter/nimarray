@@ -3,7 +3,7 @@
 import std/[strutils, strformat, json, os, math]
 import nimib
 import ../blocks
-import nimarray except `[]`, `[]=`, toIndex, `…`, ellipsis
+import narry except `[]`, `[]=`, toIndex, `…`, ellipsis
 import data/indexing_with_masks/picks
 
 nbInit
@@ -13,7 +13,7 @@ nb.builtWith("docs/decisions/0048-an-array-between-the-brackets.md", "The record
 # ------------------------------------------------------------------------------------- the data
 # usage.json        what scikit-learn and SciPy write (usage.py)
 # surface.json      how each library spells it, typed by hand from sources
-# formulas.json     the formulas in NumPy (formulas.py); formulas_try.nim has them in nimarray
+# formulas.json     the formulas in NumPy (formulas.py); formulas_try.nim has them in narry
 # formulas_try.txt  what formulas_try.nim printed, on the three targets
 # rules.txt         NumPy's answers where its rules surprise (rules.py)
 let here = docsDir / "devlog" / "data" / "indexing_with_masks"
@@ -53,7 +53,7 @@ let blocks2 = both("functions", "ix_(...)")
 let dotsFirst = both("ellipsis", "first, `a[..., 0]`")
 let dotsLast = both("ellipsis", "last, `a[0, ...]`")
 
-# the formulas: NumPy's text, nimarray's text, and what the try-out answered
+# the formulas: NumPy's text, narry's text, and what the try-out answered
 type Formula = object
   name, title, source, link, numpy, nim: string
   asked: int       # how many times the numbers were needed before the answer
@@ -97,13 +97,13 @@ func code(text: string): string =
 nbText: &"""
 ## What we found
 
-`a[a < 0] = 0` is one of the first things a NumPy user types, and nimarray cannot run it yet.
+`a[a < 0] = 0` is one of the first things a NumPy user types, and narry cannot run it yet.
 The step that builds it has to choose a spelling, and has to say what happens on a backend
 that only records what it is asked. This post reads how others chose, counts what real code
 writes, and ends with a recommendation.
 
 - **Everyone spells a mask the same way**: the array of bools goes between the brackets. NumPy,
-  the standard, Arraymancer, Julia, R and MLX agree, so nimarray has nothing to invent.
+  the standard, Arraymancer, Julia, R and MLX agree, so narry has nothing to invent.
 - **Reading and writing through a mask are two different problems.** `a[m] = 0` changes some
   numbers and no shape: it can be recorded, as `where(m, 0, a)`. `a[m]` alone gives an array
   whose length is the number of trues, which nobody knows before computing. MLX supports the
@@ -133,7 +133,7 @@ proposal 21 and from the standard).
 nbText: """
 ## Three things that can stand between the brackets
 
-So far nimarray's brackets take a number, a range, `_` for a whole axis and `newaxis`. All of
+So far narry's brackets take a number, a range, `_` for a whole axis and `newaxis`. All of
 them describe a regular pattern, so the answer can be a **view**: another way to walk the same
 numbers in memory. An array between the brackets has no regular pattern, so its answer is a
 **copy**. The examples on this page run on a try-out of about two hundred lines, written over
@@ -153,7 +153,7 @@ nbCode:
 
 nbText: """
 What tells a mask from a list of positions is the dtype of the array between the brackets:
-bools are a mask, integers are positions. nimarray reads the dtype when the program runs
+bools are a mask, integers are positions. narry reads the dtype when the program runs
 (decision 0011), so one spelling serves both, as in NumPy.
 
 ## How others write it
@@ -278,7 +278,7 @@ array of any number of axes. It is last {dotsLast} times, where it can be left o
 
 A backend can compute at once, as NumPy does, or write down what it is asked and compute
 later. The second kind is how a program is sent to a GPU, or made into one fast loop.
-nimarray has a toy of that kind, `bkTape`: each operation adds a line to a tape, with the
+narry has a toy of that kind, `bkTape`: each operation adds a line to a tape, with the
 dtype and **the shape** of its answer, and nothing runs until the numbers are read.
 
 `a[m]` breaks that: the shape is a count of trues, and the trues are not computed yet. What
@@ -305,7 +305,7 @@ The standard allows the first. It says a library that records "may choose to omi
 indexing", and has a question a program can ask, `capabilities()`, with one entry for
 masks and one for the other functions of this kind.
 
-**nimarray already does the third.** `nonzero`, `uniqueValues` and `repeat` have the same
+**narry already does the third.** `nonzero`, `uniqueValues` and `repeat` have the same
 problem, and they read the numbers out of the backend, count, and put the answer back. So the
 try-out does the same for a mask, and counts how often it had to:
 """
@@ -451,7 +451,7 @@ He said nothing against the other two. [Decision 0048](../../decisions/) is acce
 """, nkQuestion, "For Pietro: decision 0048")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 - **The step *An array between the brackets* has its plan**: the six points above, the formulas
   of this post to move into `formulas/`, and the update to get right first.

@@ -2,7 +2,7 @@
 ## loops of plain.nim, in nanoseconds a step, on 28 points and on 28,000; and `frame`, one drawing of
 ## the board. Prints JSON. Run by measure.sh, on C and in a browser.
 import std/strutils
-import nimarray
+import narry
 import learn, points, plain, board
 import ../what_does_a_plus_b_times_c_cost/timing
 
@@ -27,7 +27,7 @@ proc main() {.raises: ArrayError.} =
   let w = asarray(@[0.5, 3.0, 3.2])
   let frame = nsEach(1): drawn += belief(w, straight).len
   sure drawn > 0
-  echo "{\"target\": \"nimarray, " & targetName() & "\", \"rows\": [" & rows.join(", ") & "], \"frame\": " & $int(frame) & "}"
+  echo "{\"target\": \"narry, " & targetName() & "\", \"rows\": [" & rows.join(", ") & "], \"frame\": " & $int(frame) & "}"
 
 try: main()
 except ArrayError as e: echo e.msg

@@ -1,8 +1,8 @@
 #!/bin/sh
-# The experiments of the post *Is nimarray as fast as NumPy?*: one cause changed at a time, and the benchmark's own
+# The experiments of the post *Is narry as fast as NumPy?*: one cause changed at a time, and the benchmark's own
 # cases timed again at a million items. Writes reasons.json; run after tools/bench/run.py, which makes the Python.
 #   sh docs/devlog/data/as_fast_as_numpy/reasons.sh
-# Four builds of nimarray: `as it is`; `inline`, where one word lets the C compiler write the rounding to float32 into
+# Four builds of narry: `as it is`; `inline`, where one word lets the C compiler write the rounding to float32 into
 # the loops; `in a row`, which also writes the loop of sqrt, floor and the others for items that follow each other; and
 # `new processor`, the same built for processors with vectors of 256 bits. About three minutes.
 set -eu
@@ -14,11 +14,11 @@ for which in as_it_is inline in_a_row new_processor; do
   mkdir "$work/$which"
   cp -r "$root/src" "$root/tools/bench/bench.nim" "$here/masks.nim" "$work/$which/"
   if [ $which != as_it_is ]; then
-    sed -i 's/^proc single\*(x: float): float32 =/proc single*(x: float): float32 {.inline.} =/' "$work/$which/src/nimarray/compat/single.nim"
-    grep -q "float32 {.inline.} =" "$work/$which/src/nimarray/compat/single.nim"
+    sed -i 's/^proc single\*(x: float): float32 =/proc single*(x: float): float32 {.inline.} =/' "$work/$which/src/narry/compat/single.nim"
+    grep -q "float32 {.inline.} =" "$work/$which/src/narry/compat/single.nim"
   fi
   if [ $which = in_a_row ] || [ $which = new_processor ]; then
-    python3 - "$work/$which/src/nimarray/backends/cpu.nim" <<'END'
+    python3 - "$work/$which/src/narry/backends/cpu.nim" <<'END'
 import sys
 text = open(sys.argv[1]).read()
 at = text.index("    perFloatFunction(op):\n      pairs(")
@@ -48,7 +48,7 @@ def fastest(name, field):
         out[parts[1 if field == 3 else 0]] = min(out.get(parts[1 if field == 3 else 0], 1e30), float(parts[field]))
     return {k: float(f"{v:.4g}") for k, v in out.items()}
 out = {name.replace("_", " "): fastest(name, 3) for name in ["as_it_is", "inline", "in_a_row", "new_processor"]}
-out |= {"masks nimarray": fastest("masks_nim", 1), "masks numpy": fastest("masks_numpy", 1)}
+out |= {"masks narry": fastest("masks_nim", 1), "masks numpy": fastest("masks_numpy", 1)}
 print('{\n "about": "Written by reasons.sh: nanoseconds an item, the fastest of nine rounds; the product has a side of 100.",')
 print(",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n}")
 END

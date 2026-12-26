@@ -9,7 +9,7 @@
 ## and the epsilon of its dtype, so one limit, `allowed`, serves every table.
 ##
 ## The tables are in reference/decompositions/, written by tools/decompositions.py. Like the referee,
-## this compiles on the three targets and knows nothing of nimarray's arrays: a part is a `RefArray` and a name.
+## this compiles on the three targets and knows nothing of narry's arrays: a part is a `RefArray` and a name.
 ##
 ## `solve`, `inv`, `det` and `slogdet` have one right answer, but a table decides how many of its digits a program
 ## can get. `judge` puts a solution back, and counts what is left in roundings of the table and the solution; a determinant

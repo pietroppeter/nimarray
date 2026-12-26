@@ -1,7 +1,7 @@
 ## Tables that are hard for eigh, with NumPy's answers: written by tools/decompositions.py, do not edit.
 ## The text is in the referee's format (tools/referee.nim); tools/decompositions.nim judges an answer.
 const eighCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function eigh
 case no-rows

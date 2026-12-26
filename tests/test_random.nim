@@ -3,9 +3,9 @@
 ## generator is a reference, that every draw has the dtype, the shape and the backend it says,
 ## what fails, and that `shuffle` writes in place.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc sameInts(a, b: seq[int]): bool =
   result = a.len == b.len

@@ -3,7 +3,7 @@
 ## targets.sh runs it on Nim, on JavaScript and on Nimony; the post runs it when the page is built.
 when defined(nimony): import std/syncio
 import std/math
-import nimarray, nimarray/random
+import narry, narry/random
 import walk, expected
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

@@ -1,10 +1,10 @@
 # The same fit on one processor, four ways: NumPy as scikit-learn runs it (its loss is compiled code of scikit-learn's own),
-# NumPy sent through the path that every other array takes, and nimarray with each of two backends.
-# One thread, the best of nine. The package nimarray is the try-out of the post nimarray for Python, built from v0.1.2.
+# NumPy sent through the path that every other array takes, and narry with each of two backends.
+# One thread, the best of nine. The package narry is the try-out of the post narry for Python, built from v0.1.2.
 #   SCIPY_ARRAY_API=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=<try-out> python same_path.py cpu|arraymancer OUT.json
 import collections, json, sys, time
-import nimarray as xp
-import nimarray._ctypes_door as door
+import narry as xp
+import narry._ctypes_door as door
 import numpy as np
 import scipy
 import sklearn
@@ -30,9 +30,9 @@ def fit_ms(X, y, times=9):
 
 
 def by_function(X, y):
-    """Milliseconds inside nimarray, for each function the fit calls: the best of nine for each."""
+    """Milliseconds inside narry, for each function the fit calls: the best of nine for each."""
     best, counts, real = {}, None, door.call
-    import nimarray
+    import narry
     for _ in range(9):
         spent, calls = collections.Counter(), collections.Counter()
         def timed(name, *rest):
@@ -41,9 +41,9 @@ def by_function(X, y):
             spent[name] += (time.perf_counter() - start) * 1e3
             calls[name] += 1
             return answer
-        door.call = nimarray._door.call = timed
+        door.call = narry._door.call = timed
         LogisticRegression().fit(X, y)
-        door.call = nimarray._door.call = real
+        door.call = narry._door.call = real
         best = {k: min(best.get(k, 1e9), v) for k, v in spent.items()}
         counts = calls
     return [{"name": k, "ms": v, "calls": counts[k]} for k, v in sorted(best.items(), key=lambda e: -e[1])]
@@ -58,7 +58,7 @@ for rows in (1000, 10_000, 100_000):
     same, s = fit_ms(X, y)
     logistic._is_numpy_namespace = is_numpy
     ours, q = fit_ms(a, b)
-    result["fits"].append({"rows": rows, "features": 20, "numpy_compiled_ms": compiled, "numpy_same_path_ms": same, "nimarray_ms": ours,
+    result["fits"].append({"rows": rows, "features": 20, "numpy_compiled_ms": compiled, "numpy_same_path_ms": same, "narry_ms": ours,
                            "steps": [int(k.n_iter_[0]) for k in (m, s, q)],
                            "apart": float(np.abs(np.asarray(q.coef_) / m.coef_ - 1).max()),
                            "inside": by_function(a, b)})

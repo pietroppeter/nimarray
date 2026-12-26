@@ -1,4 +1,4 @@
-## A program without nimarray, to know what Nim and C bring by themselves.
+## A program without narry, to know what Nim and C bring by themselves.
 proc run() =
   var s = newSeq[float32](8)
   s[1] = 2

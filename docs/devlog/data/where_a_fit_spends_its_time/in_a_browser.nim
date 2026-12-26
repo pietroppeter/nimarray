@@ -1,4 +1,4 @@
-## What this step added to src/nimarray/plain.nim, for `float64` in JavaScript, as it was that day. (The post Short rows gave every dtype the same.)
+## What this step added to src/narry/plain.nim, for `float64` in JavaScript, as it was that day. (The post Short rows gave every dtype the same.)
 template plain*(op: static BinaryOp; a, b: float64): float64 =
   when op == bAdd: a + b
   elif op == bSubtract: a - b

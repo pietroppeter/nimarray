@@ -3,7 +3,7 @@
 ## there*. The bits are carried by the processor, and nobody promises that they are, so this
 ## prints what each target does; targets.sh runs it on the three.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 
 when defined(js):
   proc bits(x: float): uint64 =

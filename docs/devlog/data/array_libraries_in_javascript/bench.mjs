@@ -1,7 +1,7 @@
 // Times one library on one case: `node bench.mjs LIBRARY CASE SIZE [ROUNDS]`, and prints
 // `library | case | size | nanoseconds an item | a number that sums up the answer`.
 // The cases are a + b, a * b + c, exp(a), sum(a) on SIZE float64 items, and the product of
-// two tables with a side of SIZE. Every library gets the same numbers (bench_nimarray.nim
+// two tables with a side of SIZE. Every library gets the same numbers (bench_narry.nim
 // makes them the same way) and makes a new array for each answer. One process for each
 // library and case: in one process the engine's guesses about the first spoil the next.
 import { createRequire } from 'node:module';

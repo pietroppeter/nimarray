@@ -1,11 +1,11 @@
 ## Expressions that a loop could get wrong, for the post *A plugin that knows arrays*. measure.sh runs it
 ## without the plugin, with it asked for, and with it on by default (-d:counted): the three must print the
 ## same, but for the last line.
-import nimarray
+import narry
 import operands
-when defined(counted): from nimarray/onepass import joinedLoops, stepByStep
+when defined(counted): from narry/onepass import joinedLoops, stepByStep
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc noted(x: Array; name: string): Array =
   echo "  asked for ", name

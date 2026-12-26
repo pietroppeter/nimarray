@@ -3,7 +3,7 @@
 import std/[strutils, strformat, math]
 import nimib, tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import data/roots_that_fly/[roots, starts, expected, plane, check, app]
 
 nbInit
@@ -61,7 +61,7 @@ nbNote(&"""
 - **The roots of a polynomial can hang by a thread though they stand far apart.** The first two meet after a change of {meetsUp.by * 1e10:.1f} ten-billionths in a coefficient of 210.
 - **It is not the spacing.** The same twenty steps moved to lie around zero hold still: Wilkinson's change moves the farthest by {tenth(around)}, not {short(farFor(oneToTwenty), 1)}.
 - **It is not the numbers 1 to 20 either.** Kept in a symmetric table, a change moves none of them by more than itself.
-- **nimarray's `eigvals` fails here, silently.** Given the polynomial's table as it is, it answers 105 twice and eighteen zeros. A step that NumPy takes first, *balancing*, is missing. It is now a step of the
+- **narry's `eigvals` fails here, silently.** Given the polynomial's table as it is, it answers 105 twice and eighteen zeros. A step that NumPy takes first, *balancing*, is missing. It is now a step of the
   [roadmap](../../roadmap/).
 """, nkDone, "What was found")
 
@@ -141,7 +141,7 @@ nbMath("\\frac{dr}{dc} \\;=\\; -\\,\\frac{r^{19}}{\\prod_{s \\neq r} (r - s)}", 
 
 nbText: """
 The change adds c·x¹⁹ to the polynomial, which at the root 16 is c times 16¹⁹: a huge push. The steeper the curve is where it crosses zero, the less a push moves the crossing, and the steepness is the product of the distances to all the
-other roots. In nimarray all twenty at once are two lines, with every root minus every root in one table:
+other roots. In narry all twenty at once are two lines, with every root minus every root in one table:
 
 """ & codeOf("roots.nim", "speeds")
 
@@ -263,13 +263,13 @@ nbCode:
   echo checkRoots()
 
 nbText: &"""
-- The roots of the three polynomials were computed with 60 digits (`oracle.py`), after ten changes each, and nimarray's compared with them. On the circle the farthest is within {formatFloat(worst(circle), ffScientific, 1)}, around zero {formatFloat(worst(centred), ffScientific, 1)}. For 1 to 20 it is
+- The roots of the three polynomials were computed with 60 digits (`oracle.py`), after ten changes each, and narry's compared with them. On the circle the farthest is within {formatFloat(worst(circle), ffScientific, 1)}, around zero {formatFloat(worst(centred), ffScientific, 1)}. For 1 to 20 it is
   {short(worst(oneToTwenty))}, just where pairs meet, and {tenth(farthest(flying, expected()[2].roots))} at Wilkinson's change.
 - The change to the symmetric table never moved an eigenvalue farther than itself, for three sizes.
 - The same check passes on Nim, with `nim js` and on Nimony.
 - The toy `balanced` was tried on these tables only.
 
-## What this taught nimarray
+## What this taught narry
 
 1. **`eig` and `eigvals` need balancing.** This is the finding of the quest: a wrong answer without a word, where NumPy has the right one. It is a new step of the [roadmap](../../roadmap/), *Balance a table before its eigenvalues*, with what the
    sources say about doing it well.

@@ -4,7 +4,7 @@
 ## time it is used (found by the post *Game of Life on an array*). It stops at the first run
 ## over half a second. Run once by targets.sh, which writes tape.txt.
 import std/[monotimes, times]
-import nimarray
+import narry
 import mandelbrot
 
 proc main() {.raises: ArrayError.} =

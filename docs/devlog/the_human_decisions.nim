@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 X tool.6 | The human decisions | Agents write nimarray and one person decides: a short record of what he decided, in YAML, and a look back at every decision of phases 0 and 1.
+## devlog: 24 Dec 2026 X tool.6 | The human decisions | Agents write narry and one person decides: a short record of what he decided, in YAML, and a look back at every decision of phases 0 and 1.
 ## kind: tooling
 import std/[algorithm, os, strformat, strutils]
 import nimib
@@ -47,7 +47,7 @@ let starts = all.count(kind = dkStart)
 nbText: &"""
 ## The findings
 
-nimarray is written by coding agents, and one person, Pietro, decides. He asked for a record of
+narry is written by coding agents, and one person, Pietro, decides. He asked for a record of
 what he decides: very short, with a little context, apart from the
 [decision records](../../decisions/), which the agents mostly write. This step made it, and
 went back over phases 0 and 1 to fill it. In about 22 hours there are **{all.len} decisions**.
@@ -136,7 +136,7 @@ From `toward` down, a line is there only when it has something to say.
 ### Read with yammy
 
 [yammy](https://github.com/pietroppeter/yammy) is Pietro's YAML library for Nim, and this is its first
-use in nimarray. You describe an entry as a Nim object, and yammy fills it:
+use in narry. You describe an entry as a Nim object, and yammy fills it:
 """
 
 nbCode:
@@ -379,7 +379,7 @@ note mentions, is missing. The reviews of pages are the likeliest gap.
 Whether an option had been recommended was checked in the records, the notes and some
 of the cards, not on every card. The times of decisions made in a thread are those of the notes. The classes were given by one reader, once.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - A living page, [Human decisions](../../human-decisions/), built from the YAML files.
 - `tools/humandecisions.nim` reads and checks them, and CI runs the check.
@@ -388,8 +388,8 @@ of the cards, not on every card. The times of decisions made in a thread are tho
 
 ## Sources
 
-- The record: [docs/data/human_decisions](https://github.com/pietroppeter/nimarray/tree/main/docs/data/human_decisions).
-- The [decision records](../../decisions/) of nimarray, 0001 to 0043.
+- The record: [docs/data/human_decisions](https://github.com/pietroppeter/narry/tree/main/docs/data/human_decisions).
+- The [decision records](../../decisions/) of narry, 0001 to 0043.
 - [yammy](https://github.com/pietroppeter/yammy), version 0.1.1.
 - The project's chat and the threads' notes, which are private: an entry's `source` is the end
   of a message's id, for those who can open it.

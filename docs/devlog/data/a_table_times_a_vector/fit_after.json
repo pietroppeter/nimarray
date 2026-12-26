@@ -9,7 +9,7 @@
    "features": 20,
    "numpy_compiled_ms": 3.3598459999666375,
    "numpy_same_path_ms": 3.490042000066751,
-   "nimarray_ms": 9.053114999915124,
+   "narry_ms": 9.053114999915124,
    "steps": [
     9,
     9,
@@ -189,7 +189,7 @@
    "features": 20,
    "numpy_compiled_ms": 6.398111999715184,
    "numpy_same_path_ms": 5.959965999863925,
-   "nimarray_ms": 12.070897000285186,
+   "narry_ms": 12.070897000285186,
    "steps": [
     6,
     6,
@@ -369,7 +369,7 @@
    "features": 20,
    "numpy_compiled_ms": 40.268362000006164,
    "numpy_same_path_ms": 38.07011499975488,
-   "nimarray_ms": 69.060380999872,
+   "narry_ms": 69.060380999872,
    "steps": [
     7,
     7,
@@ -545,22 +545,22 @@
    ]
   }
  ],
- "about": "LogisticRegression of scikit-learn on nimarray and on NumPy, one thread: the best of two runs of same_path.py.",
+ "about": "LogisticRegression of scikit-learn on narry and on NumPy, one thread: the best of two runs of same_path.py.",
  "products": [
   {
    "name": "X @ w",
    "numpy_ms": 0.6384100001923798,
-   "nimarray_ms": 0.81191699973715
+   "narry_ms": 0.81191699973715
   },
   {
    "name": "X.T @ g",
    "numpy_ms": 0.5864509998900758,
-   "nimarray_ms": 0.6382289998327906
+   "narry_ms": 0.6382289998327906
   },
   {
    "name": "X.T @ X",
    "numpy_ms": 2.910870000050636,
-   "nimarray_ms": 7.347718999881181
+   "narry_ms": 7.347718999881181
   }
  ]
 }

@@ -4,9 +4,9 @@
 ## block or in a stride shows here. Numbers with NaNs and zeros of both signs, and whole numbers at the ends
 ## of their range.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc sameFloat(a, b: float): bool = a == b or (a != a and b != b)
 

@@ -1,9 +1,9 @@
 ## An array between the brackets (decision 0048), beyond the values, which the referee compares
 ## with NumPy's: what is a copy, what is written, what is refused, and that no write is lost.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type Box = object
   a: Array

@@ -4,14 +4,14 @@ import std/[strutils, strformat, json, tables, os]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/difftest
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/kernels.nim", "Each operation on one number, whole, as it is today (the post quotes it as it was on 24 December 2026).")
-nb.builtWith("src/nimarray/compat/maths.nim", "The maths functions the three targets do not spell alike.")
-nb.builtWith("src/nimarray/operators.nim", "The operators: `^`, the words for bits, and the rest.")
+nb.builtWith("src/narry/kernels.nim", "Each operation on one number, whole, as it is today (the post quotes it as it was on 24 December 2026).")
+nb.builtWith("src/narry/compat/maths.nim", "The maths functions the three targets do not spell alike.")
+nb.builtWith("src/narry/operators.nim", "The operators: `^`, the words for bits, and the rest.")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: `build_elementwise` is this step's part.")
 nb.builtWith("tests/test_elementwise.nim", "The tests of this step beside the referee.")
 
@@ -46,7 +46,7 @@ for f, far in farthest:
   most = max(most, far)
 
 nbText: &"""
-The Array API standard has 67 functions that work item by item. nimarray had about half. This
+The Array API standard has 67 functions that work item by item. narry had about half. This
 step builds the others, for real numbers and for bools: a power, the inverse and hyperbolic
 functions, logarithms, signs, the bits of integers, and `/` between whole numbers. Only
 `conj`, `real` and `imag` are left, which wait for complex numbers.
@@ -61,7 +61,7 @@ functions, logarithms, signs, the bits of integers, and `/` between whole number
   the division that rounds down, its remainder, and the next float.
 - **NumPy does not agree with itself on {moving.len} of these functions**: on another processor, or with
   another C library, the last digits move by up to {most} units. The other {still.len} measured are the same
-  bits everywhere, and there nimarray must give the same bits too.
+  bits everywhere, and there narry must give the same bits too.
 - **{nCases} cases pass** for {nFunctions} functions, {nValues} values, on Nim, Nimony and JavaScript. The
   referee caught one real mistake on the way, in a number near 10 to the -292.
 
@@ -120,7 +120,7 @@ nbCode:
   echo "meant:   ", round(exp(-(d ^ 2)) * 1000) / 1000
 
 nbText: """
-The first line grows where it should fall. nimarray cannot change how Nim reads a line. It
+The first line grows where it should fall. narry cannot change how Nim reads a line. It
 could look at the program's text and refuse the first form, as JavaScript does. I left it as
 Nim has it, because a power of arrays then reads like a power of numbers, and wrote the trap
 in the three places a user looks: the Reference, the user guide and `llms.txt`, which is what
@@ -163,7 +163,7 @@ proc powerSigned*(a, b: int64; bits: int): int64 =
 into 8, 16, 32 or 64 bits.
 
 A negative exponent has no whole answer (2 to the -1 is a half). NumPy raises an error, and so
-does nimarray, which says what to write:
+does narry, which says what to write:
 """
 
 nbCode:
@@ -182,7 +182,7 @@ numbers, `or` those on in either, `xor` those on in exactly one, `not` turns eac
 `shl` and `shr` move the whole row left or right. Those are Nim's words for its own integers,
 so they are the words for arrays too:
 
-| Python | nimarray | The function |
+| Python | narry | The function |
 |---|---|---|
 | `a & b` | `a and b` | `bitwiseAnd(a, b)` |
 | `a \| b` | `a or b` | `bitwiseOr(a, b)` |
@@ -324,7 +324,7 @@ JavaScript: 1 to the power of a NaN is 1 in C and in NumPy, and NaN in a browser
 ## Where a function lives
 
 Most of the new functions are one line each in the maths library of C or of JavaScript. What
-nimarray adds is the way to them, in four places. Here is `sinh`, whole:
+narry adds is the way to them, in four places. Here is `sinh`, whole:
 
 ```nim
 # ops.nim: its name, and the dtypes it is for
@@ -360,7 +360,7 @@ proc operandDType*(op: BinaryOp; d: DType): DType =
 doAssert operandDType(bDivide, dtInt8) == dtFloat64 and operandDType(bDivide, dtFloat32) == dtFloat32
 
 nbText: &"""
-nimarray's values are NumPy's, to the bit, except where NumPy has more than one answer
+narry's values are NumPy's, to the bit, except where NumPy has more than one answer
 ([decision 0009](../../decisions/)). `sin` is an approximation, and NumPy picks a different
 one according to the processor it runs on. So before allowing a function to be a little off, I
 asked the same NumPy the same questions on four machines: with all of this processor's
@@ -410,7 +410,7 @@ and each is a few lines to change.
 """, nkQuestion, "For Pietro: three choices about how it feels")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Every elementwise function of the standard is there for real numbers and bools. The
   [Coverage map](../../coverage/) says which ones still wait for complex numbers.

@@ -3,11 +3,11 @@
 ## wrong number and no error, so each case here is an attempt to be overwritten: another name,
 ## a view, a field, an item of a seq, the other argument of the same call. The numbers have to be
 ## those of a library that always makes a new array, on the three targets.
-import nimarray, nimarray/compat/cpubackend, nimarray/ops
-import nimarray/compat/[owners, rows, wrapping]
+import narry, narry/compat/cpubackend, narry/ops
+import narry/compat/[owners, rows, wrapping]
 import std/assertions
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   Pair = object

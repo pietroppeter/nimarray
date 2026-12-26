@@ -3,10 +3,10 @@
 ## taken from the whole range of a dtype obey them to the last bit, since they wrap around, and
 ## so do floats and complex numbers that are small whole numbers. Floats that are not do not:
 ## what is their answer is the referee's question (`tests/test_referee.nim`).
-import nimarray, nimarray/compat/failing
+import narry, narry/compat/failing
 import std/assertions
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 
 proc draw(rng: RandomState; dtype: DType; shape: seq[int]; backend: Backend): Array {.canFail.} =

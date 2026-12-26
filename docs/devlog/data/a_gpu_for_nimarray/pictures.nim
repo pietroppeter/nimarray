@@ -16,7 +16,7 @@ proc curves*(run: JsonNode; names: openArray[string]): string =
       one.add text(left - 4, y(ms) + 3.5, "end", s)
     for (n, s) in [(10.0, "10"), (1000.0, "1K"), (100_000.0, "100K"), (10_000_000.0, "10M")]:
       one.add text(x(n), bottom + 15, "middle", s)
-    for (key, class, who) in [("gpu", "theirs", "GPU"), ("nimarray", "ours", "processor")]:
+    for (key, class, who) in [("gpu", "theirs", "GPU"), ("narry", "ours", "processor")]:
       var path, dots = ""
       for r in run["rows"]:
         if r["name"].getStr != name: continue
@@ -25,6 +25,6 @@ proc curves*(run: JsonNode; names: openArray[string]): string =
         dots.add &"""<circle class="{class}" cx="{px:.1f}" cy="{py:.1f}" r="3.5"><title>{who}, {r["items"].getInt} items: {r[key].getFloat} ms</title></circle>"""
       one.add &"""<path class="line {class}" d="{path}"/>{dots}"""
     panels.add &"""<g transform="translate({i * 180} 0)">{one}</g>"""
-  let legend = """<rect class="ours" x="0" y="4" width="7" height="7"/>""" & text(12, 11, "start", "nimarray, processor") &
+  let legend = """<rect class="ours" x="0" y="4" width="7" height="7"/>""" & text(12, 11, "start", "narry, processor") &
     """<circle class="theirs" cx="138" cy="7.5" r="3.5"/>""" & text(146, 11, "start", "the GPU") & text(348, 11, "end", "milliseconds")
   &"""<svg class="arr bench" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 212" width="350" height="212" role="img" aria-label="Time of two operations against the number of items, on a processor and on a GPU">{legend}{panels}</svg>"""

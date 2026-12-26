@@ -1,7 +1,7 @@
 ## The tones of the pair of 1992 on finer and finer grids, asked once (the finest has 3441 points, and takes most of a minute) and kept in fine.json.
 ##   nim r -d:release --path:src docs/devlog/data/two_drums_that_sound_the_same/fine.nim
 import std/[json, os]
-import nimarray
+import narry
 import drums, pairs, check
 
 var grids = newJArray()

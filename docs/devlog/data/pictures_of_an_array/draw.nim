@@ -1,13 +1,13 @@
 ## Drawings of a toy array, as SVG text. Since the step *A standard way to draw an array* the
-## drawing itself is the library's (`src/nimarray/draw.nim`, which was lifted from this file):
+## drawing itself is the library's (`src/narry/draw.nim`, which was lifted from this file):
 ## here a toy array is handed to it, so the figures of this post and the library's drawings
 ## cannot drift apart. What stays here is what only this post draws: the mosaic and the dog
 ## cut into piles. The same code draws the figures when the page is built and redraws them in
 ## the browser (explorer.nim). A drawing names no colour: its classes are styled in
 ## docs/theme.nim (`.arr`), from the tokens of the look.
 import toy
-import nimarray/values
-import nimarray/draw as lib
+import narry/values
+import narry/draw as lib
 
 const
   margin = 4

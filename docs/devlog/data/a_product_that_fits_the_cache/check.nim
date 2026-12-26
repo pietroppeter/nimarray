@@ -1,7 +1,7 @@
-## Every way of product.nim (and, for Nim 2 on C on an Intel or AMD processor, of lanes.nim) gives the bits of nimarray's
+## Every way of product.nim (and, for Nim 2 on C on an Intel or AMD processor, of lanes.nim) gives the bits of narry's
 ## `matmul`, on shapes that fill the tiles and the blocks and on shapes that do not. targets.sh runs it on the three targets.
 when defined(nimony): import std/syncio
-import nimarray, nimarray/random, nimarray/compat/rows
+import narry, narry/random, narry/compat/rows
 import product
 when not defined(js) and not defined(nimony) and defined(amd64): import lanes
 

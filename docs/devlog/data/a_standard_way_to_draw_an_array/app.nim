@@ -1,10 +1,10 @@
 ## The interactive figure of the post *A standard way to draw an array*, compiled with
-## `nim js` when the page is built. It is nimarray itself in the browser: a real `Array` on
+## `nim js` when the page is built. It is narry itself in the browser: a real `Array` on
 ## the CPU backend, the library's own functions on the buttons, and the library's `draw` for
 ## the picture. Nothing here knows how an array is drawn.
 import std/[dom, strutils]
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 
 type
   Choice = object
@@ -80,7 +80,7 @@ proc render(e: Explorer) =
     if e.history.len > 1 and not sharesMemory(a, e.history[^2]) and not note.startsWith("New memory"):
       note.add " This one had to copy: no strides can read the old memory in this shape."
     html.add "<p class=\"app-note\">" & note & "</p>"
-  else: html.add "<p class=\"app-note\">Twelve numbers in memory, read as one row. Press a button: each is a function of nimarray, run here, and the drawing is redrawn by the library.</p>"
+  else: html.add "<p class=\"app-note\">Twelve numbers in memory, read as one row. Press a button: each is a function of narry, run here, and the drawing is redrawn by the library.</p>"
   html.add "<p class=\"app-where\">" & (if e.sel >= 0: "The marked tile of the array is the marked tile of memory." else:
     "Tap a tile of the array to find it in memory.") & "</p>"
   html.add "<div class=\"app-buttons\">"
@@ -123,7 +123,7 @@ proc press(e: Explorer; target: Element) =
       e.calls.add chosen.label
       e.notes.add chosen.note
     except ArrayError as err:
-      e.notes[^1] = "nimarray refused: " & err.msg
+      e.notes[^1] = "narry refused: " & err.msg
     e.sel = -1
   elif cell.len > 0:
     let i = parseInt(cell)

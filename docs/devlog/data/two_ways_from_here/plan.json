@@ -85,7 +85,7 @@
   {
    "id": "scipy-function",
    "kind": "build",
-   "title": "A piece of SciPy, on nimarray",
+   "title": "A piece of SciPy, on narry",
    "needs": [
     "scipy-piece",
     "fits-reference"

@@ -6,7 +6,7 @@
 ## the hexadecimal of its bits with arithmetic that is exact, and two floats are compared the
 ## same way. The page *The referee* (docs/devlog/the_referee.nim) explains each piece.
 ##
-## It knows nothing of nimarray's arrays: a value here is a `RefArray`, a dtype, a shape and the
+## It knows nothing of narry's arrays: a value here is a `RefArray`, a dtype, a shape and the
 ## elements in a flat seq. A test turns the arguments of a case into arrays, calls the library,
 ## turns the answer back, and asks `compare`.
 
@@ -428,7 +428,7 @@ proc parseReference*(text: string): RefFile =
     if words.len == 0: continue
     let head = words[0]
     var good = words.len >= 2
-    if head == "nimarray-reference":
+    if head == "narry-reference":
       good = good and words[1] == "1"
     elif head == "numpy" and good:
       result.numpy = words[1]

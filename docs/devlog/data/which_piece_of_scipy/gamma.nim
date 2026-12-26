@@ -5,10 +5,10 @@
 ## `scipy.special` under them. Written twice: with arrays, and with a loop over plain numbers.
 ## Only for shapes from 1.1 to 20: SciPy has two more formulas and a table of 625 numbers for the rest.
 import std/math
-import nimarray
+import narry
 import roots
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 const
   lgA = @[8.11614167470508450300E-4, -5.95061904284301438324E-4, 7.93650340457716943945E-4,

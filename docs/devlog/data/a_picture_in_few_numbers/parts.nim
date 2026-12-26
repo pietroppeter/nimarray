@@ -1,5 +1,5 @@
 ## A picture as a sum of simple ones: the code of the post *A picture in few numbers*.
-import nimarray
+import narry
 
 type Parts* = object
   ## A picture taken apart. Part `k` is a column of numbers times a row of numbers.

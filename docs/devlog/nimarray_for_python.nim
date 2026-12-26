@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AA research.12 | nimarray for Python | scikit-learn fits a logistic regression on a Nim array today, and with Arraymancer behind it. How nimarray could be released for Python as well as for Nim, what it would allow, and whether to release early, or in parts.
+## devlog: 25 Dec 2026 AA research.12 | narry for Python | scikit-learn fits a logistic regression on a Nim array today, and with Arraymancer behind it. How narry could be released for Python as well as for Nim, what it would allow, and whether to release early, or in parts.
 ## kind: research
 import std/[json, math, sequtils, strformat, strutils]
 import nimib
@@ -51,32 +51,32 @@ var worst = 0.0
 for s in results["speed"]:
   for f in s["fits"]:
     worst = max(worst, f["apart"].getFloat)
-    doAssert f["steps_numpy"] == f["steps_nimarray"]
+    doAssert f["steps_numpy"] == f["steps_narry"]
 doAssert worst < 1e-12
 doAssert n(learn["borrowed"], "failed") == 0
-let slower = plain["fits"].mapIt(it["nimarray_ms"].getFloat / it["numpy_ms"].getFloat)
-proc call(s: JsonNode; name: string; items: int; who = "nimarray_us"): float =
+let slower = plain["fits"].mapIt(it["narry_ms"].getFloat / it["numpy_ms"].getFloat)
+proc call(s: JsonNode; name: string; items: int; who = "narry_us"): float =
   for c in s["calls"]:
     if c["call"].getStr == name and c["items"].getInt == items: return c[who].getFloat
   doAssert false, name
 
 nbText: &"""
-Pietro's idea of this morning: when nimarray is released it should be a Nim package, of course, and also a **Python** one. He named
+Pietro's idea of this morning: when narry is released it should be a Nim package, of course, and also a **Python** one. He named
 two ways to do it, `uv add nimlang` and what nimaki does, and asked what it would allow: "for example we could have sklearn with an
 arraymancer backend??". Then he asked whether we should have released parts of the library already. This post tries the first question
 for real and answers the second. Nothing was published.
 
 ## What we found
 
-- **It works today.** scikit-learn 1.10 fits a logistic regression on nimarray's arrays, with no change to scikit-learn: the same
+- **It works today.** scikit-learn 1.10 fits a logistic regression on narry's arrays, with no change to scikit-learn: the same
   steps as with NumPy, and coefficients that agree to 12 digits.
-- **With Arraymancer behind it, too.** A nimarray built with Arraymancer's matrix product as a backend is used by
+- **With Arraymancer behind it, too.** A narry built with Arraymancer's matrix product as a backend is used by
   scikit-learn in the same way. So the answer to the question is yes.
 - **Of scikit-learn's own tests for other libraries' arrays, {n(learn["plain"], "passed")} of {tried} pass.** All {n(learn["plain"], "failed")} that fail ask for
   linear algebra, which is phase 4. With NumPy's linear algebra lent to it, all {tried} pass.
 - **The two ways are better together.** nimaki's way decides what is in the package (a C library, called from Python), and nimlang can build that same library for
   Linux, macOS and Windows from one Linux machine. That combination was tried and it builds.
-- **An early release: yes, for Nim, and now.** nimarray already installs with `nimble`. **Separate packages for its parts: no.** The parts
+- **An early release: yes, for Nim, and now.** narry already installs with `nimble`. **Separate packages for its parts: no.** The parts
   can be imported alone already, and splitting them has a cost at every release.
 
 ## What a Python package of a Nim library is
@@ -93,12 +93,12 @@ A library is compiled for one system and one processor, so there is a wheel for 
 
 nbMermaid("""
 flowchart TD
-  P["scikit-learn"] --> W["nimarray, the Python layer: the names of the standard"]
+  P["scikit-learn"] --> W["narry, the Python layer: the names of the standard"]
   W -->|ctypes| C["A C library: capi.nim"]
   W -->|nimpy| N["A Python module: nimpy_door.nim"]
   C --> D["One function that calls the others by name: door.nim"]
   N --> D
-  D --> A["nimarray"]
+  D --> A["narry"]
   A --> B1["cpu"]
   A --> B2["Arraymancer's product"]
 """, "**What was built for this post.** Two doors side by side, so that they could be compared. Everything under them is the same.")
@@ -114,7 +114,7 @@ one: a `{{.exportpy.}}` after a procedure and Python can import it. The builder 
 
 ### One function for the whole library
 
-A door for an array library is usually long, because C has no generics: a sum of 32-bit floats and a sum of 64-bit floats are two functions. nimarray's is short, since
+A door for an array library is usually long, because C has no generics: a sum of 32-bit floats and a sum of 64-bit floats are two functions. narry's is short, since
 what an array holds and where it lives are values ([decisions 0011 and 0015](../../decisions/)). There is one type to hand over. One function takes a name, some arrays, and the
 other arguments as JSON:
 
@@ -134,7 +134,7 @@ block:
     t.add "| Python " & p["python"].getStr & " | " & p["ctypes"].getStr & " | " & p["nimpy"].getStr & " |\n"
   t.add &"| `x + x`, 10 numbers | {time(call(plain, \"x + x\", 10))} µs | {time(call(viaNimpy, \"x + x\", 10))} µs |\n"
   t.add &"| `sum(x, axis=0)`, 10 numbers | {time(call(plain, \"sum(x, axis=0)\", 10))} µs | {time(call(viaNimpy, \"sum(x, axis=0)\", 10))} µs |\n"
-  t.add "| An error of nimarray's arrives as | `ValueError` | `nimpy.ValueError`, which `except ValueError` does not catch |\n"
+  t.add "| An error of narry's arrives as | `ValueError` | `nimpy.ValueError`, which `except ValueError` does not catch |\n"
   t.add "| Who else can use it | R, Julia, C: anything that calls C | Python |\n"
   nbText t
 
@@ -143,7 +143,7 @@ nimpy's calls are a little quicker. For NumPy the same sum of two arrays of ten 
 arrays, and neither matters for large ones.
 
 The **free-threaded** Python is the one without its global lock, where threads really run at once. nimpy knows by heart how Python lays out its
-objects in memory, and there the layout is another. The C library knows nothing about Python, so it loads. Four threads at once still crash it, most likely because nimarray counts who holds
+objects in memory, and there the layout is another. The C library knows nothing about Python, so it loads. Four threads at once still crash it, most likely because narry counts who holds
 an array without a lock. nimaki had the same problem and solved it by letting one call in at a time; the C library needs the same before a release.
 
 **We would ship the C library.** It is the door that keeps working when Python changes, and the one the roadmap wants anyway: the step *The backend behind a C ABI*.
@@ -173,7 +173,7 @@ Pietro expected that nimlang needs some updates. This is the list the try-out ma
 
 | What | Why | Until then |
 |---|---|---|
-| Nim 2.4, or a way to choose | It brings Nim {published["nimlang"]["nim"].getStr}, and nimarray promises 2.4. nimarray did compile and run on it, but nobody tests it there | works by luck |
+| Nim 2.4, or a way to choose | It brings Nim {published["nimlang"]["nim"].getStr}, and narry promises 2.4. narry did compile and run on it, but nobody tests it there | works by luck |
 | Flags for Nim in the hook | A library that Python calls needs `--mm:arc`, `-d:useMalloc` and `-d:noSignalHandler` | a `config.nims` beside the project |
 | A kind of target for a C library | It works by giving the C library as an *extension*: on Windows it is then called `.pyd`, as a Python module is | the Python layer looks for both names |
 | A cache for each system | Nim keeps one cache for a program's name. Three systems built at once wrote over each other's files, and all three failed | a `nimcache` of its own for each |
@@ -194,7 +194,7 @@ xp.sum(x)                      # then that library's sum
 
 There is no list of accepted libraries to be added to. An array that has the method, and gives a module with the standard's names, is in. In our Python layer the method is this:
 
-{piece("python/src/nimarray/__init__.py", "def __array_namespace__", "python")}
+{piece("python/src/narry/__init__.py", "def __array_namespace__", "python")}
 In Nim the same method was left out ([decision 0063](../../decisions/)), because there the compiler knows whose array it is. That stands. The record already said that a
 Python package would write the name in its Python layer, and this is the place.
 
@@ -218,9 +218,9 @@ Three referees, none of them ours.
 """
 
 block:
-  var t = "| Rows, 20 columns | NumPy | nimarray | |\n|--:|--:|--:|--:|\n"
+  var t = "| Rows, 20 columns | NumPy | narry | |\n|--:|--:|--:|--:|\n"
   for i, f in plain["fits"].getElems:
-    t.add &"| {f[\"rows\"].getInt.thousands} | {time(f[\"numpy_ms\"].getFloat)} ms | {time(f[\"nimarray_ms\"].getFloat)} ms | {formatFloat(slower[i], ffDecimal, 1)} times |\n"
+    t.add &"| {f[\"rows\"].getInt.thousands} | {time(f[\"numpy_ms\"].getFloat)} ms | {time(f[\"narry_ms\"].getFloat)} ms | {formatFloat(slower[i], ffDecimal, 1)} times |\n"
   nbText t
 
 let productsNames = ["diagonal", "trace", "outer"]
@@ -234,7 +234,7 @@ version that is good news.
 **scikit-learn's own check of an estimator.** It fits on NumPy's arrays and on the other library's, and compares. Of the {estimators.len} estimators we gave it, {passing.len} pass:
 {passing.mapIt("`" & it["estimator"].getStr.split("(")[0] & "`").deduplicate.join(", ")}. Each of the others stopped at a name of linear algebra.
 
-**scikit-learn's own tests.** Those that run once for every array library installed were run on nimarray alone: {n(learn["plain"], "passed")} pass, {n(learn["plain"], "failed")} fail, and
+**scikit-learn's own tests.** Those that run once for every array library installed were run on narry alone: {n(learn["plain"], "passed")} pass, {n(learn["plain"], "failed")} fail, and
 {n(learn["plain"], "skipped")} are skipped. This is what the failures ask for:
 """
 
@@ -247,7 +247,7 @@ nbText: &"""
 It is a shopping list for phase 4, from the customer. `svd` comes first, as [the plan for that phase](../two-ways-from-here/) expected from reading the code. `diagonal`, `trace` and `outer` are
 a few lines each, and {inProducts} tests wait for them.
 
-To see what hides behind those {n(learn["plain"], "failed")}, we lent nimarray the missing functions from NumPy: numbers out, NumPy's `svd`, numbers back. Then **all {tried} pass**. So
+To see what hides behind those {n(learn["plain"], "failed")}, we lent narry the missing functions from NumPy: numbers out, NumPy's `svd`, numbers back. Then **all {tried} pass**. So
 scikit-learn's tests find nothing else wrong, and the loan is a real option for a first Python release: whoever has scikit-learn has NumPy.
 
 **The standard's own suite**, [array-api-tests](https://github.com/data-apis/array-api-tests), makes up arrays and checks what the standard says of each function. {n(standard, "passed").thousands} tests pass and
@@ -266,7 +266,7 @@ block:
   nbText t
 
 nbText: &"""
-The special cases are places like infinity divided with `//`, where NumPy gives one answer and the standard asks for another, and nimarray follows NumPy
+The special cases are places like infinity divided with `//`, where NumPy gives one answer and the standard asks for another, and narry follows NumPy
 ([decision 0004](../../decisions/)). We ran the same tests on NumPy to be sure: {n(standard, "special_in_numpy_too")} of ours fail there too. The other {standard["special_ours"].len}
 are ours to look at: the sign of a NaN, and `tanh` and `acosh` of complex numbers with a NaN or an infinity in them. They are written into the step that builds the package.
 """
@@ -275,7 +275,7 @@ nbNote &"""
 Nine of scikit-learn's tests failed for a reason that took a while to see. SciPy has a function that asks whether an array comes from a library called MArray, and it looks for the
 letters `marray` in the name of the module. They are there: ni**marray**.
 
-The Python layer can give itself another name inside (`nim_array`), while people still write `import nimarray`. With that, {n(learn["borrowed"], "passed")} pass instead of
+The Python layer can give itself another name inside (`nim_array`), while people still write `import narry`. With that, {n(learn["borrowed"], "passed")} pass instead of
 {n(learn["name"], "passed")}. That is what we did. The clean fix is in SciPy, one line, and it is for Pietro to say whether he wants to tell them.
 """, nkWarning, "A clash of names"
 
@@ -285,24 +285,24 @@ nbText: &"""
 [Arraymancer](https://github.com/mratsim/Arraymancer) is the tensor library Nim has, with a fast matrix product written in Nim. There are two ways to put it under scikit-learn.
 
 **Wrap Arraymancer itself.** Its `Tensor[T]` is generic, so the door needs a version of each function for every dtype. Its functions have names of their own, and many of the standard's are not there. It would mean writing
-most of nimarray again, in the wrapper.
+most of narry again, in the wrapper.
 
-**Put it behind nimarray.** A program can give nimarray a backend from outside ([decision 0037](../../decisions/)). nimarray keeps the names, the rules and the dtypes, and asks the backend for the work. This is what
-nimarray is for, so this is what we tried. The new backend passes one request to Arraymancer, the matrix product, and leaves the rest to ours:
+**Put it behind narry.** A program can give narry a backend from outside ([decision 0037](../../decisions/)). narry keeps the names, the rules and the dtypes, and asks the backend for the work. This is what
+narry is for, so this is what we tried. The new backend passes one request to Arraymancer, the matrix product, and leaves the rest to ours:
 
 {piece("arraymancer_backend/mancer.nim", "proc matrixProduct", "nim")}
-In Python it is one line, `nimarray.set_backend("mancer")`, and scikit-learn fits on it, with the same coefficients.
+In Python it is one line, `narry.set_backend("mancer")`, and scikit-learn fits on it, with the same coefficients.
 """
 
 block:
-  var t = "| Matrix product | NumPy | nimarray | with Arraymancer |\n|---|--:|--:|--:|\n"
+  var t = "| Matrix product | NumPy | narry | with Arraymancer |\n|---|--:|--:|--:|\n"
   for i, p in plain["products"].getElems:
     let size = p["n"].getInt
-    t.add &"| {size} × {size} | {time(p[\"numpy_ms\"].getFloat)} ms | {time(p[\"nimarray_ms\"].getFloat)} ms | {time(mancer[\"products\"][i][\"nimarray_ms\"].getFloat)} ms |\n"
+    t.add &"| {size} × {size} | {time(p[\"numpy_ms\"].getFloat)} ms | {time(p[\"narry_ms\"].getFloat)} ms | {time(mancer[\"products\"][i][\"narry_ms\"].getFloat)} ms |\n"
   nbText t
 
 nbText: &"""
-The largest product is {formatFloat(plain["products"][2]["nimarray_ms"].getFloat / mancer["products"][2]["nimarray_ms"].getFloat, ffDecimal, 1)} times faster, even though the numbers are copied on the way in and on the
+The largest product is {formatFloat(plain["products"][2]["narry_ms"].getFloat / mancer["products"][2]["narry_ms"].getFloat, ffDecimal, 1)} times faster, even though the numbers are copied on the way in and on the
 way out. The **logistic regression is not** faster: it multiplies a matrix by a vector, and this small backend only passes on matrix by matrix. An estimator that would gain is one that multiplies large matrices, such as PCA or
 Ridge, and those wait for linear algebra.
 
@@ -316,7 +316,7 @@ The same door would serve any other backend: one on a GPU, or one that only reco
 
 ### What still costs
 
-**The numbers are copied** when an array crosses from NumPy to nimarray or back: {time(call(plain, "asarray, NumPy to nimarray", 1_000_000) / 1000)} ms for a million numbers. nimarray's public interface does not say where an array lies in memory. The step *The backend behind a C ABI* fixes that, and with it comes DLPack, the
+**The numbers are copied** when an array crosses from NumPy to narry or back: {time(call(plain, "asarray, NumPy to narry", 1_000_000) / 1000)} ms for a million numbers. narry's public interface does not say where an array lies in memory. The step *The backend behind a C ABI* fixes that, and with it comes DLPack, the
 standard's way to hand over an array without a copy. It is the one step that should come before the Python package.
 
 ## Should we have released parts already?
@@ -340,20 +340,20 @@ Some parts look as if they could live alone: the drawing of an array, NumPy's ra
 """
 
 block:
-  var t = "| Import only | Files of nimarray | Lines |\n|---|--:|--:|\n"
+  var t = "| Import only | Files of narry | Lines |\n|---|--:|--:|\n"
   for p in parts["parts"]:
     if p["module"].getStr in ["random.nim", "draw.nim"]:
-      t.add &"| `nimarray/{p[\"module\"].getStr.split('.')[0]}` | {n(p, \"files\")} | {n(p, \"lines\").thousands} |\n"
+      t.add &"| `narry/{p[\"module\"].getStr.split('.')[0]}` | {n(p, \"files\")} | {n(p, \"lines\").thousands} |\n"
   t.add &"| the drawing, cut free of `Array` | {n(parts[\"cut\"], \"files\")} | {n(parts[\"cut\"], \"lines\").thousands} |\n"
-  t.add &"| all of nimarray | {n(parts[\"all\"], \"files\")} | {n(parts[\"all\"], \"lines\").thousands} |\n"
+  t.add &"| all of narry | {n(parts[\"all\"], \"files\")} | {n(parts[\"all\"], \"lines\").thousands} |\n"
   nbText t
 
 nbText: &"""
 Each brings the backends, because each has a few procedures that take or give an `Array`. The cut is easy: we left out {n(parts["cut"], "left_out")} lines of the drawing, and what remained compiled alone and drew an array from its
-memory, shape and strides. But most of what it still needs are the files on dtypes, values and shapes, and nimarray needs those too. Two packages would need a third under them, and three versions
+memory, shape and strides. But most of what it still needs are the files on dtypes, values and shapes, and narry needs those too. Two packages would need a third under them, and three versions
 that must agree at every release. That is a high price for {n(parts["all"], "lines").thousands} lines.
 
-And nobody has to pay it. In Nim a program compiles only the modules it imports, so **a part is an import, not a package**: `import nimarray/random`, `import nimarray/draw`.
+And nobody has to pay it. In Nim a program compiles only the modules it imports, so **a part is an import, not a package**: `import narry/random`, `import narry/draw`.
 
 One by one:
 
@@ -367,7 +367,7 @@ One by one:
 1. **nimarray 0.1 for Nim, now**, as one package. While this post was being written Pietro asked for exactly that: a 0.1 with a Christmas post to
    announce it. The day is being planned with him.
 2. **Then the C ABI step**, brought forward from phase 5, because the Python package and the bridge to Arraymancer both wait for it.
-3. **nimarray 0.x for Python** after that: the C library as the door, nimlang as the builder once it has the first two updates, and a check on each system. It can come before phase 4 if it borrows NumPy's linear algebra and says so.
+3. **narry 0.x for Python** after that: the C library as the door, nimlang as the builder once it has the first two updates, and a check on each system. It can come before phase 4 if it borrows NumPy's linear algebra and says so.
 4. **No package for a part.** If we want something small in Python first, the drawing is the one.
 
 What a release must say on its first line: it is an experiment, it is slower than NumPy, and it is made to find out how much of this can be written in Nim.
@@ -380,7 +380,7 @@ nbNote """
 """, nkQuestion, "For Pietro"
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - [Decision 0073](../../decisions/#0073-the-python-package-is-a-c-library-called-with-ctypes-and-one-package), accepted by Pietro the same day for now: the Python package is a C library called with `ctypes`, one package, with the standard's names written in Python.
 - Two new steps on the [roadmap](../../roadmap/), in phase 6 until Pietro moves them: the 0.1 for Nim, and the Python package.

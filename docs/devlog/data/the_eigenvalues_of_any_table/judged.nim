@@ -1,5 +1,5 @@
 ## Every hard table of reference/decompositions/eig.nim through the library's eig, and what the judge says of each answer.
-import nimarray
+import narry
 import ../../../../tools/[referee, decompositions, conformance]
 
 type Judged* = object

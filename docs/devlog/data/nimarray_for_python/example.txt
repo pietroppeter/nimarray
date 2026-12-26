@@ -1,2 +1,2 @@
-<class 'nimarray.Array'> (1, 30)
+<class 'narry.Array'> (1, 30)
 steps 19 score 0.9877

@@ -1,10 +1,10 @@
-## Times nimarray itself on the walks of the post *Are smaller strides faster?*: the sum of a
+## Times narry itself on the walks of the post *Are smaller strides faster?*: the sum of a
 ## square array and of its transpose, the sum along each axis, `a + a`, `aT + aT` and
 ## `a + aT`, and Pauli Virtanen's two arrays of 20000 items. The transpose is a view: the
 ## same block, read with the strides swapped. Prints one line of JSON, nanoseconds per item.
 ## Run by measure.sh on C and in a browser, with `--path:` to src/.
 import std/[monotimes, times]
-import nimarray
+import narry
 
 const
   sides = [1000, 1024, 4000]

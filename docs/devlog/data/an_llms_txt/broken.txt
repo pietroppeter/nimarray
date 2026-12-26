@@ -1,7 +1,7 @@
 # What the check prints when the built files are broken on purpose: a link of llms.txt misspelled,
 # 90,000 characters appended to a module's Markdown, and the Roadmap's line removed from llms.txt.
 $ nim r tools/agentfiles.nim
-ERROR llms.txt: api/nimarray-dtipes.md (no api/nimarray-dtipes.md)
-ERROR api/nimarray-ops.md: 92850 characters, the limit is 80000 (split it)
+ERROR llms.txt: api/narry-dtipes.md (no api/narry-dtipes.md)
+ERROR api/narry-ops.md: 92850 characters, the limit is 80000 (split it)
 ERROR roadmap/index.html: the page is not in llms.txt (a living page adds its line to sitePages in docs/site.nim)
-22 files for agents, the longest api/nimarray-ops.md with 92850 characters (limit 80000), 30 pages, 3 problems
+22 files for agents, the longest api/narry-ops.md with 92850 characters (limit 80000), 30 pages, 3 problems

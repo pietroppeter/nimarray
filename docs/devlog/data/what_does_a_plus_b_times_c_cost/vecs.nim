@@ -3,7 +3,7 @@
 ## `std/deps/avoidtemps`. Each is a value: `x = y` copies the numbers, and `copies` counts
 ## those copies. The operators are written as the plugin's contract asks: `a + b` is a copy
 ## of `a` followed by `+=`. Two more carry the plugin and are not values: `Shared` is a
-## reference, as nimarray's `Array` is, and `Handle` is an object that holds a reference to
+## reference, as narry's `Array` is, and `Handle` is an object that holds a reference to
 ## its numbers. For both `x = y` copies nothing: they are here to show what the plugin does
 ## to a type that breaks its contract.
 type
@@ -65,7 +65,7 @@ proc `+=`*(a: var Shared; b: Shared) =
 proc `*=`*(a: var Shared; b: Shared) =
   for i in 0 ..< a.items.len: a.items[i] = a.items[i] * b.items[i]
 proc `+`*(a, b: Shared): Shared =
-  ## A new vector, as nimarray's `+` gives a new array: neither operand changes.
+  ## A new vector, as narry's `+` gives a new array: neither operand changes.
   result = Shared(items: a.items)
   result += b
 proc `*`*(a, b: Shared): Shared =

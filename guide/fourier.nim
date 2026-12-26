@@ -1,5 +1,5 @@
 ## The guide's examples on Fourier transforms: a signal as a sum of waves.
-import nimarray
+import narry
 
 let t = arange(200) / 200.0
 let sound = sin(2.0 * pi * 5.0 * t) + sin(2.0 * pi * 12.0 * t) / 3.0

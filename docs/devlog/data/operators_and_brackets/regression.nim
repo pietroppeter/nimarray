@@ -7,9 +7,9 @@
 ##   sh tools/nimonytest.sh docs/devlog/data/operators_and_brackets/regression.nim
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc predict(x, w, b: Array): Array {.canFail.} =
   ## the chance that each row is of the bigger kind

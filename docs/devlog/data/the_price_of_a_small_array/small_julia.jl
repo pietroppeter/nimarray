@@ -1,5 +1,5 @@
 # One addition of two small arrays in Julia, for the post *The price of a small array*: a
-# `Vector`, which lives on the heap as nimarray's array does, and a tuple, whose length is in
+# `Vector`, which lives on the heap as narry's array does, and a tuple, whose length is in
 # its type and which needs no memory of its own. Prints one line of JSON, nanoseconds for one
 # whole operation, the fastest of eleven rounds. Run by measure.py.
 const SIZES = (1, 2, 3, 4, 10, 30, 100, 300, 1000, 3000)

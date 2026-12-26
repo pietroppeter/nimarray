@@ -1,5 +1,5 @@
 ## The guide's examples on decompositions: a table as a product of simpler ones.
-import nimarray
+import narry
 
 template tidy(x: Array): Array = round(x * 1000.0) / 1000.0 + 0.0
 

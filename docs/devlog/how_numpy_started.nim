@@ -98,10 +98,10 @@ Oliphant's own book, his messages of 2005 and his letter of 2012.
   repository from the first of that work to version 1.0, {hisToOne} are his: {share} in a hundred.
   He has written what it cost him.
 - **He has also written what he would do differently**, six points, in 2012. Three of them
-  are about choices nimarray has made or is about to make.
+  are about choices narry has made or is about to make.
 - **The arrays that came after did not replace NumPy. They copied its interface** and put
   something else behind it: a GPU, a graph, a recording, many chunks. That is why a standard
-  became possible in 2020, and why nimarray follows one.
+  became possible in 2020, and why narry follows one.
 
 ## One array: Numeric
 
@@ -347,9 +347,9 @@ On {on("Oliphant steps down")} Oliphant [wrote to the NumPy list]({src("Oliphant
 that he was stepping down as its "head steward", "a term I prefer to BDF12 or anything
 else", and leaving the project to its community. In the same letter he answered a question
 Greg Wilson had asked him: what would you tell yourself five years ago? Six points. The
-right column is where nimarray stands on each today.
+right column is where narry stands on each today.
 
-| What he wrote in 2012 | In nimarray today |
+| What he wrote in 2012 | In narry today |
 |---|---|
 | "Do not promise to not break the ABI of NumPy". It was designed to take new data types, "but not without breaking the ABI". | There is no C interface yet: the step `c-abi` is planned. It now has to say what it promises. |
 | "Don't create array-scalars. Instead, make the data-type object a meta-type object whose instances are the items returned from NumPy arrays." | One element is a `Scalar`: one type, with its dtype as a value, not one type for each dtype ([decision 0022](../../decisions/)). |
@@ -360,7 +360,7 @@ right column is where nimarray stands on each today.
 
 To someone starting in 2012 he added one more, the one closest to this project: "Most of
 NumPy should be written in Python with Numba used as the compiler". That is, write the array
-in the language its users write, and let a compiler make it fast. nimarray is written in
+in the language its users write, and let a compiler make it fast. narry is written in
 Nim, and each function of the standard is written once, from a few requests to a backend.
 
 ## The arrays that came after
@@ -425,11 +425,11 @@ NumPy 1.0, had already given every Python object a way to share a block of memor
 shape and strides, so that arrays of different libraries could at least see each other's
 numbers.
 
-## What this taught nimarray
+## What this taught narry
 
 1. **A split is about what others built on, not about the array.** Numeric and numarray
    agreed on nearly every name. What kept them apart was the C interface under SciPy. For
-   nimarray the equivalent is the step `c-abi`, and Oliphant's first regret is about exactly
+   narry the equivalent is the step `c-abi`, and Oliphant's first regret is about exactly
    that interface. The step now says, on the [roadmap](../../roadmap/), that it must state
    what it promises about change, and carry a version number from its first day.
 2. **Measure at both sizes.** numarray was right for a million numbers and lost SciPy over
@@ -447,11 +447,11 @@ numbers.
    Pietro has open on operators (decision 0029, proposed) is the oldest one in the subject.
    Nothing to change: it is context for his answer.
 5. **Nobody can be the one array now, and we should not try.** The standard gave up on a
-   reference library in 2020. nimarray's choice to follow the standard, with NumPy as the
+   reference library in 2020. narry's choice to follow the standard, with NumPy as the
    referee for values and a closed set of backends behind one interface, is on the right
    side of that. Nothing to change.
-6. **One name.** Numeric had four, and its successor inherited the nickname. nimarray is
-   `nimarray` everywhere: the package, the import, the site.
+6. **One name.** Numeric had four, and its successor inherited the nickname. narry is
+   `narry` everywhere: the package, the import, the site.
 7. **For side quests**: a historical quest can still count. The commits and the dates of
    this post come from scripts kept in its folder. The page [Side quests](../../side-quests/)
    says so now, in guideline 6.
@@ -459,12 +459,12 @@ numbers.
 Three side quests this one proposes, added to the pool:
 
 - **The ufunc, from `ofunc` to today**: Hugunin's function object of {proposalYear}, with its
-  reduction, accumulation and outer product, beside the requests a nimarray backend answers
+  reduction, accumulation and outer product, beside the requests a narry backend answers
   (`apply`, `reduce`, `scan`). What did thirty years add?
 - **Missing values**: masked arrays (Paul Dubois's `MA`, in Numeric and numarray), NaN, and
   sentinels. Oliphant's fourth wish, and what each way costs.
 - **Sharing memory between libraries**: the buffer protocol of PEP 3118, then DLPack. What a
-  nimarray array would have to say about itself to be read by NumPy without a copy. The step
+  narry array would have to say about itself to be read by NumPy without a copy. The step
   `c-abi` needs the answer.
 
 ## Sources

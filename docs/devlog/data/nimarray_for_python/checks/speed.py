@@ -3,7 +3,7 @@
 #   python speed.py OUT [BACKEND]
 import json, os, sys, time
 os.environ["SCIPY_ARRAY_API"] = "1"
-import nimarray as xp
+import narry as xp
 import numpy as np
 import sklearn
 from sklearn.datasets import make_classification
@@ -32,18 +32,18 @@ for n in (100, 1000, 10_000, 100_000):
     a, b = xp.asarray(X), xp.asarray(y)
     numpy_us, m = best(lambda: LogisticRegression().fit(X, y))
     ours_us, q = best(lambda: LogisticRegression().fit(a, b))
-    out["fits"].append({"rows": n, "numpy_ms": numpy_us / 1e3, "nimarray_ms": ours_us / 1e3,
+    out["fits"].append({"rows": n, "numpy_ms": numpy_us / 1e3, "narry_ms": ours_us / 1e3,
                         "apart": float(np.abs(np.asarray(q.coef_) / m.coef_ - 1).max()),
-                        "steps_numpy": int(m.n_iter_[0]), "steps_nimarray": int(q.n_iter_[0])})
+                        "steps_numpy": int(m.n_iter_[0]), "steps_narry": int(q.n_iter_[0])})
 for n in (100, 300, 1000):
     A = np.random.default_rng(0).random((n, n)); a = xp.asarray(A)
-    out["products"].append({"n": n, "numpy_ms": best(lambda: A @ A)[0] / 1e3, "nimarray_ms": best(lambda: a @ a, 3)[0] / 1e3})
+    out["products"].append({"n": n, "numpy_ms": best(lambda: A @ A)[0] / 1e3, "narry_ms": best(lambda: a @ a, 3)[0] / 1e3})
 for n, calls in ((10, 5000), (1_000_000, 20)):
     A = np.ones(n); a = xp.asarray(A)
     for name, ours, numpys in (("x + x", lambda: a + a, lambda: A + A), ("exp(x)", lambda: xp.exp(a), lambda: np.exp(A)),
                                ("sum(x, axis=0)", lambda: xp.sum(a, axis=0), lambda: np.sum(A, axis=0)),
-                               ("asarray, NumPy to nimarray", lambda: xp.asarray(A), lambda: A.copy()),
-                               ("asarray, nimarray to NumPy", lambda: np.asarray(a), lambda: A.copy())):
-        out["calls"].append({"items": n, "call": name, "nimarray_us": best(ours, calls=calls)[0],
+                               ("asarray, NumPy to narry", lambda: xp.asarray(A), lambda: A.copy()),
+                               ("asarray, narry to NumPy", lambda: np.asarray(a), lambda: A.copy())):
+        out["calls"].append({"items": n, "call": name, "narry_us": best(ours, calls=calls)[0],
                              "numpy_us": best(numpys, calls=calls)[0]})
 json.dump(out, open(os.path.join(sys.argv[1], f"speed-{xp.way_in}-{backend}.json"), "w"))

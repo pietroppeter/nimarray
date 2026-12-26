@@ -1,4 +1,4 @@
-## What the page *Benchmark* times, written with nimarray: a line per case, `group | name | size | nanoseconds an
+## What the page *Benchmark* times, written with narry: a line per case, `group | name | size | nanoseconds an
 ## item | a number that sums up the answer`. `bench.py` has the same cases in NumPy, under the same names and on the
 ## same numbers (both draw them with `RandomState(1)`), and `run.py` compares the two answers and keeps the times.
 ##
@@ -6,9 +6,9 @@
 ##
 ## It compiles on Nim 2, on Nimony and with `nim js -d:nodejs`.
 import std/[monotimes, cmdline]
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 const roundNs = 10_000_000      ## the shortest round
 var kept {.threadvar.}: int     ## what uses the answers, so that no compiler leaves the work out

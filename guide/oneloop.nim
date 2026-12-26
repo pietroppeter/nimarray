@@ -1,7 +1,7 @@
 ## whole program
 ## A module that asks for one loop per formula. On Nim 2 and in a browser the line does nothing.
 import std/syncio
-import nimarray, nimarray/oneloop
+import narry, narry/oneloop
 oneLoop()
 
 proc bell(x, centre, width: Array): Array {.raises: ArrayError.} =

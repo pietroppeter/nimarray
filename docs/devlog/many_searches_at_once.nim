@@ -1,9 +1,9 @@
-## devlog: 25 Dec 2026 AB build.15 | Many searches at once | SciPy's root finder and its three siblings, written with nimarray. They solve a whole array of problems together, and give SciPy's answers to the last bit.
+## devlog: 25 Dec 2026 AB build.15 | Many searches at once | SciPy's root finder and its three siblings, written with narry. They solve a whole array of problems together, and give SciPy's answers to the last bit.
 ## kind: build
 import std/[strutils, strformat, os, json, math, tables]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import ../../examples/scipy/elementwise
 import data/many_searches_at_once/[shot, pictures]
 
@@ -56,8 +56,8 @@ for s in searches:
   quickest = min(quickest, ratio(s, 100_000, onJs, onC))
 
 nbNote(&"""
-- **SciPy's `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum` run on nimarray**, on Nim, on Nimony and in JavaScript. They are
-  one file, [`examples/scipy/elementwise.nim`](https://github.com/pietroppeter/nimarray/blob/main/examples/scipy/elementwise.nim), written with what any user has.
+- **SciPy's `find_root`, `find_minimum`, `bracket_root` and `bracket_minimum` run on narry**, on Nim, on Nimony and in JavaScript. They are
+  one file, [`examples/scipy/elementwise.nim`](https://github.com/pietroppeter/narry/blob/main/examples/scipy/elementwise.nim), written with what any user has.
 - **The answers are SciPy's bits.** {cases} cases, {nim.numbers} numbers: on Nim, compiled to C, not one bit differs. That includes why each search stopped and how often it asked.
 - **{ours} lines of code, where SciPy has {theirs}.** Part of that is checks of arguments that a typed language does not need. Part is that `where` says in one line what SciPy
   does with copies and masks.
@@ -225,7 +225,7 @@ when it is used twice. A loop doubles the count at every turn, and the count ove
 
 block:
   proc ms(x: float): string = (if x >= 10: $int(round(x)) elif x >= 1: formatFloat(x, ffDecimal, 1) else: formatFloat(x, ffDecimal, 2))
-  var t = "| Milliseconds | nimarray, C | SciPy | nimarray, JavaScript |\n| --- | ---: | ---: | ---: |\n"
+  var t = "| Milliseconds | narry, C | SciPy | narry, JavaScript |\n| --- | ---: | ---: | ---: |\n"
   for n in [1, 100, 100_000]:
     for s in searches:
       let key = s & " " & $n
@@ -234,7 +234,7 @@ block:
   nbText: t
 
 nbText: &"""
-For one problem or a hundred nimarray is faster, because SciPy pays for Python at every step. For 100,000 the loops decide: the two that find are level with SciPy, and the two that say where to start take up to {worst:.1f} times as long. JavaScript is timed
+For one problem or a hundred narry is faster, because SciPy pays for Python at every step. For 100,000 the loops decide: the two that find are level with SciPy, and the two that say where to start take up to {worst:.1f} times as long. JavaScript is timed
 only on the large ones, since its clock counts in milliseconds.
 
 We looked at where JavaScript spends its time, in `bracketRoot` with 100,000 problems. **Almost a fifth goes in copying lists of positions** that a procedure has just made, when a mask or an array of positions picks items (`truesOf` and `wholeNumbers` in the CPU
@@ -257,7 +257,7 @@ The first two are the ones a user of `examples/` meets on the first line. Both c
 
 **What is not the same as in SciPy.** `callback` answers true to stop, where Python raises `StopIteration`. `kwargs` has no meaning in Nim. And the tolerances are an object: `tolerances(xatol = 1e-3)`.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `examples/` has a program, where [decision 0067](../../decisions/) puts it, with its test in CI on the three targets.
 - The list for the end of the phase has two more lines: an argument that may be left out, and a number where a function wants an array.

@@ -1,4 +1,4 @@
-## Upstream debt, docs/upstream/index.html: what nimarray carries and another project could have,
+## Upstream debt, docs/upstream/index.html: what narry carries and another project could have,
 ## from docs/data/upstream.json. Kept up to date: a pull request that works around something, or
 ## copies a piece, adds its item (AGENTS.md, Writing for two compilers). The build fails when an
 ## item names a file or a finding that is not there, and when a file of src/ marked
@@ -8,7 +8,7 @@ import nimib
 import tabelline, tabelline/nimib
 import blocks
 
-const repoUrl = "https://github.com/pietroppeter/nimarray/blob/main/"
+const repoUrl = "https://github.com/pietroppeter/narry/blob/main/"
 let
   data = parseFile(docsDir / "data" / "upstream.json")
   findings = parseFile(docsDir / "data" / "two_compilers.json")["findings"]
@@ -48,11 +48,11 @@ for path in walkDirRec(root / "src"):
 
 nbInit
 nb.doc.filename = docsDir / "upstream" / "index.html"
-nb.usePage(section = "Upstream debt", cadence = "kept up to date", title = "Upstream debt · nimarray", homeHref = "../",
-           description = "What nimarray carries and another project could have: pieces to move, gaps and faults, and where each stands.")
+nb.usePage(section = "Upstream debt", cadence = "kept up to date", title = "Upstream debt · narry", homeHref = "../",
+           description = "What narry carries and another project could have: pieces to move, gaps and faults, and where each stands.")
 
 nbTitle "Upstream debt · kept up to date", "Upstream debt", """
-Some of what nimarray carries would be better somewhere else: a block that every nimib page could use, a
+Some of what narry carries would be better somewhere else: a block that every nimib page could use, a
 workaround for something a compiler lacks, a copy of a copy. This page lists it by the project it
 could go to, so that it can be paid back.
 """
@@ -62,7 +62,7 @@ nbToc
 nbText: &"""
 ## Where it stands
 
-{total} items, {ready} of them ready to send. The debt is ours: these projects owe us nothing, and nimarray
+{total} items, {ready} of them ready to send. The debt is ours: these projects owe us nothing, and narry
 stands on all of them.
 """
 
@@ -90,7 +90,7 @@ block:
   nbText: words
 
 nbNote("""
-Nothing is sent from here. nimarray opens no issue and no pull request on another project: what goes out, when and in
+Nothing is sent from here. narry opens no issue and no pull request on another project: what goes out, when and in
 whose words is Pietro's choice, one item at a time.
 """, nkInfo, "Who sends it")
 
@@ -126,7 +126,7 @@ nbText: """
 """
 if data["paid"].len == 0:
   nbText: """
-Nothing yet from nimarray. An item that has landed, and whose copy here is gone, moves to this list with its link.
+Nothing yet from narry. An item that has landed, and whose copy here is gone, moves to this list with its link.
 """
 else:
   var paid = ""

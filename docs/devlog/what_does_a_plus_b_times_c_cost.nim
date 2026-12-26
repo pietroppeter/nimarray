@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/what_does_a_plus_b_times_c_cost/chart
 
 nbInit
@@ -92,17 +92,17 @@ nbNote(&"""
   loops that write the sum over the temporary, instead of into a new array, take
   {ns(at("loops", "C", million, "two_loops_in_place"))} ns. Two loops on 1024 items at a time
   take {ns(at("loops", "C", million, "in_blocks"))}, what the one loop takes.
-- **nimarray is {times(libraryC, oneLoopC)} times the one loop** on a million items
+- **narry is {times(libraryC, oneLoopC)} times the one loop** on a million items
   ({ns(libraryC)} ns an item) and NumPy is at {ns(numpyC)}: NumPy has, since 2017, written
-  the sum over a temporary that nobody else holds. In a browser nimarray is
+  the sum over a temporary that nobody else holds. In a browser narry is
   {times(libraryJs, oneLoopJs)} times the one loop.
 - **On ten items the temporary is not the problem, the array is.** The whole expression takes
-  {whole("library", "C", ten, "expression")} ns in nimarray,
+  {whole("library", "C", ten, "expression")} ns in narry,
   {whole("library", "NumPy", ten, "expression")} in NumPy, {whole("loops", "C", ten, "one_loop")} by hand.
 - **Nimony's `avoidtemps` works as it says**, on a toy value type: `a * b + c - d` goes from
   {copies[2]["plain"].getInt} copies of a whole vector to {copies[2]["chained"].getInt}, and from
   {ns(chained(million, "plain_three"))} to {ns(chained(million, "chained_three"))} ns an item.
-  It does nothing for `a + b * c` as written, and **it cannot be put on nimarray's `Array`**:
+  It does nothing for `a + b * c` as written, and **it cannot be put on narry's `Array`**:
   it needs `x = a` to copy, and for an array `b = a` shares.
 """, nkDone, "What was found")
 
@@ -239,21 +239,21 @@ the ratios, and distrust a difference smaller than that.
 """
 
 nbText: &"""
-## nimarray, and NumPy
+## narry, and NumPy
 
-Now the library. The same expression, written with nimarray's operators on arrays of
+Now the library. The same expression, written with narry's operators on arrays of
 float64, and with NumPy at the pin:
 """
 
 nbSvg(barChart(@[
   Bar(name: "by hand: one loop", value: oneLoopC, colour: 1),
   Bar(name: "by hand: two loops, a temporary", value: twoLoopsC, colour: 0),
-  Bar(name: "nimarray: a + b * c", value: libraryC, colour: 2),
-  Bar(name: "nimarray: t = b * c, then t += a", value: at("library", "C", million, "in_place"), colour: 2),
+  Bar(name: "narry: a + b * c", value: libraryC, colour: 2),
+  Bar(name: "narry: t = b * c, then t += a", value: at("library", "C", million, "in_place"), colour: 2),
   Bar(name: "NumPy: a + b * c", value: numpyC, colour: 1)],
   "nanoseconds an item, a million float64, on C",
-  "Bar chart: a plus b times c in nimarray and NumPy beside the loops by hand, in nanoseconds an item"),
-  &"**The libraries, on C, a million items.** nimarray takes {ns(libraryC)} ns an item: {times(libraryC, twoLoopsC)} times the two loops by hand, {times(libraryC, oneLoopC)} times the one loop. NumPy takes {ns(numpyC)}.")
+  "Bar chart: a plus b times c in narry and NumPy beside the loops by hand, in nanoseconds an item"),
+  &"**The libraries, on C, a million items.** narry takes {ns(libraryC)} ns an item: {times(libraryC, twoLoopsC)} times the two loops by hand, {times(libraryC, oneLoopC)} times the one loop. NumPy takes {ns(numpyC)}.")
 
 nbText: &"""
 Three things to read in it.
@@ -265,10 +265,10 @@ for large arrays as less memory bandwidth is required". When `a + t` is asked fo
 an array that only the expression itself holds, the sum is written over `t`. It is the
 third bar of the first chart, done by the library without the user knowing. The longer
 `a * b + c - d` shows it better: {ns(at("library", "NumPy", million, "three_operations"))} ns
-an item in NumPy, {ns(at("library", "C", million, "three_operations"))} in nimarray, which
+an item in NumPy, {ns(at("library", "C", million, "three_operations"))} in narry, which
 makes three new arrays for it.
 
-**nimarray's own operations are a little slower than the loops by hand.** One operation,
+**narry's own operations are a little slower than the loops by hand.** One operation,
 `a + b`, takes {ns(at("library", "C", million, "one_operation"))} ns an item, and the
 expression takes more than two of them. The step *The reference CPU backend* already found
 that its loops are slower than loops by hand and left it to the step
@@ -276,7 +276,7 @@ that its loops are slower than loops by hand and left it to the step
 expression costs more than the first was not looked into here.
 
 **`+=` does not help yet.** Writing `t = b * c` and then `t += a` asks, in words, for the
-third bar of the first chart. In nimarray it is slower than the expression
+third bar of the first chart. In narry it is slower than the expression
 ({ns(at("library", "C", million, "in_place"))} ns), because `t += a` today computes `t + a`
 as a new array and then copies it over `t`. The step *Operators and brackets* said so and
 left it to *Faster loops*; this is its measurement.
@@ -292,11 +292,11 @@ items, in nanoseconds:
 |---|---:|---:|
 | by hand, one loop | {whole("loops", "C", ten, "one_loop")} | {whole("loops", browser, ten, "one_loop")} |
 | by hand, two loops | {whole("loops", "C", ten, "two_loops")} | {whole("loops", browser, ten, "two_loops")} |
-| nimarray, `a + b * c` | {whole("library", "C", ten, "expression")} | {whole("library", browser, ten, "expression")} |
-| nimarray, `a + b` alone | {whole("library", "C", ten, "one_operation")} | {whole("library", browser, ten, "one_operation")} |
+| narry, `a + b * c` | {whole("library", "C", ten, "expression")} | {whole("library", browser, ten, "expression")} |
+| narry, `a + b` alone | {whole("library", "C", ten, "one_operation")} | {whole("library", browser, ten, "one_operation")} |
 | NumPy, `a + b * c` | {whole("library", "NumPy", ten, "expression")} | |
 
-An operation of nimarray on ten items costs about
+An operation of narry on ten items costs about
 {ns((at("library", "C", ten, "expression") - at("library", "C", ten, "one_operation")) * 10.0)} ns
 on C whatever it computes: finding the dtypes, the shapes, the backend, and making an array,
 which is four pieces of memory. It is {times(at("library", "C", ten, "expression"), at("loops", "C", ten, "two_loops"))}
@@ -308,9 +308,9 @@ much else: the cost to bring down is the cost of one operation.
 
 ### In a browser
 
-On a million items in Chromium, nimarray's `a + b * c` takes {ns(libraryJs)} ns an item, the
+On a million items in Chromium, narry's `a + b * c` takes {ns(libraryJs)} ns an item, the
 two loops by hand {ns(twoLoopsJs)}, the one loop {ns(oneLoopJs)}. A profile of the
-expression in Node says where nimarray's time goes: about three fifths in the loop of the
+expression in Node says where narry's time goes: about three fifths in the loop of the
 operation itself and about one fifth in making the new arrays. So in a browser the first
 thing to fix is the loop, before the temporaries.
 
@@ -326,7 +326,7 @@ item in the browser, {ns(at("library", "C", million, "read_out"))} on C).
 ## Getting the loop back
 
 The roadmap asked what "recording the operations and running them together would save".
-nimarray has a backend that records: the tape. But the tape of today records the operations
+narry has a backend that records: the tape. But the tape of today records the operations
 and then runs them one by one on the CPU backend, each with its whole array, so it saves
 nothing, and it copies the numbers in and out on the way:
 {ns(at("library", "C", million, "tape"))} ns an item. It is a toy to keep the library
@@ -374,7 +374,7 @@ The blocks are the surprise. They need nothing from the compiler, they work for 
 expression that is only known when the program runs, and on a million items they cost what
 the loop by hand costs. Their price is on small arrays: on ten items the recorded expression
 takes {whole("fused", "C", ten, "recorded_in_blocks")} ns for the tree and its block,
-against {whole("fused", "C", ten, "by_hand")} by hand; still a quarter of what nimarray takes
+against {whole("fused", "C", ten, "by_hand")} by hand; still a quarter of what narry takes
 today. In the browser the blocks are less of a gain ({ns(at("fused", browser, million, "recorded_in_blocks"))}
 ns an item, against {ns(twoLoopsJs)} for the two loops by hand and {ns(at("fused", browser, million, "by_hand"))}
 for one loop): this toy reads its blocks through a reference at every item, which a
@@ -461,12 +461,12 @@ The plugin's description opens with its condition: it is for "value types with i
 arithmetic", and attaching it "is a promise by the type's author" that `x op y` means
 *copy `x`, then `op=` in place*. The first line it writes, `var e = a`, has to be a copy.
 
-For nimarray's `Array` it is not. `b = a` shares the numbers
+For narry's `Array` it is not. `b = a` shares the numbers
 ([decision 0014](../../decisions/)), and an `Array` is a reference
 ([decision 0023](../../decisions/)). To see what the plugin does with such a type, two
 more toys carry it: `Shared`, a reference, and `Handle`, an object that holds a reference to
 its numbers. In both, `x = y` copies nothing, and `+` and `*` make new numbers, as
-nimarray's do. Then `let e = b * c + a`, with `b` full of 2 before:
+narry's do. Then `let e = b * c + a`, with `b` full of 2 before:
 
 | the type | `e` | `b` afterwards |
 |---|---:|---:|
@@ -498,13 +498,13 @@ nbText: &"""
 - Only float64, one dimension, arrays that lie in memory in order, and two expressions.
   Nothing on views, on broadcasting or on mixed dtypes, where a joined loop is harder to
   write.
-- nimarray itself was not timed on Nimony, only the loops by hand and the toy vectors. Only
+- narry itself was not timed on Nimony, only the loops by hand and the toy vectors. Only
   Chromium was tried in the browser, and the profile was taken in Node.
-- Not diagnosed: why nimarray's expression costs more than twice one operation, and why the
+- Not diagnosed: why narry's expression costs more than twice one operation, and why the
   plugin leaves a type that is a reference alone.
 - The three toys are toys: no dtypes, no shapes, no failures.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in the library in this pull request: a thread is opening the set of
 backends, and this post only measures. What it found is added to the step

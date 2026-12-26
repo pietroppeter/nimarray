@@ -1,7 +1,7 @@
 ## The figures to press of the post *Two drums that sound the same*, as HTML: the page calls these when it is built, for what is
 ## shown before a press, and app.nim after every press.
 import std/[strutils, math]
-import nimarray
+import narry
 import drums, pairs, strike, picture, surface
 
 type

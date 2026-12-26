@@ -68,7 +68,7 @@ nbNote(&"""
   moments by slices by heights by places. The weather of the Earth is the same array, larger.
 - **A page has two directions, so a drawing has to spend the other axes on something else**:
   grids side by side, lines of grids, colour, time, a loudspeaker. One rule of
-  {part("../../../../src/nimarray/draw.nim", "proc drawGrid").splitLines.len} lines draws every figure of this post
+  {part("../../../../src/narry/draw.nim", "proc drawGrid").splitLines.len} lines draws every figure of this post
   (since the step [A standard way to draw an array](../a-standard-way-to-draw-an-array/), it is the library's).
 - **Choosing one step along an axis removes that axis**, and copies nothing. One frame of
   the clip is a picture. One row of the clip, kept through time, is a picture too, and a
@@ -478,7 +478,7 @@ The heart of it is where a tile goes:
 
 block:
   # the rule moved to the library with the step A standard way to draw an array
-  let lines = readFile(docsDir.parentDir / "src" / "nimarray" / "draw.nim").splitLines
+  let lines = readFile(docsDir.parentDir / "src" / "narry" / "draw.nim").splitLines
   var first = 0
   while not lines[first].contains("for jr in 0 ..< p.rs.len:"): inc first
   var last = first
@@ -534,7 +534,7 @@ nbCode:
   doAssert verdict.agree == verdict.chains
 
 nbText: &"""
-The toy and the scenes also run on the three targets nimarray is written for
+The toy and the scenes also run on the three targets narry is written for
 (`check.nim`, run by `targets.sh`):
 
 | target | what it printed |
@@ -544,7 +544,7 @@ The toy and the scenes also run on the three targets nimarray is written for
 What was not checked: the sound was heard through the browser's own audio on a desktop,
 not on a phone, and the drawings were looked at in one browser.
 
-## What this taught nimarray
+## What this taught narry
 
 1. **The drawing rule is ready for the library.** The step *A standard way to draw an
    array* on the [roadmap](../../roadmap/) was going to lift the drawings of *Pictures of an
@@ -561,7 +561,7 @@ not on a phone, and the drawings were looked at in one browser.
    `pixel[0] + pixel[1] + pixel[2]` with {answer("uint8_wrap.txt", "pixel[0] + pixel[1] + pixel[2]")}, not 290, because 290
    does not fit a byte, while `pixel.sum()` answers {answer("uint8_wrap.txt", "pixel.sum()")}, because `sum` moves to a
    wider type first (`uint8_wrap.py` asked). The grey picture of this post would be wrong
-   with the first. nimarray follows NumPy here (decision 0012), so the page that explains
+   with the first. narry follows NumPy here (decision 0012), so the page that explains
    dtypes should use this pixel as its example. Filed in the step `explainer`.
 4. **Names for the axes are what people ask for next.** With four axes, `pick(1, 5)` is
    hard to read and easy to get wrong, and this post got them right only because every
@@ -576,10 +576,10 @@ not on a phone, and the drawings were looked at in one browser.
 Three side quests this one proposes, added to the list as planned:
 
 - **Axes with names**: how xarray and others name their axes, what it cost them, and what
-  a thin layer of names over nimarray would look like.
+  a thin layer of names over narry would look like.
 - **A sound as a picture**: the tune of this post as a spectrogram, time by pitch, which
   needs the first piece of SciPy this project would port, a Fourier transform.
-- **A real photograph**: once the CPU backend is there, read a photograph into a nimarray
+- **A real photograph**: once the CPU backend is there, read a photograph into a narry
   array of bytes, and blur it, turn it grey and find its edges with what the library has.
 
 ## Sources
@@ -597,7 +597,7 @@ Three side quests this one proposes, added to the list as planned:
 - Wikipedia, [Hadley cell](https://en.wikipedia.org/wiki/Hadley_cell), for George Hadley's
   idea of 1735 and where the real cell ends. His paper was not read.
 - The ladybird, the leaf, the tune and the room were made for this post, by the code in
-  [`docs/devlog/data/why_many_dimensions/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/why_many_dimensions).
+  [`docs/devlog/data/why_many_dimensions/`](https://github.com/pietroppeter/narry/tree/main/docs/devlog/data/why_many_dimensions).
   The room with a heater and a window, as a way into the weather, was Pietro's idea. Its
   numbers come from a toy rule and were not compared with a real room.
 """

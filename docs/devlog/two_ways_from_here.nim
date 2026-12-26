@@ -99,10 +99,10 @@ So the order of the steps of linear algebra should change, whichever way we go. 
 
 block:
   proc ms(who, what: string): string = &"{regression[who][what].getFloat:.2f}"
-  var table = "| Milliseconds | nimarray | NumPy |\n| --- | --- | --- |\n"
+  var table = "| Milliseconds | narry | NumPy |\n| --- | --- | --- |\n"
   for (id, title) in {"z = X ∙ w": "`X ∙ w`", "exp(z)": "`exp` of a column", "loss and gradient": "**The loss and its gradient**", "X.T ∙ X": "`X.T ∙ X`"}:
-    table.add &"| {title} | {ms(\"nimarray\", id)} | {ms(\"numpy\", id)} |\n"
-  let ratio = regression["nimarray"]["loss and gradient"].getFloat / regression["numpy"]["loss and gradient"].getFloat
+    table.add &"| {title} | {ms(\"narry\", id)} | {ms(\"numpy\", id)} |\n"
+  let ratio = regression["narry"]["loss and gradient"].getFloat / regression["numpy"]["loss and gradient"].getFloat
   nbText: &"""
 Yes. The [collection of formulas](../how-array-formulas-are-written/) has 57 real ones, and 55 of them run with NumPy's values. Of the two left,
 one needs `solve` and the other a median.
@@ -121,7 +121,7 @@ the fit.
 ## What to borrow
 
 The last step of phase 2 said what is still far from NumPy, and that these are better borrowed than polished. How many times as long
-nimarray takes, compiled to C:
+narry takes, compiled to C:
 """
 
 block:
@@ -233,7 +233,7 @@ nbNote("""
 """, nkQuestion, "Still for Pietro, later")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - The usage phase comes next and has its steps, their order and its side quests on the [roadmap](../../roadmap/).
 - What to borrow waits for the profile of a real fit.

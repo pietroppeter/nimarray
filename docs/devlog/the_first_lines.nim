@@ -2,13 +2,13 @@
 ## kind: build
 import std/[json, strformat, strutils]
 import nimib
-import nimarray
+import narry
 import ../blocks
 
 nbInit
 nb.usePost()
 nb.builtWith("tests/test_first_lines.nim", "Every line of this post and more, on Nim, Nimony and JavaScript.")
-nb.builtWith("src/nimarray/compat/lastnames.nim", "What Nimony needs for a list beside a named argument.")
+nb.builtWith("src/narry/compat/lastnames.nim", "What Nimony needs for a list beside a named argument.")
 nb.builtWith("docs/decisions/0094-the-first-lines.md", "The proposed record.")
 
 const here = docsDir / "devlog" / "data" / "the_first_lines"
@@ -31,7 +31,7 @@ nbNote("""
 """, nkDone, "What we found")
 
 nbText: """
-The programs we wrote with nimarray, a piece of SciPy and a logistic regression, left a [list of awkward lines](../milestone-four/). They are
+The programs we wrote with narry, a piece of SciPy and a logistic regression, left a [list of awkward lines](../milestone-four/). They are
 the lines of a first program, so everybody meets them. They are cheap to change now, while few programs exist. This changes what a user types, so
 the record waits for Pietro, and this post is made to be judged from: each line before, after, and what others do.
 
@@ -45,7 +45,7 @@ the record waits for Pietro, and this post is made to be judged from: each line 
 | 4 | `zeros(@[k], dtype(x), backend(x))` | `zeros(k, like = x)` |
 | 5 | `f(x, asarray(0.5, dtype(x), backend(x)))` | `f(x, asarray(0.5, like = x))` |
 | 6 | a NaN stands for an argument left out | the same, or an overload |
-| 7 | `include nimarray/compat/canfail` | nothing |
+| 7 | `include narry/compat/canfail` | nothing |
 
 The `@` still works, so no program has to change.
 
@@ -60,7 +60,7 @@ Nim has a type for *either*, `openArray`, and other libraries use it or somethin
 | Arraymancer (Nim) | `[1.0, 2.0].toTensor` | `zeros[float](2, 3)` |
 | ndarray (Rust) | `array![1.0, 2.0]` | `Array::zeros((2, 3))` |
 | MLX (Swift) | `MLXArray([1.0, 2.0])` | `MLXArray.zeros([2, 3])` |
-| nimarray, now | `asarray([1.0, 2.0])` | `zeros([2, 3])` |
+| narry, now | `asarray([1.0, 2.0])` | `zeros([2, 3])` |
 
 Nobody asks for a mark in front of the bracket. Arraymancer also takes the lengths of a shape one after the other. We do not, because what follows a shape here
 is a value to fill it with, a dtype or a backend, and `full(2, 3, 7)` would be read in two ways.
@@ -75,7 +75,7 @@ nbCode:
 nbText: """
 `asarray` was fifteen procedures, one for each kind of number and each depth of nesting. It is now one, which goes down into the lists until it finds numbers. This is the part that does:
 """
-nbText: codeOf("src/nimarray/functions.nim", "gatherLists")
+nbText: codeOf("src/narry/functions.nim", "gatherLists")
 nbText: """
 Nim takes the kind of a list from its first number: `[1.0, 2]` is floats, and `[1, 2.5]` does not compile. A list with rows of different lengths can only
 be typed with `@`, and fails when the program runs.
@@ -211,7 +211,7 @@ makes all the time, a test that counts pieces of memory caught the same copy, an
 in the order each one wants. Then it builds the call with the layout of the *last one it tried*, not of the one it chose. If the last has no argument called `backend`, the layout is empty. So
 on Nimony the last overload of `zeros` has every name there is, and a type that nobody can make:
 """
-nbText: "```nim\n" & readFile(docsDir.parentDir / "src/nimarray/compat/lastnames.nim").split("\n\n")[^1].strip & "\n```"
+nbText: "```nim\n" & readFile(docsDir.parentDir / "src/narry/compat/lastnames.nim").split("\n\n")[^1].strip & "\n```"
 nbText: """
 It is on the page [Upstream debt](../../upstream/), with a program of six lines that shows it.
 
@@ -221,7 +221,7 @@ It is on the page [Upstream debt](../../upstream/), with a program of six lines 
 - The signatures of Arraymancer (`544515d`), ndarray (`53df84a`) and MLX (`7dae910`) were read in their sources, and we did not run them. PyTorch's and JAX's behaviour is from their documentation.
 - A list of `float32` or `uint8` *Nim* numbers, such as `@[1'f32, 2'f32]`, is still refused, with a message that says what is taken.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The [user guide](../../guide/), the Reference, the formulas and the examples are typed the new way.
 - [Decision 0094](../../decisions/#0094-the-first-lines-a-user-types) has the seven answers.

@@ -3,7 +3,7 @@
 import std/[strutils, strformat, json, math, os]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/two_answers_for_every_fit/walk
 
 nbInit
@@ -51,7 +51,7 @@ nbNote(&"""
   regressions we keep two answers: where scikit-learn stopped, and the lowest point, found with 50 digits.
 - **The processor matters a billion times less.** With other instructions the same fits move by {power(moved)} at most,
   and take the same number of steps. Asked for more digits, one of them moves by {power(closeMoved)}.
-- **The formula is already right.** nimarray gives scikit-learn's loss at a given point, to the last bit, in all nine. What is left
+- **The formula is already right.** narry gives scikit-learn's loss at a given point, to the last bit, in all nine. What is left
   to write is the optimiser.
 - **The programs will live in `examples/`**, beside the library, and will see only what a user sees
   ([decision 0067](../../decisions/)).
@@ -60,7 +60,7 @@ nbNote(&"""
 nbText: """
 ## What a fit is
 
-The next steps of the [roadmap](../../roadmap/) write a **logistic regression** with nimarray and compare it with
+The next steps of the [roadmap](../../roadmap/) write a **logistic regression** with narry and compare it with
 scikit-learn's. It answers a question with two answers: is this mail spam, will this customer come back. Each
 row has a few numbers. The model multiplies each by a **coefficient**, adds them up with one more number, the
 **intercept**, and turns the sum into a probability.
@@ -111,7 +111,7 @@ versions, and to use a smaller `tol` if that matters.
 ## What goes wrong with one answer
 
 Here is the case at the top of the table, read from the file with the referee's own reader. The data came from a seed, so nothing was downloaded,
-and nimarray's [random numbers](../the-same-random-numbers/) could draw it again.
+and narry's [random numbers](../the-same-random-numbers/) could draw it again.
 """
 
 nbCode:
@@ -174,7 +174,7 @@ The walk is the code just above the picture. This drew it:
 """ & codeOf("walk.nim", "walkChart") & """
 
 Going down the slope in steps of one size is gradient descent, which any textbook has. The data and both answers are the first case of
-[the file of regressions](https://github.com/pietroppeter/nimarray/blob/main/reference/scikit_learn/logistic_regression.nim).
+[the file of regressions](https://github.com/pietroppeter/narry/blob/main/reference/scikit_learn/logistic_regression.nim).
 """)
 
 nbText: &"""
@@ -213,7 +213,7 @@ for _ in range(100):
 ```
 
 Two things check it. scikit-learn's fit with a small `tol`, which shares no code with it, lands {power(fit("two-classes")["close far"].getFloat)} away on the first fit. And our test
-computes the slope there with nimarray: it is zero, up to rounding, in all nine.
+computes the slope there with narry: it is zero, up to rounding, in all nine.
 
 With three classes there is one more thing to know. Adding the same number to every class's intercept changes no probability, so there is a whole line of
 lowest points. scikit-learn picks the one where the intercepts add up to zero, and so do we.
@@ -246,7 +246,7 @@ This was one machine with parts turned off, not six machines, so we have not tri
 ## What is in the files
 
 Three files in `reference/`, written by `uv run tools/fits.py` with scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}, which are now in
-[the pin](https://github.com/pietroppeter/nimarray/blob/main/reference/PIN) and at the foot of every page:
+[the pin](https://github.com/pietroppeter/narry/blob/main/reference/PIN) and at the foot of every page:
 
 - `scikit_learn/logistic_regression.nim`: the nine fits of the table above.
 - `scipy/optimize.nim`: `L-BFGS-B` on a bowl and on Rosenbrock's curved valley, with 2 and 10 variables.
@@ -271,9 +271,9 @@ nbCode:
     mean(log1p(exp(z)) - y * z) + sum(penalty * w ^ 2) / 2.0
 
   let at = toArray(arrayArg(first, "at"))[0]
-  echo "loss,  nimarray:     ", loss(at)
+  echo "loss,  narry:        ", loss(at)
   echo "loss,  scikit-learn: ", toArray(answer(first, "lossAt"))
-  echo "slope, nimarray:     ", slope(at)
+  echo "slope, narry:        ", slope(at)
   echo "slope, scikit-learn: ", toArray(answer(first, "slopeAt"))[0]
 
 nbText: """
@@ -292,7 +292,7 @@ The regression and the piece of SciPy are not parts of the library. Before anyon
 | A repository of their own | Where a real port would live | Today each gap found takes two pull requests in two places |
 | **`examples/`, here** | One pull request adds a function and uses it. CI compiles both | It must be kept from leaning on the inside: that is a rule |
 
-[Decision 0067](../../decisions/) takes the last. An example imports `nimarray` and what else a user may import, and nothing marked internal. The library never imports
+[Decision 0067](../../decisions/) takes the last. An example imports `narry` and what else a user may import, and nothing marked internal. The library never imports
 an example. When one needs something the library lacks, that is a finding, and is written down. The path says what it is
 compared with: `examples/scikit_learn/logistic_regression.nim` has its answers in `reference/scikit_learn/logistic_regression.nim`.
 """
@@ -305,12 +305,12 @@ what a user sees and the folder can move as it is.
 """, nkQuestion, "Where they live")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 - `tools/fits.py`, three files of answers, and `tests/test_fits.nim`, which reads them on the three targets.
 - The referee reads a case with several answers, and has `apart`, the distance used on this page. Its self test covers both.
 - `reference/PIN` has SciPy and scikit-learn.
-- AGENTS.md has a section, *Examples: programs written with nimarray*, and the steps that build the two pieces say where their answers are.
+- AGENTS.md has a section, *Examples: programs written with narry*, and the steps that build the two pieces say where their answers are.
 - **Two small things were awkward**, for the list that closes the phase:
   - reading the one number of `sum(x)` takes `item(a, [])`, and on the backend that records even that is refused; the way that always works is `values(a).f[0]`;
   - `asarray([1.0, 2.0])` does not compile: it wants a seq, `@[1.0, 2.0]`.

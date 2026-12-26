@@ -1,12 +1,12 @@
 ## One door for the whole library: a function by its name in the standard, some arrays, and the
-## other arguments as JSON. It needs only what `import nimarray` gives. A C ABI
+## other arguments as JSON. It needs only what `import narry` gives. A C ABI
 ## (capi.nim) and a module made with nimpy (nimpy_door.nim) are both a few lines around it.
 ##
 ## It can be this short because an array's dtype and backend are values (decisions 0011 and 0015):
 ## there is one type to hand over, and not one function for each dtype.
 import std/[json, tables]
-import nimarray
-export nimarray
+import narry
+export narry
 
 type Answer* = seq[Array]
   ## What a function gives: one array, or several.
@@ -30,7 +30,7 @@ proc ints(j: JsonNode): seq[int] =
   if j.kind == JInt: return @[j.getInt]
   for it in j: result.add it.getInt
 
-# elementwise: the name in the standard, and nimarray's function
+# elementwise: the name in the standard, and narry's function
 type
   OneArray = proc (x: Array): Array {.nimcall.}
   TwoArrays = proc (x1, x2: Array): Array {.nimcall.}
@@ -69,7 +69,7 @@ template placed(f: untyped): untyped =
   if axes.kind == JNull: f(x, keepdims = keepdims) else: f(x, axes.getInt, keepdims = keepdims)
 
 proc call*(name: string; xs: seq[Array]; p: JsonNode): Answer =
-  ## Calls a function of the standard. Fails with `ArrayError`, as nimarray does.
+  ## Calls a function of the standard. Fails with `ArrayError`, as narry does.
   if name in oneArray: return @[oneArray[name](xs[0])]
   if name in twoArrays: return @[twoArrays[name](xs[0], xs[1])]
   let none = newJNull()
@@ -166,9 +166,9 @@ proc call*(name: string; xs: seq[Array]; p: JsonNode): Answer =
   of "tensordot":
     if p["axes"].kind == JInt: @[tensordot(x, xs[1], p["axes"].getInt)]
     else: @[tensordot(x, xs[1], (p["axes"][0].ints, p["axes"][1].ints))]
-  else: fail("nimarray has no " & name); @[]
+  else: fail("narry has no " & name); @[]
 
-# ---- Numbers through the door, as bytes. They are copied: nimarray's public interface has no
+# ---- Numbers through the door, as bytes. They are copied: narry's public interface has no
 # address to give. The step The backend behind a C ABI is where that changes.
 
 template each(d: DType; loop: untyped) =

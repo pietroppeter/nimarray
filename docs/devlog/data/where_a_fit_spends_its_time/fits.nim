@@ -1,7 +1,7 @@
 ## Times the whole fit of examples/scikit_learn/logistic_regression.nim, from a hundred rows to a hundred thousand: a line
 ## per case, `classes columns rows seconds steps`. The fastest of a few runs. `fits 10000` stops at that many rows.
 import std/[monotimes, times, os, strutils]
-import nimarray
+import narry
 import points
 import examples/scikit_learn/logistic_regression
 

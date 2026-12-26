@@ -1,6 +1,6 @@
-## The Ising program of the Fortran 90 standard (C.13.2.3) in nimarray, the random numbers it is
+## The Ising program of the Fortran 90 standard (C.13.2.3) in narry, the random numbers it is
 ## given, and the change that makes its magnet a magnet. `ising.f90` is the original.
-import nimarray
+import narry
 
 type Lehmer* = object
   ## A generator of random numbers small enough to write in Fortran too (ising_run.f90).

@@ -1,4 +1,4 @@
-# The rest of the linalg extension, for the package of the post *nimarray for Python*: again.sh adds these lines to its __init__.py.
+# The rest of the linalg extension, for the package of the post *narry for Python*: again.sh adds these lines to its __init__.py.
 
 
 def _named_answers(*names):
@@ -42,7 +42,7 @@ def _tells_no_inverse(f):
     def told(*xs, **p):
         try:
             return f(*xs, **p)
-        except ValueError as error:                 # nimarray has one kind of error: only its words say which
+        except ValueError as error:                 # narry has one kind of error: only its words say which
             if "has no inverse" in str(error) or "is not positive" in str(error):
                 raise LinAlgError(str(error)) from None
             raise

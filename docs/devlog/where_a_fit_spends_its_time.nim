@@ -8,7 +8,7 @@ import data/where_a_fit_spends_its_time/pictures
 nbInit
 nb.usePost()
 nb.builtWith("examples/scipy/special.nim", "The functions between scores and probabilities, with the two new ones.")
-nb.builtWith("src/nimarray/plain.nim", "The small operations the loops are made of, with the version a browser gets.")
+nb.builtWith("src/narry/plain.nim", "The small operations the loops are made of, with the version a browser gets.")
 
 let measured = parseFile(docsDir / "devlog" / "data" / "where_a_fit_spends_its_time" / "measured.json")
 const digits = "10 64 1797"
@@ -90,12 +90,12 @@ nbNote(&"""
 nbText: """
 ## Two kinds of fit, four sizes
 
-The rows are random, made from a seed, with noise so that no line parts the classes. One set has 20 columns and two classes, the other 64 columns and ten classes: the shape of the digits, which are there too. nimarray draws
+The rows are random, made from a seed, with noise so that no line parts the classes. One set has 20 columns and two classes, the other 64 columns and ten classes: the shape of the digits, which are there too. narry draws
 [the same random numbers as NumPy](../the-same-random-numbers/), so scikit-learn learns from the very same rows. It takes the same number of steps in every one of these fits, so the times are of the same work.
 """
 
 block:
-  var t = "| | steps | nimarray, C | scikit-learn | nimarray, JavaScript |\n|---|--:|--:|--:|--:|\n"
+  var t = "| | steps | narry, C | scikit-learn | narry, JavaScript |\n|---|--:|--:|--:|--:|\n"
   for which in all:
     if which == all[0]: t.add "| **Two classes, 20 columns** | | | | |\n"
     if which == all[4]: t.add "| **Ten classes, 64 columns** | | | | |\n"
@@ -108,7 +108,7 @@ Milliseconds for a whole fit. Before the arrow is version 0.1.0, after it is thi
 
 On a hundred rows scikit-learn is the slower one: it checks its input with care, and that takes a millisecond whatever the size. From a thousand rows on, the loops decide.
 
-scikit-learn ran on one thread here, as nimarray does. Left to choose, it uses all four cores, and on this machine that made it slower: {show(ms("sklearn_threads", "10 64 100000"))} ms for the last row, and {show(ms("sklearn_threads", digits))} for the digits. This is a virtual
+scikit-learn ran on one thread here, as narry does. Left to choose, it uses all four cores, and on this machine that made it slower: {show(ms("sklearn_threads", "10 64 100000"))} ms for the last row, and {show(ms("sklearn_threads", digits))} for the digits. This is a virtual
 machine that shares its cores, so do not read a rule in it.
 
 ## A backend with a stopwatch
@@ -120,7 +120,7 @@ proc unary*(op: UnaryOp; a: WatchArray): WatchArray =
   timed $op, items(result): result = after(unary(op, a.inner))
 ```
 
-The regression does not change. Its rows are put on the backend `watch`, and at the end there is a list: this request, so many calls, so many nanoseconds. It works the same on C and in JavaScript, and it can time any program written with nimarray.
+The regression does not change. Its rows are put on the backend `watch`, and at the end there is a list: this request, so many calls, so many nanoseconds. It works the same on C and in JavaScript, and it can time any program written with narry.
 """
 
 proc fitOf(program, which: string): Fit =
@@ -221,7 +221,7 @@ A borrowed product adds in another order, so its last digits differ too. Over th
 
 ### In JavaScript
 
-We compiled a product and an `exp` to WebAssembly, two numbers at a time, in a file of two kilobytes. An array of nimarray lives in JavaScript's memory and WebAssembly has its own, so the numbers are copied there and back, and the times include it.
+We compiled a product and an `exp` to WebAssembly, two numbers at a time, in a file of two kilobytes. An array of narry lives in JavaScript's memory and WebAssembly has its own, so the numbers are copied there and back, and the times include it.
 """
 
 block:
@@ -266,9 +266,9 @@ nbText: &"""
 - Nimony was not timed.
 - All the rows were `float64` and full. scikit-learn also takes sparse rows, where the product is another function.
 
-## What this changes for nimarray
+## What this changes for narry
 
-- `src/nimarray/plain.nim`: in JavaScript the operations on `float64` are written into the loops.
+- `src/narry/plain.nim`: in JavaScript the operations on `float64` are written into the loops.
 - `examples/scipy/special.nim` has `logsumexpAndSoftmax` and `logaddexpAndExpit`, and the regression uses them.
 - The backend with a stopwatch, to time the next program: [`watch.nim`]({repoUrl}/blob/main/docs/devlog/data/where_a_fit_spends_its_time/watch.nim).
 - The step *What to borrow* on the [roadmap](../../roadmap/) has the list.

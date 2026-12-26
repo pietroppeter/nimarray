@@ -1,6 +1,6 @@
 ## Norman Packard's snowflakes (1984, printed in 1986): a tile is ice or air, and air turns to ice when the number of its
 ## neighbours that are ice is in a list. Ice stays ice. Nothing else: no water, no weather.
-import nimarray
+import narry
 import hexgrid
 
 type Rule* = array[1 .. 6, bool]    ## for each number of icy neighbours, whether the tile freezes

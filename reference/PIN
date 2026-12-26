@@ -1,4 +1,4 @@
-# What nimarray is measured against. Every page shows it in its footer (docs/blocks.nim), the
+# What narry is measured against. Every page shows it in its footer (docs/blocks.nim), the
 # setup script builds the Nimony named here, and CI uses the same versions.
 # The Array API standard says which functions exist; NumPy says which values they return.
 # SciPy and scikit-learn say what the programs of examples/ must answer (decision 0067).

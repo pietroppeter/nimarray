@@ -2,7 +2,7 @@
 ## slopes are zero at the best orbit, the least sizes go through six of the numbers, and a backend that records gives the same misses.
 ## Prints one line. targets.sh runs it on Nim, on JavaScript and on Nimony; the post runs it when the page is built.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 import orbit, sightings, study, expected
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

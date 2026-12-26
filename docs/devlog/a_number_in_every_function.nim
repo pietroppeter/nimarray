@@ -1,20 +1,20 @@
 ## devlog: 26 Dec 2026 08:10 build.27 | A plain number in every function | `x % 360` worked, and `remainder(x, 360)`, the function under it, did not compile. Now every function of two arrays that the standard lets take a number takes one.
 ## kind: build
 import nimib
-import nimarray
+import narry
 import ../blocks
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/withnumbers.nim", "the forms with a number, whole")
-nb.builtWith("src/nimarray/beside.nim", "what a number becomes beside an array")
+nb.builtWith("src/narry/withnumbers.nim", "the forms with a number, whole")
+nb.builtWith("src/narry/beside.nim", "what a number becomes beside an array")
 nb.builtWith("tests/test_withnumbers.nim", "the test, on every backend")
 
 nbText: """
 ## What was wrong
 
 The post [A planet lost, and found with least squares](../a-planet-lost-and-found/) had angles to bring back to one turn of the circle: 370 degrees is 10, and -10 is 350. That
-is a *remainder*, what is left after taking away whole turns. nimarray has two ways to write one, the operator `%` and the function `remainder`, and they are meant to be the same thing under
+is a *remainder*, what is left after taking away whole turns. narry has two ways to write one, the operator `%` and the function `remainder`, and they are meant to be the same thing under
 two names. They were not:
 
 | What a program writes | Before | Now |
@@ -93,7 +93,7 @@ the list of what may stand there.
 
 One function needed more care. NumPy does not compute `x ** 2` as a power, but as `x * x`: it is faster, and it is the exact product, rounded once. A square root takes the place of the power 0.5, and a division
 that of -1. Does the function `numpy.power(x, 2)` do the same? I asked NumPy 2.5.5, with twenty thousand numbers of each dtype. It does for real numbers, and the answers are the operator's to the last bit. For
-complex numbers it does not: there Python's `**` takes the short way and the function takes a true power, with other last digits. nimarray's `^` and `pow` now follow each its own.
+complex numbers it does not: there Python's `**` takes the short way and the function takes a true power, with other last digits. narry's `^` and `pow` now follow each its own.
 
 The difference is small and it can be seen. Here the same thousand numbers are squared twice, by the number 2 and by an array that holds a 2 for each of them:
 """
@@ -114,10 +114,10 @@ nbNote("""NumPy's answers were written down first: 302 new cases, with numbers o
 is now run twice, through the operator and through the function (powers of complex numbers aside, where the two differ), on Nim 2, on Nimony and in JavaScript, on both backends of the library. All of them give NumPy's values.""", nkDone, "Checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - An operator and its function accept the same things. A program can be written with either.
-- The forms live in a module of their own, [`withnumbers.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/withnumbers.nim). A new function of two arrays gets its forms there, in the same pull request.
+- The forms live in a module of their own, [`withnumbers.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/withnumbers.nim). A new function of two arrays gets its forms there, in the same pull request.
 - Nothing that compiled before means something else now.
 
 ## Sources

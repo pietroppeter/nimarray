@@ -2,16 +2,16 @@
 ## backend and keeps, with each array, the tally of the requests that made it. It is here to
 ## prove that a program can add a backend when it is built (decision 0037):
 ##
-##   nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim
+##   nim r --path:tests/outside -d:narryBackends=tally tests/all.nim
 ##
-## Everything nimarray needs follows from the name: the type `TallyArray`, `emptyTallyArray`,
+## Everything narry needs follows from the name: the type `TallyArray`, `emptyTallyArray`,
 ## `tallyCapabilities`, and the requests of the concepts it says it satisfies
-## (`src/nimarray/concepts.nim`). It imports the library's modules, never `nimarray` itself,
+## (`src/narry/concepts.nim`). It imports the library's modules, never `narry` itself,
 ## which is compiled after it.
-import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
-import nimarray/compat/failing
-import nimarray/compat/cpubackend
-include nimarray/compat/canfail
+import narry/[dtypes, values, scalars, ops, shapes, concepts]
+import narry/compat/failing
+import narry/compat/cpubackend
+include narry/compat/canfail
 
 type TallyArray* = object
   ## An array of the CPU backend, and how many requests it took to make it. A request that

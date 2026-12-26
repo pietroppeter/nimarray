@@ -3,8 +3,8 @@
 import std/[json, os, strformat, strutils, sequtils, tables]
 import nimib
 import ../blocks
-import nimarray
-include nimarray/compat/canfail
+import narry
+include narry/compat/canfail
 
 let plan = parseFile(docsDir / "devlog" / "data" / "the_plan_for_phase_2" / "plan.json")
 var steps: OrderedTable[string, JsonNode]
@@ -197,7 +197,7 @@ Two records will also come out of this phase that change what a user types: how 
 an array, and how to write a complex number. The research posts will propose them with real
 formulas typed each way.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The [roadmap](../../roadmap/) shows the order of the phase, and what each step waits for.
 - Every phase opens with an article like this one, and the post that closes a phase links it

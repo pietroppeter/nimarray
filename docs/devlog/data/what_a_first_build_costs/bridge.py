@@ -1,6 +1,6 @@
 # Times what a call into the library costs, and that splitting the file made no loop slower; writes bridge.json beside itself:
 #
-#   python3 bridge.py BEFORE NOW     two checkouts of nimarray: v0.1.2, and the one with the library
+#   python3 bridge.py BEFORE NOW     two checkouts of narry: v0.1.2, and the one with the library
 #
 # The program is the benchmark's (tools/bench/bench.nim), built four ways. Nothing else should be running. About five minutes.
 import json, shutil, subprocess, sys, tempfile
@@ -25,7 +25,7 @@ ways = {
     "before": (before, []),
     "source": (now, []),
     "malloc": (now, ["-d:useMalloc"]),  # the program from source, with C's own way to ask for memory
-    "linked": (now, [f"-d:nimarrayLibrary={work}/library/libnimarray.a"]),
+    "linked": (now, [f"-d:narryLibrary={work}/library/libnarry.a"]),
 }
 for name, (root, flags) in ways.items():
     run("nim", "c", "--hints:off", "--warnings:off", "--skipParentCfg:on", "--skipProjCfg:on", "-d:release", *flags, f"--path:{root}/src",

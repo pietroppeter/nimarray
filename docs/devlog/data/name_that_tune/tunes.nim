@@ -2,7 +2,7 @@
 ## as text. The melodies are free for all to use: nobody has owned them for a long time. They were typed from memory for this post.
 ## `invent` makes a song nobody wrote.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 
 const rate* = 8000               ## samples a second, a telephone's
 

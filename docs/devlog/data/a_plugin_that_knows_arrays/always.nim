@@ -42,6 +42,6 @@ proc transform(): NifBuilder =
       while n.hasMore: result.takeTree n
       result.withTree PragmasS, info:
         result.withTree PluginP, info:
-          result.addStrLit "nimarray/compat/plugins/joined"
+          result.addStrLit "narry/compat/plugins/joined"
 
 saveTree transform()

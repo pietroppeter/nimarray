@@ -1,4 +1,4 @@
-## The door of the post *nimarray for Python*, with the linear algebra that was missing then. `again.sh` puts this file in front of that post's
+## The door of the post *narry for Python*, with the linear algebra that was missing then. `again.sh` puts this file in front of that post's
 ## door.nim, which it calls first_door.nim.
 import std/json
 import first_door except call

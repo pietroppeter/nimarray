@@ -1,8 +1,8 @@
 ## Draws a week of temperatures three times, with a sentinel, with NaN and with a mask, and
-## under each the answer nimarray gives to a question. Tapping a day in the page loses it or
+## under each the answer narry gives to a question. Tapping a day in the page loses it or
 ## finds it again. SVG text, in the page's own colours. Used by the page and by app.nim.
 import std/strutils
-import nimarray
+import narry
 import masked
 
 type Question* = enum

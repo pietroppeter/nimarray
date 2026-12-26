@@ -4,14 +4,14 @@ import std/[strutils, strformat, json, os, sequtils]
 import nimib
 import ../blocks
 import ../site
-import nimarray
+import narry
 import ../../tools/referee
 import ../../tools/conformance
 import ../../reference/formulas as formulaValues
 import ../../formulas/formulas
 from ../../tools/humandecisions import readDecisions, count, dwHanded
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 nbInit
 nb.usePost()
@@ -76,7 +76,7 @@ nbText: """
 ## The proof, run on this page
 
 NumPy's answers are kept in files, bit for bit. The code below reads all of them, makes the same
-calls with nimarray on each backend, and compares every number.
+calls with narry on each backend, and compares every number.
 """
 
 nbCode:
@@ -187,7 +187,7 @@ Eight ran beside the steps. None of them changes the library: each uses it for s
 | [The price of a small array](../the-price-of-a-small-array/) | Adding ten numbers took seventy times what a loop takes. A change of twenty lines made it five times faster in a browser, and the last build step started from it. |
 | [A number that is not there](../a-number-that-is-not-there/) | Missing values stay out of the array: a masked array is a separate type of under forty lines (decision 0057). |
 | [Iverson's examples, run again](../iversons-examples-run-again/) | Twenty-four programs of 1979, checked against the answers he printed. Factorials and binomials are missing: in Python they are SciPy's. |
-| [A sound as a picture](../a-sound-as-a-picture/) | The first Fourier transform on nimarray, written in the page, with tests that the real one will use. |
+| [A sound as a picture](../a-sound-as-a-picture/) | The first Fourier transform on narry, written in the page, with tests that the real one will use. |
 | [A plugin that knows arrays](../a-plugin-that-knows-arrays/) | One loop instead of twelve operations is six times faster, and few formulas are like that. The library carries no plugin (decision 0062, proposed). |
 | [Heal a picture](../heal-a-picture/) | Nine pixels in ten can go and most of the picture comes back. Reading at pairs of positions was found slow, and `-x ^ 2` drew a wall instead of a bell. |
 | [Fortran 90, the array language in plain sight](../fortran-90-in-plain-sight/) | One of the programs printed in its standard does the opposite of what it says. A diagonal should be a view, and the step that builds it now says so. |
@@ -303,7 +303,7 @@ nbText: """
 Two phases changed places, and their numbers with them: using the library is now phase 3, with milestone M4, and linear algebra is
 phase 4, with M5. The [roadmap](../../roadmap/) and the older posts have the new numbers. What each phase proves stays as it is.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - Six more rows of the [coverage map](../../coverage/) are done, with a test that runs on the three targets.
 - Decision 0063 leaves `__array_namespace__` out, and the coverage map says so.

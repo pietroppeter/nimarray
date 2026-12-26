@@ -1,7 +1,7 @@
 ## How far the two other `exp` of lent.nim are from the C library's, in units in the last place, on a million numbers from -30 to
 ## 30 and a million from -700 to 700: the largest, and how many differ. Printed as JSON. Built as borrowed.nim is.
-import nimarray, nimarray/random, nimarray/ops
-import nimarray/backends/cpu {.all.}
+import narry, narry/random, narry/ops
+import narry/backends/cpu {.all.}
 import lent except exponential
 from lent import exponential
 

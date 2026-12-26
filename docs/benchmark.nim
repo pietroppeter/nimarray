@@ -1,4 +1,4 @@
-## The benchmark, docs/benchmark/index.html: how long nimarray takes beside NumPy, and how that is measured. Kept
+## The benchmark, docs/benchmark/index.html: how long narry takes beside NumPy, and how that is measured. Kept
 ## up to date: the numbers are the last run of tools/bench/run.py on each machine (docs/data/bench/), and every significant
 ## update is published with a post of kind `performance` (AGENTS.md, The benchmark).
 import std/[algorithm, json, math, os, sequtils, sets, strformat, strutils, times]
@@ -55,10 +55,10 @@ func spread(b: Bench; program: string; i: int): string = $int(round((b.data["spr
 
 nbInit
 nb.doc.filename = docsDir / "benchmark" / "index.html"
-nb.usePage(section = "Benchmark", cadence = "kept up to date", title = "Benchmark · nimarray", homeHref = "../",
-           description = "How long nimarray takes beside NumPy, operation by operation, and how it is measured.")
+nb.usePage(section = "Benchmark", cadence = "kept up to date", title = "Benchmark · narry", homeHref = "../",
+           description = "How long narry takes beside NumPy, operation by operation, and how it is measured.")
 
-nbTitle "Benchmark · kept up to date", "Is nimarray as fast as NumPy?", &"""
+nbTitle "Benchmark · kept up to date", "Is narry as fast as NumPy?", &"""
 {nCases} operations at three sizes, on the same machine, in the same hour, with the same answers. The numbers are the
 last run, of {day}; [the posts about speed](#history) say why they are what they are.
 """
@@ -69,7 +69,7 @@ nbNote """
 Pietro, 26 December 2026, on why this library does not push speed far: "that kind of work requires real expertise to steer AI correctly and I lack it. AI
 can steer itself with benchmark but those easily lie".
 
-nimarray is written by AI agents, and most numbers here come from the machine easiest for them, a virtual one in the cloud. Yours is probably different, and
+narry is written by AI agents, and most numbers here come from the machine easiest for them, a virtual one in the cloud. Yours is probably different, and
 [so are the answers](#claude-s-cloud-and-pietro-s-mac). Read this page as a check that nothing is slow for no good reason, not as a promise.
 If speed matters to you, time your own program on your own machine. It is also one more reason why
 [our own backends stay small](../decisions/#0088-our-own-backends-need-nothing-and-stay-small).
@@ -78,14 +78,14 @@ If speed matters to you, time your own program on your own machine. It is also o
 nbText: &"""
 ## The last run
 
-On small arrays nimarray is faster, on large ones NumPy often is. Each tile below is one operation, placed by its time beside NumPy's: on the
-left nimarray (Nim 2) is faster, in the middle the two are within a quarter of each other, on the right NumPy is faster.
+On small arrays narry is faster, on large ones NumPy often is. Each tile below is one operation, placed by its time beside NumPy's: on the
+left narry (Nim 2) is faster, in the middle the two are within a quarter of each other, on the right NumPy is faster.
 """
 
 for n in threeSizes:
   nbSvg(tiles(run, n), &"**{items(n)} items**: {run.count(n, vFaster)} operations faster than NumPy, {run.count(n, vEven)} even, {run.count(n, vSlower)} slower. The typical one takes {short(run.typical(n))} times NumPy's time.")
 
-nbText: "The same count for each way to build nimarray (faster, even, slower; the typical time beside NumPy's):"
+nbText: "The same count for each way to build narry (faster, even, slower; the typical time beside NumPy's):"
 
 block:
   type Row = object
@@ -106,7 +106,7 @@ block:
 
 nbText: &"""
 The machine: {about["cpu"].getStr}, a virtual machine with {about["cores"].getInt} cores. Nim {about["nim"].getStr} and {about["cc"].getStr}, Nimony at
-`{about["nimony"].getStr}`, Node {about["node"].getStr}; NumPy {about["numpy"].getStr} from pip on Python {about["python"].getStr}, one thread. nimarray at commit
+`{about["nimony"].getStr}`, Node {about["node"].getStr}; NumPy {about["numpy"].getStr} from pip on Python {about["python"].getStr}, one thread. narry at commit
 `{about["commit"].getStr}`.
 """
 
@@ -149,9 +149,9 @@ if others.len > 0:
   nbText: """
 ## Claude's cloud and Pietro's Mac
 
-Claude, who writes nimarray, works on a virtual machine in the cloud, and runs the benchmark there because it is at hand. Pietro has a Mac. The nanoseconds of two
-machines say which one is faster. The time beside NumPy's says how nimarray does on each, since both ran there in the same hour.
-nimarray on Nim 2: operations faster than NumPy, even, slower, and the typical time.
+Claude, who writes narry, works on a virtual machine in the cloud, and runs the benchmark there because it is at hand. Pietro has a Mac. The nanoseconds of two
+machines say which one is faster. The time beside NumPy's says how narry does on each, since both ran there in the same hour.
+narry on Nim 2: operations faster than NumPy, even, slower, and the typical time.
 """
   block:
     type Row = object
@@ -173,14 +173,14 @@ nimarray on Nim 2: operations faster than NumPy, even, slower, and the typical t
       nbText: &"""
 The same line of code can get opposite verdicts:
 
-| nimarray on Nim 2 is | in the cloud | on the Mac |
+| narry on Nim 2 is | in the cloud | on the Mac |
 |---|---|---|
 | `exp`, a million items | {both("elementwise", "exp(s)")} |
 | `a + b`, a million items | {both("elementwise", "a + b")} |
 | matrix product, side 400 | {both("product", "matmul(s, r)", 400)} |
 | `sort`, a million items | {both("sorting", "sort(a)")} |
 
-The reasons are mostly outside nimarray. NumPy has loops for `exp` and for sorting written for the wide registers of Intel's processors, which a Mac lacks, and on the Mac it
+The reasons are mostly outside narry. NumPy has loops for `exp` and for sorting written for the wide registers of Intel's processors, which a Mac lacks, and on the Mac it
 multiplies matrices with Apple's own library. Our wide matrix product is for Intel's and AMD's processors too, so the Mac keeps the plain loops.
 [Two machines, one benchmark](../devlog/two-machines-one-benchmark/) takes the reasons one by one.
 
@@ -191,7 +191,7 @@ clang, a Mac's C compiler, was up to four times slower with gcc, the cloud's ([T
         nbText: "The Mac's run is older than the cloud's: several loops were made faster after it, so part of the difference is the age of the code."
     nbText: &"""
 **{b.label}**: {b.data["cpu"].getStr}, {b.data["cores"].getInt} cores; Nim {b.data["nim"].getStr} and {b.data["cc"].getStr}; NumPy {b.data["numpy"].getStr}, which multiplies matrices
-with {b.data["blas"].getStr}. Run of {b.data["date"].getStr}, nimarray at commit `{b.data["commit"].getStr}`. The operations whose place beside NumPy differs most from the cloud's, at a million items:
+with {b.data["blas"].getStr}. Run of {b.data["date"].getStr}, narry at commit `{b.data["commit"].getStr}`. The operations whose place beside NumPy differs most from the cloud's, at a million items:
 """
     type Row = object
       name, here, there: string
@@ -202,7 +202,7 @@ with {b.data["blas"].getStr}. Run of {b.data["date"].getStr}, nimarray at commit
       apart.add (abs(ln(there / r.ratio)), Row(name: &"`{r.name}`", here: words(r.ratio), there: words(there)))
     apart.sort(proc (x, y: auto): int = cmp(y.by, x.by))
     let t = tabella(apart[0 ..< min(12, apart.len)].mapIt(it.row)):
-      colsLabel {"name": "nimarray on Nim 2 is", "here": run.label, "there": b.label}
+      colsLabel {"name": "narry on Nim 2 is", "here": run.label, "there": b.label}
       fmtMarkdown "name"
       optCssTheme()
     nbTable t
@@ -240,14 +240,14 @@ nbFold "The same as a table":
     proc cell(n: int): string = &"{short(run.ns(\"nim\", \"curves\", name, n))}<br>{short(run.ns(\"numpy\", \"curves\", name, n))}"
     rows.add Row(name: &"`{name}`", ten: cell(10), thousand: cell(1000), tenThousand: cell(10_000), million: cell(million), tenMillion: cell(10_000_000))
   let t = tabella(rows):
-    tabHeader "Nanoseconds an item", "nimarray on Nim 2 above, NumPy below"
+    tabHeader "Nanoseconds an item", "narry on Nim 2 above, NumPy below"
     colsLabel {"name": "", "ten": "10", "thousand": "1K", "tenThousand": "10K", "million": "1M", "tenMillion": "10M"}
     for column in ["name", "ten", "thousand", "tenThousand", "million", "tenMillion"]: fmtMarkdown column
     optCssTheme()
   nbTable t
 
 proc compared(group: string; sizes: seq[int]) =
-  ## The table of a group: how nimarray on Nim 2 compares, then the nanoseconds of all at the largest size.
+  ## The table of a group: how narry on Nim 2 compares, then the nanoseconds of all at the largest size.
   type Row = object
     name, a, b, c: string
   var rows: seq[Row]
@@ -255,7 +255,7 @@ proc compared(group: string; sizes: seq[int]) =
     proc cell(i: int): string = (if i < sizes.len: words(run.ratio(group, name, sizes[i])) else: "")
     rows.add Row(name: &"`{name}`", a: cell(0), b: cell(1), c: cell(2))
   let t = tabella(rows):
-    colsLabel {"name": "nimarray on Nim 2 is", "a": items(sizes[0]), "b": items(sizes[1]), "c": items(sizes[2])}
+    colsLabel {"name": "narry on Nim 2 is", "a": items(sizes[0]), "b": items(sizes[1]), "c": items(sizes[2])}
     fmtMarkdown "name"
     optCssTheme()
   nbTable t
@@ -293,18 +293,18 @@ nbFold "What the formulas are, and their nanoseconds":
 nbText: """
 ## The matrix product
 
-The size is the side of the two square tables. NumPy hands this product to OpenBLAS, a library written for it alone, nimarray has a plain
+The size is the side of the two square tables. NumPy hands this product to OpenBLAS, a library written for it alone, narry has a plain
 loop in blocks.
 """
 compared "product", @[10, 100, 400]
 nbText: &"""
-With all of NumPy's threads, {about["cores"].getInt} here, the product of side 400 is {short(run.ratio("product", "matmul(s, r)", 400, beside = "numpy threads"))} times faster than nimarray's, instead of
+With all of NumPy's threads, {about["cores"].getInt} here, the product of side 400 is {short(run.ratio("product", "matmul(s, r)", 400, beside = "numpy threads"))} times faster than narry's, instead of
 {short(run.ratio("product", "matmul(s, r)", 400))} on one.
 
 ## Decompositions
 
 `qr`, `eigh`, `svd` and what stands on them. The size is the side of a square table, and what is compared is what has one right answer: the values, or
-the numbers without their signs. NumPy calls LAPACK, which works in blocks; nimarray's are plain Nim, the same on every backend
+the numbers without their signs. NumPy calls LAPACK, which works in blocks; narry's are plain Nim, the same on every backend
 ([QR, eigenvalues and singular values](../devlog/qr-eigenvalues-and-singular-values/)). This group was timed by itself, after the rest of the run.
 """
 compared "decompositions", @[10, 50, 200]
@@ -312,7 +312,7 @@ nbText: """
 
 ## Fourier transforms
 
-One signal of so many numbers: `z` complex, `a` real; and the same numbers as a table of ten columns, `w` and `t`. NumPy calls PocketFFT, in C++; nimarray's are plain Nim, the same on every backend
+One signal of so many numbers: `z` complex, `a` real; and the same numbers as a table of ten columns, `w` and `t`. NumPy calls PocketFFT, in C++; narry's are plain Nim, the same on every backend
 ([Fourier transforms](../devlog/fourier-transforms/)). This group was timed by itself, after the rest of the run and on a slightly slower processor: read the times beside NumPy's, which ran next to them.
 """
 compared "transforms", @threeSizes
@@ -327,7 +327,7 @@ nanoseconds "calls", 1, "Nanoseconds a call"
 nbText: """
 ## Every operation
 
-By the kind of work. Each table says how nimarray on Nim 2 compares with NumPy: `2.3 faster` takes 2.3 times less time, `even` is within a factor of 1.25.
+By the kind of work. Each table says how narry on Nim 2 compares with NumPy: `2.3 faster` takes 2.3 times less time, `even` is within a factor of 1.25.
 """
 for (group, title) in {"elementwise": "Arithmetic and mathematics", "comparisons": "Comparisons, logic and bits", "reductions": "Sums and other reductions",
     "picking": "Picking items", "sorting": "Sorting, searching and sets", "making": "Making and joining arrays, random numbers",
@@ -342,21 +342,21 @@ nbText: &"""
 ## How it is measured
 
 **The same work.** `tools/bench/bench.nim` and `tools/bench/bench.py` have the same cases under the same names. Both draw their numbers with
-`RandomState(1)`, which gives the same bits in nimarray and in NumPy ([The same random numbers](../devlog/the-same-random-numbers/)). Each case sums up its answer, and the run stops when the sums differ by more than the last digits.
+`RandomState(1)`, which gives the same bits in narry and in NumPy ([The same random numbers](../devlog/the-same-random-numbers/)). Each case sums up its answer, and the run stops when the sums differ by more than the last digits.
 
-**Each as its user has it.** nimarray is built with `-d:release` and nothing else; every line is what a user types. NumPy is the package that
-pip installs, called from Python, and its price for a call is a part of what is timed. It gets **one thread**, since nimarray has one. In NumPy only the
+**Each as its user has it.** narry is built with `-d:release` and nothing else; every line is what a user types. NumPy is the package that
+pip installs, called from Python, and its price for a call is a part of what is timed. It gets **one thread**, since narry has one. In NumPy only the
 products use more, so those are timed a second time with all.
 
 **The fastest round.** A round repeats the operation for at least 10 ms. Of {about["rounds"].getInt} rounds in each of {about["passes"].getInt} passes the fastest counts: a
 machine shared with others slows a round down and never speeds it up. The programs take turns, one at a time. Between passes the middle case
-moved by {run.spread("nim", 0)} for nimarray and {run.spread("numpy", 0)} for NumPy, and nine in ten by less than {run.spread("nim", 1)} and {run.spread("numpy", 1)}.
+moved by {run.spread("nim", 0)} for narry and {run.spread("numpy", 0)} for NumPy, and nine in ten by less than {run.spread("nim", 1)} and {run.spread("numpy", 1)}.
 
 **Even** means within a factor of 1.25, since a difference smaller than that can change with the machine or the compiler. **The typical time** is the geometric mean of the ratios: twice as fast here and half as fast there make 1.
 
 **NumPy with fewer instructions.** A processor adds several numbers with one *vector instruction*, and new ones add more at a time. NumPy looks at the
 processor when it starts and takes the newest it has; a C compiler told nothing takes those that every processor since 2003 has. So NumPy is timed twice more, with its
-newer instructions turned off. Held to about those that nimarray uses, NumPy's typical time beside ours at a million is no longer {short(run.typical(million))} but
+newer instructions turned off. Held to about those that narry uses, NumPy's typical time beside ours at a million is no longer {short(run.typical(million))} but
 {short(run.typical(million, beside = "numpy sse"))}.
 
 **Not measured.** Memory; {(if others.len > 0: "the processor of a phone" else: "a processor of another make, such as those of phones and of Apple")}; a real browser (Node has the engine of Chrome, not Firefox's or Safari's); arrays past the

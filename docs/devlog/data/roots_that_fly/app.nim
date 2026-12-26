@@ -1,7 +1,7 @@
 ## The figure with the slider of the post *Roots that fly*, compiled with `nim js` when the page is built. Every place of every root is
-## computed in the reader's browser by nimarray's `eigvals`. The page calls `firstPanel` too, for what is shown before the script runs.
+## computed in the reader's browser by narry's `eigvals`. The page calls `firstPanel` too, for what is shown before the script runs.
 import std/[strutils, math]
-import nimarray
+import narry
 import starts, plane
 
 const

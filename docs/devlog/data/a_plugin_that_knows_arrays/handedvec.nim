@@ -1,4 +1,4 @@
-## The same toy vector as nimarray does it on Nimony since the step *No temporaries*: an operand that
+## The same toy vector as narry does it on Nimony since the step *No temporaries*: an operand that
 ## is not used again is handed over (`sink`), and written over when it has no other owner.
 type Vec* = ref object
   items*: seq[float]

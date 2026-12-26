@@ -9,7 +9,7 @@
    "features": 20,
    "numpy_compiled_ms": 2.478236999991168,
    "numpy_same_path_ms": 2.5328049999870927,
-   "nimarray_ms": 6.915161000051739,
+   "narry_ms": 6.915161000051739,
    "steps": [
     9,
     9,
@@ -189,7 +189,7 @@
    "features": 20,
    "numpy_compiled_ms": 5.695336000030693,
    "numpy_same_path_ms": 5.466386000080092,
-   "nimarray_ms": 11.557787999890934,
+   "narry_ms": 11.557787999890934,
    "steps": [
     6,
     6,
@@ -369,7 +369,7 @@
    "features": 20,
    "numpy_compiled_ms": 44.745327999976325,
    "numpy_same_path_ms": 42.12060999998357,
-   "nimarray_ms": 131.62373099999058,
+   "narry_ms": 131.62373099999058,
    "steps": [
     7,
     7,

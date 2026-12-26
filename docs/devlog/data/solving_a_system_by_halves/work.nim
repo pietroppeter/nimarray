@@ -1,4 +1,4 @@
-## Counts the multiplications of an elimination by halves, and who does them: the recursion of src/nimarray/systems.nim (`eliminate`
+## Counts the multiplications of an elimination by halves, and who does them: the recursion of src/narry/systems.nim (`eliminate`
 ## and `down`) walked without any numbers.
 type Work* = object
   inProducts*, total*: float

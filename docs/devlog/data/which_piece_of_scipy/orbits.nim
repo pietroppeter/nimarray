@@ -4,9 +4,9 @@
 ## `scipy.integrate.solve_ivp` with its default method, RK45, which chooses its own steps.
 ## Left out: events, `dense_output`, `max_step`, `first_step`, the other five methods.
 import std/math
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   Change* = proc (t: float; y: Array): Array {.closure, canFail.}

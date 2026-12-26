@@ -4,14 +4,14 @@ import std/[strutils, strformat, json, os]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/difftest
 import ../../tools/referee
 import ../../reference/values/index
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/random.nim", "The generator, whole, as it is today (the post quotes it as it was on 24 December 2026).")
+nb.builtWith("src/narry/random.nim", "The generator, whole, as it is today (the post quotes it as it was on 24 December 2026).")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added `build_random`, the cases of nine draws.")
 nb.builtWith("tools/conformance.nim", "Computes every case of the referee on every backend: `randoms` reads the cases of this step.")
 nb.builtWith("tests/test_random.nim", "What the values do not say: sharing, shapes, dtypes, backends, what fails.")
@@ -78,7 +78,7 @@ proc thousands(n: int): string =
 nbText: &"""
 ## What was found
 
-nimarray now draws random numbers, and they are NumPy's: `randomState(42)` gives a generator
+narry now draws random numbers, and they are NumPy's: `randomState(42)` gives a generator
 that draws what `np.random.RandomState(42)` draws in Python. It is the last step phase 1
 needed.
 """
@@ -86,7 +86,7 @@ needed.
 nbNote(&"""
 - **The same seed, the same numbers, on the three targets.** The referee holds
   {thousands(randomCases)} calls of NumPy's generator ({thousands(randomValues)} numbers);
-  nimarray gives the same answers on Nim, on Nimony and in JavaScript, on both backends.
+  narry gives the same answers on Nim, on Nimony and in JavaScript, on both backends.
 - **To the last bit for most draws.** Whole numbers, shuffles, permutations, choices and the
   floats of `rand` and `uniform` are made with arithmetic that every machine does the same
   way: they are NumPy's bits everywhere.
@@ -144,7 +144,7 @@ block:
     colsLabel:
       library: "in the library"
       tests: "in its tests"
-      here: "in nimarray"
+      here: "in narry"
     optCssTheme()
   nbTable t
 
@@ -249,7 +249,7 @@ nbCode:
   echo randomState(0).randomSample()
 
 nbText: &"""
-The second number is nimarray's; the first is made by hand from the two words above.
+The second number is narry's; the first is made by hand from the two words above.
 `0.5488135039273248` is what every NumPy user has seen after `np.random.seed(0)`.
 
 `uniform(low, high)` stretches that float: `low + (high - low) * x`. One multiplication and
@@ -341,7 +341,7 @@ it, not always the closest. Two libraries can differ in the last bit. A differen
 step between neighbouring floats is called one **unit in the last place**: for a number
 near 1, about 0.0000000000000002.
 
-nimarray uses the maths library of each target: C's on Nim, Nimony's own, the browser's in
+narry uses the maths library of each target: C's on Nim, Nimony's own, the browser's in
 JavaScript. NumPy uses C's. So what happens to the bell curve? `bits.nim` draws
 {thousands(perDraw)} numbers of each kind from seed 0 on each target, and `measure.py`
 compares them with NumPy's.
@@ -441,7 +441,7 @@ nbText: """
 A generator is made with a seed, and every draw is a call on it. The names are NumPy's old
 ones, in camelCase where NumPy has an underscore. A draw without a size is one number.
 
-| NumPy | nimarray |
+| NumPy | narry |
 |---|---|
 | `rng = np.random.RandomState(42)` | `let rng = randomState(42)` |
 | `rng.randn(2, 3)` | `rng.randn(2, 3)` |
@@ -465,8 +465,8 @@ is given one draws from it, and the caller's generator has moved on.
 """
 
 nbNote("""
-The draws are part of `import nimarray`, under NumPy's old names. Two other ways were
-weighed: the same names behind a second line, `import nimarray/random`, as drawing has its
+The draws are part of `import narry`, under NumPy's old names. Two other ways were
+weighed: the same names behind a second line, `import narry/random`, as drawing has its
 own import; or the names of NumPy's new generator (`standardNormal`, `integers`, `random`)
 on the old stream. The old names in the entry point are what this step built, because a
 line of scikit-learn that draws then keeps its words. Pietro was asked on a card, with the
@@ -535,7 +535,7 @@ the three targets, and the [Reference](../../api/) has every draw with an exampl
   given. Here a generator always has a seed.
 - **`random`**, a second name NumPy has for `random_sample`.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - Phase 1 has what its milestone asks for: the functions of a logistic regression with
   NumPy's values, and NumPy's random numbers. The milestone says "bit for bit": the post

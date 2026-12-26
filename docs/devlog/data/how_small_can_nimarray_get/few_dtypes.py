@@ -1,18 +1,18 @@
-"""Makes the copy of nimarray that the post measures: a build that keeps only the dtypes of -d:nimarrayDtypes=float32,bool.
-Usage: python3 few.py SRC, where SRC is a copy of nimarray's src folder (it is changed in place)."""
+"""Makes the copy of narry that the post measures: a build that keeps only the dtypes of -d:narryDtypes=float32,bool.
+Usage: python3 few.py SRC, where SRC is a copy of narry's src folder (it is changed in place)."""
 import re, sys, pathlib
-src = pathlib.Path(sys.argv[1]) / "nimarray"
+src = pathlib.Path(sys.argv[1]) / "narry"
 # 1. the list, and the question a branch asks
 p = src / "dtypes.nim"
 t = p.read_text()
 t += '''
-const nimarrayDtypes {.strdefine.} = ""
+const narryDtypes {.strdefine.} = ""
 func keeps*(dtype: DType): bool =
   ## Whether this build has loops for the dtype.
-  if nimarrayDtypes.len == 0: return true
+  if narryDtypes.len == 0: return true
   let want = ($dtype)
   var word = ""
-  for c in nimarrayDtypes & ",":
+  for c in narryDtypes & ",":
     if c == ',':
       if "dt" & word == want or word == "" & char(ord(want[0]) - 32) & want[1 .. ^1]: return true
       word = ""

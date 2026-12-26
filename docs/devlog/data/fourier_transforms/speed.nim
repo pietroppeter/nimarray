@@ -1,6 +1,6 @@
-## The timings of the post: one call of nimarray's transforms, the fastest of many rounds, in nanoseconds for each number
+## The timings of the post: one call of narry's transforms, the fastest of many rounds, in nanoseconds for each number
 ## of the signals. measure.sh runs it on Nim (gcc and clang), on Nimony and on JavaScript, and speed.py asks NumPy the same.
-import nimarray
+import narry
 when defined(nimony): import std/syncio
 when defined(js):
   proc now(): float {.importjs: "performance.now()@".}      # milliseconds

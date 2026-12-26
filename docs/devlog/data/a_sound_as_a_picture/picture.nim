@@ -2,7 +2,7 @@
 ## more ink where the sound is stronger. It is SVG text and names no colour but the page's own, so
 ## it follows light and dark. Each step of grey is half as strong as the one before.
 import std/strutils
-import nimarray
+import narry
 
 const
   shades* = 8           ## a strength below 1/256 of the strongest is left empty

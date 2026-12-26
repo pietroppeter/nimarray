@@ -2,7 +2,7 @@
 ## orbits from above (`above`), and how far each sighting is from an orbit (`strip`). The board to press draws with them too.
 import std/strutils
 from std/math import `mod`
-import nimarray
+import narry
 import orbit, sightings
 
 const

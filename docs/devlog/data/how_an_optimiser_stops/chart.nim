@@ -1,7 +1,7 @@
 ## The two drawings of the post *How an optimiser stops*, as SVG text in the page's own colours: a valley
 ## seen from above with a walk in it, and a chart of distances on a scale of powers of ten.
 import std/[strutils, math]
-import nimarray
+import narry
 
 const
   wide = 340.0

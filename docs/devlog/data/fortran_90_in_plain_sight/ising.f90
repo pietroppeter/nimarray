@@ -1,6 +1,6 @@
 ! The program of the Fortran 90 standard for the Ising model (ISO/IEC 1539:1991, C.13.2.3.3),
 ! as it is printed there. run_fortran.sh compiles it as it is, and once more with the
-! line that asks for random numbers replaced, so that nimarray can use the same ones.
+! line that asks for random numbers replaced, so that narry can use the same ones.
 SUBROUTINE TRANSITION (N, ISING, ITERATIONS, P)
 
       LOGICAL ISING (N, N, N), FLIPS (N, N, N)

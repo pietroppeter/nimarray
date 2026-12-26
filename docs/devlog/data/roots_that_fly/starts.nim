@@ -1,5 +1,5 @@
 ## Where the roots start, in the post *Roots that fly*: four sets of twenty, and what happens to each for a change of a given size.
-import nimarray
+import narry
 import roots
 
 type Start* = enum

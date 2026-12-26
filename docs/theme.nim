@@ -14,7 +14,7 @@
 ## - paper is marble, ink is basalt;
 ## - primary is porphyry purple, the colour of the reference: what is about the Array API
 ##   standard and NumPy, and what is being built now (it glows);
-## - secondary is blue glass, nimarray's colour: what is about Nim and Nimony, links and places;
+## - secondary is blue glass, narry's colour: what is about Nim and Nimony, links and places;
 ## - warning is gold leaf (never text), success is malachite: how a step went.
 ##
 ## Shape says the kind of thing: three tiles in a row are a place (a section heading); a row of
@@ -24,7 +24,7 @@
 ## `blocks.nim`.
 
 import std/[os, strformat, strutils, json, tables]
-from nimarray/draw import drawCss
+from narry/draw import drawCss
 when defined(singleFile): import std/base64
 
 const
@@ -507,7 +507,7 @@ func scoped*(rules, scope: string): string =
 
 func arrayRules(): string =
   result = """
-/* an array drawn as tiles: the rules are the library's (drawCss, src/nimarray/draw.nim), put here
+/* an array drawn as tiles: the rules are the library's (drawCss, src/narry/draw.nim), put here
    by arrayRules; this gives its variables the tokens of the look */
 .arr { --arr-paper: var(--paper); --arr-ink: var(--ink); --arr-muted: var(--muted); --arr-line: var(--neutral-5);
   --arr-faint: var(--neutral-4); --arr-shade: var(--secondary); --arr-mark: var(--warning);
@@ -575,7 +575,7 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .arr .zero { stroke: var(--neutral-4); stroke-width: 1; }
 .arr .wave { fill: none; stroke: var(--ax); stroke-width: 1; opacity: .55; }
 .arr .dot { fill: var(--ax); }
-/* a run of the benchmark (docs/benchmarks.nim): the sea is nimarray, the purple is NumPy, grey is a tie */
+/* a run of the benchmark (docs/benchmarks.nim): the sea is narry, the purple is NumPy, grey is a tie */
 .bench .ours { fill: var(--secondary); } .bench .theirs { fill: var(--primary); } .bench .same { fill: var(--neutral-5); }
 .bench .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
 .bench .line.ours { stroke: var(--secondary); } .bench .line.theirs { stroke: var(--primary); }
@@ -707,7 +707,7 @@ const css* = fonts & tokens & marks & rules & lookRules & arrayRules() & filterR
   ## All the CSS of a page.
 
 const wordmarkSvg* = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="bead" x="3" y="3" width="12" height="12" rx="1.6"/><rect class="bead one" x="17" y="3" width="12" height="12" rx="1.6"/><rect class="bead" x="3" y="17" width="12" height="12" rx="1.6"/><rect class="bead" x="17" y="17" width="12" height="12" rx="1.6"/></svg>"""
-  ## nimarray's mark: four tiles, a 2 by 2 array, one of them in the reference's purple. The
+  ## narry's mark: four tiles, a 2 by 2 array, one of them in the reference's purple. The
   ## header puts it before the name; its colours come from the tokens.
 
 proc assetHref*(name, pageFile: string): string =

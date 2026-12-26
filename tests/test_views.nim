@@ -3,11 +3,11 @@
 ## are NumPy's on 1991 chains of views (reference/chains.nim); the values of each function are
 ## the referee's business (tests/test_referee.nim).
 import std/assertions
-import nimarray
-import nimarray/kernels
+import narry
+import narry/kernels
 import ../reference/chains
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc sameValues(a, b: Values): bool =
   result = a.dtype == b.dtype and sameShape(a.shape, b.shape) and a.f.len == b.f.len and

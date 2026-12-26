@@ -1,10 +1,10 @@
 ## The recording backend runs operations item by item together, 1024 items at a time, and keeps
 ## an array that is used twice as one step (decision 0054). Neither may show: each program here
 ## runs on it and on the CPU backend, and the numbers have to be the same bits.
-import nimarray, nimarray/compat/failing
+import narry, narry/compat/failing
 import std/assertions
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type Program = enum
   pChain, pTwice, pShared, pStretched, pTransposed, pTurnedOnce, pMixed, pChosen, pBools, pSmall,

@@ -188,7 +188,7 @@ def sorting(n):
     ordered, half = np.sort(a), a[: n // 2]
     put({
         "sort(a)": lambda: np.sort(a),
-        # the standard's argsort is stable by default, and so is nimarray's
+        # the standard's argsort is stable by default, and so is narry's
         "argsort(a)": lambda: np.argsort(a, stable=True),
         "searchsorted(ordered, a)": lambda: np.searchsorted(ordered, a),
         "uniqueValues(few)": lambda: np.unique_values(few),
@@ -287,7 +287,7 @@ def views(n):
         "sqrt(v)": lambda: np.sqrt(v),
         "back + a": lambda: back + a,
         "t.T + t.T": lambda: t.T + t.T,
-        # `copy` of nimarray keeps the order in memory, as np.copy does
+        # `copy` of narry keeps the order in memory, as np.copy does
         "copy(t.T)": lambda: np.copy(t.T),
         "sum(t.T, axis = 0)": lambda: np.sum(t.T, axis=0),
         "t - row": lambda: t - row,

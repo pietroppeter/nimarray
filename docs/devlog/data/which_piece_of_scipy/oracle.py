@@ -84,7 +84,7 @@ case("ppf", stats.gamma.ppf(q, a), q=q, a=a)
 module = "\n".join([
     "## SciPy's answers for check.nim: written by oracle.py, do not edit. The referee's format (tools/referee.nim).",
     f'const scipyVersion* = "{scipy.__version__}"',
-    'const expectedCases* = """', "nimarray-reference 1", f"numpy {np.__version__}", "function pieces",
+    'const expectedCases* = """', "narry-reference 1", f"numpy {np.__version__}", "function pieces",
     *cases, '"""', ""])
 out = here / "expected.nim" if len(sys.argv) == 1 else pathlib.Path(sys.argv[1])
 out.write_text(module)

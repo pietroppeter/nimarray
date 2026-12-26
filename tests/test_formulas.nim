@@ -2,12 +2,12 @@
 ## written by tools/formulas.py): every formula that can be written, on every backend, within
 ## the tolerance its case carries; and every other formula is listed in `notYet`.
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/formulas as values
 import ../formulas/formulas
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 when defined(nimony):
   import std/syncio

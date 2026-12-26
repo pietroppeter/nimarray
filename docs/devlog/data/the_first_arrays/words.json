@@ -66,7 +66,7 @@
     },
     {
       "word": "row major order",
-      "today": "`order='C'` in NumPy, and nimarray's own order",
+      "today": "`order='C'` in NumPy, and narry's own order",
       "year": 1967,
       "where": "Falkoff and Iverson, APL\\360",
       "source": "apl360",

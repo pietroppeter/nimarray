@@ -1,7 +1,7 @@
 ## The pictures of the post *Name that tune*, as SVG text: stars, a star and its pairs, the votes, how often the song is right. They name no
 ## colour but the page's own, so they follow light and dark. The boards to press (app.nim) draw with them too.
 import std/strutils
-import nimarray
+import narry
 import shazam
 
 const

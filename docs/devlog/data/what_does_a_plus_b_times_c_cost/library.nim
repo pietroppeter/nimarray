@@ -1,11 +1,11 @@
-## Times nimarray itself on `a + b * c`, on a million floats and on ten: the expression as
+## Times narry itself on `a + b * c`, on a million floats and on ten: the expression as
 ## it is written, one operation alone (`a + b`), the product and then `+=` over it, the
 ## longer `a * b + c - d`, and the same expression on the tape backend, which records the
 ## operations and runs them one by one when the numbers are read. Each answer is used by
 ## reading its last item, and `read_one_item` times that reading alone. Prints one line of JSON,
 ## nanoseconds per item. Run by measure.sh on C and in a browser, with `--path:` to src/.
 import timing
-import nimarray
+import narry
 
 proc ramp(n: int; first: float): Array =
   ## `n` floats: `first`, then one more at each item, back to `first` every seven.

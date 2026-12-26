@@ -1,17 +1,17 @@
-## Every example of the post: what it asks, what it is given, and nimarray's answer. The Fortran
+## Every example of the post: what it asks, what it is given, and narry's answer. The Fortran
 ## is in examples.f90 and the Nim in notes.nim, under the same name.
-import nimarray
+import narry
 import notes, answers
 
 type
   Verdict* = enum
     sameLine   ## the same idea in the same order, under other names
-    otherRoad  ## the standard and nimarray spell it another way, or lack it
+    otherRoad  ## the standard and narry spell it another way, or lack it
   Example* = object
     name*: string
     asks*: string       ## what the line computes, in words
     verdict*: Verdict
-    got*: Array         ## nimarray's answer
+    got*: Array         ## narry's answer
 
 proc examples*(): seq[Example] {.raises: ArrayError.} =
   let a = asarray(@[0.5, 0.004, -0.25, 0.002])

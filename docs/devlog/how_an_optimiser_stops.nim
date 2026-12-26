@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math, sequtils]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/how_an_optimiser_stops/[walk, check, chart, app]
 
 nbInit
@@ -79,14 +79,14 @@ A regression is fitted by walking downhill. The ground is the loss, a height for
 the best fit is its lowest point. No formula says where that is, so an optimiser starts somewhere, takes a step down, looks again, and stops when it
 is near enough.
 
-*Near enough* is our problem. Soon we write scikit-learn's logistic regression [with nimarray](../two-ways-from-here/) and
+*Near enough* is our problem. Soon we write scikit-learn's logistic regression [with narry](../two-ways-from-here/) and
 compare the two. If both stop early, how close must they be?
 
 Here is the walker scikit-learn uses, in a valley made to be hard. Press *walk*, then let it remember nothing and walk again:
 """
 
 nbInteractive("valley", firstPanel(), """
-**Rosenbrock's valley, seen from above.** Tap the map to start elsewhere. It is `walk.nim`, the code of this post, on nimarray in your browser.
+**Rosenbrock's valley, seen from above.** Tap the map to start elsewhere. It is `walk.nim`, the code of this post, on narry in your browser.
 """)
 
 nbHowMade &"""
@@ -134,7 +134,7 @@ Together they say how the ground curves in that one direction. It keeps the last
 *limited memory*. The other letters are Broyden, Fletcher, Goldfarb and Shanno, whose method of 1970 keeps a whole matrix. Jorge
 Nocedal showed in 1980 how to do without it, and Dong Liu and he made it the method we know in 1989.
 
-The direction comes from two loops over the pairs. This is all of it, in nimarray:
+The direction comes from two loops over the pairs. This is all of it, in narry:
 """
 
 nbText: &"""
@@ -238,7 +238,7 @@ is never as exact as its numbers look: about half their digits are real.
 
 ## SciPy's Cholesky, and why we leave it
 
-[The plan of this phase](../two-ways-from-here/) had a fact against it. SciPy's optimiser, L-BFGS-**B**, solves small systems with a Cholesky decomposition, and nimarray has none.
+[The plan of this phase](../two-ways-from-here/) had a fact against it. SciPy's optimiser, L-BFGS-**B**, solves small systems with a Cholesky decomposition, and narry has none.
 
 The last *B* is for *bounds*: a coefficient may be kept, say, above zero. With bounds the walker must know the curvature restricted to the coefficients that are still free, and the two loops cannot
 give that. So its authors wrote the same memory as one small matrix, 20 by 20 for ten pairs, which can be restricted and then solved.
@@ -327,7 +327,7 @@ the step *A logistic regression, in scikit-learn's style*, on the [roadmap](../.
 """, nkQuestion, "For Pietro: is 1e-6 the right line?")
 
 nbText: &"""
-## Tried with nimarray
+## Tried with narry
 
 A form that works in NumPy could still fail in ours, so we wrote it: `walk.nim`, {readFile(here / "walk.nim").countLines} lines, and `search.nim`, the port of the search. It never calls the function. It says where
 to look and is told what is there:
@@ -369,16 +369,16 @@ None of these stops the step that builds the optimiser.
 - Nine fits: six on data made from a seed, three on data that comes with scikit-learn. All are logistic regressions with a ridge penalty or nearly none. No sample weights, no sparse data, no fit without
   any penalty.
 - One processor, an Intel Xeon, on Linux. The four settings change its instructions, not the processor.
-- The three data sets that come with scikit-learn were fitted only from NumPy: nimarray has not seen them.
+- The three data sets that come with scikit-learn were fitted only from NumPy: narry has not seen them.
 - Nocedal's paper of 1980 was not read: what we say of it is from the paper of 1989.
 - The bound with the reach is exact only near the lowest point. It held in all seven fits that arrived.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The step *An optimiser*, on the [roadmap](../../roadmap/), knows what to write: the two loops, SciPy's search and rules, no bounds, asked and told. `walk.nim` and `search.nim` are its first draft.
 - The files of answers from scikit-learn keep the lowest point and the reach of each fit beside its coefficients, and why it stopped.
 - [Decision 0069](../../decisions/) says how a fit is compared.
-- nimarray needs no Cholesky decomposition for this phase.
+- narry needs no Cholesky decomposition for this phase.
 
 ## Sources
 
@@ -390,7 +390,7 @@ None of these stops the step that builds the optimiser.
 - Richard H. Byrd, Peihuang Lu, Jorge Nocedal and Ciyou Zhu, [*A limited memory algorithm for bound constrained optimization*](https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited.pdf), 1994, and the
   [user's guide of L-BFGS-B](https://users.iems.northwestern.edu/~nocedal/PDFfiles/lbfgsb.pdf), for the bounds and the reverse communication.
 - Jorge J. Moré and David J. Thuente, *Line search algorithms with guaranteed sufficient decrease*, ACM Transactions on Mathematical Software 20(3), 1994.
-- The measurements are `stop.py`, with the data and the two optimisers in `fits.py`; the answers nimarray is compared with are from `expected.py`. All are in the fold below.
+- The measurements are `stop.py`, with the data and the two optimisers in `fits.py`; the answers narry is compared with are from `expected.py`. All are in the fold below.
 """
 
 nbAppScript "data/how_an_optimiser_stops/app.nim"

@@ -30,7 +30,7 @@ rows = []
 for estimator in ESTIMATORS:
     row = {"estimator": re.sub(r"\s+", " ", str(estimator)), "asks": ""}
     try:
-        check_array_api_input(type(estimator).__name__, estimator, Place("nimarray", None), check_values=True)
+        check_array_api_input(type(estimator).__name__, estimator, Place("narry", None), check_values=True)
     except AttributeError as error:
         row["asks"] = re.search(r"no attribute '(\w+)'", str(error)).group(1)
     rows.append(row)

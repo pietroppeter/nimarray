@@ -1,9 +1,9 @@
 ## The board to press of the post *A planet lost, and found with least squares*, compiled with `nim js` when the page is built. It is
-## nimarray in the browser: a finger moves a sighting, and `bestOrbit` of orbit.nim finds the orbit again on real `Array`s. The page
+## narry in the browser: a finger moves a sighting, and `bestOrbit` of orbit.nim finds the orbit again on real `Array`s. The page
 ## calls `firstPanel` too, for what is shown before the script runs.
 import std/strutils
 from std/math import `mod`
-import nimarray
+import narry
 import orbit, sightings, pictures
 
 type Board* = object

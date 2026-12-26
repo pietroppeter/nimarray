@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import ../../examples/scikit_learn/logistic_regression
 import ../../tests/answers
 import ../../tools/referee
@@ -234,7 +234,7 @@ nbText: &"""
 - **Classes with names.** `"cat"` and `"dog"` cannot be in an array, so `y` is numbers or bools, and the names stay in a list beside it. scikit-learn takes them as they are.
 - **Every new array must be told where it lives**: `zeros(@[k], backend = backend(X))`. Leave it out, and the program works on the default backend, and on another fails with *move one of them first*.
 - **`asarray(x, bkTape)` does not compile**, because the second place is the dtype. It is `backend = bkTape`, and the message lists every other way to call `asarray`.
-- **`include nimarray/compat/canfail`** again, for a program that should compile on Nimony both ways. The optimiser had found it too.
+- **`include narry/compat/canfail`** again, for a program that should compile on Nimony both ways. The optimiser had found it too.
 - **`expit`, `logsumexp`, `softmax`** were written here for the third time. They are SciPy's and not the standard's, so they are an example now, not a part of the library.
 
 They go on the list of the [step that closes this phase](../../roadmap/), which gives each a place or a reason to leave it.
@@ -249,7 +249,7 @@ They go on the list of the [step that closes this phase](../../roadmap/), which 
 - That the mistakes are one person's writing is a guess, as it says there.
 - How long a fit takes is the question of the [next step](../../roadmap/).
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `examples/scikit_learn/logistic_regression.nim`, `examples/scipy/special.nim`, and `tests/test_logistic_regression.nim`. The step *Where a fit spends its time* can start.
 - [Decision 0078](../../decisions/), accepted, and a section for the examples on the page Decisions.

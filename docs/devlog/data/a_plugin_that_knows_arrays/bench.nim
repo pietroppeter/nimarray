@@ -1,9 +1,9 @@
-## Times six expressions on nimarray's own `Array`, for the post *A plugin that knows arrays*. Built
+## Times six expressions on narry's own `Array`, for the post *A plugin that knows arrays*. Built
 ## by Nimony on the copy of the library with the plugin, those that fit run as one loop. Prints one line of JSON, nanoseconds an item.
 import timing        # the clock of the post *How array loops get fast*
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc numbers(n: int; first: float): Array {.canFail.} =
   var v: seq[float] = @[]

@@ -3,8 +3,8 @@
 ## proposal: it opens the CPU backend's private fields, so that nothing is copied on the way (on JavaScript, WebAssembly has a
 ## memory of its own and the numbers must be copied: that is part of what is measured).
 import std/[importutils, os]
-import nimarray/[dtypes, ops, shapes, values]
-import nimarray/backends/cpu {.all.}
+import narry/[dtypes, ops, shapes, values]
+import narry/backends/cpu {.all.}
 privateAccess(CpuArray)
 privateAccess(Buffer)
 

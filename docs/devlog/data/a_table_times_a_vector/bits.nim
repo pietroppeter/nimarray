@@ -1,8 +1,8 @@
 ## Prints every bit of many thin products of floats that are not whole numbers, as sums of their bit patterns: built with
 ## the library before and after the step, the two outputs must be the same text (`measure.sh` compares them).
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc bits(a: Array): string {.canFail.} =
   ## The numbers of a float64 array, exactly: each as the sixteen hexadecimal digits of its bits would be long, so

@@ -1,7 +1,7 @@
 // One addition of two small arrays in C++, for the post *The price of a small array*, with two
 // libraries: Eigen, and xtensor, which is modelled on NumPy. Each has an array whose length is
 // known when the program runs, and one whose length is in its type. xtensor's `xarray` finds
-// even the number of axes when the program runs, as nimarray does. Prints one line of JSON,
+// even the number of axes when the program runs, as narry does. Prints one line of JSON,
 // nanoseconds for one whole operation, the fastest of eleven rounds. Run by measure.py.
 #include <chrono>
 #include <cstdio>

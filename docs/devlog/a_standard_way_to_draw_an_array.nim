@@ -1,22 +1,22 @@
-## devlog: 24 Dec 2026 J build.4 | A standard way to draw an array | One call draws any nimarray array: its memory, its strides as jumps, and the array that reads it, as SVG or as text, on Nim, on Nimony and in the browser. The older posts now draw with it.
+## devlog: 24 Dec 2026 J build.4 | A standard way to draw an array | One call draws any narry array: its memory, its strides as jumps, and the array that reads it, as SVG or as text, on Nim, on Nimony and in the browser. The older posts now draw with it.
 ## kind: build
 import std/[strutils, strformat, json, os]
 import nimib
 import ../blocks
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/draw.nim", "The drawing module itself, whole, as it is today.")
+nb.builtWith("src/narry/draw.nim", "The drawing module itself, whole, as it is today.")
 nb.builtWith("tests/test_draw.nim", "Its tests, run on Nim, on Nimony and on JavaScript.")
 
 let here = docsDir / "devlog" / "data" / "a_standard_way_to_draw_an_array"
-let source = docsDir.parentDir / "src" / "nimarray"
+let source = docsDir.parentDir / "src" / "narry"
 let sizes = parseFile(here / "sizes.json")
 
 proc part(file, start: string): string =
-  ## The declaration of `file` (under src/nimarray) that starts with `start`, up to the next
+  ## The declaration of `file` (under src/narry) that starts with `start`, up to the next
   ## blank line that is followed by a line without indentation: the code as it is today.
   let lines = readFile(source / file).splitLines
   var i = 0
@@ -56,7 +56,7 @@ The side quest [Pictures of an array](../pictures-of-an-array/) drew a toy array
 memory, its strides and its shape. Pietro asked whether that could be a standard way to
 draw an array, in the library and kept up to date with it, and chose to wait for the real
 array. The [reference CPU backend](../the-reference-cpu-backend/) brought it. This step
-lifts the drawing out of the posts and into nimarray.
+lifts the drawing out of the posts and into narry.
 
 ## What was found
 
@@ -70,12 +70,12 @@ lifts the drawing out of the posts and into nimarray.
 - **It runs where the library runs.** The same module draws on Nim 2, on Nimony and in the
   browser, and the three write the same drawing, character for character (the tests compare
   the text drawing letter by letter, and one SVG is {sizes["svg_length"]["c"].getInt}
-  characters on all three). The figure you can press below is nimarray itself running in
+  characters on all three). The figure you can press below is narry itself running in
   this page.
 - **A large array is drawn as its head and its tail**, as NumPy prints one, and you can
   name slices to draw in between.
 - **A program that draws nothing pays nothing.** The module is not part of `import
-  nimarray`: you add `import nimarray/draw`. A small program grows by about {kb(cGrowth)}
+  narry`: you add `import narry/draw`. A small program grows by about {kb(cGrowth)}
   on C and {kb(jsGrowth)} of JavaScript when it draws.
 - **The library needed one new function**: `memory(a)`, all the numbers an array reads
   from, also the ones a view steps over. Everything else a drawing needs was already public.
@@ -89,8 +89,8 @@ lifts the drawing out of the posts and into nimarray.
 ## One call
 
 ```nim
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 ```
 """
 
@@ -259,7 +259,7 @@ named axes below do.
 nbText: """
 ## Views, drawn
 
-An array of nimarray is a way to read some memory: a shape, strides, and where to start.
+An array of narry is a way to read some memory: a shape, strides, and where to start.
 A view is another way to read the same memory, and a drawing with the memory shows what
 changed.
 """
@@ -296,13 +296,13 @@ nbFigure "`a[2, 1]` is at 0 + 2·4 + 1·1 = 9 in memory: the start, plus each in
 nbText: """
 ## Try it
 
-This figure is not a recording. The script of this page is nimarray compiled to JavaScript
+This figure is not a recording. The script of this page is narry compiled to JavaScript
 with `nim js`: each button calls a function of the library on a real array, and the picture
 is drawn again by `draw`, with the memory and the notes.
 """
 
 nbInteractive("library", draw(asarray(@[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), memory = true, notes = true, style = false), """
-nimarray in this page. Press a button to call that function on `b`; tap a tile of the array
+narry in this page. Press a button to call that function on `b`; tap a tile of the array
 to find it in memory; watch for the reshape that has to copy (try `matrixTranspose`, then a
 reshape).
 """)
@@ -318,7 +318,7 @@ A tapped tile has its place in the attribute `data-i`, which `draw` writes when 
 
 **References**
 
-- The drawing itself, `src/nimarray/draw.nim`, is explained in this post. It was first made for [Pictures of an array](../pictures-of-an-array/), whose sources say where its ideas come from.
+- The drawing itself, `src/narry/draw.nim`, is explained in this post. It was first made for [Pictures of an array](../pictures-of-an-array/), whose sources say where its ideas come from.
 - When a reshape must copy: NumPy's rule, in [`shape.c`](https://github.com/numpy/numpy/blob/65f89ed83667761ae728c513d40aa5642a868583/numpy/_core/src/multiarray/shape.c).
 """
 
@@ -472,7 +472,7 @@ nbCode:
 nbText: &"""
 ## How it is built
 
-The module is `src/nimarray/draw.nim`, {drawLines} lines with its documentation, and it
+The module is `src/narry/draw.nim`, {drawLines} lines with its documentation, and it
 imports nothing but the library. Three pieces carry it.
 
 ### What a drawing knows of an array
@@ -570,7 +570,7 @@ reads SVG without CSS variables draws the tiles black. That was not tried beyond
 
 Most of what is added is not the drawing code: it is the part of the backend that hands out
 the memory of any dtype, which the small program did not use before. A program that does not
-write `import nimarray/draw` has none of it. How long a drawing takes was not measured: the
+write `import narry/draw` has none of it. How long a drawing takes was not measured: the
 arrays one draws are small, and the largest in this post is drawn as about two thousand tiles.
 
 ## The older posts
@@ -610,10 +610,10 @@ nbNote("""
 **Where should the drawing live?** The step built option A, and
 [decision 0028](../../decisions/) was proposed until Pietro said.
 
-- **A. A module of nimarray that `import nimarray` leaves out** (recommended):
-  `import nimarray/draw`. It is released, tested and documented with the library, so it
+- **A. A module of narry that `import narry` leaves out** (recommended):
+  `import narry/draw`. It is released, tested and documented with the library, so it
   cannot fall behind, and a program that draws nothing carries none of it.
-- **B. Part of `import nimarray`**: `draw` is always there, like `$`. One import less; the
+- **B. Part of `import narry`**: `draw` is always there, like `$`. One import less; the
   entry point then promises a drawing API to everybody.
 - **C. A package of its own**: the library stays smaller on paper; the drawing needs its
   own releases and can fall behind the array it draws.
@@ -622,14 +622,14 @@ The record also lists the smaller choices (the names, the default colours, when 
 cut), each easy to change.
 
 **Pietro's answer**, 24 December 2026: A, "A module beside the entry point". The drawing
-stays in `src/nimarray/draw.nim`, reached with `import nimarray/draw`, and
+stays in `src/narry/draw.nim`, reached with `import narry/draw`, and
 [decision 0028](../../decisions/) is accepted.
 """, nkQuestion, "For Pietro")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
-1. **A new module, `nimarray/draw`**, with `draw`, `drawText`, `drawBeside`, `drawOptions`,
+1. **A new module, `narry/draw`**, with `draw`, `drawText`, `drawBeside`, `drawOptions`,
    `drawCss`, `strided` and the types `Strided`, `Axis`, `Look`, `DrawOptions`; and one new
    function in the core, `memory`.
 2. **A backend with views must give its memory**: `memory` is a requirement of the concept
@@ -653,7 +653,7 @@ nbText: """
   of axes, and NumPy's [guide for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html),
   where a three-dimensional array is "like a set of tables".
 - [The reference CPU backend](../the-reference-cpu-backend/), for what an array is in
-  nimarray: a buffer, a shape, strides counted in items, an offset.
+  narry: a buffer, a shape, strides counted in items, an offset.
 - MDN, [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix)
   and [`prefers-color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme),
   which the colours of a drawing rest on.

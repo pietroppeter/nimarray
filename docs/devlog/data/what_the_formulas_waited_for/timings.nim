@@ -2,7 +2,7 @@
 ## arrays, and argmax against one loop by hand. Best of 9 runs, in nanoseconds an item.
 ##   nim r -d:release --path:src docs/devlog/data/what_the_formulas_waited_for/timings.nim
 import std/[monotimes, times, strformat]
-import nimarray
+import narry
 
 template best(items: int; body: untyped): float =
   var low = 1e300
