@@ -1,0 +1,19 @@
+# Checking narry with lengi, a tool that looks for errors of memory.
+- at: 2026-12-26 17:34
+  phase: 5
+  about: dependencies
+  context: "narry's loops read memory with no check on each index, and nothing looked for errors of memory except in the C program that uses the library."
+  decision: "He found lengi and asked whether narry should be checked with it. It found a leak on Nim 2."
+  kind: start
+  weight: own
+  toward: research
+  source: FCXVtH55ZPEWd8cBg4Y2th
+- at: 2026-12-26 18:46
+  phase: 5
+  about: posts
+  context: "The leak was a small fix, with no article."
+  decision: "An article, which also shows how lengi does it and what the other ways to find a leak would have been."
+  kind: steer
+  weight: own
+  toward: show
+  source: JYXrH8g8m5xJhUmCdNhvWB

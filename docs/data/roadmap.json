@@ -1303,6 +1303,17 @@
           "pr": 297
         },
         {
+          "id": "memory-checker",
+          "kind": "tooling",
+          "title": "A tool that looks for errors of memory",
+          "what": "Proposed by Pietro (26 December 2026): check narry with lengi, an interpreter that watches every access to memory, and tell how it works and what else would have found what it found. Its first find is a leak on Nim 2, fixed in pull request 309.",
+          "done_when": "Every test file runs under it on both compilers, a script does it again with a pinned lengi, the rule of when to run it is written down, and the post compares it with valgrind and AddressSanitizer on the same bugs.",
+          "owner": "Check narry for memory errors",
+          "status": "done",
+          "post": "a-memory-checker",
+          "pr": 320
+        },
+        {
           "id": "gpu-first",
           "kind": "build",
           "title": "A first backend on a GPU",
@@ -1386,14 +1397,15 @@
       "order": [
         {
           "title": "Before the GPU",
-          "why": "Three things that would each stop the first backend: a recording that forgets, an interface that takes float64 for granted, and no word on what a right answer is. The research on WebAssembly is Pietro's question and waits for nothing.",
+          "why": "Three things that would each stop the first backend: a recording that forgets, an interface that takes float64 for granted, and no word on what a right answer is. The research on WebAssembly is Pietro's question and waits for nothing. The memory checker is his find too.",
           "steps": [
             "plan-5",
             "gpu-research",
             "recording-remembers",
             "no-64-bits",
             "float32-answers",
-            "wasm-backend-research"
+            "wasm-backend-research",
+            "memory-checker"
           ],
           "side": [
             "side-three-arrays",
