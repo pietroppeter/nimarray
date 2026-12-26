@@ -1,0 +1,38 @@
+// the class of a float64 view with two axes
+function View2dfloat64(a,b0,b1,c0,c1,d){this.data=a
+this.shape=[b0,b1]
+this.stride=[c0,c1]
+this.offset=d|0}
+get = function View2dfloat64_get(i0,i1){
+return this.data[this.offset+this.stride[0]*i0+this.stride[1]*i1]}
+transpose = function View2dfloat64_transpose(i0,i1){i0=(i0===undefined?0:i0|0);i1=(i1===undefined?1:i1|0)
+var a=this.shape,b=this.stride;return new View2dfloat64(this.data,a[i0],a[i1],b[i0],b[i1],this.offset)}
+
+// the loop for a += b, compiled at the first call with two float64 views in row order
+-----Generated thunk:
+'use strict'
+var CACHED={}
+return function body_cwise_thunk(array0,array1){
+if (!(array0.shape.length===array1.shape.length+0)) throw new Error('cwise: Arrays do not all have the same dimensionality!')
+for(var shapeIndex=array0.shape.length-0; shapeIndex-->0;) {
+if (!(array0.shape[shapeIndex+0]===array1.shape[shapeIndex+0])) throw new Error('cwise: Arrays do not all have the same shape!')
+}
+var t0=array0.dtype,r0=array0.order,t1=array1.dtype,r1=array1.order,type=[t0,r0.join(),t1,r1.join()].join(),proc=CACHED[type]
+if(!proc){CACHED[type]=proc=compile([t0,r0,t1,r1])}return proc(array0.shape.slice(0),array0.data,array0.stride,array0.offset|0,array1.data,array1.stride,array1.offset|0)}
+----------
+-----Generated cwise routine for  float64,1,0,float64,1,0 :
+'use strict'
+var s0=SS[0],s1=SS[1],t0p0=t0[0],t0p1=t0[1],t1p0=t1[0],t1p1=t1[1]
+p0|=0
+p1|=0
+var i0=0,i1=0,d0s0=t0p1,d0s1=(t0p0-s1*t0p1),d1s0=t1p1,d1s1=(t1p0-s1*t1p1)
+for(i1=0;i1<s0;++i1){
+for(i0=0;i0<s1;++i0){
+{ a0[p0] += a1[p1]; }
+p0+=d0s0
+p1+=d1s0
+}
+p0+=d0s1
+p1+=d1s1
+}
+----------

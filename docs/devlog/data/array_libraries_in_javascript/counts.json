@@ -1,0 +1,12 @@
+{
+  "about": "What counts.sh counted in the sources the post read, and the commit of each",
+  "ndarrayLines": 352,
+  "stdlibUnaryLoops": 42,
+  "tfjsKernels": {"cpu": 172, "webgl": 170, "wasm": 98, "webgpu": 162},
+  "numpyTsFunctions": "476 of 507 NumPy functions",
+  "numpyTsDtypes": 14,
+  "commits": {
+    "ndarray": "869906e of 2026-12-03", "cwise": "e98ee0b of 2017-03-14", "cwise-compiler": "b65933f of 2017-05-17", "ndarray-ops": "0610074 of 2019-12-19", "numjs": "b0b7123 of 2021-09-27",
+    "d4c-numjs": "9fc5e38 of 2026-11-17", "numpy-ts": "22a9bd1 of 2026-12-18", "stdlib": "1d21debb9 of 2026-12-24", "mathjs": "b4e83be of 2026-12-09", "matrix": "da8f1f6 of 2026-10-19", "tfjs": "9f67a8b of 2026-12-16", "jax-js": "9401eca of 2026-12-25"
+  }
+}

@@ -1,0 +1,2893 @@
+{
+ "asked": "2026-12-26",
+ "libraries": [
+  {
+   "name": "ndarray",
+   "version": "1.1.1",
+   "released": "2026-08-26",
+   "first": "2013-02-26",
+   "license": "MIT",
+   "dependencies": [
+    "iota-array",
+    "is-buffer"
+   ],
+   "repository": "https://github.com/mikolalysenko/ndarray",
+   "dependentPackages": 749,
+   "dependentRepositories": 38117,
+   "decembers": {
+    "2015": 51930,
+    "2016": 100092,
+    "2017": 179902,
+    "2018": 304778,
+    "2019": 515471,
+    "2020": 905507,
+    "2021": 1165483,
+    "2022": 1231204,
+    "2023": 1222211,
+    "2024": 1459475,
+    "2025": 2216773,
+    "2026": 11843322
+   },
+   "dependents": [
+    {
+     "name": "mathjs",
+     "monthly": 23602195,
+     "how": "devDependencies",
+     "what": "Math.js is an extensive math library for JavaScript and Node.js. It features a flexible expression parser with support for symbolic computat",
+     "repository": "https://github.com/josdejong/mathjs"
+    },
+    {
+     "name": "cwise-compiler",
+     "monthly": 11807121,
+     "how": "devDependencies",
+     "what": "cwise's internal compiler",
+     "repository": "https://github.com/scijs/cwise-compiler"
+    },
+    {
+     "name": "@gltf-transform/functions",
+     "monthly": 6149618,
+     "how": "dependencies",
+     "what": "Functions for common glTF modifications, written using the core API",
+     "repository": "https://github.com/donmccurdy/glTF-Transform"
+    },
+    {
+     "name": "ndarray-lanczos",
+     "monthly": 6119272,
+     "how": "dependencies",
+     "what": "Resize an ndarray with Lanczos resampling",
+     "repository": "https://github.com/donmccurdy/ndarray-lanczos"
+    },
+    {
+     "name": "regl",
+     "monthly": 5972332,
+     "how": "devDependencies",
+     "what": "regl is a fast functional WebGL framework.",
+     "repository": "https://github.com/regl-project/regl"
+    },
+    {
+     "name": "mathsbase",
+     "monthly": 4451410,
+     "how": "not in its latest version",
+     "what": "security holding package",
+     "repository": ""
+    },
+    {
+     "name": "@plotly/regl",
+     "monthly": 4053963,
+     "how": "devDependencies",
+     "what": "regl is a fast functional WebGL framework.",
+     "repository": "https://github.com/plotly/regl"
+    },
+    {
+     "name": "ndarray-ops",
+     "monthly": 2929756,
+     "how": "devDependencies",
+     "what": "Common operations for ndarray arrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-ops"
+    },
+    {
+     "name": "zarrita",
+     "monthly": 2832056,
+     "how": "devDependencies",
+     "what": "",
+     "repository": "https://github.com/manzt/zarrita.js"
+    },
+    {
+     "name": "ndarray-pack",
+     "monthly": 2146586,
+     "how": "dependencies",
+     "what": "Packs an array-of-arrays into a single ndarray",
+     "repository": "https://github.com/mikolalysenko/ndarray-pack"
+    },
+    {
+     "name": "ndarray-pixels",
+     "monthly": 2039493,
+     "how": "dependencies",
+     "what": "ndarray-pixels",
+     "repository": ""
+    },
+    {
+     "name": "terminal-kit",
+     "monthly": 1530388,
+     "how": "dependencies",
+     "what": "256 colors, keys and mouse, input field, progress bars, screen buffer (including 32-bit composition and image loading), text buffer, and man",
+     "repository": "https://github.com/cronvel/terminal-kit"
+    },
+    {
+     "name": "mathmain",
+     "monthly": 1341903,
+     "how": "not in its latest version",
+     "what": "security holding package",
+     "repository": ""
+    },
+    {
+     "name": "@cronvel/get-pixels",
+     "monthly": 892705,
+     "how": "dependencies",
+     "what": "Pruned version of the 'get-pixels' package by Mikola Lysenko (only node.js and local fs files)",
+     "repository": "https://github.com/cronvel/get-pixels"
+    },
+    {
+     "name": "get-pixels",
+     "monthly": 819507,
+     "how": "dependencies",
+     "what": "Reads the pixels of an image as an ndarray",
+     "repository": "https://github.com/scijs/get-pixels"
+    },
+    {
+     "name": "@imgly/background-removal",
+     "monthly": 688347,
+     "how": "dependencies",
+     "what": "Background Removal in the Browser",
+     "repository": "https://github.com/imgly/background-removal-js"
+    },
+    {
+     "name": "@imgly/background-removal-node",
+     "monthly": 356275,
+     "how": "dependencies",
+     "what": "Background Removal in NodeJS",
+     "repository": "https://github.com/imgly/background-removal-js"
+    },
+    {
+     "name": "ndarray-scratch",
+     "monthly": 343753,
+     "how": "dependencies",
+     "what": "Pooled memory for ndarrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-scratch"
+    },
+    {
+     "name": "@ericblade/quagga2",
+     "monthly": 285209,
+     "how": "devDependencies",
+     "what": "An advanced barcode-scanner written in JavaScript",
+     "repository": "https://github.com/ericblade/quagga2"
+    },
+    {
+     "name": "ndarray-diagonal",
+     "monthly": 265253,
+     "how": "dependencies",
+     "what": "Get a view of the diagonal entries of an ndarray",
+     "repository": "https://github.com/mikolalysenko/ndarray-diagonal"
+    },
+    {
+     "name": "ndarray-linear-interpolate",
+     "monthly": 264851,
+     "how": "devDependencies",
+     "what": "Multilinear interplation for ndarrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-linear-interpolate"
+    },
+    {
+     "name": "ndarray-cholesky-factorization",
+     "monthly": 254047,
+     "how": "dependencies",
+     "what": "Cholesky Factorization of ndarrays",
+     "repository": "https://github.com/scijs/ndarray-cholesky-factorization"
+    }
+   ]
+  },
+  {
+   "name": "ndarray-ops",
+   "version": "1.2.2",
+   "released": "2014-05-07",
+   "first": "2013-03-08",
+   "license": "MIT",
+   "dependencies": [
+    "cwise-compiler"
+   ],
+   "repository": "https://github.com/mikolalysenko/ndarray-ops",
+   "dependentPackages": 240,
+   "dependentRepositories": 22393,
+   "decembers": {
+    "2015": 2384,
+    "2016": 56362,
+    "2017": 126430,
+    "2018": 206475,
+    "2019": 358098,
+    "2020": 556161,
+    "2021": 696337,
+    "2022": 784379,
+    "2023": 569801,
+    "2024": 543301,
+    "2025": 1174112,
+    "2026": 7897580
+   },
+   "dependents": [
+    {
+     "name": "mathjs",
+     "monthly": 23602195,
+     "how": "devDependencies",
+     "what": "Math.js is an extensive math library for JavaScript and Node.js. It features a flexible expression parser with support for symbolic computat",
+     "repository": "https://github.com/josdejong/mathjs"
+    },
+    {
+     "name": "cwise-compiler",
+     "monthly": 11807121,
+     "how": "devDependencies",
+     "what": "cwise's internal compiler",
+     "repository": "https://github.com/scijs/cwise-compiler"
+    },
+    {
+     "name": "mathsbase",
+     "monthly": 4451410,
+     "how": "not in its latest version",
+     "what": "security holding package",
+     "repository": ""
+    },
+    {
+     "name": "zarrita",
+     "monthly": 2832056,
+     "how": "devDependencies",
+     "what": "",
+     "repository": "https://github.com/manzt/zarrita.js"
+    },
+    {
+     "name": "ndarray-pixels",
+     "monthly": 2039493,
+     "how": "dependencies",
+     "what": "ndarray-pixels",
+     "repository": ""
+    },
+    {
+     "name": "mathmain",
+     "monthly": 1341903,
+     "how": "not in its latest version",
+     "what": "security holding package",
+     "repository": ""
+    },
+    {
+     "name": "ndarray-scratch",
+     "monthly": 343753,
+     "how": "dependencies",
+     "what": "Pooled memory for ndarrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-scratch"
+    },
+    {
+     "name": "ndarray-cholesky-factorization",
+     "monthly": 254047,
+     "how": "devDependencies",
+     "what": "Cholesky Factorization of ndarrays",
+     "repository": "https://github.com/scijs/ndarray-cholesky-factorization"
+    },
+    {
+     "name": "save-pixels",
+     "monthly": 250583,
+     "how": "dependencies",
+     "what": "Saves an ndarray as an image to a file",
+     "repository": "https://github.com/mikolalysenko/save-pixels"
+    },
+    {
+     "name": "ndarray-blas-level1",
+     "monthly": 221391,
+     "how": "devDependencies",
+     "what": "BLAS Level 1 operations for ndarrays",
+     "repository": "https://github.com/scijs/ndarray-blas-level1"
+    },
+    {
+     "name": "ndarray-determinant",
+     "monthly": 147342,
+     "how": "dependencies",
+     "what": "Computes the determinant of an ndarray",
+     "repository": "https://github.com/mikolalysenko/ndarray-determinant"
+    },
+    {
+     "name": "@antv/g-device-api",
+     "monthly": 137003,
+     "how": "devDependencies",
+     "what": "A Device API references WebGPU implementations",
+     "repository": "https://github.com/antvis/g-device-api"
+    },
+    {
+     "name": "gl-texture2d",
+     "monthly": 127046,
+     "how": "dependencies",
+     "what": "WebGL texture wrapper",
+     "repository": "https://github.com/stackgl/gl-texture2d"
+    },
+    {
+     "name": "gl-buffer",
+     "monthly": 98983,
+     "how": "dependencies",
+     "what": "WebGL buffer wrapper",
+     "repository": "https://github.com/stackgl/gl-buffer"
+    },
+    {
+     "name": "ndarray-sort",
+     "monthly": 92918,
+     "how": "devDependencies",
+     "what": "Sorts ndarrays in place",
+     "repository": "https://github.com/mikolalysenko/ndarray-sort"
+    },
+    {
+     "name": "gl-surface3d",
+     "monthly": 75204,
+     "how": "dependencies",
+     "what": "Renders parametric surfaces in 3D",
+     "repository": "https://github.com/gl-vis/gl-surface3d"
+    },
+    {
+     "name": "tsne-js",
+     "monthly": 37212,
+     "how": "dependencies",
+     "what": "t-SNE implementation in JavaScript",
+     "repository": "https://github.com/scienceai/tsne-js"
+    },
+    {
+     "name": "save-pixels-jpeg-js-upgrade",
+     "monthly": 28003,
+     "how": "dependencies",
+     "what": "Saves an ndarray as an image to a file",
+     "repository": "https://github.com/mikolalysenko/save-pixels"
+    },
+    {
+     "name": "static-kdtree",
+     "monthly": 24806,
+     "how": "dependencies",
+     "what": "A kdtree data structure",
+     "repository": "https://github.com/mikolalysenko/static-kdtree"
+    },
+    {
+     "name": "@h5web/lib",
+     "monthly": 23062,
+     "how": "dependencies",
+     "what": "Data visualization toolkit",
+     "repository": "https://github.com/silx-kit/h5web"
+    },
+    {
+     "name": "@h5web/app",
+     "monthly": 21530,
+     "how": "dependencies",
+     "what": "H5Web app and providers",
+     "repository": "https://github.com/silx-kit/h5web"
+    }
+   ]
+  },
+  {
+   "name": "cwise",
+   "version": "1.0.10",
+   "released": "2017-03-14",
+   "first": "2013-03-08",
+   "license": "MIT",
+   "dependencies": [
+    "cwise-compiler",
+    "cwise-parser",
+    "static-module",
+    "uglify-js"
+   ],
+   "repository": "https://github.com/scijs/cwise",
+   "dependentPackages": 104,
+   "dependentRepositories": 7542,
+   "decembers": {
+    "2015": 44169,
+    "2016": 95104,
+    "2017": 148908,
+    "2018": 212611,
+    "2019": 267988,
+    "2020": 176504,
+    "2021": 163757,
+    "2022": 134792,
+    "2023": 88032,
+    "2024": 70056,
+    "2025": 79391,
+    "2026": 191322
+   },
+   "dependents": [
+    {
+     "name": "ndarray-fill",
+     "monthly": 71471,
+     "how": "dependencies",
+     "what": "Fills an ndarray with function",
+     "repository": "https://github.com/mikolalysenko/ndarray-fill"
+    },
+    {
+     "name": "tsne-js",
+     "monthly": 37212,
+     "how": "dependencies",
+     "what": "t-SNE implementation in JavaScript",
+     "repository": "https://github.com/scienceai/tsne-js"
+    },
+    {
+     "name": "ndarray-unpack",
+     "monthly": 37027,
+     "how": "dependencies",
+     "what": "Converts an ndarray into an array-of-arrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-unpack"
+    },
+    {
+     "name": "ndarray-warp",
+     "monthly": 31330,
+     "how": "dependencies",
+     "what": "ndarray image warping",
+     "repository": "https://github.com/mikolalysenko/ndarray-warp"
+    },
+    {
+     "name": "ndarray-resample",
+     "monthly": 13608,
+     "how": "dependencies",
+     "what": "Resample using sinc kernels",
+     "repository": "https://github.com/scijs/ndarray-resample"
+    },
+    {
+     "name": "ndarray-fft",
+     "monthly": 7918,
+     "how": "dependencies",
+     "what": "FFT for ndarrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-fft"
+    },
+    {
+     "name": "distance-transform",
+     "monthly": 4784,
+     "how": "dependencies",
+     "what": "Distance transforms for ndarrays",
+     "repository": "https://github.com/scijs/distance-transform"
+    },
+    {
+     "name": "numjs",
+     "monthly": 4164,
+     "how": "dependencies",
+     "what": "Like NumPy, in JavaScript",
+     "repository": "https://github.com/nicolaspanel/numjs"
+    },
+    {
+     "name": "apply-colormap",
+     "monthly": 3586,
+     "how": "dependencies",
+     "what": "Applies a colormap to an ndarray",
+     "repository": "https://github.com/mikolalysenko/apply-colormap"
+    },
+    {
+     "name": "ndarray-moments",
+     "monthly": 2248,
+     "how": "dependencies",
+     "what": "Statistical moments of ndarrays",
+     "repository": "https://github.com/mikolalysenko/ndarray-moments"
+    },
+    {
+     "name": "@d4c/numjs",
+     "monthly": 2054,
+     "how": "dependencies",
+     "what": "Like NumPy, in TypeScript and JavaScript",
+     "repository": "https://github.com/grimmerk/numjs"
+    },
+    {
+     "name": "keras-js",
+     "monthly": 1675,
+     "how": "dependencies",
+     "what": "Run Keras models in the browser, with GPU support using WebGL",
+     "repository": "https://github.com/transcranial/keras-js"
+    }
+   ]
+  },
+  {
+   "name": "numjs",
+   "version": "0.16.1",
+   "released": "2021-09-27",
+   "first": "2013-11-25",
+   "license": "MIT",
+   "dependencies": [
+    "cwise",
+    "deasync",
+    "lodash",
+    "ndarray",
+    "ndarray-fft",
+    "ndarray-gemm",
+    "ndarray-ops",
+    "sharp",
+    "typedarray-pool"
+   ],
+   "repository": "https://github.com/nicolaspanel/numjs",
+   "dependentPackages": 58,
+   "dependentRepositories": 366,
+   "decembers": {
+    "2015": 44,
+    "2016": 256,
+    "2017": 783,
+    "2018": 2739,
+    "2019": 2624,
+    "2020": 1731,
+    "2021": 7101,
+    "2022": 3255,
+    "2023": 2753,
+    "2024": 3046,
+    "2025": 2420,
+    "2026": 5799
+   },
+   "dependents": [
+    {
+     "name": "modelscript",
+     "monthly": 300,
+     "how": "devDependencies",
+     "what": "modelscript is a javascript module with simple and efficient tools for data mining and data analysis in JavaScript. When modelscript used wi",
+     "repository": "https://github.com/repetere/modelscript"
+    },
+    {
+     "name": "facenet",
+     "monthly": 251,
+     "how": "peerDependencies",
+     "what": "Solve face verification, recognition and clustering problems: a TensorFlow backed FaceNet implementation for Node.js.",
+     "repository": "https://github.com/zixia/node-facenet"
+    },
+    {
+     "name": "xesto-wave",
+     "monthly": 79,
+     "how": "dependencies",
+     "what": "API client for Xesto Wave API",
+     "repository": ""
+    },
+    {
+     "name": "rl-ts",
+     "monthly": 73,
+     "how": "dependencies",
+     "what": "<!-- <img src=\"./assets/rlts.png\" style=\"zoom:20%;\" /> -->",
+     "repository": ""
+    },
+    {
+     "name": "chinese-whispers",
+     "monthly": 63,
+     "how": "dependencies",
+     "what": "Chinese Whispers Algorithm",
+     "repository": "https://github.com/huan/chinese-whispers"
+    },
+    {
+     "name": "image-signature",
+     "monthly": 54,
+     "how": "devDependencies",
+     "what": "Library that hashes images in order to compare their similarity",
+     "repository": "https://github.com/wmsmacdonald/image-signature"
+    },
+    {
+     "name": "neuralnetjs",
+     "monthly": 50,
+     "how": "dependencies",
+     "what": "A simple straightforward Neural Network library written in Javascript",
+     "repository": "https://github.com/vickylance/NeuralNetJS"
+    },
+    {
+     "name": "transcend-helpers",
+     "monthly": 49,
+     "how": "dependencies",
+     "what": "General helper functions from Transcend",
+     "repository": "https://github.com/transcend-inc/transcend-helpers"
+    },
+    {
+     "name": "digits-recognition-neural-network",
+     "monthly": 48,
+     "how": "dependencies",
+     "what": "TypeScript Neural Network for digit recognition",
+     "repository": "https://github.com/vofus/digits-recognition-neural-network"
+    },
+    {
+     "name": "pytorchjs",
+     "monthly": 47,
+     "how": "dependencies",
+     "what": "A NodeJS wrapper for torch",
+     "repository": ""
+    },
+    {
+     "name": "mri-deface-detector",
+     "monthly": 41,
+     "how": "dependencies",
+     "what": "Detects if NIFTI image has been defaced",
+     "repository": "https://github.com/wazeerzulfikar/Deface-Detector"
+    },
+    {
+     "name": "read-npy-file",
+     "monthly": 37,
+     "how": "dependencies",
+     "what": "Read npy files in javascript and convert them to array buffer, nested array and json",
+     "repository": "https://github.com/NicholasTancredi/read-npy-file"
+    },
+    {
+     "name": "ai-module",
+     "monthly": 34,
+     "how": "dependencies",
+     "what": "",
+     "repository": ""
+    },
+    {
+     "name": "ipai",
+     "monthly": 33,
+     "how": "dependencies",
+     "what": "InterPlanetary Artificial Intelligence (IPAI): store your personal AI model leveraging on InterPlanetary Data Wallet ( IPDW). It enables to ",
+     "repository": "https://github.com/humandataincome/ipai"
+    }
+   ]
+  },
+  {
+   "name": "@d4c/numjs",
+   "version": "0.17.36",
+   "released": "2026-11-16",
+   "first": "2021-11-07",
+   "license": "MIT",
+   "dependencies": [
+    "@types/ndarray",
+    "cwise",
+    "ndarray",
+    "ndarray-fft",
+    "ndarray-gemm",
+    "ndarray-ops",
+    "typedarray-pool"
+   ],
+   "repository": "https://github.com/grimmerk/numjs",
+   "dependentPackages": 3,
+   "dependentRepositories": 18,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 146,
+    "2022": 196,
+    "2023": 1159,
+    "2024": 1056,
+    "2025": 956,
+    "2026": 2196
+   },
+   "dependents": [
+    {
+     "name": "spot-sdk-js",
+     "monthly": 151,
+     "how": "dependencies",
+     "what": "Develop applications and payloads for Spot using the unofficial Boston Dynamics Spot Node.js SDK.",
+     "repository": "https://github.com/TheoPierne/spot-sdk-js"
+    },
+    {
+     "name": "@zalastax/nolb-_d4",
+     "monthly": 44,
+     "how": "not in its latest version",
+     "what": "Subpackage of no-one-left-behind.",
+     "repository": "https://github.com/Zalastax/no-one-left-behind"
+    },
+    {
+     "name": "@everything-registry/sub-chunk-213",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "npm install @everything-registry/sub-chunk-213",
+     "repository": "https://github.com/everything-registry/everything"
+    }
+   ]
+  },
+  {
+   "name": "numpy-ts",
+   "version": "1.8.0",
+   "released": "2026-11-16",
+   "first": "2025-10-26",
+   "license": "MIT",
+   "dependencies": [],
+   "repository": "https://github.com/dupontcyborg/numpy-ts",
+   "dependentPackages": 5,
+   "dependentRepositories": 7,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 842,
+    "2026": 4921
+   },
+   "dependents": [
+    {
+     "name": "@sagemath/sagejs",
+     "monthly": 590,
+     "how": "dependencies",
+     "what": "Open research mathematics, native to Node",
+     "repository": "https://github.com/sagemathinc/sagejs"
+    },
+    {
+     "name": "@nova-energy/openamx",
+     "monthly": 452,
+     "how": "dependencies",
+     "what": "OpenAMX is an open-source, text-based, computable document format for engineering knowledge.",
+     "repository": "https://github.com/NovaEnergyConsulting/openamx"
+    },
+    {
+     "name": "bliss-audio-ts",
+     "monthly": 66,
+     "how": "devDependencies",
+     "what": "TypeScript bindings (bun) for bliss-audio, a music analysis library producing fixed-length feature vectors from audio files to find similar ",
+     "repository": "https://github.com/nikelborm/effect-garden"
+    },
+    {
+     "name": "@wanimjs/wanim",
+     "monthly": 35,
+     "how": "dependencies",
+     "what": "Build explorable explanations using manim: Manim-compatible animation library in TypeScript with a real-time Canvas2D backend, a Python-to-J",
+     "repository": "https://github.com/Acfboy/Wanim"
+    },
+    {
+     "name": "@tsnet-ts/ts-net",
+     "monthly": 0,
+     "how": "dependencies",
+     "what": "TypeScript transient hydraulic network simulation library.",
+     "repository": "https://github.com/tsnet-ts/TSNet-ts"
+    }
+   ]
+  },
+  {
+   "name": "@stdlib/ndarray",
+   "version": "0.4.1",
+   "released": "2026-06-05",
+   "first": "2021-06-10",
+   "license": "Apache-2.0",
+   "dependencies": [
+    "@stdlib/array",
+    "@stdlib/assert",
+    "@stdlib/bigint",
+    "@stdlib/blas",
+    "@stdlib/boolean",
+    "@stdlib/buffer",
+    "@stdlib/complex",
+    "@stdlib/constants",
+    "@stdlib/dstructs",
+    "@stdlib/math",
+    "@stdlib/number",
+    "@stdlib/object",
+    "@stdlib/proxy",
+    "@stdlib/slice",
+    "@stdlib/strided",
+    "@stdlib/string",
+    "@stdlib/symbol",
+    "@stdlib/types",
+    "@stdlib/utils"
+   ],
+   "repository": "https://github.com/stdlib-js/ndarray",
+   "dependentPackages": 39,
+   "dependentRepositories": 675,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 30271,
+    "2022": 77901,
+    "2023": 88123,
+    "2024": 68999,
+    "2025": 107127,
+    "2026": 99260
+   },
+   "dependents": [
+    {
+     "name": "@ohos-ports/stdlib-constants",
+     "monthly": 677,
+     "how": "dependencies",
+     "what": "Constants.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    },
+    {
+     "name": "@rreusser/blahpack",
+     "monthly": 623,
+     "how": "devDependencies",
+     "what": "JavaScript implementations of BLAS and LAPACK routines, translated from the Fortran reference implementations",
+     "repository": "https://github.com/rreusser/blahpack"
+    },
+    {
+     "name": "@ohos-ports/math",
+     "monthly": 362,
+     "how": "dependencies",
+     "what": "Standard math.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    },
+    {
+     "name": "@ohos-ports/stdlib-process",
+     "monthly": 324,
+     "how": "dependencies",
+     "what": "Process utilities.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    },
+    {
+     "name": "@ohos-ports/stdlib-blas",
+     "monthly": 204,
+     "how": "not in its latest version",
+     "what": "BLAS.",
+     "repository": "https://github.com/stdlib-js/blas"
+    },
+    {
+     "name": "ndarray-gdal",
+     "monthly": 174,
+     "how": "devDependencies",
+     "what": "Plugin for ndarray support in gdal-async",
+     "repository": "https://github.com/mmomtchev/ndarray-gdal"
+    },
+    {
+     "name": "cesium-geoserverterrainprovider",
+     "monthly": 27,
+     "how": "devDependencies",
+     "what": "plugin to create a Cesium terrain provider from Geoserver",
+     "repository": "https://github.com/kaktus40/Cesium-GeoserverTerrainProvider"
+    },
+    {
+     "name": "@ohos-ports/stdlib-plot",
+     "monthly": 24,
+     "how": "dependencies",
+     "what": "Plotting.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    },
+    {
+     "name": "exprtk.js",
+     "monthly": 21,
+     "how": "devDependencies",
+     "what": "JS Mathematical Expression Toolkit Library",
+     "repository": "https://github.com/mmomtchev/exprtk.js"
+    },
+    {
+     "name": "purgeable-sorted-set-family",
+     "monthly": 3,
+     "how": "not in its latest version",
+     "what": "SortedSet data structure with purge functionality.",
+     "repository": "https://github.com/LRagji/purgeable-sorted-set-family"
+    },
+    {
+     "name": "@infinitebrahmanuniverse/nolb-_stdlib_n",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "Subpackage of no-one-left-behind.",
+     "repository": "@infinitebrahmanuniverse/no-one-left-behind"
+    },
+    {
+     "name": "@everything-registry/sub-chunk-868",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "npm install @everything-registry/sub-chunk-868",
+     "repository": "https://github.com/everything-registry/everything"
+    },
+    {
+     "name": "@ohos-ports/stdlib-utils",
+     "monthly": 0,
+     "how": "dependencies",
+     "what": "Standard utilities.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    },
+    {
+     "name": "@ohos-ports/array",
+     "monthly": 0,
+     "how": "dependencies",
+     "what": "Arrays.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    },
+    {
+     "name": "@ohos-ports/stdlib-stdlib",
+     "monthly": 0,
+     "how": "dependencies",
+     "what": "Standard library.",
+     "repository": "https://github.com/ohos-ports/ohos-ports"
+    }
+   ]
+  },
+  {
+   "name": "@stdlib/stdlib",
+   "version": "0.4.1",
+   "released": "2026-06-06",
+   "first": "2016-10-12",
+   "license": "Apache-2.0 AND BSL-1.0",
+   "dependencies": [
+    "@stdlib/array",
+    "@stdlib/assert",
+    "@stdlib/bench",
+    "@stdlib/bigint",
+    "@stdlib/blas",
+    "@stdlib/boolean",
+    "@stdlib/buffer",
+    "@stdlib/cli",
+    "@stdlib/complex",
+    "@stdlib/console",
+    "@stdlib/constants",
+    "@stdlib/datasets",
+    "@stdlib/dstructs",
+    "@stdlib/error",
+    "@stdlib/fft",
+    "@stdlib/fs",
+    "@stdlib/function",
+    "@stdlib/iter",
+    "@stdlib/lapack",
+    "@stdlib/math",
+    "@stdlib/ml",
+    "@stdlib/namespace",
+    "@stdlib/napi",
+    "@stdlib/ndarray",
+    "@stdlib/net",
+    "@stdlib/nlp",
+    "@stdlib/number",
+    "@stdlib/object",
+    "@stdlib/os",
+    "@stdlib/plot",
+    "@stdlib/process",
+    "@stdlib/proxy",
+    "@stdlib/random",
+    "@stdlib/regexp",
+    "@stdlib/repl",
+    "@stdlib/simulate",
+    "@stdlib/slice",
+    "@stdlib/stats",
+    "@stdlib/streams",
+    "@stdlib/strided",
+    "@stdlib/string",
+    "@stdlib/symbol",
+    "@stdlib/time",
+    "@stdlib/types",
+    "@stdlib/utils",
+    "@stdlib/wasm",
+    "acorn",
+    "acorn-loose",
+    "acorn-walk",
+    "d3-format",
+    "d3-scale",
+    "d3-shape",
+    "d3-time-format",
+    "debug",
+    "glob",
+    "minimist",
+    "readable-stream",
+    "resolve",
+    "vdom-to-html",
+    "virtual-dom"
+   ],
+   "repository": "https://github.com/stdlib-js/stdlib",
+   "dependentPackages": 16,
+   "dependentRepositories": 114,
+   "decembers": {
+    "2015": 0,
+    "2016": 2,
+    "2017": 2346,
+    "2018": 3934,
+    "2019": 3064,
+    "2020": 17195,
+    "2021": 1936,
+    "2022": 4553,
+    "2023": 6079,
+    "2024": 5123,
+    "2025": 5069,
+    "2026": 17161
+   },
+   "dependents": [
+    {
+     "name": "stencila-libcore",
+     "monthly": 231,
+     "how": "dependencies",
+     "what": "[![experimental](https://img.shields.io/badge/stability-experimental-orange.svg)](http://github.com/badges/stability-badges) [![Code coverag",
+     "repository": "https://github.com/stencila/libcore"
+    },
+    {
+     "name": "@multisynq/client",
+     "monthly": 124,
+     "how": "dependencies",
+     "what": "Real-time multiplayer framework for web applications",
+     "repository": "https://github.com/multisynq/multisynq-client"
+    },
+    {
+     "name": "dalaba",
+     "monthly": 12,
+     "how": "dependencies",
+     "what": "A JavaScript chart library for Canvas.",
+     "repository": "https://github.com/flyend/dalaba"
+    },
+    {
+     "name": "apple-card-csv",
+     "monthly": 8,
+     "how": "dependencies",
+     "what": "Parse an Apple Card statement.",
+     "repository": "https://github.com/kgryte/apple-card-csv"
+    },
+    {
+     "name": "@planeshifter/test-library",
+     "monthly": 5,
+     "how": "dependencies",
+     "what": "",
+     "repository": ""
+    },
+    {
+     "name": "napi-stdlib-cli",
+     "monthly": 2,
+     "how": "dependencies",
+     "what": "A CLI tool to generate native addons for nodejs when provided a C file and it's header file",
+     "repository": "https://github.com/aayush0325/napi-stdlib-cli"
+    },
+    {
+     "name": "stencila-mini-core",
+     "monthly": 1,
+     "how": "dependencies",
+     "what": "### Install",
+     "repository": "https://github.com/stencila/mini-core"
+    },
+    {
+     "name": "@zalastax/nolb-_stdlib_std",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "Subpackage of no-one-left-behind.",
+     "repository": "https://github.com/Zalastax/no-one-left-behind"
+    },
+    {
+     "name": "@infinitebrahmanuniverse/nolb-_stdlib_std",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "Subpackage of no-one-left-behind.",
+     "repository": "@infinitebrahmanuniverse/no-one-left-behind"
+    },
+    {
+     "name": "@everything-registry/sub-chunk-870",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "npm install @everything-registry/sub-chunk-870",
+     "repository": "https://github.com/everything-registry/everything"
+    },
+    {
+     "name": "napi-cli",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "A CLI tool to generate native addons for nodejs when provided a C file and it's header file",
+     "repository": "https://github.com/aayush0325/napi-cli"
+    }
+   ]
+  },
+  {
+   "name": "mathjs",
+   "version": "15.3.0",
+   "released": "2026-11-23",
+   "first": "2013-02-17",
+   "license": "Apache-2.0",
+   "dependencies": [
+    "@babel/runtime",
+    "complex.js",
+    "decimal.js",
+    "escape-latex",
+    "fraction.js",
+    "javascript-natural-sort",
+    "seedrandom",
+    "tiny-emitter",
+    "typed-function"
+   ],
+   "repository": "https://github.com/josdejong/mathjs",
+   "dependentPackages": 3016,
+   "dependentRepositories": 40533,
+   "decembers": {
+    "2015": 23329,
+    "2016": 51555,
+    "2017": 435618,
+    "2018": 429977,
+    "2019": 602326,
+    "2020": 953977,
+    "2021": 1174147,
+    "2022": 1887655,
+    "2023": 1959920,
+    "2024": 3896483,
+    "2025": 5720692,
+    "2026": 19176666
+   },
+   "dependents": [
+    {
+     "name": "colorjs.io",
+     "monthly": 72723137,
+     "how": "devDependencies",
+     "what": "Let\u2019s get serious about color",
+     "repository": "https://github.com/color-js/color.js"
+    },
+    {
+     "name": "ml-matrix",
+     "monthly": 9562699,
+     "how": "devDependencies",
+     "what": "Matrix manipulation and computation library",
+     "repository": "https://github.com/mljs/matrix"
+    },
+    {
+     "name": "matrixflow-js",
+     "monthly": 2430994,
+     "how": "devDependencies",
+     "what": "Dense matrix computation and linear algebra for JavaScript",
+     "repository": "https://github.com/MATRIXFLOW-JS/matrixflow-js"
+    },
+    {
+     "name": "matrix-ops-core",
+     "monthly": 1297429,
+     "how": "devDependencies",
+     "what": "Dense linear algebra for JavaScript and TypeScript",
+     "repository": "https://github.com/Ops-Core/matrix"
+    },
+    {
+     "name": "@callstack/reassure-compare",
+     "monthly": 1067738,
+     "how": "dependencies",
+     "what": "Performance testing companion for React and React Native",
+     "repository": "https://github.com/callstack/reassure"
+    },
+    {
+     "name": "@callstack/reassure-measure",
+     "monthly": 910756,
+     "how": "dependencies",
+     "what": "Performance measurement library for React and React Native",
+     "repository": "https://github.com/callstack/reassure"
+    },
+    {
+     "name": "@types/mathjs",
+     "monthly": 520522,
+     "how": "dependencies",
+     "what": "Stub TypeScript definitions entry for mathjs, which provides its own types definitions",
+     "repository": ""
+    },
+    {
+     "name": "@json-editor/json-editor",
+     "monthly": 341852,
+     "how": "devDependencies",
+     "what": "JSON Schema based editor",
+     "repository": "https://github.com/json-editor/json-editor"
+    },
+    {
+     "name": "@librechat/agents",
+     "monthly": 342485,
+     "how": "dependencies",
+     "what": "TypeScript utilities for building LibreChat agent workflows. The package provides graph orchestration, streaming event handling, tool execut",
+     "repository": "https://github.com/LibreChat-AI/agents"
+    },
+    {
+     "name": "a-calc",
+     "monthly": 170658,
+     "how": "devDependencies",
+     "what": "A very powerful and easy-to-use number precision calculation and formatting library.",
+     "repository": "https://github.com/Autumn-one/a-calc-old"
+    },
+    {
+     "name": "@perses-dev/core",
+     "monthly": 143466,
+     "how": "dependencies",
+     "what": "Core functionality consumed by both the Perses UI and plugins",
+     "repository": "https://github.com/perses/perses"
+    },
+    {
+     "name": "@perses-dev/components",
+     "monthly": 141223,
+     "how": "dependencies",
+     "what": "Common UI components used across Perses features",
+     "repository": "https://github.com/perses/shared"
+    },
+    {
+     "name": "dicom-microscopy-viewer",
+     "monthly": 101300,
+     "how": "dependencies",
+     "what": "Interactive web-based viewer for DICOM Microscopy Images",
+     "repository": "https://github.com/ImagingDataCommons/dicom-microscopy-viewer"
+    },
+    {
+     "name": "jspurefix",
+     "monthly": 86898,
+     "how": "dependencies",
+     "what": "pure node js fix engine",
+     "repository": "https://github.com/TimelordUK/jspurefix"
+    },
+    {
+     "name": "harper",
+     "monthly": 82852,
+     "how": "dependencies",
+     "what": "Harper is an open-source Node.js performance platform that unifies database, cache, application, and messaging layers into one in-memory pro",
+     "repository": "https://github.com/HarperFast/harper"
+    },
+    {
+     "name": "@bonfida/spl-name-service",
+     "monthly": 73734,
+     "how": "devDependencies",
+     "what": "<p align=\"center\">\r   <img width=\"200\" src=\"https://www.sns.id/assets/logo/brand.svg\" alt=\"SNS logo\" />\r </p>",
+     "repository": "https://github.com/SolanaNameService/sns-sdk"
+    },
+    {
+     "name": "@apify/actor-memory-expression",
+     "monthly": 70563,
+     "how": "dependencies",
+     "what": "Utility to evaluate dynamic memory expressions for Apify actors.",
+     "repository": "https://github.com/apify/apify-shared-js"
+    },
+    {
+     "name": "@perses-dev/spec",
+     "monthly": 68579,
+     "how": "dependencies",
+     "what": "Perses dashboard an datasource specification",
+     "repository": "https://github.com/perses/spec"
+    },
+    {
+     "name": "svd-js",
+     "monthly": 67940,
+     "how": "devDependencies",
+     "what": "A package for the computation of Singular Value Decomposition",
+     "repository": "https://github.com/danilosalvati/svd-js"
+    },
+    {
+     "name": "@bike4mind/cli",
+     "monthly": 64376,
+     "how": "dependencies",
+     "what": "Interactive CLI tool for Bike4Mind with ReAct agents",
+     "repository": "https://github.com/Bike4Mind/bike4mind"
+    }
+   ]
+  },
+  {
+   "name": "ml-matrix",
+   "version": "6.15.1",
+   "released": "2026-10-19",
+   "first": "2014-10-24",
+   "license": "MIT",
+   "dependencies": [
+    "is-any-array",
+    "ml-array-rescale"
+   ],
+   "repository": "https://github.com/mljs/matrix",
+   "dependentPackages": 311,
+   "dependentRepositories": 13432,
+   "decembers": {
+    "2015": 291,
+    "2016": 996,
+    "2017": 1400,
+    "2018": 8439,
+    "2019": 32132,
+    "2020": 113327,
+    "2021": 270309,
+    "2022": 711649,
+    "2023": 658939,
+    "2024": 1064620,
+    "2025": 2871541,
+    "2026": 7993478
+   },
+   "dependents": [
+    {
+     "name": "@langchain/core",
+     "monthly": 38964094,
+     "how": "devDependencies",
+     "what": "Core LangChain.js abstractions and schemas",
+     "repository": "https://github.com/langchain-ai/langchainjs"
+    },
+    {
+     "name": "ml-spectra-processing",
+     "monthly": 2883795,
+     "how": "dependencies",
+     "what": "Various method to process spectra",
+     "repository": "https://github.com/mljs/spectra-processing"
+    },
+    {
+     "name": "linear-sum-assignment",
+     "monthly": 1975125,
+     "how": "dependencies",
+     "what": "it performs a linear sum assignment even if the cost matrix is rectangular.",
+     "repository": "https://github.com/mljs/linear-sum-assignment"
+    },
+    {
+     "name": "@antv/layout",
+     "monthly": 2017272,
+     "how": "dependencies",
+     "what": "graph layout algorithm",
+     "repository": "https://github.com/antvis/layout"
+    },
+    {
+     "name": "@crawlee/playwright",
+     "monthly": 1017027,
+     "how": "dependencies",
+     "what": "The scalable web crawling and scraping library for JavaScript/Node.js. Enables development of data extraction and web automation jobs (not o",
+     "repository": "https://github.com/apify/crawlee"
+    },
+    {
+     "name": "ml-logistic-regression",
+     "monthly": 637703,
+     "how": "dependencies",
+     "what": "Logistic regression",
+     "repository": "https://github.com/mljs/logistic-regression"
+    },
+    {
+     "name": "ml-levenberg-marquardt",
+     "monthly": 509149,
+     "how": "dependencies",
+     "what": "Curve fitting method in javascript",
+     "repository": "https://github.com/mljs/levenberg-marquardt"
+    },
+    {
+     "name": "ml-regression-polynomial",
+     "monthly": 325525,
+     "how": "dependencies",
+     "what": "Polynomial Regression",
+     "repository": "https://github.com/mljs/regression-polynomial"
+    },
+    {
+     "name": "ml-kmeans",
+     "monthly": 295248,
+     "how": "dependencies",
+     "what": "K-Means clustering",
+     "repository": "https://github.com/mljs/kmeans"
+    },
+    {
+     "name": "@antv/g6-core",
+     "monthly": 287608,
+     "how": "dependencies",
+     "what": "A Graph Visualization Framework in JavaScript",
+     "repository": "https://github.com/antvis/g6"
+    },
+    {
+     "name": "@antv/g6-pc",
+     "monthly": 286371,
+     "how": "dependencies",
+     "what": "A Graph Visualization Framework in JavaScript",
+     "repository": "https://github.com/antvis/g6"
+    },
+    {
+     "name": "ml-pca",
+     "monthly": 213040,
+     "how": "dependencies",
+     "what": "Principal component analysis",
+     "repository": "https://github.com/mljs/pca"
+    },
+    {
+     "name": "image-js",
+     "monthly": 191867,
+     "how": "dependencies",
+     "what": "Image processing and manipulation in JavaScript",
+     "repository": "https://github.com/image-js/image-js"
+    }
+   ]
+  },
+  {
+   "name": "numeric",
+   "version": "1.2.6",
+   "released": "2012-12-20",
+   "first": "2012-06-18",
+   "license": "",
+   "dependencies": [],
+   "repository": "https://github.com/sloisel/numeric",
+   "dependentPackages": 173,
+   "dependentRepositories": 7269,
+   "decembers": {
+    "2015": 4485,
+    "2016": 12487,
+    "2017": 40234,
+    "2018": 81226,
+    "2019": 204178,
+    "2020": 307631,
+    "2021": 368402,
+    "2022": 248412,
+    "2023": 235305,
+    "2024": 151396,
+    "2025": 298870,
+    "2026": 354636
+   },
+   "dependents": [
+    {
+     "name": "ml-matrix",
+     "monthly": 9562699,
+     "how": "devDependencies",
+     "what": "Matrix manipulation and computation library",
+     "repository": "https://github.com/mljs/matrix"
+    },
+    {
+     "name": "matrixflow-js",
+     "monthly": 2430994,
+     "how": "devDependencies",
+     "what": "Dense matrix computation and linear algebra for JavaScript",
+     "repository": "https://github.com/MATRIXFLOW-JS/matrixflow-js"
+    },
+    {
+     "name": "matrix-ops-core",
+     "monthly": 1297429,
+     "how": "devDependencies",
+     "what": "Dense linear algebra for JavaScript and TypeScript",
+     "repository": "https://github.com/Ops-Core/matrix"
+    },
+    {
+     "name": "polytope-closest-point",
+     "monthly": 98098,
+     "how": "dependencies",
+     "what": "Computes the closest point to a polytope in arbitrary dimensions",
+     "repository": "https://github.com/mikolalysenko/polytope-closest-point"
+    },
+    {
+     "name": "ndarray-gemm",
+     "monthly": 19341,
+     "how": "devDependencies",
+     "what": "Matrix multiplication for ndarrays",
+     "repository": "https://github.com/scijs/ndarray-gemm"
+    },
+    {
+     "name": "bimplus-renderer",
+     "monthly": 14834,
+     "how": "dependencies",
+     "what": "bim+ renderer",
+     "repository": "."
+    },
+    {
+     "name": "formulajs",
+     "monthly": 13607,
+     "how": "dependencies",
+     "what": "JavaScript implementation of most Microsoft Excel formula functions",
+     "repository": "https://github.com/sutoiku/formula.js"
+    },
+    {
+     "name": "multivariate-normal",
+     "monthly": 12568,
+     "how": "dependencies",
+     "what": "Port of NumPy's random.multivariate_normal to Node.JS",
+     "repository": "https://github.com/tulip/multivariate-normal-js"
+    },
+    {
+     "name": "hash-int",
+     "monthly": 12515,
+     "how": "devDependencies",
+     "what": "Hashes integers",
+     "repository": "https://github.com/mikolalysenko/hash-int"
+    },
+    {
+     "name": "16",
+     "monthly": 8555,
+     "how": "dependencies",
+     "what": "A scientific Computing Library like R and Matlab",
+     "repository": "non"
+    },
+    {
+     "name": "desk-ui",
+     "monthly": 6023,
+     "how": "devDependencies",
+     "what": "HTML front-end for visualization (3D objects and medical images)",
+     "repository": "https://github.com/valette/desk-ui"
+    },
+    {
+     "name": "rlab",
+     "monthly": 900,
+     "how": "dependencies",
+     "what": "Javascript scientific library like R",
+     "repository": "https://github.com/ccckmit/rlab"
+    },
+    {
+     "name": "@ccpc/math",
+     "monthly": 820,
+     "how": "dependencies",
+     "what": "2D geometry and curve math library",
+     "repository": ""
+    },
+    {
+     "name": "@visualdl/core",
+     "monthly": 560,
+     "how": "dependencies",
+     "what": "A platform to visualize the deep learning process and result.",
+     "repository": "https://github.com/PaddlePaddle/VisualDL"
+    },
+    {
+     "name": "@pie-framework/math-expressions",
+     "monthly": 526,
+     "how": "dependencies",
+     "what": "Perform basic equality testing and symbolic computations on mathematical expressions involving transcendental functions",
+     "repository": "https://github.com/kisonecat/math-expressions"
+    },
+    {
+     "name": "clmtrackr",
+     "monthly": 523,
+     "how": "dependencies",
+     "what": "Javascript library for precise tracking of facial features via Constrained Local Models",
+     "repository": "https://github.com/auduno/clmtrackr"
+    },
+    {
+     "name": "machinelearn",
+     "monthly": 710,
+     "how": "dependencies",
+     "what": "Machine Learning library for the web and Node",
+     "repository": "https://github.com/machinelearnjs/machinelearnjs"
+    },
+    {
+     "name": "radviz-component",
+     "monthly": 446,
+     "how": "dependencies",
+     "what": "radviz-component",
+     "repository": "https://github.com/ViDA-NYU/RadViz_Component"
+    }
+   ]
+  },
+  {
+   "name": "vectorious",
+   "version": "6.1.14",
+   "released": "2024-05-06",
+   "first": "2015-03-24",
+   "license": "MIT",
+   "dependencies": [
+    "nblas",
+    "nlapack"
+   ],
+   "repository": "https://github.com/mateogianolio/vectorious",
+   "dependentPackages": 13,
+   "dependentRepositories": 60,
+   "decembers": {
+    "2015": 345,
+    "2016": 964,
+    "2017": 272,
+    "2018": 3149,
+    "2019": 3817,
+    "2020": 2129,
+    "2021": 388,
+    "2022": 230,
+    "2023": 372,
+    "2024": 1168,
+    "2025": 5230,
+    "2026": 8969
+   },
+   "dependents": [
+    {
+     "name": "canvas-compositor",
+     "monthly": 152,
+     "how": "dependencies",
+     "what": "a light and performant canvas compositing engine",
+     "repository": "https://github.com/christophergorexyz/canvas-compositor"
+    },
+    {
+     "name": "@types/vectorious",
+     "monthly": 59,
+     "how": "dependencies",
+     "what": "Stub TypeScript definitions entry for vectorious, which provides its own types definitions",
+     "repository": ""
+    },
+    {
+     "name": "ngx-reactome-diagram",
+     "monthly": 16,
+     "how": "dependencies",
+     "what": "This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.0.",
+     "repository": ""
+    },
+    {
+     "name": "@meru/ml-levenberg-marquardt",
+     "monthly": 64,
+     "how": "dependencies",
+     "what": "Curve fitting method in javascript",
+     "repository": "https://github.com/mljs/levenberg-marquardt"
+    },
+    {
+     "name": "@mudont/indian-rummy",
+     "monthly": 3,
+     "how": "dependencies",
+     "what": "Typescript library for Indian Rummy Card game",
+     "repository": "https://github.com/mudont/rummy-core"
+    },
+    {
+     "name": "mlearningjs",
+     "monthly": 1,
+     "how": "dependencies",
+     "what": "A machine learning module built in JS",
+     "repository": "https://github.com/wmaxlees/mlearningjs"
+    },
+    {
+     "name": "@mudont/rummy-core",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "Typescript library for Indian Rummy Card game",
+     "repository": "https://github.com/mudont/rummy-core"
+    },
+    {
+     "name": "@everything-registry/sub-chunk-3046",
+     "monthly": 0,
+     "how": "not in its latest version",
+     "what": "npm install @everything-registry/sub-chunk-3046",
+     "repository": "https://github.com/everything-registry/everything"
+    }
+   ]
+  },
+  {
+   "name": "@tensorflow/tfjs",
+   "version": "4.22.0",
+   "released": "2024-10-21",
+   "first": "2018-03-14",
+   "license": "Apache-2.0",
+   "dependencies": [
+    "@tensorflow/tfjs-backend-cpu",
+    "@tensorflow/tfjs-backend-webgl",
+    "@tensorflow/tfjs-converter",
+    "@tensorflow/tfjs-core",
+    "@tensorflow/tfjs-data",
+    "@tensorflow/tfjs-layers",
+    "argparse",
+    "chalk",
+    "core-js",
+    "regenerator-runtime",
+    "yargs"
+   ],
+   "repository": "https://github.com/tensorflow/tfjs",
+   "dependentPackages": 1153,
+   "dependentRepositories": 32217,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 21669,
+    "2019": 44290,
+    "2020": 90999,
+    "2021": 206158,
+    "2022": 303059,
+    "2023": 335505,
+    "2024": 384748,
+    "2025": 733289,
+    "2026": 2653052
+   },
+   "dependents": [
+    {
+     "name": "@vladmandic/face-api",
+     "monthly": 764164,
+     "how": "devDependencies",
+     "what": "FaceAPI: AI-powered Face Detection & Rotation Tracking, Face Description & Recognition, Age & Gender & Emotion Prediction for Browser and No",
+     "repository": "https://github.com/vladmandic/face-api"
+    },
+    {
+     "name": "nsfwjs",
+     "monthly": 385350,
+     "how": "peerDependencies",
+     "what": "Detect NSFW content client-side",
+     "repository": "https://github.com/infinitered/nsfwjs"
+    },
+    {
+     "name": "upscaler",
+     "monthly": 50799,
+     "how": "peerDependencies",
+     "what": "Enhance Images with Javascript and AI. Increase resolution, retouch, denoise, and more. Open Source, Browser and Node Compatible, MIT Licens",
+     "repository": "https://github.com/thekevinscott/UpscalerJS"
+    },
+    {
+     "name": "magika",
+     "monthly": 31229,
+     "how": "dependencies",
+     "what": "A tool to detect content types with deep learning.",
+     "repository": "https://github.com/google/magika"
+    },
+    {
+     "name": "danfojs",
+     "monthly": 24459,
+     "how": "dependencies",
+     "what": "JavaScript library providing high performance, intuitive, and easy to use data structures for manipulating and processing structured data.",
+     "repository": "https://github.com/opensource9ja/danfojs"
+    },
+    {
+     "name": "@kubohiroya/turbowarp-kamishibai-app",
+     "monthly": 23075,
+     "how": "dependencies",
+     "what": "TurboWarp-Kamishibai \u2014 an AI-powered interactive storytelling system built on the TurboWarp ecosystem, using Teachable Machine recognition a",
+     "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app"
+    },
+    {
+     "name": "ddddocr-node",
+     "monthly": 22615,
+     "how": "dependencies",
+     "what": "The JS version of DdddOcr",
+     "repository": "https://github.com/renhaoyeh/ddddocr-node"
+    },
+    {
+     "name": "mind-ar",
+     "monthly": 20746,
+     "how": "dependencies",
+     "what": "web augmented reality framework",
+     "repository": "https://github.com/hiukim/mind-ar-js"
+    },
+    {
+     "name": "ml5",
+     "monthly": 18521,
+     "how": "dependencies",
+     "what": "A friendly machine learning library for the web.",
+     "repository": "https://github.com/ml5js/ml5-next-gen"
+    },
+    {
+     "name": "@scratch/scratch-gui",
+     "monthly": 15901,
+     "how": "dependencies",
+     "what": "Graphical User Interface for creating and running Scratch 3.0 projects",
+     "repository": "https://github.com/scratchfoundation/scratch-editor"
+    },
+    {
+     "name": "@wazootech/worlds-sdk",
+     "monthly": 8069,
+     "how": "peerDependencies",
+     "what": "Give an agent a knowledge graph it can search and query with SPARQL: in memory, on a Worlds storage package such as SQLite or Cloudflare D1,",
+     "repository": "https://github.com/wazootech/worlds-sdk-ts"
+    },
+    {
+     "name": "webgazer",
+     "monthly": 7132,
+     "how": "dependencies",
+     "what": "> **Note:** As of February 24, 2026, WebGazer is fully functional and works as intended, but updates are no longer guaranteed. Official main",
+     "repository": "https://github.com/brownhci/WebGazer"
+    },
+    {
+     "name": "webeyetrack",
+     "monthly": 6931,
+     "how": "dependencies",
+     "what": "A library for real-time eye tracking in the browser",
+     "repository": "https://github.com/RedForestAI/WebEyeTrack"
+    }
+   ]
+  },
+  {
+   "name": "@tensorflow/tfjs-core",
+   "version": "4.22.0",
+   "released": "2024-10-21",
+   "first": "2018-03-17",
+   "license": "Apache-2.0",
+   "dependencies": [
+    "@types/long",
+    "@types/offscreencanvas",
+    "@types/seedrandom",
+    "@webgpu/types",
+    "long",
+    "node-fetch",
+    "seedrandom"
+   ],
+   "repository": "https://github.com/tensorflow/tfjs",
+   "dependentPackages": 562,
+   "dependentRepositories": 39234,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 45047,
+    "2019": 74966,
+    "2020": 153631,
+    "2021": 328854,
+    "2022": 542794,
+    "2023": 859988,
+    "2024": 834043,
+    "2025": 1549963,
+    "2026": 5208279
+   },
+   "dependents": [
+    {
+     "name": "@langchain/community",
+     "monthly": 4029987,
+     "how": "peerDependencies",
+     "what": "Third-party integrations for LangChain.js",
+     "repository": "https://github.com/langchain-ai/langchainjs-community"
+    },
+    {
+     "name": "@aws-amplify/ui-react-liveness",
+     "monthly": 838457,
+     "how": "dependencies",
+     "what": "The React Liveness package provides components for face liveness detection in Amplify connected applications.",
+     "repository": "https://github.com/aws-amplify/amplify-ui"
+    },
+    {
+     "name": "@vladmandic/face-api",
+     "monthly": 764164,
+     "how": "devDependencies",
+     "what": "FaceAPI: AI-powered Face Detection & Rotation Tracking, Face Description & Recognition, Age & Gender & Emotion Prediction for Browser and No",
+     "repository": "https://github.com/vladmandic/face-api"
+    },
+    {
+     "name": "face-api.js",
+     "monthly": 564463,
+     "how": "dependencies",
+     "what": "JavaScript API for face detection and face recognition in the browser with tensorflow.js",
+     "repository": ""
+    },
+    {
+     "name": "@tensorflow-models/blazeface",
+     "monthly": 341306,
+     "how": "peerDependencies",
+     "what": "Pretrained face detection model in TensorFlow.js",
+     "repository": "https://github.com/tensorflow/tfjs-models"
+    },
+    {
+     "name": "@tensorflow-models/face-detection",
+     "monthly": 317837,
+     "how": "peerDependencies",
+     "what": "Pretrained face detection model",
+     "repository": "https://github.com/tensorflow/tfjs-models"
+    },
+    {
+     "name": "@tensorflow-models/coco-ssd",
+     "monthly": 298050,
+     "how": "peerDependencies",
+     "what": "Object detection model (coco-ssd) in TensorFlow.js",
+     "repository": "https://github.com/tensorflow/tfjs-models"
+    },
+    {
+     "name": "@vscode/vscode-languagedetection",
+     "monthly": 268415,
+     "how": "devDependencies",
+     "what": "An npm package that uses guesslang's ML model to detect source code languages",
+     "repository": "https://github.com/microsoft/vscode-languagedetection"
+    },
+    {
+     "name": "@vladmandic/human",
+     "monthly": 265776,
+     "how": "devDependencies",
+     "what": "Human: AI-powered 3D Face Detection & Rotation Tracking, Face Description & Recognition, Body Pose Tracking, 3D Hand & Finger Tracking, Iris",
+     "repository": "https://github.com/vladmandic/human"
+    },
+    {
+     "name": "@tensorflow-models/body-segmentation",
+     "monthly": 202560,
+     "how": "peerDependencies",
+     "what": "Pretrained body segmentation model",
+     "repository": "https://github.com/tensorflow/tfjs-models"
+    },
+    {
+     "name": "@litertjs/core",
+     "monthly": 177455,
+     "how": "devDependencies",
+     "what": "LiteRT.js package",
+     "repository": "https://github.com/google-ai-edge/LiteRT"
+    },
+    {
+     "name": "hidden-markov-model-tf",
+     "monthly": 170118,
+     "how": "peerDependencies",
+     "what": "A trainable Hidden Markov Model with Gaussian emissions using TensorFlow.js",
+     "repository": "https://github.com/nearform/node-hidden-markov-model-tf"
+    },
+    {
+     "name": "@clinic/doctor",
+     "monthly": 154816,
+     "how": "dependencies",
+     "what": "Programmable interface to Clinic.js Doctor",
+     "repository": "https://github.com/clinicjs/node-clinic-doctor"
+    },
+    {
+     "name": "@tensorflow-models/face-landmarks-detection",
+     "monthly": 139335,
+     "how": "peerDependencies",
+     "what": "Pretrained face landmarks detection model",
+     "repository": "https://github.com/tensorflow/tfjs-models"
+    },
+    {
+     "name": "@100mslive/hms-virtual-background",
+     "monthly": 132546,
+     "how": "dependencies",
+     "what": "[![Lint, Test and Build](https://github.com/100mslive/web-sdks/actions/workflows/lint-test-build.yml/badge.svg)](https://github.com/100msliv",
+     "repository": "https://github.com/100mslive/web-sdks"
+    },
+    {
+     "name": "@tensorflow-models/pose-detection",
+     "monthly": 128237,
+     "how": "peerDependencies",
+     "what": "Pretrained pose detection model",
+     "repository": "https://github.com/tensorflow/tfjs-models"
+    }
+   ]
+  },
+  {
+   "name": "onnxruntime-web",
+   "version": "1.31.1",
+   "released": "2026-10-26",
+   "first": "2021-05-01",
+   "license": "MIT",
+   "dependencies": [
+    "flatbuffers",
+    "guid-typescript",
+    "long",
+    "onnxruntime-common",
+    "platform",
+    "protobufjs"
+   ],
+   "repository": "https://github.com/Microsoft/onnxruntime",
+   "dependentPackages": 947,
+   "dependentRepositories": 26367,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 919,
+    "2022": 7358,
+    "2023": 119718,
+    "2024": 501755,
+    "2025": 1846013,
+    "2026": 31652966
+   },
+   "dependents": [
+    {
+     "name": "@huggingface/transformers",
+     "monthly": 19800957,
+     "how": "dependencies",
+     "what": "State-of-the-art Machine Learning for the web. Run \ud83e\udd17 Transformers directly in your browser, with no need for a server!",
+     "repository": "https://github.com/huggingface/transformers.js"
+    },
+    {
+     "name": "@ricky0123/vad-web",
+     "monthly": 3136271,
+     "how": "dependencies",
+     "what": "Powerful, user-friendly voice activity detector (VAD) for the browser",
+     "repository": "https://github.com/ricky0123/vad"
+    },
+    {
+     "name": "@xenova/transformers",
+     "monthly": 2542546,
+     "how": "dependencies",
+     "what": "State-of-the-art Machine Learning for the web. Run \ud83e\udd17 Transformers directly in your browser, with no need for a server!",
+     "repository": "https://github.com/xenova/transformers.js"
+    },
+    {
+     "name": "@nationaldesignstudio/rampart-edge",
+     "monthly": 440972,
+     "how": "peerDependencies",
+     "what": "Rampart Edge \u2014 client-side PII gate for AI assistants: deterministic validators + one 1.45 MB ONNX model (onnxruntime-web) that decides BLOC",
+     "repository": "https://github.com/nationaldesignstudio/rampart-edge"
+    },
+    {
+     "name": "@ricky0123/vad-react",
+     "monthly": 305977,
+     "how": "dependencies",
+     "what": "Powerful, user-friendly, client-side voice activity detector (VAD) for React apps",
+     "repository": "https://github.com/ricky0123/vad"
+    },
+    {
+     "name": "universal-parcel-scraper",
+     "monthly": 211481,
+     "how": "peerDependencies",
+     "what": "Self-hosted parcel tracking: carrier detection, dedicated scrapers and optional universal providers.",
+     "repository": "https://github.com/plhery/universal-parcel-scraper"
+    },
+    {
+     "name": "@paddleocr/paddleocr-js",
+     "monthly": 119029,
+     "how": "dependencies",
+     "what": "Browser-based OCR SDK powered by PaddleOCR, ONNX Runtime Web and OpenCV.js",
+     "repository": "https://github.com/PaddlePaddle/PaddleOCR"
+    },
+    {
+     "name": "sillytavern-transformers",
+     "monthly": 93094,
+     "how": "dependencies",
+     "what": "State-of-the-art Machine Learning for the web. Run \ud83e\udd17 Transformers directly in your browser, with no need for a server!",
+     "repository": "https://github.com/xenova/transformers.js"
+    },
+    {
+     "name": "@cornerstonejs/ai",
+     "monthly": 91148,
+     "how": "dependencies",
+     "what": "AI and ML Interfaces for Cornerstone3D",
+     "repository": "https://github.com/cornerstonejs/cornerstone3D"
+    },
+    {
+     "name": "paddleocr",
+     "monthly": 74636,
+     "how": "devDependencies",
+     "what": "A cross-platform OCR library based on PaddleOCR v5 and ONNX Runtime that is as small as possible.",
+     "repository": "https://github.com/x3zvawq/paddleocr.js"
+    },
+    {
+     "name": "@cortexkit/opencode-magic-context",
+     "monthly": 80270,
+     "how": "dependencies",
+     "what": "OpenCode plugin for Magic Context \u2014 cross-session memory and context management",
+     "repository": "https://github.com/cortexkit/magic-context"
+    },
+    {
+     "name": "chromadb-default-embed",
+     "monthly": 60683,
+     "how": "dependencies",
+     "what": "Chroma's fork of @xenova/transformers serving as our default embedding function",
+     "repository": "https://github.com/xenova/transformers.js"
+    },
+    {
+     "name": "parakeet.js",
+     "monthly": 52259,
+     "how": "dependencies",
+     "what": "WebGPU speech recognition for NVIDIA Parakeet in the browser, powered by ONNX Runtime Web.",
+     "repository": "https://github.com/ysdede/parakeet.js"
+    }
+   ]
+  },
+  {
+   "name": "@huggingface/transformers",
+   "version": "4.3.2",
+   "released": "2026-10-27",
+   "first": "2024-08-08",
+   "license": "Apache-2.0",
+   "dependencies": [
+    "@huggingface/jinja",
+    "@huggingface/tokenizers",
+    "onnxruntime-node",
+    "onnxruntime-web",
+    "sharp"
+   ],
+   "repository": "https://github.com/huggingface/transformers.js",
+   "dependentPackages": 2465,
+   "dependentRepositories": 12898,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 119641,
+    "2025": 613098,
+    "2026": 16805387
+   },
+   "dependents": [
+    {
+     "name": "@langchain/community",
+     "monthly": 4029987,
+     "how": "peerDependencies",
+     "what": "Third-party integrations for LangChain.js",
+     "repository": "https://github.com/langchain-ai/langchainjs-community"
+    },
+    {
+     "name": "@lancedb/lancedb",
+     "monthly": 2287975,
+     "how": "optionalDependencies",
+     "what": "LanceDB: the multimodal lakehouse for AI. Store, search, curate and train on multimodal data in the open Lance format",
+     "repository": "https://github.com/lancedb/lancedb"
+    },
+    {
+     "name": "kokoro-js",
+     "monthly": 1247497,
+     "how": "dependencies",
+     "what": "High-quality text-to-speech for the web",
+     "repository": "https://github.com/hexgrad/kokoro"
+    },
+    {
+     "name": "@llamaindex/env",
+     "monthly": 1096053,
+     "how": "peerDependencies",
+     "what": "environment wrapper, supports all JS environment including node, deno, bun, edge runtime, and cloudflare worker",
+     "repository": "https://github.com/run-llama/LlamaIndexTS"
+    },
+    {
+     "name": "claude-mem",
+     "monthly": 951821,
+     "how": "devDependencies",
+     "what": "Persistent memory for AI coding agents: the next session starts where the last one left off. Works with Claude Code, Codex, Cursor, OpenCode",
+     "repository": "https://github.com/thedotmack/claude-mem"
+    },
+    {
+     "name": "@livekit/agents-plugin-livekit",
+     "monthly": 838856,
+     "how": "dependencies",
+     "what": "Additional utilities for LiveKit Node Agents",
+     "repository": "https://github.com/livekit/agents-js"
+    },
+    {
+     "name": "agentdb",
+     "monthly": 582862,
+     "how": "optionalDependencies",
+     "what": "Agent memory and vector database for AI agents: single-file HNSW search, episodic memory, causal graph, reinforcement learning and MCP tools",
+     "repository": "https://github.com/ruvnet/agentdb"
+    },
+    {
+     "name": "@sap-ux/fiori-mcp-server",
+     "monthly": 400844,
+     "how": "devDependencies",
+     "what": "SAP Fiori - Model Context Protocol (MCP) server",
+     "repository": "https://github.com/SAP/open-ux-tools"
+    },
+    {
+     "name": "agentic-flow",
+     "monthly": 374324,
+     "how": "dependencies",
+     "what": "AI agents runtime and meta-harness: routes each query to a cost-optimal model (LLM routing), evolves its own harness and orchestrates coding",
+     "repository": "https://github.com/ruvnet/agentic-flow"
+    },
+    {
+     "name": "@atjsh/llmlingua-2",
+     "monthly": 306237,
+     "how": "peerDependencies",
+     "what": "JavaScript/TypeScript Implementation of LLMLingua-2",
+     "repository": "https://github.com/atjsh/llmlingua-2-js"
+    },
+    {
+     "name": "@sap-ux/fiori-docs-embeddings",
+     "monthly": 302845,
+     "how": "devDependencies",
+     "what": "SAP Fiori documentation indexing",
+     "repository": "https://github.com/SAP/open-ux-tools"
+    },
+    {
+     "name": "omniroute",
+     "monthly": 273064,
+     "how": "optionalDependencies",
+     "what": "OmniRoute by Cheaper Inference. Created by Diego Souza. Unified AI router, MIT, self-hosted, free.",
+     "repository": "https://github.com/cheaper-inference/OmniRoute"
+    },
+    {
+     "name": "instar",
+     "monthly": 279123,
+     "how": "dependencies",
+     "what": "Coherence infrastructure for self-evolving AI agents \u2014 on the Claude Code or Codex subscription you already have.",
+     "repository": "https://github.com/JKHeadley/instar"
+    },
+    {
+     "name": "gitnexus",
+     "monthly": 249056,
+     "how": "optionalDependencies",
+     "what": "Graph-powered code intelligence for AI agents. Index any codebase, query via MCP or CLI.",
+     "repository": "https://github.com/abhigyanpatwari/GitNexus"
+    },
+    {
+     "name": "@cap-js/mcp-server",
+     "monthly": 223552,
+     "how": "dependencies",
+     "what": "Model Context Protocol (MCP) server for AI-assisted development of CAP applications.",
+     "repository": "https://github.com/cap-js/mcp-server"
+    },
+    {
+     "name": "vectra",
+     "monthly": 177016,
+     "how": "peerDependencies",
+     "what": "A lightweight, file-backed vector database for Node.js and browsers with Pinecone-compatible filtering and hybrid BM25 search.",
+     "repository": "https://github.com/Stevenic/vectra"
+    },
+    {
+     "name": "@stackone/defender",
+     "monthly": 117201,
+     "how": "peerDependencies",
+     "what": "Prompt injection defense framework for AI tool-calling",
+     "repository": "https://github.com/StackOneHQ/defender"
+    },
+    {
+     "name": "imcodes",
+     "monthly": 112476,
+     "how": "dependencies",
+     "what": "A chat interface for AI coding agents \u2014 control Claude Code, Codex, Gemini CLI, OpenCode from browser and mobile",
+     "repository": "https://github.com/im4codes/imcodes"
+    },
+    {
+     "name": "@anuma/sdk",
+     "monthly": 111117,
+     "how": "peerDependencies",
+     "what": "A TypeScript SDK for building AI-powered applications with streaming chat completions, long-term memory, tool calling, and end-to-end encryp",
+     "repository": "https://github.com/anuma-ai/sdk"
+    }
+   ]
+  },
+  {
+   "name": "@jax-js/jax",
+   "version": "0.1.30",
+   "released": "2026-12-08",
+   "first": "2025-06-29",
+   "license": "MIT",
+   "dependencies": [],
+   "repository": "https://github.com/ekzhang/jax-js",
+   "dependentPackages": 5,
+   "dependentRepositories": 21,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 738,
+    "2026": 6296
+   },
+   "dependents": [
+    {
+     "name": "@lincyaw/addon-exec-webgpu",
+     "monthly": 22078,
+     "how": "dependencies",
+     "what": "Presmium plugin: WGSL compute shaders and jax-js on the browser's GPU, recorded in Chromium at build time",
+     "repository": "https://github.com/Lincyaw/presmium"
+    },
+    {
+     "name": "@tinyvolt/pie",
+     "monthly": 1904,
+     "how": "dependencies",
+     "what": "A Markdown-based SSG for interactive science explainers. Create a site with: npx @tinyvolt/pie init my-site",
+     "repository": "https://github.com/TinyVolt/pie-ssg"
+    },
+    {
+     "name": "@lincyaw/slidev-addon-exec-webgpu",
+     "monthly": 43,
+     "how": "dependencies",
+     "what": "Presmium plugin: WGSL compute shaders and jax-js on the browser's GPU, recorded in Chromium at build time",
+     "repository": "https://github.com/Lincyaw/presmium"
+    }
+   ]
+  },
+  {
+   "name": "gpu.js",
+   "version": "2.24.1",
+   "released": "2026-09-24",
+   "first": "2017-05-16",
+   "license": "MIT",
+   "dependencies": [
+    "acorn",
+    "gpu-mock.js",
+    "webgpu"
+   ],
+   "repository": "https://github.com/gpujs/gpu.js",
+   "dependentPackages": 94,
+   "dependentRepositories": 1855,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 2012,
+    "2018": 7773,
+    "2019": 40121,
+    "2020": 30627,
+    "2021": 47027,
+    "2022": 41593,
+    "2023": 31332,
+    "2024": 17284,
+    "2025": 20124,
+    "2026": 71861
+   },
+   "dependents": [
+    {
+     "name": "brain.js",
+     "monthly": 20367,
+     "how": "peerDependencies",
+     "what": "Neural networks in JavaScript",
+     "repository": "https://github.com/brainjs/brain.js"
+    },
+    {
+     "name": "cesium-expander",
+     "monthly": 9116,
+     "how": "dependencies",
+     "what": "> TODO: description",
+     "repository": ""
+    },
+    {
+     "name": "c-slang",
+     "monthly": 1572,
+     "how": "dependencies",
+     "what": "Calc language as a start point for CS4215's project",
+     "repository": "https://github.com/yangdinglou/c-slang"
+    },
+    {
+     "name": "coldsky",
+     "monthly": 888,
+     "how": "optionalDependencies",
+     "what": "Library and the app for BlueSky",
+     "repository": ""
+    },
+    {
+     "name": "image-sequencer",
+     "monthly": 725,
+     "how": "dependencies",
+     "what": "A modular JavaScript image manipulation library modeled on a storyboard.",
+     "repository": "https://github.com/publiclab/image-sequencer"
+    },
+    {
+     "name": "@gpujs/benchmark",
+     "monthly": 645,
+     "how": "devDependencies",
+     "what": "A benchmarking tool for gpu.js",
+     "repository": "https://github.com/gpujs/benchmark"
+    },
+    {
+     "name": "gis-tools-client",
+     "monthly": 388,
+     "how": "dependencies",
+     "what": "\u4e00\u4e2agis\u5e93",
+     "repository": ""
+    },
+    {
+     "name": "sicp",
+     "monthly": 270,
+     "how": "dependencies",
+     "what": "module to run programs of SICP JS in node.js",
+     "repository": ""
+    },
+    {
+     "name": "gpujs-real-renderer",
+     "monthly": 242,
+     "how": "devDependencies",
+     "what": "A Real Time 2D Graphical Rendering Engine Made With GPU.js",
+     "repository": "https://github.com/HarshKhandeparkar/gpujs-real-renderer"
+    },
+    {
+     "name": "react-html-graph",
+     "monthly": 231,
+     "how": "devDependencies",
+     "what": "`react-html-graph` renders graph nodes with HTML and graph links with SVG.",
+     "repository": "https://github.com/jraylan/react-html-graph"
+    },
+    {
+     "name": "hyperformula-dc",
+     "monthly": 222,
+     "how": "dependencies",
+     "what": "HyperFormula is a JavaScript engine for efficient processing of spreadsheet-like data and formulas",
+     "repository": "https://github.com/handsontable/hyperformula"
+    },
+    {
+     "name": "vecto",
+     "monthly": 193,
+     "how": "devDependencies",
+     "what": "A JS mini library to deal with ndarrays and vectors",
+     "repository": "https://github.com/abtexp/vecto"
+    },
+    {
+     "name": "waldo-lib",
+     "monthly": 181,
+     "how": "devDependencies",
+     "what": "Javascript library for fast and simple template matching without weird opencv bindings",
+     "repository": "https://github.com/tinkertoe/waldo-lib"
+    },
+    {
+     "name": "catbrain",
+     "monthly": 148,
+     "how": "dependencies",
+     "what": "GPU accelerated neural networks made simple for Javascript",
+     "repository": "https://github.com/nguyenphuminh/catbrain"
+    },
+    {
+     "name": "@gpujs/expo-gl",
+     "monthly": 145,
+     "how": "peerDependencies",
+     "what": "Use GPU.js for native GPGPU in Expo / React Native, via expo-gl",
+     "repository": "https://github.com/gpujs/expo-gl"
+    },
+    {
+     "name": "kromosynth",
+     "monthly": 116,
+     "how": "dependencies",
+     "what": "Audio waveform breeding with neuro-evolution of pattern producing networks and quality diversity search.",
+     "repository": "https://github.com/synth-is/kromosynth"
+    },
+    {
+     "name": "mind-net.gpu",
+     "monthly": 99,
+     "how": "not in its latest version",
+     "what": "",
+     "repository": ""
+    },
+    {
+     "name": "@programphile/brain.js",
+     "monthly": 94,
+     "how": "dependencies",
+     "what": "Neural network library",
+     "repository": "https://github.com/brainjs/brain.js"
+    },
+    {
+     "name": "cram.ui",
+     "monthly": 80,
+     "how": "dependencies",
+     "what": "interface for computational room acoustics",
+     "repository": "https://github.com/gregzanch/cram"
+    }
+   ]
+  },
+  {
+   "name": "pyodide",
+   "version": "314.0.8",
+   "released": "2026-11-13",
+   "first": "2020-06-08",
+   "license": "MPL-2.0",
+   "dependencies": [
+    "@types/emscripten",
+    "ws"
+   ],
+   "repository": "https://github.com/pyodide/pyodide",
+   "dependentPackages": 347,
+   "dependentRepositories": 4687,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 71,
+    "2021": 780,
+    "2022": 4708,
+    "2023": 94230,
+    "2024": 263522,
+    "2025": 1315401,
+    "2026": 4119925
+   },
+   "dependents": [
+    {
+     "name": "@langchain/community",
+     "monthly": 4029987,
+     "how": "peerDependencies",
+     "what": "Third-party integrations for LangChain.js",
+     "repository": "https://github.com/langchain-ai/langchainjs-community"
+    },
+    {
+     "name": "ss-component-new",
+     "monthly": 567805,
+     "how": "dependencies",
+     "what": "This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check",
+     "repository": ""
+    },
+    {
+     "name": "@rivet-dev/agent-os-python",
+     "monthly": 91785,
+     "how": "dependencies",
+     "what": "",
+     "repository": ""
+    },
+    {
+     "name": "@marimo-team/frontend",
+     "monthly": 87887,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/marimo-team/marimo"
+    },
+    {
+     "name": "@marimo-team/islands",
+     "monthly": 80708,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/marimo-team/marimo"
+    },
+    {
+     "name": "friend-assistant",
+     "monthly": 51783,
+     "how": "dependencies",
+     "what": "A self-hosted personal AI assistant for your own PC: a full-screen stage, voice, tools with your approval, and your Claude subscription or a",
+     "repository": "https://github.com/masterdeepak15/friend"
+    },
+    {
+     "name": "@struktoai/mirage-core",
+     "monthly": 38162,
+     "how": "peerDependencies",
+     "what": "A virtual terminal for AI agents, with a unified virtual filesystem, virtual CLIs and virtual machines behind one shell",
+     "repository": "https://github.com/strukto-ai/mirage"
+    },
+    {
+     "name": "@qvac/harness",
+     "monthly": 44495,
+     "how": "peerDependencies",
+     "what": "An AI harness implementing generate(context) via @qvac/sdk. Knows nothing about workbench, hyperdb, or chunks \u2014 just inference in, events ou",
+     "repository": "https://github.com/tetherto/qvac-harness"
+    },
+    {
+     "name": "@typespec/http-client-python",
+     "monthly": 38376,
+     "how": "dependencies",
+     "what": "TypeSpec emitter for Python SDKs",
+     "repository": "https://github.com/microsoft/typespec"
+    },
+    {
+     "name": "@web-alchemy/fonttools",
+     "monthly": 36830,
+     "how": "dependencies",
+     "what": "This is the Node.js adapter of [python font tools](https://github.com/fonttools/fonttools) via [Pyodide](https://pyodide.org) without having",
+     "repository": "https://github.com/web-alchemy/fonttools"
+    },
+    {
+     "name": "@jupyterlite/pyodide-kernel",
+     "monthly": 34319,
+     "how": "devDependencies",
+     "what": "JupyterLite - Pyodide Kernel",
+     "repository": "https://github.com/jupyterlite/pyodide-kernel"
+    },
+    {
+     "name": "@qvac/core",
+     "monthly": 28089,
+     "how": "optionalDependencies",
+     "what": "Peer-to-peer AI across your devices",
+     "repository": "https://github.com/tetherto/qvac-core"
+    },
+    {
+     "name": "@freecodecamp/curriculum-helpers",
+     "monthly": 26989,
+     "how": "devDependencies",
+     "what": "Helper functions to test challenges in freeCodecamp's curriculum",
+     "repository": "https://github.com/freeCodeCamp/curriculum-helpers"
+    },
+    {
+     "name": "@datalayer/jupyter-react",
+     "monthly": 22763,
+     "how": "dependencies",
+     "what": "Jupyter React - React.js components 100% compatible with Jupyter.",
+     "repository": "https://github.com/datalayer/jupyter-ui"
+    },
+    {
+     "name": "@lincyaw/addon-exec",
+     "monthly": 18819,
+     "how": "dependencies",
+     "what": "Presmium plugin: run panels for code, step-by-step execution and recorded outputs; Python in the browser with Pyodide",
+     "repository": "https://github.com/Lincyaw/presmium"
+    }
+   ]
+  },
+  {
+   "name": "apache-arrow",
+   "version": "21.2.0",
+   "released": "2026-07-21",
+   "first": "2017-08-15",
+   "license": "Apache-2.0",
+   "dependencies": [
+    "@types/node",
+    "flatbuffers",
+    "json-with-bigint",
+    "tslib"
+   ],
+   "repository": "https://github.com/apache/arrow-js",
+   "dependentPackages": 815,
+   "dependentRepositories": 11186,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 144,
+    "2018": 242,
+    "2019": 7304,
+    "2020": 18936,
+    "2021": 100763,
+    "2022": 382679,
+    "2023": 456126,
+    "2024": 1088541,
+    "2025": 3955781,
+    "2026": 48642373
+   },
+   "dependents": [
+    {
+     "name": "@azure/storage-blob",
+     "monthly": 70028752,
+     "how": "dependencies",
+     "what": "Microsoft Azure Storage SDK for JavaScript - Blob",
+     "repository": "https://github.com/Azure/azure-sdk-for-js"
+    },
+    {
+     "name": "@google-cloud/bigquery",
+     "monthly": 30469328,
+     "how": "dependencies",
+     "what": "Google BigQuery Client Library for Node.js",
+     "repository": "https://github.com/googleapis/google-cloud-node"
+    },
+    {
+     "name": "@elastic/elasticsearch",
+     "monthly": 13943919,
+     "how": "peerDependencies",
+     "what": "The official Elasticsearch client for Node.js",
+     "repository": "https://github.com/elastic/elasticsearch-js"
+    },
+    {
+     "name": "@loaders.gl/schema",
+     "monthly": 12727043,
+     "how": "dependencies",
+     "what": "Table format APIs for JSON, CSV, etc...",
+     "repository": "https://github.com/visgl/loaders.gl"
+    },
+    {
+     "name": "openclaw",
+     "monthly": 10998946,
+     "how": "devDependencies",
+     "what": "Multi-channel AI gateway with extensible messaging integrations",
+     "repository": "https://github.com/openclaw/openclaw"
+    },
+    {
+     "name": "@loaders.gl/core",
+     "monthly": 8912208,
+     "how": "dependencies",
+     "what": "Core loading and writing APIs, workers, schemas, and geometry utilities for loaders.gl",
+     "repository": "https://github.com/visgl/loaders.gl"
+    },
+    {
+     "name": "@loaders.gl/schema-utils",
+     "monthly": 8266045,
+     "how": "dependencies",
+     "what": "Schema-related utilities for loaders.gl...",
+     "repository": "https://github.com/visgl/loaders.gl"
+    },
+    {
+     "name": "@observablehq/plot",
+     "monthly": 5789561,
+     "how": "devDependencies",
+     "what": "A JavaScript library for exploratory data visualization.",
+     "repository": "https://github.com/observablehq/plot"
+    },
+    {
+     "name": "@loaders.gl/tiles",
+     "monthly": 3899414,
+     "how": "dependencies",
+     "what": "2D tileset runtime and MLT, MVT, TileJSON, and PMTiles loaders and writers",
+     "repository": "https://github.com/visgl/loaders.gl"
+    },
+    {
+     "name": "@duckdb/duckdb-wasm",
+     "monthly": 3575830,
+     "how": "dependencies",
+     "what": "DuckDB powered by WebAssembly",
+     "repository": "https://github.com/duckdb/duckdb-wasm"
+    },
+    {
+     "name": "@databricks/sql",
+     "monthly": 3037337,
+     "how": "dependencies",
+     "what": "Driver for connection to Databricks SQL via Thrift API.",
+     "repository": "https://github.com/databricks/databricks-sql-nodejs"
+    },
+    {
+     "name": "@loaders.gl/geoarrow",
+     "monthly": 2977467,
+     "how": "dependencies",
+     "what": "GeoArrow columnar geometry encoding and decoding",
+     "repository": "https://github.com/visgl/loaders.gl"
+    },
+    {
+     "name": "@google-cloud/bigquery-storage",
+     "monthly": 2581803,
+     "how": "dependencies",
+     "what": "Client for the BigQuery Storage API",
+     "repository": "https://github.com/googleapis/google-cloud-node"
+    },
+    {
+     "name": "@lancedb/lancedb",
+     "monthly": 2287975,
+     "how": "peerDependencies",
+     "what": "LanceDB: the multimodal lakehouse for AI. Store, search, curate and train on multimodal data in the open Lance format",
+     "repository": "https://github.com/lancedb/lancedb"
+    }
+   ]
+  },
+  {
+   "name": "zarrita",
+   "version": "0.7.7",
+   "released": "2026-11-27",
+   "first": "2020-11-18",
+   "license": "MIT",
+   "dependencies": [
+    "@zarrita/storage",
+    "numcodecs"
+   ],
+   "repository": "https://github.com/manzt/zarrita.js",
+   "dependentPackages": 94,
+   "dependentRepositories": 1369,
+   "decembers": {
+    "2015": 0,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 407,
+    "2021": 476,
+    "2022": 61,
+    "2023": 686,
+    "2024": 6081,
+    "2025": 34804,
+    "2026": 3100674
+   },
+   "dependents": [
+    {
+     "name": "ol",
+     "monthly": 5318589,
+     "how": "dependencies",
+     "what": "OpenLayers mapping library",
+     "repository": "https://github.com/openlayers/openlayers"
+    },
+    {
+     "name": "@niivue/niivue",
+     "monthly": 135489,
+     "how": "dependencies",
+     "what": "WebGPU/WebGL2 browser-based medical image visualization",
+     "repository": "https://github.com/niivue/niivue"
+    },
+    {
+     "name": "@kepler.gl/layers",
+     "monthly": 61795,
+     "how": "dependencies",
+     "what": "kepler.gl constants used by kepler.gl components, actions and reducers",
+     "repository": "https://github.com/keplergl/kepler.gl"
+    },
+    {
+     "name": "@kepler.gl/table",
+     "monthly": 51689,
+     "how": "dependencies",
+     "what": "kepler.gl constants used by kepler.gl components, actions and reducers",
+     "repository": "https://github.com/keplergl/kepler.gl"
+    },
+    {
+     "name": "@vivjs/loaders",
+     "monthly": 49251,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/hms-dbmi/viv"
+    },
+    {
+     "name": "@carbonplan/zarr-layer",
+     "monthly": 20809,
+     "how": "dependencies",
+     "what": "MapLibre/Mapbox custom layer for rendering Zarr datasets. Inspired by zarr-cesium, zarr-gl, and @carbonplan/maps.",
+     "repository": "https://github.com/carbonplan/zarr-layer"
+    },
+    {
+     "name": "@geoql/v-maplibre",
+     "monthly": 19174,
+     "how": "peerDependencies",
+     "what": "Vue 3 components for MapLibre GL - reactive map components with full TypeScript support",
+     "repository": "https://github.com/geoql/v-maplibre"
+    },
+    {
+     "name": "icechunk-js",
+     "monthly": 15018,
+     "how": "peerDependencies",
+     "what": "Read-only JavaScript/TypeScript reader for Icechunk repositories",
+     "repository": "https://github.com/EarthyScience/icechunk-js"
+    },
+    {
+     "name": "@vitessce/config",
+     "monthly": 12527,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/vitessce/vitessce"
+    },
+    {
+     "name": "@vitessce/zarr-utils",
+     "monthly": 12404,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/vitessce/vitessce"
+    },
+    {
+     "name": "@vitessce/json",
+     "monthly": 10331,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/vitessce/vitessce"
+    },
+    {
+     "name": "@vitessce/spatial-utils",
+     "monthly": 9852,
+     "how": "dependencies",
+     "what": "",
+     "repository": "https://github.com/vitessce/vitessce"
+    }
+   ]
+  },
+  {
+   "name": "gl-matrix",
+   "version": "3.4.4",
+   "released": "2025-08-08",
+   "first": "2013-01-02",
+   "license": "MIT",
+   "dependencies": [],
+   "repository": "https://github.com/toji/gl-matrix",
+   "dependentPackages": 1644,
+   "dependentRepositories": 123498,
+   "decembers": {
+    "2015": 4797,
+    "2016": 35406,
+    "2017": 70718,
+    "2018": 213634,
+    "2019": 640195,
+    "2020": 1465908,
+    "2021": 2465248,
+    "2022": 3273591,
+    "2023": 4088309,
+    "2024": 5379389,
+    "2025": 11350537,
+    "2026": 63373287
+   },
+   "dependents": [
+    {
+     "name": "cytoscape",
+     "monthly": 130351498,
+     "how": "devDependencies",
+     "what": "Graph theory (a.k.a. network) library for analysis and visualisation",
+     "repository": "https://github.com/cytoscape/cytoscape.js"
+    },
+    {
+     "name": "maplibre-gl",
+     "monthly": 53110170,
+     "how": "dependencies",
+     "what": "BSD licensed community fork of mapbox-gl, a WebGL interactive maps library",
+     "repository": "https://github.com/maplibre/maplibre-gl-js"
+    },
+    {
+     "name": "mapbox-gl",
+     "monthly": 26839833,
+     "how": "devDependencies",
+     "what": "A WebGL interactive maps library",
+     "repository": "https://github.com/mapbox/mapbox-gl-js"
+    },
+    {
+     "name": "@deck.gl/core",
+     "monthly": 7422487,
+     "how": "dependencies",
+     "what": "deck.gl core library",
+     "repository": "https://github.com/visgl/deck.gl"
+    },
+    {
+     "name": "@antv/util",
+     "monthly": 6337098,
+     "how": "dependencies",
+     "what": "<h1 align=\"center\">@antv/util</h1>",
+     "repository": "https://github.com/antvis/util"
+    },
+    {
+     "name": "@scena/matrix",
+     "monthly": 4171950,
+     "how": "devDependencies",
+     "what": "matrix for scena",
+     "repository": "https://github.com/daybrush/matrix"
+    },
+    {
+     "name": "css-to-mat",
+     "monthly": 3924451,
+     "how": "devDependencies",
+     "what": "css-to-mat",
+     "repository": "https://github.com/daybrush/css-to-mat"
+    },
+    {
+     "name": "@antv/g-canvas",
+     "monthly": 2851483,
+     "how": "dependencies",
+     "what": "A renderer implemented by Canvas 2D API",
+     "repository": "https://github.com/antvis/g"
+    },
+    {
+     "name": "a5-js",
+     "monthly": 2754334,
+     "how": "devDependencies",
+     "what": "A5 - Global Pentagonal Geospatial Index",
+     "repository": "https://github.com/felixpalmer/a5"
+    },
+    {
+     "name": "@antv/g-math",
+     "monthly": 2722510,
+     "how": "dependencies",
+     "what": "Geometry util",
+     "repository": "https://github.com/antvis/g"
+    },
+    {
+     "name": "@plotly/mapbox-gl",
+     "monthly": 2583824,
+     "how": "dependencies",
+     "what": "A WebGL interactive maps library",
+     "repository": "https://github.com/plotly/mapbox-gl-js"
+    },
+    {
+     "name": "@antv/g",
+     "monthly": 2169699,
+     "how": "dependencies",
+     "what": "A core module for rendering engine implements DOM API.",
+     "repository": "https://github.com/antvis/g"
+    },
+    {
+     "name": "@antv/g-lite",
+     "monthly": 2159386,
+     "how": "dependencies",
+     "what": "A core module for rendering engine implements DOM API.",
+     "repository": "https://github.com/antvis/g"
+    },
+    {
+     "name": "@antv/coord",
+     "monthly": 2016234,
+     "how": "dependencies",
+     "what": "Toolkit for mapping elements of sets into geometric objects.",
+     "repository": "https://github.com/antvis/coord"
+    },
+    {
+     "name": "@antv/matrix-util",
+     "monthly": 1938430,
+     "how": "dependencies",
+     "what": "A common util collection for antv projects",
+     "repository": "https://github.com/antvis/util"
+    },
+    {
+     "name": "@antv/g-svg",
+     "monthly": 1538141,
+     "how": "dependencies",
+     "what": "A renderer implemented by SVG",
+     "repository": "https://github.com/antvis/g"
+    },
+    {
+     "name": "@antv/path-util",
+     "monthly": 1591928,
+     "how": "dependencies",
+     "what": "A common util collection for antv projects",
+     "repository": "https://github.com/antvis/util"
+    }
+   ]
+  }
+ ]
+}
