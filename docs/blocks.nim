@@ -72,6 +72,11 @@ const
   arrayApiUrl* = "https://data-apis.org/array-api/"
   nimonyUrl* = "https://github.com/nim-lang/nimony"
 
+func wholeNumber*(x: float): string =
+  ## A float as a whole number in a sentence: `6`. Nim's `{x:.0f}` writes `6.`, with its point.
+  let r = x + (if x < 0: -0.5 else: 0.5)
+  $int(r)
+
 func shortNimony*(p: Pin): string = p.nimony[0 ..< min(7, p.nimony.len)]
 func link*(p: Pin): string =
   ## The pin in a sentence, as Markdown.

@@ -744,7 +744,8 @@
           "steps": [
             "linalg-beyond",
             "decomposition-models",
-            "every-number"
+            "every-number",
+            "uses-research"
           ],
           "side": [
             "side-graphs-in-a-matrix"
@@ -1017,6 +1018,15 @@
           "status": "done",
          "post": "the-eigenvalues-of-any-table",
          "pr": 226
+        },
+        {
+         "id": "uses-research",
+         "kind": "research",
+         "title": "What linear algebra and Fourier transforms are for",
+         "what": "Asked by Pietro (26 December 2026, review of The plan for linear algebra): linear algebra and the Fourier transform are full of fun applications. Research the uses and the people behind them (a lost planet found by least squares, sand on a vibrating plate, the web ranked by an eigenvector, tides, the X of a helix, a picture kept in a tenth of its numbers), from their sources, and plan side quests from it, each with a picture or something to move on the page: at least twice, if not three times, the ones planned beside this phase.",
+         "done_when": "The post ships with its sources, the new side quests are on the roadmap and on the page Side quests with what each needs, and the post gives the numbers: how many were planned beside the phase before, and how many are now.",
+         "owner": "Set up the nimarray stage",
+         "status": "started"
         },
         {
           "id": "fast-linalg",

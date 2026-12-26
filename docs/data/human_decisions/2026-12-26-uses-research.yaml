@@ -1,0 +1,17 @@
+# What linear algebra and Fourier transforms are for: Pietro's review of the plan for linear algebra.
+- at: 2026-12-26 03:51
+  phase: 4
+  about: side quests
+  context: "The plan for linear algebra had eight side quests beside the phase. Linear algebra and the Fourier transform are full of applications and of people who did playful things with them."
+  decision: "Research the uses and the people, and plan side quests from it, with pictures and things to move: at least twice, if not three times, the ones planned. Report the numbers."
+  kind: start
+  weight: own
+  toward: play
+- at: 2026-12-26 03:51
+  phase: 4
+  about: posts
+  context: "A sentence of the plan said that something takes 6. times as long, with a point after the number, and other pages did the same."
+  decision: "A whole number in a sentence has no point after it. Fix it wherever it shows."
+  kind: review
+  weight: own
+  toward: show

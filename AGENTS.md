@@ -879,7 +879,7 @@ nbSave
   each piece why it exists and why it is built that way. A design cannot be judged from a
   description of it (Pietro's review of *One array, two backends*).
 - Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
-  from code or a data file, not typed by hand. Code in other languages is a fence with its
+  from code or a data file, not typed by hand. A float with no decimals is `{wholeNumber(x)}` (`docs/blocks.nim`): Nim's `{x:.0f}` writes `6.`, with its point. Code in other languages is a fence with its
   language (`python`, `c`, `sh`, `json`), highlighted at build time.
 - Say what was checked and what was not. A claim about a project or a person links its source.
   If a source could not be read, say so.

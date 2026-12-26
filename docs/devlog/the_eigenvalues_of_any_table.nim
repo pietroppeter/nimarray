@@ -69,7 +69,8 @@ So `eig` always answers in complex numbers, as the standard says, also for a tab
 its vector: how far from zero is how much it stretches, and the angle is how much it turns.
 """
 
-nbSvg planePicture(onRing, onLine), &"**Where eigenvalues lie.** Circles: a table that moves seven places around a ring, each to the next. Seven moves bring everything back, so its eigenvalues are the seven numbers whose seventh power is one, evenly spaced on the circle of radius one (computed: within {offCircle:.0e} of it). Squares: a symmetric table, whose eigenvalues are on the real line (imaginary parts: {offLine})."
+let offText = formatFloat(offCircle, ffScientific, 0).replace(".e", "e")
+nbSvg planePicture(onRing, onLine), &"**Where eigenvalues lie.** Circles: a table that moves seven places around a ring, each to the next. Seven moves bring everything back, so its eigenvalues are the seven numbers whose seventh power is one, evenly spaced on the circle of radius one (computed: within {offText} of it). Squares: a symmetric table, whose eigenvalues are on the real line (imaginary parts: {offLine})."
 
 nbHowMade """
 Both sets of points are what `eigvals` answers on this page, read out as pairs of floats:
