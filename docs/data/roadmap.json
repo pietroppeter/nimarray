@@ -48,6 +48,7 @@
     {
       "id": "0",
       "title": "Before the first array",
+      "gives": "The rules, the tools that check every value against NumPy, and what Nim and other languages already have.",
       "goal": "A place for the library to grow, the tools to check it, and the context to understand it: what Nim already has, what the standard is, and how other languages do it.",
       "steps": [
         {
@@ -154,6 +155,7 @@
     {
       "id": "1",
       "title": "An array for logistic regression",
+      "gives": "Views, operators, brackets, drawings, and NumPy's random numbers from the same seed.",
       "goal": "The smallest array that a real estimator can stand on: the first step of the handoff from Nim Go Wild.",
       "steps": [
         {
@@ -293,6 +295,7 @@
     {
       "id": "2",
       "title": "The whole standard",
+      "gives": "The core of the standard: its functions with NumPy's values, complex numbers, masks, and faster loops.",
       "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1. Then speed, measured. DLPack (three rows) needs memory that JavaScript does not have and waits for the C ABI in the backends phase.",
       "order": [
         {
@@ -529,6 +532,7 @@
     {
       "id": "3",
       "title": "Using it: a piece of scikit-learn and a piece of SciPy",
+      "gives": "A logistic regression and a solver from SciPy, written with narry and checked against the originals. The first release.",
       "goal": "A usage phase, before linear algebra (Pietro, 25 December 2026; decision 0066): the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on narry: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with narry and compared with NumPy's values (the post How array formulas are written).",
       "order": [
         {
@@ -735,6 +739,7 @@
     {
       "id": "4",
       "title": "Linear algebra and Fourier transforms",
+      "gives": "Systems of equations, decompositions, eigenvalues and the fourteen transforms, in plain Nim.",
       "goal": "The two extensions of the standard: linalg (25 names) and fft (14), in plain Nim, on every backend and in a browser. It came after the usage phase (decision 0066), which said what is called and what is slow. Nothing was borrowed for speed (decision 0093): a large decomposition is three to five times slower than NumPy's, and a stronger backend is there for who needs more.",
       "order": [
         {
@@ -1216,6 +1221,7 @@
     {
       "id": "5",
       "title": "Arrays on a GPU",
+      "gives": "The same program on a graphics card, on a Mac, on Linux and on Windows.",
       "goal": "A backend whose numbers live on a GPU, and a program that runs there without a change. It is the hardest test of the interface: a GPU cannot be read one number at a time, it works in float32, its functions are not all right, and it is fast only when many operations are handed over together. It is also where scikit-learn and SciPy gained most from another array (the post What other backends changed for SciPy and scikit-learn). The way in is WebGPU, chosen by Pietro on 26 December 2026: one program for a Mac, for Linux and for Windows, and the same kernels in a browser, which is why the research on WebAssembly is here too. The plan is the post The plan for a GPU.",
       "steps": [
         {
@@ -1434,6 +1440,7 @@
     {
       "id": "6",
       "title": "The complete library, for Nim and for Python",
+      "gives": "One release for both, checked with scikit-learn's own tests.",
       "outline": true,
       "goal": "The first release of the whole library: the standard with its two extensions and the backends of the phases before, as a Nim package and as a Python one, released together. The versions 0.1 came out on 25 December 2026, in phases 3 and 4, before the library was complete. With this one comes the checking: scikit-learn's own tests on the Python package, the tests in a real browser, each file of the release tried on its own system, the user guide and the reference complete for what is exported, and what is not done said plainly. And what was learnt: what the experiment took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is narry's own) that the next libraries can start from.",
       "open": [
