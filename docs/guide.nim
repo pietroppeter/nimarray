@@ -734,6 +734,8 @@ say """
 Whole numbers divided by whole numbers with `/` give floats, `float64` whatever their size, as
 in NumPy. `//` stays in whole numbers. The functions that need a float, such as `sqrt` and
 `exp`, refuse whole numbers: convert them first with `astype`.
+nimarray's `sqrt` and `exp` take arrays. For a plain number, `sqrt(2.0)`, write
+`import std/math` beside `import nimarray`: the two live together.
 """
 
 example "dtypes/division"

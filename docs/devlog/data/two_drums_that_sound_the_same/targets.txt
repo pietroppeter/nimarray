@@ -1,0 +1,3 @@
+Nim 2.4.4, C | two pairs of drums, 100 and 57 points: the same tones, every movement carried over, and the twins move alike
+Nim 2.4.4, JavaScript on Node | two pairs of drums, 100 and 57 points: the same tones, every movement carried over, and the twins move alike
+Nimony c50870a | two pairs of drums, 100 and 57 points: the same tones, every movement carried over, and the twins move alike
