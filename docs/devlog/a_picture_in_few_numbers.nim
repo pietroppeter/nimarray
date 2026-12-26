@@ -333,7 +333,7 @@ nbText: &"""
 
 ## What this taught nimarray
 
-Nothing changes in `src/`. This was the first program outside the tests to use `svd`, and no line of it had to be written around something:
+Nothing changes in `src/`. This is the first post to use `svd` since the one that built it, and no line of it had to be written around something:
 
 1. **`svd(x).U`, `.S`, `.Vh` read well in use.** They are the letters of the formula, and `d.U * d.S` weighs the columns by broadcasting. It is evidence for [decision 0097](../../decisions/), which waits for Pietro.
 2. **The free sign does not show** ([decision 0092](../../decisions/)). A column and its row may both change sign, and then the two strips beside a part swap light and dark. The part itself, their product, does not.
