@@ -26,7 +26,6 @@ fft_names = importlib.import_module("scipy.fft").__all__
 elsewhere |= {("fft", n): NARRY for n in fft_names if n in standard or n in ("fft2", "ifft2", "rfft2", "irfft2")}
 elsewhere |= {("fft", n): NONE for n in fft_names if "backend" in n or "workers" in n}
 elsewhere |= {("special", n): NARRY for n in ("expm1", "log1p", "round")}
-elsewhere |= {("stats", n): NARRY for n in ("quantile",)}
 elsewhere |= {("stats", "gaussian_kde"): LEARNY}
 
 seen, legacy, scipy_rows = set(), 0, []

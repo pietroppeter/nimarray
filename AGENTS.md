@@ -532,7 +532,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   not the formula of a textbook, which overflows.
 - **A program that keeps an array it was handed copies it** (`astype(x, dtFloat64)` does): `b = a` shares the numbers, and the caller may write over them.
 - **What must also run on a backend that records is `w = w - step`**, not `w -= step`.
-- **Every function has one home** (decision 0114, proposed; the post *Where each function lives*). Ask in this order: the standard names it (narry); it is much slower written outside, measured, and has a caller (narry); it learns from a table of samples (scikit-learn's side, all clusters
+- **Every function has one home** (decision 0114; the post *Where each function lives*). Ask in this order: the standard names it (narry); it is much slower written outside, even as a plain loop on `values`, measured, and has a caller (narry); it learns from a table of samples (scikit-learn's side, all clusters
   included); SciPy still wants it (SciPy's side). `examples/scikit_learn/` may use `examples/scipy/`, never the other way, and what both need goes down, not into a copy.
 - **What a second example needs moves to a module the examples share**, at the second time and not the third: `expit` and `softmax` were
   written three times before `examples/scipy/special.nim`.

@@ -11,6 +11,7 @@ nb.usePost()
 let here = docsDir / "devlog" / "data" / "where_each_function_lives"
 let homes = parseFile(here / "homes.json")
 let same = parseFile(here / "same.json")
+let sparse = parseFile(here / "sparse.json")
 
 const places = ["narry", "algy", "learny", "nowhere"]
 proc named(row: JsonNode; home: string): int = row["homes"]{home}.getInt
@@ -24,11 +25,13 @@ proc part(library, name: string): JsonNode =
   doAssert false, name
 proc thousands(n: int): string = insertSep($n, ',')
 
-# what outside.nim printed, in milliseconds
-proc ours(name: string): float =
-  for line in readFile(here / "outside.txt").splitLines:
+# what outside.nim, loops.nim and distances.nim printed, in milliseconds
+proc ours(name: string; file = "outside.txt"): float =
+  for line in readFile(here / file).splitLines:
     if line.startsWith(name & " ") and line[name.len + 1] in {'0'..'9'}: return parseFloat(line[name.len + 1 .. ^1])
   doAssert false, name
+proc looped(name: string): float = ours(name, "loops.txt")
+proc far(name: string): float = ours(name, "distances.txt")
 proc numpys(name: string): float = same["numpy_ms"][name].getFloat
 proc ratio(x: float): string = (if x >= 10: wholeNumber(round(x)) else: formatFloat(x, ffDecimal, 1))
 proc ms(x: float): string = formatFloat(x, ffDecimal, 2)
@@ -55,7 +58,8 @@ think about where to put things. Two libraries are to come after narry: ours aft
 - **The doubles are mostly the same function.** NumPy and SciPy share {linalgTwice} names of linear algebra and {fftTwice} of Fourier transforms. Called with their defaults, all agree to the last digits except {differ.len}: `cholesky` gives the lower triangle in one and the upper in the other, and `qr` a small table or a full one.
 - **One double gives a wrong number.** For two points 5 centimetres apart on a map in metres, SciPy says {distance["scipy"].getFloat:.3f} and scikit-learn {distance["scikit-learn"].getFloat:.3f}. A second copy is a second answer.
 - **A home can be found with four questions**, and all {thousands(total("scipy") + total("scikit_learn"))} public names of SciPy and scikit-learn go through them. Of SciPy's {thousands(total("scipy"))}, {total("scipy", "narry")} go to narry, {thousands(total("scipy", "algy"))} to algy, {total("scipy", "learny")} to learny, and {total("scipy", "nowhere")} are left out.
-- **The first proposal holds, with one correction.** Clustering goes to learny, all of it. But LU, which was going to algy, belongs in narry when somebody needs it: written outside it is {ratio(ours("lu") / ours("lu inside"))} times slower than the one `solve` already has inside.
+- **The first proposal holds, with one correction.** Clustering goes to learny, all of it. But LU, which was going to algy, belongs in narry: `solve` already has one inside, and for a table of 1,000 by 1,000 a plain loop outside is {ratio(looped("lu of 1000") / looped("lu of 1000 inside"))} times slower.
+- **A name lives in one library, with all its forms.** SciPy's `eigh(a, b)`, with a second table, goes to narry, beside `eigh(a)`.
 - **Nim can have one home and two doors.** A module of algy can hand on narry's `solve` as it is, so a reader who looks for it where SciPy has it finds it. It was tried on the three targets.
 
 ## Why there are two of so many
@@ -143,39 +147,53 @@ And one rule for the direction: **learny may use algy and narry, algy may use na
 
 ### Does the standard name it?
 
-Then it is narry's, and is there already: `solve`, `svd`, `eigh`, the 14 transforms. When SciPy's version does more, the extra gets its own function, or the same name with another argument. SciPy's `eigh(a, b)` takes a second table; algy's would be only that case, and would call narry's `eigh(a)` for the rest.
+Then it is narry's, and is there already: `solve`, `svd`, `eigh`, the 14 transforms. When SciPy's version does more, **the name stays in one library, with all its forms** (Pietro's rule). SciPy's `eigh(a, b)` takes a second table: it goes in narry, beside `eigh(a)`, and so do the second table of `eig` and the pivoting of `qr`. A reader who knows where `eigh` is has found all of it.
+A function with another name, such as `solve_banded`, is another function, and goes through the questions by itself.
+
+These forms come when something calls them, and scikit-learn does: `eigh(a, b)` in its linear discriminant analysis, `qr` with pivoting in its spectral clustering.
 
 ### Is it much slower outside?
 
 This is the question that decision [0111](../../decisions/#0111-solving-with-a-triangle-joins-the-library) already answered twice: `solveTriangular` came into the library, because outside it takes a step of small arrays for each unknown, and `lstsq` stayed out, because it is one call of `svd`. The same can be asked, with a clock,
-of what NumPy has and the standard does not. Each was written here with what a program can call:
+of what NumPy has and the standard does not. Each was written here twice: with narry's functions of arrays, and as a plain loop. A program outside narry can write loops too: `values(x)` hands it the numbers, and `asarray` makes an array of the answer.
 """
 
 type Slow = object
   what: string
-  outside, theirs, times: float
+  outside, loop, theirs: float
   home: string
 var slow: seq[Slow]
-for (name, what, home) in [("bincount", "`bincount`: add up weights by bin, 100,000 numbers", "narry"), ("median", "`median` of 100,000 numbers", "narry"), ("lu", "`lu_factor` of a table of 200 by 200", "narry"),
-                           ("cov", "`cov` of 2,000 rows and 50 columns", "algy")]:
-  slow.add Slow(what: what, outside: ours(name), theirs: numpys(name), times: ours(name) / numpys(name), home: home)
+for (name, what, home) in [("bincount", "`bincount`: add up weights by bin, 100,000 numbers", "algy"), ("median", "`median` of 100,000 numbers", "algy"), ("lu", "`lu_factor` of a table of 200 by 200", "narry")]:
+  slow.add Slow(what: what, outside: ours(name), loop: looped(name), theirs: numpys(name), home: home)
 let slowTable = tabella(slow, rownameCol = "what"):
   tabHeader "Written outside narry", "milliseconds, the fastest of seven, one thread"
   colsLabel:
-    outside: "With narry's functions"
+    outside: "With functions of arrays"
+    loop: "As a plain loop"
     theirs: "NumPy, SciPy"
-    times: "Times slower"
     home: "Home"
   fmtMarkdown(["what"])
-  fmtNumber(["outside", "theirs"], decimals = 2)
-  fmtNumber("times", decimals = 1)
+  fmtNumber(["outside", "loop", "theirs"], decimals = 2)
   optCssTheme()
 nbTable slowTable
 
 nbText: &"""
-`cov` is a matrix product with the means taken away, and loses nothing outside. `bincount` has to sort, because no function of the standard adds into bins, and `median` has to sort everything to find the middle. LU is already inside narry, where `solve` uses it and throws it away: there the same table takes {ms(ours("lu inside"))} milliseconds.
+With functions of arrays the first two are slow, because the standard has none that adds into bins or finds a middle, so they sort everything. **As a loop they are not**: the median takes NumPy's time, and `bincount` {ratio(looped("bincount") / numpys("bincount"))} times NumPy's. So neither needs narry, and both go to algy.
+`cov` needs not even a loop: it is a matrix product with the means taken away ({ms(ours("cov"))} milliseconds for 2,000 rows of 50 columns, and {ms(numpys("cov"))} in NumPy).
 
-*And does somebody call it* keeps narry small. scikit-learn calls `bincount` in about sixty places ([Upstream debt](../../upstream/) has the list of such functions), so it comes when the first model needs it. Until then nothing is added.
+LU is the exception, and it shows on a larger table. At 1,000 by 1,000 the loop takes {wholeNumber(round(looped("lu of 1000")))} milliseconds and the one inside `solve` {wholeNumber(round(looped("lu of 1000 inside")))}, because that one is mostly matrix products, and narry's product uses the processor's wide registers. It is written already, and only has to be handed out.
+
+So few functions will come into narry this way: the ones whose speed comes from something only narry has. *And does somebody call it* keeps them fewer.
+
+### Does this ask more of a backend?
+
+No. A backend answers a short list of requests (add two arrays, sum along an axis, multiply two tables), and the list is **not fixed**, but it is kept short, because every backend has to write each one. There are three ways to add a function, and only the last makes the list longer:
+
+- **With functions of arrays.** It works on every backend, and is as fast as the backend is.
+- **As a loop on the numbers taken out.** It works on every backend too, and it can be written in narry or outside. narry's own `solve`, `svd` and transforms are written so. It costs a copy, a backend that records has to run what it has recorded, and on a GPU the numbers travel to the processor and back.
+- **As a new request.** That is for something each backend should do its own way, such as adding into bins on a GPU. A backend that cannot do it says so, as it does today for the other capabilities.
+
+Nothing in this post needs the third. The phase about GPUs is where it will be asked again, with a measurement.
 
 ### Does it learn from samples?
 
@@ -212,7 +230,7 @@ nbFold "The table, part by part":
   nbTable partsTable
 
 nbText: &"""
-Of the {total("scipy", "narry")} names that go to narry, four are not there yet: the three of LU, and `quantile`. The others are, some spelled another way: `fft2` is `fftn` with two axes, and `norm` is `vectorNorm` or `matrixNorm`.
+Of the {total("scipy", "narry")} names that go to narry, three are not there yet, the three of LU. The others are, some spelled another way: `fft2` is `fftn` with two axes, and `norm` is `vectorNorm` or `matrixNorm`.
 
 ## Every part of scikit-learn
 
@@ -228,6 +246,39 @@ down.add "| The first directions of a large table | " & listed("a large table's 
 nbText: down
 
 nbText: """
+### Should distances be in narry?
+
+Pietro asked, and it is a fair question: k-means, neighbours and many kernels stand on them. These are the distances of 2,000 rows from 2,000 others, with 50 columns:
+"""
+
+type Way = object
+  way: string
+  ms: float
+  exact: string
+let ways = @[
+  Way(way: "narry's functions, all the rows at once", ms: far("whole"), exact: "yes"),
+  Way(way: "narry's functions, one row at a time", ms: far("byRow"), exact: "yes"),
+  Way(way: "A plain loop outside narry", ms: far("loop"), exact: "yes"),
+  Way(way: "SciPy's `cdist`", ms: distance["ms"]["scipy"].getFloat, exact: "yes"),
+  Way(way: "narry's matrix product, the square opened", ms: far("opened"), exact: "not always"),
+  Way(way: "scikit-learn's `euclidean_distances`", ms: distance["ms"]["scikit-learn"].getFloat, exact: "not always"),
+]
+let waysTable = tabella(ways, rownameCol = "way"):
+  tabHeader "Distances, six ways", "milliseconds, one thread"
+  colsLabel:
+    ms: "Time"
+    exact: "Exact for near points"
+  fmtMarkdown(["way"])
+  fmtNumber("ms", decimals = 0)
+  optCssTheme()
+nbTable waysTable
+
+nbText: &"""
+**Not today.** A loop in algy takes {ratio(far("loop") / distance["ms"]["scipy"].getFloat)} times SciPy's time, with the exact formula, and the fast formula is one matrix product, which narry has. So being inside narry would gain little on a processor, and the standard has no such function.
+What would change the answer is a GPU, where a loop has to take the numbers out. The fast formula runs there as it is; if the exact one turns out slow, distances can move down then, and nobody who calls `cdist` notices.
+
+### The doubles that are not functions
+
 Three more doubles are not in that list, because scikit-learn does not count them as functions:
 
 - **Trees that find neighbours** (`KDTree` in both, `BallTree` in scikit-learn only): in algy, and learny's neighbours stand on them.
@@ -235,7 +286,12 @@ Three more doubles are not in that list, because scikit-learn does not count the
   calls the function: it is *told* the value and the slopes ([*An optimiser beside SciPy's*](../an-optimiser-beside-scipys/)). So the reason for a copy is gone, and one in algy is enough.
 - **Special functions** (`expit`, `logsumexp`): scikit-learn has its own for arrays that are not NumPy's. In algy they work on every backend, as the ones of `examples/scipy/special.nim` do today.
 
-scikit-learn's largest debt to SciPy is another: tables that are nearly all zeros (`scipy.sparse`), two thirds of all its mentions of SciPy. They are algy's, and learny will wait for them.
+### Tables that are nearly all zeros
+
+A sparse table keeps only the numbers that are not zero. `scipy.sparse` is {sparse["mentions_of_sparse"].getInt} of scikit-learn's {sparse["mentions_of_scipy"].getInt} mentions of SciPy, which looks like its largest debt. It is smaller than it looks: {sparse["only_ask"].getInt} of them only ask *is this table sparse?*
+Of the {sparse["accept"].len + sparse["refuse"].len} models that can be made without arguments, {sparse["accept"].len} accept a sparse table and {sparse["refuse"].len} do not. Accepting one is not needing one: all of them take an ordinary table.
+
+So sparse tables are algy's if we make them, and **learny does not wait for them**. Whether they are worth it gets a research step of its own, [on the roadmap](../../roadmap/): which uses really need them (words counted in texts, categories turned into columns, graphs of neighbours), how large a table must be before they win, and what they would cost every model.
 
 ## One home, two doors
 
@@ -254,7 +310,7 @@ for other in ["js.txt", "nimony.txt"]: doAssert readFile(here / "doors" / other)
 nbText: "It prints the same on Nim 2, on Nimony and in JavaScript:\n\n```text\n" & printed.strip & "\n```"
 
 nbText: """
-`solve` arrives twice, from narry and from algy, and no compiler finds it ambiguous, because it is one procedure. `eigh` arrives with one table from narry and with two from algy, and the call says which.
+`solve` arrives twice, from narry and from algy, and no compiler finds it ambiguous, because it is one procedure. `nullSpace` is algy's own, and so is `cdist`, a plain loop.
 
 **SciPy had such a door, and closed it.** `scipy.diag` was NumPy's `diag`, and hundreds of others too: since SciPy 1.4 they are [deprecated](https://docs.scipy.org/doc/scipy/release/1.4.0-notes.html), to be removed in 2.0. That door had two faults. It stood at the front of the library and led to everything,
 and some of it was *not* the same: after NumPy's functions it took those of `numpy.lib.scimath` ([the list, in the proposal to remove it](https://www.python.org/pipermail/scipy-dev/2019-June/023553.html)), whose `sqrt(-1)` is a complex number. So ours is narrower: only in the module of the subject (`algy/linalg`, `algy/fft`), and only the very same procedures.
@@ -266,21 +322,24 @@ nbNote("""
 **The proposal**, decision [0114](../../decisions/#0114-every-function-has-one-home): the four questions, the direction, and the doors. Two things in it could have gone the other way:
 
 - **Clusters leave SciPy.** Somebody who wants a tree of merges and no machine learning imports learny. It costs a line, not a larger program: Nim compiles only what is called.
-- **narry grows a little beyond the standard**, by what is slow outside and called by somebody. The other way is a fourth library between narry and algy, as Python has: [array-api-extra](https://github.com/data-apis/array-api-extra), which SciPy and scikit-learn both carry a copy of. It cannot make a loop fast, since it sees only what a user sees.
+- **narry grows a little beyond the standard**, by what is slow outside even as a loop, and called by somebody. The other way is a fourth library between narry and algy, as Python has: [array-api-extra](https://github.com/data-apis/array-api-extra), which SciPy and scikit-learn both carry a copy of. It sees only what a user sees, so it could not hand out the LU inside `solve`.
+
+**Pietro's answer**, 26 December 2026: accepted, with one change after reading this post. The same name stays in the same library, so `eigh(a, b)` goes in narry. It is in the [decision](../../decisions/#0114-every-function-has-one-home) and is a step [on the roadmap](../../roadmap/), as is the research on sparse tables he asked for.
 """, nkQuestion, "For Pietro: one home for each function?")
 
 nbText: """
 ## What this changes for narry
 
 - **Nothing moves today.** The examples already follow the rule: `examples/scikit_learn/` uses `examples/scipy/`, and neither is used by the library. The one double, the plain `solveTriangular` of `examples/scipy/linalg.nim`, is there to test the fast one.
-- **LU, `bincount` and a median are the next candidates for narry**, each when its first caller arrives.
+- **LU and the other forms of narry's names** (`eigh(a, b)`, `qr` with pivoting) are the next to come into narry, when a first model calls them. `bincount`, a median and distances are algy's.
+- **Sparse tables get a research step**, before anything is planned on them.
 - **A new example asks the four questions first**: a line in the rules for agents.
 - algy should not name a module `linalg` without thinking: narry has one, and on Nimony `linalg.solve` is then ambiguous. The program above imports it under another name.
 """
 
 nbNote("""
 The twelve doubles were run on one small table each (wine from scikit-learn, or random numbers), at the pinned versions, with their defaults. The names were listed by a program; their homes were given part by part and by hand for the exceptions, not by reading all of the functions.
-The four functions written outside narry were timed on the cloud's machine, on Nim 2 only. **Not checked**: whether other parts of SciPy hide a function that is slow outside narry, which shows only when it is written; and doubles that have different names in both libraries beyond the ones listed here.
+The functions written outside narry were timed on the cloud's machine, on Nim 2 only. **Not checked**: a loop on a GPU, since there is no such backend yet; whether other parts of SciPy hide a function that is slow outside narry, which shows only when it is written; and doubles that have different names in both libraries beyond the ones listed here.
 """, nkDone, "What was checked, and what was not")
 
 nbText: """

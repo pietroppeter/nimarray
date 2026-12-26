@@ -2,9 +2,7 @@
 import narry
 export narry.solve, narry.inv, narry.det, narry.eigh, narry.eigvalsh, narry.svd, narry.qr, narry.cholesky, narry.solveTriangular
 
-proc eigh*(a, b: Array): tuple[eigenvalues, eigenvectors: Array] {.raises: ArrayError.} =
-  ## The same name with a second table, as SciPy has it: `a ∙ v = b ∙ v * w`.
-  let L = cholesky(b)
-  let half = solveTriangular(L, a)                       # L⁻¹ a
-  let e = eigh(solveTriangular(L, half.T).T)             # L⁻¹ a L⁻ᵀ, which narry's eigh takes
-  (e.eigenvalues, solveTriangular(L, e.eigenvectors, trans = 1))
+proc nullSpace*(a: Array): Array {.raises: ArrayError.} =
+  ## The directions that `a` turns into nothing, one in each column.
+  let rank = toInt(matrixRank(a))
+  svd(a).Vh[rank .. _].T

@@ -1,0 +1,5 @@
+whole 969.67128
+byRow 212.708694
+byColumn 489.578688
+opened 32.799564
+loop 88.095688

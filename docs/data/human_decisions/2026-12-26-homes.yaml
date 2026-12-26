@@ -26,3 +26,32 @@
   weight: chose
   toward: play
   source: LrMTWpNg98Vi8Nr7R3t4V7
+- at: 2026-12-26 12:37
+  phase: 5
+  about: functions
+  context: "The post put SciPy's `eigh(a, b)` in our SciPy, beside narry's `eigh(a)`."
+  decision: "The same name stays in the same library, with all its forms: `eigh(a, b)` goes in narry."
+  kind: rule
+  weight: own
+  toward: simple
+  corrects: "the first version of decision 0114, where a larger version was an overload in algy"
+  record: "0114"
+  source: 3qf5tPR8UyrPyBf9yiMhA3
+- at: 2026-12-26 12:37
+  phase: 5
+  about: research
+  context: "The post said that our scikit-learn would wait for sparse tables."
+  decision: "Plan research on them first: they may not always be needed, or worth it."
+  kind: start
+  weight: own
+  toward: research
+  source: 3qf5tPR8UyrPyBf9yiMhA3
+- at: 2026-12-26 12:38
+  phase: 5
+  about: scope
+  context: "Four questions give each function one home, and a module of our SciPy may hand on narry's functions."
+  decision: "Accepted."
+  kind: rule
+  weight: ok
+  record: "0114"
+  source: 8Zibgn4gHHgnrBCx3fjpW5
