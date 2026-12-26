@@ -978,9 +978,10 @@ nbSave
   (`format: nimib-review/5`). When such an export is pasted in a chat, follow the skill
   `.claude/skills/nimib-review/`.
 - `docs/review.nim` and `docs/assets/review.js` come from tabelline (`docs/assets/REVIEW_VERSION`
-  has the commit) with one change made here: the words *page revision*, and the library's name.
+  has the commit) with two changes made here: the words *page revision* with the library's name, and the numbers of the section and of the figure
+  in an export (`In “The memory” (#the-memory), section 2.1, figure 3`).
   Make other changes in tabelline, then `sh tools/sync_review.sh`, which stops, and copies
-  nothing, while tabelline's copy lacks this one. A single review mode in nimib is planned to replace
+  nothing, while tabelline's copy lacks them. A single review mode in nimib is planned to replace
   the copies.
 - The export's `version:` field and the keys of the comments stored in a browser
   (`nimib-review:<page>@v<N>`) keep the older word: the skill reads the first, and a new key would

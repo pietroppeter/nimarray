@@ -16,8 +16,9 @@ git -C "$tmp" remote add origin https://github.com/pietroppeter/tabelline
 git -C "$tmp" fetch -q --depth 1 origin "$ref"
 git -C "$tmp" -c advice.detachedHead=false checkout -q FETCH_HEAD
 if ! grep -q "'Page revision '" "$tmp/docs/assets/review.js" ||
-   ! grep -q "data-library" "$tmp/docs/review.nim"; then
-  echo "not synced: tabelline ($ref) does not have the page revision and the library's name yet." >&2
+   ! grep -q "data-library" "$tmp/docs/review.nim" ||
+   ! grep -q "function sectionNumber" "$tmp/docs/assets/review.js"; then
+  echo "not synced: tabelline ($ref) does not have the page revision, the library's name and the numbers of sections and figures yet." >&2
   echo "Copying it would undo them here: add them to tabelline first (AGENTS.md, Review mode)." >&2
   exit 1
 fi
