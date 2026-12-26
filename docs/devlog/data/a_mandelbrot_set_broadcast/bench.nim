@@ -1,4 +1,4 @@
-## Times the picture of the whole Mandelbrot set, 50 turns, four ways: nimarray's `turns`,
+## Times the picture of the whole Mandelbrot set, 50 turns, four ways: narry's `turns`,
 ## its `turnsOfTheLiving`, the loops that stop when a point leaves and the loops that do not.
 ## Then, at one size, each kind of operation of a turn alone, and `turnsOfTheLiving` with
 ## more turns. Prints one line of JSON: nanoseconds for a point (the whole picture divided by
@@ -6,7 +6,7 @@
 ## browser. The clock is a shorter one than that of *What does `a + b * c` cost?*: the
 ## fastest of five rounds of at least 20 ms, since one picture alone takes up to a second.
 import std/monotimes, std/times
-import nimarray
+import narry
 # every size has the same proportions, so that each holds the same picture: how many turns a
 # point needs depends on what the window shows
 import ../what_does_a_plus_b_times_c_cost/timing except nsEach
@@ -47,7 +47,7 @@ proc run() {.raises: ArrayError.} =
     template each(body: untyped): string = r2(nsEach(points, body) / float(points))
     if k > 0: line.add ", "
     line.add "{\"rows\": " & $rows & ", \"columns\": " & $columns & ", \"turns_needed\": " & r2(float(done) / float(points))
-    line.add ", \"nimarray\": " & each(sink += toInt(item(turns(w, limit), [0, 0])))
+    line.add ", \"narry\": " & each(sink += toInt(item(turns(w, limit), [0, 0])))
     line.add ", \"living\": " & each(sink += toInt(item(turnsOfTheLiving(w, limit), [0, 0])))
     line.add ", \"loops\": " & each(sink += plainTurns(cr, ci, limit)[0])
     line.add ", \"loops_all\": " & each(sink += plainTurnsAll(cr, ci, limit)[0]) & "}"
@@ -77,7 +77,7 @@ proc run() {.raises: ArrayError.} =
   for k, most in [50, 200, 800]:
     if k > 0: line.add ", "
     template each(body: untyped): string = r2(nsEach(10_800, body) / 10_800.0)
-    line.add "{\"limit\": " & $most & ", \"nimarray\": " & each(sink += toInt(item(turns(small, most), [0, 0]))) &
+    line.add "{\"limit\": " & $most & ", \"narry\": " & each(sink += toInt(item(turns(small, most), [0, 0]))) &
       ", \"living\": " & each(sink += toInt(item(turnsOfTheLiving(small, most), [0, 0]))) &
       ", \"loops\": " & each(sink += plainTurns(cr, ci, most)[0]) & "}"
   line.add "]}"

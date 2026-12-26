@@ -1,6 +1,6 @@
 ## The membrane in the shape of an L, three squares around a corner: on the grid like the drums, and as Cleve Moler
 ## tells it in *The MathWorks Logo is an Eigenfunction of the Wave Equation* (2003), as a sum of waves that already fit the inner corner.
-import nimarray
+import narry
 import drums
 
 proc ell*(steps: int; backend = defaultBackend): Drum {.raises: ArrayError.} =

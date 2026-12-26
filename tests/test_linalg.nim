@@ -2,9 +2,9 @@
 ## through, what fails and when, and identities on tables larger than the stored cases, whose two sides are
 ## computed in different ways. The values are the referee's business (tests/test_referee.nim).
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc small(rng: RandomState; rows, columns: int; backend: Backend): Array {.canFail.} =
   ## A table of whole numbers from -9 to 9, whose products and sums are exact also as floats.

@@ -1,9 +1,9 @@
-## devlog: 24 Dec 2026 U side.6 | Game of Life on an array | Conway's Game of Life in a few lines of nimarray: eight views of one board, added. Drawn by the library, played in this page, checked against two plain loops, timed, and a list of what the game asked for and did not find.
+## devlog: 24 Dec 2026 U side.6 | Game of Life on an array | Conway's Game of Life in a few lines of narry: eight views of one board, added. Drawn by the library, played in this page, checked against two plain loops, timed, and a list of what the game asked for and did not find.
 ## kind: side
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/game_of_life_on_an_array/[life, check]
 
 nbInit
@@ -50,9 +50,9 @@ proc times(slow, fast: float): string =
 
 const browser = "JavaScript"
 let
-  libraryC = at("C", 1000, "nimarray")
+  libraryC = at("C", 1000, "narry")
   loopsC = at("C", 1000, "loops")
-  libraryJs = at(browser, 1000, "nimarray")
+  libraryJs = at(browser, 1000, "narry")
   loopsJs = at(browser, 1000, "loops")
   numpyC = at("NumPy", 1000, "numpy")
   numpyName = block:
@@ -86,7 +86,7 @@ doAssert pentomino["alive"].getInt == 116 and pentomino["on_the_edge"].getInt ==
 for line in targets: doAssert "life: ok" in line, line
 
 nbText: &"""
-The roadmap calls this side quest playful: Conway's Game of Life in a few lines of nimarray,
+The roadmap calls this side quest playful: Conway's Game of Life in a few lines of narry,
 drawn on the page, on both compilers. A game is also a good stranger. It uses the library
 for something no test thought of, and it says what is awkward.
 """
@@ -148,14 +148,14 @@ nbFigure "**A blinker.** Three cells in a row become three cells in a column, an
   picture(stack(@[row, column, step(column)]))
 
 nbText: """
-`board`, `place` and `step` are the game of this post, and `stack` is nimarray's: three
+`board`, `place` and `step` are the game of this post, and `stack` is narry's: three
 boards of 7 by 7 become one array of shape (3, 7, 7), which the library draws as three
 grids. The outer ring of each grid is a border of cells that are always dead: more on it
 below.
 
 ## Play it
 
-Before the code, the game itself. This board is a nimarray `Array` in your browser, and
+Before the code, the game itself. This board is a narry `Array` in your browser, and
 each generation is one call of the `step` this post explains.
 """
 
@@ -163,7 +163,7 @@ block:
   let gun = board(40, 40)
   place(gun, gliderGun, 2, 2)
   nbInteractive("life", draw(gun[1 .. ^2, 1 .. ^2], drawOptions(numbers = false, style = false, header = false, arrows = false)), """
-**A board of 40 by 40 cells, run by nimarray compiled with `nim js`.** Press *play*, or *one
+**A board of 40 by 40 cells, run by narry compiled with `nim js`.** Press *play*, or *one
 generation* to go slowly. Tap a cell to change it. The buttons of the second row put a
 pattern on the board. *edges* chooses what is past the edge of the board: dead cells, or the
 opposite edge, as on a world that is round.
@@ -256,7 +256,7 @@ With the counts, the rule is one line:
 `around == 3` is an array of bools, true where a cell has three neighbours; `alive and
 (around == 2)` is true where a cell alive has two. A cell alive with three neighbours is
 already in the first. `or` joins the two, and the answer is written into the inside of a
-new board of zeros: nimarray writes true as 1 and false as 0.
+new board of zeros: narry writes true as 1 and false as 0.
 """
 
 nbFigure "**Three steps of one generation**, as an array of shape (3, 3, 5): the cells alive, the cells with three neighbours, and the cells alive with two. The next generation is the second or the third.":
@@ -290,7 +290,7 @@ The last line draws the inside only: `_` is the whole first axis, the generation
 A glider that reaches the border stops there. The other classic world has no edges: past
 the right edge is the left one, past the bottom the top. NumPy's users write it with
 `roll`, which moves a whole array by one step and brings back on one side what falls off
-the other. nimarray does not have `roll` yet.
+the other. narry does not have `roll` yet.
 
 The border gives another way. If the border holds a copy of the opposite edge, every
 window finds the right neighbours, and `step` does not change at all:
@@ -321,7 +321,7 @@ nbCode:
   echo checkLife()
 
 nbText: &"""
-`check.nim` steps a random board of 30 by 41 cells with nimarray and with the two loops
+`check.nim` steps a random board of 30 by 41 cells with narry and with the two loops
 above, and compares the whole board after each generation, with edges and on a round
 world. Then it asks for what everybody knows of the game: that a blinker is itself after
 two generations, a glider after four and one cell further, and that Gosper's gun has 36
@@ -347,13 +347,13 @@ Writing the game the way a NumPy user would, five things were not there.
 
 **A number in `where`.** The first try at the rule was `where(next, 1, 0)`: one where the
 condition holds, zero elsewhere. The standard lets `where` take a number on either side;
-nimarray's takes arrays only. The game did not need it in the end, because a write turns
+narry's takes arrays only. The game did not need it in the end, because a write turns
 bools into 0 and 1.
 
 **`roll`**, for the round world. The border did the job, with four writes.
 
 **A mask between the brackets.** Rougier's version ends with
-`Z[1:-1,1:-1][birth | survive] = 1`: write a one wherever the mask is true. In nimarray an
+`Z[1:-1,1:-1][birth | survive] = 1`: write a one wherever the mask is true. In narry an
 array between the brackets is not there yet (the step *An array between the brackets* of
 the [roadmap](../../roadmap/) will build it). Writing the mask itself is shorter here, so nothing was lost.
 
@@ -397,14 +397,14 @@ reads the file.
 | side of the board | 10 | 100 | 1000 | 1024 |
 |---|---:|---:|---:|---:|
 | two loops, on C | {ns(at("C", 10, "loops"))} | {ns(at("C", 100, "loops"))} | {ns(loopsC)} | {ns(at("C", 1024, "loops"))} |
-| nimarray, on C | {ns(at("C", 10, "nimarray"))} | {ns(at("C", 100, "nimarray"))} | {ns(libraryC)} | {ns(at("C", 1024, "nimarray"))} |
+| narry, on C | {ns(at("C", 10, "narry"))} | {ns(at("C", 100, "narry"))} | {ns(libraryC)} | {ns(at("C", 1024, "narry"))} |
 | {numpyName} | {ns(at("NumPy", 10, "numpy"))} | {ns(at("NumPy", 100, "numpy"))} | {ns(numpyC)} | {ns(at("NumPy", 1024, "numpy"))} |
 | two loops, in a browser | {ns(at(browser, 10, "loops"))} | {ns(at(browser, 100, "loops"))} | {ns(loopsJs)} | {ns(at(browser, 1024, "loops"))} |
-| nimarray, in a browser | {ns(at(browser, 10, "nimarray"))} | {ns(at(browser, 100, "nimarray"))} | {ns(libraryJs)} | {ns(at(browser, 1024, "nimarray"))} |
+| narry, in a browser | {ns(at(browser, 10, "narry"))} | {ns(at(browser, 100, "narry"))} | {ns(libraryJs)} | {ns(at(browser, 1024, "narry"))} |
 
 Four things to read in it.
 
-**On C, nimarray is {times(libraryC, loopsC)} times the two loops** on a million cells. A
+**On C, narry is {times(libraryC, loopsC)} times the two loops** on a million cells. A
 generation is fourteen operations on the whole board (seven additions, three comparisons, an
 `and`, an `or`, a board of zeros, a write), and each one walks the memory and makes a new
 array. The post [What does `a + b * c` cost?](../what-does-a-plus-b-times-c-cost/) measured
@@ -413,13 +413,13 @@ walk.
 
 **NumPy is faster than the two loops**: {ns(numpyC)} ns a cell. The two loops of `plain.nim` are not the fastest loops there are:
 they walk a seq of seqs of whole `int`s, eight bytes a cell, where NumPy adds bytes. Why
-nimarray's additions of bytes take five times NumPy's was not looked into here.
+narry's additions of bytes take five times NumPy's was not looked into here.
 
-**On ten by ten, the array is the cost.** {ns(at("C", 10, "nimarray"))} ns a cell on a hundred cells: about
-{int(round(at("C", 10, "nimarray") * 100.0 / 14.0))} ns for each of the fourteen operations, whatever the board holds. NumPy pays more
+**On ten by ten, the array is the cost.** {ns(at("C", 10, "narry"))} ns a cell on a hundred cells: about
+{int(round(at("C", 10, "narry") * 100.0 / 14.0))} ns for each of the fourteen operations, whatever the board holds. NumPy pays more
 there ({ns(at("NumPy", 10, "numpy"))} ns a cell).
 
-**In a browser, nimarray is {times(libraryJs, loopsJs)} times the loops**, {ns(libraryJs)} ns a cell,
+**In a browser, narry is {times(libraryJs, loopsJs)} times the loops**, {ns(libraryJs)} ns a cell,
 and {times(libraryJs, libraryC)} times what it takes on C. The board that plays above has 1600
 cells, so nobody waits; a board of a million would take half a second a generation. The
 same post found one operation on float64 in a browser at about 8 ns an item, so fourteen
@@ -438,7 +438,7 @@ this is a program that feels it.
   glider gun were typed from memory of the pattern and not copied from a source: the check
   says they behave as the gun does (36 cells, and a glider more every thirty generations).
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in the library in this pull request: a side quest adds nothing to `src/`,
 and a thread is working in the backends. What the game found is filed.
@@ -470,7 +470,7 @@ Two side quests are proposed, added to the list of the [side quests](../../side-
 
 - **Life in one line of APL.** The most famous line of APL is a Game of Life, by John
   Scholes. Take it apart symbol by symbol, from its sources, and write each piece with
-  nimarray: it rotates the board where this post moves a window, so it needs `roll`, and
+  narry: it rotates the board where this post moves a window, so it needs `roll`, and
   it says what an outer product of functions would be here.
 - **Rule 110, a row at a time.** The game in one dimension: a row of cells, and a rule
   that looks at a cell and its two neighbours. Three views of the row make a number from 0

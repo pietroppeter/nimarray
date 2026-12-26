@@ -1,8 +1,8 @@
 ## Times examples/scipy/linalg.nim, and beside it the solver of triangles inside the library, which a program cannot call. Prints a line for each:
 ## a name, a size, the nanoseconds of the fastest of several rounds. `times.sh` runs it, and `theirs.py` times SciPy on the same shapes.
-import nimarray except solveTriangular, choSolve
+import narry except solveTriangular, choSolve
 import ../../../../examples/scipy/linalg
-import ../../../../src/nimarray/[systems, factors]
+import ../../../../src/narry/[systems, factors]
 when defined(js):
   proc now(): float {.importjs: "(performance.now() * 1e6)".}
 else:

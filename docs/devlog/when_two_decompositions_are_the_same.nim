@@ -56,7 +56,7 @@ proc processor(word: string): JsonNode =
 let widest = processor("AVX-512")
 
 nbText: &"""
-Soon nimarray will have `eigh` and `svd`, and the [referee](../the-referee/) will have to say whether they are right. For every function so far it compared our numbers with NumPy's, one by one, to the last bit. Here that cannot work. This
+Soon narry will have `eigh` and `svd`, and the [referee](../the-referee/) will have to say whether they are right. For every function so far it compared our numbers with NumPy's, one by one, to the last bit. Here that cannot work. This
 post says what works instead, before there is a decomposition to be kind to.
 
 ## In short
@@ -217,7 +217,7 @@ the square root of the eigenvalues of such a table has to expect it.
 
 ## The tables that break a solver
 
-{cases.len} cases, from [`tools/decompositions.py`](https://github.com/pietroppeter/nimarray/blob/main/tools/decompositions.py), for five decompositions. {refusals} of them are tables that NumPy refuses. The families, and what each one breaks:
+{cases.len} cases, from [`tools/decompositions.py`](https://github.com/pietroppeter/narry/blob/main/tools/decompositions.py), for five decompositions. {refusals} of them are tables that NumPy refuses. The families, and what each one breaks:
 
 | Tables | What they break |
 |---|---|
@@ -282,7 +282,7 @@ The limit is {int(allowed)} roundings. NumPy's farthest answer over the {cases.l
 
 ## The sign
 
-scikit-learn fixes it: after an SVD, `svd_flip` turns each vector so that its largest number is positive. Should nimarray do so inside `eigh` and `svd`, for every user?
+scikit-learn fixes it: after an SVD, `svd_flip` turns each vector so that its largest number is positive. Should narry do so inside `eigh` and `svd`, for every user?
 """
 
 nbCards "the two choices":
@@ -299,7 +299,7 @@ So we leave the sign alone, and say so in the documentation of the functions. sc
 """
 
 nbNote("""
-Decision [0092](../../decisions/#0092-a-decomposition-is-judged-by-what-it-must-satisfy) is proposed: how a decomposition is judged, and that nimarray does not fix the sign. The first part is about how we work. The second is what a user sees, and is easy to add later and hard to take away, so nothing waits for the answer.
+Decision [0092](../../decisions/#0092-a-decomposition-is-judged-by-what-it-must-satisfy) is proposed: how a decomposition is judged, and that narry does not fix the sign. The first part is about how we work. The second is what a user sees, and is easy to add later and hard to take away, so nothing waits for the answer.
 
 **Pietro's answer** (25 December 2026): leave it as it falls. The record is accepted, and [`qr`, `eigh` and `svd`](../qr-eigenvalues-and-singular-values/) say so in their documentation.
 """, nkQuestion, "For Pietro: is it fine to leave the sign as it falls?")
@@ -332,7 +332,7 @@ nbNote(&"""
 """, nkDone, "Checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - The step *QR, eigenvalues and singular values* has its cases before its code: `reference/decompositions/`, and `judge` in `tools/decompositions.nim`. It starts by scaling the table and by looking for a NaN.
 - *The eigenvalues of any table* has its cases too.

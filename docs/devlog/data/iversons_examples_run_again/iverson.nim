@@ -1,8 +1,8 @@
-## Iverson's one-line programs in nimarray: those of "The APL\360 Terminal System" (Falkoff and
+## Iverson's one-line programs in narry: those of "The APL\360 Terminal System" (Falkoff and
 ## Iverson, 1967) and of "Notation as a Tool of Thought" (the Turing lecture of 1979). A procedure
 ## per program, its body the line itself. examples.nim gives them the papers' own arguments, and
 ## compares what they answer with what the papers print.
-import nimarray
+import narry
 
 # ---- As short as in APL
 

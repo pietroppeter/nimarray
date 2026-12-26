@@ -13,8 +13,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 (cd "$here" && git ls-files tests tools formulas reference examples docs/data | tar c -T -) | tar x -C "$work"
 cd "$work"
-files=$(grep -lE '^import nimarray$' tests/test_*.nim formulas/formulas.nim)
-[ "$(echo "$files" | wc -l)" -ge 15 ] || { echo "ERROR too few tests import nimarray on a line of its own"; exit 1; }
-for file in $files; do sed -i 's/^import nimarray$/import nimarray, nimarray\/oneloop\noneLoop()/' "$file"; done
+files=$(grep -lE '^import narry$' tests/test_*.nim formulas/formulas.nim)
+[ "$(echo "$files" | wc -l)" -ge 15 ] || { echo "ERROR too few tests import narry on a line of its own"; exit 1; }
+for file in $files; do sed -i 's/^import narry$/import narry, narry\/oneloop\noneLoop()/' "$file"; done
 cd tests
-nimony c -r -d:nimarrayCountLoops --path:"$here/src" all.nim
+nimony c -r -d:narryCountLoops --path:"$here/src" all.nim

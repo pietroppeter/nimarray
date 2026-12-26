@@ -6,7 +6,7 @@
 ## from the two angles, the sun's place from a modern formula, and Piazzi's own table (November, page 565) has most of them again.
 ## Two misprints that Olbers and Gauss had found are mended: the sun of 13 and of 19 January, one minute each.
 ## Five nights have no declination (11, 17, 18 and 24 January, 7 February) and are left out.
-import nimarray
+import narry
 
 const
   days* = 19

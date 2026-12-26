@@ -2,7 +2,7 @@
 ## that scikit-learn's examples ask for. Prints JSON.
 ##   nim c -r -d:release docs/devlog/data/solving_a_system_by_halves/beside.nim > docs/devlog/data/solving_a_system_by_halves/measured.json
 import std/[monotimes, strformat, strutils]
-import nimarray
+import narry
 import ../iversons_examples_run_again/iverson
 
 template fastest(body: untyped): float =

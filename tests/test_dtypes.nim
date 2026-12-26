@@ -1,9 +1,9 @@
 ## The dtypes and their promotion (decisions 0011 and 0012). Every pair is compared with NumPy
 ## by the referee (tests/test_referee.nim); here are the rules a reader can check by eye.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 # On Nimony a procedure that can fail says so, and a call to it sits in a `try`: so the test
 # is a procedure, called once at the end.

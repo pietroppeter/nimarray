@@ -1,7 +1,7 @@
 ## The two figures to press of the post *A sound as a picture*, as HTML: the page calls these
 ## when it is built, for what is shown before a press, and app.nim after every press.
 import std/strutils
-import nimarray
+import narry
 import sound, picture, tune
 
 const

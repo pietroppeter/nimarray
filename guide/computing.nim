@@ -1,5 +1,5 @@
 ## The guide's examples on operators: arithmetic, broadcasting, comparisons, in place.
-import nimarray
+import narry
 
 let a = asarray([1.0, 2.0, 3.0, 4.0])
 let b = asarray([10.0, 20.0, 30.0, 40.0])

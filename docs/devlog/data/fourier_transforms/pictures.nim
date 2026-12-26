@@ -2,7 +2,7 @@
 import std/[strutils, math]
 
 type Distances* = tuple[n: int, numpy, ours: float]
-  ## A length, and how far NumPy's transform and nimarray's are from the exact one.
+  ## A length, and how far NumPy's transform and narry's are from the exact one.
 
 proc at(x: float): string = formatFloat(x, ffDecimal, 1)
 
@@ -53,5 +53,5 @@ proc distancePicture*(rows: seq[Distances]; limit: float): string =
     if n <= most: parts.add word(x(n), floor + 16, $n)
   parts.add word(right, floor + 32, "length of the signal", "end")
   parts.add "<circle cx=\"40\" cy=\"270\" r=\"4\" fill=\"var(--primary)\"/>" & word(50, 274, "NumPy", "start")
-  parts.add "<rect x=\"116\" y=\"266\" width=\"8\" height=\"8\" fill=\"var(--secondary)\"/>" & word(130, 274, "nimarray", "start")
-  svg(284, "For signals of 1 to 256 numbers, the distance of NumPy's transform and of nimarray's from the exact one: both stay far below the limit", parts)
+  parts.add "<rect x=\"116\" y=\"266\" width=\"8\" height=\"8\" fill=\"var(--secondary)\"/>" & word(130, 274, "narry", "start")
+  svg(284, "For signals of 1 to 256 numbers, the distance of NumPy's transform and of narry's from the exact one: both stay far below the limit", parts)

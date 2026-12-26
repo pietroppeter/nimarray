@@ -2,7 +2,7 @@
 # dependencies = ["numpy==2.5.5"]
 # ///
 """The slope of a random polynomial between x and x+y, exactly: with fractions, which do not round.
-The floats are the ones slopes.nim draws from the same seed (nimarray's random numbers are NumPy's).
+The floats are the ones slopes.nim draws from the same seed (narry's random numbers are NumPy's).
   uv run docs/devlog/data/proofs_that_run/exact.py      writes exact.json beside this file"""
 import json, pathlib
 from fractions import Fraction as F

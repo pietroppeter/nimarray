@@ -1,8 +1,8 @@
-## devlog: 26 Dec 2026 07:30 build.25 | A triangle, and the answer that misses least | SciPy's `solve_triangular`, `cho_solve` and `lstsq`, written as a user of nimarray would write them: right to the last digits, and what such a user was missing.
+## devlog: 26 Dec 2026 07:30 build.25 | A triangle, and the answer that misses least | SciPy's `solve_triangular`, `cho_solve` and `lstsq`, written as a user of narry would write them: right to the last digits, and what such a user was missing.
 ## kind: build
 import std/[strutils, strformat, json, math]
 import nimib, tabelline, tabelline/nimib
-import nimarray except solveTriangular, choSolve
+import narry except solveTriangular, choSolve
 import ../blocks
 import ../../tools/[referee, conformance]
 import ../../reference/scipy/linalg as theirs
@@ -15,7 +15,7 @@ nb.usePost()
 nb.builtWith("examples/scipy/linalg.nim", "the three functions, whole")
 nb.builtWith("tests/test_scipy_linalg.nim", "the test, on every backend")
 nb.builtWith("tools/fits.py", "SciPy's answers and the exact ones")
-nb.builtWith("src/nimarray/systems.nim", "the solver inside the library")
+nb.builtWith("src/narry/systems.nim", "the solver inside the library")
 
 let here = docsDir / "devlog" / "data" / "a_triangle_and_a_least_squares"
 let measured = parseFile(here / "times.json")
@@ -73,7 +73,7 @@ for f in ["solveTriangular", "choSolve", "lstsq"]:
 
 nbText: &"""
 The standard's linear algebra ends where a few of scikit-learn's calls begin. It calls SciPy for three more things: a system whose table is a triangle, a system from a Cholesky factor, and a least squares. This step wrote them as an example, the
-way any user of nimarray would, with nothing from inside the library.
+way any user of narry would, with nothing from inside the library.
 
 - **All three give SciPy's answers**, on Nim 2, Nimony and JavaScript: {file.cases.len} cases, each compared with the exact answer, worked out with 120 digits. The farthest is less than one rounding of what was given.
 - **`lstsq` is a dozen lines** on top of `svd`, and costs nothing by being outside the library.
@@ -206,7 +206,7 @@ let farTable = tabella(lines):
   colsLabel:
     name: ""
     cases: "Cases"
-    ours: "nimarray"
+    ours: "narry"
     scipys: "SciPy"
   fmtMarkdown "name"
   optCssTheme()
@@ -255,12 +255,12 @@ and is written into the step on [faster decompositions](../../roadmap/).
 nbNote(&"""
 scikit-learn calls `solve_triangular` and `cho_solve` five times each in its own code, `lstsq` three times ([*Two ways from here*](../two-ways-from-here/) counted them). Of the three only the first two need the library's help.
 
-**The proposal** is to make `solveTriangular` and `choSolve` functions of nimarray, over the solver that is already inside, and to leave `lstsq` an example. They would be two names that the standard does not have, as `pointsAt` is. The other way is to leave them outside: right, and slow. The record is
+**The proposal** is to make `solveTriangular` and `choSolve` functions of narry, over the solver that is already inside, and to leave `lstsq` an example. They would be two names that the standard does not have, as `pointsAt` is. The other way is to leave them outside: right, and slow. The record is
 [0111](../../decisions/#0111-solving-with-a-triangle-joins-the-library), waiting for a yes or a no.
 """, nkQuestion, "For Pietro: should the library open this door?")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - `examples/scipy/linalg.nim` has `solveTriangular`, `choFactor`, `choSolve` and `lstsq`. The next step, a PCA and a linear regression as scikit-learn writes them, stands on `lstsq` and `svd`.
 - **What a user was missing is one thing**: a triangle solved in one call. Everything else could be written with the brackets, `svd` and `∙`, in fewer lines than its documentation.

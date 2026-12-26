@@ -39,7 +39,7 @@ The times are nanoseconds an item, for a million items unless it says otherwise,
 
 ## The two pictures
 
-Each tile is an operation on a million items, by its time beside NumPy's: on the left nimarray is faster.
+Each tile is an operation on a million items, by its time beside NumPy's: on the left narry is faster.
 """
 nbSvg(tiles(before, million), &"**Before**: {before.count(million, vFaster)} faster than NumPy, {before.count(million, vEven)} even, {before.count(million, vSlower)} slower.")
 nbSvg(tiles(after, million), &"**After**: {after.count(million, vFaster)} faster, {after.count(million, vEven)} even, {after.count(million, vSlower)} slower.")
@@ -94,7 +94,7 @@ nbCode:
 nbText: """
 Around it we need only the size of the number and its sign, which on C are one bit to put aside and to put back. A number that is already past that size has no fraction and stays as it is.
 
-""" & codeOf("src/nimarray/kernels.nim", "roundHalfEven") & &"""
+""" & codeOf("src/narry/kernels.nim", "roundHalfEven") & &"""
 
 Two additions and nothing to guess, for as many numbers at a time as the processor holds. `copysign` and `signbit` asked such questions about the sign, a zero's included, and `conj` chose the operation again for every number.
 
@@ -116,7 +116,7 @@ move(k, k - 1)      # item k is item k - 1
 
 That reads well, and one loop served every dtype. But no item can be written before the one before it is back from memory, so they go in single file. Now the number is held beside the loop, and every place gets it:
 
-""" & codeOf("src/nimarray/backends/cpu.nim", "spread") & &"""
+""" & codeOf("src/narry/backends/cpu.nim", "spread") & &"""
 
 `ones(n)` went from {t(before, "making", "ones(n)")} ns to {t(after, "making", "ones(n)")}; in NumPy it takes {t(after, "making", "ones(n)", program = "numpy")}.
 
@@ -146,7 +146,7 @@ tried. Told that the same memory holds bytes, it does: `1 - x`. It takes {t(afte
 `repeat(a, 3)` made a list of positions, 0, 0, 0, 1, 1, 1, ..., growing it one by one, turned it into an array, and picked the items at those positions. A view does it without a list: give each item an axis of its own, read it three times
 over with a stride of 0, and copy what is read.
 
-""" & codeOf("src/nimarray/functions.nim", "eachRepeated") & &"""
+""" & codeOf("src/narry/functions.nim", "eachRepeated") & &"""
 
 `arange` and `linspace` also grew a list, and asked for each number which dtype it was for. They know the length, so they write into memory of that length. `nonzero` picks from an `arange`, and gained with it.
 
@@ -193,7 +193,7 @@ built, takes the same time as before.
 - **`floor`, `ceil` and `trunc`** in a loop for items in a row: no gain, and `trunc` lost. An Intel processor of before 2008 has no instruction for them, a C compiler that is told nothing writes for that one, and does it in several steps.
 - **Sorting, and `exp` and its family**, are the largest gaps left in the cloud. They need another way of sorting and vector loops, which is work of another kind. The [matrix product](../../roadmap/) has a step of its own.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **A small procedure that a loop calls from another module is `{{.inline.}}`.** On Nim 2 nothing else makes the C compiler see it. This is in the notes for agents now.
 - **The tests have identities for the new blocks**: a single true put last, or anywhere, in lists of 127, 128, 129 and more, and `round` on halves of either sign and around 2 to the 52.

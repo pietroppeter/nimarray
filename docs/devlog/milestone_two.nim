@@ -4,7 +4,7 @@ import std/[strutils, strformat, json, os, algorithm, sequtils]
 import nimib
 import ../blocks
 import ../site
-import nimarray
+import narry
 import ../../tools/referee
 import ../../reference/formulas as formulaValues
 import ../../formulas/formulas
@@ -13,7 +13,7 @@ import ../../reference/values/random_standard_normal_values
 import ../../reference/values/random_permutation_values
 import ../../tools/humandecisions
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 nbInit
 nb.usePost()
@@ -83,7 +83,7 @@ proc logisticGradient*(X, y, w: Array): Array =
 
 NumPy computed the same four, and a fifth (one step of gradient descent), on the same
 numbers, and its answers are kept in a file, bit for bit. The code below reads that file,
-computes each formula with nimarray on every backend, and compares.
+computes each formula with narry on every backend, and compares.
 """
 
 nbCode:
@@ -332,7 +332,7 @@ is phase 4, and the table above has these numbers. The plan is in
 """, nkQuestion, "For Pietro: use it before linear algebra?")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Milestone M2 is reached, and shown on a page that is rebuilt on every push. Its text on the
   [roadmap](../../roadmap/) now says what is true of normal draws on each target.

@@ -1,7 +1,7 @@
 ## Draws the drums as SVG: their triangles, the points of a small grid, and how they move. No colours here: classes, and
 ## docs/theme.nim has their rules (`.drum`).
 import std/[strutils, math]
-import nimarray
+import narry
 import drums, carry
 
 const wide* = 340.0       ## the width of a drawing, about a phone's

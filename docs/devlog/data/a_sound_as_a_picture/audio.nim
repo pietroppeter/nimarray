@@ -1,6 +1,6 @@
 ## The browser's loudspeaker for an array of samples between -1 and 1 (`nim js` only). Nothing
 ## here plays by itself: app.nim calls `play` when a button is pressed.
-import nimarray
+import narry
 import loudspeaker
 export silence
 

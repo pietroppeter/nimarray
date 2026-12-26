@@ -1,11 +1,11 @@
-## The drawings of an array (`nimarray/draw`, decision 0028): what a drawing knows of an array,
+## The drawings of an array (`narry/draw`, decision 0028): what a drawing knows of an array,
 ## the text drawing letter by letter (so the three targets write the same), and the SVG by
 ## what it holds: its tiles, its jumps, its ghosts, its words, its cuts.
 import std/assertions
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc occurrences(s, part: string): int =
   ## How many times `part` is in `s`.

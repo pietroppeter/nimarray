@@ -3,12 +3,12 @@
 #   sh check.sh        # about five minutes
 # 1. closeness.txt: every case of the referee sent to numpy-ts, as it is and with its WebAssembly loops at every size.
 # 2. memory.txt and views.txt.
-# 3. the referee on the backend, the same two ways; then nimarray's whole test suite, at its default and at every size.
+# 3. the referee on the backend, the same two ways; then narry's whole test suite, at its default and at every size.
 set -e
 here=docs/devlog/data/a_backend_in_webassembly
 work=${WORK:-/tmp/numpyts}
 export NODE_PATH="$work/node_modules"
-one() { name=$1; shift; nim js -d:nodejs --hints:off --warnings:off --path:$here -d:nimarrayBackends=numpyts --nimcache:"$work/cache-$name" -o:"$work/$name.js" "$@"; }
+one() { name=$1; shift; nim js -d:nodejs --hints:off --warnings:off --path:$here -d:narryBackends=numpyts --nimcache:"$work/cache-$name" -o:"$work/$name.js" "$@"; }
 one close -d:numpytsEverything -d:numpytsCount -d:numpytsFrom=0 $here/closeness.nim
 {
   echo "# function, dtype, what numpy-ts was asked, cases, wrong cases, farthest value in units in the last place, an example"
@@ -36,6 +36,6 @@ one suite-all -d:numpytsFrom=0 tests/all.nim
   one=$!
   node "$work/suite-all.js" 2>/dev/null > "$work/suite-all.txt" || exit 1
   wait $one
-  echo "nimarray's tests, at the default:";         tail -1 "$work/suite.txt"
-  echo "nimarray's tests, numpy-ts at every size:"; tail -1 "$work/suite-all.txt"
+  echo "narry's tests, at the default:";         tail -1 "$work/suite.txt"
+  echo "narry's tests, numpy-ts at every size:"; tail -1 "$work/suite-all.txt"
 } > $here/checked.txt

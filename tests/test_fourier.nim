@@ -2,9 +2,9 @@
 ## holds whatever the numbers are, at every length to 130 and at a few long ones, on every backend.
 import std/assertions
 import std/math
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc largest(x: Array): float {.canFail.} = (if size(x) == 0: 0.0 else: toFloat(max(abs(x))))
 

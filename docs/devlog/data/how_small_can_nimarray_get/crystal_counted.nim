@@ -1,11 +1,11 @@
-## Grows the crystal of "nimarray" on the emulated processor and prints what it took. -d:wide computes in float64.
-import nimarray, ../a_snowflake_with_a_crank/crystal
+## Grows the crystal of "narry" on the emulated processor and prints what it took. -d:wide computes in float64.
+import narry, ../a_snowflake_with_a_crank/crystal
 proc ticks(): uint32 {.importc.}
 proc memoryMost(): uint32 {.importc.}
 proc memoryPieces(): uint32 {.importc.}
 proc stackMost(): uint32 {.importc.}
 proc main() =
-  var f = seedIn(weatherOf("nimarray"), 60, when defined(wide): dtFloat64 else: dtFloat32)
+  var f = seedIn(weatherOf("narry"), 60, when defined(wide): dtFloat64 else: dtFloat32)
   let (made, pieces) = (ticks(), memoryPieces())
   while not f.done: f.grow()
   let instructions = float(ticks() - made) * 40 / float(f.steps)     # a tick is 40 instructions

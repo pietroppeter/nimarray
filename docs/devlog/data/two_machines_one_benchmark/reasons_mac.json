@@ -364,7 +364,7 @@
   "vecdot(s, r)": 0.5522,
   "s + s.T": 0.3567
  },
- "masks nimarray": {
+ "masks narry": {
   "no pattern": 0.754,
   "a pattern": 0.7534
  },

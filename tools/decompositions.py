@@ -464,7 +464,7 @@ def build() -> dict[str, str]:
     return {function: "\n".join([
         f"## Tables that are hard for {function.replace('_', ' ')}, with NumPy's answers: written by tools/decompositions.py, do not edit.",
         "## The text is in the referee's format (tools/referee.nim); tools/decompositions.nim judges an answer.",
-        f'const {camel(function)}Cases* = """', f"nimarray-reference {FORMAT}", f"numpy {np.__version__}",
+        f'const {camel(function)}Cases* = """', f"narry-reference {FORMAT}", f"numpy {np.__version__}",
         f"function {function}", *body, '"""', ""]) for function, body in lines.items()}
 
 

@@ -23,7 +23,7 @@ for which in before after; do     # outside the repository, whose nim.cfg puts i
 done
 clang --target=wasm32 -O3 -msimd128 -mbulk-memory -nostdlib -Wl,--no-entry -Wl,--export=product,--export=exps,--export=__heap_base \
   -o "$work/kernels.wasm" kernels.c
-watch="-d:nimarrayBackends=watch"
+watch="-d:narryBackends=watch"
 build() {     # folder, name of the program, compiler and options, source
   (cd "$work/$1" && shift && out=$1 && shift && source=$1 && shift && nim "$@" $flags --nimcache:"cache_$out" -o:"$out" "here/$source")
 }

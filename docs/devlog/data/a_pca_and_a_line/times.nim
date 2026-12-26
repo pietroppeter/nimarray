@@ -1,6 +1,6 @@
 ## Times the two models of examples/scikit_learn/ on the post's data and on two larger tables of random numbers. Prints a line for each: a model, a
 ## table, the nanoseconds of the fastest fit. `times.sh` runs it on C and on JavaScript, and `theirs.py --times` does the same with scikit-learn.
-import nimarray
+import narry
 import ../../../../examples/scikit_learn/[linear_regression, pca]
 import tables
 when defined(js):

@@ -1,5 +1,5 @@
 {
-"about": "The trial benchmark of the thread Benchmark nimarray against NumPy, built with -d:release by the old pin and by the new one. A row is the size, the case, and the nanoseconds an item with each: the fastest of five passes that took turns. The machine was noisy: read the middle, not one row.",
+"about": "The trial benchmark of the thread Benchmark narry against NumPy, built with -d:release by the old pin and by the new one. A row is the size, the case, and the nanoseconds an item with each: the fastest of five passes that took turns. The machine was noisy: read the middle, not one row.",
 "machine": "4 cores of a virtual machine, Intel(R) Xeon(R) Processor @ 2.10GHz, 25 December 2026",
 "old": "26f2211",
 "new": "c50870a",

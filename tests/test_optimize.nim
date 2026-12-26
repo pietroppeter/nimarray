@@ -3,7 +3,7 @@
 ## does not do: go on where the function has no number (decision 0075).
 import std/assertions
 import std/math
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression
 import ../reference/scipy/optimize as scipysOptimize

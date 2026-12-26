@@ -2,7 +2,7 @@
 ## reference/scikit_learn/logistic_regression.nim, compared twice (decision 0069), on every backend; then what it answers
 ## for new rows, what it refuses, and rows so far away that a probability is too small for a float.
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/scikit_learn/logistic_regression as theirs
 import ../examples/scikit_learn/logistic_regression

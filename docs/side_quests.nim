@@ -15,8 +15,8 @@ proc hasPost(slug: string): bool =
 
 nbInit
 nb.doc.filename = docsDir / "side-quests" / "index.html"
-nb.usePage(section = "Side quests", cadence = "kept up to date", title = "Side quests · nimarray", homeHref = "../",
-           description = "Side quests of nimarray: playful and historical detours beside the roadmap, their guidelines and the planned ones.")
+nb.usePage(section = "Side quests", cadence = "kept up to date", title = "Side quests · narry", homeHref = "../",
+           description = "Side quests of narry: playful and historical detours beside the roadmap, their guidelines and the planned ones.")
 
 nbTitle "Side quests · kept up to date", "Side quests", """
 A side quest is a detour beside the [roadmap](../roadmap/): a post that uses the library for
@@ -107,7 +107,7 @@ pull request.
    [Pictures of an array](../devlog/pictures-of-an-array/) was the first to do so. A later
    quest that needs the same toy imports it from that folder and adds to it in its own, as
    [Why so many dimensions?](../devlog/why-many-dimensions/) does, instead of copying it.
-8. **It teaches.** It ends with `## What this taught nimarray`, before the sources. Each lesson
+8. **It teaches.** It ends with `## What this taught narry`, before the sources. Each lesson
    is carried out in the same pull request or filed: a rule in `AGENTS.md`, a decision record,
    a step of the roadmap that says which post found it, or a tool. "Nothing to change" is a fine
    answer, said plainly.

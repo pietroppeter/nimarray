@@ -1,5 +1,5 @@
 ## Coverage map, docs/coverage/index.html: every function of the Array API standard and where
-## nimarray stands on it, from docs/data/coverage.json (written by tools/coverage.py from the
+## narry stands on it, from docs/data/coverage.json (written by tools/coverage.py from the
 ## standard's stubs), joined with the cases NumPy answered in reference/values/. Kept up to
 ## date: the pull request that starts or finishes a function changes its `status` there.
 import std/[json, os, strformat, tables]
@@ -41,13 +41,13 @@ for f in functions:
 
 nbInit
 nb.doc.filename = docsDir / "coverage" / "index.html"
-nb.usePage(section = "Coverage map", cadence = "kept up to date", title = "Coverage map · nimarray", homeHref = "../",
-           description = "Every function of the Array API standard, and where nimarray stands on it.",
+nb.usePage(section = "Coverage map", cadence = "kept up to date", title = "Coverage map · narry", homeHref = "../",
+           description = "Every function of the Array API standard, and where narry stands on it.",
            markdown = "index.md")
 
 nbTitle "Coverage map · kept up to date", "Coverage map", &"""
 The [Array API standard](https://data-apis.org/array-api/{data["standard"].getStr}/) says which
-functions an array library has. This page lists every one, and where nimarray stands on it.
+functions an array library has. This page lists every one, and where narry stands on it.
 """
 
 nbToc
@@ -58,12 +58,12 @@ nbText: &"""
 - The standard {data["standard"].getStr} has **{functions.len}** entries: functions, the
   methods and operators of the array, and constants. The list is read from the
   [stubs the standard publishes]({data["source"].getStr}), not typed by hand.
-- nimarray has **{done}** done and {started} started. Started means that it returns NumPy's
+- narry has **{done}** done and {started} started. Started means that it returns NumPy's
   values for a part of what the standard asks of it; its note says what is missing.
 - **{leftOut}** is left out, by a decision that its note names.
 - NumPy {data["numpy"].getStr} has answered **{totalCases}** cases ({totalValues} values) for
   **{withCases}** of the functions. They are in `reference/values/`, and
-  [the referee](../devlog/the-referee/) compares nimarray with them on Nim, on Nimony and on
+  [the referee](../devlog/the-referee/) compares narry with them on Nim, on Nimony and on
   JavaScript.
 """
 
@@ -83,7 +83,7 @@ block:
 nbNote("""
 - **status**: `planned`, `started`, `done` or `left out`. Done means that the function is in the library
   and returns NumPy's values on Nim, on Nimony and on JavaScript, for every case NumPy
-  answered. Left out means that nimarray will not have it, and a decision record says why.
+  answered. Left out means that narry will not have it, and a decision record says why.
 - **cases**: how many calls NumPy has answered for it in `reference/values/`. A function can
   have cases before it has code: the referee is ahead of the library on purpose.
 - **exact**: the standard asks for a correctly rounded result, so the bits are compared. For
@@ -112,7 +112,7 @@ for s in sections:
             else: 0
     rows.add Row(name: cell, cases: (if n > 0: $n else: ""), status: status(toStatus(f["status"].getStr)))
   let t = tabella(rows):
-    colsLabel {"name": "in nimarray"}
+    colsLabel {"name": "in narry"}
     fmtMarkdown "name"
     fmtPassthrough "status", escape = false
     colsWidth {"cases": "4em", "status": "5.5em"}

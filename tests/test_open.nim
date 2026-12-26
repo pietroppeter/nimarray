@@ -1,13 +1,13 @@
 ## The set of backends is open when a program is built (decision 0037): a backend's own array
 ## in and out of an `Array`, and, when the tests are built with the backend of tests/outside
-## (`--path:tests/outside -d:nimarrayBackends=tally`), that backend beside the library's own.
+## (`--path:tests/outside -d:narryBackends=tally`), that backend beside the library's own.
 import std/assertions
-import nimarray
-import nimarray/compat/cpubackend
+import narry
+import narry/compat/cpubackend
 when declared(bkTally):
   import tally
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc main() {.canFail.} =
   # a backend's own array: out with `own`, back with `asarray`, and nothing is copied
@@ -37,7 +37,7 @@ proc main() {.canFail.} =
     var w = copy(t)
     w[0] = 7.0
     assert $w == "[7.0, 2.0, 3.0]" and $t == "[1.0, 2.0, 3.0]"
-  elif not defined(nimarrayBackends):
+  elif not defined(narryBackends):
     assert count == 2
 
 try:

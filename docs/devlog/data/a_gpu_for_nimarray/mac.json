@@ -11,7 +11,7 @@
    "items": 10,
    "gpu": 1.518,
    "gpu_with_copies": 1.2577,
-   "nimarray": 0.0009,
+   "narry": 0.0009,
    "farthest": 0.0
   },
   {
@@ -19,7 +19,7 @@
    "items": 10,
    "gpu": 1.1027,
    "gpu_with_copies": 1.4449,
-   "nimarray": 0.0025,
+   "narry": 0.0025,
    "farthest": 1.38e-07
   },
   {
@@ -27,7 +27,7 @@
    "items": 1000,
    "gpu": 1.3461,
    "gpu_with_copies": 1.6059,
-   "nimarray": 0.0004,
+   "narry": 0.0004,
    "farthest": 0.0
   },
   {
@@ -35,7 +35,7 @@
    "items": 1000,
    "gpu": 1.1338,
    "gpu_with_copies": 1.6016,
-   "nimarray": 0.0243,
+   "narry": 0.0243,
    "farthest": 2.75e-07
   },
   {
@@ -43,7 +43,7 @@
    "items": 10000,
    "gpu": 1.2435,
    "gpu_with_copies": 1.7364,
-   "nimarray": 0.0035,
+   "narry": 0.0035,
    "farthest": 0.0
   },
   {
@@ -51,7 +51,7 @@
    "items": 10000,
    "gpu": 1.1557,
    "gpu_with_copies": 1.6229,
-   "nimarray": 0.0763,
+   "narry": 0.0763,
    "farthest": 2.75e-07
   },
   {
@@ -59,7 +59,7 @@
    "items": 100000,
    "gpu": 1.0655,
    "gpu_with_copies": 1.3176,
-   "nimarray": 0.0104,
+   "narry": 0.0104,
    "farthest": 0.0
   },
   {
@@ -67,7 +67,7 @@
    "items": 100000,
    "gpu": 1.0648,
    "gpu_with_copies": 1.7683,
-   "nimarray": 0.3966,
+   "narry": 0.3966,
    "farthest": 2.75e-07
   },
   {
@@ -75,7 +75,7 @@
    "items": 1000000,
    "gpu": 1.5519,
    "gpu_with_copies": 3.2893,
-   "nimarray": 0.1185,
+   "narry": 0.1185,
    "farthest": 0.0
   },
   {
@@ -83,7 +83,7 @@
    "items": 1000000,
    "gpu": 1.5309,
    "gpu_with_copies": 5.1115,
-   "nimarray": 3.7871,
+   "narry": 3.7871,
    "farthest": 2.24e-07
   },
   {
@@ -91,7 +91,7 @@
    "items": 10000000,
    "gpu": 1.5169,
    "gpu_with_copies": 20.74,
-   "nimarray": 1.0341,
+   "narry": 1.0341,
    "farthest": 0.0
   },
   {
@@ -99,7 +99,7 @@
    "items": 10000000,
    "gpu": 1.5149,
    "gpu_with_copies": 21.4112,
-   "nimarray": 35.2147,
+   "narry": 35.2147,
    "farthest": 1.16e-07
   },
   {
@@ -107,7 +107,7 @@
    "items": 64,
    "gpu": 1.5496,
    "gpu_with_copies": 1.6022,
-   "nimarray": 0.0125,
+   "narry": 0.0125,
    "farthest": 2.38e-07
   },
   {
@@ -115,7 +115,7 @@
    "items": 256,
    "gpu": 1.5189,
    "gpu_with_copies": 1.6905,
-   "nimarray": 0.6847,
+   "narry": 0.6847,
    "farthest": 2.34e-07
   },
   {
@@ -123,7 +123,7 @@
    "items": 512,
    "gpu": 3.0513,
    "gpu_with_copies": 3.5535,
-   "nimarray": 5.1972,
+   "narry": 5.1972,
    "farthest": 2.38e-07
   },
   {
@@ -131,7 +131,7 @@
    "items": 1024,
    "gpu": 10.63,
    "gpu_with_copies": 13.4834,
-   "nimarray": 51.7669,
+   "narry": 51.7669,
    "farthest": 2.38e-07
   },
   {
@@ -139,7 +139,7 @@
    "items": 2048,
    "gpu": 83.342,
    "gpu_with_copies": 91.5322,
-   "nimarray": 443.8407,
+   "narry": 443.8407,
    "farthest": 2.39e-07
   }
  ]

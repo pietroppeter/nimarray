@@ -1,28 +1,28 @@
 # What tools/agentfiles.nim --list printed on the site built for this post (24 December 2026): every file for agents with its length in characters, then the summary.
    43162  api/index.json
-   37490  api/nimarray-functions.md
+   37490  api/narry-functions.md
    33725  api/index.md
    20472  coverage/index.md
-   14875  api/nimarray-backend.md
-   13727  api/nimarray-backends-cpu.md
-   12061  api/nimarray-draw.md
-   11869  api/nimarray-operators.md
+   14875  api/narry-backend.md
+   13727  api/narry-backends-cpu.md
+   12061  api/narry-draw.md
+   11869  api/narry-operators.md
    11665  llms.txt
-    7746  api/nimarray-brackets.md
-    7244  api/nimarray-kernels.md
-    7203  api/nimarray-backends-tape.md
-    5786  api/nimarray-shapes.md
-    4175  api/nimarray-concepts.md
-    3480  api/nimarray-values.md
-    3380  api/nimarray-dtypes.md
-    2862  api/nimarray-ops.md
-    2617  api/nimarray-scalars.md
-    2549  api/nimarray-compat-failing.md
-    1301  api/nimarray-compat-syntax.md
-    1130  api/nimarray-reshaping.md
-     941  api/nimarray-compat-single.md
-     834  api/nimarray.md
-     738  api/nimarray-compat-canfail.md
-     715  api/nimarray-compat-plugins-index.md
-     404  api/nimarray-version.md
+    7746  api/narry-brackets.md
+    7244  api/narry-kernels.md
+    7203  api/narry-backends-tape.md
+    5786  api/narry-shapes.md
+    4175  api/narry-concepts.md
+    3480  api/narry-values.md
+    3380  api/narry-dtypes.md
+    2862  api/narry-ops.md
+    2617  api/narry-scalars.md
+    2549  api/narry-compat-failing.md
+    1301  api/narry-compat-syntax.md
+    1130  api/narry-reshaping.md
+     941  api/narry-compat-single.md
+     834  api/narry.md
+     738  api/narry-compat-canfail.md
+     715  api/narry-compat-plugins-index.md
+     404  api/narry-version.md
 26 files for agents, the longest api/index.json with 43162 characters (limit 80000), 32 pages, 0 problems

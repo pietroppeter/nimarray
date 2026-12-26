@@ -7,7 +7,7 @@
 ## array type, once per backend.
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 import referee
 import ../reference/values/index
 
@@ -48,7 +48,7 @@ proc binaryNamed(function: string; ok: var bool): BinaryOp =
       result = op
       ok = true
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc intOr(a: RefArg; otherwise: int): int =
   ## An argument that is an integer, or `none`.
@@ -1152,7 +1152,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
 
 proc promotion*(quiet: bool): Tally =
   ## The promotion table against NumPy's `result_type`, every pair of dtypes; and the pairs
-  ## NumPy answers and nimarray refuses (decision 0012), which have no case.
+  ## NumPy answers and narry refuses (decision 0012), which have no case.
   result = emptyTally()
   result.functions = 1
   var ok = false

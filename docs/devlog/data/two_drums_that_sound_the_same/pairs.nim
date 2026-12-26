@@ -1,6 +1,6 @@
 ## The two pairs of drums of the post, as folds of one triangle. The lists of pairs are those of the pairs 7_3 and 21_1 in Buser, Conway,
 ## Doyle and Semmler (1994) and in the review by Giraud and Thas (2010).
-import nimarray
+import narry
 import drums
 
 const sevenFolds*: array[2, Folds] = [

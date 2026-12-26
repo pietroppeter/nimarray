@@ -1,8 +1,8 @@
-## How long one step of a logistic regression takes with nimarray today: the loss and its gradient on
+## How long one step of a logistic regression takes with narry today: the loss and its gradient on
 ## 20,000 rows of 50 numbers, the fastest of nine. Beside it, the product that is slow.
 ## Run: nim r -d:release --path:src docs/devlog/data/two_ways_from_here/regression.nim
 import std/[monotimes, times, strutils]
-import nimarray
+import narry
 
 template fastest(label: string; body: untyped) =
   var best = high(int64)

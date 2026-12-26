@@ -7,7 +7,7 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd); out=$(realpath "$1")
 flags=()
 if [ -n "${2:-}" ]; then
-  flags=(--path:"$here/arraymancer_backend" --path:"$2" -d:nimarrayBackends=mancer
+  flags=(--path:"$here/arraymancer_backend" --path:"$2" -d:narryBackends=mancer
     --gemm_ukernel_sse.always:-msse --gemm_ukernel_sse2.always:-msse2 --gemm_ukernel_sse4_1.always:-msse4.1
     --gemm_ukernel_avx.always:-mavx --gemm_ukernel_avx_fma.always:"-mavx -mfma"
     --gemm_ukernel_avx2.always:-mavx2 --gemm_ukernel_avx512.always:"-mavx512f -mavx512dq")

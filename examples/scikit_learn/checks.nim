@@ -1,5 +1,5 @@
 ## What every model asks of the rows it is given.
-import nimarray
+import narry
 
 proc checkedRows*(X: Array; columns = -1): Array {.raises: ArrayError.} =
   ## `X` as floats: a table of finite numbers with a row or more, and, when `columns` is said, with that many columns.

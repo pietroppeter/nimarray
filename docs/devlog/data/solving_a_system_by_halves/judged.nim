@@ -1,6 +1,6 @@
 ## Every hard table of reference/decompositions/ for `solve`, `inv`, `det`, `slogdet` and `cholesky`, through the library, and what the judge says of each answer
 ## and of NumPy's.
-import nimarray
+import narry
 import ../../../../tools/[referee, decompositions, conformance]
 
 type Judged* = object

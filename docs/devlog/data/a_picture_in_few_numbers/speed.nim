@@ -1,6 +1,6 @@
 ## Times what the slider of the post *A picture in few numbers* does, for measure.sh: taking the bay apart, and adding
 ## up ten of its parts. Prints one line of JSON, in milliseconds.
-import nimarray
+import narry
 import pictures, parts
 import ../what_does_a_plus_b_times_c_cost/timing
 

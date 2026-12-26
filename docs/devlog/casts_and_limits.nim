@@ -4,13 +4,13 @@ import std/[strutils, strformat, json, os]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/conformance
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/limits.nim", "finfo, iinfo, resultType with arrays and numbers, and the inspection functions, whole.")
-nb.builtWith("src/nimarray/compat/floattext.nim", "How a float becomes text, whole.")
+nb.builtWith("src/narry/limits.nim", "finfo, iinfo, resultType with arrays and numbers, and the inspection functions, whole.")
+nb.builtWith("src/narry/compat/floattext.nim", "How a float becomes text, whole.")
 nb.builtWith("tests/test_casting.nim", "What the referee cannot check: the casts NumPy has no single answer for, and the text.")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: this step added `build_casting`.")
 
@@ -42,7 +42,7 @@ settles how an array prints.
 
 - **NumPy gives two answers for one cast, on one machine.** -3e9 as a `uint32` is one number
   when it is alone in its array and another when it has company. So there was no NumPy value to
-  copy, and nimarray has a rule of its own: the nearest integer the dtype has, and 0 for a NaN
+  copy, and narry has a rule of its own: the nearest integer the dtype has, and 0 for a NaN
   ([decision 0047](../../decisions/)).
 - **Three dtypes together are not two and then one.** `int8`, `uint16` and `float32` make
   `float32` when they are looked at together, and `float64` pair by pair. `concat` took them pair
@@ -124,7 +124,7 @@ It is one small procedure per kind of integer, called by the CPU backend's loop 
 `bits` is a constant in that loop, so the compiler keeps one branch of each `if` on it:
 """
 
-nbText source("src/nimarray/kernels.nim", "proc floatToSigned", "proc floatToUnsigned")
+nbText source("src/narry/kernels.nim", "proc floatToSigned", "proc floatToUnsigned")
 
 nbNote("""
 The comparison is with `half`, two to the 63 for an `int64`, and not with the largest `int64`.
@@ -171,7 +171,7 @@ The first two need an `int32`, to hold both a minus one and 65535. A `float32` c
 rule is short, because the integers have no say on each other once a float is there:
 """
 
-nbText source("src/nimarray/dtypes.nim", "  # a float or a complex dtype decides alone", "proc resultType")
+nbText source("src/narry/dtypes.nim", "  # a float or a complex dtype decides alone", "proc resultType")
 
 nbText: &"""
 The referee checks it on every set of three dtypes that has an answer, and `tools/reference.py`
@@ -204,7 +204,7 @@ nbCode:
   let bytes = asarray(@[100, 100, 100], dtUint8)
   echo sum(bytes), " ", sum(bytes, dtype = dtUint8), " ", sum(bytes, dtype = dtFloat32)
 
-nbText source("src/nimarray/functions.nim", "proc foldAs", "proc sum*")
+nbText source("src/narry/functions.nim", "proc foldAs", "proc sum*")
 
 nbText: """
 The first branch is there for one bit. NumPy does not cast a whole array and then add it: it casts
@@ -280,7 +280,7 @@ nbText: &"""
 - `astype` and `resultType` are *started* and not *done* on the [Coverage map](../../coverage/), for
   one reason: the standard also asks for complex numbers, which are a step of their own.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The [User guide](../../guide/#what-an-array-holds-dtypes) shows casts, limits and sums with a `dtype`.
 - Code that joins several arrays gives `resultType` the whole list, never two at a time: a

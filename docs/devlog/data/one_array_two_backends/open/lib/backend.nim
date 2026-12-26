@@ -1,7 +1,7 @@
 ## The prototype's backend.nim: the macro writes the enum, Array and every case.
 import core, toy, tape, declare
-when defined(nimarrayBackends):
-  import nimarray_backends   # the user's module: it imports and exports their backends
+when defined(narryBackends):
+  import narry_backends      # the user's module: it imports and exports their backends
 export core
 
 

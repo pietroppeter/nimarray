@@ -4,14 +4,14 @@ import std/[strutils, strformat, os, json, tables]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
+import narry
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/compat/backends.nim", "The macro declareBackends, under its two headers: one for Nim 2, one for Nimony.")
-nb.builtWith("src/nimarray/compat/backendsbody.nim", "The body of the macro, whole: the list of the requests, and the text it writes for each.")
-nb.builtWith("src/nimarray/dispatch.nim", "The module where the macro is called: what it writes lives here.")
-nb.builtWith("src/nimarray/backend.nim", "Every request under its name, with its documentation: what a program sees.")
+nb.builtWith("src/narry/compat/backends.nim", "The macro declareBackends, under its two headers: one for Nim 2, one for Nimony.")
+nb.builtWith("src/narry/compat/backendsbody.nim", "The body of the macro, whole: the list of the requests, and the text it writes for each.")
+nb.builtWith("src/narry/dispatch.nim", "The module where the macro is called: what it writes lives here.")
+nb.builtWith("src/narry/backend.nim", "Every request under its name, with its documentation: what a program sees.")
 nb.builtWith("tests/outside", "The backend from outside, tally, and the module that lists it.")
 nb.builtWith("tests/test_open.nim", "The test of the open set.")
 nb.builtWith("tools/apidoc.nim", "The API as data: it learned where a name that a macro writes is documented.")
@@ -74,7 +74,7 @@ doAssert worstPercent < spreadPercent, "a library's backend moved by more than t
 
 let writtenLines = written.strip.splitLines.len
 var requestCount = 0
-for line in readFile(docsDir.parentDir / "src" / "nimarray" / "compat" / "backendsbody.nim").splitLines:
+for line in readFile(docsDir.parentDir / "src" / "narry" / "compat" / "backendsbody.nim").splitLines:
   if line.startsWith("request(code, list,"): inc requestCount
 
 var conformanceCases = ""
@@ -88,9 +88,9 @@ doAssert conformanceOut.count("0 errors") == 3 and "ERROR" notin conformanceOut
 nbText: &"""
 ## What changed
 
-- **A program can add a backend when it is built.** `-d:nimarrayBackends=tally` puts a backend
+- **A program can add a backend when it is built.** `-d:narryBackends=tally` puts a backend
   named `tally`, written outside the library, beside the library's own `cpu` and `tape`. It
-  becomes `bkTally`, and every function of nimarray works on its arrays.
+  becomes `bkTally`, and every function of narry works on its arrays.
 - **It is reached as directly as the library's own.** No table of functions, no indirect
   call: a macro writes, for each of the {requestCount} requests, a procedure with one branch per backend
   of the list. The library's own backends go through the same macro.
@@ -132,7 +132,7 @@ said yes on the three targets. This step does it in the library.
 """
 
 nbMermaid """flowchart TD
-  B["the build: -d:nimarrayBackends=tally"] --> L["the list: cpu, tape, tally"]
+  B["the build: -d:narryBackends=tally"] --> L["the list: cpu, tape, tally"]
   L --> M["the macro declareBackends"]
   M --> E["the enum Backend: bkCpu, bkTape, bkTally"]
   M --> A["the type Array: one field per backend"]
@@ -145,13 +145,13 @@ nbText: """
 
 The backend the tests run with is `tally`. It computes with the library's CPU backend and
 keeps, with each array, the tally of the requests that made it. It lives in `tests/outside/`,
-which is not in the library: for nimarray it is a package like any other. Its start:
+which is not in the library: for narry it is a package like any other. Its start:
 
 ```nim
-import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
-import nimarray/compat/failing
-import nimarray/backends/cpu
-include nimarray/compat/canfail
+import narry/[dtypes, values, scalars, ops, shapes, concepts]
+import narry/compat/failing
+import narry/backends/cpu
+include narry/compat/canfail
 
 type TallyArray* = object
   ## An array of the CPU backend, and how many requests it took to make it.
@@ -174,17 +174,17 @@ proc binary*(op: BinaryOp; a, b: TallyArray): TallyArray {.canFail.} =
 ```
 
 The rest is the same line for each request: the whole file is in the fold at the end of
-this page. Three things in it are what nimarray looks for, and they all follow from the
+this page. Three things in it are what narry looks for, and they all follow from the
 name `tally`:
 
-| nimarray looks for | which is |
+| narry looks for | which is |
 | --- | --- |
 | `TallyArray` | the backend's own array type |
 | `emptyTallyArray()` | an array with no item, to load values into |
 | `tallyCapabilities` | the concepts it says it satisfies, as a set |
 
 **Why names and not a registration call?** A call (`register(TallyArray)`) runs when the
-program runs, or at best when the user's module is compiled, and nimarray is compiled
+program runs, or at best when the user's module is compiled, and narry is compiled
 *before* the modules that import it: by then `Array` has its fields. A name is something the
 macro can write into the text of the library without knowing anything else.
 
@@ -194,7 +194,7 @@ the library asked "is `TallyArray` indexed?", a backend with one misspelled proc
 quietly become a backend without indexing. With the set, the backend says what it means to
 be, and one that says `capIndexed` and lacks a request does not compile.
 
-The program then has a module that lists its backends, named `nimarray_backends`:
+The program then has a module that lists its backends, named `narry_backends`:
 
 ```nim
 import tally
@@ -311,7 +311,7 @@ program of its own, which the compiler runs. Four things follow, and each shaped
 | --- | --- |
 | A macro's body sees no procedure of its module, and takes no seq. | The body is strings and integers only, with its helpers declared inside it. One file, `backendsbody.nim`, included under two headers. |
 | A macro receives the name of a constant, not its value. | On Nimony the macro declares the switch itself; on Nim 2 it reads the constant. That is the only difference between the two headers. |
-| An `import` that a macro writes is not found. | The program's module has a fixed name, `nimarray_backends`, and the library imports it under `when defined(nimarrayBackends)`. |
+| An `import` that a macro writes is not found. | The program's module has a fixed name, `narry_backends`, and the library imports it under `when defined(narryBackends)`. |
 | **New, found in this step:** a type that a macro declares is unknown to the lines after the call in the same module. A module that imports it sees it. | The macro is called in a module of its own, `dispatch.nim`, and `backend.nim` imports it. |
 
 The last one cost the first design. `backend.nim` called the macro and went on with the
@@ -339,11 +339,11 @@ under that line:
 export dispatch.Backend
 ## The backends there are: `bkCpu`, the reference implementation, which computes; `bkTape`,
 ## which records and computes when the numbers are read; then one name for each backend the
-## program was built with. `-d:nimarrayBackends=tally` adds `bkTally` (decision 0037). The
+## program was built with. `-d:narryBackends=tally` adds `bkTally` (decision 0037). The
 ## set is closed once the program is compiled.
 ```
 
-So the [Reference](../../api/) still shows `Backend` and `Array` under `nimarray/backend`,
+So the [Reference](../../api/) still shows `Backend` and `Array` under `narry/backend`,
 where they were, and `own` beside them, with an example that is run like the others.
 
 """
@@ -426,7 +426,7 @@ nbText: fence(conformanceOut, "text")
 
 nbNote(&"""
 - The tests on Nim 2 (C and JavaScript) and on Nimony, with and without `tally`, and on
-  Nimony with `-d:nimarrayStop`.
+  Nimony with `-d:narryStop`.
 - The conformance test on `tally`, on the three targets: {conformanceCases}.
 - `tests/test_open.nim`: the backend is in the enum after the library's own, its tally
   counts, an array of another backend is refused, a view shares, a write does not leak.
@@ -466,8 +466,8 @@ nbNote("""
 Decision 0037 was *proposed* when this was written. It replaces one line of decision 0015, which you made, and it
 adds a switch that a program's build may use, so it waits for you. What is built:
 
-1. **A program lists its backends when it is built**: `-d:nimarrayBackends=tally`, and a
-   module `nimarray_backends` that imports them.
+1. **A program lists its backends when it is built**: `-d:narryBackends=tally`, and a
+   module `narry_backends` that imports them.
 2. **Everything follows from the backend's name**: `TallyArray`, `emptyTallyArray()`,
    `tallyCapabilities`, `bkTally`.
 3. **The set is closed once the program is compiled**: no backend is added while the
@@ -485,7 +485,7 @@ post.
 """, nkQuestion, "Decision 0037: accept it as built?")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - The phase *Another backend* no longer has to ask whether the set opens: a lazy CPU backend
   or an Arraymancer bridge can start outside the library, as `tally` does, and move in when

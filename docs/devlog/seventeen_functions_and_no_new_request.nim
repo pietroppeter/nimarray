@@ -3,11 +3,11 @@
 import std/[strutils, strformat]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/functions.nim", "The functions of the standard, whole, as they are today (the post quotes them as they were on 25 December 2026).")
+nb.builtWith("src/narry/functions.nim", "The functions of the standard, whole, as they are today (the post quotes them as they were on 25 December 2026).")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: `build_shapes` is this step's part.")
 nb.builtWith("tests/test_shapes.nim", "The tests of this step beside the referee.")
 nb.builtWith("tools/orders.py", "Asks NumPy in which order 700 answers lie in memory, and writes reference/orders.nim.")
@@ -37,7 +37,7 @@ the standard allows them to take: `asarray`, `flip`, `diff` and `where`.
 - **{insertSep($newCases, ',')} new cases** from NumPy, {insertSep($newValues, ',')} values, pass on Nim, Nimony and
   JavaScript, on both backends. Only the two functions that multiply and add floats have a
   tolerance, the one `matmul` already had.
-- **NumPy's `unique_values` is not sorted.** It answers in the order of a hash table. nimarray's
+- **NumPy's `unique_values` is not sorted.** It answers in the order of a hash table. narry's
   four `unique` functions all answer sorted.
 
 What can be typed now that could not this morning:
@@ -272,7 +272,7 @@ Not checked: how fast any of it is. `isin` and the `unique` functions sort, and
 """, nkDone, "What was checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Creation, manipulation, sets, searching, indexing functions and the linear algebra outside the
   extension are done on the [coverage map](../../coverage/), except `from_dlpack`, which waits

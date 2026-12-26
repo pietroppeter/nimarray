@@ -10,11 +10,11 @@ let data = parseFile(docsDir / "data" / "switches.json")
 
 nbInit
 nb.doc.filename = docsDir / "switches" / "index.html"
-nb.usePage(section = "Switches", cadence = "kept up to date", title = "Switches · nimarray", homeHref = "../",
-           description = "The compile switches nimarray reads, what each one chooses, and the combinations that are tested.")
+nb.usePage(section = "Switches", cadence = "kept up to date", title = "Switches · narry", homeHref = "../",
+           description = "The compile switches narry reads, what each one chooses, and the combinations that are tested.")
 
 nbTitle "Switches · kept up to date", "Switches", """
-nimarray is one core that two compilers and three targets compile. Where they differ, the code
+narry is one core that two compilers and three targets compile. Where they differ, the code
 asks a compile switch (`when defined(name)`) and takes one branch. This page lists the main
 switches, so that nobody has to search the code for them.
 """

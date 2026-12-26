@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 here = pathlib.Path(__file__).resolve().parent
 root = here.parents[3]
-cpu, tape, plain = "src/nimarray/backends/cpu.nim", "src/nimarray/backends/tape.nim", "src/nimarray/plain.nim"
+cpu, tape, plain = "src/narry/backends/cpu.nim", "src/narry/backends/tape.nim", "src/narry/plain.nim"
 bugs = [  # what goes wrong, from how many items on, the file, the line, and the line with the bug
     ("a matrix product takes the wrong rows", "a middle side over 64", cpu,
      "var j = p.ys[t] + start * p.yr", "var j = p.ys[t]"),

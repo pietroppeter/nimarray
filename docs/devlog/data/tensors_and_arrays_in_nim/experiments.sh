@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tries two of the libraries of the post on the three targets nimarray is built for: Nim 2
+# Tries two of the libraries of the post on the three targets narry is built for: Nim 2
 # (native), Nim's JavaScript backend, and Nimony. Writes what happened to experiments.json.
 #
 #     sh experiments.sh DIR OUT.json

@@ -1,8 +1,8 @@
 ## Times a sum that has to skip one number in ten, and an addition, for each way of saying that
-## a number is missing: plain loops first, then nimarray. Prints one line of JSON, nanoseconds
+## a number is missing: plain loops first, then narry. Prints one line of JSON, nanoseconds
 ## an item. Every answer is checked before it is timed. Run by measure.sh, on C.
 import std/[monotimes, times, strutils, random, math]
-import nimarray
+import narry
 import masked
 
 const sizes = [10, 1000, 100_000, 1_000_000]
@@ -62,7 +62,7 @@ proc run() =
       ", \"nan\": " & nsEach(n, sink += sumNan(holed)) &
       ", \"mask\": " & nsEach(n, sink += sumMask(x, gone)) &
       ", \"bits\": " & nsEach(n, sink += sumBits(x, valid)) &
-      "}, \"nimarray\": {\"all\": " & nsEach(n, sink += toFloat(sum(a))) &
+      "}, \"narry\": {\"all\": " & nsEach(n, sink += toFloat(sum(a))) &
       ", \"sentinel\": " & nsEach(n, sink += toFloat(sum(where(f == -9999, 0, f)))) &
       ", \"nan\": " & nsEach(n, sink += toFloat(sum(where(isnan(h), 0, h)))) &
       ", \"nan_brackets\": " & nsEach(n, sink += toFloat(sum(h[not isnan(h)]))) &

@@ -5,7 +5,7 @@
 when defined(nimony):
   import std/syncio
 import std/[monotimes, times]
-import nimarray
+import narry
 
 proc small(backend: Backend): float =
   let x = asarray(@[1.0, 2.0, 3.0, 4.0], dtFloat64, backend)

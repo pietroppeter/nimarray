@@ -4,7 +4,7 @@ import std/[strutils, strformat, json, math]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/a_picture_in_few_numbers/[pictures, parts, check, app]
 import data/a_picture_in_few_numbers/draw as greysDrawing
 
@@ -52,11 +52,11 @@ outer products, and add them up pixel by pixel. You get this:
 
 nbInteractive("sums", firstPanel(), &"""
 **Move the slider**, and change the picture with the buttons. Under the sum, the last simple picture that was added, with its column on the left and its row on top, and what
-is still missing. In those two, middle grey is zero. nimarray computes all of it in your browser.
+is still missing. In those two, middle grey is zero. narry computes all of it in your browser.
 """)
 
 nbHowMade """
-**1. The pictures** are drawn by nimarray. The bay comes from the post [Heal a picture](../heal-a-picture/). The others are a few lines each:
+**1. The pictures** are drawn by narry. The bay comes from the post [Heal a picture](../heal-a-picture/). The others are a few lines each:
 """ & codeOf("pictures.nim", "mosaic", "plaid", "noise", "noisyBay") & """
 
 **2. Taking one apart** is a call of `svd`, and adding parts up is a matrix product:
@@ -69,7 +69,7 @@ nbHowMade """
 
 **References**
 
-- The decomposition: [Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition), and nimarray's own, in the post [QR, eigenvalues and singular values](../qr-eigenvalues-and-singular-values/).
+- The decomposition: [Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition), and narry's own, in the post [QR, eigenvalues and singular values](../qr-eigenvalues-and-singular-values/).
 - The best known picture shown this way is a photograph of Gene Golub, in Cleve Moler's [*Professor SVD*](https://www.mathworks.com/company/technical-articles/professor-svd.html).
 - The random numbers are NumPy's: [The same random numbers](../the-same-random-numbers/).
 """
@@ -86,7 +86,7 @@ nbNote(&"""
 nbText: """
 ## A column times a row
 
-The simplest pictures are multiplication tables, which is what an outer product is. nimarray calls it `outer`, as NumPy does. Here is one, with a column of three numbers and a row of four:
+The simplest pictures are multiplication tables, which is what an outer product is. narry calls it `outer`, as NumPy does. Here is one, with a column of three numbers and a row of four:
 """
 
 nbCode:
@@ -249,7 +249,7 @@ nbSvg(panels([Panel(g: greys(slanted), words: "smooth: " & $toInt(matrixRank(sla
 more for the grey they stand on. With sharp edges the same waves need {toInt(matrixRank(sharp))}, and {takeApart(sharp).enough(10.0)} to come within 10 greys.""")
 
 nbHowMade """
-Two lines of nimarray, and the sharp waves are a question asked of the smooth ones:
+Two lines of narry, and the sharp waves are a question asked of the smooth ones:
 """ & "```nim\nlet slanted = 0.5 + 0.5 * sin((x + y) / 5.0)      # y is a column, x a row\nlet sharp = where(slanted > 0.5, 1.0, 0.0)\n```\n" & """
 
 **References**: [the sine of a sum](https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Angle_sum_and_difference_identities). The pictures are drawn as those above.
@@ -332,7 +332,7 @@ nbText: &"""
 - Taking the bay apart takes {ms(onC["apart"].getFloat)} ms on C and {ms(inBrowser["apart"].getFloat)} in a browser, and adding ten parts up {ms(onC["sum"].getFloat)} and {ms(inBrowser["sum"].getFloat)}: measured once, on {measured["machine"].getStr}. A phone is slower, and was not measured.
 - All pictures are drawn, none is a photograph. The one of Golub is described from Moler's article. The best number of parts of the noisy bay was found by looking at the clean one, and holds for this noise and this bay.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. This is the first post to use `svd` since the one that built it, and no line of it had to be written around something:
 

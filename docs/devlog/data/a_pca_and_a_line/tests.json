@@ -1,5 +1,5 @@
 {
- "about": "scikit-learn 1.10.0's own tests on nimarray, with its linear algebra: when every error is a ValueError, and when a table without an inverse has an error of its own; written by python/again.sh",
+ "about": "scikit-learn 1.10.0's own tests on narry, with its linear algebra: when every error is a ValueError, and when a table without an inverse has an error of its own; written by python/again.sh",
  "oneError": {
   "passed": 768,
   "failed": 2,

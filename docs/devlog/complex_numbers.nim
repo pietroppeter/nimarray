@@ -3,10 +3,10 @@
 import std/[json, os, strutils, strformat, sequtils]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
-import nimarray/compat/single
+import narry, narry/draw
+import narry/compat/single
 import data/what_does_a_plus_b_times_c_cost/chart
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 nbInit
 nb.usePost()
@@ -125,7 +125,7 @@ proc formula(name: string): string =
 
 nbText: &"""
 A complex number is two floats, a real part and an imaginary part, with rules for working on
-the pair. nimarray has the names `complex64` and `complex128` and nothing behind them. The next step
+the pair. narry has the names `complex64` and `complex128` and nothing behind them. The next step
 builds them. This post finds out what that step should do.
 
 ## What we found
@@ -165,7 +165,7 @@ On C the first and the last are the same bytes. In JavaScript they are not: ther
 a thing of its own somewhere in memory, and the seq holds references to them.
 
 Pairs have a property that is easy to miss. They are a float array with one more axis, of
-length 2, so nimarray can already hold them:
+length 2, so narry can already hold them:
 """
 
 nbCode:
@@ -288,14 +288,14 @@ One of Nim 2's is only a last digit, in `sqrt(1e308 + 1e308i)`, where Nimony ove
 nbNote("""
 NumPy's own versions of these functions are in one file, `npy_math_complex.c.src`: 18 functions, most of them taken
 from FreeBSD's library, used where the system's C library is missing one or gets a cut wrong. They call only real functions
-(`exp`, `sin`, `hypot` and so on), which nimarray has on the three targets. So the build step ports that file, licence notice included, instead of
+(`exp`, `sin`, `hypot` and so on), which narry has on the three targets. So the build step ports that file, licence notice included, instead of
 writing formulas of its own.
 """, nkReference, "Where to take them from")
 
 nbText: &"""
 ## A product that is not always the same
 
-The referee compares nimarray with stored NumPy values, to the bit where it can. Is NumPy's complex
+The referee compares narry with stored NumPy values, to the bit where it can. Is NumPy's complex
 product always the same number? We asked one NumPy the same {product["values"].getInt} products with all of the processor's
 instructions and with some switched off. {product["changed"].getInt} answers changed.
 
@@ -331,7 +331,7 @@ it has for real numbers, made whole.
 
 Without the fused instruction, NumPy's product was the textbook formula to the last bit, on all
 {product["values"].getInt} products of both dtypes. So the values are to be stored from a NumPy with that instruction switched off (one
-environment variable), and nimarray computes the textbook. Two things can still spoil it.
+environment variable), and narry computes the textbook. Two things can still spoil it.
 
 **A compiler can fuse by itself.** The C standard lets it, unless the program says no; the standard's own
 example of a complex product starts by saying no. gcc fuses when the processor has the instruction. The product
@@ -342,7 +342,7 @@ above, written in Nim and compiled as usual, then with `-mfma`, then with `-mfma
 ```
 
 The usual x86 build does not have the instruction. A 64-bit ARM processor always has it, so
-nimarray on a recent Mac may already give other last digits in `a * b - c`. We have no such machine to try. The build step should pass
+narry on a recent Mac may already give other last digits in `a * b - c`. We have no such machine to try. The build step should pass
 `-ffp-contract=off`.
 
 **`complex64` in a browser.** JavaScript computes in 64 bits. For one operation, rounding the answer
@@ -383,7 +383,7 @@ in Nim. A constant `j` would be hidden by the first `for j in ...`, without an e
 
 Nim has another way: a number followed by `'` and a name calls a function of that name. So `2'j` can be an
 imaginary number, and a variable `j` does not touch it. It works on Nim, on JavaScript and on
-Nimony. Three formulas, over a try-out that keeps pairs in today's nimarray:
+Nimony. Three formulas, over a try-out that keeps pairs in today's narry:
 
 **How much of each frequency a filter lets through** (`1 / (1 + 1j * w)` in NumPy)
 
@@ -416,7 +416,7 @@ x = np.array([1.0, np.inf]);  y = np.array([np.inf, 0.0])
 ```
 
 The first number should be 1 + inf i. But `1j` is 0 + 1i, and 0 times infinity is nan. `complex(x, y)` puts the
-two parts side by side and computes nothing, so nimarray should have it, although the array standard does not.
+two parts side by side and computes nothing, so narry should have it, although the array standard does not.
 
 C met the same trap and has two ways out. One is a macro, `CMPLX(x, y)`, which does what our `complex` does.
 The other is a type for purely imaginary numbers, with no real part to multiply: there infinity times i is just
@@ -425,7 +425,7 @@ infinity i. That type is optional, and gcc does not have it: its `INFINITY * I` 
 ### Names that mislead
 
 In Nim's library `Complex64` is two 64-bit floats. In NumPy that is `complex128`, and `complex64` is two
-32-bit ones. The two names look the same and differ by a factor of two. nimarray keeps NumPy's names
+32-bit ones. The two names look the same and differ by a factor of two. narry keeps NumPy's names
 for its dtypes, and should not hand on Nim's.
 
 And with `std/complex` alone, `1 + 2'j` does not compile: its `+` wants two floats of one type, and 1 is an integer.
@@ -470,14 +470,14 @@ alone, which makes formulas longer, or a constant such as `im`. We recommend hav
 """, nkQuestion, "For Pietro: is `2'j` the right spelling?")
 
 nbNote("""
-NumPy answers `z < w`, `sort(z)` and `max(z)`; we propose that nimarray fails, with a message that names `abs` and `real`. A ported formula
+NumPy answers `z < w`, `sort(z)` and `max(z)`; we propose that narry fails, with a message that names `abs` and `real`. A ported formula
 that relies on NumPy's order would stop instead of running. We expect few.
 
 **Pietro's answer**, 25 December 2026: yes, refuse.
 """, nkQuestion, "For Pietro: refuse to order complex numbers?")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - [Decision 0052](../../decisions/): pairs in the float buffer, parts as views, NumPy's
   arithmetic, a tolerance on the whole number, `2'j`, and no order.

@@ -1,5 +1,5 @@
 
-# ---- Added to a copy of src/nimarray/backends/cpu.nim by build.sh, for the post *A plugin that knows
+# ---- Added to a copy of src/narry/backends/cpu.nim by build.sh, for the post *A plugin that knows
 # arrays*: what the loop of a whole expression (onepass.nim) needs and the library does not export.
 # It is not part of the library.
 

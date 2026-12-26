@@ -1,7 +1,7 @@
 ## NumPy's values for the formulas of formulas/formulas.nim: written by tools/formulas.py,
 ## do not edit. The text is in the referee's format (tools/referee.nim).
 const formulaCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function formulas
 case linear-predictor

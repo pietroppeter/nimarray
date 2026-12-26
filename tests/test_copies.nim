@@ -3,7 +3,7 @@
 ## every value right, so nothing else would notice (`compat/handing.nim` is the way around it). The copies go through one
 ## procedure, `nimCopy`, which is counted here. Elsewhere this file has nothing to run.
 when defined(js):
-  import nimarray
+  import narry
 
   const many = 1000         # more items than any shape has
 
@@ -96,4 +96,4 @@ when defined(js):
     noCopy (b += a; b[0])
     noCopy (b[b > 0.5] = 0.0; b[0])
   # a backend from outside may copy
-  when not defined(nimarrayBackends): check()
+  when not defined(narryBackends): check()

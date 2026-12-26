@@ -4,7 +4,7 @@
 ## page is built.
 when defined(nimony): import std/syncio
 import std/math
-import nimarray
+import narry
 import heal, scene, plain, expected
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

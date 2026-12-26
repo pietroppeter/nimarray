@@ -3,7 +3,7 @@
 ## drum's tones, and its eigenvectors the ways it moves (its modes).
 ##
 ## Every coordinate is a whole number, so nothing is rounded before `eigh` starts.
-import nimarray
+import narry
 
 type
   Spot* = object

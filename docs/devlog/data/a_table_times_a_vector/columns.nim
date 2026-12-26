@@ -2,9 +2,9 @@
 ## columns on the right | nanoseconds a multiplication`, the best of fifteen. `columns.sh` builds it three times: with
 ## the library as it was, as it is, and with a sum for each item whatever the columns, to see where that stops paying.
 import std/[monotimes, cmdline, strutils]
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 var kept = 0
 

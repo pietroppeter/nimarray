@@ -1,7 +1,7 @@
 ## Ways to solve a lower triangle with what a program can call, tried before one was chosen: how far each is from the exact answer on the cases of
 ## reference/scipy/linalg.nim (in roundings, ours/SciPy's), then microseconds by size and right sides. ways.txt is what it printed.
 import std/[times, strutils]
-import nimarray except solveTriangular, choSolve
+import narry except solveTriangular, choSolve
 import ../../../../tools/referee
 import ../../../../reference/scipy/linalg as theirs
 import ../../../../tests/answers

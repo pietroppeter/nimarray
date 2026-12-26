@@ -64,12 +64,12 @@ from Posit does it. This post is the research and a plan. It builds nothing on t
 4. **Our site serves none of it today.** It has {site["count"].getInt} pages and no file for an agent.
    I gave the Reference to one agent's fetch tool: the page is {thousands(api)} characters as
    text, the tool read the first {thousands(apiRead)}, and the last module was cut off. The
-   home page told it neither how to install nimarray nor one line of code.
+   home page told it neither how to install narry nor one line of code.
 5. **The Reference in one Markdown file would be cut off too**: {n(sizes, "api_md_chars")}
    characters. An index of {n(sizes, "api_index_chars")} characters and one file per module
    (the largest is {thousands(biggest[1])}) are each read whole.
 6. **tabelline already does most of this**, in sixty lines of `docs/agents.nim`: an
-   `llms.txt`, the reference as `api.md` and `api.json`, two skills, a plugin. nimarray's
+   `llms.txt`, the reference as `api.md` and `api.json`, two skills, a plugin. narry's
    `tools/apidoc.nim` is a port of tabelline's, so the data is already there.
 7. **My recommendation is option B below**: the index and the Reference in Markdown now, in
    one small step; a skill when the user guide exists; and search, for people.
@@ -119,7 +119,7 @@ Optional short summary of what this section covers.
 Three things in version 2.1 (November 2026) matter for us:
 
 - **The file can sit at any path, and covers the pages under it.** Version 1 spoke of the
-  root of a site. Ours is `pietroppeter.github.io/nimarray/`, and we do not own the root of
+  root of a site. Ours is `pietroppeter.github.io/narry/`, and we do not own the root of
   `github.io`. The proposal names this case: "a GitHub Pages project site, for example, can
   publish files in its own directory".
 - **A `Base URL:` line**, so the links can be short and still work when the file is read from
@@ -165,7 +165,7 @@ Two neighbours of the idea are worth knowing:
 
 nbNote("""
 This is the fact that cuts against my own recommendation, so here it is plainly: **publishing
-an `llms.txt` does not make agents find nimarray.** No agent I know of looks for the file when
+an `llms.txt` does not make agents find narry.** No agent I know of looks for the file when
 it hears a library's name. It is read when something points to it: a person who pastes the
 address, the README, a skill, a search result.
 
@@ -177,7 +177,7 @@ nbText: &"""
 ## What Great Docs serves to agents
 
 I read its repository at the commit of {greatDocs["commit_date"].getStr}, and asked two of its
-sites, its own and Great Tables', for the files. *Ours* says whether the nimarray site has
+sites, its own and Great Tables', for the files. *Ours* says whether the narry site has
 the same today.
 """
 
@@ -327,20 +327,20 @@ WebFetch), on the live site. One tool on one day: an example, not a survey.
   the page, it answered: {fetched("/api/", "setElementAt")} The page was
   {thousands(api)} characters and the tool stopped at {thousands(apiRead)}, in the middle of
   a line: `{lastLine}`.
-- **The home page.** I asked how to install nimarray and for the least code that makes an
-  array. Both answers: {fetched("github.io/nimarray/", "install")} That is fair today, since
+- **The home page.** I asked how to install narry and for the least code that makes an
+  array. Both answers: {fetched("github.io/narry/", "install")} That is fair today, since
   there is nothing to install yet; it is what the user guide is for.
 """
 
 nbNote(&"""
 The Reference will grow about three times as the standard is covered. It is already too long
 for one read, as HTML and as one Markdown file ({n(sizes, "api_md_chars")} characters in the
-sketch). So the rule for nimarray is not "add an `llms.txt`". It is: **every file meant for
+sketch). So the rule for narry is not "add an `llms.txt`". It is: **every file meant for
 an agent is read whole in one fetch**, and a check in CI says so.
 """, nkDone, "What the measurement says")
 
 nbText: &"""
-## A sketch for nimarray
+## A sketch for narry
 
 To make the options concrete, `sketch.py` wrote two things from what the repository has. They
 are in this post's data folder and not on the site.
@@ -350,7 +350,7 @@ links. Every line of it comes from data the site already has (the pin, the posts
 lines, the list of pages).
 """
 
-nbFold "The sketch of nimarray's llms.txt":
+nbFold "The sketch of narry's llms.txt":
   nbText "```markdown\n" & readFile(here / "llms-sketch.txt") & "\n```"
 
 nbText: &"""
@@ -412,8 +412,8 @@ Recommendation: **B now**, then two things when their time comes.
 - **When the user guide exists**: its Markdown twin becomes the first link of `llms.txt`
   ("start here"), the one page besides the Reference that gets a twin.
 - **The guide for agents is written as a skill.** The roadmap already has it, after the user
-  guide. I propose it is one file, `skills/nimarray/SKILL.md`: the page *For agents using
-  nimarray* is that file rendered, as *For agents building nimarray* is `AGENTS.md` rendered.
+  guide. I propose it is one file, `skills/narry/SKILL.md`: the page *For agents using
+  narry* is that file rendered, as *For agents building narry* is `AGENTS.md` rendered.
   The same file installs in an agent (the repository as a plugin, as tabelline). It holds what
   the Reference and the guide do not say, and each rule enters it with a case that fails
   without it: tabelline's rule.
@@ -436,11 +436,11 @@ Three planned pages talk to three readers, and should not repeat each other:
 
 | Page | Reader | Holds |
 | --- | --- | --- |
-| The user guide | a person starting | how to use nimarray, with examples that run |
+| The user guide | a person starting | how to use narry, with examples that run |
 | The Reference | a person or an agent looking something up | every name, from the source |
 | The guide for agents (a skill) | an agent writing a program | what the other two do not say: the traps, what to call for what |
 
-`llms.txt` is none of them. It is the door: a few lines on what nimarray is, and where those
+`llms.txt` is none of them. It is the door: a few lines on what narry is, and where those
 three are, in Markdown.
 
 ## What was checked and what was not
@@ -459,14 +459,14 @@ three are, in Markdown.
   was not tried. Whether nimib's Markdown output handles our pages was not tried: option C's
   cost is an estimate.
 
-## What this changes for nimarray
+## What this changes for narry
 
 1. **Decision [0031](../../decisions/)**: what the site serves to agents. Pietro chose
    option B.
 2. **Three planned steps on the [roadmap](../../roadmap/)**, marked as proposed by this post:
    *An llms.txt, and the Reference in Markdown* (option B), *Search on the site*, and *Pages
    in Markdown, with a button to copy them* (option C, for the living pages, after the guide).
-3. **The step *A guide for agents that use nimarray*** gets a note: written as a skill, one
+3. **The step *A guide for agents that use narry*** gets a note: written as a skill, one
    file for the page and for the agent.
 4. **A rule to carry into option B's step**: a file meant for an agent is read whole in one
    fetch. The Reference in Markdown is split by module from the start, and by section when a

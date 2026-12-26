@@ -2,7 +2,7 @@
 ## its middle in a hiss three times as loud, a number read back, and the same answers from a backend that records. Prints one line.
 ## targets.sh runs it on Nim, on JavaScript and on Nimony; the post runs it when the page is built.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 import tunes, shazam, telephone
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

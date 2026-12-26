@@ -1,6 +1,6 @@
 ## Times a step of Gravner and Griffeath's model and its pieces, and prints one line of JSON. measure.sh runs it as C and as
 ## JavaScript and writes speed.json, which the post reads: a page does not take timings when it is built.
-import nimarray
+import narry
 import hexgrid, gravner_griffeath, recipes
 
 when defined(js):

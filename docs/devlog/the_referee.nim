@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 E tool.2 | The referee | NumPy's answers, kept in files, and a program that tells on three targets whether nimarray gives the same ones, to the last bit.
+## devlog: 23 Dec 2026 E tool.2 | The referee | NumPy's answers, kept in files, and a program that tells on three targets whether narry gives the same ones, to the last bit.
 ## kind: tooling
 import std/[strutils, strformat, json, os, tables, math]
 import nimib
@@ -51,7 +51,7 @@ for r in machines["rows"]:
   else: inc stillRows
 
 nbText: &"""
-nimarray follows two references ([decision 0004](../../decisions/)): the Array API standard
+narry follows two references ([decision 0004](../../decisions/)): the Array API standard
 says which functions exist, and NumPy says which values they return. The second half needs a
 judge. This post is about that judge, the referee: where NumPy's answers are kept, how they
 are compared, and what the comparison already found before there is a single array.
@@ -82,7 +82,7 @@ are compared, and what the comparison already found before there is a single arr
 nbMermaid """flowchart LR
   NP[NumPy, at the pin] -->|tools/reference.py| V[reference/values]
   V --> D[tools/difftest.nim]
-  L[nimarray] --> D
+  L[narry] --> D
   D --> A[Nim]
   D --> B[Nimony]
   D --> C[JavaScript]
@@ -96,7 +96,7 @@ A port has a simple way to know it is right: run the original, run the port, com
 [gleam-in-nim](https://github.com/pietroppeter/gleam-in-nim) both work this way, and both call
 the program that compares the *difftest*.
 
-nimarray is not a port, but most of what its functions must return is already decided: SciPy
+narry is not a port, but most of what its functions must return is already decided: SciPy
 and scikit-learn were written against NumPy, and their tests expect NumPy's numbers. So NumPy
 is the original here.
 
@@ -300,7 +300,7 @@ that writes `sum` will have to add in NumPy's order, and the cases are waiting f
 
 ## Does NumPy agree with itself?
 
-Before asking nimarray for NumPy's bits, it is fair to ask NumPy. NumPy has several versions
+Before asking narry for NumPy's bits, it is fair to ask NumPy. NumPy has several versions
 of its inner loops and picks one when it starts, from what the processor can do: plain
 instructions, AVX2, AVX-512 (wider and wider instructions that work on several numbers at
 once). An environment variable takes instruction sets away, so one computer can stand in for
@@ -345,7 +345,7 @@ the thread that researches the standard; its article will say more).
 nbText: """
 ## Three targets, three maths libraries
 
-The other side has the same problem. Where does `exp` come from in nimarray?
+The other side has the same problem. Where does `exp` come from in narry?
 
 - On **Nim**, from the maths library of C.
 - On **Nimony**, from its own standard library, where these functions are written in Nim.
@@ -391,7 +391,7 @@ The referee is built so that each case carries its own tolerance, and three answ
 1. **A tolerance, in ulp, only for the functions where NumPy itself moves** (the proposal,
    [decision 0009](../../decisions/)). Today 2 ulp for these four, the largest move measured.
    Everything else stays to the bit.
-2. **NumPy's bits on one named machine.** nimarray would port NumPy's own loops for these
+2. **NumPy's bits on one named machine.** narry would port NumPy's own loops for these
    functions. The three targets would agree with that machine, and the port is large.
 3. **Correct rounding.** The three targets would agree with each other, and none with NumPy,
    which is not correctly rounded.
@@ -408,7 +408,7 @@ nbText: &"""
 The second half of the step is a list. The standard publishes its functions as Python files
 with the signatures and no code (*stubs*), one file per section. `tools/coverage.py` reads
 them and writes `docs/data/coverage.json`: {coverage["functions"].len} entries, each with its
-name in nimarray (camelCase), its section and its status. The [coverage map](../../coverage/)
+name in narry (camelCase), its section and its status. The [coverage map](../../coverage/)
 shows it, with the number of cases NumPy has answered for each function.
 
 Everything is `planned` today. The steps that build functions change that, one row at a time.
@@ -426,7 +426,7 @@ Everything is `planned` today. The steps that build functions change that, one r
   script should write the same inputs anywhere. The first version did not: it built its
   random numbers with a power, and the inputs themselves moved by an ulp between runs.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **A function is done when difftest says so**, on the three targets:
   `nim r tools/difftest.nim`, `sh tools/nimonytest.sh tools/difftest.nim`,

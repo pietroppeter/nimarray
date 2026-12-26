@@ -1,7 +1,7 @@
-## The examples of the Fortran 90 standard in nimarray, a procedure for each: `examples.f90` has
+## The examples of the Fortran 90 standard in narry, a procedure for each: `examples.f90` has
 ## the same in Fortran, under the same names, and the tables of the post show the two bodies.
 ## Positions start from 0 here and from 1 in Fortran.
-import nimarray
+import narry
 
 # ---- The same line
 

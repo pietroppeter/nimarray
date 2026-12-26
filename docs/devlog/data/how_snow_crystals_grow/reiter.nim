@@ -4,7 +4,7 @@
 ## `beta` everywhere, and a circle around the floor is kept at `beta`.
 ## With `sigma` above 0 the air is also noisy, which is not in his model: at every step the water of each tile of free
 ## air is nudged up or down by that share, on the toss of a coin, as Gravner and Griffeath do with the vapour of theirs.
-import nimarray
+import narry
 import hexgrid
 
 type

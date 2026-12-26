@@ -3,9 +3,9 @@
 ## that records knows before it runs. The values are the referee's business
 ## (tests/test_referee.nim), on every backend.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc sameInts(a, b: seq[int]): bool =
   result = a.len == b.len

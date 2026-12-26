@@ -3,12 +3,12 @@
 import std/[strutils, strformat, json]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/complexkernels.nim", "The arithmetic and the functions, one number at a time, ported from NumPy.")
-nb.builtWith("src/nimarray/complexnumbers.nim", "One complex number in a program: how it is typed, and its arithmetic.")
+nb.builtWith("src/narry/complexkernels.nim", "The arithmetic and the functions, one number at a time, ported from NumPy.")
+nb.builtWith("src/narry/complexnumbers.nim", "One complex number in a program: how it is typed, and its arithmetic.")
 nb.builtWith("tools/reference_complex.py", "The cases asked of NumPy.")
 nb.builtWith("tests/test_complex.nim", "What the referee cannot check: what fails, and what is shared.")
 
@@ -46,7 +46,7 @@ for way in measured:
   for p in way["pictures"]: doAssert p["differ"].getInt == 0
 
 nbText: &"""
-nimarray had the names `complex64` and `complex128` and nothing behind them. The research post
+narry had the names `complex64` and `complex128` and nothing behind them. The research post
 [Complex numbers, for two compilers and a browser](../complex-numbers/) said what to build. This step
 built it.
 
@@ -80,7 +80,7 @@ nbText: """
 Python writes `4j`. Nim lets a library give a meaning to an ending after a quote, as in its own `4'u8`, so
 `4'j` is as near as it gets. This is all of it:
 """
-nbText: source("src/nimarray/complexnumbers.nim", "proc `'j`*", "# ---- Arithmetic")
+nbText: source("src/narry/complexnumbers.nim", "proc `'j`*", "# ---- Arithmetic")
 
 nbText: """
 The number is a `Complex[float]`, the type of Nim's `std/complex`, so it can go to any library that takes one.
@@ -108,8 +108,8 @@ The imaginary parts are every second float, so an array that steps by two reads 
 Two small procedures do it. `asPairs` gives the floats, as an array with one more axis of length 2, and
 `part` drops that axis and starts at 0 or at 1:
 """
-nbText: source("src/nimarray/backends/cpu/buffers.nim", "proc asPairs", "proc fromPairs") &
-  source("src/nimarray/backends/cpu/buffers.nim", "proc part*(", "# ---- Walking")
+nbText: source("src/narry/backends/cpu/buffers.nim", "proc asPairs", "proc fromPairs") &
+  source("src/narry/backends/cpu/buffers.nim", "proc part*(", "# ---- Walking")
 
 nbText: """
 `asPairs` saves most of the work of this step. Whatever treats the two parts alike, such as adding,
@@ -125,7 +125,7 @@ written, because a write there could not change the array.
 A quotient by the textbook squares its divisor, and 1e200 squared is infinite. NumPy divides both sides by the
 larger part first. This is the port:
 """
-nbText: source("src/nimarray/complexkernels.nim", "proc quotient*", "proc reciprocal*")
+nbText: source("src/narry/complexkernels.nim", "proc quotient*", "proc reciprocal*")
 nbCode:
   echo asarray(@[1 + 0'j]) / asarray(@[complex(1e200, 1e200)])
   echo sqrt(asarray(@[complex(-4.0, 0.0), complex(-4.0, -0.0)]))     # the two sides of the cut
@@ -180,7 +180,7 @@ nbText: """
 Which operations complex numbers lack is said once, in `supports`, and the two messages are written
 once, beside it. So the answer is easy to change:
 """
-nbText: source("src/nimarray/ops.nim", "proc refusal*", "proc castRefusal*")
+nbText: source("src/narry/ops.nim", "proc refusal*", "proc castRefusal*")
 
 nbNote("""
 Built as [decision 0052](../../decisions/#0052-a-complex-array-is-pairs-of-floats-and-its-parts-are-views)
@@ -208,7 +208,7 @@ nothing. In JavaScript every `Number` is an object made and thrown away. One pro
 The research had timed pairs against objects *in the array*, and chosen pairs. It had not timed an object that lives for one
 line. The loop now takes the four floats:
 """
-nbText: source("src/nimarray/backends/cpu/arithmetic.nim", "proc complexArithmetic", "    elif op == bDivide")
+nbText: source("src/narry/backends/cpu/arithmetic.nim", "proc complexArithmetic", "    elif op == bDivide")
 
 proc row(name, was: string): string =
   let w = (if was.len > 0: ns(before["operations"][was].getFloat) else: "")
@@ -234,8 +234,8 @@ For 300 by 400 points and 50 turns, in nanoseconds a point:
 
 | | two real arrays | one complex array | only the points still in |
 |---|---|---|---|
-| nimarray, C | {ns(onC.picture("two_reals"))} | {ns(onC.picture("one_complex"))} | {ns(onC.picture("living"))} |
-| nimarray, browser | {ns(browser.picture("two_reals"))} | {ns(browser.picture("one_complex"))} | {ns(browser.picture("living"))} |
+| narry, C | {ns(onC.picture("two_reals"))} | {ns(onC.picture("one_complex"))} | {ns(onC.picture("living"))} |
+| narry, browser | {ns(browser.picture("two_reals"))} | {ns(browser.picture("one_complex"))} | {ns(browser.picture("living"))} |
 | NumPy | {ns(numpy.picture("two_reals"))} | {ns(numpy.picture("one_complex"))} | {ns(numpy.picture("living"))} |
 
 The counts are the same for every point. On C the complex array wins nothing, because `abs` takes most of what the shorter
@@ -269,7 +269,7 @@ always has them.)
   what would change the bits there.
 - The timings are from one virtual machine. Nimony was not timed.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The [User guide](../../guide/#complex-numbers) has a section on complex numbers, and the reasons for the spelling. `arrayNamespaceInfo().dtypes` lists 13 dtypes.
 - The referee can compare numbers whole.

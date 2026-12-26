@@ -3,9 +3,9 @@
 ## It takes a dtype, the rows and the columns: a program for each table, since in JavaScript one product timed changes the next. `thin_numpy.py` asks NumPy the same,
 ## and `measure.sh` runs both, on the library as it is and as it was.
 import std/[monotimes, cmdline, strutils]
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 var kept = 0      ## what uses the answers, so that no compiler leaves the work out
 

@@ -46,7 +46,7 @@ type Pair* = object
   apl*, nim*: int
 
 proc lengthChart*(pairs: seq[Pair]): string =
-  ## For each program a line from its length in APL (a square) to its length in nimarray (a
+  ## For each program a line from its length in APL (a square) to its length in narry (a
   ## disc), on one scale of words.
   const left = 128
   const right = 14
@@ -56,7 +56,7 @@ proc lengthChart*(pairs: seq[Pair]): string =
   for p in pairs: most = max(most, max(p.apl, p.nim))
   proc at(n: int): int = left + (width - left - right) * n div most
   var parts = "<g class=\"ax0\"><rect class=\"dot\" x=\"4\" y=\"4\" width=\"10\" height=\"10\"/>" & text(19, 13, "axlab", "start", "in APL") & "</g>"
-  parts.add "<g class=\"ax1\"><circle class=\"dot\" cx=\"79\" cy=\"9\" r=\"5\"/>" & text(89, 13, "axlab", "start", "in nimarray") & "</g>"
+  parts.add "<g class=\"ax1\"><circle class=\"dot\" cx=\"79\" cy=\"9\" r=\"5\"/>" & text(89, 13, "axlab", "start", "in narry") & "</g>"
   parts.add text(width - right, 13, "lab", "end", "words in the program")
   let bottom = top + pairs.len * pitch - 8
   for n in countup(0, most, 10):
@@ -70,7 +70,7 @@ proc lengthChart*(pairs: seq[Pair]): string =
       "\" stroke=\"currentColor\" stroke-width=\"2\" opacity=\"0.45\"/>"
     parts.add "<g class=\"ax0\"><rect class=\"dot\" x=\"" & $(at(p.apl) - 5) & "\" y=\"" & $(y - 5) & "\" width=\"10\" height=\"10\"/></g>"
     parts.add "<g class=\"ax1\"><circle class=\"dot\" cx=\"" & $at(p.nim) & "\" cy=\"" & $y & "\" r=\"4\"/></g>"
-  svg(bottom + 6, "The length of each program in APL and in nimarray, in words", parts)
+  svg(bottom + 6, "The length of each program in APL and in narry, in words", parts)
 
 proc rootsChart*(guesses: seq[seq[float]]): string =
   ## Four guesses, turn after turn: a line for each, its number at both ends.

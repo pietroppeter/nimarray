@@ -1,7 +1,7 @@
 ## Runs the proofs on random arrays and stops at a step that does not hold. Prints one line.
 ## targets.sh runs it on Nim, on JavaScript and on Nimony; the post runs it when the page is built.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 import chains
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

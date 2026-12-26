@@ -1,5 +1,5 @@
 ## The guide's random numbers: a generator with a seed, and NumPy's draws from it.
-import nimarray
+import narry
 
 # ---- seed
 let rng = randomState(42)

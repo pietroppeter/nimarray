@@ -1,7 +1,7 @@
 ## How often the right song is named, and what the votes are when it cannot be: writes study.json for the post *Name that tune*.
 ## It is run once, not when the page is built (three minutes on four cores): `sh study.sh`. The library is the twelve melodies and 488 invented songs.
 import std/[json, os, strutils]
-import nimarray
+import narry
 import tunes, shazam, telephone
 
 const invented = 488

@@ -1,9 +1,9 @@
 ## The same fits with the matrix product or `exp` answered by somebody else (lent.nim): a line per case and way,
 ## `classes columns rows product exp seconds steps seconds-in-products seconds-in-exp largest-difference`, the last from the
 ## coefficients of the library's own. `borrowed 1000 2` stops at that many rows and runs only the way number 2: in JavaScript each
-## way has a process of its own, since an engine compiles a loop for what it has seen it do. Built with -d:nimarrayBackends=watch -d:lent, and -d:mancer for Arraymancer's.
+## way has a process of its own, since an engine compiles a loop for what it has seen it do. Built with -d:narryBackends=watch -d:lent, and -d:mancer for Arraymancer's.
 import std/[monotimes, times, os, strutils]
-import nimarray
+import narry
 import points, watch, lent
 import examples/scikit_learn/logistic_regression
 

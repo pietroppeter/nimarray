@@ -1,5 +1,5 @@
 ## The first plugin of the post *A plugin that knows arrays*: a type plugin of Nimony for a type
-## that shares its numbers on assignment, as nimarray's `Array` does. The first operation of an
+## that shares its numbers on assignment, as narry's `Array` does. The first operation of an
 ## expression makes the new array, and the others write over it: `a + b * c` becomes
 ## `overSecond(opAdd, a, b * c)`. It is a program of its own, which Nimony runs on every module that
 ## uses the type. No owner is counted: the answer of an operator is new, and has no name.

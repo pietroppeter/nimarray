@@ -1,4 +1,4 @@
-## User guide, docs/guide/index.html: where someone who wants to use nimarray starts. Kept up
+## User guide, docs/guide/index.html: where someone who wants to use narry starts. Kept up
 ## to date: a pull request that changes the public interface changes this page and the
 ## examples in `guide/` (AGENTS.md, The user guide). The examples are not run here:
 ## `nim r tools/guide.nim` runs each on Nim, on JavaScript and on Nimony and compares what it
@@ -7,8 +7,8 @@
 import std/[json, os, strformat, strutils, tables]
 import nimib
 import blocks
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 import ../tools/guide
 
 let files = guideFiles()
@@ -16,10 +16,10 @@ let examples = guideExamples()
 var sharedOf: Table[string, string]
 for f in files:
   # the first example shown of a file starts with what its examples share: the imports a
-  # reader has not seen yet (every program starts with `import nimarray`; the first says so)
+  # reader has not seen yet (every program starts with `import narry`; the first says so)
   var lines: seq[string]
   for line in f.imports:
-    if line != "import nimarray" or f.name == "start": lines.add line
+    if line != "import narry" or f.name == "start": lines.add line
   if f.shared.len > 0:
     if lines.len > 0: lines.add ""
     lines.add f.shared
@@ -37,7 +37,7 @@ template say(text: string) =
 template figure(caption: string, body: untyped) =
   ## A drawing with its code under it; the twin has the code and the caption.
   nbFigure(caption, body)
-  twin.add "```nim\nimport nimarray/draw\n" & getCode(body).strip & "\n```\n\nThe call above returns SVG text. " & caption & "\n\n"
+  twin.add "```nim\nimport narry/draw\n" & getCode(body).strip & "\n```\n\nThe call above returns SVG text. " & caption & "\n\n"
 
 template example(id: string) =
   ## An example of `guide/`, by its name: its code and what it prints. The first example
@@ -54,15 +54,15 @@ template example(id: string) =
 
 let words = parseFile(docsDir / "devlog" / "data" / "the_first_arrays" / "words.json")["words"]
 let nExamples = examples.len
-# the formulas of the collection: those written with nimarray and those that wait for something
+# the formulas of the collection: those written with narry and those that wait for something
 let nFormulas = parseFile(docsDir.parentDir / "formulas" / "formulas.json")["formulas"].len
 
 nbInit
 nb.doc.filename = docsDir / "guide" / "index.html"
-nb.usePage(section = "User guide", cadence = "kept up to date", title = "User guide · nimarray", homeHref = "../", markdown = "index.md",
-           description = "How to use nimarray: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is.")
+nb.usePage(section = "User guide", cadence = "kept up to date", title = "User guide · narry", homeHref = "../", markdown = "index.md",
+           description = "How to use narry: make an array, read and change it with brackets, compute with operators and functions, and why the syntax is what it is.")
 
-nbTitle "User guide · kept up to date", "From import nimarray to a formula", &"""
+nbTitle "User guide · kept up to date", "From import narry to a formula", &"""
 How to make an array, read it, change it and compute with it, in about fifteen minutes.
 Every example on this page ({nExamples} of them) is run on Nim 2, on JavaScript and on Nimony
 each time the library changes, and what you see under each is what it printed.
@@ -70,19 +70,19 @@ each time the library changes, and what you see under each is what it printed.
 
 nbToc
 
-twin.add &"""# nimarray: user guide
+twin.add &"""# narry: user guide
 
 How to make an array, read it, change it and compute with it. Every example here ({nExamples}
 of them) is run on Nim 2, on JavaScript and on Nimony each time the library changes, and the
-text under each is what it printed. Part of the site of nimarray: [llms.txt](../llms.txt),
-[the Reference](../api/index.md). `import nimarray` starts every example, unless it shows its own imports.
+text under each is what it printed. Part of the site of narry: [llms.txt](../llms.txt),
+[the Reference](../api/index.md). `import narry` starts every example, unless it shows its own imports.
 
-nimarray {nimarrayVersion} is early work: names and syntax can still change before 1.0.
+narry {narryVersion} is early work: names and syntax can still change before 1.0.
 
 """
 
 nbNote(&"""
-nimarray {nimarrayVersion} is young: names and syntax can still change before 1.0, and this page changes with
+narry {narryVersion} is young: names and syntax can still change before 1.0, and this page changes with
 them. What it cannot do yet is listed [near the end](#not-here-yet). The
 [Reference](../api/) has every name with a small example; this page is the way in.
 """, nkWarning, "Early work")
@@ -116,11 +116,11 @@ its answer is an array too, one with no axes, which prints as a single number.
 To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-nimble install nimarray
+nimble install "https://github.com/pietroppeter/narry@#head"
 nim r hello.nim
 ```
 
-The first build takes a while, because it compiles nimarray's loops; the next ones take a second or two. They can also be
+The first build takes a while, because it compiles narry's loops; the next ones take a second or two. They can also be
 [compiled once, as a library](../backends/#the-cpu-backend-as-a-library).
 
 An array knows three things about itself besides its numbers.
@@ -359,7 +359,7 @@ this array or through any view of it, for good. Reading and computing go on as b
 example "views/locked"
 
 say """
-One element is a view as well. Here nimarray differs from NumPy on purpose: `first` below
+One element is a view as well. Here narry differs from NumPy on purpose: `first` below
 follows the table. `toInt`, `toFloat` and `toBool` take the number out.
 """
 
@@ -604,7 +604,7 @@ example "decompositions/eigh"
 
 say """
 **A vector may point either way.** A column of `eigenvectors` times -1 is as right as the column, and NumPy, another
-processor or the next version of nimarray may give the other one. What does not change is what the decomposition says: the
+processor or the next version of narry may give the other one. What does not change is what the decomposition says: the
 parts give the table back. So a program compares that, or the vectors without their signs:
 """
 
@@ -747,8 +747,8 @@ say """
 Whole numbers divided by whole numbers with `/` give floats, `float64` whatever their size, as
 in NumPy. `//` stays in whole numbers. The functions that need a float, such as `sqrt` and
 `exp`, refuse whole numbers: convert them first with `astype`.
-nimarray's `sqrt` and `exp` take arrays. For a plain number, `sqrt(2.0)`, write
-`import std/math` beside `import nimarray`: the two live together.
+narry's `sqrt` and `exp` take arrays. For a plain number, `sqrt(2.0)`, write
+`import std/math` beside `import narry`: the two live together.
 """
 
 example "dtypes/division"
@@ -839,7 +839,7 @@ example "failing/ask"
 say """
 ## Random numbers
 
-A program that learns from data shuffles it, splits it, starts from random weights. nimarray
+A program that learns from data shuffles it, splits it, starts from random weights. narry
 draws its random numbers the way NumPy's `np.random.RandomState` does: the same seed gives
 the same numbers as in Python, so a result can be compared with scikit-learn's, number by
 number. A generator is made with a seed, and every draw is a call on it. Each call moves it
@@ -905,14 +905,14 @@ the guesses are on the right side for every point.
 example "formula/predict"
 
 say &"""
-The repository keeps [{nFormulas} real formulas](https://github.com/pietroppeter/nimarray/blob/main/formulas/formulas.nim)
+The repository keeps [{nFormulas} real formulas](https://github.com/pietroppeter/narry/blob/main/formulas/formulas.nim)
 from scikit-learn, SciPy and textbooks, each checked against NumPy's value; the post
 [How array formulas are written](../devlog/how-array-formulas-are-written/) shows them
 beside NumPy's.
 
 ## Looking at an array
 
-`echo` prints the numbers. The module `nimarray/draw`, imported apart, shows more: `drawText`
+`echo` prints the numbers. The module `narry/draw`, imported apart, shows more: `drawText`
 writes an array with its shape, dtype and backend, for a terminal.
 """
 
@@ -932,7 +932,7 @@ the options.
 
 ## The syntax, and why
 
-nimarray follows two rules. Do what a Python user knows, because the formulas, the books and
+narry follows two rules. Do what a Python user knows, because the formulas, the books and
 the answers online are written for NumPy. But where Nim already has a way to write something
 and a meaning for it, use Nim's, because an array should behave like the rest of the
 language it lives in. Each choice below is one of the two, with its reason.
@@ -1036,7 +1036,7 @@ range between the brackets: what they give can be written to.
 `diagonal(A)` is a view, like a row or a transpose: in memory a diagonal is already there, one
 step down and one to the right each time. So `diagonal(A) += 0.1` changes `A`, and
 `diagonal(A)[_] = 0` empties its diagonal. NumPy's `diagonal` is read-only, for the sake of programs written
-when it was a copy, and its own documentation says that a future release will let it be written. nimarray has no such programs,
+when it was a copy, and its own documentation says that a future release will let it be written. narry has no such programs,
 and a view that refuses to be written would be the only one
 ([decision 0095](../decisions/#0095-a-diagonal-is-a-view-and-is-written-through)).
 
@@ -1044,13 +1044,13 @@ and a view that refuses to be written would be the only one
 
 What a mask or a list of positions picks can lie anywhere in memory, so it cannot be a view: it
 is a copy, as in NumPy. Python still makes `a[mask] += 1` change `a`, because the language
-turns that line into a read, an addition and a write. Nim does not, so nimarray's `+=` looks at
+turns that line into a read, an addition and a write. Nim does not, so narry's `+=` looks at
 its left side when the program is compiled, and writes the part back. What cannot be written
 back fails: `a[mask][0] = 1`, which NumPy accepts and forgets, is an error here.
 
 `P[rows, cols]` with two lists means pairs in NumPy and in the Array API standard, and a block in
 Julia, R and MATLAB. Pietro expected the block. Whoever is wrong gets other numbers and no error, so
-nimarray gives neither: the two meanings are `P.pointsAt(rows, cols)` and `P.blockAt(rows, cols)`, and
+narry gives neither: the two meanings are `P.pointsAt(rows, cols)` and `P.blockAt(rows, cols)`, and
 the brackets refuse two lists. In his words: "where there was little clarity we go with more clarity.
 We can always allow the bracket notation later." It is a departure from the standard, on purpose.
 
@@ -1063,7 +1063,7 @@ Nim has no way to write `P.pointsAt(rows, cols) = x`, so the write is a call wit
 
 ### A list is written in plain brackets
 
-`[1.0, 2.0]` is an array of fixed length in Nim, and `@[1.0, 2.0]` a `seq`. Wherever nimarray takes a
+`[1.0, 2.0]` is an array of fixed length in Nim, and `@[1.0, 2.0]` a `seq`. Wherever narry takes a
 list (numbers, a shape, several axes) it takes both. A list whose rows are of different lengths can only be written with
 `@`, and fails when the program runs.
 
@@ -1092,7 +1092,7 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 
 ## Coming from NumPy
 
-| NumPy | nimarray |
+| NumPy | narry |
 |---|---|
 | `a[0:2]` | `a[0 .. 1]` or `a[0 ..< 2]` |
 | `a[-1]` | `a[^1]` |
@@ -1185,8 +1185,8 @@ example "nimony/program"
 
 say """
 Nimony does not look where nimble installs, so it needs a copy of the repository
-(`git clone https://github.com/pietroppeter/nimarray`) and its path: `nimony c -r --path:nimarray/src hello.nim`. A program that would rather stop
-at the first failure than mark its procedures is built with `-d:nimarrayStop`. The page
+(`git clone https://github.com/pietroppeter/narry`) and its path: `nimony c -r --path:narry/src hello.nim`. A program that would rather stop
+at the first failure than mark its procedures is built with `-d:narryStop`. The page
 [Nim 2 and Nimony](../two-compilers/) keeps every difference found between the two.
 
 ### One loop for a formula, on Nimony
@@ -1244,7 +1244,7 @@ say """
 ## Where to go next
 
 - [Reference](../api/): every name, with its signature and a small example.
-- [Coverage map](../coverage/): every function of the standard, and where nimarray stands on it.
+- [Coverage map](../coverage/): every function of the standard, and where narry stands on it.
 - [Devlog](../devlog/): how each piece was built, and why.
 - [Decisions](../decisions/): every choice a later session could make another way.
 """

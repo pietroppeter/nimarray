@@ -1,5 +1,5 @@
 ## A run of the benchmark (`tools/bench/run.py`), read for the page *Benchmark* and for the posts about it: the
-## times, how nimarray's compare with NumPy's, and the two drawings. The page reads the last run
+## times, how narry's compare with NumPy's, and the two drawings. The page reads the last run
 ## (`docs/data/bench/`, a file for each machine); a post reads the copy of the run it tells, in its own data folder, so its numbers stay.
 import std/[json, math, strformat, strutils, algorithm]
 
@@ -77,7 +77,7 @@ func items*(n: int): string =
   else: insertSep($n, ',')
 
 # --------------------------------------------------------------------------------- the drawings
-# They name no colour: the classes `.bench` of docs/theme.nim have them, the sea of nimarray and the purple of
+# They name no colour: the classes `.bench` of docs/theme.nim have them, the sea of narry and the purple of
 # the reference. Every mark has a `<title>`, which a browser shows when the pointer rests on it.
 
 func esc(s: string): string = s.multiReplace(("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("\"", "&quot;"))
@@ -86,7 +86,7 @@ func label(x, y: float; anchor, s: string; class = "lab"): string =
   &"""<text class="{class}" x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}">{esc(s)}</text>"""
 
 proc tiles*(b: Bench; size: int; program = "nim"): string =
-  ## Every operation at one size as a tile, in the column of its ratio with NumPy: on the left nimarray is faster.
+  ## Every operation at one size as a tile, in the column of its ratio with NumPy: on the left narry is faster.
   const
     width = 350.0
     tile = 6.0
@@ -151,12 +151,12 @@ proc curves*(b: Bench): string =
         path.add &"""{(if path.len == 0: "M" else: "L")}{x(n):.1f} {y(t):.1f}"""
         let mark = if program == "nim": &"""<rect class="{class}" x="{x(n) - 3.5:.1f}" y="{y(t) - 3.5:.1f}" width="7" height="7">"""
                    else: &"""<circle class="{class}" cx="{x(n):.1f}" cy="{y(t):.1f}" r="3.5">"""
-        dots.add mark & &"""<title>{(if program == "nim": "nimarray" else: "NumPy")}, {items(n)} items: {short(t)} ns an item</title>""" &
+        dots.add mark & &"""<title>{(if program == "nim": "narry" else: "NumPy")}, {items(n)} items: {short(t)} ns an item</title>""" &
           (if program == "nim": "</rect>" else: "</circle>")
       one.add &"""<path class="line {class}" d="{path}"/>{dots}"""
     panels.add &"""<g transform="translate({i mod 2 * int(panelWidth + 14)} {24 + i div 2 * int(panelHeight + 8)})">{one}</g>"""
     inc i
-  let legend = """<rect class="ours" x="0" y="4" width="7" height="7"/>""" & label(12, 11, "start", "nimarray, Nim 2") &
+  let legend = """<rect class="ours" x="0" y="4" width="7" height="7"/>""" & label(12, 11, "start", "narry, Nim 2") &
     """<circle class="theirs" cx="128" cy="7.5" r="3.5"/>""" & label(136, 11, "start", "NumPy, one thread") & label(350, 11, "end", "ns an item")
   let height = 24 + (i + 1) div 2 * int(panelHeight + 8)
-  &"""<svg class="arr bench" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 {height}" width="350" height="{height}" role="img" aria-label="Ten operations at five sizes, nimarray beside NumPy">{legend}{panels}</svg>"""
+  &"""<svg class="arr bench" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 {height}" width="350" height="{height}" role="img" aria-label="Ten operations at five sizes, narry beside NumPy">{legend}{panels}</svg>"""

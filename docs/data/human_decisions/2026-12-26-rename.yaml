@@ -1,0 +1,37 @@
+- at: 2026-12-26 07:32
+  phase: 4
+  about: posts
+  context: "The library was about to get a new name, and nobody had said what to write about it."
+  decision: "A short devlog post on the rename, with its jokes and references, and how many things it changed. What is released already matters less."
+  kind: steer
+  weight: own
+  toward: play
+  source: Tc8mH6vi8VuB7ddQXEUnHK
+- at: 2026-12-26 08:48
+  phase: 4
+  about: goal
+  context: "He had asked for something short and playful with n array in it, and thought of narry. The rename was ready as a draft, with a release 0.2.0 recommended beside it."
+  decision: "nimarray becomes narry now, and the release comes later."
+  kind: steer
+  weight: chose
+  toward: play
+  record: "0113"
+  source: Tc8mH6vi8VuB7ddQXEUnHK
+- at: 2026-12-26 08:52
+  phase: 4
+  about: docs
+  context: "GitHub does not lead readers from an old site to a new one. We offered to do it with a page at each old address, which needed one more repository."
+  decision: "No pages at the old addresses: nimarray was very short lived."
+  kind: steer
+  weight: own
+  record: "0113"
+  source: 22KY9n7qsgat3q6i6poABd
+- at: 2026-12-26 08:56
+  phase: 4
+  about: scope
+  context: "The plan was to keep nimarray in Nim's package list as an alias of narry, so that the old name still installs."
+  decision: "Drop the old name from the list and leave it open: nobody depends on it."
+  kind: steer
+  weight: own
+  record: "0113"
+  source: S3Lu91Ho1tkRuGsz1tBAjv

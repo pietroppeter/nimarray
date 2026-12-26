@@ -1,4 +1,4 @@
-## Reference, docs/api/index.html: every name nimarray exports, with its signature, its doc
+## Reference, docs/api/index.html: every name narry exports, with its signature, its doc
 ## comment and its examples, read from the source by tools/apidoc.nim when the page is built.
 ## Kept up to date by construction: nothing here is typed by hand, and
 ## `nim r tools/apidoc.nim --check` (in CI) fails when a name has no doc comment, a function has
@@ -12,7 +12,7 @@ import ../tools/apidoc
 let api = apiReference()
 let coverage = parseFile(docsDir / "data" / "coverage.json")
 
-# the standard's names, as nimarray writes them, and the section each is in
+# the standard's names, as narry writes them, and the section each is in
 var inStandard: Table[string, string]
 for f in coverage["functions"]: inStandard[f["nim"].getStr] = f["section"].getStr
 
@@ -27,12 +27,12 @@ func plural(n: int, one, many: string): string = $n & " " & (if n == 1: one else
 
 nbInit
 nb.doc.filename = docsDir / "api" / "index.html"
-nb.usePage(section = "Reference", cadence = "kept up to date", title = "Reference · nimarray", homeHref = "../",
-           description = "Every name nimarray exports: its signature, what it does, and a small example that is run on every push.",
+nb.usePage(section = "Reference", cadence = "kept up to date", title = "Reference · narry", homeHref = "../",
+           description = "Every name narry exports: its signature, what it does, and a small example that is run on every push.",
            markdown = "index.md")
 
 nbTitle "Reference · kept up to date", "Reference", """
-Every name nimarray exports, module by module: its signature, what it does, and a small
+Every name narry exports, module by module: its signature, what it does, and a small
 example with what it prints. The page is made from the source when the site is built, so it
 says what the code says.
 """
@@ -75,7 +75,7 @@ map calls a function done and no module exports it.
 nbNote("""
 The same Reference is served as plain files, for a coding agent or a program: an
 [index in Markdown](index.md) with one line per name, a Markdown file per module (such as
-[nimarray/functions](nimarray-functions.md)), and the same as JSON ([index.json](index.json)).
+[narry/functions](narry-functions.md)), and the same as JSON ([index.json](index.json)).
 Each is short enough for an agent to read whole, and [llms.txt](../llms.txt) is the map that
 leads to them.
 """, nkInfo, "For agents: Markdown and JSON")

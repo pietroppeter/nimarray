@@ -12,6 +12,6 @@
     {"year": 1991, "family": "fortran", "who": "ISO/IEC 1539", "what": "Fortran 90", "detail": "whole arrays: rank, shape, extent, stride", "source": "fortran90"},
     {"year": 1995, "family": "other", "who": "Jim Hugunin", "what": "A matrix object for Python", "detail": "any number of dimensions; reduction, rank", "source": "hugunin1995"},
     {"year": 2005, "family": "other", "who": "Travis Oliphant and others", "what": "NumPy", "detail": "shape, ndim, axis, strides, broadcasting", "source": "harris2020"},
-    {"year": 2026, "family": "other", "who": "this repository", "what": "nimarray", "detail": "the same words, in Nim", "source": ""}
+    {"year": 2026, "family": "other", "who": "this repository", "what": "narry", "detail": "the same words, in Nim", "source": ""}
   ]
 }

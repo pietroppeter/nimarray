@@ -1,7 +1,7 @@
 ## The referee tests itself, then compares the library with NumPy's values (tools/difftest.nim):
 ## the promotion table, and every backend through the conformance test, on the three targets.
 import std/assertions
-import nimarray
+import narry
 import ../tools/difftest
 
 assert selfTest() == 0
@@ -12,7 +12,7 @@ assert tally.errors == 0
 # written to, so the cases that write (the brackets written, the in-place operators, the shuffle),
 # 1368 of them, are compared on the CPU backend only, but for one value through a mask, which
 # the tape records (decision 0048): 7 functions are left with no case for it. A backend the program
-# was built with (-d:nimarrayBackends=tally, which can do all the CPU backend can) is compared
+# was built with (-d:narryBackends=tally, which can do all the CPU backend can) is compared
 # in full. Where an `int` has 32 bits (JavaScript), 45 cases that draw whole numbers from a
 # range it cannot hold are not yet answered, on each backend
 var added = 0

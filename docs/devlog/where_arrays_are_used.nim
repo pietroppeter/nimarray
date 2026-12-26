@@ -1,4 +1,4 @@
-## devlog: 24 Dec 2026 F research.4 | Where arrays are used | Who in Python depends on NumPy and what an array is to each of them, from images to climate; who speaks the Array API standard; and the order of work this suggests for nimarray.
+## devlog: 24 Dec 2026 F research.4 | Where arrays are used | Who in Python depends on NumPy and what an array is to each of them, from images to climate; who speaks the Array API standard; and the order of work this suggests for narry.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, sequtils, algorithm, math]
 import nimib
@@ -59,7 +59,7 @@ proc classShare(names: openArray[string], cls: string): string =
   pct(part, whole)
 
 nbText: &"""
-nimarray began with two libraries in mind, SciPy and scikit-learn. Pietro asked to look
+narry began with two libraries in mind, SciPy and scikit-learn. Pietro asked to look
 wider: what are arrays used for in Python, who depends on NumPy, what do they do with it, and
 who has taken up the Array API standard besides those two. This post answers with counts:
 the dependencies that {thousands(packages)} packages declare, and the source of {libs.len}
@@ -92,9 +92,9 @@ libraries read by a script.
   names and the positions labels. Zarr cuts an array in compressed pieces on a disk or in a
   cloud bucket. Both hand back a NumPy array in the end. They are explained
   [below](#xarray-and-zarr-from-the-ground-up).
-- **For nimarray**: the order of the first functions can come from this count, `uint8` and
+- **For narry**: the order of the first functions can come from this count, `uint8` and
   `float32` matter as much as `float64`, and a documented memory layout matters as much as
-  the functions. The list is at the [end](#what-this-changes-for-nimarray).
+  the functions. The list is at the [end](#what-this-changes-for-narry).
 
 ## How this was counted
 
@@ -203,7 +203,7 @@ the page or the file that says it.
 
 const areaText = {
   "Science and statistics": """
-The field nimarray started from. Here an array is mostly a table of numbers, (samples,
+The field narry started from. Here an array is mostly a table of numbers, (samples,
 features), or a vector. This is the two-dimensional world, and it is one field among many.""",
   "Images": """
 A grey picture is a 2-D array of brightness. A colour picture has a third axis of length 3
@@ -743,7 +743,7 @@ on a page for {unconfirmed.join(" and ")}, and stands on knowledge of the librar
 """, nkDone, "What was checked, and what was not"
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 1. **The first functions can be picked by use.** The roadmap has a step called *The first
    thirty functions*. `survey.json` ranks every NumPy name by how many libraries use it, with
@@ -760,7 +760,7 @@ nbText: &"""
    only matrices.
 4. **Names for axes stay out of the array.** xarray shows that labelled dimensions are a
    layer that wraps an array, and that the layer can be written against the standard. If
-   nimarray wants them one day, they are a second library on top.
+   narry wants them one day, they are a second library on top.
 5. **The memory layout is an interface too.** {withCApi.len} of {users.len} libraries read
    NumPy's memory from compiled code, and several of the most used work with arrays
    through a memory protocol alone. For a Nim array to be a common currency, other Nim code
@@ -770,7 +770,7 @@ nbText: &"""
 6. **Outside the standard, a short list earns a place**: comparing with a tolerance
    (`allclose`, `isclose`, `array_equal`), the `nan` reductions, `frombuffer`, `pad`,
    `bincount`, `percentile` and `median`. The standard's own answer is a separate package,
-   array-api-extra; nimarray can do the same with a module beside the standard's functions.
+   array-api-extra; narry can do the same with a module beside the standard's functions.
 7. **Random numbers: two generators are in use.** `default_rng` (NumPy's newer generator,
    PCG64) is used by more libraries than `RandomState` (the Mersenne Twister). The roadmap
    plans the Mersenne Twister, which is what scikit-learn needs; the step should say whether

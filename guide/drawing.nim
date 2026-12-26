@@ -1,6 +1,6 @@
 ## The guide's example on looking at an array: as text in a terminal.
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 
 # ---- text
 let table = reshape(arange(12), [3, 4])

@@ -16,14 +16,14 @@ const
   root = currentSourcePath().parentDir.parentDir
   site = root / "docs"
   # the site's own address: a link to it is checked as a link inside the site
-  ownBase = "https://pietroppeter.github.io/nimarray/"
-  agent = "nimarray-links (+https://github.com/pietroppeter/nimarray)"
+  ownBase = "https://pietroppeter.github.io/narry/"
+  agent = "narry-links (+https://github.com/pietroppeter/narry)"
   parallel = 16
-  skipped = ["github.com/pietroppeter/nimarray/edit/", "github.com/pietroppeter/nimarray/new/"]
+  skipped = ["github.com/pietroppeter/narry/edit/", "github.com/pietroppeter/narry/new/"]
   # a link to a file of this repository, on main or on the branch being built, is checked in the
   # checkout, without the network: a pull request that adds the file links it before
   # it is on main, and a link with no branch (blob//) or another branch is broken
-  ownBlob = "https://github.com/pietroppeter/nimarray/blob/"
+  ownBlob = "https://github.com/pietroppeter/narry/blob/"
 
 type Link = object
   page, href: string

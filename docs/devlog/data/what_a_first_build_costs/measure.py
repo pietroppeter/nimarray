@@ -1,6 +1,6 @@
 # Times the builds of small.nim, the numbers of the post *What a first build costs*, and writes builds.json beside itself:
 #
-#   python3 measure.py BEFORE NOW     two checkouts of nimarray: v0.1.2, and the one with the library
+#   python3 measure.py BEFORE NOW     two checkouts of narry: v0.1.2, and the one with the library
 #   python3 measure.py BEFORE NOW files      only the C files, one by one, kept beside what builds.json has
 #
 # Each build is run three times and the middle one is kept. Nothing else should be running. About ten minutes.
@@ -47,14 +47,14 @@ def nim(root, name, *flags):
 
 
 def nimony(root, name, *flags):
-    """The same on Nimony. With nimarrayStop a program needs no `try` around what can fail."""
+    """The same on Nimony. With narryStop a program needs no `try` around what can fail."""
     first, edit = [], []
     folder = work / f"nimony-{name}"
     for k in range(TIMES):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir()
         shutil.copy(here / "small.nim", folder / "small.nim")
-        command = ["nimony", "c", "-d:nimarrayStop", *flags, f"--path:{root}/src", "small.nim"]
+        command = ["nimony", "c", "-d:narryStop", *flags, f"--path:{root}/src", "small.nim"]
         first.append(run(command, cwd=folder))
         with (folder / "small.nim").open("a") as f:
             f.write(f"echo {k}\n")
@@ -80,7 +80,7 @@ def files(root, *others):
     answer = {}
     for path, command in steps:
         file = Path(path).name.removesuffix(".nim.c").replace("@s", "/").replace("@p", "")
-        file = re.sub(r"^@m|^.*nimarray/|@@", "", file)
+        file = re.sub(r"^@m|^.*narry/|@@", "", file)
         times = {}
         for level in ("-O3", *others) if "backends/cpu" == file or not others else ("-O3",):
             if level != "-O3" and file != "backends/cpu":
@@ -100,7 +100,7 @@ def library(*flags):
     for _ in range(TIMES):
         shutil.rmtree(out, ignore_errors=True)
         took.append(run([str(tool), f"--out:{out}", *flags]))
-    lib = out / "libnimarray.a"
+    lib = out / "libnarry.a"
     zipped = len(subprocess.run(["gzip", "-c", str(lib)], capture_output=True).stdout)
     answer = dict(seconds=middle(took), size=lib.stat().st_size, zipped=zipped)
     print("library", *flags, answer, flush=True)
@@ -135,8 +135,8 @@ result["files before"] = files(before, "-O3 -fno-tree-vectorize", "-O2", "-O1", 
 result["files now"] = files(now)
 lib, result["library release"] = library()
 quick, result["library debug"] = library("--debug")
-builds["linked release"] = nim(now, "linked-release", "-d:release", f"-d:nimarrayLibrary={lib}")
-builds["linked debug"] = nim(now, "linked-debug", f"-d:nimarrayLibrary={quick}")
-builds["nimony linked"] = nimony(now, "linked", f"-d:nimarrayLibrary={lib}")
+builds["linked release"] = nim(now, "linked-release", "-d:release", f"-d:narryLibrary={lib}")
+builds["linked debug"] = nim(now, "linked-debug", f"-d:narryLibrary={quick}")
+builds["nimony linked"] = nimony(now, "linked", f"-d:narryLibrary={lib}")
 (here / "builds.json").write_text(json.dumps(result, indent=1) + "\n")
 shutil.rmtree(work)

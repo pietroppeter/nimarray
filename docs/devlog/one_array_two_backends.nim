@@ -4,8 +4,8 @@ import std/[strutils, strformat, json, os, tables]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
-import nimarray
-import nimarray/concepts
+import narry
+import narry/concepts
 import ../../tools/[difftest, referee]
 import ../../reference/values/index
 
@@ -71,7 +71,7 @@ with every function generic over them. This morning Pietro decided three things 
 that: the element type is a value, the dtype ([decision 0011](../../decisions/)); the backend
 is a value too, chosen when the program runs, from a closed set, reached directly
 ([decision 0015](../../decisions/)); and this step measures what that costs
-([decision 0016](../../decisions/)). This post is the step: the first array of nimarray,
+([decision 0016](../../decisions/)). This post is the step: the first array of narry,
 small and on toy backends, built to find out what the concepts become.
 
 ## The findings, first
@@ -138,7 +138,7 @@ names a backend except the line that makes the first array.
 
 The code in the grey boxes from here on is copied from the library, with its doc comments
 taken out to keep it short. Each box names its file. This is the array
-([`backend.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backend.nim)):
+([`backend.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/backend.nim)):
 
 ```nim
 type
@@ -154,12 +154,12 @@ type
 An `object` with a `case` inside is what Nim calls a variant: one type whose fields depend on
 a value it carries. An `Array` whose `bk` is `bkToy` has a field `toy`, the toy backend's own
 array; one whose `bk` is `bkTape` has a field `tape`. The set of backends is this `enum`, so
-it is closed: a new backend is a new line here, inside nimarray.
+it is closed: a new backend is a new line here, inside narry.
 
 There is no dtype in `Array`. Each backend keeps it with its numbers, and `dtype(a)` asks.
 
 The numbers travel between your program, the backends and the referee in one plain type
-([`values.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/values.nim)):
+([`values.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/values.nim)):
 
 ```nim
 type
@@ -217,7 +217,7 @@ When two arrays of different dtypes meet, the answer has one dtype. Which one is
 *promotion*. The Array API standard has a table for it, with holes: it says nothing about an
 integer with a float, or a bool with a number. [Decision 0012](../../decisions/) fills the
 holes with NumPy's answers, except one: `uint64` with a signed integer, where NumPy answers
-`float64` and nimarray refuses.
+`float64` and narry refuses.
 """
 
 nbCode:
@@ -279,7 +279,7 @@ nbCode:
 nbText: """
 That is `Stored`: every backend's array says what it holds, and numbers can be put in and
 taken out. `Self` is the type being checked. There are two more, one per capability, and this
-is the whole of [`concepts.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/concepts.nim):
+is the whole of [`concepts.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/concepts.nim):
 
 ```nim
 type
@@ -303,7 +303,7 @@ Nine procedures in all. A backend satisfies the concepts it can: `toy` all three
 first two.
 
 Notice what `Elementwise` does not have: an `add`, a `sqrt`, a `multiply`. It has `unary` and
-`binary`, which take the operation as a value of an enum ([`ops.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/ops.nim)):
+`binary`, which take the operation as a value of an enum ([`ops.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/ops.nim)):
 
 ```nim
 type
@@ -320,7 +320,7 @@ a new requirement in a concept and a new procedure in every backend.
 
 ### The one module that knows the backends
 
-[`backend.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backend.nim) is the only place that names a backend. It reaches each of them
+[`backend.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/backend.nim) is the only place that names a backend. It reaches each of them
 in two small steps. First, one procedure per requirement, generic over a concept:
 
 ```nim
@@ -360,7 +360,7 @@ tape has no branch that calls it, because the tape is not `Indexed`; writing
 ### A function of the standard, written once
 
 Above that module nothing names a backend. This is the whole of addition
-([`functions.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/functions.nim)):
+([`functions.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/functions.nim)):
 
 ```nim
 proc apply*(op: BinaryOp; x1, x2: Array): Array {.canFail.} =
@@ -444,7 +444,7 @@ nbCode:
 nbText: """
 So "we have a list of ops too": yes, and it is data. `supports` is the part of it that says
 which dtypes an operation takes, in one place for every backend
-([`ops.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/ops.nim)):
+([`ops.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/ops.nim)):
 
 ```nim
 proc supports*(op: UnaryOp; d: DType): bool =
@@ -543,7 +543,7 @@ it was; on this page the examples that named it now name the default backend.)
 **Why it is built this way.** Its array is a `Values` and nothing else: the exchange format
 of the library is also its storage. So putting numbers in and taking them out is a copy of
 one field, and there is no second representation to get wrong. This is the whole backend
-([`backends/toy.nim`](https://github.com/pietroppeter/nimarray/blob/e9f074fa163336746336fb64658e300df3346f5b/src/nimarray/backends/toy.nim)):
+([`backends/toy.nim`](https://github.com/pietroppeter/narry/blob/e9f074fa163336746336fb64658e300df3346f5b/src/nimarray/backends/toy.nim)):
 
 ```nim
 type
@@ -595,7 +595,7 @@ Those are the nine procedures of the three concepts, by name, and each is one li
   array, and it takes a `var`.
 
 The arithmetic itself is in
-[`kernels.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/kernels.nim).
+[`kernels.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/kernels.nim).
 It came from the referee, which already had NumPy's answer for one number at a time; this
 step moved it into the library and put a loop around it:
 
@@ -666,7 +666,7 @@ same `sqrt(x) * x - x` ran on both at the top of this post.
 
 **Why it is built this way.** Its array is the list of steps that computes it, with what is
 known of the answer before running
-([`backends/tape.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/backends/tape.nim)):
+([`backends/tape.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/backends/tape.nim)):
 
 ```nim
 type
@@ -873,7 +873,7 @@ calls it, up to the one that catches it. Since `a + b` can fail on two shapes, t
 every function of the library, and every function of a user's program that adds two arrays.
 Nimony does not do that to itself: an index out of range stops the program.
 
-So the step first chose this, in one small module (`src/nimarray/compat/failing.nim`): every
+So the step first chose this, in one small module (`src/narry/compat/failing.nim`): every
 failure goes through one procedure, `fail`. On Nim 2 it raised `ArrayError`, which can be
 caught. On Nimony it stopped the program with the message. And every check has a twin that
 answers instead of failing, as `promote` above, for code that wants to ask first. Then Pietro
@@ -882,7 +882,7 @@ raises on both, and a switch gives the other behaviour.
 """
 
 nbText: """
-The whole policy is this, in [`compat/failing.nim`](https://github.com/pietroppeter/nimarray/blob/main/src/nimarray/compat/failing.nim) (the template
+The whole policy is this, in [`compat/failing.nim`](https://github.com/pietroppeter/narry/blob/main/src/narry/compat/failing.nim) (the template
 `fails`, for tests, is left out):
 
 ```nim
@@ -891,9 +891,9 @@ when defined(nimony):
 else:
   type ArrayError* = object of CatchableError
 
-when defined(nimarrayStop):
+when defined(narryStop):
   proc fail*(msg: string) {.noreturn.} =
-    quit("nimarray: " & msg)
+    quit("narry: " & msg)
 else:
   when defined(nimony):
     proc fail*(msg: string) {.noreturn, canFail.} =
@@ -907,7 +907,7 @@ and the mark that every procedure that can fail carries, in a file of six lines 
 modules include (`compat/canfail.nim`):
 
 ```nim
-when defined(nimony) and not defined(nimarrayStop):
+when defined(nimony) and not defined(narryStop):
   {.pragma: canFail, raises: ArrayError.}
 else:
   {.pragma: canFail.}
@@ -945,10 +945,10 @@ error, hundreds of times (`pytest.raises`). Those errors come mostly from scikit
 checks of its input, which a port can write as questions asked first. The policy is one
 procedure, so changing it later touches one module.
 
-**Pietro's answer** (24 December 2026): raise on both, as yammy does, because nimarray should
+**Pietro's answer** (24 December 2026): raise on both, as yammy does, because narry should
 feel familiar to a Python user; and make it easy to revert, or better, let the user pick.
 [Decision 0019](../../decisions/) is accepted that way. A failure raises `ArrayError` on Nim
-2 and on Nimony, with its message. A program built with `-d:nimarrayStop` gets answer 3
+2 and on Nimony, with its message. A program built with `-d:narryStop` gets answer 3
 instead. On Nimony, a procedure of yours that computes with arrays is marked
 `{{.raises: ArrayError.}}`, or the program uses the switch: an unmarked one does not compile.
 Checked on the three targets, and on Nimony both ways.
@@ -1068,7 +1068,7 @@ a macro, from a list of names. The library's own backends are always on the list
 adds others when it is compiled:
 
 ```sh
-nim c -d:nimarrayBackends=loud --path:where/loud/is program.nim
+nim c -d:narryBackends=loud --path:where/loud/is program.nim
 ```
 
 `loud` is a backend in a module outside the library, with an array type `LoudArray` and the
@@ -1083,7 +1083,7 @@ The macro writes the same `case` a person would, so the call is as direct as bef
 concept still checks: a `loud` without `binary` does not compile, on either compiler.
 
 **The condition.** The list is closed when the program is compiled, by the program, on its
-command line. A package cannot add its backend just by being imported: nimarray is compiled
+command line. A package cannot add its backend just by being imported: narry is compiled
 before the modules that import it, on both compilers, so by then `Array` is already made.
 Somebody building the program names the backend. It is "open to other packages", not "open
 while the program runs"; a backend loaded while running would be the function table again.
@@ -1125,14 +1125,14 @@ they are narrower: the macro sits in a module of its own; its body sees none of 
 procedures and no `seq`, so it builds the code as text, with strings only; it is given the
 name of a constant and not its value, so it reads the compile switch itself; and an `import`
 it writes is not found, so the program's backends are imported by one module with a fixed
-name (`nimarray_backends.nim`, two lines, in the program). With that, one macro body serves
+name (`narry_backends.nim`, two lines, in the program). With that, one macro body serves
 both compilers, under two headers: the compatibility piece is six lines.
 
 **What it would change.** The `case`s of `backend.nim` would be written by a macro and no
 longer by hand, so a mistake in a backend is reported at the macro's line, and the
 [reference](../../api/) could not read those procedures' doc comments as it does today (a
 smaller macro that writes only the `case` inside a hand-written procedure would keep them; not
-tried). Decision 0015 says "closed inside nimarray, reached directly": the second half stays,
+tried). Decision 0015 says "closed inside narry, reached directly": the second half stays,
 and the first would become "closed when the program is compiled". That is a new decision
 record, and Pietro's to make.
 """
@@ -1185,7 +1185,7 @@ neither has the list of the section above, which exists only while compiling.
 - Not here yet, on purpose: broadcasting, views, complex numbers, writes to a read-only array,
   a float converted to an integer. The functions fail with a message when asked.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **There is an array.** [The reference](../../api/) lists what it has, each with an example
   that runs when the site is built, and the [coverage map](../../coverage/) shows {startedEntries}
@@ -1194,13 +1194,13 @@ neither has the list of the section above, which exists only while compiling.
   backends, the concepts as a check on backends, the capabilities, `Values`. It is the shape
   of the public interface, so it waited for Pietro, who accepted it after reading the code.
 - **[Decision 0019](../../decisions/) is accepted**: a failure raises on both compilers, and
-  `-d:nimarrayStop` makes it stop the program instead. Pietro's answer to the question above.
+  `-d:narryStop` makes it stop the program instead. Pietro's answer to the question above.
 - **The next step has three things to do that it did not know**: keep the numbers behind a
   `ref` (JavaScript, and sharing), choose the loop from the dtype once per call (rung 2, not
   rung 5), and replace the toy backend while the tape stays, so that there are always two.
 - **The referee compares the library now**, once per backend. A new backend is in when the
   conformance test passes.
-- **AGENTS.md has a section on arrays, dtypes and backends**, and no longer calls nimarray a
+- **AGENTS.md has a section on arrays, dtypes and backends**, and no longer calls narry a
   generic interface.
 - The tool that makes the reference had a small fault, found by the first long doc comments:
   it read at most twelve lines of one. Fixed here.
@@ -1218,7 +1218,7 @@ neither has the list of the section above, which exists only while compiling.
   [porting guide](https://github.com/nim-lang/nimony/blob/master/doc/porting.md), read at the
   pinned commit.
 - [NumPy](https://numpy.org) {pin.numpy}, `result_type`, for the promotion table.
-- In this repository: `src/nimarray/` (`dtypes.nim`, `concepts.nim`, `backend.nim`,
+- In this repository: `src/narry/` (`dtypes.nim`, `concepts.nim`, `backend.nim`,
   `backends/`, `functions.nim`, `compat/failing.nim`), `tools/conformance.nim`,
   `tests/test_backends.nim`, and `docs/devlog/data/one_array_two_backends/`.
 """

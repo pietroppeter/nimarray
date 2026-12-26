@@ -1,6 +1,6 @@
 ## Reads the handwritten digits of digits.txt as two arrays: the pictures, a row of 64 pixels from 0 to 1 each, and their classes.
 import std/strutils
-import nimarray
+import narry
 
 proc digits*(text: string): tuple[X, y: Array] =
   ## A line is a digit, a space, and 64 pixels from 0 to 16, one letter each: 0 to 9, a to g.

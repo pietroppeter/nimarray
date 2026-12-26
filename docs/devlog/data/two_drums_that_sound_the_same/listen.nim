@@ -1,6 +1,6 @@
 ## What can be heard after all: the area of a drum and the length of its edge, from its tones alone. Mark Kac's sum (1966): let every tone
 ## cool, exp(-eigenvalue * t). For a small t the sum is area / (4 pi t) - edge / (8 sqrt(pi t)) + a number that belongs to the corners.
-import nimarray
+import narry
 
 const pi = 3.141592653589793
 

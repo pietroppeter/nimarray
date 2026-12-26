@@ -1,6 +1,6 @@
 ## The sound of a drum that is hit at one point, and how its skin moves. The same two lines of arrays for every drum:
 ## the waves belong to the tones, and only the strengths belong to the place that was hit.
-import nimarray
+import narry
 
 const
   rate* = 16000             ## samples in a second

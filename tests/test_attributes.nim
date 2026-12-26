@@ -5,12 +5,12 @@
 import std/assertions
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 import ../tools/referee
 import ../tools/conformance
 import ../reference/values/index
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc sameNumbers(a, b: Values): bool =
   ## The same bits, so that a NaN is itself and a zero keeps its sign.

@@ -1,9 +1,9 @@
-## devlog: 25 Dec 2026 AC build.16 | An optimiser beside SciPy's | L-BFGS, written with nimarray, looks where SciPy's looks, as many times, until the end. Except in one kind of place, where SciPy stops halfway and calls it a success.
+## devlog: 25 Dec 2026 AC build.16 | An optimiser beside SciPy's | L-BFGS, written with narry, looks where SciPy's looks, as many times, until the end. Except in one kind of place, where SciPy stops halfway and calls it a success.
 ## kind: build
 import std/[strutils, strformat, os, json, math, tables]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import ../../examples/scipy/optimize
 import ../../tests/answers
 import ../../tools/referee
@@ -68,7 +68,7 @@ for c in descents.cases:
 
 nbText: """
 A regression is fitted by an optimiser: it looks at a place, is told the height and the slope there, and chooses where to look next, until it is near the lowest
-point. scikit-learn borrows SciPy's, which is called L-BFGS-B. This is ours, on nimarray:
+point. scikit-learn borrows SciPy's, which is called L-BFGS-B. This is ours, on narry:
 """
 
 nbCode:
@@ -126,7 +126,7 @@ have disagreed on that one step.
 The first lines of `tell` came from thinking about how it would be misused:
 
 - **A gradient of another shape would not fail.** It would broadcast. One slope given for three coefficients moves all three by it, and the walk goes on, wrong. So the shapes must be the same.
-- **The gradient is copied.** In nimarray `b = a` shares the numbers. A function that writes each gradient over the last one would change what the optimiser remembers, and every `y` would be zero. The test has
+- **The gradient is copied.** In narry `b = a` shares the numbers. A function that writes each gradient over the last one would change what the optimiser remembers, and every `y` would be zero. The test has
   such a function.
 
 ## The search, on the functions of its authors
@@ -141,7 +141,7 @@ This is their third, a V with a rounded tip and a wave on it. Its lowest point i
 block:
   var places = answer(caseOf("bumpy-0.1"), "looks").f
   for p in places.mitems: p = p * 0.1
-  nbSvg(looksPicture(bumpy, 0.0, 2.3, 0.0, 1.35, 0.0, @[0.0, 0.5, 1.0, 1.5, 2.0], @[Looks(name: "SciPy and nimarray", colour: 0, places: places[1 .. ^1])],
+  nbSvg(looksPicture(bumpy, 0.0, 2.3, 0.0, 1.35, 0.0, @[0.0, 0.5, 1.0, 1.5, 2.0], @[Looks(name: "SciPy and narry", colour: 0, places: places[1 .. ^1])],
     "A wavy V, and eight places where the search looked: 0.1, 0.5, 2.1, 0.65, 0.95, 1.52, 1.07 and 0.99"),
     "**Eight looks, the first at the top.** The search starts at 0 and first tries 0.1. While the ground falls, it goes four times farther. At 2.1 it is too high, so the place it wants is in between. From then on it closes in, until at 0.99 it is low enough and flat enough.")
 
@@ -214,9 +214,9 @@ doAssert not told["nelson"]["success"].getBool
 doAssert told["rows"][1]["success"].getBool and told["rows"][2]["success"].getBool and not told["rows"][3]["success"].getBool
 
 nbSvg(looksPicture(proc (x: float): float = x - ln(x), -5.0, 10.4, 0.0, 9.0, 0.0, @[1.0, 5.0, 10.0],
-  @[Looks(name: "SciPy: stops at 5, success", colour: 1, places: theirPlaces), Looks(name: "nimarray: arrives at 1", colour: 0, places: ours)],
-  "The curve of x - log(x), lowest at 1. SciPy looks at 10, 9, 5, far to the left where there is nothing, then 5 again, and stops. nimarray comes back in smaller steps and ends at 1"),
-  &"**Both step from 10 to 9 to 5, and then look where there is nothing** (an arrow is a place farther left than the picture). SciPy goes back to 5 and stops. nimarray halves the step until there is a number, and needs {ours.len} looks to arrive.")
+  @[Looks(name: "SciPy: stops at 5, success", colour: 1, places: theirPlaces), Looks(name: "narry: arrives at 1", colour: 0, places: ours)],
+  "The curve of x - log(x), lowest at 1. SciPy looks at 10, 9, 5, far to the left where there is nothing, then 5 again, and stops. narry comes back in smaller steps and ends at 1"),
+  &"**Both step from 10 to 9 to 5, and then look where there is nothing** (an arrow is a place farther left than the picture). SciPy goes back to 5 and stops. narry halves the step until there is a number, and needs {ours.len} looks to arrive.")
 
 nbHowMade """
 1. SciPy's places are noted down by `no_number.py`, which calls `scipy.optimize.minimize` with the function in the picture and infinity at 0 and below. Ours are noted down while this page is built. Our function answers NaN there, as `log` does.
@@ -266,7 +266,7 @@ nbText: &"""
 
 Without the function's own time, on one core of an Intel Xeon at 2.1 GHz:
 
-| Coefficients | nimarray, C | nimarray, JavaScript | SciPy |
+| Coefficients | narry, C | narry, JavaScript | SciPy |
 |---:|---:|---:|---:|
 | 4 | {int(round(onC["coefficients 4"]))} µs | {int(round(onJs["coefficients 4"]))} µs | {int(round(ofScipy["coefficients 4"]))} µs |
 | 650 | {int(round(onC["coefficients 650"]))} µs | {int(round(onJs["coefficients 650"]))} µs | {int(round(ofScipy["coefficients 650"]))} µs |
@@ -277,7 +277,7 @@ slow. Where the time of a fit goes is the question of a [later step](../../roadm
 
 ### The backend that remembers too much
 
-nimarray has a second backend, a toy that writes operations on a tape and computes only when a number is read. The optimiser runs on it unchanged, and gives the same steps. It is slow, and gets slower as it walks. Per step,
+narry has a second backend, a toy that writes operations on a tape and computes only when a number is read. The optimiser runs on it unchanged, and gives the same steps. It is slow, and gets slower as it walks. Per step,
 650 coefficients, the function included:
 
 | Steps | CPU | Records | Records, with each place and gradient read out |
@@ -296,7 +296,7 @@ A library that records can have a word for this: MLX has [`eval`](https://github
 - **No way to say *compute this now***, as above. The most important one.
 - **A product of two vectors is an array**, and an optimiser wants a number: `toFloat(a ∙ b)`, wrapped in a `dot` of our own. The same for the largest slope, `toFloat(max(abs(g)))`.
 - **Only one axis.** The coefficients of three classes are a matrix, and the program that calls the optimiser reshapes them on the way in and out. SciPy asks the same of scikit-learn.
-- **`include nimarray/compat/canfail`**, for a program that should compile on Nimony both when failures raise and when they stop. A user should not have to look into a folder called `compat` for that.
+- **`include narry/compat/canfail`**, for a program that should compile on Nimony both when failures raise and when they stop. A user should not have to look into a folder called `compat` for that.
 
 Nothing was missing that stopped the work, and `src/` did not change.
 
@@ -308,7 +308,7 @@ Nothing was missing that stopped the work, and `src/` did not change.
 - Bounds are not there, nor SciPy's other optimisers, nor slopes estimated from differences: the caller has to know the gradient. **A wrong gradient can look like a success**, in SciPy and here: no way down is found, the
   function stands still, and that counts as arriving. The case `wrong-slope` keeps an example. Check the gradient first.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `examples/scipy/optimize.nim` and `search.nim`, with `tests/test_optimize.nim`. The step *A logistic regression* can call it.
 - `tools/fits.py` asks SciPy for {searches + 9} more cases, and `reference/scipy/optimize.nim` keeps them.

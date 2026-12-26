@@ -9,12 +9,12 @@ nbInit
 nb.usePost()
 
 # the one module the library had when this was written; the page Reference shows them all
-let version = apiModule("nimarray/version")
+let version = apiModule("narry/version")
 
 nbText: &"""
 ## The finding
 
-nimarray now has a page, [Reference](../../api/), that lists every name the library exports,
+narry now has a page, [Reference](../../api/), that lists every name the library exports,
 with its signature, what it does, and a small example. Nobody writes that page: a tool reads
 the source and makes it. A check in CI runs every example and fails when one does not print
 what it says, so the page cannot fall behind the code.
@@ -26,20 +26,20 @@ rule already in place.
 ## Why now, and why not before
 
 Pietro asked: nimaki and gleam-in-nim have no API reference and never missed one, should
-nimarray have one, kept up to date, perhaps the way tabelline does it? And then: "I like docs
+narry have one, kept up to date, perhaps the way tabelline does it? And then: "I like docs
 with small examples".
 
 The difference is what each project is. nimaki has one entry point, `render`, and Gleam's
-compiler is a program. nimarray is a library of a few hundred functions that people call by
+compiler is a program. narry is a library of a few hundred functions that people call by
 name: the Array API standard alone has 226 entries. A reader needs to look one up.
 
 ## What a doc comment is
 
 In Nim, a comment that starts with `##` under a declaration belongs to it: the compiler keeps
-it, and tools can read it. This is the whole of `src/nimarray/version.nim`:
+it, and tools can read it. This is the whole of `src/narry/version.nim`:
 """
 
-nbText: "```nim\n" & readFile(docsDir / ".." / "src" / "nimarray" / "version.nim").strip & "\n```"
+nbText: "```nim\n" & readFile(docsDir / ".." / "src" / "narry" / "version.nim").strip & "\n```"
 
 nbText: """
 The comment holds two fences. The first, `nim`, is an example. The second, `text`, is what the
@@ -60,7 +60,7 @@ Here it runs on this page, on that module:
 """
 
 nbCode:
-  let m = apiModule("nimarray/version")
+  let m = apiModule("narry/version")
   for s in m.symbols:
     echo m.name, ": ", s.kind, " ", s.name
     echo "  signature: ", s.signatures[0]
@@ -148,10 +148,10 @@ The rule is adopted as a trial, and [decision 0017](../../decisions/) is accepte
 """, nkQuestion, "For Pietro")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - A pull request that exports a name writes its doc comment, and for a function its example
-  with its output. The rules are in [For agents building nimarray](../../agents/), section *The API reference*.
+  with its output. The rules are in [For agents building narry](../../agents/), section *The API reference*.
 - A line `# ---- name` in a module groups the names under it on the page.
 - The step that designs the array concepts is the first to write under this rule.
 

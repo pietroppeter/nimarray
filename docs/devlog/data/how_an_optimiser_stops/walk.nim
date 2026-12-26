@@ -1,9 +1,9 @@
-## L-BFGS on nimarray, in the textbook's form: two loops over what it remembers, and only products of
+## L-BFGS on narry, in the textbook's form: two loops over what it remembers, and only products of
 ## vectors. It takes the steps of SciPy's L-BFGS-B, whose choices it copies (the first step, the
 ## search along a direction, what is remembered, when to stop). It never calls the function: whoever
 ## owns the function asks where to look (`w.x`) and tells what is there, as SciPy's own C code does.
 ## The code of the post *How an optimiser stops*, on Nim, on JavaScript and on Nimony.
-import nimarray
+import narry
 import search
 
 type

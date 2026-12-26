@@ -1,5 +1,5 @@
 ## The two turns of heal.nim with loops over pixels and no array library: what the post checks
-## nimarray against, and times it against. A picture is a seq, row by row.
+## narry against, and times it against. A picture is a seq, row by row.
 
 proc plainClose*(p: seq[float]; rows, columns: int): seq[float] =
   ## Every missing pixel with a neighbour that is there becomes the mean of those.

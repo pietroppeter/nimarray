@@ -50,15 +50,16 @@ func heading*(r: Record): string = r.number & " " & r.title
 
 nbInit
 nb.doc.filename = docsDir / "decisions" / "index.html"
-nb.usePage(section = "Decisions", cadence = "kept up to date", title = "Decisions · nimarray",
-           homeHref = "../", description = "The decision records of nimarray.")
+nb.usePage(section = "Decisions", cadence = "kept up to date", title = "Decisions · narry",
+           homeHref = "../", description = "The decision records of narry.")
 
 nbTitle "Decisions · kept up to date", "The decisions", """
 Every choice that a later session could reasonably make another way is written down once, short
 and dated: the context, the decision, what follows from it. They are grouped by what they are
 about. A record is *accepted* when Pietro decided it in his own words, and *proposed* until
 then; a record on `main` is not rewritten: a new one replaces it. The reasoning at length is in
-the [devlog](../devlog/).
+the [devlog](../devlog/). Records up to 0112 were written when the library was called nimarray, and keep that
+name ([0113](#0113-nimarray-is-renamed-narry)).
 """
 
 let all = records()
@@ -109,7 +110,7 @@ for domain in domains:
         status(if r.status == "accepted": stDone else: stStarted).replace(">done<", ">accepted<").replace(">started<", ">proposed<") & " |\n"
   if not some: continue
   if domain == "The examples":
-    list = list.replace("## The examples\n", "## The examples\n\nHow the programs written with nimarray are made. Nothing here changes the library. Only what the next example has to follow is written down.\n")
+    list = list.replace("## The examples\n", "## The examples\n\nHow the programs written with narry are made. Nothing here changes the library. Only what the next example has to follow is written down.\n")
   nbText: list
   for r in all:
     if r.domain == domain:

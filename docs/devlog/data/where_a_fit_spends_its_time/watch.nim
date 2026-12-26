@@ -3,13 +3,13 @@
 ## It is tests/outside/tally.nim with a clock where the tally was, and with the two requests that write over an operand
 ## (`capReused`), so the library asks it for exactly what it asks of the CPU backend. Built with
 ##
-##   -d:nimarrayBackends=watch --path:.
+##   -d:narryBackends=watch --path:.
 import std/[monotimes, times]
-import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
-import nimarray/compat/failing
-import nimarray/backends/cpu
+import narry/[dtypes, values, scalars, ops, shapes, concepts]
+import narry/compat/failing
+import narry/backends/cpu
 when defined(lent): import lent
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   WatchArray* = object

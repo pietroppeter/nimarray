@@ -4,7 +4,7 @@
 ## floors with this when it is built, and app.nim moves them with the same procedures in the reader's browser.
 ## No colours here: classes, and docs/theme.nim has their rules (`.floor`).
 import std/[math, strutils]
-import nimarray
+import narry
 import hexgrid, reiter
 
 type

@@ -1,6 +1,6 @@
 ## Where the time of one call goes: 125 complex signals of 512 numbers, along the rows. The whole call, then its three parts: the numbers
 ## out of the backend, the transforms, the answer back in. Nanoseconds for each number of the signals; measure.sh writes them to speed.json.
-import nimarray, nimarray/[waves, values, backend]
+import narry, narry/[waves, values, backend]
 import std/monotimes
 
 let r = randomState(1)

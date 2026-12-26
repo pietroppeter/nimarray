@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/watch_a_line_learn/[learn, points, plain, board, check, expected, app]
 
 nbInit
@@ -60,7 +60,7 @@ doAssert small.steps < 20_000 and tooBig.steps == 2000
 nbText: """
 Give a computer some purple squares and some blue discs, and ask for a line with the squares on one side and the
 discs on the other. It starts with a wrong line. Then it moves it a little, to where the points surprise it
-less, and does that again. Here it is, with nimarray doing the arithmetic in your browser:
+less, and does that again. Here it is, with narry doing the arithmetic in your browser:
 """
 
 nbInteractive("learn", firstPanel(), """
@@ -111,7 +111,7 @@ doAssert firstNan > 10_000 and looks[^1].textbook.isNaN
 for k in 1 ..< looks.len - 1: doAssert abs(looks[k + 1].angle - across) < abs(looks[k].angle - across)
 
 nbNote(&"""
-- **The whole of the learning is four lines** of nimarray, and they read like the formula. Three more columns, and the same
+- **The whole of the learning is four lines** of narry, and they read like the formula. Three more columns, and the same
   four lines draw a circle.
 - **It finds scikit-learn's line.** On the overlapping points the two agree to six decimals, once scikit-learn is told not to
   hold its weights back.
@@ -176,7 +176,7 @@ the {y.shape[0]} points stay on the wrong side, and no line does away with the s
 
 ### Is it the right line?
 
-scikit-learn {sklearnVersion}, the library this project wants to bring to Nim, was given the same points. They are the same to the last digits, since nimarray draws
+scikit-learn {sklearnVersion}, the library this project wants to bring to Nim, was given the same points. They are the same to the last digits, since narry draws
 NumPy's random numbers. The weights:
 
 | | itself | across | up |
@@ -324,14 +324,14 @@ The step did not change by a letter. This is most of the craft in old-school lea
 
 Microseconds for one step with three columns:
 
-| points | nimarray, C | loops, C | NumPy | nimarray, browser | loops, browser |
+| points | narry, C | loops, C | NumPy | narry, browser | loops, browser |
 |---:|---:|---:|---:|---:|---:|
-| 28 | {us(time("nimarray, C", 28, "learn"))} | {us(time("nimarray, C", 28, "loops"))} | {us(time("NumPy", 28, "learn"))} | {us(time("nimarray, JavaScript", 28, "learn"))} | {us(time("nimarray, JavaScript", 28, "loops"))} |
-| 28,000 | {us(time("nimarray, C", 28000, "learn"))} | {us(time("nimarray, C", 28000, "loops"))} | {us(time("NumPy", 28000, "learn"))} | {us(time("nimarray, JavaScript", 28000, "learn"))} | {us(time("nimarray, JavaScript", 28000, "loops"))} |
+| 28 | {us(time("narry, C", 28, "learn"))} | {us(time("narry, C", 28, "loops"))} | {us(time("NumPy", 28, "learn"))} | {us(time("narry, JavaScript", 28, "learn"))} | {us(time("narry, JavaScript", 28, "loops"))} |
+| 28,000 | {us(time("narry, C", 28000, "learn"))} | {us(time("narry, C", 28000, "loops"))} | {us(time("NumPy", 28000, "learn"))} | {us(time("narry, JavaScript", 28000, "learn"))} | {us(time("narry, JavaScript", 28000, "loops"))} |
 
-On 28 points most of the time goes into making small arrays and not into arithmetic, so loops are {int(round(time("nimarray, C", 28, "learn") / time("nimarray, C", 28, "loops")))} times
-faster, and nimarray is ahead of NumPy. On 28,000 it is {f(time("nimarray, C", 28000, "learn") / time("NumPy", 28000, "learn"), 1)} times behind, as the plan of this phase
-[measured](../two-ways-from-here/) for a wider table. In the page none of this is felt: drawing the board takes {f(measured["ways"][1]["frame"].getFloat / 1e6, 1)} milliseconds, as long as {int(round(measured["ways"][1]["frame"].getFloat / time("nimarray, JavaScript", 28, "learn") / 10.0)) * 10} steps.
+On 28 points most of the time goes into making small arrays and not into arithmetic, so loops are {int(round(time("narry, C", 28, "learn") / time("narry, C", 28, "loops")))} times
+faster, and narry is ahead of NumPy. On 28,000 it is {f(time("narry, C", 28000, "learn") / time("NumPy", 28000, "learn"), 1)} times behind, as the plan of this phase
+[measured](../two-ways-from-here/) for a wider table. In the page none of this is felt: drawing the board takes {f(measured["ways"][1]["frame"].getFloat / 1e6, 1)} milliseconds, as long as {int(round(measured["ways"][1]["frame"].getFloat / time("narry, JavaScript", 28, "learn") / 10.0)) * 10} steps.
 
 ## What was checked, and what was not
 
@@ -350,7 +350,7 @@ nbText: &"""
 - The theorem of 2018 was read, not proved. Our hundred thousand steps go the way it says and are far from arriving.
 - The penalty was not built. That is the task of the phase's own regression.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are filed in the steps of the [roadmap](../../roadmap/) that need them:
 

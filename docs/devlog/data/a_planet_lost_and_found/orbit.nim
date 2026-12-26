@@ -1,9 +1,9 @@
-## The orbit that fits the sightings of Ceres best, with nimarray: where a body on an ellipse is seen from the earth
+## The orbit that fits the sightings of Ceres best, with narry: where a body on an ellipse is seen from the earth
 ## (`seenFrom`), and the least squares that moves the ellipse until it is seen where it was (`bestOrbit`).
 ##
 ## Lengths are in distances from the earth to the sun, times in days, angles in degrees. An orbit is six numbers: where the
 ## body is on the evening of 21 January 1801 (three), and how fast it moves (three, in units of the earth's speed). Many orbits are one array, a row each.
-import nimarray
+import narry
 import sightings
 
 const

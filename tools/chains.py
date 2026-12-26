@@ -9,14 +9,14 @@ three operations gives, starting from np.arange(12), and writes reference/chains
 
 The referee's cases (tools/reference.py) say which values a view has. They cannot say that
 nothing was copied: for that, each line here has NumPy's shape, strides (divided by the size of
-an item: nimarray counts items), offset, and whether the answer still shares memory with the
+an item: narry counts items), offset, and whether the answer still shares memory with the
 start. tests/test_views.nim runs the CPU backend on every chain and compares all five.
 
 A line is a chain and NumPy's answer:
     operations | shape | strides in items | offset in items | shared or apart | items
 The operations: `reshape 3 4`, `T` (the axes reversed), `step0` (`a[::2]` on axis 0), `rev0`
-(`a[::-1]`), `tail0` (`a[1:]`), `pick0` (`a[1, ...]`, one item and the axis goes: nimarray's `a[1]`;
-`pick1` is `a[:, 1, ...]`, nimarray's `a[_, 1]`), `diag1` (`np.linalg.diagonal(a, offset=1)`), `new0` (`np.expand_dims(a, 0)`, nimarray's `a[newaxis]`),
+(`a[::-1]`), `tail0` (`a[1:]`), `pick0` (`a[1, ...]`, one item and the axis goes: narry's `a[1]`;
+`pick1` is `a[:, 1, ...]`, narry's `a[_, 1]`), `diag1` (`np.linalg.diagonal(a, offset=1)`), `new0` (`np.expand_dims(a, 0)`, narry's `a[newaxis]`),
 and `copy`. The chains come from the side quest *Pictures of an
 array* (docs/devlog/data/pictures_of_an_array/numpy_cases.py), where a toy array passed them.
 CI never runs this script: the file is committed.
@@ -62,7 +62,7 @@ def apply(a, op):
     if name == "copy":
         return a.copy()
     if name == "new0":
-        # nimarray's `a[newaxis]` is `expandDims(a, 0)`, so that is what NumPy is asked.
+        # narry's `a[newaxis]` is `expandDims(a, 0)`, so that is what NumPy is asked.
         # NumPy's own `a[np.newaxis]` differs in one number nothing reads: it writes a stride
         # of 0 for the new axis, which has one item, where expand_dims writes the reshape's
         return np.expand_dims(a, 0)
@@ -72,7 +72,7 @@ def apply(a, op):
     index = [slice(None)] * axis
     if name.startswith("pick"):
         # the ellipsis keeps NumPy's answer an array when no axis is left: without it NumPy
-        # hands back a number of its own, a copy, where nimarray gives an array with no axes
+        # hands back a number of its own, a copy, where narry gives an array with no axes
         # that still shares (decision 0029)
         return a[tuple(index + [1, Ellipsis])]
     index.append({"step": slice(None, None, 2), "rev": slice(None, None, -1), "tail": slice(1, None)}[name[:-1]])

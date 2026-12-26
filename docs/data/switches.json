@@ -4,14 +4,14 @@
       "name": "nimony",
       "set": "by Nimony itself",
       "chooses": "What differs on Nimony: where `echo` and `quit` are imported from (`std/syncio`), and how an error is declared: `ArrayError` is a `ref object of Exception` there, and `{.canFail.}` is `raises: ArrayError` (decision 0019). And how the brackets look at a program's text: a plugin there, a macro on Nim 2 (the page Nim 2 and Nimony).",
-      "read": "`src/nimarray/compat/failing.nim`, `src/nimarray/compat/canfail.nim`, `src/nimarray/compat/syntax.nim`, `src/nimarray/compat/printing.nim` (what lets `echo a` print an array there), `tests/all.nim`, the tools that print",
+      "read": "`src/narry/compat/failing.nim`, `src/narry/compat/canfail.nim`, `src/narry/compat/syntax.nim`, `src/narry/compat/printing.nim` (what lets `echo a` print an array there), `tests/all.nim`, the tools that print",
       "ci": "the job *nimony*"
     },
     {
       "name": "js",
       "set": "by `nim js`",
       "chooses": "What JavaScript does another way than C (decision 0008). The target is the browser. Rounding to a float32 with `Math.fround`, integers that wrap around, a row of numbers and new memory for a loop, a result handed on without a copy; and in the CPU backend one loop where C gets one for each step.",
-      "read": "`src/nimarray/compat/` (`single.nim`, `maths.nim`, `rows.nim`, `wrapping.nim`, `handing.nim`), `src/nimarray/backends/cpu.nim`",
+      "read": "`src/narry/compat/` (`single.nim`, `maths.nim`, `rows.nim`, `wrapping.nim`, `handing.nim`), `src/narry/backends/cpu.nim`",
       "ci": "the job *nim*, with `nim js`"
     },
     {
@@ -22,38 +22,38 @@
       "ci": "the job *nim*, with `nim js`"
     },
     {
-      "name": "nimarrayStop",
-      "set": "`-d:nimarrayStop`, by whoever builds the program",
+      "name": "narryStop",
+      "set": "`-d:narryStop`, by whoever builds the program",
       "chooses": "What a failure does (decision 0019). Without it, a failure raises `ArrayError`. With it, a failure stops the program with its message, nothing raises, and on Nimony no procedure has to be marked.",
-      "read": "`src/nimarray/compat/failing.nim`, `src/nimarray/compat/canfail.nim`",
+      "read": "`src/narry/compat/failing.nim`, `src/narry/compat/canfail.nim`",
       "ci": "the job *nimony*, a second run of the tests"
     },
     {
-      "name": "nimarrayBackends",
-      "set": "`-d:nimarrayBackends=tally,other`, by whoever builds the program",
-      "chooses": "The backends the program adds to the library's own (decision 0037). Each name is a backend the program has on its path, exported by its module `nimarray_backends`; a macro writes the enum `Backend`, the type `Array` and a branch per backend from the list. Without it, the backends are `cpu` and `tape`.",
-      "read": "`src/nimarray/compat/backends.nim`, `src/nimarray/dispatch.nim`",
+      "name": "narryBackends",
+      "set": "`-d:narryBackends=tally,other`, by whoever builds the program",
+      "chooses": "The backends the program adds to the library's own (decision 0037). Each name is a backend the program has on its path, exported by its module `narry_backends`; a macro writes the enum `Backend`, the type `Array` and a branch per backend from the list. Without it, the backends are `cpu` and `tape`.",
+      "read": "`src/narry/compat/backends.nim`, `src/narry/dispatch.nim`",
       "ci": "the jobs *nim* and *nimony*, one more run of the tests with the backend of `tests/outside`"
     },
     {
-      "name": "nimarrayCountLoops",
-      "set": "`-d:nimarrayCountLoops`, by the tests",
+      "name": "narryCountLoops",
+      "set": "`-d:narryCountLoops`, by the tests",
       "chooses": "On Nimony, whether the formulas of a module that says `oneLoop()` (decision 0062) are counted: how many ran as one loop, and how many step by step. A plugin that stopped joining would still give the right answers, and nobody would notice.",
-      "read": "`src/nimarray/compat/onepass.nim`, `tests/test_one_loop.nim`",
+      "read": "`src/narry/compat/onepass.nim`, `tests/test_one_loop.nim`",
       "ci": "the job *nimony*, in the run of the tests with `oneLoop()` in every one"
     },
     {
-      "name": "nimarrayLibrary",
-      "set": "`-d:nimarrayLibrary=path/of/libnimarray.a`, by whoever builds the program",
+      "name": "narryLibrary",
+      "set": "`-d:narryLibrary=path/of/libnarry.a`, by whoever builds the program",
       "chooses": "Where the CPU backend comes from (decisions 0003 and 0087). Without it, it is compiled from source with the program. With it, the program links the library that `nim r tools/library.nim` has built, and compiles none of the backend's loops. The answers are the same bits, but for `oneLoop()` on Nimony, which then does nothing, and a complex number's `abs` outside an array there. Not for JavaScript.",
-      "read": "`src/nimarray/compat/cpubackend.nim`, `src/nimarray/backends/linked.nim`, `src/nimarray/oneloop.nim`",
+      "read": "`src/narry/compat/cpubackend.nim`, `src/narry/backends/linked.nim`, `src/narry/oneloop.nim`",
       "ci": "the jobs *nim* and *nimony*, one more run of the tests, and a C program"
     },
     {
-      "name": "nimarrayPlainProduct",
-      "set": "`-d:nimarrayPlainProduct`, by whoever builds the program",
+      "name": "narryPlainProduct",
+      "set": "`-d:narryPlainProduct`, by whoever builds the program",
       "chooses": "The matrix product without the processor's wide registers (decision 0096). Without it, on Nim 2 for C with gcc or clang on a processor of Intel's or AMD's, the product of two tables of floats goes in blocks, with a kernel chosen when the program runs. With it, the plain loops are the only ones. The answers are the same bits either way.",
-      "read": "`src/nimarray/backends/cpu/product.nim`",
+      "read": "`src/narry/backends/cpu/product.nim`",
       "ci": "not run: `tests/test_wide.nim` compares the two ways inside one program"
     }
   ],
@@ -72,19 +72,19 @@
     },
     {
       "what": "Nimony, C, failures stop the program",
-      "command": "NIMONY_FLAGS=-d:nimarrayStop sh tools/nimonytest.sh"
+      "command": "NIMONY_FLAGS=-d:narryStop sh tools/nimonytest.sh"
     },
     {
       "what": "Nim 2, C, with a backend from outside",
-      "command": "nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim"
+      "command": "nim r --path:tests/outside -d:narryBackends=tally tests/all.nim"
     },
     {
       "what": "Nim 2, JavaScript, with a backend from outside",
-      "command": "nim js -d:nodejs --path:tests/outside -d:nimarrayBackends=tally -r tests/all.nim"
+      "command": "nim js -d:nodejs --path:tests/outside -d:narryBackends=tally -r tests/all.nim"
     },
     {
       "what": "Nimony, C, with a backend from outside",
-      "command": "NIMONY_FLAGS=\"--path:$PWD/tests/outside -d:nimarrayBackends=tally\" sh tools/nimonytest.sh"
+      "command": "NIMONY_FLAGS=\"--path:$PWD/tests/outside -d:narryBackends=tally\" sh tools/nimonytest.sh"
     },
     {
       "what": "C, Nim 2 and Nimony, linked to the library",

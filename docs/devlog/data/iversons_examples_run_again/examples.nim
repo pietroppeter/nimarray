@@ -1,7 +1,7 @@
 ## The examples of the lecture of 1979: the line of APL as it is printed there (with a name where
 ## it writes out a number, or calls another program), the answer printed under it, and what the line's translation (iverson.nim) answers. The lecture counts from one,
 ## and writes a negative number as ¯2. An answer that is a table has a "/" between its rows.
-import nimarray
+import narry
 import iverson
 
 type
@@ -14,7 +14,7 @@ type
     program*: string    ## the procedure of iverson.nim, whose body is the translation
     given*: string      ## the arguments
     printed*: string    ## the paper's answer
-    got*: Array         ## nimarray's
+    got*: Array         ## narry's
     verdict*: Verdict
 
 proc ints*(x: seq[int]): Array {.raises: ArrayError.} = asarray(x)
@@ -89,7 +89,7 @@ proc rows*(printed: string): int =
     if c == '/': inc result
 
 proc agrees*(e: Example): bool {.raises: ArrayError.} =
-  ## Whether nimarray's answer is the paper's: the same numbers in the same rows.
+  ## Whether narry's answer is the paper's: the same numbers in the same rows.
   if e.got.ndim == 2 and e.got.shape[0] != rows(e.printed): return false
   if e.got.ndim < 2 and rows(e.printed) != 1: return false
   toInts(e.got) == numbers(e.printed)

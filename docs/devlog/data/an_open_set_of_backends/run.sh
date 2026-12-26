@@ -8,7 +8,7 @@ set -eu
 cd "$(dirname "$0")"
 root=$(cd ../../../.. && pwd)
 export PATH="${NIMONY_HOME:-$HOME/.local/nimony}/bin:$PATH"
-open="-d:nimarrayBackends=tally"
+open="-d:narryBackends=tally"
 
 nim r --hints:off written.nim tally > written.txt
 
@@ -18,7 +18,7 @@ nim r --hints:off written.nim tally > written.txt
   echo "# Nim 2, JavaScript"
   nim js --hints:off -d:nodejs -p:"$root/src" -p:"$root/tests/outside" $open -r demo.nim
   echo "# Nimony"
-  nimony c -r -d:nimarrayStop --path:"$root/src" --path:"$root/tests/outside" $open demo.nim 2>/dev/null
+  nimony c -r -d:narryStop --path:"$root/src" --path:"$root/tests/outside" $open demo.nim 2>/dev/null
 } > demo.txt
 rm -f demo.js demo
 

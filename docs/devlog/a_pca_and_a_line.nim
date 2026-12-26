@@ -1,8 +1,8 @@
-## devlog: 26 Dec 2026 08:10 build.26 | A PCA and a line | Two of the most used models of scikit-learn, written with nimarray: one turns thirteen measurements of a wine into two, the other draws a line through 442 people. And scikit-learn's own tests now all pass on our arrays.
+## devlog: 26 Dec 2026 08:10 build.26 | A PCA and a line | Two of the most used models of scikit-learn, written with narry: one turns thirteen measurements of a wine into two, the other draws a line through 442 people. And scikit-learn's own tests now all pass on our arrays.
 ## kind: build
 import std/[strutils, strformat, json, math]
 import nimib, tabelline, tabelline/nimib
-import nimarray
+import narry
 import ../blocks
 import ../../examples/scikit_learn/[linear_regression, pca]
 import data/a_pca_and_a_line/[tables, pictures]
@@ -47,12 +47,12 @@ let stopped = testsBefore["sklearn"]["plain"]["failed"].getInt
 doAssert before + stopped == nowPass and nowFail == 0 and tests["oneError"]["failed"].getInt == 2
 
 nbText: &"""
-This phase built linear algebra into nimarray: ways to take a table of numbers apart and put it together again. The question of this step is whether somebody can *use* it. So we wrote two models of [scikit-learn](https://scikit-learn.org/), the library most people do machine learning with in Python, as a user of nimarray would write them.
+This phase built linear algebra into narry: ways to take a table of numbers apart and put it together again. The question of this step is whether somebody can *use* it. So we wrote two models of [scikit-learn](https://scikit-learn.org/), the library most people do machine learning with in Python, as a user of narry would write them.
 
 - **A PCA** (principal component analysis) looks at rows with many numbers and finds the few directions that tell the rows apart best. Below, 178 wines with 13 measurements each become 178 points on a page, and the three growers who made them can be seen.
 - **A linear regression** draws the straight line that misses a cloud of points least. Below, it goes through 442 people with diabetes.
 - **Both give scikit-learn's answers**, on Nim 2, on Nimony and in JavaScript.
-- **scikit-learn's own tests now all pass on nimarray.** In [nimarray for Python](../nimarray-for-python/) we ran the {nowPass} of its tests that accept another library's arrays. {stopped} stopped, each at a piece of linear algebra we did not have. Now all {nowPass} pass.
+- **scikit-learn's own tests now all pass on narry.** In [narry for Python](../nimarray-for-python/) we ran the {nowPass} of its tests that accept another library's arrays. {stopped} stopped, each at a piece of linear algebra we did not have. Now all {nowPass} pass.
 
 ## Thirteen numbers for a wine
 
@@ -132,11 +132,11 @@ The wines on the right have more flavanoids and more phenols, two families of su
 
 ## How a PCA is written
 
-The middle of the cloud is taken out, and then the directions are read off a decomposition. nimarray has two that will do. The *singular value decomposition*, `svd`, takes the table itself apart. `eigh` takes apart a much smaller table, of how each column goes together with each other column. The second is faster when there are many rows, and can lose half of the digits. scikit-learn takes it when there are ten times more rows than columns, and so do we:
+The middle of the cloud is taken out, and then the directions are read off a decomposition. narry has two that will do. The *singular value decomposition*, `svd`, takes the table itself apart. `eigh` takes apart a much smaller table, of how each column goes together with each other column. The second is faster when there are many rows, and can lose half of the digits. scikit-learn takes it when there are ten times more rows than columns, and so do we:
 
 {codeOf("examples/scikit_learn/pca.nim", "fit")}
 
-One line is there for the comparison. A direction and its opposite are the same direction: the picture could be mirrored, and be as right. Which of the two a decomposition gives [depends on the machine](../when-two-decompositions-are-the-same/), and nimarray leaves it as it falls. scikit-learn decides afterwards, so that the largest part is positive, and `pointed` does the same:
+One line is there for the comparison. A direction and its opposite are the same direction: the picture could be mirrored, and be as right. Which of the two a decomposition gives [depends on the machine](../when-two-decompositions-are-the-same/), and narry leaves it as it falls. scikit-learn decides afterwards, so that the largest part is positive, and `pointed` does the same:
 
 {codeOf("examples/scikit_learn/pca.nim", "pointed")}
 
@@ -200,7 +200,7 @@ The tests ask harder questions. 22 small tables (few rows, many columns, columns
 nbText: """
 ## How fast
 
-The time of one fit beside scikit-learn's, both on one processor core. Below 1 nimarray is faster:
+The time of one fit beside scikit-learn's, both on one processor core. Below 1 narry is faster:
 """
 
 type SpeedRow = object
@@ -218,7 +218,7 @@ proc ratio(model, table: string): float =
 doAssert ratio("PCA", "178 × 13") < 0.2 and ratio("line", "10,000 × 20") > 3.0
 let speedTable = tabella(speeds):
   colsHide ["ours", "theirs", "js"]
-  colsLabel {"table": "rows × columns", "times": "nimarray over scikit-learn"}
+  colsLabel {"table": "rows × columns", "times": "narry over scikit-learn"}
   fmtNumber "times", decimals = 1
   optCssTheme()
 nbTable speedTable
@@ -226,17 +226,17 @@ nbTable speedTable
 nbFold "The times, in milliseconds":
   let allTimes = tabella(speeds):
     colsHide "times"
-    colsLabel {"table": "table", "ours": "nimarray", "theirs": "scikit-learn", "js": "nimarray, JavaScript"}
+    colsLabel {"table": "table", "ours": "narry", "theirs": "scikit-learn", "js": "narry, JavaScript"}
     fmtNumber ["ours", "theirs", "js"], decimals = 2
     optCssTheme()
   nbTable allTimes
 
 nbText: &"""
-On small tables scikit-learn spends most of its time on checks and on Python, and nimarray has neither. On larger ones the decomposition decides, and LAPACK, the library under scikit-learn, is faster than our `svd`: by about four times for the line through 10,000 rows. Part of that has a known remedy, since a tall table can be reduced to a small one first. It is in the [roadmap](../../roadmap/), in the step on faster linear algebra.
+On small tables scikit-learn spends most of its time on checks and on Python, and narry has neither. On larger ones the decomposition decides, and LAPACK, the library under scikit-learn, is faster than our `svd`: by about four times for the line through 10,000 rows. Part of that has a known remedy, since a tall table can be reduced to a small one first. It is in the [roadmap](../../roadmap/), in the step on faster linear algebra.
 
 ## scikit-learn's own tests, again
 
-A good part of scikit-learn can work on arrays that are not NumPy's, if their library has the functions of the [Array API standard](https://data-apis.org/array-api/latest/). It has tests for that, and *nimarray for Python* ran them on our arrays, through a small Python package around the library. Then: {before} passed and {stopped} stopped, all at a missing name such as `svd`, `diagonal` or `eigh`. All those names exist now. We gave them to the package and ran the same tests:
+A good part of scikit-learn can work on arrays that are not NumPy's, if their library has the functions of the [Array API standard](https://data-apis.org/array-api/latest/). It has tests for that, and *narry for Python* ran them on our arrays, through a small Python package around the library. Then: {before} passed and {stopped} stopped, all at a missing name such as `svd`, `diagonal` or `eigh`. All those names exist now. We gave them to the package and ran the same tests:
 
 | | passed | failed |
 |---|---:|---:|
@@ -244,7 +244,7 @@ A good part of scikit-learn can work on arrays that are not NumPy's, if their li
 | **with it** | {tests["oneError"]["passed"].getInt} | {tests["oneError"]["failed"].getInt} |
 | **and with an error of its own for a table without an inverse** | {nowPass} | {nowFail} |
 
-The two that failed at first are worth a look. A Ridge regression solves a system of equations. When the system has no single answer, scikit-learn catches the error and goes another way, through the `svd`. To catch it, it must know *that* error from any other, and Python's libraries give it a name, `LinAlgError`. nimarray has one kind of error, `ArrayError`, with a sentence that says what happened. That is good to read, and a program cannot act on it without reading the sentence. The package of this post does just that: it looks for the words "has no inverse", which would break on the day somebody rewords them.
+The two that failed at first are worth a look. A Ridge regression solves a system of equations. When the system has no single answer, scikit-learn catches the error and goes another way, through the `svd`. To catch it, it must know *that* error from any other, and Python's libraries give it a name, `LinAlgError`. narry has one kind of error, `ArrayError`, with a sentence that says what happened. That is good to read, and a program cannot act on it without reading the sentence. The package of this post does just that: it looks for the words "has no inverse", which would break on the day somebody rewords them.
 
 {tests["named"]["skipped"].getInt} more tests are skipped, as they were before.
 """
@@ -259,7 +259,7 @@ nbText: """
 - **PCA**: scikit-learn can also find the first directions of a very large table by a random sample (`randomized`) or one after the other (`arpack`), and can choose the number of directions itself (`"mle"`). Ours always does the whole decomposition, so on a very large table it does more work for the same answer.
 - **Linear regression**: weights for the rows, coefficients that must be positive, and sparse tables.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `examples/scikit_learn/` has two more models, `pca.nim` and `linear_regression.nim`, tested on every backend.
 - The linear algebra holds up in use. Nothing was missing from the library for these two models, and nothing in it had to be changed.
@@ -269,7 +269,7 @@ nbText: """
 ## Sources
 
 - scikit-learn 1.10.0: `PCA`, `LinearRegression`, `svd_flip` and the tests of its array API support, read and run; the wine and diabetes tables come with it.
-- [nimarray for Python](../nimarray-for-python/), for the package and the first run of the tests; [A triangle, and the answer that misses least](../a-triangle-and-a-least-squares/), for `lstsq`.
+- [narry for Python](../nimarray-for-python/), for the package and the first run of the tests; [A triangle, and the answer that misses least](../a-triangle-and-a-least-squares/), for `lstsq`.
 """
 
 nbSave

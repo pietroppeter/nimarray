@@ -1,6 +1,6 @@
 #!/bin/bash
 # Everything the post measures but the columns (columns.sh), in about half an hour on a machine that does nothing else:
-#   bash measure.sh BEFORE OUT        BEFORE: a checkout of nimarray before the step (commit 5f0b6f4's parent on main)
+#   bash measure.sh BEFORE OUT        BEFORE: a checkout of narry before the step (commit 5f0b6f4's parent on main)
 # Writes OUT/measured.json (the thin products, before and after, with gcc, with clang and in JavaScript, beside NumPy),
 # OUT/fit_before.json and OUT/fit_after.json (a fit of scikit-learn's, with the scripts of the post What a backend brings)
 # and says whether every bit of the answers stayed (bits.nim). Needs nim, gcc, clang, node and uv.
@@ -17,8 +17,8 @@ for when in before after; do
   build js "$src" thin_${when}.js -d:nodejs thin & build c "$src" bits_$when "" bits & wait
   nim c --mm:arc -d:useMalloc -d:noSignalHandler -d:release --app:lib --hints:off --warnings:off --path:"$src/src" \
     --nimcache:"$out/cache/lib_$when" -o:"$out/lib_$when.so" capi.nim
-  p="$out/package_$when/nimarray"; mkdir -p "$p"
-  cp "$root"/docs/devlog/data/nimarray_for_python/python/src/nimarray/{__init__,_ctypes_door}.py "$p"; cp "$out/lib_$when.so" "$p/libnimarray.so"
+  p="$out/package_$when/narry"; mkdir -p "$p"
+  cp "$root"/docs/devlog/data/nimarray_for_python/python/src/narry/{__init__,_ctypes_door}.py "$p"; cp "$out/lib_$when.so" "$p/libnarry.so"
 done
 ./bits_before > bits_before.txt; ./bits_after > bits_after.txt
 cmp bits_before.txt bits_after.txt
@@ -61,13 +61,13 @@ for when in ("before", "after"):
     thin = [json.load(open(f"thin_{when}_{p}.json")) for p in (1, 2)]
     best = runs[0]
     for fit, other in zip(best["fits"], runs[1]["fits"]):
-        for name in ("numpy_compiled_ms", "numpy_same_path_ms", "nimarray_ms"):
+        for name in ("numpy_compiled_ms", "numpy_same_path_ms", "narry_ms"):
             fit[name] = min(fit[name], other[name])
         again = {e["name"]: e["ms"] for e in other["inside"]}
         for e in fit["inside"]:
             e["ms"] = min(e["ms"], again.get(e["name"], e["ms"]))
-    best["about"] = "LogisticRegression of scikit-learn on nimarray and on NumPy, one thread: the best of two runs of same_path.py."
-    best["products"] = [{"name": a["name"], "numpy_ms": min(a["numpy_ms"], b["numpy_ms"]), "nimarray_ms": min(a["nimarray_ms"], b["nimarray_ms"])}
+    best["about"] = "LogisticRegression of scikit-learn on narry and on NumPy, one thread: the best of two runs of same_path.py."
+    best["products"] = [{"name": a["name"], "numpy_ms": min(a["numpy_ms"], b["numpy_ms"]), "narry_ms": min(a["narry_ms"], b["narry_ms"])}
                         for a, b in zip(thin[0]["products"], thin[1]["products"])]
     json.dump(best, open(f"fit_{when}.json", "w"), indent=1)
 PY

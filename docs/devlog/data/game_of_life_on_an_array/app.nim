@@ -1,10 +1,10 @@
 ## The board of the post *Game of Life on an array* that plays in the page, compiled with
-## `nim js` when the page is built. It is nimarray in the browser: the board is a real
+## `nim js` when the page is built. It is narry in the browser: the board is a real
 ## `Array` of bytes on the CPU backend, a generation is `step` or `stepRound` of life.nim,
 ## exactly as the post shows them, and the picture is the library's `draw`.
 import std/[dom, strutils]
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 import life
 
 const

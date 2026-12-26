@@ -1,6 +1,6 @@
 ## The Game of Life as a programmer writes it without an array library: a seq of rows and
 ## two loops over the cells. The referee of check.nim, and the loop that measure.sh times
-## beside nimarray. A board has the same border of dead cells as in life.nim.
+## beside narry. A board has the same border of dead cells as in life.nim.
 
 type Grid* = seq[seq[int]]
 

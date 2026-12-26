@@ -2,7 +2,7 @@
 ## between the two colours `--photo-dark` and `--photo-light` of docs/theme.nim, so that light
 ## is light in both modes of the page. Runs of equal pixels become one piece of a path.
 import std/strutils
-import nimarray
+import narry
 
 const
   shades = 24

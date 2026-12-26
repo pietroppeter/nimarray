@@ -1,7 +1,7 @@
-## The healing of the post *Heal a picture*, written with nimarray and without a loop over
+## The healing of the post *Heal a picture*, written with narry and without a loop over
 ## pixels. A picture is an array of floats, and a missing pixel is a NaN. The same file runs on
 ## Nim, with `nim js` and on Nimony, and it is the code of the picture that heals in the page.
-import nimarray
+import narry
 
 proc around*(a: Array): Array {.raises: ArrayError.} =
   ## For every item, the sum of the four beside it: above, below, left and right. Past the

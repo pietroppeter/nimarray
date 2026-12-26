@@ -3,7 +3,7 @@
 ## a time on 120,000 numbers. Prints one line of JSON, nanoseconds a point or an item, the fastest of
 ## five rounds of at least 20 ms. Run by measure.sh, on C and in a browser.
 import std/monotimes, std/times
-import nimarray
+import narry
 import ../what_does_a_plus_b_times_c_cost/timing except nsEach
 import ../a_mandelbrot_set_broadcast/mandelbrot as before
 import mandelbrot

@@ -1,11 +1,11 @@
-# What a part of nimarray brings with it when it is imported alone, and the drawing cut free of the arrays:
+# What a part of narry brings with it when it is imported alone, and the drawing cut free of the arrays:
 #   python parts.py FOLDER > ../parts.json
-# Reads the import lines of src/nimarray, and writes in FOLDER a copy of the drawing that knows no Array,
+# Reads the import lines of src/narry, and writes in FOLDER a copy of the drawing that knows no Array,
 # with a program that uses it (part.nim, compiled with --path:FOLDER).
 import json, os, re, shutil, sys
 from pathlib import Path
 
-src = Path(__file__).resolve().parents[5] / "src/nimarray"
+src = Path(__file__).resolve().parents[5] / "src/narry"
 lines = lambda files: sum(len((src / f).read_text().splitlines()) for f in files)
 
 
@@ -35,12 +35,12 @@ for line in (src / "draw.nim").read_text().replace("shapes, backend", "shapes").
     if not skip: kept.append(line)
 folder = Path(sys.argv[1]); files = needs("shapes.nim", set())
 for f in files:
-    (folder / "nimarray" / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(src / f, folder / "nimarray" / f)
-(folder / "nimarray/draw.nim").write_text("\n".join(kept) + "\n")
-(folder / "part.nim").write_text("""import nimarray/[draw, values]
+    (folder / "narry" / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(src / f, folder / "narry" / f)
+(folder / "narry/draw.nim").write_text("\n".join(kept) + "\n")
+(folder / "part.nim").write_text("""import narry/[draw, values]
 echo drawText(Strided(memory: valuesOf(@[1, 2, 3, 4, 5, 6]), shape: @[2, 3], strides: @[3, 1], viewed: true))
 """)
-json.dump({"about": "What each part of nimarray brings with it, counted from its import lines by checks/parts.py. `cut` is the drawing without the procedures that take an Array.",
+json.dump({"about": "What each part of narry brings with it, counted from its import lines by checks/parts.py. `cut` is the drawing without the procedures that take an Array.",
            "all": {"files": len(every), "lines": lines(every)}, "parts": rows,
            "cut": {"files": len(files) + 1, "lines": lines(files) + len(kept),
                    "left_out": lines(["draw.nim"]) - len(kept)}}, sys.stdout, indent=1)

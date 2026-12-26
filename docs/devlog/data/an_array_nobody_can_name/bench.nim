@@ -1,9 +1,9 @@
 ## Times the library itself: `a + b * c`, `a += b`, twelve operations in a chain, and what is
 ## around them, before and after the step. Prints one line of JSON, nanoseconds an item.
 import timing        # the clock of the post *How array loops get fast*
-import nimarray
+import narry
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc numbers(n: int; first: float; d: DType): Array {.canFail.} =
   var v: seq[float] = @[]

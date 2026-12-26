@@ -4,9 +4,9 @@
 ## answer alike. The values are the referee's business (tests/test_referee.nim).
 import std/assertions
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc numbers() =
   # a number as a program types it
@@ -42,7 +42,7 @@ proc arrays() {.canFail.} =
     let (a, b) = (0.1 + 0.7'j, 1.3 - 2.9'j)
     let (one, two) = (asarray(@[a], backend = backend), asarray(@[b], backend = backend))
     assert toComplexes(one * two)[0] == a * b and toComplexes(one / two)[0] == a / b and toComplexes(exp(one))[0] == exp(a)
-    when defined(nimony) and defined(nimarrayLibrary):
+    when defined(nimony) and defined(narryLibrary):
       # the library was built by Nim 2, with C's `hypot`; the number alone gets Nimony's own (the page Nim 2 and Nimony)
       assert abs(toFloats(abs(one))[0] - abs(a)) <= 1e-15
     else:
@@ -112,7 +112,7 @@ proc strides() {.canFail.} =
   assert strides(conj(z.T)) == @[1, 3]          # a new array keeps its argument's order
 
 numbers()
-when defined(nimarrayStop):
+when defined(narryStop):
   arrays()
   refused()
   places()

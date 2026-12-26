@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes the timings of the post *Every loop over plain rows* and writes measured.json: bench.nim on
-# nimarray at the commit below, the last one before the step, and on the src/ of this checkout, on C,
+# narry at the commit below, the last one before the step, and on the src/ of this checkout, on C,
 # on Nimony and on JavaScript (Node); the small arrays once more on C with -d:lto; numpy_bench.py with
 # uv; and left.nim, plain loops that say what a change left out would have given.
 # Built side by side, timed one after the other, about eight minutes, most of them the old JavaScript.

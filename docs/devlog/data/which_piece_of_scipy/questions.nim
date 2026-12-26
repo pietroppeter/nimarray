@@ -1,7 +1,7 @@
 ## The questions put to the candidates: what check.nim compares with SciPy, bench.nim times and the post shows.
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc cubic*(x: Array; args: seq[Array]): Array {.canFail.} =
   result = x * x * x - 2 * x - args[0]

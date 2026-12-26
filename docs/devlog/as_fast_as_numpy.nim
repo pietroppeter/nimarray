@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AH perf.8 | Is nimarray as fast as NumPy? | 176 operations timed beside NumPy at three sizes, and ten of them at five. On ten items nimarray is faster, on a million it is often even and often slower. Where, and why, each reason with a measurement.
+## devlog: 25 Dec 2026 AH perf.8 | Is narry as fast as NumPy? | 176 operations timed beside NumPy at three sizes, and ten of them at five. On ten items narry is faster, on a million it is often even and often slower. Where, and why, each reason with a measurement.
 ## kind: performance
 import std/[json, math, os, strformat, strutils]
 import nimib
@@ -6,7 +6,7 @@ import ../blocks, ../benchmarks
 
 nbInit
 nb.usePost()
-nb.builtWith("tools/bench/bench.nim", "The cases, in nimarray.")
+nb.builtWith("tools/bench/bench.nim", "The cases, in narry.")
 nb.builtWith("tools/bench/bench.py", "The same cases, in NumPy.")
 nb.builtWith("tools/bench/run.py", "What builds and runs them, and compares the answers.")
 nb.builtWith("docs/benchmarks.nim", "What reads a run and draws it.")
@@ -32,7 +32,7 @@ let caches = [run.data["caches"][0].getStr.kilobytes, run.data["caches"][1].getS
 let slowByInstructions = run.typical(million) / run.typical(million, beside = "numpy sse")
 
 nbNote(&"""
-- **On ten items nimarray is faster**: in {run.count(10, vFaster)} of {run.ratios(10).len} operations, and the typical one takes {short(run.typical(10))} times NumPy's time.
+- **On ten items narry is faster**: in {run.count(10, vFaster)} of {run.ratios(10).len} operations, and the typical one takes {short(run.typical(10))} times NumPy's time.
 - **On a thousand it depends**: {run.count(1000, vFaster)} faster, {run.count(1000, vEven)} even (within a factor of 1.25), {run.count(1000, vSlower)} slower.
 - **On a million, arithmetic and sums are even**, because both wait for memory. In all {run.count(million, vFaster)} are faster, {run.count(million, vEven)} even, {run.count(million, vSlower)} slower; the
   typical one takes {short(run.typical(million))} times NumPy's time.
@@ -49,8 +49,8 @@ Pietro asked whether the backend that mirrors NumPy is as fast as NumPy, and gue
 
 ## What is compared
 
-Every function of nimarray that computes, typed as a user types it, and the same line in NumPy, on the same random numbers. nimarray is an ordinary `-d:release` build, with
-Nim 2 unless a line says otherwise. NumPy is what pip installs, called from Python, on **one thread**, because nimarray has one. The two programs take turns and
+Every function of narry that computes, typed as a user types it, and the same line in NumPy, on the same random numbers. narry is an ordinary `-d:release` build, with
+Nim 2 unless a line says otherwise. NumPy is what pip installs, called from Python, on **one thread**, because narry has one. The two programs take turns and
 the fastest round of each counts. The [page](../../benchmark/#how-it-is-measured) has the details.
 
 """
@@ -70,7 +70,7 @@ Pietro asked for the last one and for 10,000. They take long, so ten typical ope
 
 ## The picture
 
-Each tile is an operation. On the left nimarray is faster, in the middle the two are even, on the right NumPy is faster.
+Each tile is an operation. On the left narry is faster, in the middle the two are even, on the right NumPy is faster.
 """
 for n in threeSizes:
   nbSvg(tiles(run, n), &"**{items(n)} items**: {run.count(n, vFaster)} faster, {run.count(n, vEven)} even, {run.count(n, vSlower)} slower.")
@@ -82,7 +82,7 @@ colour says faster, even or slower, so a column at the edge of "even" can hold t
 nbText: """
 The same, for ten operations at five sizes. The lines are nanoseconds an item.
 """
-nbSvg(curves(run), "nimarray in blue, NumPy in purple; both axes are logarithmic. Where the lines cross, one overtakes the other.")
+nbSvg(curves(run), "narry in blue, NumPy in purple; both axes are logarithmic. Where the lines cross, one overtakes the other.")
 nbHowMade: """
 Every panel covers three and a half powers of ten, from a little below its fastest time, so that a distance between two lines means the same in all of them.
 """ & codeOf("docs/benchmarks.nim", "curves")
@@ -94,20 +94,20 @@ because both wait for memory. `exp(a)` starts the same way and then the lines pa
 ## Small arrays: the price of a call
 
 `a + b` on ten numbers takes {short(run.ns("nim", "elementwise", "a + b", 10) * 10)} ns here and {short(run.ns("numpy", "elementwise", "a + b", 10) * 10)} in NumPy. Neither is the time to add ten numbers. NumPy is
-called from Python, which has to find the method, and NumPy to look at the types; nimarray is called from a compiled program, and most of its time goes to
+called from Python, which has to find the method, and NumPy to look at the types; narry is called from a compiled program, and most of its time goes to
 [asking for memory](../the-price-of-a-small-array/). So this compares a Nim user with a Python user, not two loops.
 
-The exceptions are operations nimarray builds out of several others. `a[m]`, `a[x]` and `countNonzero(m)` take {r("picking", "a[m]", 10)}, {r("picking", "a[x]", 10)} and {r("reductions", "countNonzero(m)", 10)} times NumPy's time.
+The exceptions are operations narry builds out of several others. `a[m]`, `a[x]` and `countNonzero(m)` take {r("picking", "a[m]", 10)}, {r("picking", "a[x]", 10)} and {r("reductions", "countNonzero(m)", 10)} times NumPy's time.
 Each step makes an array, and on ten items an array costs more than its numbers.
 
-## Where nimarray is faster on large arrays
+## Where narry is faster on large arrays
 
 **Tables with short rows.** `sum(t, axis = 1)` on rows of ten is {gain("reductions", "sum(t, axis = 1)")} times faster, `max(t, axis = 0)` {gain("reductions", "max(t, axis = 0)")} times. In NumPy a row of ten
 costs {short(tried("masks numpy", "rows of 10"))} ns an item to sum and a row of a thousand {short(tried("masks numpy", "rows of 1000"))}: it starts its loop again for each row, and a short row does not pay for the start. This is why
 *standardise* and *distances*, two of the whole formulas, are {gain("formulas", "standardise")} and {gain("formulas", "distances")} times faster.
 
 **Picking with a mask.** `a[m]` is {gain("picking", "a[m]")} times faster. A processor guesses which way each test will go and works ahead; a wrong guess costs it the work. With a mask that has no pattern NumPy
-takes {short(tried("masks numpy", "no pattern"))} ns an item, with one that repeats {short(tried("masks numpy", "a pattern"))}. nimarray takes {short(tried("masks nimarray", "no pattern"))} and {short(tried("masks nimarray", "a pattern"))}: its loop has [no test to guess](../every-loop-over-plain-rows/).
+takes {short(tried("masks numpy", "no pattern"))} ns an item, with one that repeats {short(tried("masks numpy", "a pattern"))}. narry takes {short(tried("masks narry", "no pattern"))} and {short(tried("masks narry", "a pattern"))}: its loop has [no test to guess](../every-loop-over-plain-rows/).
 
 **Running sums.** `cumulativeSum(a)` is {gain("reductions", "cumulativeSum(a)")} times faster. We did not look for the reason.
 
@@ -116,7 +116,7 @@ takes {short(tried("masks numpy", "no pattern"))} ns an item, with one that repe
 ### Vector instructions
 
 A processor can compute several numbers with one instruction. Those that every 64-bit processor has take two `float64` at a time, newer ones four, the newest eight. NumPy
-has many loops written several times, and picks the widest when it starts. nimarray is compiled once, for any processor.
+has many loops written several times, and picks the widest when it starts. narry is compiled once, for any processor.
 
 NumPy can be told to leave the newer ones out. That splits the difference in two:
 
@@ -138,12 +138,12 @@ The product needs one more word. With all its {run.data["cores"].getInt} threads
 others: the run an hour earlier gave {short(first.ratio("product", "matmul(s, r)", 400, beside = "numpy threads"))} and {short(first.ratio("product", "matmul(s, r)", 400))}. The post
 [Every loop over plain rows](../every-loop-over-plain-rows/) gave a larger number without saying that NumPy had used every core.
 
-Building nimarray for a newer processor is not the answer by itself. We tried it (vectors of four): `floor(s)` goes from {short(tried("in a row", "floor(s)"))} to {short(tried("new processor", "floor(s)"))} ns, because the old instructions have none that rounds down, and `exp(s)` stays at
+Building narry for a newer processor is not the answer by itself. We tried it (vectors of four): `floor(s)` goes from {short(tried("in a row", "floor(s)"))} to {short(tried("new processor", "floor(s)"))} ns, because the old instructions have none that rounds down, and `exp(s)` stays at
 {short(tried("new processor", "exp(s)"))}: a function that works on one number is not made wider by a compiler.
 
 ### A word that was missing
 
-`float32` should be faster than `float64`: twice as many fit in a vector. In nimarray on Nim 2 `f + g` takes {t("nim", "dtypes", "float32: f + g")} ns an item, about as much as with `float64`, and NumPy {t("numpy", "dtypes", "float32: f + g")}. The matrix
+`float32` should be faster than `float64`: twice as many fit in a vector. In narry on Nim 2 `f + g` takes {t("nim", "dtypes", "float32: f + g")} ns an item, about as much as with `float64`, and NumPy {t("numpy", "dtypes", "float32: f + g")}. The matrix
 product is much worse, {r("product", "float32: matmul(f, f)", 100)} times NumPy's time at side 100. On Nimony neither happens, and that was the clue.
 
 Every `float32` result is rounded by a small procedure, `single`, that lives in a module of its own, because JavaScript has to round by hand. Nim 2 turns each module into a C file, and a C compiler cannot write a procedure of
@@ -195,7 +195,7 @@ Typical time beside NumPy's, at 10, 1,000 and a million items:
 **Nimony** is ahead on small arrays, where the call counts, and about the same on large ones. An exception is `a // b`, where on a thousand items it takes {t("nimony", "elementwise", "a // b", 1000)} ns an item and Nim 2 {t("nim", "elementwise", "a // b", 1000)}; `a % b` is alike, and we do not know why. **JavaScript** keeps up with NumPy on ten items. On a million it is far behind, most of all with whole numbers of 64 bits: `i + j` takes
 {short(run.ratio("dtypes", "int64: i + j", million, "js"))} times NumPy's time and `a + b` {short(run.ratio("elementwise", "a + b", million, "js"))}. JavaScript has no such whole number among its fast ones.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **The page [Benchmark](../../benchmark/) is kept up to date**, and every significant update comes with a post of this new kind, *performance*. Seven older posts have moved to it.
 - **A step on the roadmap**, *The slow loops that need nothing borrowed*, has what this post found: first the missing `inline` and the loop for items in a row, both tried here, then `repeat`, `all`, `round`, `arange`, `nonzero`.

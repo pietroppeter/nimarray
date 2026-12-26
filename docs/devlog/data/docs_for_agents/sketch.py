@@ -7,7 +7,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.normpath(os.path.join(here, "..", "..", "..", ".."))
 api = json.load(open(sys.argv[1]))
-site = "https://pietroppeter.github.io/nimarray/"
+site = "https://pietroppeter.github.io/narry/"
 
 def first_sentence(doc):
     para = doc.split("\n\n")[0].replace("\n", " ").strip()
@@ -28,10 +28,10 @@ for mod in api:
         sigs = "\n".join(s["signatures"])
         body.append(f"\n## {s['name']}\n\n```nim\n{sigs}\n```\n\n{s['doc'].strip()}\n")
     modules[mod["name"]] = len("".join(body)) - start
-api_md = "# nimarray: reference\n\nEvery exported name. An index first, one line per name; then each name with its signatures, its doc comment and an example with what it prints.\n" + "\n".join(index) + "\n" + "".join(body)
+api_md = "# narry: reference\n\nEvery exported name. An index first, one line per name; then each name with its signatures, its doc comment and an example with what it prints.\n" + "\n".join(index) + "\n" + "".join(body)
 index_md = "\n".join(index)
-fn = [m for m in api if m["name"] == "nimarray/functions"][0]
-excerpt = "# nimarray: reference (an excerpt of the sketch: three names of nimarray/functions)\n" + "".join(
+fn = [m for m in api if m["name"] == "narry/functions"][0]
+excerpt = "# narry: reference (an excerpt of the sketch: three names of narry/functions)\n" + "".join(
     f"\n## {s['name']}\n\n```nim\n" + "\n".join(s["signatures"]) + f"\n```\n\n{s['doc'].strip()}\n"
     for s in fn["symbols"] if s["name"] in ("add", "sum", "matmul"))
 open(os.path.join(here, "api-excerpt.md"), "w").write(excerpt)
@@ -47,7 +47,7 @@ for f in sorted(os.listdir(os.path.join(repo, "docs", "devlog"))):
     posts.append((stamp, kind, title, lede, f[:-4].replace("_", "-")))
 pin = dict(l.split("=", 1) for l in open(os.path.join(repo, "reference", "PIN")).read().splitlines()
            if "=" in l and not l.startswith("#"))
-llms = f"""# nimarray
+llms = f"""# narry
 
 > An array for Nim: one array type whose element type and backend are values, the functions of
 > the Python Array API standard, and a reference implementation on a CPU. One source for Nim 2.4
@@ -56,16 +56,16 @@ llms = f"""# nimarray
 Base URL: {site}
 
 Names are the standard's in camelCase (`unique_values` is `uniqueValues`). NumPy says the values:
-where nimarray and NumPy disagree, nimarray is wrong. Brackets follow Nim (`a[1..2]` includes
+where narry and NumPy disagree, narry is wrong. Brackets follow Nim (`a[1..2]` includes
 both ends, `^1` is the last, `_` is a whole axis).
 
 ## Use it
 
-Start here to write a program with nimarray.
+Start here to write a program with narry.
 
 - [Reference, Markdown](api.md): every exported name with its signatures, its doc comment and an example with what it prints; an index of one line per name at the top
 - [Reference, JSON](api.json): the same as data
-- [Coverage map, JSON](data/coverage.json): every function of the standard and whether nimarray has it
+- [Coverage map, JSON](data/coverage.json): every function of the standard and whether narry has it
 
 ## How it is designed
 
@@ -80,7 +80,7 @@ Each step, explained, with the code and the reasons.
 """
 for stamp, kind, title, lede, slug in posts:
     llms += f"- [{title}](devlog/{slug}/index.md): {kind}. {lede}\n"
-llms += "\n## Build it\n\n- [For agents building nimarray](https://raw.githubusercontent.com/pietroppeter/nimarray/main/AGENTS.md): the working rules of the repository\n"
+llms += "\n## Build it\n\n- [For agents building narry](https://raw.githubusercontent.com/pietroppeter/narry/main/AGENTS.md): the working rules of the repository\n"
 open(os.path.join(here, "llms-sketch.txt"), "w").write(llms)
 
 sizes = {

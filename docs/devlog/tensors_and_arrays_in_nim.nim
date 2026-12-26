@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 D research.3 | Tensors and arrays in Nim: the state of things, and the people | Eleven years of arrays in Nim, read from their own source and history: what exists, who made it, which arguments were already had, and what nimarray takes from each.
+## devlog: 23 Dec 2026 D research.3 | Tensors and arrays in Nim: the state of things, and the people | Eleven years of arrays in Nim, read from their own source and history: what exists, who made it, which arguments were already had, and what narry takes from each.
 ## kind: research
 import std/[strutils, strformat, json, os, algorithm, sequtils]
 import nimib
@@ -61,7 +61,7 @@ byPerson.sort(Descending)
 let topThreeShare = (byPerson[0][0] + byPerson[1][0] + byPerson[2][0]) * 100 div allCommits
 
 nbText: &"""
-nimarray wants to be one array interface for Nim, with a reference implementation. Nim has had
+narry wants to be one array interface for Nim, with a reference implementation. Nim has had
 arrays for {2026 - parseInt(first)} years, so before writing a line the question is: what is
 already there, who made it, and what did they learn? This post reads {repos.len} repositories
 from their own source and history, and the Nim forum where their authors explained themselves.
@@ -82,12 +82,12 @@ from their own source and history, and the Nim forum where their authors explain
   opens with what Arraymancer taught him, and the first lesson is about the `T` in `Tensor[T]`.
 - **Nobody has separated the interface from the implementation.** Every library has its own
   concrete type. It was tried once, in 2023: [Platonic]({gh(platonic)}), {platonic.n("nimLines")}
-  lines of concepts written in a week, never used. That is the gap nimarray is for.
+  lines of concepts written in a week, never used. That is the gap narry is for.
 - **Four arguments were already had**, in public, by the people who had to live with the answer:
   sizes in the type, copy or share on assignment, broadcasting in `+` or in its own operator, and
-  the element type in the type. nimarray can start from their conclusions.
+  the element type in the type. narry can start from their conclusions.
 - **Nothing here runs on Nimony or in a browser yet.** We tried Arraymancer and manu, the one
-  library in pure Nim, on nimarray's three targets: both work on Nim 2, neither compiles to
+  library in pure Nim, on narry's three targets: both work on Nim 2, neither compiles to
   JavaScript, neither compiles on Nimony at our pin.
 - **It is a handful of people.** Three of them made {topThreeShare}% of the
   {thousands(allCommits)} commits of these repositories. When one of them is busy, a library
@@ -95,8 +95,8 @@ from their own source and history, and the Nim forum where their authors explain
 """
 
 nbNote("""
-nimarray stands on this work. It follows the Array API standard so that code written for one
-array can run on another; Arraymancer is the array Nim has, and the first one nimarray should
+narry stands on this work. It follows the Array API standard so that code written for one
+array can run on another; Arraymancer is the array Nim has, and the first one narry should
 be able to hand its data to. Nothing below is a ranking.
 """, nkInfo, "How to read this post")
 
@@ -320,7 +320,7 @@ the code.
 
 ## Four arguments that were already had
 
-Each of these is a choice nimarray must make too. Each was made in Nim, changed, and explained.
+Each of these is a choice narry must make too. Each was made in Nim, changed, and explained.
 
 ### Should the size be in the type?
 
@@ -410,7 +410,7 @@ and the type of the array does not change with it.
 
 ## Tried here: three targets
 
-nimarray compiles one source on Nim 2, on Nimony, and to JavaScript. Where do today's libraries
+narry compiles one source on Nim 2, on Nimony, and to JavaScript. Where do today's libraries
 stand? We tried the two that had a chance: Arraymancer, and manu, which is pure Nim. Nim
 {experiments["nim"].getStr}, Nimony {experiments["nimony"].getStr} at our pin.
 """
@@ -442,7 +442,7 @@ not there.
 
 nbNote("""
 None of this is a fault. None of these libraries was written for Nimony or for a browser, and
-Nimony changes week by week. It says where nimarray is alone for now: an array that compiles on
+Nimony changes week by week. It says where narry is alone for now: an array that compiles on
 Nimony and to JavaScript does not exist yet in what we read.
 """, nkNim, "What the table says, and what it does not")
 
@@ -513,7 +513,7 @@ nbText: &"""
 In May 2023 Jaremy Creechley published [Platonic]({gh(platonic)}): "a repo for developing a set
 of Concepts for core math types like Matrices, Vectors, and Tensors. Ideally if it works well
 something like this could be added to SciNim for a common interface"
-([forum](https://forum.nim-lang.org/t/10223)). It is the idea of nimarray, three years early.
+([forum](https://forum.nim-lang.org/t/10223)). It is the idea of narry, three years early.
 The repository has {platonic.n("commits")} commits, all between {platonic["first"].getStr} and
 {platonic["last"].getStr}, and its README says "it's currently more of a proposal and is not
 used anywhere".
@@ -536,25 +536,25 @@ Three things, as far as we could check.
   rewriting the parts that make it pleasant.
 - **Nimony checks more.** Andreas Rumpf in October 2026: Nimony "caught up with borrow checking,
   has static array index checking" ([forum](https://forum.nim-lang.org/t/14222)). It also checks
-  a generic when it is declared, which is why nimarray spells out its concepts
+  a generic when it is declared, which is why narry spells out its concepts
   ([Nim 2 and Nimony](../../two-compilers/)). The old wish for sizes checked by the compiler may
   get a better answer there than `static[int]` gave in 2015. We did not try it.
 - **One source for both is new for arrays, but not new.** Pietro's
-  [yammy](https://github.com/pietroppeter/yammy) does it for a parser. nimarray is the first
+  [yammy](https://github.com/pietroppeter/yammy) does it for a parser. narry is the first
   attempt we know of to do it for numbers.
 
-## What this changes for nimarray
+## What this changes for narry
 
 1. **The interface is the contribution; say so.** Nim has a good array. It lacks a way to write
    a function once for Arraymancer's tensor, a GPU tensor and a browser's. That is
    {decision("0002")}, and this research confirms it.
 2. **Do not repeat Platonic.** An interface needs an implementation and a user from the first
    day. The roadmap already has both (the reference backend, then logistic regression). Add a
-   third proof: a second backend that nimarray did not write.
+   third proof: a second backend that narry did not write.
 3. **Hand data to Arraymancer.** A new step is on the roadmap, *A bridge to Arraymancer*
    (Pietro, 24 December 2026: it stays):
-   an Arraymancer `Tensor[T]` satisfies nimarray's concepts through a small adapter, and data
-   crosses without a copy. It makes nimarray useful to the people in this post, and it is the
+   an Arraymancer `Tensor[T]` satisfies narry's concepts through a small adapter, and data
+   crosses without a copy. It makes narry useful to the people in this post, and it is the
    second backend of point 2.
 4. **Sizes stay out of the type.** Shapes are values. Two authors tried the other way and came
    back, and the standard agrees.
@@ -563,7 +563,7 @@ Three things, as far as we could check.
    a user of both will meet it.
 6. **Plain Nim first, BLAS by choice.** The last row of the table is why {decision("0006")} has
    a plain version of every borrowed piece as the default. laser's matrix product (Apache-2.0)
-   and manu's decompositions (MIT) are the first places to look when nimarray needs a fast
+   and manu's decompositions (MIT) are the first places to look when narry needs a fast
    product or an SVD in Nim; both need a header and a `NOTICE` if ported.
 7. **Memory is the JavaScript problem.** Both libraries we tried failed on `alloc`. The
    reference backend keeps its numbers in a `seq`, and aligned buffers are a native-only piece
@@ -584,7 +584,7 @@ record, in the step *The concepts*, before any function is written: it shapes ev
 
 nbNote(&"""
 **Does `b = a` copy?** Arraymancer started with copies and moved to sharing within a year. The
-standard leaves views to each library and tells portable code not to rely on either. nimarray's
+standard leaves views to each library and tells portable code not to rely on either. narry's
 reference backend must pick one and its tests must pin it. A second record, same step.
 
 **Pietro's answer**, 24 December 2026: it shares, as a slice does; a copy is asked for by name,
@@ -601,9 +601,9 @@ Arraymancer's function names to the standard's.
 ## What was checked, and what was not
 
 - Checked: every number above comes from `git log` of a clone made on
-  {collected["collected"].getStr} ([collect.py](https://github.com/pietroppeter/nimarray/blob/main/docs/devlog/data/tensors_and_arrays_in_nim/collect.py)),
+  {collected["collected"].getStr} ([collect.py](https://github.com/pietroppeter/narry/blob/main/docs/devlog/data/tensors_and_arrays_in_nim/collect.py)),
   and the table of tries from running the compilers
-  ([experiments.sh](https://github.com/pietroppeter/nimarray/blob/main/docs/devlog/data/tensors_and_arrays_in_nim/experiments.sh)).
+  ([experiments.sh](https://github.com/pietroppeter/narry/blob/main/docs/devlog/data/tensors_and_arrays_in_nim/experiments.sh)).
   The quotes were read on the Nim forum and in the files linked.
 - People are counted by the names in the commits, merged by hand where one person uses two.
   Commits measure presence, not worth: answering questions and reviewing leave no commit.

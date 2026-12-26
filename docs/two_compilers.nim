@@ -17,16 +17,16 @@ proc program(name: string): string =
   ## A link to a program, which must hold what the two compilers answered (tools/differences.nim).
   let lines = readFile(docsDir.parentDir / programs / name & ".nim").splitLines
   doAssert lines[0].startsWith("## nim 2: ") and lines[1].startsWith("## nimony: "), name & ": no answers"
-  let link = "https://github.com/pietroppeter/nimarray/blob/main/" & programs & "/" & name & ".nim"
+  let link = "https://github.com/pietroppeter/narry/blob/main/" & programs & "/" & name & ".nim"
   &"[{name}.nim]({link})"
 
 nbInit
 nb.doc.filename = docsDir / "two-compilers" / "index.html"
-nb.usePage(section = "Nim 2 and Nimony", cadence = "kept up to date", title = "Nim 2 and Nimony · nimarray", homeHref = "../",
-           description = "What nimarray found that differs between Nim 2 and Nimony, and what it does about each.")
+nb.usePage(section = "Nim 2 and Nimony", cadence = "kept up to date", title = "Nim 2 and Nimony · narry", homeHref = "../",
+           description = "What narry found that differs between Nim 2 and Nimony, and what it does about each.")
 
 nbTitle "Nim 2 and Nimony · kept up to date", "Nim 2 and Nimony", """
-nimarray is one source for two compilers. This page keeps every difference we met between
+narry is one source for two compilers. This page keeps every difference we met between
 them, what the library does about it, and how it was checked. Both compilers move, Nimony
 every day: a finding is true for the pin in the footer, and is checked again when the pin moves.
 Most have a small program that asks both compilers, so checking them again takes a minute.
@@ -107,7 +107,7 @@ lists both requirements itself, Nim 2.4.4 refuses `M` too. So on Nim 2 a concept
 
 nbText: """
 Using `concept of` on Nimony and the spelled-out form on Nim 2, under `when defined(nimony)`,
-does compile on both. nimarray does not do it for now: it would be two definitions of each
+does compile on both. narry does not do it for now: it would be two definitions of each
 concept that must stay equal, and the spelled-out one already works on both.
 
 ## Keeping this page
@@ -116,7 +116,7 @@ concept that must stay equal, and the spelled-out one already works on both.
   how it was checked, and a program to `reference/differences/` that shows it.
 - When the pin moves, the programs are run again (decision 0081). A difference that is gone is
   removed, with its program and what the library did about it, and a line in the post of that step.
-- What we find about the compilers stays here and in the devlog: nimarray opens no issues on
+- What we find about the compilers stays here and in the devlog: narry opens no issues on
   other projects. The differences that cost us code, and could change there, are also on
   [Upstream debt](../upstream/).
 """

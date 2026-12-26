@@ -1,5 +1,5 @@
 ## The screen as SVG, for the page before its script runs and for the pictures of the post: a dash for each run of white pixels.
-import nimarray
+import narry
 import crystal, screen
 
 proc still*(f: Flake; air = false): string {.raises: ArrayError.} =

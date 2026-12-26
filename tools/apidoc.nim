@@ -1,5 +1,5 @@
 ## port-of: tools/apidoc.nim of tabelline (https://github.com/pietroppeter/tabelline, MIT, the same author)
-## The API of nimarray as data, for the reference page (docs/api.nim), for agents, and for the
+## The API of narry as data, for the reference page (docs/api.nim), for agents, and for the
 ## check that keeps it honest.
 ##
 ## `nim jsondoc` gives every exported symbol of a module: its kind, its signature as Nim prints
@@ -19,7 +19,7 @@
 ##
 ## The Reference for agents (decision 0031) is the same data as Markdown and as JSON: an index
 ## of one line per name (`index.md`, `index.json`) and a file per module
-## (`nimarray-functions.md`, `nimarray-functions.json`), so that a reader that is a program
+## (`narry-functions.md`, `narry-functions.json`), so that a reader that is a program
 ## takes each file whole in one fetch. The page docs/api.nim writes them when the site is built.
 ##
 ## Each module is compiled once by `nim jsondoc`, and the JSON is kept in nimcache/apidoc/ until
@@ -43,21 +43,21 @@ type
   ApiModule* = object
     name*, path*: string        ## path: relative to the repository root
     doc*: string                ## the module's doc comment, Markdown
-    imports*: seq[string]       ## what it imports: `std/strutils`, `pkg/nimib`, `nimarray/version`
+    imports*: seq[string]       ## what it imports: `std/strutils`, `pkg/nimib`, `narry/version`
     reexports*: seq[string]     ## the modules it exports again (`export core`), written the same way
     symbols*: seq[ApiSymbol]
 
 let root* = currentSourcePath().parentDir.parentDir
 
-const needsAPackage = ["nimarray/backends/arraymancer"]
-  ## Modules that compile only beside a package nimarray does not depend on (decision 0084): left out here, and told
+const needsAPackage = ["narry/backends/arraymancer"]
+  ## Modules that compile only beside a package narry does not depend on (decision 0084): left out here, and told
   ## by hand on the page *Backends*.
 
 proc modules*(): seq[string] =
-  ## Every module of the library: `nimarray` and what is under src/nimarray/, sorted.
-  result = @["nimarray"]
+  ## Every module of the library: `narry` and what is under src/narry/, sorted.
+  result = @["narry"]
   var rest: seq[string]
-  for f in walkDirRec(root / "src" / "nimarray"):
+  for f in walkDirRec(root / "src" / "narry"):
     if f.endsWith(".nim"):
       let module = f.relativePath(root / "src").changeFileExt("").replace('\\', '/')
       if module notin needsAPackage: rest.add module
@@ -66,7 +66,7 @@ proc modules*(): seq[string] =
 
 func importsOf(lines: seq[string], module: string): seq[string] =
   ## The modules named by the `import` and `from ... import` lines at the top level, written
-  ## in full: `import version` in nimarray/x is `nimarray/version`.
+  ## in full: `import version` in narry/x is `narry/version`.
   var stmts: seq[string]
   var i = 0
   while i < lines.len:
@@ -78,7 +78,7 @@ func importsOf(lines: seq[string], module: string): seq[string] =
         st.add " " & lines[i].strip
       stmts.add st
     inc i
-  let dir = if "/" in module: module.parentDir else: "nimarray"
+  let dir = if "/" in module: module.parentDir else: "narry"
   for st in stmts:
     var body = if st.startsWith("from "): st[5 .. ^1].split(" import ")[0] else: st[7 .. ^1]
     body = body.split(" except ")[0]
@@ -95,8 +95,8 @@ func importsOf(lines: seq[string], module: string): seq[string] =
       if it.len == 0: continue
       let full =
         if it.startsWith("std/") or it.startsWith("pkg/"): it
-        elif it == "../nimarray": "nimarray"
-        elif it.startsWith("nimarray/"): it
+        elif it == "../narry": "narry"
+        elif it.startsWith("narry/"): it
         elif "/" notin it: dir & "/" & it
         else: it
       if full notin result: result.add full
@@ -313,7 +313,7 @@ proc apiReference*(): seq[ApiModule] =
 const callable = ["proc", "func", "template", "macro", "iterator", "converter", "method"]
 
 proc runExamples*(api: seq[ApiModule]): seq[string] =
-  ## Runs every example of the API in one program (each in a `block`, after `import nimarray`)
+  ## Runs every example of the API in one program (each in a `block`, after `import narry`)
   ## and returns what is wrong: an example that does not compile, or one whose output is not
   ## its ```text fence. One compilation for all of them, so the check stays cheap.
   type Where = tuple[module, name: string, ex: ApiExample]
@@ -323,9 +323,9 @@ proc runExamples*(api: seq[ApiModule]): seq[string] =
       for ex in s.examples: all.add (m.name, s.name, ex)
   if all.len == 0: return
   const mark = "<<<apidoc example "
-  # an example of a module the entry point leaves out (nimarray/draw) starts with its own
+  # an example of a module the entry point leaves out (narry/draw) starts with its own
   # `import` line: an import cannot be in a block, so those lines go to the top, once each
-  var imports = @["import nimarray"]
+  var imports = @["import narry"]
   var body = ""
   for i, w in all:
     body.add "echo \"" & mark & $i & ">>>\"\nblock:\n"
@@ -398,8 +398,8 @@ func firstSentence*(doc: string): string =
   para.strip(leading = false, chars = {':', '.'})
 
 func fileName*(module: string): string =
-  ## The name of a module's files for agents, without the extension: `nimarray/backends/cpu`
-  ## is `nimarray-backends-cpu`.
+  ## The name of a module's files for agents, without the extension: `narry/backends/cpu`
+  ## is `narry-backends-cpu`.
   module.replace('/', '-')
 
 func moduleMarkdown*(m: ApiModule, standard: Table[string, string]): string =
@@ -407,7 +407,7 @@ func moduleMarkdown*(m: ApiModule, standard: Table[string, string]): string =
   ## section, with its signatures and its doc comment (the examples are in it). `standard`
   ## gives, for a name of the Array API standard, the section of the standard it is in.
   result = "# " & m.name & "\n\n" & m.doc.strip & "\n\n"
-  result.add "`import " & m.name & "`. Source: " & m.path & ". Part of the Reference of nimarray: [index](index.md), [llms.txt](../llms.txt).\n"
+  result.add "`import " & m.name & "`. Source: " & m.path & ". Part of the Reference of narry: [index](index.md), [llms.txt](../llms.txt).\n"
   if m.reexports.len > 0:
     result.add "\nIt also exports " & m.reexports.join(", ") & ", so importing it is enough.\n"
   if m.symbols.len == 0:
@@ -424,7 +424,7 @@ func moduleMarkdown*(m: ApiModule, standard: Table[string, string]): string =
 func indexMarkdown*(api: seq[ApiModule], intro: string): string =
   ## The index of the Reference as Markdown: every module with what it is, and one line per
   ## exported name, its kind and the first sentence of its doc comment.
-  result = "# nimarray: Reference\n\n" & intro.strip & "\n"
+  result = "# narry: Reference\n\n" & intro.strip & "\n"
   for m in api:
     result.add "\n## [" & m.name & "](" & m.name.fileName & ".md)\n\n" & m.doc.firstSentence & ".\n"
     if m.reexports.len > 0: result.add "\nIt exports " & m.reexports.join(", ") & ".\n"
@@ -456,18 +456,18 @@ proc writeAgentFiles*(api: seq[ApiModule], dir, intro: string, standard: Table[s
     result.add put(m.name.fileName & ".json", $(%m) & "\n")
 
 proc standardSections*(): Table[string, string] =
-  ## The names of the Array API standard, as nimarray writes them, and the section each is in
+  ## The names of the Array API standard, as narry writes them, and the section each is in
   ## (from docs/data/coverage.json).
   let coverage = root / "docs" / "data" / "coverage.json"
   if fileExists(coverage):
     for f in parseFile(coverage)["functions"]: result[f["nim"].getStr] = f["section"].getStr
 
 const agentIntro* = """
-Every name nimarray exports, read from the source when the site is built. This file is the
+Every name narry exports, read from the source when the site is built. This file is the
 index: each module with what it is, then one line per exported name. A module's own file has,
 for every name, its signatures, its doc comment and a small example with what it prints; the
 examples are run on every push. The same as data: [index.json](index.json), and a `.json` file
-beside each module's `.md`. A program starts from `import nimarray`, which exports what a user
+beside each module's `.md`. A program starts from `import narry`, which exports what a user
 needs; the other modules are how the library is made.
 """
 

@@ -2,10 +2,10 @@
 ## in one that does not, and the collection of formulas on NumPy's inputs. On Nim 2 and in a browser the line does
 ## nothing, and the two are the same program.
 ##
-## With -d:nimarrayCountLoops, on Nimony, it also counts the formulas that ran as one loop: without it, a plugin that
+## With -d:narryCountLoops, on Nimony, it also counts the formulas that ran as one loop: without it, a plugin that
 ## joins nothing would pass.
 import std/assertions
-import nimarray
+import narry
 import one_loop/asked
 import one_loop/plain
 import one_loop/asked_formulas
@@ -14,10 +14,10 @@ import ../reference/formulas as values
 import ../tools/referee
 when defined(nimony):
   import std/syncio
-when defined(nimony) and defined(nimarrayCountLoops) and not defined(nimarrayLibrary):
-  from nimarray/compat/onepass import joinedLoops, stepByStep
+when defined(nimony) and defined(narryCountLoops) and not defined(narryLibrary):
+  from narry/compat/onepass import joinedLoops, stepByStep
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc same(x, y: float): bool =
   ## The same bits, but for which NaN it is.
@@ -59,7 +59,7 @@ proc main() {.canFail.} =
       assert same(joined, expected)
       compared = compared + 1
   assert compared >= 55
-  when defined(nimony) and defined(nimarrayCountLoops) and not defined(nimarrayLibrary):
+  when defined(nimony) and defined(narryCountLoops) and not defined(narryLibrary):
     echo "one loop: ", joinedLoops, " formulas, step by step: ", stepByStep
     assert joinedLoops >= 50
 
