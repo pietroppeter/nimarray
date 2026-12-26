@@ -1,0 +1,13 @@
+{
+ "about": "What a GPU cost by the hour, read on each seller's own page on 26 December 2026, 04:19 UTC. Dollars, before tax, on demand.",
+ "rows": [
+  {"who": "Modal", "link": "https://modal.com/pricing", "small": "T4", "small_price": 0.54, "middle": "A10", "middle_price": 0.99, "large": "H100", "large_price": 4.29},
+  {"who": "Runpod", "link": "https://www.runpod.io/pricing", "small": "RTX A5000", "small_price": 0.27, "middle": "RTX 4090", "middle_price": 0.89, "large": "H100", "large_price": 2.89},
+  {"who": "Thunder Compute", "link": "https://www.thundercompute.com/pricing", "small": "RTX A6000", "small_price": 0.35, "middle": "A100", "middle_price": 1.09, "large": "H100", "large_price": 3.20},
+  {"who": "Hugging Face", "link": "https://huggingface.co/pricing", "small": "T4", "small_price": 0.40, "middle": "A10G", "middle_price": 1.00, "large": "", "large_price": 0},
+  {"who": "Lightning", "link": "https://lightning.ai/pricing", "small": "T4", "small_price": 0.55, "middle": "L4", "middle_price": 0.79, "large": "", "large_price": 0},
+  {"who": "OVHcloud", "link": "https://www.ovhcloud.com/en/public-cloud/prices/", "small": "Quadro RTX 5000", "small_price": 0.60, "middle": "L4", "middle_price": 1.00, "large": "H100", "large_price": 2.99},
+  {"who": "GitHub Actions", "link": "https://docs.github.com/en/billing/reference/actions-runner-pricing", "small": "T4", "small_price": 3.12, "middle": "", "middle_price": 0, "large": "", "large_price": 0}
+ ],
+ "modal_free_credits": 30
+}

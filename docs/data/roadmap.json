@@ -1107,7 +1107,18 @@
           "what": "Asked by Pietro (26 December 2026), who answered the question of the post What a backend brings: a GPU focus for this phase might make sense, and there is a lot to learn first. What a GPU is beside a processor and why arrays suit it; the kinds there are (NVIDIA's, AMD's, Intel's, Apple's inside a Mac, the ones a browser reaches) and the ways to program each (CUDA, Metal, Vulkan, OpenCL, SYCL, WebGPU); the array libraries that run on them and what Nim has; how the projects that publish GPU timings get their machines (bought, rented, lent, free notebooks), the places that rent one with their prices on the day, and what the GPU of a Mac can run. Tried where it can be: on a Mac's GPU, and in a browser.",
           "done_when": "The post ships with its sources, a table of the ways to get a GPU with prices and the date they were read, what was run and where, and a proposal for the first GPU backend of this phase with what it costs to test.",
           "owner": "Research GPUs for nimarray",
-          "status": "started"
+          "status": "done",
+          "post": "a-gpu-for-nimarray",
+          "pr": 238
+        },
+        {
+          "id": "gpu-first",
+          "kind": "build",
+          "title": "A first backend on a GPU, as small as it can be",
+          "what": "Proposed by the post A GPU for nimarray: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. The operations item by item, sums and a plain matrix product, in float32, with the kernels as text. It settles what the default float is on a backend with no float64, adds the referee's cases that float32 lacks, and times three starting points: numbers already there, numbers copied each time, and many operations with one wait. Pietro may prefer MLX, for speed on a Mac: the question is in the post, and the phase's plan takes the answer.",
+          "done_when": "The conformance test passes for what the backend says it has, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), and a post shows from which size it is faster than the CPU backend.",
+          "needs": ["gpu-research"],
+          "status": "planned"
         },
         {
           "id": "only-needed-loops",
