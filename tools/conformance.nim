@@ -10,6 +10,7 @@ when defined(nimony):
 import narry
 import narry/compat/single
 import referee
+from judge32 import computesIn32Bits
 import ../reference/values/index
 
 type
@@ -1104,10 +1105,6 @@ proc narrowed(a: var RefArray; backend: Backend): bool =
       if x > 4294967295'u64: return false
     a.dtype = "uint32"
   else: result = false
-
-proc computesIn32Bits(backend: Backend): bool = name(backend) == "gpu"
-  ## Whether the backend has functions of its own, computed with 32 bits, and adds in an order of its own: a GPU. (`half` has no 64 bits
-  ## either, and computes as the CPU backend does.)
 
 proc asked*(c: RefCase; backend: Backend; good: var bool): RefCase =
   ## The case as a backend without every dtype can be asked it. `good` is false when it cannot: the case is about a dtype the backend lacks.

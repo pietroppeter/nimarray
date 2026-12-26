@@ -1,4 +1,4 @@
-# Temporary: measures the sizes on GitHub's Mac and Linux. It is removed before the pull request is merged.
+# The workflow that ran sizes.nim on GitHub's Mac and Linux, on 26 December 2026. It was removed after the trial: GitHub ran it from .github/workflows/.
 name: GPU sizes
 on:
   push:
@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15]
+        os: [macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -22,7 +22,5 @@ jobs:
           curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-$archive.tar.xz"
           tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
           export PATH="$HOME/.local/nim/bin:$PATH"
-          cat > one.sh <<'X'
-          if sh tools/gpu.sh r --hints:off --warnings:off $1 > $1.log 2>&1; then echo "OK $1"; else echo "FAIL $1"; grep -v "/lib/" $1.log | tail -40; fi
-          X
-          ls tests/test_float32.nim tests/test_referee.nim tests/test_casting.nim tests/test_attributes.nim | xargs -P1 -n1 sh one.sh
+          sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:sizes docs/devlog/data/an_array_in_a_gpu/sizes.nim
+          echo "===== begin 1"; ./sizes; echo "===== begin 2"; ./sizes; echo "===== end"

@@ -141,7 +141,7 @@ nbText: """
 So a view costs the GPU nothing, not even a line on the list.
 
 A `Room` is a piece of the GPU's memory with one owner. When the last array that reads it goes, Nim destroys it, and the piece goes to a small store from which the next array of about that size takes it. A test does `x = x + 1.0` a thousand
-times and checks that not one new piece was asked for. In Python and JavaScript a GPU library has to work around a garbage collector that does not know how much is waiting on the other side; here the language does it.
+times and checks that not one new piece was asked for. A GPU library for JavaScript has to work around a garbage collector that does not know how much is waiting on the other side; here the language does it.
 
 ## A sum, by a crowd
 
