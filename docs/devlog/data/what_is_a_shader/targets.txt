@@ -1,0 +1,3 @@
+Nim 2.4.4, C | 33600 pixels, all the same as one at a time to 14 digits
+Nim 2.4.4, JavaScript on Node | 33600 pixels, all the same as one at a time to 14 digits
+Nimony fe50052 | 33600 pixels, all the same as one at a time to 14 digits
