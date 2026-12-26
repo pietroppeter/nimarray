@@ -1,0 +1,21 @@
+{
+  "about": "The libraries bench.mjs times, at the versions that were measured. measure.sh installs them in a scratch folder.",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@d4c/numjs": "0.17.36",
+    "@jax-js/jax": "0.1.30",
+    "@stdlib/blas": "0.4.1",
+    "@stdlib/math": "0.4.1",
+    "@stdlib/ndarray": "0.4.1",
+    "@stdlib/number": "0.4.1",
+    "@tensorflow/tfjs": "4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "mathjs": "15.3.0",
+    "ml-matrix": "6.15.1",
+    "ndarray": "1.1.1",
+    "ndarray-gemm": "1.0.0",
+    "ndarray-ops": "1.2.2",
+    "numpy-ts": "1.8.0"
+  }
+}

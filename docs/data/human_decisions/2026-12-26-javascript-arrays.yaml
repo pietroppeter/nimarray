@@ -1,0 +1,25 @@
+# Array libraries in JavaScript.
+- at: 2026-12-26 00:16
+  phase: 5
+  about: research
+  context: "nimarray runs in a browser through Nim's JavaScript backend, with a reference implementation of its own. Nobody had looked at the array libraries JavaScript already has."
+  decision: "Research how array libraries work in JavaScript."
+  kind: start
+  weight: own
+  toward: research
+- at: 2026-12-26 00:18
+  phase: 5
+  about: side quests
+  context: "The research on JavaScript's array libraries had just started."
+  decision: "As a side quest, try to wrap one of them as an alternative backend for JavaScript."
+  kind: start
+  weight: own
+  toward: play
+- at: 2026-12-26 00:21
+  phase: 5
+  about: research
+  context: "The same research, before its first findings."
+  decision: "Look also at which projects depend on each JavaScript array library."
+  kind: steer
+  weight: own
+  toward: research
