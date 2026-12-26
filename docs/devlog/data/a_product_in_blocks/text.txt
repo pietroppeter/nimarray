@@ -1,0 +1,70 @@
+@group(0) @binding(0) var<storage, read> xs: array<f32>;
+@group(0) @binding(1) var<storage, read> ys: array<f32>;
+@group(0) @binding(2) var<storage, read_write> zs: array<f32>;
+@group(0) @binding(3) var<storage, read> told: array<i32>;
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) g: vec3u, @builtin(local_invocation_index) me: u32) {
+  let group = i32(g.x) + i32(g.y) * told[12]; let l = i32(me); let w = told[14];
+  let down = (group / told[13]) * (64 / w) + l / w;
+  let row = (down % told[10]) * 4; let col = ((group % told[13]) * w + l % w) * 4;
+  let stack = down / told[10];
+  if (stack >= told[11] || row >= told[0] || col >= told[1]) { return; }
+  var ia = told[4] + row * told[8]; var ib = told[5] + col * told[9]; var left = stack;
+  for (var d = told[3] - 1; d >= 0; d--) {
+    let at = left % told[16 + d]; left = left / told[16 + d];
+    ia += at * told[24 + d]; ib += at * told[32 + d];
+  }
+  let ka = told[6]; let kb = told[7]; let sb = told[9];
+  var s0 = vec4<f32>(); var a0 = ia + 0 * told[8];
+  var s1 = vec4<f32>(); var a1 = ia + 1 * told[8];
+  var s2 = vec4<f32>(); var a2 = ia + 2 * told[8];
+  var s3 = vec4<f32>(); var a3 = ia + 3 * told[8];
+  var k = 0;
+  for (; k + 4 <= told[2]; k += 4) {
+    let y0 = vec4<f32>(ys[ib], ys[ib + sb], ys[ib + 2 * sb], ys[ib + 3 * sb]); ib += kb;
+    let y1 = vec4<f32>(ys[ib], ys[ib + sb], ys[ib + 2 * sb], ys[ib + 3 * sb]); ib += kb;
+    let y2 = vec4<f32>(ys[ib], ys[ib + sb], ys[ib + 2 * sb], ys[ib + 3 * sb]); ib += kb;
+    let y3 = vec4<f32>(ys[ib], ys[ib + sb], ys[ib + 2 * sb], ys[ib + 3 * sb]); ib += kb;
+    s0 += xs[a0] * y0; a0 += ka;
+    s0 += xs[a0] * y1; a0 += ka;
+    s0 += xs[a0] * y2; a0 += ka;
+    s0 += xs[a0] * y3; a0 += ka;
+    s1 += xs[a1] * y0; a1 += ka;
+    s1 += xs[a1] * y1; a1 += ka;
+    s1 += xs[a1] * y2; a1 += ka;
+    s1 += xs[a1] * y3; a1 += ka;
+    s2 += xs[a2] * y0; a2 += ka;
+    s2 += xs[a2] * y1; a2 += ka;
+    s2 += xs[a2] * y2; a2 += ka;
+    s2 += xs[a2] * y3; a2 += ka;
+    s3 += xs[a3] * y0; a3 += ka;
+    s3 += xs[a3] * y1; a3 += ka;
+    s3 += xs[a3] * y2; a3 += ka;
+    s3 += xs[a3] * y3; a3 += ka;
+  }
+  for (; k < told[2]; k++) {
+    let y = vec4<f32>(ys[ib], ys[ib + sb], ys[ib + 2 * sb], ys[ib + 3 * sb]); ib += kb;
+    s0 += xs[a0] * y; a0 += ka;
+    s1 += xs[a1] * y; a1 += ka;
+    s2 += xs[a2] * y; a2 += ka;
+    s3 += xs[a3] * y; a3 += ka;
+  }
+  let z = (stack * told[0] + row) * told[1] + col;
+  if (row + 0 < told[0] && col + 0 < told[1]) { zs[z + 0 * told[1] + 0] = s0[0]; }
+  if (row + 0 < told[0] && col + 1 < told[1]) { zs[z + 0 * told[1] + 1] = s0[1]; }
+  if (row + 0 < told[0] && col + 2 < told[1]) { zs[z + 0 * told[1] + 2] = s0[2]; }
+  if (row + 0 < told[0] && col + 3 < told[1]) { zs[z + 0 * told[1] + 3] = s0[3]; }
+  if (row + 1 < told[0] && col + 0 < told[1]) { zs[z + 1 * told[1] + 0] = s1[0]; }
+  if (row + 1 < told[0] && col + 1 < told[1]) { zs[z + 1 * told[1] + 1] = s1[1]; }
+  if (row + 1 < told[0] && col + 2 < told[1]) { zs[z + 1 * told[1] + 2] = s1[2]; }
+  if (row + 1 < told[0] && col + 3 < told[1]) { zs[z + 1 * told[1] + 3] = s1[3]; }
+  if (row + 2 < told[0] && col + 0 < told[1]) { zs[z + 2 * told[1] + 0] = s2[0]; }
+  if (row + 2 < told[0] && col + 1 < told[1]) { zs[z + 2 * told[1] + 1] = s2[1]; }
+  if (row + 2 < told[0] && col + 2 < told[1]) { zs[z + 2 * told[1] + 2] = s2[2]; }
+  if (row + 2 < told[0] && col + 3 < told[1]) { zs[z + 2 * told[1] + 3] = s2[3]; }
+  if (row + 3 < told[0] && col + 0 < told[1]) { zs[z + 3 * told[1] + 0] = s3[0]; }
+  if (row + 3 < told[0] && col + 1 < told[1]) { zs[z + 3 * told[1] + 1] = s3[1]; }
+  if (row + 3 < told[0] && col + 2 < told[1]) { zs[z + 3 * told[1] + 2] = s3[2]; }
+  if (row + 3 < told[0] && col + 3 < told[1]) { zs[z + 3 * told[1] + 3] = s3[3]; }
+}
+

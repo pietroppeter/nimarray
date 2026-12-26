@@ -217,6 +217,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
     a write, `ownRoom`. What reads `x.room` without it reads whatever was there.
   - A step hands a float to the next through `kept` (`kernels.nim`), or the driver's compiler rewrites the formula and its last bit moves. A number of the program is told, never written in a kernel's text. A change there runs `randomPrograms` in `tests/gpu/test_gpu.nim`, on a Mac too (CI does):
     it found a zero of the wrong sign on its first run.
+  - **A matrix product has two kernels** (decision 0123): `blockKernel`, and `productKernel`, the plain one, kept as its check (`gpuPlainProducts(true)`). A change to the first runs `products` in `tests/gpu/test_gpu.nim`, on a Mac too, and is timed there with
+    `docs/devlog/data/a_product_in_blocks/products.nim`: what wins on the Linux stand-in says nothing about a GPU. A new kernel is tried first on its own, with `gen.py` and `try.c` of that folder.
+  - The address of a text's letters is good only while the variable lives: Nimony keeps a short text inside it (`textStart` is a template for that).
   - A new elementwise operation is a line in `formula` there, and an empty text sends it to the processor. A new request is `sent(request(byProcessor(a)))` until it has a kernel.
   - A kernel never reads and writes one room under two names (`writeOver`), is told everything in one row of whole numbers, so that it is compiled once and not for each shape, and cannot fail: what must fail is checked before.
   - WGSL has reserved words (`as`), no constant for a NaN, and drivers that take NaN for impossible: look at the bits (`is_nan`).

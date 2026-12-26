@@ -317,8 +317,8 @@ What to know before choosing it:
 - **A formula becomes one kernel** when it goes item by item, with the sum at its end, and gives the same bits as one operation after the other ([decision 0122](../decisions/#0122-on-a-gpu-a-formula-is-one-kernel-with-the-bits-of-its-steps); the post [One kernel for a whole formula](../devlog/one-kernel-for-a-whole-formula/)). `gpuTogether(1)` turns it off.
 - Item by item operations, sums, the largest and the smallest, the matrix product, `concat`, every view and every write are done by the GPU. `sort`, `argsort`, `take`, `argmax`, `cumulativeSum` and a few more
   go back to the processor, and `gpuCounts().byProcessor` counts them.
-- The matrix product is the plain one for now, and slow for a GPU: the step *A matrix product that uses the GPU* is on the [roadmap](../roadmap/).
-- A long sum may differ from NumPy's in its last digit, because the GPU adds in another order.
+- The matrix product is made in blocks, and a long one with a small answer in pieces ([decision 0123](../decisions/#0123-on-a-gpu-a-product-is-made-in-blocks-and-a-long-one-in-pieces); the post [A matrix product in blocks](../devlog/a-product-in-blocks/)). `gpuPlainProducts(true)` gives each number of the answer a worker of its own again.
+- A long sum, or a long product, may differ from NumPy's in its last digit, because the GPU adds in another order.
 - Windows is written for (DirectX), and only its functions were tried there.
 
 ## A library of JavaScript, as a backend

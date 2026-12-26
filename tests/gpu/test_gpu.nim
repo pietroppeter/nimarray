@@ -203,6 +203,7 @@ proc products() {.canFail.} =
   let sizes = [1, 1, 2, 3, 4, 5, 8, 9, 33]
   let longs = [1, 3, 4, 5, 7, 31, 1023, 1024, 1537]
   let r = randomState(5)
+  let before = gpuCounts().compiled
   let pick = r.randint(0, 9, [120, 8])
   for turn in 0 ..< 120:
     template at(k: int): int = int(toFloat(item(pick, [turn, k])))
@@ -242,6 +243,7 @@ proc products() {.canFail.} =
     let blocks = values(matmul(sides[0], sides[1]))
     if not sameBits(plain, blocks): echo "ERROR another product in turn ", turn
     assert sameBits(plain, blocks)
+  assert gpuCounts().compiled - before in 3 .. 30             # each kernel once: found again by its name
   # and a long one with fractions, beside the same in 64 bits: in pieces it is nearer than from the first to the last
   let x = r.randomSample([3, 100_000])
   let exact = matmul(x, matrixTranspose(x))
