@@ -96,6 +96,8 @@ proc pick*(a: WatchArray; axis, at: int): WatchArray {.canFail.} =
   timed "pick", items(result): result = after(pick(a.inner, axis, at))
 proc broadcastTo*(a: WatchArray; shape: seq[int]): WatchArray {.canFail.} =
   timed "broadcastTo", items(result): result = after(broadcastTo(a.inner, shape))
+proc diagonal*(a: WatchArray; offset: int): WatchArray {.canFail.} =
+  timed "diagonal", items(result): result = after(diagonal(a.inner, offset))
 
 # Reduced
 proc reduce*(op: ReduceOp; a: WatchArray; axes: seq[int]; keepdims: bool): WatchArray {.canFail.} =

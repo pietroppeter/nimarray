@@ -959,7 +959,10 @@
           "title": "Short rows, and the other dtypes in a browser",
           "what": "Two loops of ours that Where a fit spends its time found slow, and that need nothing borrowed. The largest of each short row, `max(z, axis = 1)` on rows of ten, takes 7% of a fit on C, 2.4 ns a number. In JavaScript the loops on `float32` and on whole numbers still call `plain` for each operation, as those on `float64` did until that step made them five times faster. Time them with the backend that holds a stopwatch (docs/devlog/data/where_a_fit_spends_its_time/watch.nim).",
           "done_when": "Both are timed before and after, and the referee finds the same bits.",
-          "status": "planned"
+          "status": "done",
+          "owner": "Set up the nimarray stage",
+          "post": "short-rows",
+          "pr": "PRNUM"
         },
         {
           "id": "borrowing",

@@ -20,15 +20,18 @@ proc toSingle*(x: float): float {.inline.} =
   when defined(js): result = fround(x)
   else: result = float(float32(x))
 
-proc single*(x: float): float32 {.inline.} =
-  ## `x` rounded to the nearest float32, as a `float32`: what is stored in a float32 buffer.
-  ## (On JavaScript a `float32` is still a 64-bit number, so it is rounded by hand.)
-  ##
-  ## ```nim
-  ## echo float(single(0.1))
-  ## ```
-  ## ```text
-  ## 0.10000000149011612
-  ## ```
-  when defined(js): result = float32(fround(x))
-  else: result = float32(x)
+when defined(js):
+  proc single*(x: float): float32 {.importjs: "Math.fround(#)".}
+    ## `x` rounded to the nearest float32, as a `float32`: what is stored in a float32 buffer.
+    ## (On JavaScript a `float32` is still a 64-bit number, so it is rounded by hand, where it is asked: not
+    ## through a procedure, which an engine may leave a call.)
+else:
+  proc single*(x: float): float32 {.inline.} = float32(x)
+    ## `x` rounded to the nearest float32, as a `float32`: what is stored in a float32 buffer.
+    ##
+    ## ```nim
+    ## echo float(single(0.1))
+    ## ```
+    ## ```text
+    ## 0.10000000149011612
+    ## ```

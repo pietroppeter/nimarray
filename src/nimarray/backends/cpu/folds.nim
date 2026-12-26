@@ -169,7 +169,7 @@ proc rowAdded*[T: Plain](z: Row[T]; j, sj: int; x: Row[T]; i, si, n: int) =
 
 proc rowsSummed*[T: Plain](w: var Walk; g: Gather; x, z: Row[T]; wide: var seq[T]; none: T) {.noinline.} =
   let span = g.core.len
-  while nextRun(w):
+  eachRun(w):
     if span > 0:
       # folded runs that do not continue each other: gathered in a row, added in pairs
       let row = rowToWrite(wide)
@@ -179,21 +179,24 @@ proc rowsSummed*[T: Plain](w: var Walk; g: Gather; x, z: Row[T]; wide: var seq[T
         var at = 0
         var t = 0
         while t < rows:
-          let start = w.i + (done + t) * g.rowStep
+          let start = atI + (done + t) * g.rowStep
           var k = 0
           while k < span:
             row[at] = x[start + g.core[k]]
             at = at + 1
             k = k + 1
           t = t + 1
-        z[w.j] = plain(bAdd, z[w.j], pairwiseSum(row, 0, 1, at, none))
+        z[atJ] = plain(bAdd, z[atJ], pairwiseSum(row, 0, 1, at, none))
         done = done + rows
     elif w.sj == 0:
       # a run folded into one item: added in pairs
-      z[w.j] = plain(bAdd, z[w.j], pairwiseSum(x, w.i, w.si, w.n, none))
+      z[atJ] = plain(bAdd, z[atJ], pairwiseSum(x, atI, w.si, w.n, none))
     else:
       # each item of the run goes to its own item of the answer
-      rowAdded(z, w.j, w.sj, x, w.i, w.si, w.n)
+      rowAdded(z, atJ, w.sj, x, atI, w.si, w.n)
+
+const laneRow = (when defined(js): 100 else: 16)
+  # from how many numbers eight lanes are worth it: on JavaScript they are a small array, made for each row
 
 proc laneLargest*[T: Plain](op: BinaryOp; first: T; x: Row[T]; i, n: int): T =
   ## The larger or the smaller of `first` and the `n` items from `i`. They are folded eight at a
@@ -201,7 +204,7 @@ proc laneLargest*[T: Plain](op: BinaryOp; first: T; x: Row[T]; i, n: int): T =
   result = first
   var k = 0
   template folding(theOp: BinaryOp) =
-    if n >= 16:
+    if n >= laneRow:
       var lanes = [x[i], x[i + 1], x[i + 2], x[i + 3], x[i + 4], x[i + 5], x[i + 6], x[i + 7]]
       k = 8
       while k + 8 <= n:
@@ -220,14 +223,50 @@ proc laneLargest*[T: Plain](op: BinaryOp; first: T; x: Row[T]; i, n: int): T =
   if op == bMaximum: folding(bMaximum)
   else: folding(bMinimum)
 
+const
+  shortRow = 32          # shorter runs than this are folded many at a time
+  rowsAtOnce = 128       # so many of them, whose numbers stay near the processor (32 KB for 32 float64)
+
 proc rowsLargest*[T: Plain](op: BinaryOp; w: var Walk; x, z: Row[T]) {.noinline.} =
   ## The larger or the smaller of what is there and of each item.
+  let inner = w.outer.len - 1
+  let short = w.sj == 0 and w.n < shortRow and inner >= 0 and w.runs > 0 and w.outer[inner] >= 4 and w.sy[inner] != 0
   template folding(theOp: BinaryOp) =
-    while nextRun(w):
-      if w.sj == 0 and w.si == 1: z[w.j] = laneLargest(theOp, z[w.j], x, w.i, w.n)
+    if short:
+      # The first number of each of many rows, then the second of each, and so on: no number waits for the one
+      # before it, and a processor compares several rows at a time. Each row still meets its numbers in order
+      var rows = 1
+      var stepI = 0
+      var stepJ = 0
+      takeInnermost(w, rows, stepI, stepJ)
+      let n = w.n
+      let si = w.si
+      while nextRun(w):
+        var done = 0
+        while done < rows:
+          let some = min(rowsAtOnce, rows - done)
+          let i = w.i + done * stepI
+          let j = w.j + done * stepJ
+          var k = 0
+          while k < n:
+            let from0 = i + k * si
+            var r = 0
+            if stepJ == 1:
+              while r < some:
+                z[j + r] = plain(theOp, z[j + r], x[from0 + r * stepI])
+                r = r + 1
+            else:
+              while r < some:
+                z[j + r * stepJ] = plain(theOp, z[j + r * stepJ], x[from0 + r * stepI])
+                r = r + 1
+            k = k + 1
+          done = done + some
+      return
+    eachRun(w):
+      if w.sj == 0 and w.si == 1: z[atJ] = laneLargest(theOp, z[atJ], x, atI, w.n)
       else:
-        let i = w.i
-        let j = w.j
+        let i = atI
+        let j = atJ
         let n = w.n
         let si = w.si
         let sj = w.sj
@@ -247,28 +286,37 @@ template folding*(w: var Walk; xlen, zlen: int; z, body: untyped) =
   ## A fold with `total`, what is folded so far, kept beside the loop when a run goes into one item:
   ## written to memory each time, every item would wait for the one before to be read back.
   checkWalk(w, xlen, zlen, uncounted)
+  # `eachRun`, written out: Nimony does not hand on a name that goes through two templates
+  var rows = 1
+  var stepI = 0
+  var stepJ = 0
+  takeInnermost(w, rows, stepI, stepJ)
   while nextRun(w):
-    var i {.inject.} = w.i
-    let si = w.si
-    let last = w.n
-    var k = 0
-    if w.sj == 0:
-      var total {.inject.} = z[w.j]
-      while k < last:
-        body
-        i = i + si
-        k = k + 1
-      z[w.j] = total
-    else:
-      var j = w.j
-      let sj = w.sj
-      while k < last:
-        var total {.inject.} = z[j]
-        body
-        z[j] = total
-        i = i + si
-        j = j + sj
-        k = k + 1
+    var row = 0
+    while row < rows:
+      var i {.inject.} = w.i + row * stepI
+      let at = w.j + row * stepJ
+      let si = w.si
+      let last = w.n
+      var k = 0
+      if w.sj == 0:
+        var total {.inject.} = z[at]
+        while k < last:
+          body
+          i = i + si
+          k = k + 1
+        z[at] = total
+      else:
+        var j = at
+        let sj = w.sj
+        while k < last:
+          var total {.inject.} = z[j]
+          body
+          z[j] = total
+          i = i + si
+          j = j + sj
+          k = k + 1
+      row = row + 1
 
 template asking*(op: ReduceOp; w: var Walk; xlen, zlen: int; z, holds: untyped) =
   ## A question to every item, `holds`, of the item at `i`. With `rSum` the answer is how many say yes,
@@ -315,6 +363,63 @@ template asking*(op: ReduceOp; w: var Walk; xlen, zlen: int; z, holds: untyped) 
         j = j + sj
         k = k + 1
 
+when defined(js):
+  const partItems = 1048576
+
+  template narrowSum(w: var Walk; xlen, zlen: int; z, wrapped: untyped) =
+    ## The sum of integers of at most 32 bits. An answer of 64 bits is a BigInt in a browser, and to add each number to
+    ## one takes twenty times what adding floats does. A float holds a whole number of up to 53 bits exactly,
+    ## so up to a million of them go into one first.
+    checkWalk(w, xlen, zlen, uncounted)
+    let n = w.n
+    let si = w.si
+    let sj = w.sj
+    if sj == 0:
+      eachRun(w):
+        var i = atI
+        var left = n
+        while left > 0:
+          let some = min(left, partItems)
+          var part = 0.0
+          var k = 0
+          while k < some:
+            part = part + float(xown(i))
+            i = i + si
+            k = k + 1
+          z[atJ] = plus(z[atJ], wrapped(part))
+          left = left - some
+    else:
+      # each number of a run has its own item of the answer, so each item has its own float
+      var rows = 1
+      var stepI = 0
+      var stepJ = 0
+      let inner = w.outer.len - 1
+      if inner >= 0 and w.sy[inner] == 0: takeInnermost(w, rows, stepI, stepJ)
+      var kept: seq[float] = @[]
+      hand(kept, unwritten[float](n))
+      let parts = rowToWrite(kept)
+      while nextRun(w):
+        var done = 0
+        while done < rows:
+          let some = min(rows - done, partItems)
+          var k = 0
+          while k < n:
+            parts[k] = 0.0
+            k = k + 1
+          var r = 0
+          while r < some:
+            let i = w.i + (done + r) * stepI
+            k = 0
+            while k < n:
+              parts[k] = parts[k] + float(xown(i + k * si))
+              k = k + 1
+            r = r + 1
+          k = 0
+          while k < n:
+            z[w.j + k * sj] = plus(z[w.j + k * sj], wrapped(parts[k]))
+            k = k + 1
+          done = done + some
+
 proc floatProduct*(w: var Walk; x, o: Buffer) {.canFail.} =
   floatTrio(x, x, o):
     folding(w, xlen, olen, orow): total = plain(bMultiply, total, xown(i))
@@ -329,7 +434,8 @@ proc signedFold*(op: ReduceOp; w: var Walk; x: Buffer; z: Row[int64]; zlen: int)
   signedTrio(x, x, x):
     case op
     of rSum:
-      folding(w, xlen, zlen, z): total = total +% xget(i)
+      when defined(js) and nbits < 64: narrowSum(w, xlen, zlen, z, wrappedInt64)
+      else: folding(w, xlen, zlen, z): total = total +% xget(i)
     of rProd:
       folding(w, xlen, zlen, z): total = total *% xget(i)
     of rAny: asking(rAny, w, xlen, zlen, z, xown(i) != none)
@@ -339,7 +445,8 @@ proc signedFold*(op: ReduceOp; w: var Walk; x: Buffer; z: Row[int64]; zlen: int)
 proc unsignedFold*(op: ReduceOp; w: var Walk; x: Buffer; z: Row[uint64]; zlen: int) {.canFail.} =
   unsignedTrio(x, x, x):
     if op == rSum:
-      folding(w, xlen, zlen, z): total = total + xget(i)
+      when defined(js) and nbits < 64: narrowSum(w, xlen, zlen, z, wrappedUint64)
+      else: folding(w, xlen, zlen, z): total = total + xget(i)
     else:
       folding(w, xlen, zlen, z): total = total * xget(i)
 

@@ -294,6 +294,38 @@ proc nextRun*(w: var Walk): bool =
   w.runs = w.runs - 1
   result = true
 
+proc takeInnermost*(w: var Walk; rows, stepI, stepJ: var int) =
+  ## Takes the innermost of the outer axes out of the walk, for a loop that goes along it by itself.
+  let k = w.outer.len - 1
+  if k >= 0 and w.runs > 0:
+    rows = w.outer[k]
+    stepI = w.sx[k]
+    stepJ = w.sy[k]
+    w.runs = w.runs div rows
+    w.outer.setLen k
+    w.sx.setLen k
+    w.sy.setLen k
+    w.index.setLen k
+
+template eachRun*(w: var Walk; body: untyped) =
+  ## Runs `body` for every run of a walk that has been checked, with `atI` and `atJ` where it starts. When
+  ## runs are short, going to the next one is what costs, and here that is two additions for all but the
+  ## first of a table. It uses the walk up.
+  block:
+    var rows = 1
+    var stepI = 0
+    var stepJ = 0
+    takeInnermost(w, rows, stepI, stepJ)
+    while nextRun(w):
+      var atI {.inject.} = w.i
+      var atJ {.inject.} = w.j
+      var row = 0
+      while row < rows:
+        body
+        atI = atI + stepI
+        atJ = atJ + stepJ
+        row = row + 1
+
 proc checkWalk*(w: Walk; xlen, ylen, zlen: int) {.canFail.} =
   ## The check that stands in place of one for each item: the first and the last position a
   ## walk reaches in each of its two rows, and how many items it has. It is made once, before
@@ -322,17 +354,25 @@ template runsBy*(w: var Walk; bySi, bySj: int; body: untyped) =
   ## The loop itself, for a walk that has been checked.
   block:
     var k {.inject.} = 0
+    let si = bySi
+    let sj = bySj
+    # `eachRun`, written out: Nimony does not hand on a name that goes through two templates
+    var rows = 1
+    var stepI = 0
+    var stepJ = 0
+    takeInnermost(w, rows, stepI, stepJ)
     while nextRun(w):
-      var i {.inject.} = w.i
-      var j {.inject.} = w.j
-      let si = bySi
-      let sj = bySj
-      let last = k + w.n
-      while k < last:
-        body
-        i = i + si
-        j = j + sj
-        k = k + 1
+      var row = 0
+      while row < rows:
+        var i {.inject.} = w.i + row * stepI
+        var j {.inject.} = w.j + row * stepJ
+        let last = k + w.n
+        while k < last:
+          body
+          i = i + si
+          j = j + sj
+          k = k + 1
+        row = row + 1
 
 template pairs*(w: var Walk; xlen, ylen, zlen: int; body: untyped) =
   ## Runs `body` once per item, in reading order, with `i` the position in the first row,

@@ -1,0 +1,4 @@
+after random|0.553
+after sorted|0.524
+before random|1.990
+before sorted|1.097
