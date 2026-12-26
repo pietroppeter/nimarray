@@ -93,6 +93,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 
 It has no loop. It says what worker number `id.x` does, and the GPU starts as many as there are items. The language is WGSL, the one of WebGPU, which looks like Rust.
 
+People who make pictures call the same thing a **shader**. A shader for a picture is a function that receives the position of one pixel and returns its colour, and the GPU calls it for all the pixels. The kernel above receives a position in an array, and writes a number. The idea is one: write what happens at one place, and let the GPU do every place.
+
 The rest of the work belongs to the program on the processor. It copies the numbers to the GPU, puts the kernel in a queue, waits, and copies the answer back.
 """
 
@@ -211,6 +213,66 @@ Three habits are worth copying.
 
 A shared machine can also go away: Quansight's open GPU server, which built packages for conda-forge, [was closed](https://github.com/Quansight/open-gpu-server) in March 2026.
 
+## NVIDIA's names, a primer
+
+The cards one can rent are nearly all NVIDIA's, and their names look like random letters. They make sense once you know that three things are being named: the **generation**, the **family**, and the **size**.
+
+**The generation is a scientist.** Every two years or so NVIDIA designs a new kind of chip and names it after a person. The name often shrinks to a letter in front of a number.
+
+| generation | from | for games | for workstations | for data centres |
+|---|---|---|---|---|
+| **Turing**, after Alan Turing | 2018 | RTX 20.. | Quadro RTX .. | T4 |
+| **Ampere**, after André-Marie Ampère | 2020 | RTX 30.. | RTX A.. | A10, A100 |
+| **Ada**, after Ada Lovelace | 2022 | RTX 40.. | RTX .. Ada | L4, L40 |
+| **Hopper**, after Grace Hopper | 2022 | | | H100, H200 |
+| **Blackwell**, after David Blackwell | 2024 | RTX 50.. | RTX PRO .. Blackwell | B200, B300 |
+| **Rubin**, after Vera Rubin | 2026 | | | inside Vera Rubin machines |
+
+**The family says who it is for**, and it is the columns of that table.
+
+- **GeForce** is for games. It is the cheapest for its speed in `float32`. In `RTX 4090` the 40 is the generation and the 90 the size: 60 is a common card, 90 the largest. `Ti` and `SUPER` mean a bit more than the same number without them.
+- **Workstation** cards are for people who draw, design and simulate. They are close relatives of the GeForce ones, usually with more memory. They were called **Quadro** until 2020.
+- **Data centre** cards have no name but a letter and a number. They were called **Tesla** until 2020, and old pages still say so. The large ones, with 100 or 200 in the name, are the only ones here that are good at `float64`.
+
+**The size** compares only inside one family and one generation. The T4 and the L4 share a 4, and the L4 is almost four times faster in `float32`, because it is two generations younger.
+
+### The same names, read again
+
+These are cards of our price table, with what NVIDIA's own pages say of them. The speed is in teraflops, millions of millions of operations each second.
+
+| card | what the name says | memory | `float32` | `float64` |
+|---|---|---|---|---|
+| T4 | Turing, small | 16 GB | 8.1 | not given |
+| L4 | Ada, small | 24 GB | 30.3 | not given |
+| A10 | Ampere, middle | 24 GB | 31.2 | not given |
+| A100 | Ampere, large | 80 GB | 19.5 | 9.7 |
+| H100 | Hopper, large | 80 GB | 67 | 34 |
+
+Look at the A10 and the A100. In plain `float32` the smaller one is faster on paper, and it costs less than half at Modal. What the A100 has more of is memory, the speed of that memory, `float64`, and units that multiply matrices.
+"""
+
+nbNote("""
+- **Four cards are called something like RTX 5000**, and they are of four generations: Quadro RTX 5000 (Turing), RTX A5000 (Ampere), RTX 5000 Ada, and RTX PRO 5000 Blackwell. The GeForce RTX 5090 is a fifth thing, a card for games.
+- **A10 and RTX A5000 share the A**, because both are Ampere, but one is for data centres and the other for a desk.
+- **A10G** is the variant of the A10 in [Amazon's G5 machines](https://aws.amazon.com/ec2/instance-types/g5/).
+- **GB200 is not a bigger B200.** It is one board with a processor, called Grace, and two Blackwell GPUs. The G is for Grace.
+- **DGX** is a whole computer sold by NVIDIA, with several GPUs in it. **NVL72** is a cabinet with 72 of them.
+- **SXM and PCIe** are two shapes of the same card. PCIe goes in a normal slot. SXM is made for servers, with more power, and is a bit faster.
+""", nkWarning, "Names that trip people up")
+
+nbText: &"""
+**What is inside.** A page about a card counts three kinds of units.
+
+- **CUDA cores** are the small workers of this article. They run any kernel, and the `float32` column is about them.
+- **Tensor cores** only multiply small matrices, very fast, mostly in low precision. Neural networks live on them.
+- **RT cores** follow rays of light, for pictures. An array library has no use for them.
+
+This is why the largest number on a page can mislead. NVIDIA's page for the H100 goes up to 3,958 teraflops, for matrices in numbers of 8 bits. For our kernels the number to read is 67.
+
+**CUDA** itself is not a card. It is NVIDIA's way to program all of them, and the same program runs on a GeForce and on an H100. What a chip can do is its **compute capability**, a version number that grows with the generation: 7.5 for Turing, 9.0 for Hopper. A library that says it needs 8.0 or more means Ampere or later, and leaves the T4 out.
+
+**For nimarray**, a T4 is enough to know that the answers are right. For a timing worth publishing, one card people own (a GeForce) and one large card (an A100 or an H100) say more than five in the middle.
+
 ## Where to get one, and for how much
 
 These are prices for an hour, from each seller's page on 26 December 2026.
@@ -226,7 +288,7 @@ block:
   nbText: table
 
 nbText: &"""
-The names do not compare directly: a T4 is a small card of 2018, and an H100 is one of the largest. For testing that answers are right, any of them will do.
+What the names mean is [just above](#nvidia-s-names-a-primer). For testing that answers are right, any of them will do.
 
 **Free.**
 
@@ -298,11 +360,12 @@ nbText: &"""
 ## Sources
 
 - What a GPU is: NVIDIA, [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/introduction.html), introduction. The speed of NVIDIA's cards in `float64`: Wikipedia's tables of [Ampere](https://en.wikipedia.org/wiki/Ampere_%28microarchitecture%29) and [Ada Lovelace](https://en.wikipedia.org/wiki/Ada_Lovelace_%28microarchitecture%29).
+- NVIDIA's names: its table of [every card and its compute capability](https://developer.nvidia.com/cuda/gpus), which groups them by generation, and the pages of the [T4](https://www.nvidia.com/en-us/data-center/tesla-t4/), [L4](https://www.nvidia.com/en-us/data-center/l4/), [A10](https://www.nvidia.com/en-us/data-center/products/a10-gpu/), [A100](https://www.nvidia.com/en-us/data-center/a100/), [H100](https://www.nvidia.com/en-us/data-center/h100/) (the numbers are of the SXM one) and [GB200](https://www.nvidia.com/en-us/data-center/gb200-nvl72/). The years, the people and the end of the old names: Wikipedia on the generations, on [Tesla](https://en.wikipedia.org/wiki/Nvidia_Tesla) and on [Quadro](https://en.wikipedia.org/wiki/Quadro).
 - Apple: the [Metal Shading Language Specification](https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf), section 2.1; Wikipedia on the [M3](https://en.wikipedia.org/wiki/Apple_M3); MLX on [its data types](https://ml-explore.github.io/mlx/build/html/python/data_types.html); PyTorch on [MPS](https://docs.pytorch.org/docs/stable/notes/mps.html).
 - WebGPU: the [WGSL specification](https://www.w3.org/TR/WGSL/); wgpu-native 29.0.1.1.
 - Tim Head, [scikit-learn's GPU tests](https://blog.scientific-python.org/scikit-learn/gpu-ci/), August 2024. The other projects: their workflow files, read in December 2026. Who owns SciPy's machine is not written there.
 - GitHub: [the runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [their prices](https://docs.github.com/en/billing/reference/actions-runner-pricing). The GPU runner needs a paid plan.
-- Prices: the sellers' pages. The launch price of the GeForce card is from a search result, and its page was not read. We did not rent anything, so what we say of Modal comes from its documentation and price list.
+- Prices: the sellers' pages. We did not rent anything, so what we say of Modal comes from its documentation and price list.
 - Our times: the best of several runs, once, on GitHub's shared machines ({apple["machine"].getStr}; {linux["machine"].getStr}). Read the ratios. A laptop with a real M3 Pro will give other numbers.
 """
 

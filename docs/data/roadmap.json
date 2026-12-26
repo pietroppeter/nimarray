@@ -2255,6 +2255,39 @@
        "status": "planned"
       },
       {
+        "id": "side-what-is-a-shader",
+        "needs": [
+          "gpu-research"
+        ],
+        "kind": "side",
+        "title": "What is a shader?",
+        "what": "Asked by Pietro (26 December 2026) for the GPU phase: shaders look like fun, and the idea itself is still hard. From what he knows already: a function of one pixel's position that gives its colour. The same picture twice, made by nimarray with broadcasting, as in A Mandelbrot set, broadcast, and by a shader; then what changes when the picture moves, and why a kernel for arrays is the same thing. In the browser, on the reader's own GPU through WebGPU, with a still picture where there is none.",
+        "done_when": "The post ships, its shader runs in the reader's browser, the same picture made by nimarray is beside it, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-shapes-from-distances",
+        "needs": [
+          "side-what-is-a-shader"
+        ],
+        "kind": "side",
+        "title": "Drawing with distances",
+        "what": "Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so nimarray draws the first ones.",
+        "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
+        "id": "side-life-on-a-gpu",
+        "needs": [
+          "side-what-is-a-shader"
+        ],
+        "kind": "side",
+        "title": "The game of life, on a GPU",
+        "what": "Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which nimarray plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser.",
+        "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as nimarray's, and it says what it taught nimarray.",
+        "status": "planned"
+      },
+      {
        "id": "side-gauss-and-the-fft",
        "needs": [
         "fft"
