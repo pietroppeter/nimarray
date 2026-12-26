@@ -1971,7 +1971,9 @@
        "title": "A planet lost, and found with least squares",
        "what": "Proposed by What linear algebra and Fourier transforms are for. In 1801 Piazzi followed Ceres for six weeks, and then it went behind the sun. Gauss, 24 years old, said where to look, and it was there; the method he later published is least squares. A few noisy sightings of a body on an ellipse, the orbit that fits them best, and where it will be in a year. The reader drags a sighting and the orbit follows; one wild sighting shows what a square does to an error.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "owner": "Find a lost planet with least squares",
+       "status": "started",
+       "beside": "4"
       },
       {
        "id": "side-sand-on-a-plate",
