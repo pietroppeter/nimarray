@@ -286,37 +286,28 @@ template folding*(w: var Walk; xlen, zlen: int; z, body: untyped) =
   ## A fold with `total`, what is folded so far, kept beside the loop when a run goes into one item:
   ## written to memory each time, every item would wait for the one before to be read back.
   checkWalk(w, xlen, zlen, uncounted)
-  # `eachRun`, written out: Nimony does not hand on a name that goes through two templates
-  var rows = 1
-  var stepI = 0
-  var stepJ = 0
-  takeInnermost(w, rows, stepI, stepJ)
   while nextRun(w):
-    var row = 0
-    while row < rows:
-      var i {.inject.} = w.i + row * stepI
-      let at = w.j + row * stepJ
-      let si = w.si
-      let last = w.n
-      var k = 0
-      if w.sj == 0:
-        var total {.inject.} = z[at]
-        while k < last:
-          body
-          i = i + si
-          k = k + 1
-        z[at] = total
-      else:
-        var j = at
-        let sj = w.sj
-        while k < last:
-          var total {.inject.} = z[j]
-          body
-          z[j] = total
-          i = i + si
-          j = j + sj
-          k = k + 1
-      row = row + 1
+    var i {.inject.} = w.i
+    let si = w.si
+    let last = w.n
+    var k = 0
+    if w.sj == 0:
+      var total {.inject.} = z[w.j]
+      while k < last:
+        body
+        i = i + si
+        k = k + 1
+      z[w.j] = total
+    else:
+      var j = w.j
+      let sj = w.sj
+      while k < last:
+        var total {.inject.} = z[j]
+        body
+        z[j] = total
+        i = i + si
+        j = j + sj
+        k = k + 1
 
 template asking*(op: ReduceOp; w: var Walk; xlen, zlen: int; z, holds: untyped) =
   ## A question to every item, `holds`, of the item at `i`. With `rSum` the answer is how many say yes,

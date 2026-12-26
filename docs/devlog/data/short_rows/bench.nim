@@ -54,7 +54,10 @@ proc main() {.canFail.} =
     put "max " & name(d), n, max(a)
     put "sum axis 0 " & name(d), n, sum(reshape(a, [100, 100]), axis = 0)
     put "sum axis 1 " & name(d), n, sum(reshape(a, [100, 100]), axis = 1)
-    if d == dtFloat32 or d == dtFloat64: put "a / b " & name(d), n, a / b
+    if d == dtFloat32 or d == dtFloat64:
+      put "a / b " & name(d), n, a / b
+      put "sqrt " & name(d), n, sqrt(abs(a))
+    if d != dtUint32 and d != dtUint8: put "-a " & name(d), n, -a
     let m = table(60, 60, d)
     put "matmul " & name(d), 60 * 60 * 60, m ∙ m
 

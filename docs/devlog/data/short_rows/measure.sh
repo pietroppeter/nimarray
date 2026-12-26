@@ -4,6 +4,7 @@
 # what each request of a fit took (profile.nim of the post *Where a fit spends its time*). About seven minutes on a quiet
 # machine. It stops when an answer of the two versions differs. Run by hand: the page reads the file.
 #   sh docs/devlog/data/short_rows/measure.sh
+# It ran before the library got its new name, and the commit it starts from has the old one: run it on a checkout of 91a9dc6.
 set -eu
 cd "$(dirname "$0")"
 here=$(pwd)

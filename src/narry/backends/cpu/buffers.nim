@@ -354,25 +354,17 @@ template runsBy*(w: var Walk; bySi, bySj: int; body: untyped) =
   ## The loop itself, for a walk that has been checked.
   block:
     var k {.inject.} = 0
-    let si = bySi
-    let sj = bySj
-    # `eachRun`, written out: Nimony does not hand on a name that goes through two templates
-    var rows = 1
-    var stepI = 0
-    var stepJ = 0
-    takeInnermost(w, rows, stepI, stepJ)
     while nextRun(w):
-      var row = 0
-      while row < rows:
-        var i {.inject.} = w.i + row * stepI
-        var j {.inject.} = w.j + row * stepJ
-        let last = k + w.n
-        while k < last:
-          body
-          i = i + si
-          j = j + sj
-          k = k + 1
-        row = row + 1
+      var i {.inject.} = w.i
+      var j {.inject.} = w.j
+      let si = bySi
+      let sj = bySj
+      let last = k + w.n
+      while k < last:
+        body
+        i = i + si
+        j = j + sj
+        k = k + 1
 
 template pairs*(w: var Walk; xlen, ylen, zlen: int; body: untyped) =
   ## Runs `body` once per item, in reading order, with `i` the position in the first row,

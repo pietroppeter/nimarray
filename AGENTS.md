@@ -263,6 +263,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   same for a body so short that C should do several items at a time.
   - **A loop over many short rows** (the post *Short rows*) uses `eachRun` (`buffers.nim`), whose innermost axis has a loop of its own. Where an item waits for the one before, take a number of
     each of 128 rows in turn (`rowsAtOnce` in `folds.nim`): each row keeps its order, so its bits, and no `if` is guessed. Time such a loop on sorted numbers too: a time that depends on the numbers is a guess.
+    Never put `eachRun` under `pairs`, `quickPairs` or `folding`: with one loop more, gcc does the items of `-a` one at a time, and clang those of a sum of `uint8`.
     On Nimony a name injected by `eachRun` does not pass through a second template: write the loop out there.
   - **No index is checked inside a loop, in any build** (decisions 0054 and 0061). `checkWalk` checks
     the whole walk before it starts, against the lengths of the rows: `pairs` and `quickPairs` call it, and a loop
