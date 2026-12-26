@@ -1,6 +1,6 @@
 sin(9.0 * z) | Not yet a formula. The GPU's compiler says: unresolved value 'z'
 the painted pixels | at most 1 of 255 from narry's
-compare | Largest difference between two pixels: 0.0012919, on numbers from −1 to 1. Pixels with another shade, of 255: 5640 of 86400.
-compare | One picture by narry, on one core, in JavaScript: 28 ms.
-compare | One picture by the GPU (google swiftshader): 1.8 ms. With sixteen times the pixels: 27 ms.
-compare | Compiling the shader: 15 ms.
+compare | Largest difference between two pixels: 0.0012927, on numbers from −1 to 1. Pixels with another shade, of 255: 5,780 of 86,400.
+compare | One picture by narry, on one core, in JavaScript: 32 ms.
+compare | One picture by the GPU (google swiftshader): 1.9 ms. With sixteen times the pixels: 29 ms.
+compare | Compiling the shader: 13 ms.

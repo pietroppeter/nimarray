@@ -22,10 +22,10 @@ func tile(pixel, waves: int; top: float; now: bool): string =
   let colour = if waves == 0: "var(--surface)"
                else: &"color-mix(in srgb, var(--{(if v < 0: \"secondary\" else: \"primary\")}) {min(int(abs(v) * 130.0), 100)}%, var(--photo-light))"
   let (x, y) = (float(pixel mod columns) * 42.0 + 4.0, top + float(pixel div columns) * 30.0)
-  result = &"<rect style=\"fill: {colour}; stroke: var(--{(if now: \"ink\" else: \"line\")}); stroke-width: {(if now: 3 else: 1)}\" x=\"{x:.1f}\" y=\"{y:.1f}\" width=\"39\" height=\"27\"/>"
+  result = &"<rect fill=\"{colour}\" stroke=\"var(--{(if now: \"ink\" else: \"line\")})\" stroke-width=\"{(if now: 3 else: 1)}\" x=\"{x:.1f}\" y=\"{y:.1f}\" width=\"39\" height=\"27\"/>"
   # a dot for each wave that is in, dark on every shade of the tile
   for k in 0 ..< waves:
-    result.add &"<rect style=\"fill: var(--photo-dark)\" x=\"{x + 5.0 + 6.0 * float(k):.1f}\" y=\"{y + 18.0:.1f}\" width=\"4\" height=\"4\"/>"
+    result.add &"<rect fill=\"var(--photo-dark)\" x=\"{x + 5.0 + 6.0 * float(k):.1f}\" y=\"{y + 18.0:.1f}\" width=\"4\" height=\"4\"/>"
 
 func bothOrders*(done: int): string =
   ## The two pictures when `done` waves have been added on each side.

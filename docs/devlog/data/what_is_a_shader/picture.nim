@@ -21,7 +21,7 @@ proc window(values: Array; rows, columns: int): string =
       while c < columns and shade(r * columns + c) == s: inc c
       paths[s].add &"M{start} {r}h{c - start}v1H{start}z"
   for s, d in paths:
-    if d.len > 0: result.add &"<path style=\"fill: {ink(s)}\" d=\"{d}\"/>"
+    if d.len > 0: result.add &"<path fill=\"{ink(s)}\" d=\"{d}\"/>"
 
 proc sheet*(pictures: openArray[(string, Array)]; rows, columns, beside: int; label: string): string =
   ## Pictures of one size, `beside` in a line, each with its name under it.
