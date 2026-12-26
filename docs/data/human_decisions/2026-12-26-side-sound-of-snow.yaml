@@ -1,0 +1,18 @@
+# The side quest side-sound-of-snow.
+- at: 2026-12-26 17:58
+  phase: 5
+  about: side quests
+  context: "The release post was to have an app in which a snowflake is heard. Pietro asked what the sound of snow is, and if there are studies of it."
+  decision: "Find out what the sound of snow is first, as a side quest that does not think of the apps: the apps may take from it afterwards."
+  kind: steer
+  weight: own
+  toward: play
+  source: 11vcgXzNp8YHLyGasRBGqo
+- at: 2026-12-26 18:06
+  phase: 5
+  about: side quests
+  context: "The quest had found studies of the squeak, of flakes on water and of the hush."
+  decision: "Analyse recordings, and best of all reproduce studies that exist."
+  kind: steer
+  weight: own
+  toward: play
