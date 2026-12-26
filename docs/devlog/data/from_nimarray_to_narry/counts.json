@@ -1,5 +1,5 @@
 {
- "about": "What rename.py changed, and what it left.",
+ "about": "What rename.py changed, run on the last commit that said nimarray everywhere; and what it left, counted on the day's last commit, which also writes about the rename.",
  "commit": "ed1b7c6",
  "files": 890,
  "allFiles": 1725,
@@ -52,8 +52,8 @@
   "reference/formulas.nim": 1
  },
  "kept": {
+  "words about the rename, and links to an old commit": 21,
   "patches for an old commit": 10,
-  "releases": 5,
-  "words about the rename, and links to an old commit": 3
+  "releases": 5
  }
 }
