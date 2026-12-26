@@ -1,0 +1,10 @@
+# Which GPU backend comes first.
+- at: 2026-12-26 04:52
+  phase: 5
+  about: backends
+  context: "The post A GPU for nimarray compared WebGPU (every GPU, free to test, our own kernels, float32 only), MLX (fast on a Mac from the first day, Apple only) and CUDA. A card offered the first two, or to decide in the phase's plan."
+  decision: "WebGPU first."
+  kind: steer
+  weight: ok
+  asked: "Which GPU backend should nimarray try first?"
+  source: AsUBjjqHmFiirftCMmD5v9

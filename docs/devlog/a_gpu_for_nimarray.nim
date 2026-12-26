@@ -282,6 +282,8 @@ Small, so that it can fail cheaply. The operations item by item, sums, and a pla
 
 nbNote("""
 **Should the first GPU backend be WebGPU, for reach and for learning, or MLX, for speed on a Mac?** We recommend WebGPU. The plan that opens the phase will take the answer from here, and nothing is built before it.
+
+**Pietro's answer**, 26 December 2026: WebGPU. The step *A first backend on a GPU* of the [roadmap](../../roadmap/) carries it out.
 """, nkQuestion, "For Pietro")
 
 nbText: &"""
