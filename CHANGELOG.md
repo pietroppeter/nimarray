@@ -41,6 +41,7 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
 - **In a browser, reading an array out and picking with a mask copy less.** The numbers were copied once or twice more on the way.
 - **`solveTriangular(L, b)` and `choSolve(L, b)`**, which the standard does not have (decision 0111): a system whose table is a triangle, and one whose table's `cholesky` was kept. With 200 equations and one
   right side they take about a tenth and a sixth of the time of `solve`. They read the lower half unless `upper = true`.
+- **Nimony moves** from `c50870a` to `fe50052`, of 26 December 2026. The library needed no change for it, and is as fast as before.
 
 ## 0.1.2 (25 December 2026)
 
