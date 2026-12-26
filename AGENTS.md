@@ -94,7 +94,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   there first, and it never holds up a step of a phase. It adds nothing to `src/`: what it
   needs and the library lacks is a toy in the post's own data folder. The page *Side quests*
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
-  update the page in the pull request that learns something about side quests.
+  update the page in the pull request that learns something about side quests. **A finished quest proposes at most one new one**, only if it is
+  better than one already in the pool, and **the list is cleaned up at the plan and at the milestone of each phase**: alike quests are merged, answered ones dropped, and one that two clean-ups
+  passed over leaves (Pietro, 26 December 2026). What leaves goes to `docs/data/side_quests_gone.json`, with its reason.
 - **A release** (decision 0077): bump `nimarray.nimble`, `src/nimarray/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
   `main` when Pietro says so.

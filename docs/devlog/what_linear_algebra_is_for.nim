@@ -17,6 +17,7 @@ proc ids(key: string): seq[string] =
 # every side quest of the roadmap, by its id
 var quest: Table[string, Step]
 for s in loadAlong().steps: quest[s.id] = s
+for gone in loadGoneQuests(): quest[gone.step.id] = gone.step      # planned here, merged or dropped later
 var stepDone: Table[string, bool]
 for phase in loadRoadmap():
   for s in phase.steps: stepDone[s.id] = s.status == stDone
