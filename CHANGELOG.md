@@ -14,6 +14,9 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
 - **A backend may follow the data**, without a dtype before it: `asarray([1.0, 2.0], bkTape)`, `zeros(3, backend(x))`.
 - **`asarray` converts a list to the dtype it is asked for.** `asarray(@[1, 2], dtFloat32)` failed, with a message about 0 floats. A number the
   dtype cannot hold now fails, as one number did and as in NumPy 2: `asarray(@[1, 300], dtInt8)` was 1 and 44. For numbers that wrap around, `astype`.
+- **A product of two tables of floats takes a third of the time**, on Nim 2 with gcc or clang, on a processor of Intel's or AMD's: the product goes in blocks, with a
+  kernel as wide as the processor's registers, chosen when the program runs (decision 0096; the post *A product as wide as the processor*, #233). Every bit of every answer is as
+  before, on every machine. `-d:nimarrayPlainProduct` builds a program without it. JavaScript, Nimony and a Mac keep the loop they had.
 - **A table times a vector is up to twelve times faster**, and a table times a few columns about twice: the products a fit asks for. A tall table on its
   side times a vector, `X.T ∙ g`, is level with NumPy's on one thread, and a fit of scikit-learn's on nimarray takes about half the time. In a browser
   the same products of `float64` take about half the time. Every bit of every answer is as before (the post *A table times a vector*).

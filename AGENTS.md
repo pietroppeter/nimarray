@@ -283,6 +283,11 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   not about: the first version made one of those twice as slow. A sum kept in a variable waits for itself, so several rows go together, each with its own. In a browser the new
   loops are for `float64` and up to 16 columns: a long loop is slow there until the engine has warmed up, so time a product from its first call too (the benchmark's
   rounds of 10 ms do), and the other dtypes as well.
+- **The product of two tables of floats may use the processor's wide registers** (decision 0096, an exception to 0088 for this one request; `backends/cpu/wide.nim`, whose
+  code is in `widebody.nim`; the post *A product as wide as the processor*). Nim 2 on C with gcc or clang, on Intel's and AMD's processors: blocks of 256 steps and 96 rows, a tile
+  of 6 by 8 or 12 by 16 items in registers, the kernel chosen when the program starts. The order of each item's additions is the plain loops', so the bits are. After a change
+  there, run `tests/test_wide.nim` with `-d:release` too (a build without optimisation never fuses a product and its sum, and hides that mistake), with gcc and with clang, and the
+  post's `measure.sh`: its page fails to build when a shape is slower than the plain loop. `setWideLanes(0)` gives the plain loops in a test or a measurement.
 - **To see where a program's time goes**, build it with the backend that holds a stopwatch,
   `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
@@ -708,6 +713,7 @@ tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScr
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
+tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it

@@ -1,0 +1,11 @@
+# The step wide-product.
+- at: 2026-12-26 00:16
+  phase: 4
+  about: backends
+  context: "Decision 0088 leaves a processor's own instructions to other backends. Blocks in plain Nim made the product of two tables 15% faster; registers of four or eight numbers, 2 to 3 times. Three options: in our backend, behind a switch, or not at all."
+  decision: "Wide registers are allowed in our own backend for the matrix product, chosen when the program runs. An exception to 0088."
+  kind: design
+  weight: ok
+  toward: wider
+  asked: "Allow wide processor registers in our own backend for the matrix product?"
+  record: "0096"

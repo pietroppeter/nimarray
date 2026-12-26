@@ -34,7 +34,8 @@ import test_tape
 import test_pieces
 import test_copies
 import test_identities
+import test_wide
 import test_linalg
 import test_one_loop
 
-echo "ok: 33 test files"
+echo "ok: 34 test files"
