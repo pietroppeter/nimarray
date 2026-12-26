@@ -1,0 +1,22 @@
+# Sparse tables: which models of our scikit-learn accept one.
+- at: 2026-12-26 17:19
+  phase: 5
+  about: scope
+  context: "Words in texts need a sparse table, and the other uses have a plainer way. A third of scikit-learn's models that take one ask it only for products."
+  decision: "A few models take a sparse table, those that only multiply. narry has none, and nothing is built before a model is given texts."
+  kind: design
+  weight: ok
+  toward: simple
+  asked: "Choose which models of learny should accept a sparse table"
+  record: "0118"
+  source: N2k71uAt6mHVD89ViAt2cA
+- at: 2026-12-26 17:19
+  phase: 5
+  about: scope
+  context: "Right after choosing a few models, he added how far this should go."
+  decision: "It is just a start: do not overdo it with sparse tables."
+  kind: steer
+  weight: own
+  toward: simple
+  record: "0118"
+  source: ADByVDEcQaD6R3eMyMv2G8
