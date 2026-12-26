@@ -35,8 +35,15 @@ nbToc
 
 proc phaseStatus(id: string): Status =
   for p in phases:
-    if p.id == id:
-      return (if p.steps.len > 0 and p.done == p.steps.len: stDone elif p.done > 0: stStarted else: stPlanned)
+    if p.id == id: return p.status
+
+nbText: """
+## The phases at a glance
+
+A small tile is a step: green when done, purple while it is built, grey when planned.
+"""
+
+nbPhases phases.atAGlance
 
 if milestones.len > 0:
   nbText: """

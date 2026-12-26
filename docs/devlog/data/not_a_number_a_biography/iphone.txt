@@ -1,0 +1,8 @@
+What the seven questions of customs.nim got from the GPU of an iPhone (it calls itself "apple"), in the page itself, 26 December 2026.
+a == a | true
+a < 1 or a >= 1 | true
+a + 1 | NaN
+a * 0 | NaN
+a - a | NaN
+max(a, 1) | 1
+its bits | NaN

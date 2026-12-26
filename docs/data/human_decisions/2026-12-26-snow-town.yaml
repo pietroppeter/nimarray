@@ -1,0 +1,9 @@
+# The side quest side-snow-town.
+- at: 2026-12-26 17:58
+  phase: 5
+  about: side quests
+  context: "A snow globe built with narry was shown to him as a figure for a release post. It was empty."
+  decision: "A town or a landscape made with narry, playful, that shows how many uses such a library has: a side quest of its own."
+  kind: start
+  weight: own
+  source: 11vcgXzNp8YHLyGasRBGqo

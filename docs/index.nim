@@ -36,10 +36,11 @@ It has {done} of the {wanted} names of the Array API standard, with NumPy's valu
 and drawings. Names and syntax can still change.
 The [user guide](guide/) is where to start.
 
-Each step below is a tile: grey when planned, purple while it is built, green when done.
+The work goes in phases, and each gives the library something. A small tile is a step: green
+when done, purple while it is built, grey when planned.
 """
 
-nbPipeline phases.pipeline("roadmap/")
+nbPhases phases.atAGlance("roadmap/")
 
 nbText: &"""
 The [roadmap](roadmap/) says what each step does and when it is done.

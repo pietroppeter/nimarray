@@ -48,6 +48,7 @@
     {
       "id": "0",
       "title": "Before the first array",
+      "gives": "The rules, the tools that check every value against NumPy, and what Nim and other languages already have.",
       "goal": "A place for the library to grow, the tools to check it, and the context to understand it: what Nim already has, what the standard is, and how other languages do it.",
       "steps": [
         {
@@ -154,6 +155,7 @@
     {
       "id": "1",
       "title": "An array for logistic regression",
+      "gives": "Views, operators, brackets, drawings, and NumPy's random numbers from the same seed.",
       "goal": "The smallest array that a real estimator can stand on: the first step of the handoff from Nim Go Wild.",
       "steps": [
         {
@@ -293,6 +295,7 @@
     {
       "id": "2",
       "title": "The whole standard",
+      "gives": "The core of the standard: its functions with NumPy's values, complex numbers, masks, and faster loops.",
       "goal": "Every name of the core of the Array API standard, 187 of them, on the reference CPU backend: the rest of the elementwise functions, the complex dtypes, inspection, sets, and what is left of creation and manipulation. Each one with NumPy's values on the three targets, as in phase 1. Then speed, measured. DLPack (three rows) needs memory that JavaScript does not have and waits for the C ABI in the backends phase.",
       "order": [
         {
@@ -529,6 +532,7 @@
     {
       "id": "3",
       "title": "Using it: a piece of scikit-learn and a piece of SciPy",
+      "gives": "A logistic regression and a solver from SciPy, written with narry and checked against the originals. The first release.",
       "goal": "A usage phase, before linear algebra (Pietro, 25 December 2026; decision 0066): the library is used for what the project is for, to find what is missing and what is wrong. Two things are written on narry: an estimator in scikit-learn's style (a logistic regression, checked against scikit-learn) and something from SciPy (the optimiser the estimator needs, L-BFGS-B, with expit and logsumexp, is one candidate; a piece nobody in scikit-learn calls is a better test). Neither ends up in the library: they live beside it, as examples. What they find goes back as steps of the roadmap, rows of the coverage map and bug fixes, and the phase ends with the list of what it found. A place to start: the formulas of formulas/formulas.nim, 57 pieces of scikit-learn, SciPy and textbooks written with narry and compared with NumPy's values (the post How array formulas are written).",
       "order": [
         {
@@ -735,6 +739,7 @@
     {
       "id": "4",
       "title": "Linear algebra and Fourier transforms",
+      "gives": "Systems of equations, decompositions, eigenvalues and the fourteen transforms, in plain Nim.",
       "goal": "The two extensions of the standard: linalg (25 names) and fft (14), in plain Nim, on every backend and in a browser. It came after the usage phase (decision 0066), which said what is called and what is slow. Nothing was borrowed for speed (decision 0093): a large decomposition is three to five times slower than NumPy's, and a stronger backend is there for who needs more.",
       "order": [
         {
@@ -1216,6 +1221,7 @@
     {
       "id": "5",
       "title": "Arrays on a GPU",
+      "gives": "The same program on a graphics card, on a Mac, on Linux and on Windows.",
       "goal": "A backend whose numbers live on a GPU, and a program that runs there without a change. It is the hardest test of the interface: a GPU cannot be read one number at a time, it works in float32, its functions are not all right, and it is fast only when many operations are handed over together. It is also where scikit-learn and SciPy gained most from another array (the post What other backends changed for SciPy and scikit-learn). The way in is WebGPU, chosen by Pietro on 26 December 2026: one program for a Mac, for Linux and for Windows, and the same kernels in a browser, which is why the research on WebAssembly is here too. The plan is the post The plan for a GPU.",
       "steps": [
         {
@@ -1317,7 +1323,7 @@
           "id": "one-kernel",
           "kind": "build",
           "title": "One kernel for a whole formula",
-          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; and stay under the eight arrays that a kernel may always read.",
+          "what": "The recording knows the whole formula, and a kernel is text: so tanh(a * b) + 0.01 * a can be one kernel in place of three. In the plan's trial five operations joined were up to five times faster on a GPU played by the processor, and one to two times on GitHub's Mac, where the times move a lot from run to run. Join what goes item by item, and a sum at its end; keep the kernels already compiled, since compiling one costs more than running it; send a plain number of the formula beside the arrays, never in the kernel's text, or a time that moves compiles a new kernel for each picture (What is a shader?); and stay under the eight arrays that a kernel may always read.",
           "done_when": "The answers are the same bits as with a kernel for each operation, and a post has the times on a real Mac for formulas of formulas/.",
           "needs": [
             "gpu-first"
@@ -1351,7 +1357,7 @@
           "id": "gpu-in-a-page",
           "kind": "research",
           "title": "The same kernels in a web page",
-          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. The side quests with shaders are its first users.",
+          "what": "A browser speaks WebGPU too, so the kernels carry over, and the code around them does not: a page is never allowed to stop and wait, so reading numbers is a promise for later, and `values(a)` answers at once. What a program compiled with nim js would have to write, what TensorFlow.js and jax-js chose, whether WebAssembly can wait where JavaScript cannot, and who gives the memory back where there are no destructors. A browser may also take the GPU back at any time, and then every array on it is gone (What is a shader? starts its figures again). The side quests with shaders are its first users.",
           "done_when": "The post ships with one formula of narry computed by the reader's own GPU in the page, and proposes whether this becomes a backend, and what a program types.",
           "needs": [
             "gpu-first",
@@ -1436,11 +1442,13 @@
     {
       "id": "6",
       "title": "The complete library, for Nim and for Python",
+      "gives": "One release for both, checked with scikit-learn's own tests.",
       "outline": true,
-      "goal": "The first release of the whole library: the standard with its two extensions and the backends of the phases before, as a Nim package and as a Python one, released together. The versions 0.1 came out on 25 December 2026, in phases 3 and 4, before the library was complete. With this one comes the checking: scikit-learn's own tests on the Python package, the tests in a real browser, each file of the release tried on its own system, the user guide and the reference complete for what is exported, and what is not done said plainly. And what was learnt: what the experiment took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is narry's own) that the next libraries can start from.",
+      "goal": "The first release of the whole library: the standard with its two extensions and the backends of the phases before, as a Nim package and as a Python one, released together. The versions 0.1 came out on 25 December 2026, in phases 3 and 4, before the library was complete. With this one comes the checking: scikit-learn's own tests on the Python package, the tests in a real browser, each file of the release tried on its own system, the user guide and the reference complete for what is exported, and what is not done said plainly. And what was learnt: what the experiment took (the effort article, from the usage every thread recorded, with the estimates of the handoff beside what happened), how the way of working with agents changed along the way, and an updated stage (the rules, the tools and the site of this repository, cleaned of what is narry's own) that the next libraries can start from. This phase ends the first of the two parts such a project has (Pietro, 26 December 2026): the build-up, which people follow along and which ends with an announcement. Upkeep comes after it: users are encouraged, their first feedback comes in, and for a first period what a user types can still change.",
       "open": [
         "For Pietro: the number of the version, and whether narry moves to SciNim (the handoff says: if the experiment works). Both wait for him, and nothing here assumes the answer.",
-        "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. And which library comes next."
+        "What the updated stage is: a template repository, a post that says what to copy, or the operetta sketched in another project. It should cover both parts, the build-up and the upkeep. And which library comes next.",
+        "How long the first period of the upkeep lasts, in which what a user types can still change, and how a user is told that it is over."
       ],
       "steps": [
         {
@@ -1598,6 +1606,25 @@
           "title": "The wide product on Nimony and on a Mac",
           "what": "Left by A product as wide as the processor (decision 0096): the blocks and kernels of src/narry/backends/cpu/widebody.nim are for Nim 2 with gcc or clang on a processor of Intel's or AMD's. On Nimony the product of two tables is now two to three times slower than on Nim 2: find out whether Nimony can name a C compiler's vector types, or needs another way. On a Mac a register holds two float64, as the plain loop already uses: measure on one whether a tile kept in registers helps there, and add a kernel if it does. Moved here from phase 4 when that phase closed, for the same reason as the largest number on a Mac.",
           "done_when": "The product of two tables takes the same time on Nimony as on Nim 2, the bits are the same, and a post has the times on a Mac, with a kernel there if it pays.",
+          "status": "planned"
+        },
+        {
+          "id": "home-for-users",
+          "needs": [
+            "build-up-replayed"
+          ],
+          "kind": "tooling",
+          "title": "A home page for users",
+          "what": "Proposed by Pietro (26 December 2026). While the library is built, the home page helps people follow along: it opens with the phases and how far each is. When the library is complete, it turns to who uses it: a small showcase of what narry does, how to install it and where to start, and where to send feedback. The phases leave the home page and stay on the Roadmap.",
+          "done_when": "The home page shows what narry can do before it says how it was made, its showcase runs on the page or links a program that does, the phases are only on the Roadmap, and Pietro has seen it on a phone. It goes live with the announcement.",
+          "status": "planned"
+        },
+        {
+          "id": "build-up-replayed",
+          "kind": "tooling",
+          "title": "The build-up, replayed",
+          "what": "Proposed by Pietro (26 December 2026): a look back in which the reader moves through time and sees the parts of the library light up. The history is already there: every version of docs/data/roadmap.json and docs/data/coverage.json is in git, with its hour. A slider goes from the first commit to the release; the steps of each phase and the functions of the standard turn from planned to done, and the posts and the releases appear when they came. The figure is Nim compiled by nim js, as the others are, on data copied into the post's folder.",
+          "done_when": "The post is on the site, the slider works at 390px in both modes, the last position agrees with the roadmap and the coverage map of that day, and the home page can hand its phases over to it.",
           "status": "planned"
         }
       ]
@@ -1966,9 +1993,11 @@
         "title": "Not a number, a biography",
         "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. William Kahan's own notes on IEEE 754 are the place to start: the post read their pages on NaN. It takes in the quest Numbers that hurt: NaN stands among the other numbers that break a loop (the ends of a dtype, a zero with a minus, infinity, the largest in the last place), and the page shows which identities of an array survive each. For the GPU phase (the plan for a GPU): WebGPU lets a GPU act as if there were none, and on Apple's a NaN is equal to itself.",
         "done_when": "The post ships with its sources, and says what it taught narry.",
-        "status": "started",
+        "status": "done",
         "owner": "Tell the life story of NaN",
-        "next": 3
+        "beside": "5",
+        "post": "not-a-number-a-biography",
+        "pr": "307"
       },
       {
         "id": "side-too-low",
@@ -2059,7 +2088,7 @@
         "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told. It takes in the quest The paths of the points that leave: mark every place a point passes through on its way out, and the marks make another picture, the Buddhabrot.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned",
-        "next": 7
+        "next": 6
       },
       {
         "id": "side-small-pictures",
@@ -2076,7 +2105,7 @@
         "what": "Proposed by A matrix product that fits the cache. In 1969 Volker Strassen found that two tables of 2 by 2 need seven multiplications, not eight, and so can large tables, cut in four again and again. The story and the trick from scratch, on narry's views; from which size it wins, and what it does to the last digits.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned",
-        "next": 6
+        "next": 5
       },
       {
         "id": "side-eight",
@@ -2420,7 +2449,10 @@
         "what": "Asked by Pietro (26 December 2026) for the GPU phase: shaders look like fun, and the idea itself is still hard. From what he knows already: a function of one pixel's position that gives its colour. The same picture twice, made by narry with broadcasting, as in A Mandelbrot set, broadcast, and by a shader; then what changes when the picture moves, and why a kernel for arrays is the same thing. In the browser, on the reader's own GPU through WebGPU, with a still picture where there is none.",
         "done_when": "The post ships, its shader runs in the reader's browser, the same picture made by narry is beside it, and it says what it taught narry.",
         "owner": "Explain what a shader is",
-        "status": "started"
+        "status": "done",
+        "beside": "5",
+        "post": "what-is-a-shader",
+        "pr": "310"
       },
       {
         "id": "side-sound-of-snow",
@@ -2432,7 +2464,10 @@
         "what": "Asked by Pietro (26 December 2026): what is the sound of snow, and have there been studies of it? There have, of three sounds. A flake that lands on water traps a bubble, which rings too high for us to hear; cold snow squeaks under a boot; and a fresh cover swallows the sounds around it. What each study measured, read at its source, and each sound computed with narry's Fourier transforms and played in the page, slowed down where our ears need it.",
         "done_when": "The post ships, it reads the studies it names before it tells what they found, its sounds are computed with narry and play only when pressed, it says which part is measured and which is a model, and it says what it taught narry.",
         "owner": "Research the sound of snow",
-        "status": "started"
+        "status": "done",
+        "beside": "5",
+        "post": "what-is-the-sound-of-snow",
+        "pr": "312"
       },
       {
         "id": "side-shapes-from-distances",
@@ -2444,7 +2479,7 @@
         "what": "It follows What is a shader? Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so narry draws the first ones.",
         "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught narry.",
         "status": "planned",
-        "next": 4
+        "next": 3
       },
       {
         "id": "side-life-on-a-gpu",
@@ -2456,7 +2491,7 @@
         "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which narry plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser. It takes in the quest Neighbours in one walk: the sum of the neighbours written three ways (rolls, slices of a padded array, a loop by hand), timed, and whether a request for it earns its place.",
         "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as narry's, and it says what it taught narry.",
         "status": "planned",
-        "next": 5
+        "next": 4
       },
       {
         "id": "side-gauss-and-the-fft",
@@ -2499,11 +2534,14 @@
       {
         "id": "side-snow-town",
         "kind": "side",
-        "title": "A town where every trade is an array",
+        "title": "A town of arrays",
         "what": "Asked by Pietro (26 December 2026), who wants a town or a landscape made with narry, playful, that shows how many things such a library is for. A small town in the snow, made from a seed: waves make the hills, chance picks the plots, the cheapest way over the land makes the paths, one matrix product turns every house, broadcasting adds up the light of the lamps, and another product lets the reader turn it all with a finger. Each trade is a few lines of narry, with who does the same for a living.",
         "done_when": "The post ships, the reader turns the town and asks for another one in the browser, its code runs when the page is built, and it says what it taught narry.",
         "owner": "Build a town for the snow globe",
-        "status": "started"
+        "status": "done",
+        "post": "a-town-of-arrays",
+        "beside": "5",
+        "pr": "313"
       },
       {
         "id": "side-glass-ball",
@@ -2513,6 +2551,14 @@
         "done_when": "The post ships, the reader moves the ball in the browser, its code runs when the page is built, the rays obey the law of refraction and the known focus of a ball, the same program is timed on several backends, and it says what it taught narry.",
         "owner": "Trace rays through a glass ball",
         "status": "started"
+      },
+      {
+        "id": "side-town-under-a-finger",
+        "kind": "side",
+        "title": "A town that grows under a finger",
+        "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2020: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
+        "done_when": "The post ships, the reader builds a town by pressing, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       }
     ]
   }
