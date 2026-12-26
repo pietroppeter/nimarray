@@ -493,6 +493,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - `examples/scipy/elementwise.nim` solves many small problems at once, and `search` in it is the loop for others of that kind.
   An array of its state that the loop shrinks is a field of an object, and `fields` walks them; a choice between two numbers is a
   `where`, and a mask is for work that must not be done. Its cases are calls with settings in `elementwise_cases` of `tools/fits.py`.
+- `examples/scipy/linalg.nim` has `solveTriangular`, `choSolve` and `lstsq`. Never solve a triangle with `solve`: it brings up the largest number of a column, and loses unknowns that going down the rows keeps
+  (the post *A triangle, and the answer that misses least*). Its cases hold the exact answer and its `reach`, how far that moves when what is given moves by a rounding: compare with those, not with SciPy's digits.
 - `examples/scipy/optimize.nim` is L-BFGS, with SciPy's names and defaults. It never calls the function: `lbfgs(x0)`, then
   `tell(value, slopes)` while `why` is `walking`. It takes SciPy's steps, so another number of steps is a bug, except where the function has
   no finite number (decision 0075). Its search along a direction is `search.nim`, a port: change it only with SciPy's C beside it.
@@ -743,7 +745,7 @@ reference/scikit_learn/ scikit-learn's answers, a module per piece (written by t
 reference/scipy/        SciPy's answers, the same way
 reference/decompositions/ tables that break a solver, with one right answer each (written by tools/decompositions.py)
 reference/differences/  where Nim 2 and Nimony differ: a small program each, with what both compilers answered
-examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scikit_learn/logistic_regression.nim
+examples/               programs written with nimarray, a folder per library they follow: scipy/elementwise.nim (roots and minima), scipy/optimize.nim, scipy/special.nim, scipy/linalg.nim (triangles, a Cholesky factor, least squares), scikit_learn/logistic_regression.nim
 formulas/               real formulas: formulas.nim (in nimarray), formulas.json (in NumPy, written by tools/formulas.py)
 guide/                  the examples of the user guide: a program per section, and what each example prints (.txt)
 tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drift.nim, sync_review.sh
