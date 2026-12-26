@@ -36,8 +36,8 @@ It has {done} of the {wanted} names of the Array API standard, with NumPy's valu
 and drawings. Names and syntax can still change.
 The [user guide](guide/) is where to start.
 
-The work goes in phases, and each gives the library something. A small tile is a step: green
-when done, purple while it is built, grey when planned.
+The work goes in phases, and each gives the library something. A small tile is a step, in the
+colour its post has in the [devlog](devlog/): full when done, half full while it is built, an outline before.
 """
 
 nbPhases phases.atAGlance("roadmap/")

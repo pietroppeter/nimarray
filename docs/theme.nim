@@ -218,12 +218,12 @@ body > header { padding: .7rem 0 0; }
 /* the kind of a post or of a step (kindTag, nbPostCard in blocks.nim): its word on a tag, with
    a small tile in the colour of the kind; the same colour edges the card of a post. The word is
    always there, so the colour is never the only sign. */
-.kind, .kind-tile, .note.post { --kind: var(--neutral-6); }
-.kind.build, .kind-tile.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
-.kind.research, .kind-tile.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
-.kind.side, .kind-tile.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
-.kind.performance, .kind-tile.performance, .note.post.performance { --kind: color-mix(in oklab, var(--primary) 45%, var(--warning)); }  /* how fast, and why: between the purple and the gold */
-.kind.tooling, .kind-tile.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
+.kind, .kind-tile, .note.post, .mosaic i, .phase-kinds i { --kind: var(--neutral-6); }
+.kind.build, .kind-tile.build, .mosaic i.build, .phase-kinds i.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
+.kind.research, .kind-tile.research, .mosaic i.research, .phase-kinds i.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
+.kind.side, .kind-tile.side, .mosaic i.side, .phase-kinds i.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
+.kind.performance, .kind-tile.performance, .mosaic i.performance, .phase-kinds i.performance, .note.post.performance { --kind: color-mix(in oklab, var(--primary) 45%, var(--warning)); }  /* how fast, and why: between the purple and the gold */
+.kind.tooling, .kind-tile.tooling, .mosaic i.tooling, .phase-kinds i.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
 .kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
   font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
   background: color-mix(in oklab, var(--kind) 16%, var(--paper)); border-radius: var(--sheet); }
@@ -387,7 +387,7 @@ details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bot
 /* the phases at a glance: a sheet each, with a small tile for every step */
 .phases { display: grid; gap: .6rem; margin: 1.4rem 0; padding: 0; list-style: none; }
 .phases li { position: relative; margin: 0; padding: .7rem 1rem .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
-.phases li.started { border-color: var(--primary); background: var(--primary-soft); }
+.phases li.started { border: 2px solid var(--primary); }   /* no purple behind the tiles: purple is a kind */
 .phases p { margin: 0; }
 .phases .name { font: 650 1.02rem/1.3 var(--display); }
 .phases .name a { color: var(--ink); text-decoration: none; }
@@ -400,10 +400,12 @@ details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bot
 .phases .now { font: 600 .84rem/1.4 var(--display); margin-top: .3rem; }
 .phases .steps { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: .5rem; }
 .phases .mosaic { display: flex; flex-wrap: wrap; gap: 3px; }
-.phases .mosaic i { width: .72rem; height: .72rem; background: var(--neutral-2); border: 1px solid var(--neutral-4); }
-.phases .mosaic i.done { background: var(--success); border-color: var(--success); }
-.phases .mosaic i.started { background: var(--primary); border-color: var(--primary); }
-.phases .mosaic i.blocked { background: var(--warning); border-color: var(--warning); }
+.mosaic i, .phase-kinds i { box-sizing: border-box; width: .82rem; height: .82rem; flex: none; border: 1.5px solid var(--kind); }
+.mosaic i.done, .phase-kinds i.done { background: var(--kind); }
+.mosaic i.started { background: linear-gradient(to top, var(--kind) 50%, transparent 50%); }
+.mosaic i.blocked { border-style: dashed; }
+.phase-kinds { display: flex; flex-wrap: wrap; gap: .3rem .95rem; margin: 1.2rem 0 -.6rem; padding: 0; list-style: none; }
+.phase-kinds li { display: flex; align-items: center; gap: .4rem; margin: 0; font: 600 .82rem/1.4 var(--display); color: var(--neutral-8); }
 .phases .count { flex: none; color: var(--muted); font: 600 .78rem/1 var(--display); font-variant-numeric: tabular-nums; }
 
 /* a status, in words and a colour */

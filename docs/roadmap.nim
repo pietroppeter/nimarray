@@ -40,7 +40,8 @@ proc phaseStatus(id: string): Status =
 nbText: """
 ## The phases at a glance
 
-A small tile is a step: green when done, purple while it is built, grey when planned.
+A small tile is a step, in the
+colour its post has in the [devlog](../devlog/): full when done, half full while it is built, an outline before.
 """
 
 nbPhases phases.atAGlance
