@@ -37,11 +37,11 @@ doAssert cases > 2000, $cases
 nbText: &"""
 nimarray has the standard's fourteen Fourier functions: `fft` and `rfft`, their ways back, the same along several axes, and what goes with them.
 
-- **They agree with NumPy** on {cases} stored cases, on every backend, on Nim 2, on Nimony and on JavaScript. Every length is fast, a prime one too.
+- **They agree with NumPy** on {insertSep($cases, ',')} stored cases, on every backend, on Nim 2, on Nimony and on JavaScript. Every length is fast, a prime one too.
 - **They are as exact as NumPy's.** The farthest answer found is {short(worst("c", "c_real", "js", "js_real"))} roundings of its largest number from the true one; NumPy's is {short(worst("numpy", "numpy_real"))}.
 - **Beside NumPy's C++**: many signals in one call take {beside("many-rfft-125x512")} times its time when they are real and {beside("many-fft-125x512")} when complex; one signal of 1,024 numbers {beside("one-fft-1024")}, a picture {beside("picture-rfftn-512x512")}. In a browser it is
   {beside("one-fft-1024", "js")} to {beside("many-rfft-125x512", "js")} times.
-- **One line of NumPy does not carry over by place**: `fftn` has `axes` before `s` ([a question at the end](#one-order-that-is-not-numpys)).
+- **One line of NumPy does not carry over by place**: `fftn` has `axes` before `s` ([a question at the end](#one-order-that-is-not-numpy-s)).
 
 ## What a transform says
 
@@ -77,7 +77,7 @@ nbCode:
   let turns = 2.0 * pi / float(n) * outer(arange(n), arange(n))
   let circle = complex(cos(turns), -sin(turns))
   let slow = circle ∙ astype(x, dtComplex128)
-  echo toFloat(max(abs(slow - fft(x)))) < 1e-14
+  echo toFloat(max(abs(slow - fft(x))))
 
 proc perPass(n: int): int =
   var left = n
@@ -99,7 +99,7 @@ nbCode:
   let k = arange(6)
   let turned = odds * complex(cos(2.0 * pi / 12.0 * k), -sin(2.0 * pi / 12.0 * k))
   let joined = concat([evens + turned, evens - turned])
-  echo toFloat(max(abs(joined - fft(x)))) < 1e-14
+  echo toFloat(max(abs(joined - fft(x))))
 
 nbText: &"""
 Each half can be cut again, and so on down to single numbers. Cutting in four at a time needs fewer products still, so 1,024 numbers take {perPass(1024)} passes. A length that has threes and fives in it is cut in three and in five.
@@ -184,27 +184,25 @@ NumPy calls PocketFFT, in C++. Ours is plain Nim, and nothing is borrowed ([deci
 """
 
 type Timed = object
-  what, a, b, clang, ny, js: string
+  what, a, b, ny, js: string
 var timed: seq[Timed]
-for (name, what) in {"one-fft-8": "`fft`, 8 numbers", "one-fft-1024": "`fft`, 1,024", "one-rfft-1024": "`rfft`, 1,024", "one-fft-1009": "`fft`, 1,009 (a prime)",
-                     "one-fft-1048576": "`fft`, a million", "many-fft-125x512": "`fft`, 125 signals of 512", "many-fft-125x512-axis0": "the same table, down its columns", "many-rfft-125x512": "`rfft`, 125 of 512",
-                     "many-irfft-125x512": "`irfft`, 125 of 512", "picture-rfftn-512x512": "`rfftn`, 512 by 512"}:
-  timed.add Timed(what: what, a: short(ns("numpy", name)), b: short(ns("gcc", name)), clang: short(ns("clang", name)), ny: short(ns("nimony", name)), js: short(ns("js", name)))
+for (name, what) in {"one-fft-8": "fft of 8", "one-fft-1024": "fft of 1,024", "one-rfft-1024": "rfft of 1,024", "one-fft-1009": "fft of 1,009, a prime",
+                     "one-fft-1048576": "fft of a million", "many-fft-125x512": "fft, 125 rows of 512", "many-fft-125x512-axis0": "fft, down that table", "many-rfft-125x512": "rfft, 125 rows of 512",
+                     "many-irfft-125x512": "irfft, 125 rows of 512", "picture-rfftn-512x512": "rfftn, 512 by 512"}:
+  timed.add Timed(what: what, a: short(ns("numpy", name)), b: short(ns("gcc", name)), ny: short(ns("nimony", name)), js: $int(round(ns("js", name))))
 let timedTable = tabella(timed):
-  tabHeader("Nanoseconds for each number of the signals", "the fastest round of three passes, one thread")
+  tabHeader("Nanoseconds a number", "the fastest round of three passes, one thread; Nim 2 with gcc")
   colsLabel:
     what: ""
     a: "NumPy"
-    b: "Nim, gcc"
-    clang: "Nim, clang"
+    b: "Nim"
     ny: "Nimony"
-    js: "JavaScript"
-  fmtMarkdown "what"
+    js: "JS"
   optCssTheme()
 nbTable timedTable
 
 nbText: &"""
-Where nimarray is behind, and why:
+With clang in place of gcc the times are close to these (`speed.json` has them). Where nimarray is behind, and why:
 
 - **Many signals along the rows** is the widest gap. Of its {short(ns("pieces", "whole"))} ns a number, {short(ns("pieces", "out") + ns("pieces", "in"))} go to copying the numbers out of the backend and the answer back in, the price of one code for every backend. The transforms themselves take
   {short(ns("pieces", "transforms"))}, still more than all of NumPy's {short(ns("numpy", "many-fft-125x512"))}. It is not wider registers: NumPy's file holds no instruction for the wide ones, so it works on two floats at a time, as ours does. A likely reason is the number of passes: 512 takes ours five, and a pass
