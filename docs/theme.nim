@@ -281,6 +281,8 @@ pre:has(+ pre.nb-output) { border-radius: var(--sheet) var(--sheet) 0 0; }
 /* figures: they take the page's colours, and switch with it */
 figure { margin: 1.4rem 0; }
 figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-top: .6rem; }
+.figure-number { font-weight: 700; color: var(--neutral-8); text-decoration: none; margin-right: .2rem; }   /* Figure 3, in a post */
+.figure-number:hover { text-decoration: underline; }
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
 figure.diagram pre.drawn { margin: .8rem 0 0; }
@@ -307,6 +309,15 @@ figure.diagram pre.drawn { margin: .8rem 0 0; }
 .toc ol ol { font-size: .9rem; }
 .toc a { color: var(--ink); text-decoration: none; }
 .toc a:hover { text-decoration: underline; }
+/* a page whose sections have numbers (nbToc numbered): 2, 2.1 */
+.toc.numbered ol { list-style: none; padding-left: 0; }
+.toc.numbered ol ol { padding-left: 1.6rem; }
+.toc .number { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: .25rem; }
+main { counter-reset: section; }
+h2.numbered { counter-increment: section; counter-reset: part; }
+h3.numbered { counter-increment: part; }
+h2.numbered::before { content: counter(section) "\2002"; color: var(--muted); width: auto; height: auto; margin: 0; background: none; -webkit-mask: none; mask: none; vertical-align: baseline; }
+h3.numbered::before { content: counter(section) "." counter(part) "\2002"; color: var(--muted); }
 
 /* notes and cards: a sheet set apart, with square corners, tinted with the colour of its kind */
 .note { margin: 1.2rem 0; padding: .75rem 1.05rem .15rem; background: var(--surface); border: 1px solid var(--line);
