@@ -610,6 +610,13 @@ parts give the table back. So a program compares that, or the vectors without th
 example "decompositions/signs"
 
 say """
+A symmetric table whose eigenvalues are all above zero, such as a table of covariances, has a square root of a kind: `cholesky` gives the
+triangle that times itself on its side is the table. It fails for any other table, and is the quickest way to ask.
+"""
+
+example "decompositions/cholesky"
+
+say """
 `qr` writes a table as `Q`, whose columns have length one and stand at right angles, times `R`, a triangle. Here too a column
 of `Q` and its row of `R` may change sign together.
 """
@@ -631,6 +638,38 @@ A table that is not symmetric can turn as well as stretch, and a turn has no dir
 example "decompositions/eig"
 
 say """
+## Systems of equations
+
+Two coffees and a cake cost 7, a coffee and three cakes cost 11: how much is each? `solve(A, b)` gives the `x` for which `A ∙ x` is `b`, one
+equation in each row:
+"""
+
+example "systems/solve"
+
+say """
+With a table on the right, each column is a question of its own:
+"""
+
+example "systems/many"
+
+say """
+The line that passes nearest to some points is a system too, which textbooks call the normal equations: where it starts and how steep it is.
+"""
+
+example "systems/fit"
+
+say """
+`inv` is the inverse, and `det` the determinant. To solve a system, `solve` is faster than `inv(A) ∙ b`, and loses fewer digits. The determinant of a large
+table is soon too small or too large for a float, and `slogdet` gives its sign and its logarithm:
+"""
+
+example "systems/det"
+
+say """
+**A table without an inverse** makes `solve` and `inv` fail. But a rounding on the way can leave a very small number where a zero should be, and then
+they answer, with numbers that mean nothing. NumPy does the same. When a table may be of that kind, ask first: `matrixRank(A)` is smaller than its side, or
+`matrixNorm(A, ord = 2) / matrixNorm(A, ord = -2)`, how many times larger an error may become, is near 1e16.
+
 These are plain Nim, the same on every backend and in a browser. The [Benchmark](../benchmark/#decompositions) has how long they take beside NumPy.
 
 ## What an array holds: dtypes
@@ -1033,6 +1072,7 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `np.fill_diagonal(A, 0)`, `A.flat[::n + 1] += 0.1` | `diagonal(A)[_] = 0`, `diagonal(A) += 0.1`: the diagonal is written through |
 | `np.linalg.norm(v)`, `np.linalg.norm(A, 1)` | `vectorNorm(v)`, `matrixNorm(A, ord = 1)` |
 | `np.linalg.matrix_power(A, 3)` | `matrixPower(A, 3)` |
+| `np.linalg.solve(A, b)`, `np.linalg.inv(A)` | `solve(A, b)`, `inv(A)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
 | `(a > 1) & (a < 4)` | `a > 1 and a < 4` |
@@ -1066,7 +1106,6 @@ The values are NumPy's: the same call gives the same bits, checked on thousands 
 
 say """
 - A median.
-- The rest of linear algebra: `solve`, `inv`, `det`, `cholesky`.
 - Fourier transforms (`np.fft`).
 - NumPy's new generator (`np.random.default_rng`) and the rarer distributions (binomial,
   Poisson, gamma, a normal of several dimensions): the draws here are the eleven that make

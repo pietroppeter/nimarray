@@ -355,6 +355,13 @@ proc decompositions(n: int) {.canFail.} =
   put "eig(s)", cube, abs(eig(s).eigenvalues)
   put "eigvals(s)", cube, abs(eigvals(s))
   put "pinv(s)", cube, pinv(s)
+  let p = matmul(s, s.T) + eye(n) * float(n)
+  put "solve(p, x)", cube, solve(p, s[_, 0])
+  put "solve(p, s)", cube, solve(p, s)
+  put "inv(p)", cube, inv(p)
+  put "slogdet(p)", cube, slogdet(p).logabsdet
+  put "det(p / n)", cube, det(p / float(n))
+  put "cholesky(p)", cube, cholesky(p)
   put "matrixRank(s)", cube, matrixRank(s)
 
 proc calls(n: int) {.canFail.} =

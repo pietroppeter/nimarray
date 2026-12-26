@@ -65,8 +65,10 @@ const toKnow = """
   `rng.randint(0, 10, 5)`, `rng.permutation(8)`, `rng.choice(10, 3, replace = false)`: the
   same seed gives NumPy's `RandomState` numbers. There is no hidden global generator.
 - Decompositions: `svd(x).U`, `.S`, `.Vh`, `eigh(x).eigenvalues`, `.eigenvectors`, `qr(x).Q`, `.R`, and `svdvals`,
-  `eigvalsh`, `pinv`, `matrixRank`; `eig` and `eigvals`, for any square table, always give complex numbers, in no order. A vector may point either way, as in NumPy: compare what the parts give
+  `eigvalsh`, `pinv`, `matrixRank`; `eig` and `eigvals`, for any square table, always give complex numbers, in no order; `cholesky(x)`, lower unless `upper = true`. A vector may point either way, as in NumPy: compare what the parts give
   back, or `abs`, never the vectors with NumPy's.
+- Systems of equations: `solve(A, b)` (not `inv(A) ∙ b`), `inv`, `det`, and `slogdet(x).sign`, `.logabsdet`. `b` with one axis is one right side; a
+  table has one in each column. `solve` and `inv` raise for a table without an inverse, and `cholesky` for one that is not positive.
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
   A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over

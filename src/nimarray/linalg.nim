@@ -72,10 +72,9 @@ proc trace*(x: Array; dtype: DType; offset: int = 0): Array {.canFail.} =
   result = sum(diagonal(x, offset), axis = -1, dtype = dtype)
 
 proc matrixPower*(x: Array; n: int): Array {.canFail.} =
-  ## A square table times itself, `n` times: the standard's `matrix_power`. The power 0 is the table with ones on its
+  ## A square table times itself, `n` times: the standard's `matrix_power`. A negative power is the power of its inverse (`inv`), and the power 0 is the table with ones on its
   ## diagonal. With more than two axes, each table of the last two. It takes few products: the power 8 is three, each
-  ## the square of the one before. (`x ^ n` is the power of each item.) A negative power needs the inverse, which is not
-  ## here yet.
+  ## the square of the one before. (`x ^ n` is the power of each item.)
   ##
   ## ```nim
   ## let step = asarray(@[@[1, 1], @[1, 0]])
@@ -87,7 +86,7 @@ proc matrixPower*(x: Array; n: int): Array {.canFail.} =
   let s = shape(x)
   if s.len < 2 or s[s.len - 1] != s[s.len - 2]:
     fail("matrixPower of the shape " & shapeText(s) & ": it takes square tables")
-  if n < 0: fail("matrixPower with " & $n & ": a negative power needs the inverse, which is not here yet")
+  if n < 0: return matrixPower(inv(x), -n)
   if n == 0: result = copy(broadcastTo(eye(s[s.len - 1], dtype = dtype(x), backend = backend(x)), s))
   elif n == 1: result = copy(x)
   elif n == 3: result = matmul(matmul(x, x), x)
