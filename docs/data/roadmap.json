@@ -2070,7 +2070,9 @@
        "title": "Name that tune",
        "what": "Proposed by What linear algebra and Fourier transforms are for. A telephone hears a few seconds of a song in a noisy room and names it. Wang's paper of 2003 says how: keep only the peaks of the spectrogram, a constellation, and look for pairs of stars the same distance apart. A few tunes made on the page, one played under noise and from the middle, and the moment the right one stands out. It follows A sound as a picture. It takes in the quest Which keys were pressed?, as its simpler first case: each key of an old telephone plays two pitches at once, and a number is read back from the sound under noise.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "owner": "Name a song from its sound",
+       "status": "started",
+       "beside": "4"
       },
       {
        "id": "side-stir-it",
