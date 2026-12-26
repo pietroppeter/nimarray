@@ -26,12 +26,18 @@ proc took(target: string; column: int): string =
     if p[0] == target: return formatFloat(parseFloat(p[column]), ffDecimal, 1)
   doAssert false, "measured.txt has no " & target
 
-proc said(start: string): string =
-  ## What the figure said in the test browser (browser.txt): the text between `start` and the next full stop that ends a sentence.
-  for l in lines(here / "browser.txt"):
+proc said(start: string; file = "browser.txt"): string =
+  ## What the figure said in the test browser (browser.txt) or on a phone (iphone.txt): the text between `start` and the next full stop that ends a sentence.
+  for l in lines(here / file):
     let i = l.find(start)
     if i >= 0: return l[i + start.len .. ^1].split({'\n'})[0].split(". ")[0].split(", on")[0].strip(chars = {'.', ' '})
-  doAssert false, "browser.txt has no " & start
+  doAssert false, file & " has no " & start
+
+proc onPhone(start: string): string = said(start, "iphone.txt")
+
+proc milliseconds(text: string): float = parseFloat(text.split(' ')[0])
+
+let timesFaster = milliseconds(onPhone("in JavaScript: ")) / milliseconds(onPhone("(apple): "))
 
 const (rows, columns) = (60, 90)
 let (x, y) = (across(rows, columns), up(rows, columns))
@@ -207,7 +213,11 @@ kernel described below, so that the answers can be read back as numbers:
 """ & codeOf("app.nim", "frameOf", "byNarry") & codeOf("gpu.nim", "paintOn")
 
 nbText: &"""
-The two agree, and not to the last digit. We tried it in a browser on a machine that has no GPU, where a program called SwiftShader stands in for one. There the largest
+The two agree, and not to the last digit. On an iPhone the largest difference was {onPhone("Largest difference between two pixels: ")}, and
+{onPhone("of 255: ")} pixels got another shade. The GPU made a picture in {onPhone("(apple): ")} and narry in {onPhone("in JavaScript: ")}, so the GPU was about
+{wholeNumber(timesFaster)} times faster. The phone's screen shows only 60 pictures a second, and narry's time is short enough for that too.
+
+Another GPU has another cosine. We also tried a browser on a machine that has none, where a program called SwiftShader stands in for one. There the largest
 difference was {said("Largest difference between two pixels: ")}, and the painted pixels were {said("the painted pixels | ")}. The rules of WGSL let a cosine be wrong by almost
 0.0005, and promise that only between −π and π. For a colour that is plenty. For an array it is not, which is
 why [narry's own functions for the GPU](../a-right-answer-in-float32/) are written by us.
@@ -223,7 +233,7 @@ pixel. That has three consequences:
 - **Very little travels.** For each picture the page sends sixteen numbers: the size, the time, the number of waves and three colours. The pixels are made where they are
   shown. When narry draws, all {insertSep($(360 * 240), ',')} numbers are made on the processor, and then sent.
 - **A number that changes goes in as a number.** The time could be written into the text of the shader, `cos(x + 3.1)`. That would be another program each time, and it
-  would have to be compiled again. In our test browser, compiling took {said("Compiling the shader: ")} and one picture {said("(google swiftshader): ")}. *Compare* shows both for your
+  would have to be compiled again. On the iPhone, compiling took {onPhone("Compiling the shader: ")} and one picture {onPhone("(apple): ")}. *Compare* shows both for your
   device.
 """
 
@@ -271,8 +281,8 @@ So the order of events is the one of this post: first a function for a pixel, th
 - **When one kernel does a whole formula, a plain number in it must go in beside the arrays**, not in the kernel's text. With `time` in the text, each picture would
   compile a new kernel. This is now written in the step *One kernel for a whole formula* of the [roadmap](../../roadmap/).
 - **A page can lose its GPU.** A browser may take it back at any time, and the figures here start again when it does. It is written in the step *The same kernels in a web page*.
-- **What we could not check.** The browser we test with cannot show a canvas that a GPU paints. We read the shader's pixels back from the GPU's memory instead, and compared those. No phone and no real GPU had run this
-  page when it was written.
+- **What was checked, and where.** An iPhone ran the page and gave the numbers above. The browser we test with cannot show a canvas that a GPU paints, so there we read the
+  shader's pixels back from the GPU's memory and compared those. No computer with a GPU of its own has run it yet.
 
 ## Sources
 
@@ -286,7 +296,7 @@ So the order of events is the one of this post: first a function for a pixel, th
 - R. Townsend, [Fast Calculation of the Lomb-Scargle Periodogram Using Graphics Processing Units](https://arxiv.org/abs/1007.1658), 2010: its introduction tells the way from the
   GeForce 3 to computing on GPUs.
 - [The Nvidia GeForce3 launched 25 years ago](https://www.tomshardware.com/pc-components/gpus/the-geforce3-launched-25-years-ago-underappreciated-at-launch-its-impact-shaped-the-industry), Tom's Hardware, 2026: the GeForce 8 and CUDA.
-- The timings are of `measure.nim`, on one core of a shared machine in a cloud. `browser.txt` is what the figures said in the test browser.
+- The timings are of `measure.nim`, on one core of a shared machine in a cloud. `browser.txt` is what the figures said in the test browser, and `iphone.txt` what figure 5 said on an iPhone.
 """
 
 nbSave
