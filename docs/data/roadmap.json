@@ -1964,9 +1964,11 @@
         "title": "Not a number, a biography",
         "what": "Proposed by A number that is not there. Where NaN comes from, who argued for it in the standard for floats of 1985, why it is not equal to itself, and what libraries do with it in a sort, a maximum and a set. William Kahan's own notes on IEEE 754 are the place to start: the post read their pages on NaN. It takes in the quest Numbers that hurt: NaN stands among the other numbers that break a loop (the ends of a dtype, a zero with a minus, infinity, the largest in the last place), and the page shows which identities of an array survive each. For the GPU phase (the plan for a GPU): WebGPU lets a GPU act as if there were none, and on Apple's a NaN is equal to itself.",
         "done_when": "The post ships with its sources, and says what it taught narry.",
-        "status": "started",
+        "status": "done",
         "owner": "Tell the life story of NaN",
-        "next": 3
+        "beside": "5",
+        "post": "not-a-number-a-biography",
+        "pr": "PRNUMBER"
       },
       {
         "id": "side-too-low",
@@ -2057,7 +2059,7 @@
         "what": "Proposed by A Mandelbrot set, broadcast. Zoom into the Mandelbrot set until two neighbouring points are the same float64, and see the picture break; then the same with float32, which breaks far sooner. What a dtype holds, seen instead of told. It takes in the quest The paths of the points that leave: mark every place a point passes through on its way out, and the marks make another picture, the Buddhabrot.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned",
-        "next": 7
+        "next": 6
       },
       {
         "id": "side-small-pictures",
@@ -2074,7 +2076,7 @@
         "what": "Proposed by A matrix product that fits the cache. In 1969 Volker Strassen found that two tables of 2 by 2 need seven multiplications, not eight, and so can large tables, cut in four again and again. The story and the trick from scratch, on narry's views; from which size it wins, and what it does to the last digits.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
         "status": "planned",
-        "next": 6
+        "next": 5
       },
       {
         "id": "side-eight",
@@ -2430,7 +2432,7 @@
         "what": "It follows What is a shader? Asked by Pietro (26 December 2026), who knows the work of Inigo Quilez, the co-author of Shadertoy: whole landscapes in one shader, made of functions that say how far a point is from a shape. From his articles, starting with a circle: the distance, the edge, two shapes joined smoothly, then a ray that walks through space. Our own shaders, written from the explanations: the code on Shadertoy has licences of its own. The distances are formulas on arrays too, so narry draws the first ones.",
         "done_when": "The post ships, its shaders run in the reader's browser, every idea links the article it comes from, and it says what it taught narry.",
         "status": "planned",
-        "next": 4
+        "next": 3
       },
       {
         "id": "side-life-on-a-gpu",
@@ -2442,7 +2444,7 @@
         "what": "It follows What is a shader? Proposed beside the shader posts that Pietro asked for (26 December 2026). The step from pictures back to arrays: the game of the post on life, which narry plays with slices, as a kernel where every cell looks at its neighbours. It needs two buffers that change places at each round, which no picture needs and every array program does. How large the board can be on each, in the reader's browser. It takes in the quest Neighbours in one walk: the sum of the neighbours written three ways (rolls, slices of a padded array, a loop by hand), timed, and whether a request for it earns its place.",
         "done_when": "The post ships, the game runs in the reader's browser on the GPU, its boards are the same as narry's, and it says what it taught narry.",
         "status": "planned",
-        "next": 5
+        "next": 4
       },
       {
         "id": "side-gauss-and-the-fft",
