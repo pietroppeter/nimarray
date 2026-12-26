@@ -1,10 +1,8 @@
 ---
 title: The decompositions keep the standard's names, and are plain Nim on every backend
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-25
-touches: what a user types
-look: The parts of an answer keep the standard's capitals, `svd(x).U`, `.S`, `.Vh`, `qr(x).Q`, `.R`, where every other name of nimarray starts small. The other way is `u`, `s`, `vh`, `q`, `r`.
 ---
 
 ## Context
