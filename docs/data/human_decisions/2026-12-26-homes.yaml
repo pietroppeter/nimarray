@@ -1,0 +1,28 @@
+# Where each function lives: narry, our SciPy, our scikit-learn.
+- at: 2026-12-26 10:44
+  phase: 5
+  about: scope
+  context: "He noticed that SciPy has linear algebra and Fourier transforms, as narry does, and clusters, as scikit-learn does."
+  decision: "Our own libraries avoid duplicates as much as possible, and we think first about where each thing goes."
+  kind: rule
+  weight: own
+  toward: simple
+  source: UrohavAfprAVYDLr3RD8Wq
+- at: 2026-12-26 10:45
+  phase: 5
+  about: research
+  context: "We offered a step that lists every overlap of SciPy and scikit-learn and proposes a home for each."
+  decision: "Do it."
+  kind: start
+  weight: ok
+  record: "0114"
+  source: VNFiczgnWzavmLfDRmEnFG
+- at: 2026-12-26 10:48
+  phase: 5
+  about: scope
+  context: "He thought of algae or algy for our SciPy, whose subject is algorithms, and of learny for our scikit-learn. We preferred algy."
+  decision: "algy and learny, as working names. The last word comes when the packages are made."
+  kind: steer
+  weight: chose
+  toward: play
+  source: LrMTWpNg98Vi8Nr7R3t4V7

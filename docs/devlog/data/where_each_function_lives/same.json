@@ -1,0 +1,79 @@
+{
+ "about": "What same.py measured: `apart` is the largest relative difference between the two libraries' answers.",
+ "linalg": {
+  "cholesky": 0.37995918852451727,
+  "det": 0.0,
+  "eig": 8.966857219628372e-16,
+  "eigh": 6.3111949601826345e-15,
+  "eigvals": 1.7659690800456354e-16,
+  "eigvalsh": 0.0,
+  "inv": 1.752243203065919e-16,
+  "lstsq": 1.0498031333476068e-15,
+  "norm": 0.0,
+  "pinv": 3.284520134206583e-16,
+  "qr": "other shape",
+  "solve": 0.0,
+  "svd": 6.856360591424653e-16,
+  "svdvals": 2.940721804562252e-17
+ },
+ "fft": {
+  "fft": 6.174299766498666e-17,
+  "ifft": 5.55276521447397e-17,
+  "rfft": 0.0,
+  "irfft": 0.0,
+  "hfft": 0.0,
+  "ihfft": 0.0,
+  "fft2": 1.5474245715508386e-16,
+  "ifft2": 1.9500811838517254e-16,
+  "rfft2": 0.0,
+  "irfft2": 0.0,
+  "fftn": 2.7415224794653666e-16,
+  "ifftn": 7.630492801248175e-17,
+  "rfftn": 0.0,
+  "irfftn": 0.0,
+  "fftshift": 0.0,
+  "ifftshift": 0.0,
+  "fftfreq": 0.0,
+  "rfftfreq": 0.0
+ },
+ "pairs": {
+  "scale": 0.0,
+  "f_oneway": 4.24301031785066e-13,
+  "r_regression": 1.0175721535719373e-14,
+  "isotonic_regression": 0.0,
+  "softmax": 0.0,
+  "auc": 0.0,
+  "empirical_covariance": 0.0,
+  "KernelDensity": 6.220901562562602e-15,
+  "ward_tree": 0.0,
+  "linkage_tree": 0.0
+ },
+ "kmeans": {
+  "kmeans2": 64,
+  "kmeans2, more rounds": 72,
+  "KMeans": 67
+ },
+ "distance": {
+  "p": [
+   500000.12,
+   5030000.34
+  ],
+  "q": [
+   500000.15,
+   5030000.38
+  ],
+  "exact": 0.05000000004656613,
+  "scipy": 0.05000000004656613,
+  "scikit-learn": 0.08838834764831845,
+  "ms": {
+   "scipy": 61.448493000000326,
+   "scikit-learn": 19.08195200002183
+  }
+ },
+ "numpy_ms": {
+  "median": 1.1883870000133356,
+  "bincount": 0.1073669999982485,
+  "lu": 0.3434129999959623,
+  "cov": 0.4413130000102683
+ }
+}

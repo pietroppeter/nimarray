@@ -1266,6 +1266,17 @@
       ],
       "steps": [
         {
+          "id": "homes",
+          "kind": "research",
+          "title": "Where each function lives",
+          "what": "Asked by Pietro (26 December 2026): SciPy repeats linear algebra and Fourier transforms, scikit-learn repeats clusters, and our own libraries should not. Go through every public name of SciPy and scikit-learn, compare the doubles, and propose one home for each: narry, our SciPy or our scikit-learn.",
+          "done_when": "The post ships with every overlap listed and compared, the rule is a decision record waiting for Pietro, and a program uses the three together without an ambiguous name on the three targets.",
+          "owner": "Decide where each function lives",
+          "status": "done",
+          "post": "where-each-function-lives",
+          "pr": "PRNUM"
+        },
+        {
           "id": "random-new",
           "needs": [
             "random"

@@ -1,0 +1,591 @@
+{
+ "about": "Every public name of SciPy and scikit-learn at the pins and the library it would live in; written by homes.py, by the rules of the post.",
+ "scipy": [
+  {
+   "part": "cluster.hierarchy",
+   "names": 33,
+   "homes": {
+    "learny": 33
+   }
+  },
+  {
+   "part": "cluster.vq",
+   "names": 6,
+   "homes": {
+    "learny": 6
+   }
+  },
+  {
+   "part": "constants",
+   "names": 164,
+   "homes": {
+    "algy": 164
+   }
+  },
+  {
+   "part": "datasets",
+   "names": 5,
+   "homes": {
+    "algy": 5
+   }
+  },
+  {
+   "part": "differentiate",
+   "names": 3,
+   "homes": {
+    "algy": 3
+   }
+  },
+  {
+   "part": "fft",
+   "names": 41,
+   "homes": {
+    "narry": 18,
+    "algy": 17,
+    "nowhere": 6
+   }
+  },
+  {
+   "part": "fftpack",
+   "names": 31,
+   "homes": {
+    "nowhere": 31
+   },
+   "why": "SciPy calls it legacy: `fft` replaced it"
+  },
+  {
+   "part": "integrate",
+   "names": 33,
+   "homes": {
+    "algy": 33
+   }
+  },
+  {
+   "part": "interpolate",
+   "names": 56,
+   "homes": {
+    "algy": 42,
+    "nowhere": 14
+   }
+  },
+  {
+   "part": "io",
+   "names": 14,
+   "homes": {
+    "algy": 14
+   }
+  },
+  {
+   "part": "linalg",
+   "names": 98,
+   "homes": {
+    "narry": 19,
+    "nowhere": 6,
+    "algy": 73
+   }
+  },
+  {
+   "part": "linalg.blas",
+   "names": 2,
+   "homes": {
+    "nowhere": 2
+   },
+   "why": "doors to a borrowed library that narry does not have"
+  },
+  {
+   "part": "linalg.lapack",
+   "names": 1,
+   "homes": {
+    "nowhere": 1
+   },
+   "why": "the same"
+  },
+  {
+   "part": "ndimage",
+   "names": 75,
+   "homes": {
+    "algy": 75
+   }
+  },
+  {
+   "part": "odr",
+   "names": 14,
+   "homes": {
+    "nowhere": 14
+   },
+   "why": "deprecated in SciPy 1.17, to be removed in 1.19"
+  },
+  {
+   "part": "optimize",
+   "names": 71,
+   "homes": {
+    "algy": 70,
+    "nowhere": 1
+   }
+  },
+  {
+   "part": "optimize.elementwise",
+   "names": 4,
+   "homes": {
+    "algy": 4
+   }
+  },
+  {
+   "part": "signal",
+   "names": 158,
+   "homes": {
+    "algy": 153,
+    "nowhere": 5
+   }
+  },
+  {
+   "part": "signal.windows",
+   "names": 25,
+   "homes": {
+    "algy": 25
+   }
+  },
+  {
+   "part": "sparse",
+   "names": 54,
+   "homes": {
+    "algy": 47,
+    "nowhere": 7
+   }
+  },
+  {
+   "part": "sparse.csgraph",
+   "names": 26,
+   "homes": {
+    "algy": 26
+   }
+  },
+  {
+   "part": "sparse.linalg",
+   "names": 38,
+   "homes": {
+    "algy": 38
+   }
+  },
+  {
+   "part": "spatial",
+   "names": 18,
+   "homes": {
+    "algy": 18
+   }
+  },
+  {
+   "part": "spatial.distance",
+   "names": 27,
+   "homes": {
+    "algy": 27
+   }
+  },
+  {
+   "part": "spatial.transform",
+   "names": 4,
+   "homes": {
+    "algy": 4
+   }
+  },
+  {
+   "part": "special",
+   "names": 359,
+   "homes": {
+    "algy": 356,
+    "narry": 3
+   }
+  },
+  {
+   "part": "stats",
+   "names": 304,
+   "homes": {
+    "algy": 301,
+    "learny": 1,
+    "narry": 1,
+    "nowhere": 1
+   }
+  },
+  {
+   "part": "stats.contingency",
+   "names": 7,
+   "homes": {
+    "algy": 7
+   }
+  },
+  {
+   "part": "stats.mstats",
+   "names": 73,
+   "homes": {
+    "nowhere": 73
+   },
+   "why": "for masked arrays: a missing number is a NaN here (decision 0057)"
+  },
+  {
+   "part": "stats.qmc",
+   "names": 11,
+   "homes": {
+    "algy": 11
+   }
+  },
+  {
+   "part": "stats.sampling",
+   "names": 9,
+   "homes": {
+    "algy": 9
+   }
+  }
+ ],
+ "legacy": 28,
+ "moved": {
+  "distances": [
+   "euclidean_distances",
+   "manhattan_distances",
+   "cosine_distances",
+   "haversine_distances",
+   "nan_euclidean_distances",
+   "pairwise_distances",
+   "paired_euclidean_distances",
+   "paired_manhattan_distances",
+   "paired_cosine_distances",
+   "paired_distances"
+  ],
+  "one function, twice": [
+   "isotonic_regression",
+   "f_oneway",
+   "softmax",
+   "auc",
+   "empirical_covariance",
+   "scale"
+  ],
+  "a large table's first directions": [
+   "randomized_svd",
+   "randomized_range_finder"
+  ]
+ },
+ "scikit_learn": [
+  {
+   "part": "_config",
+   "names": 2,
+   "homes": {
+    "nowhere": 2
+   }
+  },
+  {
+   "part": "base",
+   "names": 5,
+   "homes": {
+    "nowhere": 5
+   }
+  },
+  {
+   "part": "calibration",
+   "names": 2,
+   "homes": {
+    "learny": 2
+   }
+  },
+  {
+   "part": "callback",
+   "names": 1,
+   "homes": {
+    "nowhere": 1
+   }
+  },
+  {
+   "part": "cluster",
+   "names": 27,
+   "homes": {
+    "learny": 27
+   }
+  },
+  {
+   "part": "compose",
+   "names": 3,
+   "homes": {
+    "learny": 3
+   }
+  },
+  {
+   "part": "covariance",
+   "names": 16,
+   "homes": {
+    "algy": 1,
+    "learny": 15
+   }
+  },
+  {
+   "part": "cross_decomposition",
+   "names": 4,
+   "homes": {
+    "learny": 4
+   }
+  },
+  {
+   "part": "datasets",
+   "names": 46,
+   "homes": {
+    "learny": 46
+   }
+  },
+  {
+   "part": "decomposition",
+   "names": 19,
+   "homes": {
+    "learny": 19
+   }
+  },
+  {
+   "part": "discriminant_analysis",
+   "names": 2,
+   "homes": {
+    "learny": 2
+   }
+  },
+  {
+   "part": "dummy",
+   "names": 2,
+   "homes": {
+    "learny": 2
+   }
+  },
+  {
+   "part": "ensemble",
+   "names": 18,
+   "homes": {
+    "learny": 18
+   }
+  },
+  {
+   "part": "externals",
+   "names": 1,
+   "homes": {
+    "nowhere": 1
+   }
+  },
+  {
+   "part": "feature_extraction",
+   "names": 14,
+   "homes": {
+    "learny": 14
+   }
+  },
+  {
+   "part": "feature_selection",
+   "names": 18,
+   "homes": {
+    "learny": 17,
+    "algy": 1
+   }
+  },
+  {
+   "part": "frozen",
+   "names": 1,
+   "homes": {
+    "learny": 1
+   }
+  },
+  {
+   "part": "gaussian_process",
+   "names": 2,
+   "homes": {
+    "learny": 2
+   }
+  },
+  {
+   "part": "impute",
+   "names": 4,
+   "homes": {
+    "learny": 4
+   }
+  },
+  {
+   "part": "inspection",
+   "names": 2,
+   "homes": {
+    "learny": 2
+   }
+  },
+  {
+   "part": "isotonic",
+   "names": 3,
+   "homes": {
+    "learny": 2,
+    "algy": 1
+   }
+  },
+  {
+   "part": "kernel_approximation",
+   "names": 5,
+   "homes": {
+    "learny": 5
+   }
+  },
+  {
+   "part": "kernel_ridge",
+   "names": 1,
+   "homes": {
+    "learny": 1
+   }
+  },
+  {
+   "part": "linear_model",
+   "names": 42,
+   "homes": {
+    "learny": 42
+   }
+  },
+  {
+   "part": "manifold",
+   "names": 10,
+   "homes": {
+    "learny": 10
+   }
+  },
+  {
+   "part": "metrics",
+   "names": 99,
+   "homes": {
+    "learny": 88,
+    "algy": 11
+   }
+  },
+  {
+   "part": "mixture",
+   "names": 2,
+   "homes": {
+    "learny": 2
+   }
+  },
+  {
+   "part": "model_selection",
+   "names": 12,
+   "homes": {
+    "learny": 12
+   }
+  },
+  {
+   "part": "multiclass",
+   "names": 3,
+   "homes": {
+    "learny": 3
+   }
+  },
+  {
+   "part": "multioutput",
+   "names": 4,
+   "homes": {
+    "learny": 4
+   }
+  },
+  {
+   "part": "naive_bayes",
+   "names": 5,
+   "homes": {
+    "learny": 5
+   }
+  },
+  {
+   "part": "neighbors",
+   "names": 14,
+   "homes": {
+    "learny": 14
+   }
+  },
+  {
+   "part": "neural_network",
+   "names": 3,
+   "homes": {
+    "learny": 3
+   }
+  },
+  {
+   "part": "pipeline",
+   "names": 4,
+   "homes": {
+    "learny": 4
+   }
+  },
+  {
+   "part": "preprocessing",
+   "names": 29,
+   "homes": {
+    "learny": 28,
+    "algy": 1
+   }
+  },
+  {
+   "part": "random_projection",
+   "names": 3,
+   "homes": {
+    "learny": 3
+   }
+  },
+  {
+   "part": "semi_supervised",
+   "names": 3,
+   "homes": {
+    "learny": 3
+   }
+  },
+  {
+   "part": "svm",
+   "names": 8,
+   "homes": {
+    "learny": 8
+   }
+  },
+  {
+   "part": "tree",
+   "names": 7,
+   "homes": {
+    "learny": 7
+   }
+  },
+  {
+   "part": "utils",
+   "names": 78,
+   "homes": {
+    "nowhere": 75,
+    "algy": 3
+   }
+  }
+ ],
+ "linalg_numpy_scipy": [
+  "LinAlgError",
+  "cholesky",
+  "det",
+  "eig",
+  "eigh",
+  "eigvals",
+  "eigvalsh",
+  "inv",
+  "lstsq",
+  "norm",
+  "pinv",
+  "qr",
+  "solve",
+  "svd",
+  "svdvals"
+ ],
+ "fft_numpy_scipy": [
+  "fft",
+  "fft2",
+  "fftfreq",
+  "fftn",
+  "fftshift",
+  "hfft",
+  "ifft",
+  "ifft2",
+  "ifftn",
+  "ifftshift",
+  "ihfft",
+  "irfft",
+  "irfft2",
+  "irfftn",
+  "rfft",
+  "rfft2",
+  "rfftfreq",
+  "rfftn"
+ ]
+}
