@@ -65,6 +65,16 @@ last run, of {day}; [the posts about speed](#history) say why they are what they
 
 nbToc
 
+nbNote """
+Pietro, 26 December 2026, on why this library does not push speed far: "that kind of work requires real expertise to steer AI correctly and I lack it. AI
+can steer itself with benchmark but those easily lie".
+
+nimarray is written by AI agents, and most numbers here come from the machine easiest for them, a virtual one in the cloud. Yours is probably different, and
+[so are the answers](#claude-s-cloud-and-pietro-s-mac). Read this page as a check that nothing is slow for no good reason, not as a promise.
+If speed matters to you, time your own program on your own machine. It is also one more reason why
+[our own backends stay small](../decisions/#0088-our-own-backends-need-nothing-and-stay-small).
+""", nkWarning, "Benchmarks easily lie"
+
 nbText: &"""
 ## The last run
 
@@ -137,10 +147,11 @@ ones are written for the processors of Intel and AMD ([Two machines, one benchma
 
 if others.len > 0:
   nbText: """
-## On other machines
+## Claude's cloud and Pietro's Mac
 
-The nanoseconds of two machines say which machine is faster. The time beside NumPy's says how nimarray does on each, since both ran there in the same
-hour. nimarray on Nim 2: operations faster than NumPy, even, slower, and the typical time.
+Claude, who writes nimarray, works on a virtual machine in the cloud, and runs the benchmark there because it is at hand. Pietro has a Mac. The nanoseconds of two
+machines say which one is faster. The time beside NumPy's says how nimarray does on each, since both ran there in the same hour.
+nimarray on Nim 2: operations faster than NumPy, even, slower, and the typical time.
 """
   block:
     type Row = object
@@ -157,6 +168,27 @@ hour. nimarray on Nim 2: operations faster than NumPy, even, slower, and the typ
       optCssTheme()
     nbTable t
   for b in others:
+    if b.label == "mac":
+      proc both(group, name: string; n = million): string = &"{words(run.ratio(group, name, n))} | {words(b.ratio(group, name, n))}"
+      nbText: &"""
+The same line of code can get opposite verdicts:
+
+| nimarray on Nim 2 is | in the cloud | on the Mac |
+|---|---|---|
+| `exp`, a million items | {both("elementwise", "exp(s)")} |
+| `a + b`, a million items | {both("elementwise", "a + b")} |
+| matrix product, side 400 | {both("product", "matmul(s, r)", 400)} |
+| `sort`, a million items | {both("sorting", "sort(a)")} |
+
+The reasons are mostly outside nimarray. NumPy has loops for `exp` and for sorting written for the wide registers of Intel's processors, which a Mac lacks, and on the Mac it
+multiplies matrices with Apple's own library. Our wide matrix product is for Intel's and AMD's processors too, so the Mac keeps the plain loops.
+[Two machines, one benchmark](../devlog/two-machines-one-benchmark/) takes the reasons one by one.
+
+Two more warnings. "The cloud" is not one machine: two runs of 25 December got two different processors. And a loop for `max` that was faster with
+clang, a Mac's C compiler, was up to four times slower with gcc, the cloud's ([The slow loops, one reason each](../devlog/the-slow-loops/)), so an agent that looks at one machine can make the other worse.
+"""
+      if b.data["commit"].getStr == "98d1aeb":
+        nbText: "The Mac's run is older than the cloud's: several loops were made faster after it, so part of the difference is the age of the code."
     nbText: &"""
 **{b.label}**: {b.data["cpu"].getStr}, {b.data["cores"].getInt} cores; Nim {b.data["nim"].getStr} and {b.data["cc"].getStr}; NumPy {b.data["numpy"].getStr}, which multiplies matrices
 with {b.data["blas"].getStr}. Run of {b.data["date"].getStr}, nimarray at commit `{b.data["commit"].getStr}`. The operations whose place beside NumPy differs most from the cloud's, at a million items:
