@@ -658,6 +658,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that works around another project where a change there would remove the workaround, or copies a piece from a sister project, adds an
   item; a file marked `## upstream:` must be in one, or the page does not build. When a pin moves, look at that
   project's items again: one that landed takes our copy with it. The page only tracks: what is sent is Pietro's choice.
+- **What the Array API standard could have is on the same page** (Pietro, 26 December 2026), as a project of its own. A step that builds a piece of SciPy or
+  scikit-learn, or a post, that needs a function the standard does not have adds an item there: what is missing, who needs it and how they get by
+  (`needed`: look at `sklearn/utils/_array_api.py` and at what SciPy takes from array-api-extra), where the standard discusses it (`talk`: search its
+  issues, the closed ones too, and say so when there is none), and what nimarray does. Something the standard left out on purpose is a `question`.
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
