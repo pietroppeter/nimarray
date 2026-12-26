@@ -10,6 +10,7 @@ when defined(nimony):
 import narry
 import narry/compat/single
 import referee
+from judge32 import computesIn32Bits
 import ../reference/values/index
 
 type
@@ -1111,8 +1112,13 @@ proc asked*(c: RefCase; backend: Backend; good: var bool): RefCase =
   ## two units in the last place allowed for what was rounded on the way.
   result = c
   good = true
-  if held("int64", backend) and held("float64", backend) and held("complex128", backend): return
   let f = c.function
+  if computesIn32Bits(backend):
+    # 4 units from the exact answer (decision 0117), and NumPy's own are up to 2 from it
+    if result.tol > 0: result.tol = 6
+    # many numbers multiplied, or their squares added, in another order
+    elif f == "prod" or f == "var" or f == "std" or f == "vector_norm" or f == "matrix_norm": result.tol = 4
+  if held("int64", backend) and held("float64", backend) and held("complex128", backend): return
   if f == "finfo" or f == "iinfo" or f == "can_cast" or f == "result_type_many" or f == "result_type_number":
     return                                      # about dtypes alone, whatever backend there is
   if f == "dtypes" or ((f == "irfft" or f == "hfft") and not held("complex64", backend)):
@@ -1143,6 +1149,73 @@ proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
       failure = e.msg
   else:
     result = compute(c, backend, got, notYet, lacking)
+
+const anotherLibrary = defined(macosx)
+  ## Whether `exp`, `log1p` and `pow` are not those of the C library that NumPy's answers were made with: Apple's have another last digit.
+
+proc nearWithAnotherLibrary(c: RefCase; got: RefArray): bool =
+  ## Whether an answer is NumPy's but for the last digit of a function of the C library, where that digit was made larger afterwards:
+  ##
+  ## - `logaddexp` adds a logarithm to its largest argument, and the two may nearly cancel: the distance is measured beside the largest argument (decision 0117);
+  ## - a number a few units below the largest there is may come out as the one after it, which is infinity.
+  result = false
+  if not anotherLibrary or c.tol == 0 or got.dtype != c.expected.dtype or got.shape != c.expected.shape or got.f.len != c.expected.f.len: return
+  let one = (if isSingle(got.dtype): 1.1920928955078125e-07 else: 2.220446049250313e-16)
+  let top = (if isSingle(got.dtype): 3.4028234663852886e38 else: 1.7976931348623157e308)
+  result = true
+  for k in 0 ..< got.f.len:
+    let want = c.expected.f[k]
+    if ulpDistance(got.f[k], want, isSingle(got.dtype)) <= float(c.tol): continue
+    if abs(want) >= top * (1.0 - float(c.tol) * one) and abs(want) <= top and got.f[k] == want * 2.0: continue
+    var largest = 0.0
+    if c.function == "logaddexp":
+      for x in c.args:
+        if x.kind == "array":
+          for i in 0 ..< x.arr.f.len:
+            if (i == k or x.arr.f.len == 1) and abs(x.arr.f[i]) > largest: largest = abs(x.arr.f[i])
+        elif x.kind == "float" and abs(x.floatValue) > largest: largest = abs(x.floatValue)
+    if not (abs(got.f[k] - want) <= float(c.tol) * one * largest): result = false
+
+proc isTiny(x: float): bool = x != 0.0 and abs(x) < 1.1754943508222875e-38
+
+proc nearOnGpu(c: RefCase; backend: Backend; got: RefArray): bool =
+  ## Whether an answer that is not NumPy's is one that a backend with 32 bits may give.
+  ##
+  ## - Below 1.2e-38 an argument may be read as 0 and an answer may be 0 (decision 0117): many GPUs have nothing there.
+  ## - A sum is added in another order (decision 0121). What an order can change grows with the numbers that are added, and not with their sum: so
+  ##   the distance is compared with the same sum of their sizes, one unit in the last place of it.
+  ## - The mean that a variance is measured from is a rounding away too, and that counts squared.
+  result = false
+  if not computesIn32Bits(backend) or got.f.len == 0 or got.f.len != c.expected.f.len or got.shape != c.expected.shape: return
+  let one = 1.1920928955078125e-07
+  let isSum = c.function == "sum" or c.function == "mean" or c.function == "trace"
+  var total = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
+  var largest = 0.0
+  if isSum or c.function == "var":
+    var sizes = c
+    for k in 0 ..< sizes.args.len:
+      if sizes.args[k].kind == "array":
+        for i in 0 ..< sizes.args[k].arr.f.len:
+          sizes.args[k].arr.f[i] = abs(sizes.args[k].arr.f[i])
+          if sizes.args[k].arr.f[i] > largest: largest = sizes.args[k].arr.f[i]
+    if isSum:
+      var notYet = false
+      var lacking = false
+      var failure = ""
+      if not answer(sizes, bkCpu, total, notYet, lacking, failure) or total.f.len != got.f.len: return
+  result = true
+  for k in 0 ..< got.f.len:
+    let want = c.expected.f[k]
+    let far = abs(got.f[k] - want)
+    if got.f[k] == want or (got.f[k] != got.f[k] and want != want): continue
+    if ulpDistance(got.f[k], want, true) <= float(c.tol): continue
+    if isTiny(want) and abs(got.f[k]) <= 1.1754943508222875e-38: continue
+    if isSum and far <= one * total.f[k]: continue
+    if c.function == "var" and far <= (one * largest) * (one * largest): continue
+    var fromTiny = false
+    for x in c.args:
+      if x.kind == "array" and x.arr.shape == c.expected.shape and k < x.arr.f.len and isTiny(x.arr.f[k]): fromTiny = true
+    if not fromTiny: result = false
 
 proc conformance*(backend: Backend; quiet: bool): Tally =
   ## Runs every case the library can answer on one backend. `quiet` prints only errors.
@@ -1176,7 +1249,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
         notSame = notSame + v.notSameBits
         if v.maxUlp > maxUlp: maxUlp = v.maxUlp
         if c.tol > tolerance: tolerance = c.tol
-        if not v.ok:
+        if not v.ok and not nearOnGpu(c, backend, got) and not nearWithAnotherLibrary(c, got):
           result.errors = result.errors + 1
           for m in v.messages: echo "ERROR ", name(backend), ": ", m
       elif failure.len > 0:

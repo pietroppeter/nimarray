@@ -210,6 +210,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   arrays are Arraymancer's tensors. `sh tools/arraymancer.sh r tests/all.nim` fetches Arraymancer at its commit and runs the whole suite on it, as CI
   does. A new request is written there too: `fromCpu(request(onCpu(a)))` is always a right answer. In a module that `forEach` loops fill, count what is
   written for C: each is two loops, for each operation and dtype (the first version made a C file of 74 MB).
+- **The GPU backend** (`src/narry/backends/gpu.nim`; decision 0121) is imported by nothing too. `sh tools/gpu.sh r tests/all.nim` fetches wgpu-native and runs the suite on it, and
+  `NIMONY_FLAGS="$(sh tools/gpu.sh --flags)" sh tools/nimonytest.sh` does on Nimony. Without a GPU it needs `mesa-vulkan-drivers`. In `gpu/`: `through_wgpu.c` has every call to WebGPU and all the state (Nimony refuses a global that
+  is not synchronised), `kernels.nim` the text of the kernels, `careful.nim` the functions that pass the judge (decision 0117).
+  - A new elementwise operation is a line in `formula` there, and an empty text sends it to the processor. A new request is `sent(request(byProcessor(a)))` until it has a kernel.
+  - A kernel never reads and writes one room under two names (`apart`), is told everything in 48 whole numbers, so that it is compiled once and not for each shape, and cannot fail: what must fail is checked before.
+  - What changes the numbers of an array calls `changed`, or an old copy on the processor is read (`here`).
+  - WGSL has reserved words (`as`), no constant for a NaN, and drivers that take NaN for impossible: look at the bits (`is_nan`).
 - A test does not name a backend where it means a capability: `has(backend, capViews)`, not
   `backend == bkCpu`, so that it holds for a backend it has never heard of.
 - A function of the standard is written once, in `src/narry/functions.nim`: it promotes its
@@ -748,7 +755,7 @@ src/narry/              the library; version.nim has the version
   defaults.nim          which dtypes a backend holds, and what becomes of one nobody named
   backend.nim           every request to a backend under its name, documented; exports Backend and Array
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
-  backends/             cpu.nim (the reference implementation; its loops in cpu/, a file per family), linked.nim (the same names, from the library), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks)
+  backends/             cpu.nim (the reference implementation; its loops in cpu/, a file per family), linked.nim (the same names, from the library), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks), gpu.nim (arrays in a GPU's memory, for a program that asks; gpu/ has its kernels and the C over WebGPU)
   kernels.nim           each operation on one number, with NumPy's answers
   plain.nim             the cheapest operations and the sum in pairs, over plain rows, at a dtype's own width
   complexkernels.nim    the same for complex numbers (ported)
@@ -790,6 +797,7 @@ tests/test_identities.nim  what holds whatever the numbers are, on random arrays
 tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
 tests/test_float32.nim  every elementwise function in float32, on every backend, within the limits of decision 0117
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
+tests/gpu/              the module that lists the GPU backend, and its own test: when it waits, what becomes of its memory
 tests/library/          a C program that uses the library
 tests/outside/          two backends that live outside src/ (tally.nim; half.nim, with no number of 64 bits) and the module that lists them
 tests/test_half_the_digits.nim  float32 in, float32 out in the examples; the default dtypes of each backend
@@ -826,6 +834,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   bench/                the benchmark: bench.nim (the cases), bench.py (the same in NumPy), run.py (builds, runs, writes docs/data/bench/<label>.json)
   apidoc.nim            the API as data, from the source; --check keeps the Reference honest
   arraymancer.sh        nim with the Arraymancer backend: fetches Arraymancer, gives the flags
+  gpu.sh                nim with the GPU backend: fetches wgpu-native, gives the flags
   guide.nim             runs the examples of guide/ on the three targets; the same examples as a program for a browser
   agentfiles.nim        checks llms.txt and the files it leads to: links, length, every page named
   humandecisions.nim    reads the human decisions with yammy; --check checks every entry

@@ -183,6 +183,10 @@ proc judge*(j: var Judgement; got, want, x, y: float; loose = false) =
 
 # ---- How far it may be
 
+proc computesIn32Bits*(backend: Backend): bool = name(backend) == "gpu"
+  ## Whether the backend has functions of its own, computed with 32 bits, reads and gives 0 for a number below 1.2e-38, and adds in an order of its own:
+  ## a GPU. (`half` has no 64 bits either, and computes as the CPU backend does.)
+
 proc limit*(op: UnaryOp): float =
   ## In units in the last place. Half of one is the nearest float32 there is.
   case op
