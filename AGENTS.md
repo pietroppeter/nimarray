@@ -937,6 +937,13 @@ nbSave
   `nbLookSpecimen` and `nbFontSample`; the typefaces of the other three (`postFaces` in
   `docs/theme.nim`) are kept for that page only.
 - Every page has a table of contents when it has sections (`nbToc`; `usePost` adds it).
+- **The sections of a post are numbered** (Pietro, 26 December 2026): 2 for a `##` heading, 2.1 for a `###` under it, in the contents
+  and at the heading, so a reader can say *side.19, section 2.1*. `usePost` does it when the page is built: never type a number in
+  a heading. The anchors do not change (`#the-memory`). A living page can ask for the same with `nbToc(tnumbered = true)`; by
+  default it has none, because its sections move.
+- **The figures of a post are numbered too**, straight through the post: *Figure 3*, before the caption, with the anchor `#figure-3`,
+  so a reader can say *side.19, figure 3*. Every drawing counts (`nbSvg`, `nbFigure`, `nbArray`, `nbMermaid`) and every
+  interactive figure (`nbInteractive`); a table and a formula do not. A new block that shows a figure takes its number from `nb.nextFigure`.
 - Every page shows its own notebook, folded in the footer, and the pin: `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.

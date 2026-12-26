@@ -171,9 +171,10 @@ func headingsOf*(markdownText: string): seq[(int, string)] =
 func unescapeHtml(s: string): string =
   s.multiReplace(("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&amp;", "&"))
 
-func addHeadingIds(html: string, up = false): string =
+func addHeadingIds(html: string, up = false, numbered = false): string =
   ## `<h2>Text</h2>` becomes `<h2 id="text">Text</h2>`; on a page with contents (`up`), also a
-  ## way back to them, drawn by CSS so the heading's text stays the same for anchors and quotes.
+  ## way back to them, and its number on a `numbered` page: both drawn by CSS, so the heading's
+  ## text stays the same for anchors and quotes.
   result = html
   for tag in ["h2", "h3"]:
     var res = ""
@@ -186,7 +187,7 @@ func addHeadingIds(html: string, up = false): string =
       let b = result.find(close, a)
       if b < 0: break
       let inner = result[a + open.len ..< b]
-      res.add result[i ..< a] & "<" & tag & " id=\"" & slugify(unescapeHtml(stripInline(inner))) & "\">" & inner &
+      res.add result[i ..< a] & "<" & tag & (if numbered: " class=\"numbered\"" else: "") & " id=\"" & slugify(unescapeHtml(stripInline(inner))) & "\">" & inner &
         (if up: "<a class=\"up\" href=\"#contents\" aria-label=\"Back to the contents\"></a>" else: "") & close
       i = b + close.len
     res.add result[i .. ^1]
@@ -362,13 +363,21 @@ template nbTitle*(tkicker, ttitle: string, tlede = "") =
 
 newNbBlock(NbToc):
   title: string
+  numbered: bool
   toHtml:
     var items = ""
     var openSub = false
+    var section, part = 0
+    let numbered = blk.numbered or nb.doc.context{"numbered"}.getBool   # a post is numbered by `usePost`
     for b in nb.doc.blocksFlattened:
       if not (b of NbText): continue
       for (level, text) in headingsOf(b.NbText.text):
-        let link = &"""<a href="#{slugify(text)}">{esc(text)}</a>"""
+        if level == 2: (inc section; part = 0)
+        else: inc part
+        let number = if not numbered: ""
+                     elif level == 2: &"""<span class="number">{section}</span> """
+                     else: &"""<span class="number">{section}.{part}</span> """
+        let link = &"""<a href="#{slugify(text)}">{number}{esc(text)}</a>"""
         if level == 2:
           if openSub: (items.add "</ol>"; openSub = false)
           if items.len > 0: items.add "</li>"
@@ -378,15 +387,18 @@ newNbBlock(NbToc):
           items.add "<li>" & link & "</li>"
     if openSub: items.add "</ol>"
     if items.len > 0: items.add "</li>"
-    &"""<nav class="toc" id="contents" aria-label="{blk.title}"><p class="toc-title">{blk.title}</p><ol>{items}</ol></nav>"""
+    &"""<nav class="toc{(if numbered: " numbered" else: "")}" id="contents" aria-label="{blk.title}"><p class="toc-title">{blk.title}</p><ol>{items}</ol></nav>"""
 
-proc addToc*(nb: var Nb, title = "Contents") =
+proc addToc*(nb: var Nb, title = "Contents", numbered = false) =
   nb.doc.context["toc"] = %true   # the headings get their arrow back to it (`addHeadingIds`)
-  nb.add newNbToc(title = title)
+  if numbered: nb.doc.context["numbered"] = %true
+  nb.add newNbToc(title = title, numbered = numbered)
 
-template nbToc*(ttitle = "Contents") =
+template nbToc*(ttitle = "Contents", tnumbered = false) =
   ## The contents of the page: its `##` and `###` headings, found when the page is saved.
-  nb.addToc(ttitle)
+  ## `tnumbered = true` gives every section its number (2, 2.1), here and at its heading, for a
+  ## page whose sections a reader will want to refer to. A devlog post is numbered already (`usePost`).
+  nb.addToc(ttitle, tnumbered)
 
 # ----------------------------------------------------------------------------------------- notes
 
@@ -539,20 +551,38 @@ template nbHumanDecisions*(tphase: int) =
 
 # ------------------------------------------------------------------------------------- diagrams
 
+proc nextFigure*(nb: var Nb): int =
+  ## The number of the figure about to be added, on a page whose figures are numbered (a devlog
+  ## post: `usePost`), and 0 on any other. Figures are counted straight through the page, 1, 2, 3.
+  if not nb.doc.context{"numbered"}.getBool: return 0
+  result = nb.doc.context{"figures"}.getInt + 1
+  nb.doc.context["figures"] = %result
+
+func figureOpen(class: string, number: int): string =
+  ## The opening tag of a figure; a numbered one can be linked to, `#figure-3`.
+  if number > 0: &"""<figure class="{class}" id="figure-{number}">""" else: &"""<figure class="{class}">"""
+
+func figureCaption(caption: string, number: int): string =
+  ## The caption of a figure, after its number when it has one: *Figure 3*, a link to the figure itself.
+  ## A numbered figure without a caption still shows its number.
+  let name = if number > 0: &"""<a class="figure-number" href="#figure-{number}">Figure {number}</a>""" else: ""
+  if name.len == 0 and caption.len == 0: ""
+  else: "<figcaption>" & name & (if name.len > 0 and caption.len > 0: " " else: "") & inline(caption) & "</figcaption>"
+
 newNbBlock(NbSvg):
   svg: string
   caption: string
   code: string
+  number: int
   toHtml:
-    &"""<figure class="diagram">{blk.svg}""" &
+    figureOpen("diagram", blk.number) & blk.svg &
       (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
-       else: "") &
-      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
+       else: "") & figureCaption(blk.caption, blk.number) & "</figure>"
 
 proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
   doAssert svg.strip.startsWith("<svg"), "nbSvg: the text must be one <svg> element"
   doAssert "<script" notin svg.toLowerAscii, "nbSvg: no scripts in a drawing"
-  nb.add newNbSvg(svg = svg.strip, caption = caption, code = code.strip)
+  nb.add newNbSvg(svg = svg.strip, caption = caption, code = code.strip, number = nb.nextFigure)
 
 template nbSvg*(tsvg: string, tcaption = "", tcode = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
@@ -697,14 +727,15 @@ newNbBlock(NbInteractive):
   app: string
   still: string
   caption: string
+  number: int
   toHtml:
-    &"""<figure class="interactive"><div class="app" data-app="{esc(blk.app)}">{blk.still}</div>""" &
-      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
+    figureOpen("interactive", blk.number) & &"""<div class="app" data-app="{esc(blk.app)}">{blk.still}</div>""" &
+      figureCaption(blk.caption, blk.number) & "</figure>"
 
 template nbInteractive*(tapp: string, tstill = "", tcaption = "") =
   ## An interactive figure, filled by the script of `nbAppScript`: `tapp` is the name the script
   ## looks for, `tstill` what is shown until it runs, `tcaption` a caption in Markdown.
-  nb.add newNbInteractive(app = tapp, still = tstill, caption = tcaption)
+  nb.add newNbInteractive(app = tapp, still = tstill, caption = tcaption, number = nb.nextFigure)
 
 newNbBlock(NbAppScript):
   js: string
@@ -1063,7 +1094,8 @@ const bodyScript = """<script>
 </script>"""
 
 func pageText(blk: JsonNode, nb: Nb): string =
-  wrapTables(highlightFences(swatchCodes(addHeadingIds(markdownToHtml(blk{"text"}.getStr), nb.doc.context{"toc"}.getBool))))
+  wrapTables(highlightFences(swatchCodes(addHeadingIds(markdownToHtml(blk{"text"}.getStr), nb.doc.context{"toc"}.getBool,
+                                                nb.doc.context{"numbered"}.getBool))))
 
 func pageHeader(blk: JsonNode, nb: Nb): string =
   let c = nb.doc.context
@@ -1301,6 +1333,7 @@ proc usePost*(nb: var Nb, toc = true) =
              description = p.lede, homeHref = "../", backLabel = "Devlog", wordmarkHref = "../../")
   nb.add newNbTitle(kicker = &"""{refTag(p.reference, p.kind)} · {p.longDate}""",
                     title = p.title, lede = p.lede)
-  if toc: nb.addToc()
+  nb.doc.context["numbered"] = %true   # every section of a post has its number: `side.19`, section 2.1
+  if toc: nb.addToc(numbered = true)
   let data = "docs/devlog/data" / nb.doc.thisFile.string.splitFile.name
   if dirExists(repoDir / data): nb.builtWith(data)   # everything else the post was built with
