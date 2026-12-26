@@ -67,6 +67,7 @@ proc timings(which: string; sizes: array[3, int]; title, subtitle: string) =
       medium: labels[1]
       large: labels[2]
     fmtNumber(["small", "medium", "large"], decimals = 2)
+    colsWidth {"library": "40%", "small": "22%", "medium": "16%", "large": "22%"}
     optCssTheme()
   nbTable t
 
@@ -76,6 +77,7 @@ var packages: Table[string, JsonNode]
 for library in npm["libraries"]: packages[library["name"].getStr] = library
 
 proc december(name: string; year: int): int = packages[name]["decembers"][$year].getInt
+proc growth(name: string): string = $int(round(december(name, 2026) / december(name, 2024)))
 proc dependents(name: string): int = packages[name]["dependentPackages"].getInt
 proc users(name: string; most = 5): string =
   ## The most downloaded packages whose latest version depends on `name`, as a sentence.
@@ -89,8 +91,8 @@ proc users(name: string; most = 5): string =
   names.join(", ")
 
 type NpmRow = object
-  library, first, latest: string
-  before, now, named: int
+  library, releases: string
+  now, named: int
 
 const listed = ["ndarray", "ndarray-ops", "numjs", "@stdlib/ndarray", "mathjs", "ml-matrix", "numpy-ts",
                 "@tensorflow/tfjs-core", "onnxruntime-web", "@huggingface/transformers", "@jax-js/jax", "pyodide",
@@ -382,24 +384,26 @@ can be wrapped. One that wants `dispose()` or counted references cannot, short o
 
 npm knows for every package which others name it, and [ecosyste.ms](https://packages.ecosyste.ms) serves the list.
 Asked on {asked}. "Named by" counts every package that lists the library in any way, tests included, so it is an
-upper bound. The downloads are those of 1 to 25 December of each year.
+upper bound. The releases are the years of the first and of the latest. The downloads are those of 1 to 25 December
+2026, in thousands. `@tf` is `@tensorflow` and `@hf` is `@huggingface`.
 """
 
 block:
   var rows: seq[NpmRow]
   for name in listed:
     let p = packages[name]
-    rows.add NpmRow(library: name, first: p["first"].getStr[0 .. 3], latest: p["released"].getStr[0 .. 6],
-                    before: december(name, 2024), now: december(name, 2026), named: p["dependentPackages"].getInt)
+    rows.add NpmRow(library: name.replace("@huggingface/", "@hf/").replace("@tensorflow/", "@tf/"),
+                    releases: p["first"].getStr[0 .. 3] & " to " & p["released"].getStr[0 .. 3],
+                    now: (december(name, 2026) + 500) div 1000,
+                    named: p["dependentPackages"].getInt)
   let t = tabella(rows, rownameCol = "library"):
-    tabHeader "Array libraries on npm", "first release, latest release, downloads in December, packages that name it"
+    tabHeader "Array libraries on npm", "releases, thousands of downloads in December 2026, packages that name it"
     colsLabel:
-      first: "first"
-      latest: "latest"
-      before: "Dec 2024"
-      now: "Dec 2026"
+      releases: "releases"
+      now: "downloads"
       named: "named by"
-    fmtInteger ["before", "now", "named"]
+    fmtInteger ["now", "named"]
+    colsWidth {"library": "34%", "releases": "24%", "now": "22%", "named": "20%"}
     optCssTheme()
   nbTable t
 
@@ -429,8 +433,8 @@ What this says:
    (vectors of 2 to 4 numbers for graphics) and `apache-arrow` (columns of a table), are the largest of all.
 3. **Nobody yet depends on a NumPy for JavaScript.** Three were written with care, and none has passed sixty
    dependents. Whoever needs NumPy in a browser has so far taken NumPy itself, in Pyodide.
-4. **Do not read much into the downloads.** They grew five times or more in two years for most packages of the
-   table, and fourteen times for `ndarray-ops`, whose last release is of 2014. That looks like machines installing more than people
+4. **Do not read much into the downloads.** Since December 2024 those of `ndarray` grew {growth("ndarray")} times, those of math.js {growth("mathjs")}, and those
+   of `ndarray-ops`, whose last release is of 2014, {growth("ndarray-ops")} times. That looks like machines installing more than people
    choosing.
 
 ## Ten libraries, timed beside nimarray
