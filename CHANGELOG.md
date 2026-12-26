@@ -13,6 +13,7 @@ site's Decisions page).
 - **A GPU as a backend**, for a program that asks for it (`import narry/backends/gpu`, built with `tools/gpu.sh`; the page *Backends*; decision 0121): arrays in the GPU's memory, through WebGPU, on a Mac and on Linux, with Nim 2 and
   with Nimony. Numbers of 32 bits only. It pays on large arrays that stay there (the post *An array in a GPU's memory*).
 - **The examples keep the dtype of their data**: a logistic regression or an optimiser given `float32` computes and answers in `float32`, where it turned everything into `float64`.
+- **An operation that fails gives back all its memory on Nim 2.** One that a backend refused, such as `n ^ -1` with whole numbers, kept 32 bytes each time.
 - **`acosh` of a number below -1 is NaN with every C library.** On Alpine Linux, whose C library is musl, it was a number.
 
 ## 0.2.0 (26 December 2026)
