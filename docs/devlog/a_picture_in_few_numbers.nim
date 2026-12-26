@@ -45,8 +45,9 @@ doAssert upright.enough(0.05) == 1 and bestK == 5
 doAssert toInt(matrixRank(mosaic())) == 9 and toInt(matrixRank(plaid())) == 2 and toInt(matrixRank(noise())) == rows
 
 nbText: &"""
-Take a column of {rows} numbers and a row of {columns}. Multiply every number of the one by every number of the other, and you have a picture of
-{rows} by {columns} pixels, made of {side} numbers instead of {pixels}. It is a very simple picture. But add a few of them up, and you get this:
+Take a column of {rows} numbers and a row of {columns}. Multiply every number of the one by every number of the other: this is their **outer product** (or tensor product), and it is a picture of
+{rows} by {columns} pixels, made of {side} numbers instead of {pixels}. One such picture is very simple. But take five columns and five rows, make five
+outer products, and add them up pixel by pixel. You get this:
 """
 
 nbInteractive("sums", firstPanel(), &"""
@@ -85,7 +86,7 @@ nbNote(&"""
 nbText: """
 ## A column times a row
 
-The simplest pictures are multiplication tables. Here is one, with a column of three numbers and a row of four:
+The simplest pictures are multiplication tables, which is what an outer product is. nimarray calls it `outer`, as NumPy does. Here is one, with a column of three numbers and a row of four:
 """
 
 nbCode:
@@ -96,7 +97,7 @@ nbCode:
 nbArray(outer(column, row), "**Every row is the same row**, 1 0 2 1, taken once, twice and three times. And every column is the same column. That is all such a table can do.")
 
 nbText: """
-So it cannot draw much. Add a second one, though, and rows no longer have to be alike:
+So it cannot draw much. Add a second outer product to it, though, and rows no longer have to be alike:
 """
 
 nbCode:
