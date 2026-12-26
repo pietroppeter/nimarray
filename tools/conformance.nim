@@ -1105,14 +1105,23 @@ proc narrowed(a: var RefArray; backend: Backend): bool =
     a.dtype = "uint32"
   else: result = false
 
+proc computesIn32Bits(backend: Backend): bool = name(backend) == "gpu"
+  ## Whether the backend has functions of its own, computed with 32 bits, and adds in an order of its own: a GPU. (`half` has no 64 bits
+  ## either, and computes as the CPU backend does.)
+
 proc asked*(c: RefCase; backend: Backend; good: var bool): RefCase =
   ## The case as a backend without every dtype can be asked it. `good` is false when it cannot: the case is about a dtype the backend lacks.
   ## Whole numbers have 32 bits there, and where NumPy answers `float64` to numbers that are not, the answer is NumPy's rounded to `float32`,
   ## two units in the last place allowed for what was rounded on the way.
   result = c
   good = true
-  if held("int64", backend) and held("float64", backend) and held("complex128", backend): return
   let f = c.function
+  if computesIn32Bits(backend):
+    # 4 units from the exact answer (decision 0117), and NumPy's own are up to 2 from it
+    if result.tol > 0: result.tol = 6
+    # many numbers multiplied, or their squares added, in another order
+    elif f == "prod" or f == "var" or f == "std" or f == "vector_norm" or f == "matrix_norm": result.tol = 4
+  if held("int64", backend) and held("float64", backend) and held("complex128", backend): return
   if f == "finfo" or f == "iinfo" or f == "can_cast" or f == "result_type_many" or f == "result_type_number":
     return                                      # about dtypes alone, whatever backend there is
   if f == "dtypes" or ((f == "irfft" or f == "hfft") and not held("complex64", backend)):
@@ -1143,6 +1152,25 @@ proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
       failure = e.msg
   else:
     result = compute(c, backend, got, notYet, lacking)
+
+proc nearAsSum(c: RefCase; backend: Backend; got: RefArray): bool =
+  ## Whether a sum, or a mean, is NumPy's but for the order of the additions. What an order can change grows with the numbers that are added,
+  ## and not with their sum: so the distance is compared with the same sum of their sizes, one unit in the last place of it.
+  result = false
+  if not computesIn32Bits(backend) or (c.function != "sum" and c.function != "mean") or got.f.len != c.expected.f.len: return
+  var sizes = c
+  for k in 0 ..< sizes.args.len:
+    if sizes.args[k].kind == "array":
+      for i in 0 ..< sizes.args[k].arr.f.len: sizes.args[k].arr.f[i] = abs(sizes.args[k].arr.f[i])
+  var total = RefArray(dtype: "", shape: @[], f: @[], i: @[], u: @[])
+  var notYet = false
+  var lacking = false
+  var failure = ""
+  if not answer(sizes, bkCpu, total, notYet, lacking, failure) or total.f.len != got.f.len: return
+  result = true
+  for k in 0 ..< got.f.len:
+    if not (abs(got.f[k] - c.expected.f[k]) <= 1.1920928955078125e-07 * total.f[k]) and not (got.f[k] != got.f[k] and c.expected.f[k] != c.expected.f[k]) and
+       got.f[k] != c.expected.f[k]: result = false
 
 proc conformance*(backend: Backend; quiet: bool): Tally =
   ## Runs every case the library can answer on one backend. `quiet` prints only errors.
@@ -1176,7 +1204,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
         notSame = notSame + v.notSameBits
         if v.maxUlp > maxUlp: maxUlp = v.maxUlp
         if c.tol > tolerance: tolerance = c.tol
-        if not v.ok:
+        if not v.ok and not nearAsSum(c, backend, got):
           result.errors = result.errors + 1
           for m in v.messages: echo "ERROR ", name(backend), ": ", m
       elif failure.len > 0:

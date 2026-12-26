@@ -1249,7 +1249,7 @@ proc scan*(op: ReduceOp; a: CpuArray; axis: int): CpuArray {.canFail.} =
 
 # ---- Joined and taken
 
-proc joinedOrder(parts: seq[CpuArray]): seq[int] =
+proc joinedOrder*(parts: seq[CpuArray]): seq[int] =
   ## The order of the axes for arrays joined into one: `memoryOrder`'s rule, but NumPy walks
   ## the axes from the outermost here, which is another answer when the parts disagree, and an
   ## axis on which a part has one item is one that part says nothing about.

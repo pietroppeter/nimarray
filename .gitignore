@@ -16,6 +16,7 @@ tests/all
 tests/test_*
 !tests/test_*.nim
 tests/arraymancer/test_arraymancer
+tests/gpu/test_gpu
 tests/*.js
 tools/*
 !tools/*.nim
