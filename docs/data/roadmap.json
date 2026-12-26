@@ -771,6 +771,7 @@
             "slow-loops",
             "c-abi",
             "fast-linalg",
+            "wide-elsewhere",
             "short-rows",
             "largest-on-a-mac"
           ],
@@ -882,8 +883,19 @@
           "title": "A matrix product as wide as the processor",
           "what": "From the side quest A matrix product that fits the cache, which has the code in its data folder (product.nim, lanes.nim) and the times. nimarray's product already spares the memory; what it lacks is width: it takes two numbers at a time, where most processors of Intel and AMD can take four and some eight. Blocks, copies and a kernel for each width, chosen by asking the processor when the program runs, make a product of two float64 tables with a side of 1000 two to three times faster on one thread. The kernel takes its tile from the answer and goes on from there, so the order of the additions, and every bit, stay as they are. It is for Nim 2 with gcc or clang at first; whether Nimony can compile it was not tried. Small and thin products keep today's loop, from a size that is measured, and so does JavaScript, where blocks bring nothing. float32 needs its own kernels, after the fix of `single` in slow-loops. Every decomposition stands on this product (the post What to borrow for speed). But decision 0088 leaves a processor's own instructions to other backends: settle first whether this belongs in ours. To decide in it: whether to allow one rounding for a product and its sum, about 1.4 times faster again, with last digits that depend on the processor (the side quest suggests not to). Goes well before or beside borrowing, since it changes what a BLAS would add.",
           "done_when": "The referee finds the same bits on the three targets, tests/test_identities.nim has shapes around the tile and the block, no size and no thin shape is slower than before, and a post of kind performance shows the times on an Intel or AMD processor and on a Mac.",
-          "status": "started",
-          "owner": "Speed up table times vector"
+          "status": "done",
+          "owner": "Speed up table times vector",
+          "post": "a-product-as-wide-as-the-processor",
+          "pr": "PRNUM"
+        },
+        {
+          "id": "wide-elsewhere",
+          "kind": "build",
+          "needs": ["wide-product"],
+          "title": "The wide product on Nimony and on a Mac",
+          "what": "Left by A product as wide as the processor (decision 0096): the blocks and kernels of src/nimarray/backends/cpu/widebody.nim are for Nim 2 with gcc or clang on a processor of Intel's or AMD's. On Nimony the product of two tables is now two to three times slower than on Nim 2: find out whether Nimony can name a C compiler's vector types, or needs another way. On a Mac a register holds two float64, as the plain loop already uses: measure on one whether a tile kept in registers helps there, and add a kernel if it does.",
+          "done_when": "The product of two tables takes the same time on Nimony as on Nim 2, the bits are the same, and a post has the times on a Mac, with a kernel there if it pays.",
+          "status": "planned"
         },
         {
           "id": "table-by-vector",

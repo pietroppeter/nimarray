@@ -17,7 +17,7 @@ when wideHere:
   import wide
   export wide.wideLanes, wide.setWideLanes
 
-const wideFrom {.intdefine.} = 1728
+const wideFrom = 1728
   ## From this many multiplications on, a product of two tables goes in blocks (measured: the post A product as wide
   ## as the processor).
 
