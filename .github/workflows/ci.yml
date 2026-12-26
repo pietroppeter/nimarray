@@ -8,8 +8,9 @@ name: CI
 # - nim: the tests on the Nim of reference/PIN, built for C and for JavaScript.
 # - nimony: the tests on the Nimony of reference/PIN, built from source (about six minutes) and
 #   kept in a cache, so only a new pin builds it again.
-# - each of the two on two machines, because the same tests are compiled again and again:
-#   `library` as it is, `variants` with what a program can add.
+# - each of the two on more than one machine, because the same tests are compiled again and again:
+#   `library` as it is, `variants` with what a program can add; for nim also `backends`, the CPU
+#   backend as a library and Arraymancer in its place.
 # - pages: builds and checks the site. Deploy waits for this job only.
 on:
   push:
@@ -34,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [library, variants]
+        part: [library, variants, backends]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +88,7 @@ jobs:
       # decision 0084: the backend whose arrays are Arraymancer's tensors, against a pinned Arraymancer. The library
       # does not import it, so nothing else would notice when it stops compiling
       - name: Tests with the Arraymancer backend
-        if: matrix.part == 'variants'
+        if: matrix.part == 'backends'
         run: |
           sh tools/arraymancer.sh r --hints:off --warnings:off tests/all.nim
           sh tools/arraymancer.sh r --hints:off --warnings:off tests/arraymancer/test_arraymancer.nim
@@ -95,7 +96,7 @@ jobs:
       # decisions 0003 and 0087: the CPU backend as a library. A C program that includes narry.h, then the same tests
       # linked to the library; the job nimony links them too
       - name: Tests with the library, from C and from Nim
-        if: matrix.part == 'variants'
+        if: matrix.part == 'backends'
         run: sh tools/librarytest.sh c nim
 
       # every example of the user guide prints what the page shows (guide/*.txt), built for C

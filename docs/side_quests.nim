@@ -124,7 +124,7 @@ pull request.
     that no longer teaches anything.
 11. **The list is cleaned up at the plan and at the milestone of each phase** (Pietro, 26 December 2026). Quests that
     share their data, their method or their idea become one, and the ones that a post, a test or a page has answered since
-    are dropped. A quest that two clean-ups have passed over leaves the list too. What leaves goes to
+    are dropped. A quest that the clean-ups of two different phases have passed over leaves the list too. What leaves goes to
     `docs/data/side_quests_gone.json` with its reason, and stays on this page. Before this rule each finished quest
     proposed two or three, and the planned ones went from 28 to 81 in two days.
 12. **Kind to people.** History names real people: credit them, link what they wrote, and say
