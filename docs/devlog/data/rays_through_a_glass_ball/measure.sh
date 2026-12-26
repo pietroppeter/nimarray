@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds bench.nim for each backend and for both ways to lay the table, runs them one after the other, and writes what they print
-# to times-<label>.txt. On a quiet machine, about three minutes.
+# to times-<label>.txt. On a quiet machine, about five minutes. It ran twice in the cloud: the page takes the better of the two.
 #   bash docs/devlog/data/rays_through_a_glass_ball/measure.sh cloud
 set -eu
 label=$1

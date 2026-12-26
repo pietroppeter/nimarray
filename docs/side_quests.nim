@@ -84,6 +84,8 @@ pull request.
    Two programs that agree can still be wrong together: when a text says what a program is for,
    check that too, with a picture or a count
    ([Fortran 90](../devlog/fortran-90-in-plain-sight/)).
+   Best of all is a case whose answer is nothing: a ball of glass that does not bend light must be invisible, and asking for
+   that found two mistakes on which two programs agreed ([Rays through a glass ball](../devlog/rays-through-a-glass-ball/)).
    A quest that makes a sound plays it only when its button is pressed, and a line on its picture
    says where the sound is ([A sound as a picture](../devlog/a-sound-as-a-picture/)).
    Every sound goes through `playSamples` of that post's `loudspeaker.nim`, an audio element: Web Audio stayed silent on an iPhone, with no error.
