@@ -156,13 +156,22 @@ nbHowMade """
 **1. The clicks.** A random number for each sample says whether there is a click, another how big it is. **2. The foot** is two hills, heel and toes, drawn by hand. **3. The colour** comes from the curves of the two clips. **4. A walk** is four such steps, made equally loud:
 """ & codeOf("snow.nim", "walk") & """
 
-**References.** The idea that a crunch is many random clicks shaped by a filter is Perry Cook's (PhISEM, 1997), and others have made footsteps in snow this way. We know their work from summaries only, and none of it was used here.
+**References.** The idea that a crunch is many random clicks shaped by a filter is Perry Cook's (PhISEM, 1997). R. Nordahl, L. Turchet and S. Serafin made [steps in snow](https://vbn.aau.dk/ws/files/58485705/NORDAHL_IEEE_TVCG_VOL_17_NO._9_SEPTEMBER_2011.pdf) this way in 2011. Theirs are finer than ours: the clicks have many sizes, by a power law, and several layers of them are added up.
 """
 
 nbText: """
 Try the four buttons: the lower curve never changes. **How many clicks there are is not in the pitches.** Our check measures it: 400 clicks a second and a click at every sample have the same curve, within 2.5 decibels. What your ear notices is how the clicks are spread in time, and a spectrum of the whole step throws that away.
 
-The squeak of very cold snow may have another part. In Japan it has a name, *nakiyuki*, singing snow, and Norikazu Maeno studied it. In 2006 he, P. Mahajan and M. Arakawa pushed a plunger into dense snow. Slowly, the snow stuck and slipped, again and again, and it was loud when it slipped. Fast, it slid steadily, and there was a high squeak. Our clicks do not have that: they crunch, and do not sing.
+**Do people hear snow in such clicks?** R. Nordahl, L. Turchet and S. Serafin asked, in 2011. Fifteen people walked on a board in a laboratory, with headphones on, and a computer answered each step with clicks. They were not told what they were walking on, and chose from a list of materials. Of 30 answers to the deep snow, 22 were *snow* and 6 *frozen snow*. Several said it was extremely realistic.
+
+### The squeak is still open
+
+Clicks crunch, and do not sing. The squeak of very cold snow does sing, a little. In Japan it has a name, *nakiyuki*, singing snow, and there are two ideas of what sings.
+
+- **The snow.** For Arabadzhi it is the crystals that break. In 2006 P. Mahajan, M. Arakawa and N. Maeno pushed a plunger into dense snow. Slowly, the snow stuck and slipped, again and again, and it was loud when it slipped. Fast, it slid steadily, and there was a high squeak.
+- **The boot.** A. J. Patitsas, a physicist in Canada, took a **baseball bat** to the snow at −20 °C and twisted its handle on it. It sang a clear note of 853 hertz. A year later the same bat on other snow gave 863. A wooden rod gave notes of its own. So, he says, the snow only grips and lets go, as a bow does on a string, and what rings is the thing that rubs. The heel of a rubber boot gave 863, 920 and 948 hertz, with a lot of noise, and nearly the same on a wet glass lid.
+
+Those notes of the boot fall between Arabadzhi's two peaks, not on them. If Patitsas is right, part of the squeak belongs to the sole, and that would be one reason why the walks above differ so much. Our recordings cannot settle it: nobody wrote down the boots.
 
 And why do we like it so much? We looked for a study that asks people about steps in fresh snow, and found none.
 
@@ -293,13 +302,13 @@ Snow also **bends** sound, as water bends the light of a spoon. Seen from the si
 
 One more, from Arabadzhi's book, for a very cold night. In Yakutia, below about −49 °C, your own breath freezes as it leaves you, and the tiny crystals knock against each other. It sounds like grain being poured. The Yakuts call it **the whisper of the stars**.
 
-He also tells that at about −60 °C, in Antarctica, Scott heard the squeak of skis and the blows of ice axes from 4 or 5 kilometres away. We found no recording of the whisper, and no study that measured it.
+He also tells that at about −60 °C, in Antarctica, Scott heard the squeak of skis and the blows of ice axes from 4 or 5 kilometres away. Patitsas has a story like it from the radio: snowshoes at −45 °C, heard 2 or 3 kilometres off. We found no recording of the whisper, and no study that measured it.
 
 ## Is it right?
 
 | | |
 |---|---|
-| **Measured by others, read by us** | the two peaks, the bursts in the press, the two flakes, the Q of eleven more, Ishida's points, the owl's snow |
+| **Measured by others, read by us** | the two peaks, the bursts in the press, the singing bat, the steps people recognised, the two flakes, the Q of eleven more, Ishida's points, the owl's snow |
 | **Measured here** | the six recordings, the Q of the two flakes |
 | **Theory, computed here** | the bubble's curve, what a layer keeps |
 | **Made up** | the shape of a step, the temperatures between −20 and 0 °C, the sizes of the bubbles in the snowfall |
@@ -335,7 +344,8 @@ Nothing changes in `src/`.
 - W. Maysenhölder, I. Mikonsaari, [*Snow as a paradigm for acoustic absorbers*](https://publica-rest.fraunhofer.de/server/api/core/bitstreams/c5942f45-a362-47af-95c5-d95a5d5cda5e/content), 2014.
 - C. J. Clark, J. Duncan, R. Dougherty, [*Great Gray Owls hunting voles under snow hover to defeat an acoustic mirage*](https://pmc.ncbi.nlm.nih.gov/articles/PMC9682441), Proceedings of the Royal Society B, 2022.
 - Recordings from Freesound, by [Snstro](https://freesound.org/people/Snstro/sounds/614052/), [GordoH](https://freesound.org/people/GordoH/sounds/376186/), [vivanomadia](https://freesound.org/people/vivanomadia/sounds/161192/) and [kyles](https://freesound.org/people/kyles/sounds/454021/) (all CC0), and by [FlyingMarmot](https://freesound.org/people/FlyingMarmot/sounds/260602/) (CC BY 4.0). Only the two by Snstro are played here.
-- Known but not read: the computer footsteps of Luca Turchet, Rolf Nordahl and Stefania Serafin, which include snow, and A. J. Patitsas on why cold snow squeals.
+- R. Nordahl, L. Turchet, S. Serafin, [*Sound synthesis and evaluation of interactive footsteps and environmental sounds rendering for virtual reality applications*](https://vbn.aau.dk/ws/files/58485705/NORDAHL_IEEE_TVCG_VOL_17_NO._9_SEPTEMBER_2011.pdf), IEEE Transactions on Visualization and Computer Graphics, 2011: the answers are in its table 5.
+- A. J. Patitsas, [*Snow rubbing squeal vibrations, and roaring cold snow*](https://laurentian.scholaris.ca/items/a6ebfad0-6460-43e2-b0fe-b98661a9b996), 2013, as submitted to the Canadian Journal of Physics.
 """
 
 nbAppScript "data/what_is_the_sound_of_snow/app.nim"
