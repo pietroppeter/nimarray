@@ -35,3 +35,13 @@
   weight: own
   record: "0113"
   source: S3Lu91Ho1tkRuGsz1tBAjv
+- at: 2026-12-26 10:24
+  phase: 4
+  about: docs
+  context: "The rename had left the old name in decision records, human decisions, addresses of posts, titles of threads and a snowflake, as history."
+  decision: "Rename everywhere: a record with the old name is harder to read. Only patches and the changelog may keep it."
+  kind: review
+  weight: own
+  corrects: "what the rename left as history"
+  record: "0113"
+  source: YZNpoc3Byw8Jr9qf7DEEx4

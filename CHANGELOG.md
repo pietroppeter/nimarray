@@ -6,9 +6,9 @@ site's Decisions page).
 
 ## Unreleased
 
-**nimarray is now called narry** (decision 0113; the post *From nimarray to narry*). In a program, `narry` becomes `narry` wherever it is
+**nimarray is now called narry** (decision 0113; the post *From nimarray to narry*). In a program, `nimarray` becomes `narry` wherever it is
 written: `import narry`, `import narry/draw`, the switches (`-d:narryStop`, `-d:narryBackends`, `-d:narryLibrary`, `-d:narryPlainProduct`), the module
-`narry_backends`, and in C `narry.h`, `narry_add` and `NARRY_ABI`. An old switch is not read any more, and nothing says so. Nothing else changed with the name. Releases up to 0.1.2 are narry's.
+`narry_backends`, and in C `narry.h`, `narry_add` and `NARRY_ABI`. An old switch is not read any more, and nothing says so. Nothing else changed with the name. Releases up to 0.1.2 are nimarray's.
 
 What a user types first is shorter (decision 0094). A program written for 0.1 needs no edit, except where it is named here.
 

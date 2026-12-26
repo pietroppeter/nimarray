@@ -22,8 +22,8 @@ CLOSED = [
 # Pieces of text that keep the old name wherever they are.
 KEEP = re.compile("|".join([
     r"(?i:nimarray\W?(?:_to_|to)\W?narry)",                            # this step's post, by its address or its title
-    r"nimarray[ -](?:becomes|became|is[ -]renamed|is now called)[ -]",   # what says that the name changed
-    r"(?:called|narry was) nimarray\b",
+    r"nimarray`?[ -](?:becomes|became|is[ -]renamed|is now called)[ -]",   # what says that the name changed
+    r"(?:called|narry was|still says) nimarray\b|0\.1\.2 are nimarray's",
     r"(?<=/blob/)[0-9a-f]{7,40}/[^ )\"]*",                             # a file as it was at a commit
 ]))
 # A post whose address had the old name: a commit that has this file has been through the whole rename.
