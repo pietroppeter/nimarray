@@ -56,7 +56,7 @@ proc judged*[T](f: Asked; got: T; want, x, y: seq[float]): Judgement =
     result.judge(float(got[i]), want[i], x[i], (if f.two: y[i] else: 1.0), f.two and isLoose(f.binary))
 
 proc line*(f: Asked; which: string; j: Judgement): string =
-  ## `far | function | whose | worst | mean | where | odd wrong of odd, the first | zeros of the wrong sign | tiny numbers that became 0`
+  ## `far | function | whose | worst | worst of the everyday arguments | mean | where | odd wrong of odd, the first | zeros of the wrong sign | tiny numbers that became 0`
   let at = (if f.two: &"{j.at} {j.atToo}" else: &"{j.at}")
   let oddAt = (if j.oddWrong == 0: "" elif f.two: &"{j.oddAt} {j.oddAtToo} gives {j.oddGot}" else: &"{j.oddAt} gives {j.oddGot}")
-  &"far | {f.name} | {which} | {j.worst:.2f} | {j.total / max(1, j.judged).float:.3f} | {at} | {j.oddWrong} | {j.odd} | {oddAt} | {j.zerosWrong} | {j.zeros} | {j.tinyLost} | {j.tiny}"
+  &"far | {f.name} | {which} | {j.worst:.2f} | {j.everyday:.2f} | {j.total / max(1, j.judged).float:.3f} | {at} | {j.oddWrong} | {j.odd} | {oddAt} | {j.zerosWrong} | {j.zeros} | {j.tinyLost} | {j.tiny}"

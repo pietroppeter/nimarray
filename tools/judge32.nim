@@ -12,6 +12,7 @@ type
     ## What was found over many answers.
     worst*: float         ## the distance of the worst one, in units in the last place
     at*, atToo*: float    ## where (and the second argument there)
+    everyday*: float      ## the worst one among arguments between 1/1000 and 100, of either sign
     total*: float         ## of all the distances
     judged*: int          ## how many answers were an ordinary number
     odd*: int             ## how many should have been infinite or not a number, or were and should not
@@ -133,12 +134,14 @@ proc right*(op: BinaryOp; x, y: seq[float]): seq[float] {.canFail.} =
   else: result = values(astype(binary(op, column(x), column(y)), dtFloat64)).f
 
 proc newJudgement*(): Judgement =
-  result = Judgement(worst: 0.0, at: 0.0, atToo: 0.0, total: 0.0, judged: 0, odd: 0, oddWrong: 0, oddAt: 0.0, oddAtToo: 0.0, oddGot: 0.0,
+  result = Judgement(everyday: 0.0, worst: 0.0, at: 0.0, atToo: 0.0, total: 0.0, judged: 0, odd: 0, oddWrong: 0, oddAt: 0.0, oddAtToo: 0.0, oddGot: 0.0,
                      tiny: 0, tinyLost: 0, zeros: 0, zerosWrong: 0)
 
 proc isNan(x: float): bool = x != x
 proc isMinus(x: float): bool = (if x == 0.0: 1.0 / x < 0.0 else: x < 0.0)
 proc isTiny(x: float): bool = x != 0.0 and x < powers[23] and x > -powers[23]
+
+proc isEveryday(x: float): bool = (x >= 0.001 and x <= 100.0) or (x <= -0.001 and x >= -100.0)
 
 proc judge*(j: var Judgement; got, want, x, y: float; loose = false) =
   ## One answer: `want` is the right one, in float64, and x and y what was asked (y is 1 for a function of one number). `loose` measures
@@ -172,6 +175,7 @@ proc judge*(j: var Judgement; got, want, x, y: float; loose = false) =
   var away = (got - w) / one
   if away < 0.0: away = -away
   j.total = j.total + away
+  if away > j.everyday and isEveryday(x) and isEveryday(y): j.everyday = away
   if away > j.worst:
     j.worst = away
     j.at = x
