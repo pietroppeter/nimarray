@@ -1,3 +1,5 @@
+## src/narry/backends/gpu/kernels.nim on the day of the post, 26 December 2026.
+##
 ## Internal: the kernels of the GPU backend, as text in WGSL. A kernel is a small program that a crowd of workers runs at once, each
 ## knowing only its number (`id`), and here a worker's number is the place of an item in reading order.
 ##

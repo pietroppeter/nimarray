@@ -1,3 +1,5 @@
+## src/narry/backends/gpu.nim on the day of the post, 26 December 2026.
+##
 ## Internal: a backend whose arrays live in the memory of a GPU, and which computes there. It reaches the GPU through WebGPU
 ## (wgpu-native), so one program works on a Mac, on Linux and on Windows. The library does not import it, as with
 ## Arraymancer (decision 0084): a program asks for it, `-d:narryBackends=gpu`, and `tools/gpu.sh` gives the flags it needs.

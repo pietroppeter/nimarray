@@ -1328,7 +1328,10 @@
           "needs": [
             "gpu-first"
           ],
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "done",
+          "post": "one-kernel-for-a-whole-formula",
+          "pr": 0
         },
         {
           "id": "gpu-product",
