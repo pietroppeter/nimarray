@@ -749,7 +749,8 @@
           "title": "Waves, and what turns",
           "steps": [
             "fft",
-            "linalg-eig"
+            "linalg-eig",
+            "eig-balance"
           ],
           "side": ["side-telephone-keys", "side-picture-as-a-sound", "side-roots-that-fly", "side-circles-that-draw", "side-tides", "side-helix-x", "side-eight-by-eight", "side-whose-picture", "side-big-product", "side-name-that-tune", "side-stir-it"],
           "why": "The Fourier transforms and the eigenvalues of any table answer in complex numbers. scikit-learn hardly calls them, so they come after what it does. They share nothing with the stretch before, and can run beside it."
