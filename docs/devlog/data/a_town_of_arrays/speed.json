@@ -1,0 +1,4 @@
+{"about": "Milliseconds, the best of several rounds; written by measure.sh.",
+ "machine": "a cloud machine, Intel(R) Xeon(R) Processor @ 2.10GHz", "node": "v22.24.0",
+ "c": {"build": 21.1, "light": 26.3, "turn": 0.9},
+ "js": {"build": 177.8, "light": 111.4, "turn": 6.3}}

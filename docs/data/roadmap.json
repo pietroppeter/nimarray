@@ -2529,11 +2529,14 @@
       {
         "id": "side-snow-town",
         "kind": "side",
-        "title": "A town where every trade is an array",
+        "title": "A town of arrays",
         "what": "Asked by Pietro (26 December 2026), who wants a town or a landscape made with narry, playful, that shows how many things such a library is for. A small town in the snow, made from a seed: waves make the hills, chance picks the plots, the cheapest way over the land makes the paths, one matrix product turns every house, broadcasting adds up the light of the lamps, and another product lets the reader turn it all with a finger. Each trade is a few lines of narry, with who does the same for a living.",
         "done_when": "The post ships, the reader turns the town and asks for another one in the browser, its code runs when the page is built, and it says what it taught narry.",
         "owner": "Build a town for the snow globe",
-        "status": "started"
+        "status": "done",
+        "post": "a-town-of-arrays",
+        "beside": "5",
+        "pr": "313"
       },
       {
         "id": "side-glass-ball",
@@ -2543,6 +2546,14 @@
         "done_when": "The post ships, the reader moves the ball in the browser, its code runs when the page is built, the rays obey the law of refraction and the known focus of a ball, the same program is timed on several backends, and it says what it taught narry.",
         "owner": "Trace rays through a glass ball",
         "status": "started"
+      },
+      {
+        "id": "side-town-under-a-finger",
+        "kind": "side",
+        "title": "A town that grows under a finger",
+        "what": "Proposed by A town of arrays, after Pietro was reminded of Townscaper (26 December 2026), Oskar Stålberg's toy of 2020: press the water and a house stands there, press beside it and the two become a street, with roofs, arches and stairs that always fit. Behind it is a rule about which pieces may stand beside each other, which Paul Merrell called model synthesis in 2007 and Maxim Gumin wave function collapse in 2016. As arrays: a table of bools says which pieces are still possible at each place, and every press sends the news to the neighbours, the way the walkers of this town find church. Our own pieces, on our own land.",
+        "done_when": "The post ships, the reader builds a town by pressing, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+        "status": "planned"
       }
     ]
   }
