@@ -1,0 +1,37 @@
+# trial.nim on a Linux machine with no GPU, where Mesa's llvmpipe plays one, on 26 December 2026
+machine | llvmpipe (LLVM 20.1.2, 256 bits) through Vulkan | linux
+far | sqrt | 0.001 | 100.0 | 0.5 | 0.25 | 27.7310
+far | division | 0.01 | 100.0 | 1.0 | 0.37 | 1.7091
+far | exp | -20.0 | 20.0 | 16.7 | 2.97 | -17.3881
+far | log | 0.001 | 100.0 | 1018.5 | 0.38 | 0.9992
+far | log near 1 | 0.9 | 1.1 | 225322.2 | 22.93 | 1.0000
+far | sin | -3.0 | 3.0 | 1.3 | 0.28 | -2.6184
+far | sin of a large number | 1000.0 | 1100.0 | 2.1 | 0.30 | 1077.5663
+far | tanh | -5.0 | 5.0 | 18665.0 | 1.46 | -0.0000
+far | tanh near 0 | 0.0001 | 0.01 | 11097.1 | 149.39 | 0.0001
+far | atan | -10.0 | 10.0 | 345.8 | 14.06 | -0.0019
+far | pow | 0.01 | 10.0 | 15.5 | 1.60 | 0.0116
+odd | a | nan inf -inf 0.0 -0.0 -1.0 100.0 1e-40
+odd | a + 1 | nan inf -inf 1.0 1.0 0.0 101.0 1.0
+odd | a == a | 0.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+odd | 1 / a | nan 0.0 -0.0 inf -inf -1.0 0.01 inf
+odd | max(a, 1) | 1.0 inf 1.0 1.0 1.0 1.0 100.0 1.0
+odd | log(a) | nan inf nan -inf -inf nan 4.6051702 -88.02122
+odd | exp(a) | nan inf 0.0 1.0 1.0 0.36787948 inf 1.0
+odd | sqrt(a) | nan inf nan 0.0 -0.0 nan 10.0 9.999973e-21
+odd | a * 0 | 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+odd | tanh(a) | nan 1.0 -1.0 0.0 -0.0 -0.7615942 1.0 2.9802322e-8
+odd | bits say NaN | 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+far | our log | 0.001 | 100.0 | 0.7 | 0.25 | 2.6332
+far | our log near 1 | 0.9 | 1.1 | 0.6 | 0.25 | 0.9083
+far | our tanh | -5.0 | 5.0 | 3.2 | 0.29 | -0.5490
+far | our tanh near 0 | 0.0001 | 0.01 | 0.5 | 0.25 | 0.0069
+odd | our log(a) | nan inf nan -inf -inf nan 4.6051702 -88.02122
+odd | our tanh(a) | nan 1.0 -1.0 0.0 0.0 -0.7615942 1.0 1e-40
+five | 1000 | 0.668 | 0.122 | 0.009
+five | 100000 | 0.965 | 0.200 | 0.894
+five | 1000000 | 6.667 | 0.981 | 8.754
+five | 10000000 | 47.271 | 10.059 | 95.848
+care | log | 7.51 | 9.42
+care | tanh | 8.53 | 8.95
+wait | 0.100 | 0.025 | 0.075 | 0.162
