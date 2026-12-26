@@ -38,4 +38,4 @@ import test_wide
 import test_linalg
 import test_one_loop
 
-echo "ok: 33 test files"
+echo "ok: 34 test files"
