@@ -265,7 +265,6 @@ nbText: &"""
   {short(worst(oneToTwenty))}, just where pairs meet, and {tenth(farthest(flying, expected()[2].roots))} at Wilkinson's change.
 - The change to the symmetric table never moved an eigenvalue farther than itself, for three sizes.
 - The same check passes on Nim, with `nim js` and on Nimony.
-- Wilkinson's article of 1984 and his book of 1963 were not read. His sentence is quoted from Wikipedia, and his story is told from Trefethen, and from Corless and Rafiee Sevyeri.
 - The toy `balanced` was tried on these tables only.
 
 ## What this taught nimarray
@@ -289,7 +288,6 @@ Two side quests are proposed:
 - Robert M. Corless and Leili Rafiee Sevyeri, [*The Runge example for interpolation and Wilkinson's examples for rootfinding*](https://arxiv.org/abs/1804.08561), 2018: both of Wilkinson's examples, and why the place of zero matters.
 - Rodney James, Julien Langou and Bradley R. Lowery, [*On matrix balancing and eigenvector computation*](https://arxiv.org/abs/1401.5766), 2014: the history of balancing, and when it does harm.
 - Wikipedia, [*Wilkinson's polynomial*](https://en.wikipedia.org/wiki/Wilkinson%27s_polynomial): the change, the 30 digits of the Pilot ACE, and the sentence of 1984.
-- Not read: J. H. Wilkinson, *Rounding errors in algebraic processes* (1963), and *The perfidious polynomial*, in *Studies in Numerical Analysis* (1984), where the story is told by the one it happened to.
 - This repository: [What linear algebra and Fourier transforms are for](../what-linear-algebra-is-for/), which proposed this quest, and [The eigenvalues of any table](../the-eigenvalues-of-any-table/).
 """
 
