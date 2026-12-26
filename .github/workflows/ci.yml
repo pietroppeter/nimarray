@@ -160,6 +160,14 @@ jobs:
         if: matrix.part == 'variants'
         run: sh tools/librarytest.sh nimony
 
+      # decision 0121: the backend that computes on a GPU, here one that Mesa plays with the processor
+      - name: Tests on Nimony, with the GPU backend
+        if: matrix.part == 'variants'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1
+          # a cache of its own: the module that lists the backends has the same name as the one of the run before
+          NIMONY_FLAGS="--nimcache:nimcache-gpu $(sh tools/gpu.sh --flags)" sh tools/nimonytest.sh
+
       # decision 0062: `oneLoop()` changes no bit of an answer. Every test asks for it here
       - name: Tests on Nimony, with one loop per formula
         if: matrix.part == 'variants'
@@ -168,6 +176,46 @@ jobs:
       - name: The user guide's examples, on Nimony
         if: matrix.part == 'library'
         run: nim r --hints:off tools/guide.nim --target:nimony
+
+  # decision 0121: the backend that computes on a GPU, against a pinned wgpu-native. On Linux there is no GPU, and Mesa plays one
+  # with the processor; the Mac has Apple's own, whose functions and memory are what a user has. Both, because they fail
+  # in different places (the post "A right answer in float32")
+  gpu:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/nim
+            deps/wgpu
+          key: gpu-${{ matrix.os }}-nim${{ env.NIM_VERSION }}-${{ hashFiles('tools/gpu.sh', 'tools/setup.sh') }}
+
+      - name: Nim, and on Linux a GPU played by the processor
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1
+          fi
+          if [ ! -x ~/.local/nim/bin/nim ]; then
+            mkdir -p ~/.local/nim
+            case "$RUNNER_OS" in Linux) archive=linux_x64 ;; *) archive=macosx_arm64 ;; esac
+            # the nightly built from the commit of the release's tag, as in .github/actions/nim
+            curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-$NIM_VERSION-$archive.tar.xz"
+            tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
+          fi
+          echo "$HOME/.local/nim/bin" >> "$GITHUB_PATH"
+
+      - name: What only a GPU backend has to do
+        run: sh tools/gpu.sh r --hints:off --warnings:off tests/gpu/test_gpu.nim
+
+      - name: Tests with the GPU backend
+        run: sh tools/gpu.sh r --hints:off --warnings:off tests/all.nim
 
   pages:
     runs-on: ubuntu-24.04

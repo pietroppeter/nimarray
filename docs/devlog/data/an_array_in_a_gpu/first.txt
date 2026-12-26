@@ -1,0 +1,6 @@
+# What first.nim printed on a Linux with a GPU played by the processor
+llvmpipe (LLVM 20.1.2, 256 bits), through Vulkan
+(kernels: 9, lists: 0, waits: 0, rooms: 8, byProcessor: 0)
+0.5221835374832153
+(kernels: 9, lists: 1, waits: 1, rooms: 8, byProcessor: 0)
+0.5221835374832153

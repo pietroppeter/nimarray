@@ -36,6 +36,13 @@
       "ci": "the jobs *nim* and *nimony*, one more run of the tests with the backend of `tests/outside`"
     },
     {
+      "name": "narryWgpu",
+      "set": "`-d:narryWgpu=<folder>`, by `tools/gpu.sh`",
+      "chooses": "Where wgpu-native is, the C library of WebGPU: the folder with its `include` and `lib`. Only the GPU backend reads it (decision 0121), which a program asks for with `-d:narryBackends=gpu`.",
+      "read": "`src/narry/backends/gpu/device.nim`",
+      "ci": "the job *gpu*, on Linux and on a Mac, and the job *nimony*, a run of the tests with the GPU backend"
+    },
+    {
       "name": "narryCountLoops",
       "set": "`-d:narryCountLoops`, by the tests",
       "chooses": "On Nimony, whether the formulas of a module that says `oneLoop()` (decision 0062) are counted: how many ran as one loop, and how many step by step. A plugin that stopped joining would still give the right answers, and nobody would notice.",
@@ -89,6 +96,14 @@
     {
       "what": "C, Nim 2 and Nimony, linked to the library",
       "command": "sh tools/librarytest.sh"
+    },
+    {
+      "what": "Nim 2, C, with the GPU backend, on Linux and on a Mac",
+      "command": "sh tools/gpu.sh r tests/all.nim"
+    },
+    {
+      "what": "Nimony, C, with the GPU backend",
+      "command": "NIMONY_FLAGS=\"$(sh tools/gpu.sh --flags)\" sh tools/nimonytest.sh"
     }
   ]
 }

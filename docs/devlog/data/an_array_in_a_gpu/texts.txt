@@ -1,0 +1,106 @@
+// What texts.nim printed: three kernels as the GPU gets them
+@group(0) @binding(0) var<storage, read> all_a: array<f32>;
+@group(0) @binding(1) var<storage, read> all_b: array<f32>;
+@group(0) @binding(2) var<storage, read_write> zs: array<f32>;
+@group(0) @binding(3) var<storage, read> told: array<i32>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let i = i32(id.x) + i32(id.y) * told[1];
+  if (i >= told[0]) { return; }
+  let ia = told[4] + i * told[8];
+  let ib = told[5] + i * told[9];
+  let iz = told[7] + i * told[11];
+  let a = all_a[ia];
+  let b = all_b[ib];
+  zs[iz] = a + b;
+}
+
+// ====
+@group(0) @binding(0) var<storage, read> all_a: array<f32>;
+@group(0) @binding(1) var<storage, read_write> zs: array<f32>;
+@group(0) @binding(2) var<storage, read> told: array<i32>;
+var<private> infinite: u32 = 0x7f800000u;
+
+fn bits(x: f32) -> u32 { return bitcast<u32>(x); }
+fn num(b: u32) -> f32 { return bitcast<f32>(b); }
+fn size_bits(x: f32) -> u32 { return bitcast<u32>(x) & 0x7fffffffu; }
+fn size(x: f32) -> f32 { return bitcast<f32>(bitcast<u32>(x) & 0x7fffffffu); }
+fn is_nan(x: f32) -> bool { return size_bits(x) > 0x7f800000u; }
+fn sign_of(y: f32, x: f32) -> f32 { return num((bits(y) & 0x7fffffffu) | (bits(x) & 0x80000000u)); }
+fn inf() -> f32 { return num(infinite); }
+
+fn up(y: f32, k: i32) -> f32 {
+  let e = i32(size_bits(y) >> 23u) + k;
+  if (e >= 255) { return inf(); }
+  if (e > 0) { return num(bits(y) + (bitcast<u32>(k) << 23u)); }
+  if (e < -30) { return 0.0; }
+  return num(bits(y) + (bitcast<u32>(k + 32) << 23u)) * 2.32830644e-10;
+}
+
+fn exp_poly(r: f32) -> f32 { return r + r * r * (0.5 + r * (0.166665183 + r * (0.0416662042 + r * (0.00836895371 + r * 0.00139506003)))); }
+
+fn exp_up(x: f32, j: i32) -> f32 {
+  if (is_nan(x)) { return x; }
+  if (x > 90.0) { return inf(); }
+  if (x < -105.0) { return 0.0; }
+  let k = floor(x * 1.44269504 + 0.5);
+  let r = (x - k * 0.693145752) - k * 1.42860677e-6;
+  let n = i32(k) + j;
+  if (n > 128) { return inf(); }
+  return up(1.0 + exp_poly(r), n);
+}
+fn c_tanh(x: f32) -> f32 {
+  if (is_nan(x) || size_bits(x) < 0x39000000u) { return x; }
+  let a = size(x);
+  if (a > 10.0) { return sign_of(1.0, x); }
+  if (a > 0.55) { return sign_of(1.0 - 2.0 / (exp_up(2.0 * a, 0) + 1.0), x); }
+  let z = x * x;
+  return x + x * z * (-0.333333327 + z * (0.133332946 + z * (-0.0539597822 + z * (0.0217836926 + z * (-0.00841654297 + z * 0.00239869192)))));
+}
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let i = i32(id.x) + i32(id.y) * told[1];
+  if (i >= told[0]) { return; }
+  let ia = told[4] + i * told[8];
+  let iz = told[7] + i * told[11];
+  let a = all_a[ia];
+  zs[iz] = c_tanh(a);
+}
+
+// ====
+@group(0) @binding(0) var<storage, read> xs: array<f32>;
+@group(0) @binding(1) var<storage, read_write> zs: array<f32>;
+@group(0) @binding(2) var<storage, read> told: array<i32>;
+fn size_bits(x: f32) -> u32 { return bitcast<u32>(x) & 0x7fffffffu; }
+fn is_zero(x: f32) -> bool { return size_bits(x) == 0u; }
+fn no_minus_zero(x: f32) -> f32 { if (is_zero(x)) { return 0.0; } return x; }        // a sum starts from 0
+fn item(at: i32) -> f32 { let a = xs[at]; return a; }
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let i = i32(id.x) + i32(id.y) * told[1];
+  if (i >= told[0]) { return; }
+  let r = i % told[6]; var left = u32(i / told[6]); var at = told[4];
+  for (var d = told[3] - 1; d >= 0; d--) {
+    let n = u32(told[8 + d]); at += i32(left % n) * told[16 + d]; left = left / n;
+  }
+  let n = min(told[2] - r * 128, 128); let step = told[5];
+  at += r * 128 * step;
+  if (told[7] == 1 && n >= 8) {
+    var p = vec4f(item(at), item(at + step), item(at + 2 * step), item(at + 3 * step));
+    var q = vec4f(item(at + 4 * step), item(at + 5 * step), item(at + 6 * step), item(at + 7 * step));
+    var j = 8;
+    for (; j + 8 <= n; j += 8) {
+      let k = at + j * step;
+      p += vec4f(item(k), item(k + step), item(k + 2 * step), item(k + 3 * step));
+      q += vec4f(item(k + 4 * step), item(k + 5 * step), item(k + 6 * step), item(k + 7 * step));
+    }
+    var s = ((p.x + p.y) + (p.z + p.w)) + ((q.x + q.y) + (q.z + q.w));
+    for (; j < n; j++) { s += item(at + j * step); }
+    zs[i] = no_minus_zero(s);
+    return;
+  }
+  var s = item(at);
+  for (var j = 1; j < n; j++) { let x = item(at + j * step); s = s + x; }
+  zs[i] = no_minus_zero(s);
+}
+

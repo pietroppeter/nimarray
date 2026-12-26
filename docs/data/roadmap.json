@@ -1309,7 +1309,9 @@
             "float32-answers"
           ],
           "owner": "Set up the narry stage",
-          "status": "started"
+          "status": "done",
+          "post": "an-array-in-a-gpu",
+          "pr": 301
         },
         {
           "id": "one-kernel",
@@ -1337,7 +1339,7 @@
           "id": "fit-on-a-gpu",
           "kind": "build",
           "title": "A model that learns on a GPU",
-          "what": "The logistic regression and the PCA of examples/ on the GPU backend, as they are written. In float32 the plan found one fit of nine that stops early, a tenth away from the answer, because the loss no longer moves in its last digit: a sum that keeps what it loses, or a stop that looks at the slope, and what scikit-learn does. Which requests went back to the processor, and how often a step waits. Then the size from which it is worth it, on Pietro's Mac, and on a rented NVIDIA card if he agrees to a few minutes of one.",
+          "what": "The logistic regression and the PCA of examples/ on the GPU backend, as they are written. In float32 the plan found one fit of nine that stops early, a tenth away from the answer, because the loss no longer moves in its last digit: a sum that keeps what it loses, or a stop that looks at the slope, and what scikit-learn does. Which requests went back to the processor, and how often a step waits. `to` goes through a row of float64 between any two backends, which was four fifths of the trip to the GPU and back (the post An array in a GPU's memory): give it a direct road. Then the size from which it is worth it, on Pietro's Mac, and on a rented NVIDIA card if he agrees to a few minutes of one.",
           "done_when": "Both models give in float32 the answers they give in float32 on the processor, on the two runners of CI; the nine fits are as close to the lowest point as float32 allows; and a post has the times against the number of rows and of columns, with the size where the GPU wins or why it does not.",
           "needs": [
             "one-kernel",

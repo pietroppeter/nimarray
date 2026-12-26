@@ -1249,37 +1249,6 @@ proc scan*(op: ReduceOp; a: CpuArray; axis: int): CpuArray {.canFail.} =
 
 # ---- Joined and taken
 
-proc joinedOrder(parts: seq[CpuArray]): seq[int] =
-  ## The order of the axes for arrays joined into one: `memoryOrder`'s rule, but NumPy walks
-  ## the axes from the outermost here, which is another answer when the parts disagree, and an
-  ## axis on which a part has one item is one that part says nothing about.
-  let n = parts[0].shape.len
-  result = newSeq[int](n)
-  var moves = false
-  var k = 0
-  while k < n:
-    result[k] = k
-    var place = k
-    var at = k - 1
-    while at >= 0:
-      let other = result[at]
-      var says = 0                          # 1: axis k goes outside the other, -1: it stays
-      for p in parts:
-        if p.shape[k] != 1 and p.shape[other] != 1:
-          if abs(p.strides[k]) <= abs(p.strides[other]): says = -1
-          elif says == 0: says = 1
-      if says == -1: break
-      if says == 1: place = at
-      at = at - 1
-    var m = k
-    while m > place:
-      result[m] = result[m - 1]
-      m = m - 1
-      moves = true
-    result[place] = k
-    k = k + 1
-  if not moves: result = @[]
-
 proc join*(parts: seq[CpuArray]; axis: int): CpuArray {.canFail.} =
   ## The arrays one after the other along an axis, in a new array: the standard's `concat`.
   ## They have one dtype, and the same lengths along the other axes. Each is copied into its
