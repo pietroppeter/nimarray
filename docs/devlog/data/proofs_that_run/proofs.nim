@@ -1,8 +1,8 @@
 ## The proofs of "Notation as a Tool of Thought" (Kenneth Iverson, the Turing lecture of 1979),
 ## each as a chain of lines that must all give the same array. A procedure per proof, that is given what
 ## the proof starts from: a step has the line in APL as the printed lecture has it (in small letters), the reason
-## the lecture gives, and the array the line makes in nimarray. chains.nim runs them on random arrays.
-import nimarray
+## the lecture gives, and the array the line makes in narry. chains.nim runs them on random arrays.
+import narry
 import ../iversons_examples_run_again/iverson
 export iverson
 
@@ -10,13 +10,13 @@ type
   Step* = object
     apl*: string      ## the line of the lecture
     why*: string      ## the reason it gives for the step from the line before, "" for the first
-    value*: Array     ## what the line answers in nimarray
+    value*: Array     ## what the line answers in narry
   Chain* = seq[Step]
 
 proc add*(chain: var Chain; value: Array; apl: string; why = "") =
   chain.add Step(apl: apl, why: why, value: value)
 
-# ---- APL's words that nimarray spells another way
+# ---- APL's words that narry spells another way
 
 proc outer*(a, b: Array): Array {.raises: ArrayError.} =
   ## `a∘.×b`: every item of `a` times every item of `b`.

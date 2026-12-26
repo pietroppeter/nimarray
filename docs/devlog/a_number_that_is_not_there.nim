@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/a_number_that_is_not_there/[masked, week, check, luggage, milan]
 import data/what_does_a_plus_b_times_c_cost/chart
 
@@ -61,12 +61,12 @@ answers. Tap a day to lose it, tap again to find it, and ask another question:
 """
 
 nbInteractive("week", drawWeek(@[false, false, true, false, false, false, false]), """
-**One week, stored three ways, with nimarray's answer under each.** Purple is a day that was lost.
+**One week, stored three ways, with narry's answer under each.** Purple is a day that was lost.
 With every day in place, all three agree: the mean is 22. The temperatures are invented.
 """)
 
 nbHowMade """
-**1. One week, three arrays.** The temperatures and the list of lost days become a sentinel, a NaN or a mask with one `where` each. `ask` puts the question to nimarray, and the answer is judged beside the one of the mask. Then the tiles are written, purple where a day is lost:
+**1. One week, three arrays.** The temperatures and the list of lost days become a sentinel, a NaN or a mask with one `where` each. `ask` puts the question to narry, and the answer is judged beside the one of the mask. Then the tiles are written, purple where a day is lost:
 """ & codeOf("week.nim", "ask", "drawWeek") & """
 
 `drawWeek` uses two procedures called `ask`: this one, for plain arrays, and one for the masked array of the post, `masked.nim`.
@@ -87,7 +87,7 @@ nbNote(&"""
 - **A mask works for every dtype and keeps what it hides.** The price is a second array, which every operation has to carry.
 - **Two questions hide in "missing".** Is it a number I do not *know*, or one I want to *skip*? A file from Milan, 1788, writes both as -9999. NumPy put missing
   values in its array in August 2011, and took them out ten months later without having agreed.
-- **nimarray needs nothing new.** A masked array is a toy of {toyLines} lines on top of it, and agrees with `numpy.ma` on both
+- **narry needs nothing new.** A masked array is a toy of {toyLines} lines on top of it, and agrees with `numpy.ma` on both
   backends and on the three targets. The proposal is to leave it on top.
 """, nkDone, "What was found")
 
@@ -167,7 +167,7 @@ static double R_ValueOfNA(void)
 ```
 
 So R can tell "nobody measured it" from "0 / 0", and adding still costs one instruction of the
-processor, which carries the bits along. We put a NaN with the same 1954 in a nimarray array
+processor, which carries the bits along. We put a NaN with the same 1954 in a narry array
 and read its last 32 bits after some sums:
 """
 
@@ -184,7 +184,7 @@ nbText: &"""
 the compiler optimises**. In JavaScript the note is lost as soon as `NA` is
 in an array, and turns up again in one sum. R's own manual
 warns of this: which of the two comes out "may depend on the R platform". So the note is
-good for a language that controls how it is compiled. nimarray, on three targets, cannot promise it.
+good for a language that controls how it is compiled. narry, on three targets, cannot promise it.
 
 ## A mask beside the numbers
 
@@ -207,7 +207,7 @@ def __call__ (self, a, b):
 
 For a sum the harmless number is 0. For a product it is 1. For the largest, it is minus infinity.
 
-Here is the same idea as a toy with nimarray, outside the library. Two arrays:
+Here is the same idea as a toy with narry, outside the library. Two arrays:
 """
 
 nbText: part("masked.nim", "type Masked", "proc masked")
@@ -345,30 +345,30 @@ nbSvg(barChart(@[
 nbText: "And the same sum with arrays, where each step is an operation of its own:"
 
 nbSvg(barChart(@[
-  Bar(name: "nimarray, nothing missing", value: nim(million, "nimarray", "all"), colour: 2),
-  Bar(name: "nimarray, sum(where(isnan(x), 0, x))", value: nim(million, "nimarray", "nan"), colour: 2),
-  Bar(name: "nimarray, the masked toy", value: nim(million, "nimarray", "mask"), colour: 2),
-  Bar(name: "nimarray, sum(x[not isnan(x)])", value: nim(million, "nimarray", "nan_brackets"), colour: 2),
+  Bar(name: "narry, nothing missing", value: nim(million, "narry", "all"), colour: 2),
+  Bar(name: "narry, sum(where(isnan(x), 0, x))", value: nim(million, "narry", "nan"), colour: 2),
+  Bar(name: "narry, the masked toy", value: nim(million, "narry", "mask"), colour: 2),
+  Bar(name: "narry, sum(x[not isnan(x)])", value: nim(million, "narry", "nan_brackets"), colour: 2),
   Bar(name: "NumPy, nothing missing", value: numpy(million, "all"), colour: 0),
   Bar(name: "NumPy, nansum(x)", value: numpy(million, "nan"), colour: 0),
   Bar(name: "NumPy, numpy.ma", value: numpy(million, "mask"), colour: 0)],
   "nanoseconds an item, with arrays on C",
-  "Bar chart: the same sum with nimarray and with NumPy"),
+  "Bar chart: the same sum with narry and with NumPy"),
   "**With arrays, skipping costs about ten times the sum, in both libraries**, and far more when the good numbers are first taken out. The marker hardly matters: the time goes into the arrays made on the way.")
 
 nbText: &"""
 `where(isnan(x), 0, x)` makes an array of bools and then an array of a million floats, to add them up and throw
-both away. That is {ns(nim(million, "nimarray", "nan"))} ns an item, where the loop takes {ns(nim(million, "loop", "nan"))}. Taking the
-good ones out with the brackets is the slowest, {ns(nim(million, "nimarray", "nan_brackets"))} ns: the step *Faster loops* already knows about it.
+both away. That is {ns(nim(million, "narry", "nan"))} ns an item, where the loop takes {ns(nim(million, "loop", "nan"))}. Taking the
+good ones out with the brackets is the slowest, {ns(nim(million, "narry", "nan_brackets"))} ns: the step *Faster loops* already knows about it.
 
-An addition shows the other side. `x + x` takes {ns(nim(million, "nimarray", "add"))} ns an item in nimarray with or without NaNs
-({ns(nim(million, "nimarray", "add_nan"))}), and {ns(nim(million, "nimarray", "add_mask"))} with a mask, which has to be joined to the other. In NumPy it is
+An addition shows the other side. `x + x` takes {ns(nim(million, "narry", "add"))} ns an item in narry with or without NaNs
+({ns(nim(million, "narry", "add_nan"))}), and {ns(nim(million, "narry", "add_mask"))} with a mask, which has to be joined to the other. In NumPy it is
 {ns(numpy(million, "add"))} and {ns(numpy(million, "add_mask"))}. On ten numbers `numpy.ma` pays for being written in Python: {ns(numpy(10, "add_mask") * 10 / 1000)}
 microseconds for one addition, against {ns(numpy(10, "add") * 10 / 1000)} for a plain array.
 
 ## What the libraries we want to serve do
 
-nimarray is there to carry scikit-learn and SciPy one day, so what do they use? We looked
+narry is there to carry scikit-learn and SciPy one day, so what do they use? We looked
 in their sources:
 
 - **scikit-learn uses NaN.** Its glossary calls it "the preferred representation of missing values in
@@ -383,11 +383,11 @@ Neither asks the array itself to know. `isnan`, `where` and a reduction are enou
 nbNote("""
 **Missing values stay out of `Array`** ([decision 0057](../../decisions/)), as names for axes do
 ([0024](../../decisions/)). In an array of floats, a missing number is a NaN, and the library treats it as
-any other NaN: it spreads through sums, and is skipped only when the formula says so. nimarray gives no meaning
+any other NaN: it spreads through sums, and is skipped only when the formula says so. narry gives no meaning
 to the bits a NaN carries. A masked array is a type of its own that holds two arrays, in another package if
 someone needs it.
 
-The other ways: a masked array as a module of nimarray now, or functions such as `nansum` in the library. Both can
+The other ways: a masked array as a module of narry now, or functions such as `nansum` in the library. Both can
 still come later without changing a line written before.
 
 **Pietro's answer**, 25 December 2026: yes, missing values stay out of the array.
@@ -403,12 +403,12 @@ nbText: &"""
 - The timings were taken once, on {measured["machine"].getStr}. The machine is shared: read the ratios. Why the loop with a mask is
   slower on a million numbers and not on a thousand was not looked into. JavaScript was not timed.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The lessons are filed:
 
 1. **A boundary**: decision 0057, above.
-2. **Faster loops** gets a number: a sum that skips costs {ns(nim(million, "nimarray", "nan") / nim(million, "nimarray", "all"))} times a plain one, and a loop shows it could cost about
+2. **Faster loops** gets a number: a sum that skips costs {ns(nim(million, "narry", "nan") / nim(million, "narry", "all"))} times a plain one, and a loop shows it could cost about
    the same. A reduction that is handed a mask would do it in one walk, as NumPy's `where=` does. It is
    in the [roadmap](../../roadmap/), to be tried there.
 3. **The interface holds.** The toy needed no function that was missing, and no backend's name. Bools joined with

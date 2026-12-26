@@ -7,7 +7,7 @@
 ## half a second; the next one would not fit in memory. Run once by targets.sh, which
 ## writes tape.txt; the post reads that file.
 import std/[monotimes, times]
-import nimarray
+import narry
 import life
 
 proc main() {.raises: ArrayError.} =

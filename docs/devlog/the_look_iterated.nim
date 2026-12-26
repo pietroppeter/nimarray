@@ -61,7 +61,7 @@ A look has four parts, and each answers a different question.
 | The typefaces | one for headings, one for text, one for code | is a long post pleasant on a phone, and are numbers clear? |
 
 The roles of the colours do not change from look to look. The primary is the reference (the
-Array API standard and NumPy) and the step being built now. The secondary is nimarray, Nim and
+Array API standard and NumPy) and the step being built now. The secondary is narry, Nim and
 links. The warning is never text. The success says done. On 23 December Pietro found that a
 red primary read as an error, so no look here has a red one: they are pinks and a purple.
 
@@ -92,7 +92,7 @@ for c in looks:
 *{c.name}* is Italian for {c.means}. {c.idea}
 
 - **Colours**: {c.names["paper"]} for the paper and {c.names["ink"]} for the ink;
-  {c.names["primary"]} for the reference, {c.names["secondary"]} for nimarray;
+  {c.names["primary"]} for the reference, {c.names["secondary"]} for narry;
   {c.names["warning"]} warns and {c.names["success"]} says done. The dark mode is {c.night}.
 - **Shapes**: {c.shapes}.
 - **Typefaces**: {c.fontNames[0]} for headings, {c.fontNames[1]} for text, {c.fontNames[2]}
@@ -157,7 +157,7 @@ with the ink (55 parts of the colour, 45 of the ink), and the muted grey is 65 p
 the paper. The browser makes these mixes in a colour space called
 [Oklab](https://bottosson.github.io/posts/oklab/), where a mix of two colours looks halfway
 between them. The module
-[contrast.nim](https://github.com/pietroppeter/nimarray/blob/main/docs/devlog/data/the_look_iterated/contrast.nim)
+[contrast.nim](https://github.com/pietroppeter/narry/blob/main/docs/devlog/data/the_look_iterated/contrast.nim)
 makes the same mixes in Nim and measures them. One of them, by hand:
 """
 
@@ -226,7 +226,7 @@ for c in looks: nbFontSample c
 
 nbText: """
 - **Abaco** has the faces of nimaki: Bricolage Grotesque, Source Serif 4, JetBrains Mono. They
-  work, and they are not nimarray's own.
+  work, and they are not narry's own.
 - **Telaio** has two serifs: Fraunces, soft and a little old, and Literata, made for reading
   books on screens. Commit Mono is plain and even.
 - **Tessere** has no serif: Space Grotesk, whose figures are its most recognisable part, and
@@ -250,7 +250,7 @@ nbText: """
 I made all four, so this is one opinion, said to be argued with.
 
 - **Colours: Tessere.** It is the one where the two main colours are furthest apart, a purple
-  and a blue-green, so the reference and nimarray are never confused, and a pink no longer sits
+  and a blue-green, so the reference and narry are never confused, and a pink no longer sits
   next to brass and looks like an alarm. Its paper is the most neutral, which is kind to tables
   and to diagrams.
 - **Shapes: Abaco or Tessere.** Beads and tiles are both small and quiet. The grid of
@@ -265,7 +265,7 @@ A mix is a real option: the parts were built to come apart.
 """
 
 nbNote """
-Which look should nimarray wear?
+Which look should narry wear?
 
 1. One of the four as it is, or a mix: its three words from [the picker](#try-a-look-on).
 2. Or none: what is wrong with them, and a second round follows. A different picture for an
@@ -281,14 +281,14 @@ It is carried out in [decision 0010](../../decisions/#0010-the-look-is-tessere) 
 """, nkQuestion, "For Pietro"
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Nothing yet for a reader: the site is in Abaco, and the looks are tried only by who presses
   a button.
 - `docs/theme.nim` has two new tokens, `--dot` (how round a dot is) and `--paper-image` (what
   is drawn on the paper), so a look can change its dots and its paper without new rules.
 - A look is now data: `LookCandidate` in `docs/theme.nim`, read from this post's
-  [looks.json](https://github.com/pietroppeter/nimarray/blob/main/docs/devlog/data/the_look_iterated/looks.json).
+  [looks.json](https://github.com/pietroppeter/narry/blob/main/docs/devlog/data/the_look_iterated/looks.json).
   The three blocks of this post are in `docs/blocks.nim`: `nbLookPicker`, `nbLookSpecimen` and
   `nbFontSample`.
 - When Pietro has chosen, a second pull request makes the choice the look of the site, removes

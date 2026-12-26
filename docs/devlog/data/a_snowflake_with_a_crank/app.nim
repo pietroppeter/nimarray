@@ -1,7 +1,7 @@
 ## The snowflake with a crank in the page, compiled with `nim js` when the page is built: crystal.nim and screen.nim are
 ## the console's own, and this file has what the console brings by itself, a screen, a crank and buttons.
 import std/[dom, math]
-import nimarray
+import narry
 import crystal, screen
 
 const

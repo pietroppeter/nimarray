@@ -1,8 +1,8 @@
-## devlog: 25 Dec 2026 19:30 side.18 | How snow crystals grow | Four hundred years of asking why snow has six corners, and forty of growing it in a computer. The people, and four of their models, each written with nimarray and grown in this page.
+## devlog: 25 Dec 2026 19:30 side.18 | How snow crystals grow | Four hundred years of asking why snow has six corners, and forty of growing it in a computer. The people, and four of their models, each written with narry and grown in this page.
 ## kind: side
 import std/[json, os, strformat, strutils]
 import nimib
-import nimarray
+import narry
 import ../blocks
 import data/how_snow_crystals_grow/[hexgrid, packard, sticking, reiter, gravner_griffeath, recipes, picture, nakaya, check, floors]
 
@@ -110,15 +110,15 @@ nbText: """
   it, a corner reaches a little further into fresh air than a flat side, so a corner grows faster, and gets further
   still.
 - Models on a grid of hexagons have grown convincing crystals since the 1980s. This post writes four of them with
-  nimarray, each in a screen of code: **Packard's rule** (a tile freezes if the right number of neighbours is ice),
+  narry, each in a screen of code: **Packard's rule** (a tile freezes if the right number of neighbours is ice),
   **sticking particles** (a wandering particle freezes where it touches), **Reiter's model** (2005: water moves
   through the air and piles up at the edge) and **Gravner and Griffeath's** (2008: vapour, a thin wet film and ice,
   with seven numbers to set).
-- Every crystal in this page was grown by nimarray. Two figures answer when pressed: you can pick Packard's rule, and
+- Every crystal in this page was grown by narry. Two figures answer when pressed: you can pick Packard's rule, and
   you can grow Gravner and Griffeath's crystals with more or less vapour in the air.
 - None of these models explains a real snowflake yet. The people who wrote them say so, and the last sections say
   what is still missing.
-- What it taught nimarray: one line of the library (`table[positions]`) is a whole cellular automaton; a model made
+- What it taught narry: one line of the library (`table[positions]`) is a whole cellular automaton; a model made
   of `roll` and `where` goes over the floor about a hundred times a step; and the timing found that plain loops on
   JavaScript had become six times slower a few hours before, without anybody noticing.
 
@@ -169,7 +169,7 @@ Nakaya grew crystals at chosen temperatures and with a chosen amount of water va
 out. It is the single most useful picture of the subject, and the strangest: the shape flips from flat to long and
 back as the air gets colder.
 
-The curve in the picture is computed with nimarray: how much more vapour there is in air that is saturated over
+The curve in the picture is computed with narry: how much more vapour there is in air that is saturated over
 liquid water (a cloud of droplets) than ice can stand, at each temperature. The code:
 """ & codeOf("nakaya.nim", "excessOverWater")
 
@@ -271,7 +271,7 @@ snowflake. Ice never melts. A tile of air looks at how many of its six neighbour
 which counts it freezes. Stephen Wolfram put the rule *freeze with exactly one icy neighbour* in *Scientific
 American* that year and later in *A New Kind of Science*, which is how most people met it.
 
-There are six counts, so a rule is six yes or no answers, and there are 64 rules. With nimarray a rule is an array
+There are six counts, so a rule is six yes or no answers, and there are 64 rules. With narry a rule is an array
 of seven bools, and a step is to look up every tile's count in it:
 """ & codeOf("packard.nim", "Rule", "freezes", "grow") & """
 
@@ -285,7 +285,7 @@ nbText: """
 Pick a rule yourself. The six buttons are the six counts:
 """
 
-nbInteractive("rule", frame(iceDrawing(packard.grown(rule([1]), 44)), "A crystal of Packard's rule"), "Press a number to make a tile freeze, or not, when it has that many icy neighbours, and the crystal starts again from one tile. The same nimarray code as above, compiled to JavaScript, runs in your browser.")
+nbInteractive("rule", frame(iceDrawing(packard.grown(rule([1]), 44)), "A crystal of Packard's rule"), "Press a number to make a tile freeze, or not, when it has that many icy neighbours, and the crystal starts again from one tile. The same narry code as above, compiled to JavaScript, runs in your browser.")
 
 nbHowMade """
 The figure is a small program, `app.nim`, compiled with `nim js` when the page is built. It calls `grow` of
@@ -326,7 +326,7 @@ nbSvg frame(iceDrawing(sticking.grown(300, 60).ice, 50), "An aggregate of sticki
 nbHowMade """
 `grown(300, 60)` of `sticking.nim` keeps 300 particles walking until the crystal is 46 tiles from the middle; a
 particle that sticks, or strays too far, starts again on a circle around the crystal. The random numbers are
-nimarray's (`randomState`, NumPy's old generator), so the same crystal grows every time the page is built.
+narry's (`randomState`, NumPy's old generator), so the same crystal grows every time the page is built.
 
 **References**: T. Witten and L. Sander, *Diffusion-limited aggregation, a kinetic critical phenomenon*, Physical
 Review Letters 47, 1981 (not read: the model is told after
@@ -417,7 +417,7 @@ early, they take water from the air around them, and the air beside its slower t
 tile grows into a longer arm. Try it: a step at a time, with more or less noise, and with other coins.
 """
 
-nbInteractive("small", floorSvg([("", waterTiles(after(0)))], 36, 4, "A small floor of Reiter's model at the start"), "One step, or five, of Reiter's model on the small floor, with the water of every tile. Choose the noise, and toss other coins to see another crystal with the same noise. The same nimarray code as above runs in your browser.")
+nbInteractive("small", floorSvg([("", waterTiles(after(0)))], 36, 4, "A small floor of Reiter's model at the start"), "One step, or five, of Reiter's model on the small floor, with the water of every tile. Choose the noise, and toss other coins to see another crystal with the same noise. The same narry code as above runs in your browser.")
 
 nbText: """
 On a big floor the same thing happens to whole arms. Six crystals with the numbers of the first picture of this
@@ -432,7 +432,7 @@ The small floors are `after(steps, sigma)` of `floors.nim`, Reiter's model on a 
 """ & codeOf("floors.nim", "amount", "waterTiles", "after") & """
 
 The big crystals are `grown(0.4, 0.0001, edge = 50, sigma, seed)` of `reiter.nim`, drawn as the other crystals
-of Reiter's model. The coins are nimarray's `randomSample`, NumPy's old generator, started from `seed`: so the
+of Reiter's model. The coins are narry's `randomSample`, NumPy's old generator, started from `seed`: so the
 page shows the same noisy crystals every time it is built.
 
 **References**: the noise is step (iv) of J. Gravner and D. Griffeath, *Modeling snow crystal growth II*, Physica D
@@ -478,7 +478,7 @@ d' &= d + \mu\,b + \gamma\,c
 """, "Top: diffusion, where a neighbour that is crystal counts as the tile's own *d*. Middle: freezing. Bottom: melting. The last two happen only on the crystal's edge. Each group moves mass between *d*, *b* and *c* and makes none: add its right-hand sides and the total is what it was.")
 
 nbText: """
-The whole step in nimarray:
+The whole step in narry:
 """ & codeOf("gravner_griffeath.nim", "Numbers", "grow") & """
 
 The paper's appendix gives the numbers of every crystal in its figures. `grow.nim` grew eleven of them on a floor
@@ -607,7 +607,7 @@ The people of the models, since a field is its people:
 - The formulas are drawn by KaTeX from the site's own files, with a new block, `nbMath`. nimib's `useLatex` takes
   KaTeX from another site, and these pages load nothing from elsewhere.
 
-## What this taught nimarray
+## What this taught narry
 
 **A table looked up with an array is a whole model.** `freezes(r)[neighbours(ice)]` was the pleasant surprise: the
 brackets with an array of positions of two axes gave back an array of two axes, on the three targets and on the
@@ -633,7 +633,7 @@ requests later, when the CPU backend became a library too and its buffer changed
 does not run in CI, and nobody had looked. Carried out: the numbers went to the thread of that pull request, which
 found the cause within minutes (on JavaScript every new array was copied once more, item by item) and fixed it the
 same evening, with a test that counts copies
-([pull request 225](https://github.com/pietroppeter/nimarray/pull/225)). Measured again with the fix, the step
+([pull request 225](https://github.com/pietroppeter/narry/pull/225)). Measured again with the fix, the step
 takes {fixed["js"]["step"].getFloat / 1000:.1f} milliseconds on Node,
 {wholeNumber(fixed["js"]["step"].getFloat / fixed["c"]["step"].getFloat)} times C that run, and the figures of this page are
 built with it. The rule in [For agents](../../agents/) on timing a loop before and after a change now says what

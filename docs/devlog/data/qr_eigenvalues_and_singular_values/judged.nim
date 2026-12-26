@@ -1,8 +1,8 @@
 ## Every hard table of reference/decompositions/ through the library's qr, eigh and svd, and what the judge says of each answer.
-import nimarray
+import narry
 import ../../../../tools/[referee, decompositions, conformance]
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type Judged* = object
   function*, label*: string

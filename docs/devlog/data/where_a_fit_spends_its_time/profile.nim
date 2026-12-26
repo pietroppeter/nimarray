@@ -1,9 +1,9 @@
 ## Which requests a fit spends its time in. The same fits as fits.nim, on the backend that holds a stopwatch (watch.nim): the
 ## loop is the one of `fit`, written out so that it can say which part is running. A line per kind of request:
 ## `classes columns rows part request calls nanoseconds items`, and the whole fit on the library's own backend as
-## `classes columns rows fit whole 1 nanoseconds steps`. Built with -d:nimarrayBackends=watch.
+## `classes columns rows fit whole 1 nanoseconds steps`. Built with -d:narryBackends=watch.
 import std/[monotimes, times, os, strutils]
-import nimarray
+import narry
 import points, watch
 import examples/scipy/optimize
 import examples/scikit_learn/logistic_regression {.all.}

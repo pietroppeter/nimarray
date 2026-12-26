@@ -1,6 +1,6 @@
 ## How long `eigvals` and `eig` take on random tables: columns, function, microseconds (the best of many runs). `speed.sh` builds it on the library before and after.
 import std/[monotimes, times, strutils]
-import nimarray
+import narry
 for n in [3, 10, 50, 200]:
   let a = randomSample(randomState(1), [n, n])
   for vectors in [false, true]:

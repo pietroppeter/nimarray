@@ -1,7 +1,7 @@
 ## NumPy's values for `ifftn`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const ifftnCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function ifftn
 case complex128/5/all

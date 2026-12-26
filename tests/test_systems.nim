@@ -1,8 +1,8 @@
-## Systems of equations (src/nimarray/decompositions.nim) on every backend: `solve`, `inv`, `det`, `slogdet` and `cholesky` on the hard
+## Systems of equations (src/narry/decompositions.nim) on every backend: `solve`, `inv`, `det`, `slogdet` and `cholesky` on the hard
 ## tables of reference/decompositions/, judged by tools/decompositions.nim; tables large enough to be solved by halves; and what a user
 ## may count on whatever the numbers are.
 import std/assertions
-import nimarray
+import narry
 import ../tools/[referee, decompositions]
 import answers
 
@@ -30,7 +30,7 @@ proc answered(c: RefCase; backend: Backend): seq[RefArg] {.raises: ArrayError.} 
 
 proc judged(c: RefCase; backend: Backend): Finding {.raises: ArrayError.} =
   var got: seq[RefArg] = @[]
-  when defined(nimarrayStop):
+  when defined(narryStop):
     # a failure stops the program there, so what must fail is not asked
     if answerText(c, "raises") != "" or not allFinite(c, (if c.function == "solve": "x1" else: "x")): return judge(c, @[refused()])
   try:

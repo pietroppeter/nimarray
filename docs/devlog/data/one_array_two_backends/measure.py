@@ -106,9 +106,9 @@ OPS_BINARY = ["bAdd", "bSubtract", "bMultiply", "bDivide"]
 
 def app(style: str, changed: bool) -> str:
     """A program of FUNCTIONS small functions on arrays, in one of the two styles."""
-    out = ["import std/assertions", "import nimarray"]
+    out = ["import std/assertions", "import narry"]
     if style == "generic":
-        out += ["import nimarray/concepts", "import nimarray/backends/[toy, tape]"]
+        out += ["import narry/concepts", "import narry/backends/[toy, tape]"]
     for k in range(FUNCTIONS):
         u = OPS_UNARY[k % len(OPS_UNARY)]
         b1 = OPS_BINARY[k % len(OPS_BINARY)]

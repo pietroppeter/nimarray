@@ -1,7 +1,7 @@
 ## The proof that two drums have the same tones, as a table: each triangle of the second drum gets a few triangles of the first, added or
 ## taken away, so that every way the first drum can move becomes a way the second can. This is the *transplantation*
 ## of Buser, Conway, Doyle and Semmler, who found the signs by hand.
-import nimarray
+import narry
 import drums
 
 type Signs* = seq[seq[int]]   ## a row for each triangle of the second drum, a column for each of the first: 1, -1 or 0

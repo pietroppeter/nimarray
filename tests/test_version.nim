@@ -1,5 +1,5 @@
 ## The library can be imported, and says its version.
 import std/assertions
-import nimarray
+import narry
 
-assert nimarrayVersion == "0.1.2"
+assert narryVersion == "0.1.2"

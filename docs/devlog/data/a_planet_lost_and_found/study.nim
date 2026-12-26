@@ -1,6 +1,6 @@
 ## The questions the post asks of the orbit, each a small procedure: Gauss's own ellipse, the orbit with one wild sighting,
 ## the orbits of sightings that shook another way, and what the lean of the orbit is good for.
-import nimarray
+import narry
 import orbit, sightings
 
 proc gaussFourth*(): Array {.raises: ArrayError.} =

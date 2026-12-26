@@ -44,7 +44,7 @@ pages.sort(key=lambda r: -r["text_chars"])
 
 def has(name): return os.path.exists(os.path.join(docs, name))
 site = {
-    "about": "What the built site of nimarray gives a program that reads it, measured by measure.py on the pages of 24 December 2026, this post left out.",
+    "about": "What the built site of narry gives a program that reads it, measured by measure.py on the pages of 24 December 2026, this post left out.",
     "pages": pages,
     "count": len(pages),
     "html_bytes": sum(r["html_bytes"] for r in pages),

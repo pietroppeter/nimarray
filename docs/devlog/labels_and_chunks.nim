@@ -1,9 +1,9 @@
-## devlog: 24 Dec 2026 H research.5 | Labels and chunks | Should nimarray take pieces of xarray and Zarr? What each of the two is made of, what Julia, Rust and PyTorch did with the same pieces, and four options with a recommendation.
+## devlog: 24 Dec 2026 H research.5 | Labels and chunks | Should narry take pieces of xarray and Zarr? What each of the two is made of, what Julia, Rust and PyTorch did with the same pieces, and four options with a recommendation.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, sequtils, algorithm]
 import nimib
 import ../blocks
-import nimarray/dtypes
+import narry/dtypes
 import data/labels_and_chunks/[named, labelled, zarrtoy]
 
 nbInit
@@ -66,7 +66,7 @@ let zarrJlStores = ["ZarrGCS", "ZarrHTTP", "ZarrS3", "ZarrZip"]
 nbNote(&"""
 - **Nothing of xarray or Zarr needs to go inside `Array`.** Both are layers around an
   array, in every ecosystem read for this post. What they need from the array is small, and
-  nimarray already plans it.
+  narry already plans it.
 - **xarray is four layers, and only the first is small.** Names for the axes are
   {size("NamedDims.jl")} lines in Julia's NamedDims.jl and {size("xarray", "namedarray")} in
   xarray's own `namedarray`. Labels, alignment, groups and datasets are the rest of xarray's
@@ -87,7 +87,7 @@ nbNote(&"""
 nbText: &"""
 ## The question
 
-Pietro asked whether it makes sense to put some of what xarray and Zarr do in nimarray. He
+Pietro asked whether it makes sense to put some of what xarray and Zarr do in narry. He
 asked it while reading [Why so many dimensions?](../why-many-dimensions/), where an array of
 the weather has four axes and picking by the number of an axis starts to hurt.
 
@@ -127,7 +127,7 @@ nbText: &"""
 | DataTree | datasets inside datasets | a model's output at several resolutions |
 
 The user guide shows only DataArray and Dataset. The first layer is the interesting one for
-nimarray, because xarray itself wants it out. Its
+narry, because xarray itself wants it out. Its
 [roadmap](https://docs.xarray.dev/en/stable/roadmap.html) has a section called *Labeled array
 without coordinates*:
 
@@ -415,14 +415,14 @@ Three things come back in every row.
 """, nkReference, "What the others teach")
 
 nbText: &"""
-## What nimarray's design changes
+## What narry's design changes
 
 Three decisions already taken make both layers cheaper here than in the languages above.
 
-**One `Array` type, so a wrapper is written once.** In nimarray the type of the elements and
+**One `Array` type, so a wrapper is written once.** In narry the type of the elements and
 the backend are values (decisions [0011, 0015 and 0018](../../decisions/)). A wrapper is then
 an object with an `Array` and a list of names, with no type parameters. It works on every
-backend the day it is written, and names as values fit: nimarray would be on xarray's side
+backend the day it is written, and names as values fit: narry would be on xarray's side
 of the one point where the references differ, not on NamedDims.jl's.
 
 **The standard already has what a names layer calls.** The toy above turns a name into a
@@ -430,7 +430,7 @@ number and then does four things: reduces along an axis, reorders axes, adds an 
 length one, and lets arithmetic repeat it. In the standard those are functions that take the
 number of an axis. On the [coverage map](../../coverage/) today:
 
-| What the layer needs | The standard's function | In nimarray |
+| What the layer needs | The standard's function | In narry |
 | --- | --- | --- |
 | reduce along an axis | `sum`, `mean` and the others, with `axis` | {statusOf("mean")} |
 | put the axes in an order | `permute_dims` | {statusOf("permute_dims")} |
@@ -445,11 +445,11 @@ containers are the next adopters of the standard in Python.
 
 **The types already match.** A Zarr reader turns the bytes of a chunk into an array, so the
 two must agree on what a `float32` is. Zarr's format 3 names {zarrTypes.len - 1} types and a
-raw one; nimarray has the {ours.len} of the standard. All {oursInZarr.len} of ours are among
+raw one; narry has the {ours.len} of the standard. All {oursInZarr.len} of ours are among
 Zarr's, with the same names (compared when this page is built). Zarr has
 {onlyZarrNames} besides.
 
-What a Zarr reader needs from nimarray is one thing: an array made from bytes that already
+What a Zarr reader needs from narry is one thing: an array made from bytes that already
 exist, a type and a shape, without copying them. The roadmap's step on the C ABI is where
 the array's memory becomes an interface, and *Where arrays are used* asked for the same
 thing for another reason (its point 5).
@@ -460,12 +460,12 @@ flowchart TD
   L["a labels library: coordinates, datasets"]
   N["a names layer: an Array and a name for each axis"]
   Z["a Zarr package: description, chunks, codecs, stores"]
-  A["nimarray: Array, the standard's functions"]
+  A["narry: Array, the standard's functions"]
   L --> N
   N -->|"calls the standard's functions"| A
   Z -->|"bytes, type, shape"| A
   Z -->|"dimension_names"| N
-""", "Where each piece would sit. Only the bottom box is nimarray."
+""", "Where each piece would sit. Only the bottom box is narry."
 
 nbText: &"""
 ## The pieces, one by one
@@ -476,10 +476,10 @@ to be a package of its own.
 
 | Piece | Its size elsewhere | Belongs in `Array`? | Where it would sit |
 | --- | --- | --- | --- |
-| Names for the axes | {size("NamedDims.jl")} lines (NamedDims.jl), {size("xarray", "namedarray")} (xarray) | no: a wrapper | on top of nimarray, after *The first thirty functions* |
+| Names for the axes | {size("NamedDims.jl")} lines (NamedDims.jl), {size("xarray", "namedarray")} (xarray) | no: a wrapper | on top of narry, after *The first thirty functions* |
 | Labels, picking by label, alignment | {size("DimensionalData.jl")} lines (DimensionalData.jl) | no | a library of its own |
 | Datasets and trees | part of the row above | no | the same library |
-| Zarr's core: description and chunks | {size("Zarr.jl", "ZarrCore")} lines (Zarr.jl's core), {codeLines("zarrtoy.nim")} in the toy | no | a package beside nimarray |
+| Zarr's core: description and chunks | {size("Zarr.jl", "ZarrCore")} lines (Zarr.jl's core), {codeLines("zarrtoy.nim")} in the toy | no | a package beside narry |
 | Codecs | a C library each | no | that package |
 | Stores other than a folder | a package each in Zarr.jl | no | that package, later |
 | Computing chunk by chunk (Dask) | a library | no | not planned |
@@ -494,7 +494,7 @@ to be a package of its own.
   a sharper task: a names layer over the real `Array`, written only with the standard's
   functions, on the weather of that post, and a list of what the standard did not give it.
   It can start when *The first thirty functions* is done.
-- *A real weather store*: read a published Zarr store of weather data into nimarray arrays.
+- *A real weather store*: read a published Zarr store of weather data into narry arrays.
   It can start when the CPU backend is done, and it tells us what "an array from bytes" must
   look like before the C ABI step fixes it.
 
@@ -508,8 +508,8 @@ standard needs a rule for the names of its result, the interface is no longer th
 standard's, and the one project that tried did not finish. Cost: a rule and tests for each of
 the standard's functions, for as long as the library grows.
 
-**C. A names module in nimarray now.** Like A, but the layer is built at once as
-`nimarray/named`, shipped and documented with the library. It gets names to users sooner.
+**C. A names module in narry now.** Like A, but the layer is built at once as
+`narry/named`, shipped and documented with the library. It gets names to users sooner.
 But it is designed before the functions it stands on exist, and Pietro's own words in
 decision 0015 apply: "no need for generality before making things work in specific cases". Cost: one build step now, and probably a rewrite.
 
@@ -517,7 +517,7 @@ decision 0015 apply: "no need for generality before making things work in specif
 datasets, compressed stores in the cloud. This is what makes Nim usable for weather and
 climate data, and it is months of work that has nothing to do with the goal of the first
 milestone, logistic regression. Cost: two libraries. It is the natural next project if the
-quests of option A go well, not a part of nimarray.
+quests of option A go well, not a part of narry.
 """
 
 nbNote("""
@@ -540,7 +540,7 @@ nbText: &"""
 
 - **Checked by running.** The toys on this page run when the page is built. The store the
   Zarr toy writes was read by zarr-python {answer("check_zarr.txt", "zarr-python version")},
-  value by value. The list of data types is compared with nimarray's when the page is built.
+  value by value. The list of data types is compared with narry's when the page is built.
 - **Searched.** The standard's draft, its text and the signatures of its functions, for a
   name given to an axis: none.
 - **Checked by reading.** xarray's design page, roadmap and source layout; the Zarr
@@ -556,7 +556,7 @@ nbText: &"""
   only, while its repository has a file for format 3's metadata; I did not test it. Why
   PyTorch's page went away is not said anywhere I read.
 
-## What this changes for nimarray
+## What this changes for narry
 
 1. **Nothing in `src/`.** `Array` gets no names, no labels and no storage. Proposed as
    decision 0024, which waits for Pietro.

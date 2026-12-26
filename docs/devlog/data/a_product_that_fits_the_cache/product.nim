@@ -4,7 +4,7 @@
 ##
 ## `x` is n by k, `y` is k by m and the answer `z` is n by m; in each, the rows lie one after the other. Every way adds
 ## the products of an item in the same order, the first to the last, so all of them give the same bits.
-import nimarray/compat/rows
+import narry/compat/rows
 
 const
   Deep* {.intdefine.} = 256  ## how many steps of `k` go in a block

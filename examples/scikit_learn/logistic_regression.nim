@@ -1,4 +1,4 @@
-## `sklearn.linear_model.LogisticRegression`, written with nimarray: learns from rows of numbers and their classes
+## `sklearn.linear_model.LogisticRegression`, written with narry: learns from rows of numbers and their classes
 ## to tell the class of a new row. The same loss, the same penalty and the same optimiser with the same settings, so
 ## it takes scikit-learn's steps and stops where scikit-learn stops (decisions 0067 and 0069).
 ##
@@ -9,7 +9,7 @@
 ##
 ## `fit` gives back the fitted model, and does not change the settings it was called on (decision 0078). Names are
 ## scikit-learn's in camelCase, without the underscore at the end of what was learnt: `coef_` is `coef`.
-import nimarray
+import narry
 import ../scipy/optimize
 import ../scipy/special
 

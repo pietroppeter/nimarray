@@ -1,7 +1,7 @@
-## The boards to press of the post *Name that tune*, compiled with `nim js` when the page is built. It is nimarray in the browser: the
+## The boards to press of the post *Name that tune*, compiled with `nim js` when the page is built. It is narry in the browser: the
 ## tune, the hiss, the stars and the votes are computed there. A sound plays only when its button is pressed.
 import std/[dom, strutils]
-import nimarray
+import narry
 import ../a_sound_as_a_picture/audio
 import tunes, shazam, telephone, boards
 

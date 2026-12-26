@@ -98,7 +98,7 @@ REGRESSIONS = [
 
 
 def data(name, seed, n, d, labels):
-    """The rows, their classes and five new rows, from NumPy's legacy generator: nimarray's
+    """The rows, their classes and five new rows, from NumPy's legacy generator: narry's
     `randomState(seed)` draws the same numbers. Only sums, products and comparisons, so that
     every machine makes the same data."""
     r = np.random.RandomState(seed)
@@ -873,7 +873,7 @@ def build() -> dict[str, str]:
         files["reference/" + path] = "\n".join([
             f"## {about}: written by tools/fits.py, do not edit.",
             "## The text is in the referee's format (tools/referee.nim).",
-            f'const {constant}* = """', f"nimarray-reference {FORMAT}", f"numpy {np.__version__}",
+            f'const {constant}* = """', f"narry-reference {FORMAT}", f"numpy {np.__version__}",
             f"scipy {scipy.__version__}", f"scikit-learn {sklearn.__version__}", *cases(), '"""', ""])
     return files
 

@@ -1,12 +1,12 @@
 ## A try-out of indexing with arrays, for the proposed decision 0048: a mask, an array of
-## integers and the ellipsis between nimarray's brackets. It is not in the library: it is
+## integers and the ellipsis between narry's brackets. It is not in the library: it is
 ## written over the library's public functions, so no backend knows about it. Kept simple:
 ## the write through an array of integers goes one item at a time.
 ##
 ## `formulas_try.nim` imports it; both run on Nim 2, on Nimony and on JavaScript.
-import nimarray except `[]`, `[]=`, toIndex, `…`, ellipsis
-from nimarray/brackets import nil
-include nimarray/compat/canfail
+import narry except `[]`, `[]=`, toIndex, `…`, ellipsis
+from narry/brackets import nil
+include narry/compat/canfail
 
 type
   PickKind = enum pkIndex, pkRest, pkArray

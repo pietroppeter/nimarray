@@ -31,7 +31,7 @@ def standard():
                             "special_ours": sorted(n.split("::")[1] for n in ours - numpys), "groups": [{"group": g, "tests": k} for g, k in groups.most_common()]}
 
 
-json.dump({"about": "What checks/measure.sh measured: scikit-learn 1.10.0 and the standard's suite on nimarray in Python, and the time of a fit, a product and a call. Written by checks/collect.py.",
+json.dump({"about": "What checks/measure.sh measured: scikit-learn 1.10.0 and the standard's suite on narry in Python, and the time of a fit, a product and a call. Written by checks/collect.py.",
            "sklearn": {n: learn(n) for n in ("plain", "borrowed", "name")}, "estimators": read("estimators.json"),
            "standard": standard(), "speed": [read(f"speed-{w}.json") for w in ("ctypes-cpu", "ctypes-mancer", "nimpy-cpu")]},
           sys.stdout, indent=1)

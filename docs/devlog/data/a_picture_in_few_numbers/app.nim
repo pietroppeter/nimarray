@@ -1,8 +1,8 @@
 ## The two figures to press of the post *A picture in few numbers*, compiled with `nim js` when the page
-## is built. It is nimarray in the browser: a picture is taken apart by `svd` when it is chosen, and every move of the slider is a
+## is built. It is narry in the browser: a picture is taken apart by `svd` when it is chosen, and every move of the slider is a
 ## matrix product. The page calls `firstPanel` and `firstTurn` too, for what is shown before the script runs.
 import std/strutils
-import nimarray
+import narry
 import pictures, parts, draw
 
 type

@@ -1,7 +1,7 @@
 ## Counts points to measure the set: the share of a window that has not left after more and
 ## more turns, times the window's area. Prints one line of JSON. Run by measure.sh on C.
 import std/[monotimes, times]
-import nimarray
+import narry
 import mandelbrot
 
 proc main() {.raises: ArrayError.} =

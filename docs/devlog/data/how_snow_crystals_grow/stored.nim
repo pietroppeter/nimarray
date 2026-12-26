@@ -3,7 +3,7 @@
 ## digit says how much crystal mass the tile has. Some files keep the air too, further out: in `vapour` a digit says how
 ## much vapour is left of what there was at the start.
 import std/[strutils, math]
-import nimarray
+import narry
 import gravner_griffeath
 
 type Stored* = object

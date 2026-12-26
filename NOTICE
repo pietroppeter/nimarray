@@ -1,4 +1,4 @@
-nimarray
+narry
 Copyright (c) 2026 Pietro Peterlongo. MIT License (see LICENSE).
 
 This repository contains code ported from other projects. Each ported file names the file it
@@ -6,20 +6,20 @@ comes from in its first line (`## port-of:` or `## port-part-of:`).
 
 NumPy (https://github.com/numpy/numpy), BSD-3-Clause
 
-  src/nimarray/reshaping.nim
+  src/narry/reshaping.nim
   docs/devlog/data/pictures_of_an_array/reshape_rule.nim
     are ports of a part of numpy/_core/src/multiarray/shape.c.
 
-  src/nimarray/kernels.nim
+  src/narry/kernels.nim
     ports a part of numpy/_core/src/npymath/npy_math_internal.h.src (the division of
     floats that rounds down, its remainder, and logaddexp).
 
-  src/nimarray/complexkernels.nim
+  src/narry/complexkernels.nim
     ports parts of numpy/_core/src/npymath/npy_math_complex.c.src, numpy/_core/src/umath/loops.c.src,
     funcs.inc.src and loops_utils.h.src (the arithmetic, the functions and the sum of complex numbers).
     Most of the functions come to NumPy from FreeBSD, whose notice is at the end of this file.
 
-  src/nimarray/random.nim
+  src/narry/random.nim
     is a port of parts of numpy/random/src/mt19937/mt19937.c and mt19937.h,
     numpy/random/src/distributions/distributions.c,
     numpy/random/src/legacy/legacy-distributions.c and numpy/random/mtrand.pyx.
@@ -58,7 +58,7 @@ NumPy (https://github.com/numpy/numpy), BSD-3-Clause
 
 LAPACK (https://github.com/Reference-LAPACK/lapack), BSD-3-Clause
 
-  src/nimarray/factors.nim
+  src/narry/factors.nim
     ports parts of SRC/zhetd2.f, SRC/zlarfg.f, SRC/dsteqr.f, SRC/zgebd2.f, SRC/zgeqr2.f, SRC/dbdsqr.f and SRC/dlas2.f
     of LAPACK 3.12.0 (the reflections, the reduction to three and to two diagonals, and the walks that find
     eigenvalues and singular values).
@@ -203,7 +203,7 @@ SciPy (https://github.com/scipy/scipy), BSD-3-Clause
 
 The Mersenne Twister MT19937, as NumPy carries it (numpy/random/src/mt19937/LICENSE.md)
 
-  src/nimarray/random.nim
+  src/narry/random.nim
     seeds and steps the generator as numpy/random/src/mt19937/mt19937.c does.
 
   Copyright (c) 2003-2005, Jean-Sebastien Roy (js@jeannot.org)
@@ -268,7 +268,7 @@ The Mersenne Twister MT19937, as NumPy carries it (numpy/random/src/mt19937/LICE
 
 The complex functions of FreeBSD's library msun, as NumPy carries them (numpy/_core/src/npymath/npy_math_complex.c.src)
 
-  src/nimarray/complexkernels.nim
+  src/narry/complexkernels.nim
     has the square root, the exponential, and the hyperbolic and inverse functions of complex numbers.
 
   Copyright (c) 2007, 2011 David Schultz <das@FreeBSD.ORG>

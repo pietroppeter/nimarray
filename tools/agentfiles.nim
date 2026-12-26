@@ -24,8 +24,8 @@ import std/[os, strutils, sets, unicode, algorithm, uri]
 const
   root = currentSourcePath().parentDir.parentDir
   site = root / "docs"
-  base = "https://pietroppeter.github.io/nimarray/"
-  ownRaw = "https://raw.githubusercontent.com/pietroppeter/nimarray/main/"
+  base = "https://pietroppeter.github.io/narry/"
+  ownRaw = "https://raw.githubusercontent.com/pietroppeter/narry/main/"
   limit* = 80_000
     ## The longest a file for agents may be, in characters. The one fetch tool that was tried
     ## (the post Docs that agents can read) hands a model 100,000 characters of a page; the

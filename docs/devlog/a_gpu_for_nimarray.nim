@@ -1,4 +1,4 @@
-## devlog: 26 Dec 2026 04:35 research.20 | A GPU for nimarray | What a GPU is, why a Mac has one, where people get the big ones and what they cost. Then our first sums on a GPU, from Nim.
+## devlog: 26 Dec 2026 04:35 research.20 | A GPU for narry | What a GPU is, why a Mac has one, where people get the big ones and what they cost. Then our first sums on a GPU, from Nim.
 ## kind: research
 import std/[json, math, os, strformat, strutils]
 import nimib
@@ -63,9 +63,9 @@ The post [What a backend brings](../what-a-backend-brings/) found that other arr
 - **Every Mac with an Apple chip has a GPU.** It is on the same chip as the processor, and it can run array programs. It cannot run CUDA, NVIDIA's system, which most of the published numbers are about.
 - **People do all of it: buy, rent, borrow.** Projects with many users keep machines of their own or have them lent. Smaller ones rent by the minute, only when a pull request asks. Single people use a free notebook.
 - **Modal is a good choice for us.** It bills by the second, its small GPU costs {money(t4)} an hour, and its free plan has ${prices["modal_free_credits"].getInt} of credits each month, about {freeHours} hours of that GPU.
-- **We can start with no money at all.** GitHub's free Mac runners have an Apple GPU that programs can use. Nim ran there, on the GPU, and its answers agree with nimarray's.
-- **A GPU is slow to start and fast once it runs.** On Pietro's Mac, `exp(a) * sin(b)` on ten million numbers was more than ten times faster on the GPU than with nimarray on the processor. Adding ten numbers took more than a thousand times longer.
-- **Most GPUs that people own do not like `float64`.** Apple's has none. That matters more to nimarray than any price: our numbers are `float64` unless you say otherwise.
+- **We can start with no money at all.** GitHub's free Mac runners have an Apple GPU that programs can use. Nim ran there, on the GPU, and its answers agree with narry's.
+- **A GPU is slow to start and fast once it runs.** On Pietro's Mac, `exp(a) * sin(b)` on ten million numbers was more than ten times faster on the GPU than with narry on the processor. Adding ten numbers took more than a thousand times longer.
+- **Most GPUs that people own do not like `float64`.** Apple's has none. That matters more to narry than any price: our numbers are `float64` unless you say otherwise.
 
 ## What a GPU is
 
@@ -134,7 +134,7 @@ nbNote("""
 nbText: &"""
 ## Our first sums on a GPU
 
-We wrote about 200 lines of Nim over wgpu-native, and ran the same program on three machines: Pietro's Mac, and two that GitHub gives for free to public repositories. Everything is in `float32`, and every answer was compared with nimarray's.
+We wrote about 200 lines of Nim over wgpu-native, and ran the same program on three machines: Pietro's Mac, and two that GitHub gives for free to public repositories. Everything is in `float32`, and every answer was compared with narry's.
 
 - **Pietro's Mac**, a laptop with an M3 Pro.
 - **GitHub's Mac**, a virtual one with 3 cores of an M1. It shows a real GPU to its programs, "{apple["gpu"].getStr}".
@@ -148,11 +148,11 @@ Three things to read there.
 
 **A call costs about a millisecond**, whatever the size. For an array of ten numbers that is everything. Apple's own library pays much less, as we see below, so most of it is not the GPU's fault.
 
-**The kind of work decides.** An addition is so cheap that the time goes to moving numbers through memory, and in a Mac both sides use the same memory. At ten million items the GPU took {num(macAdd.f("gpu"))} ms and the processor {num(macAdd.f("nimarray"))}. An exponential and a sine are real arithmetic: {num(macExp.f("gpu"))} ms against {num(macExp.f("nimarray"))}.
+**The kind of work decides.** An addition is so cheap that the time goes to moving numbers through memory, and in a Mac both sides use the same memory. At ten million items the GPU took {num(macAdd.f("gpu"))} ms and the processor {num(macAdd.f("narry"))}. An exponential and a sine are real arithmetic: {num(macExp.f("gpu"))} ms against {num(macExp.f("narry"))}.
 
 **Copies can eat the gain.** With the numbers sent and the answer brought back every time, the {num(macExp.f("gpu"))} ms become {num(macExp.f("gpu_with_copies"))}. Our program does not use the memory that a Mac shares, and a better one could.
 
-GitHub's Mac tells the same story with other numbers. The same operation took {num(exp10M.f("gpu"))} ms on the GPU and {num(exp10M.f("nimarray"))} on the processor.
+GitHub's Mac tells the same story with other numbers. The same operation took {num(exp10M.f("gpu"))} ms on the GPU and {num(exp10M.f("narry"))} on the processor.
 
 ### Waiting is what hurts
 
@@ -160,7 +160,7 @@ We also did a hundred small additions, each on the answer of the one before. Whe
 """
 
 nbNote("""
-nimarray's `tape` backend already works this way: it writes down each operation, and computes only when somebody reads the numbers. It was built as a toy, to prove that the interface does not assume that an operation is over when the function returns. A GPU backend would need exactly that.
+narry's `tape` backend already works this way: it writes down each operation, and computes only when somebody reads the numbers. It was built as a toy, to prove that the interface does not assume that an operation is over when the function returns. A GPU backend would need exactly that.
 """, nkNim, "We have the right shape already")
 
 nbText: &"""
@@ -170,14 +170,14 @@ Our kernels are the simplest ones that work. To see what a GPU gives in expert h
 
 | | `a + b` | `exp(a) * sin(b)` | product |
 |---|---|---|---|
-| Linux, nimarray | {num(linux.at("a + b", 10_000_000).f("nimarray"))} | {num(linux.at("exp(a) * sin(b)", 10_000_000).f("nimarray"))} | {num(linux.at("a . b (square)", 2048).f("nimarray"))} |
-| Mac, nimarray | {num(macAdd.f("nimarray"))} | {num(macExp.f("nimarray"))} | {num(macMat.f("nimarray"))} |
+| Linux, narry | {num(linux.at("a + b", 10_000_000).f("narry"))} | {num(linux.at("exp(a) * sin(b)", 10_000_000).f("narry"))} | {num(linux.at("a . b (square)", 2048).f("narry"))} |
+| Mac, narry | {num(macAdd.f("narry"))} | {num(macExp.f("narry"))} | {num(macMat.f("narry"))} |
 | Mac, NumPy | {num(macMlxAdd.f("numpy"))} | {num(macMlxExp.f("numpy"))} | {num(macMlxMat.f("numpy"))} |
 | Mac's GPU, our kernels | {num(macAdd.f("gpu"))} | {num(macExp.f("gpu"))} | {num(macMat.f("gpu"))} |
 | Mac's GPU, MLX | {num(macMlxAdd.f("mlx"))} | {num(macMlxExp.f("mlx"))} | {num(macMlxMat.f("mlx"))} |
 
 - **Item by item, our simple kernels are as good as MLX's** on large arrays, give or take the noise.
-- **For the product of two tables they are not.** Ours is {num(macMat.f("nimarray") / macMat.f("gpu"))} times faster than nimarray on the processor, and still {num(macMat.f("gpu") / macMlxMat.f("numpy"))} times slower than NumPy with no GPU at all, which hands the product to Apple's own library. MLX is {times(macMlxMat, "numpy", "mlx")} times faster than NumPy.
+- **For the product of two tables they are not.** Ours is {num(macMat.f("narry") / macMat.f("gpu"))} times faster than narry on the processor, and still {num(macMat.f("gpu") / macMlxMat.f("numpy"))} times slower than NumPy with no GPU at all, which hands the product to Apple's own library. MLX is {times(macMlxMat, "numpy", "mlx")} times faster than NumPy.
 - **MLX starts sooner.** Its addition of ten numbers takes {num(macMlx.at("a + b", 10).f("mlx"))} ms, and ours {num(mac.at("a + b", 10).f("gpu"))}. So most of the millisecond is probably in how our program waits for an answer through wgpu-native. We have not looked into it yet.
 
 And the two products inside a logistic regression, on a million rows of 20 columns:
@@ -193,7 +193,7 @@ And the two products inside a logistic regression, on a million rows of 20 colum
 nbText: &"""
 ## The question of `float64`
 
-Python's numbers and NumPy's are `float64` by default, and so are nimarray's. GPUs come from games, where `float32` is plenty.
+Python's numbers and NumPy's are `float64` by default, and so are narry's. GPUs come from games, where `float32` is plenty.
 
 - **Metal has no `double` at all.** MLX refuses a `float64` array on the GPU, and we saw it: `{mlx["float64"].getStr.replace("float64 on the GPU: ", "")}`. PyTorch does the same on a Mac.
 - **WebGPU has none**, on any GPU.
@@ -201,7 +201,7 @@ Python's numbers and NumPy's are `float64` by default, and so are nimarray's. GP
 
 The [Array API standard](https://data-apis.org/array-api/latest/API_specification/data_types.html) allows for this. A device may lack some dtypes, and its default float may be `float32`: a program is meant to ask, with `dtypes(device=...)`.
 
-It changes our tests too. Of the {insertSep($cases, ',')} cases where we compare nimarray with NumPy, {insertSep($fits32, ',')} use nothing that WebGPU lacks. The others need a type of 64 bits, a small integer or a complex number. The backend would answer that it does not have them, which our interface already allows, and `float32` cases would have to be added for what is left thin.
+It changes our tests too. Of the {insertSep($cases, ',')} cases where we compare narry with NumPy, {insertSep($fits32, ',')} use nothing that WebGPU lacks. The others need a type of 64 bits, a small integer or a complex number. The backend would answer that it does not have them, which our interface already allows, and `float32` cases would have to be added for what is left thin.
 
 And answers will not be the same bits. A GPU has its own `exp`. Ours were within {formatFloat(mac.at("exp(a) * sin(b)", 1000).f("farthest") * 1e7, ffDecimal, 1)} parts in ten million, a few units in the last place of a `float32`.
 
@@ -285,7 +285,7 @@ This is why the largest number on a page can mislead. NVIDIA's page for the H100
 
 **CUDA** itself is not a card. It is NVIDIA's way to program all of them, and the same program runs on a GeForce and on an H100. What a chip can do is its **compute capability**, a version number that grows with the generation: 7.5 for Turing, 9.0 for Hopper. A library that says it needs 8.0 or more means Ampere or later, and leaves the T4 out.
 
-**For nimarray**, a T4 is enough to know that the answers are right. For a timing worth publishing, one card people own (a GeForce) and one large card (an A100 or an H100) say more than five in the middle.
+**For narry**, a T4 is enough to know that the answers are right. For a timing worth publishing, one card people own (a GeForce) and one large card (an A100 or an H100) say more than five in the middle.
 
 ## Where to get one, and for how much
 
@@ -349,7 +349,7 @@ So a Nim program could have its kernels in Nim, checked by the same compiler. Th
 
 **We propose WebGPU.** It is the only one that runs on the Mac, on the machines that test us and on a rented card, so nobody needs special hardware to use it or to check it. Writing the kernels ourselves is slower and teaches more, and learning is half of why we are here. If what we want is speed on a Mac, with little of our own, MLX is the better answer.
 
-Two warnings. A browser does not let a program stop and wait for the GPU: reading the numbers back is always a promise for later, and `values(a)` in nimarray answers at once. The kernels would carry over to a web page, and the code around them would not. And a fast matrix product is hard: ours is naive, and on the Linux machine that plays a GPU it was far slower than nimarray's own.
+Two warnings. A browser does not let a program stop and wait for the GPU: reading the numbers back is always a promise for later, and `values(a)` in narry answers at once. The kernels would carry over to a web page, and the code around them would not. And a fast matrix product is hard: ours is naive, and on the Linux machine that plays a GPU it was far slower than narry's own.
 
 ### What the first step would be
 
@@ -363,7 +363,7 @@ nbNote("""
 """, nkQuestion, "For Pietro")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 - **A new step in phase 5**, *A first backend on a GPU*, after the phase's plan.
 - **The default float may depend on the backend.** Today it is `float64` everywhere, and an array made with no dtype would fail on a GPU without one. The step has to settle this, and it is a choice about what a user types.

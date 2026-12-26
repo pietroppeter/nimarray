@@ -1,25 +1,25 @@
-## devlog: 24 Dec 2026 M research.7 | How array formulas are written | What a user types for a product, a slice or the last item in three Nim libraries, NumPy, the standard, Julia, R and Rust; how scikit-learn and SciPy really write them, counted; and thirty-four real formulas, twenty-nine of which nimarray now computes with NumPy's values.
+## devlog: 24 Dec 2026 M research.7 | How array formulas are written | What a user types for a product, a slice or the last item in three Nim libraries, NumPy, the standard, Julia, R and Rust; how scikit-learn and SciPy really write them, counted; and thirty-four real formulas, twenty-nine of which narry now computes with NumPy's values.
 ## kind: research
 import std/[strutils, strformat, json, os, tables, sequtils, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import ../../tools/referee
 import ../../reference/formulas as formulaValues
 import data/how_array_formulas_are_written/formulas_that_day
 
 nbInit
 nb.usePost()
-nb.builtWith("formulas/formulas.nim", "The formulas in nimarray as they are today: the file the user guide and the usage phase are meant to reuse.")
+nb.builtWith("formulas/formulas.nim", "The formulas in narry as they are today: the file the user guide and the usage phase are meant to reuse.")
 nb.builtWith("formulas/formulas.json", "The same formulas as NumPy writes them, with where each comes from.")
 nb.builtWith("tools/formulas.py", "Holds the formulas in NumPy, asks NumPy for their values and writes the two files above and reference/formulas.nim.")
-nb.builtWith("tests/test_formulas.nim", "Compares nimarray's formulas with NumPy's values on every backend; it runs on Nim, Nimony and JavaScript.")
+nb.builtWith("tests/test_formulas.nim", "Compares narry's formulas with NumPy's values on every backend; it runs on Nim, Nimony and JavaScript.")
 
 # ------------------------------------------------------------------------------------- the data
 # Three files beside this post, each with the script that wrote it:
 #   surface.json      how each library spells each thing (surface.py; typed by hand from sources)
 #   usage.json        what scikit-learn and SciPy write, counted with Python's parser (usage.py)
-#   tolerances.txt    how far nimarray's formulas are from NumPy's values, on the three targets
+#   tolerances.txt    how far narry's formulas are from NumPy's values, on the three targets
 # and two copied from the repository on the day of the post, which the page shows and runs:
 #   formulas_that_day.json (formulas/formulas.json, NumPy's side) and formulas_that_day.nim (formulas/formulas.nim)
 let dataDir = docsDir / "devlog" / "data" / "how_array_formulas_are_written"
@@ -48,7 +48,7 @@ let atBeside = both("matmul", beside)
 let atChain = both("matmul", chain)
 let subscripts = both("brackets", "subscripts")
 
-# the formulas: NumPy's text from formulas.json, nimarray's from the source file
+# the formulas: NumPy's text from formulas.json, narry's from the source file
 type Formula = object
   name, title, source, link, arguments, numpy, nim, detour, waits: string
 
@@ -113,42 +113,42 @@ block:
 doAssert compared == written.len
 
 proc pair(f: Formula): string =
-  ## A formula as Markdown: where it is from, NumPy's lines, then nimarray's or what it waits for.
+  ## A formula as Markdown: where it is from, NumPy's lines, then narry's or what it waits for.
   let origin = if f.link.len > 0: &"[{f.source}]({f.link})" else: f.source
   result = &"**{f.title}** ({origin})\n\nNumPy:\n\n```python\n{f.numpy}\n```\n\n"
-  if f.waits.len > 0: result.add &"Not in nimarray yet: it waits for {f.waits}.\n"
+  if f.waits.len > 0: result.add &"Not in narry yet: it waits for {f.waits}.\n"
   else:
-    result.add &"nimarray:\n\n```nim\n{f.nim}\n```\n"
+    result.add &"narry:\n\n```nim\n{f.nim}\n```\n"
     if f.detour.len > 0: result.add &"\nA detour: {f.detour}.\n"
 
 nbText: &"""
 ## What we found
 
-Before answering a question about how nimarray spells its operators, Pietro asked one of his
+Before answering a question about how narry spells its operators, Pietro asked one of his
 own: had we looked at how Arraymancer, the other Nim libraries, and libraries in Python and
 other languages write the same things, and collected formulas to try them on? We had not. The
 earlier research posts compare designs; this one compares what a user types, and then types it.
 
-- **There are two traditions for `*`, and nimarray is not in the one Nim's libraries chose.**
+- **There are two traditions for `*`, and narry is not in the one Nim's libraries chose.**
   In MATLAB, Julia, Arraymancer, neo and manu, `*` between two matrices is the matrix product
   and item by item needs a mark (`.*`, `*.`, `|*|`). In NumPy, the Array API standard, R and
   Rust's ndarray, `*` is item by item and the matrix product has a spelling of its own (`@`,
-  `%*%`, `.dot`). The standard is nimarray's reference, so `*` is item by item here. A Nim user
+  `%*%`, `.dot`). The standard is narry's reference, so `*` is item by item here. A Nim user
   who knows Arraymancer will have to learn that; a Python user will not.
 - **A quarter of the real uses of `@` stand beside another operator.** scikit-learn and SciPy
   write `@` {atAll} times; {atBeside} of them have another operator next to them without
   parentheses, and {atChain} more are chains, `a @ b @ c`. In Nim, `@` between two values is
   the weakest operator there is, so `x @ w + b` would mean `x @ (w + b)`. Decision 0029 first
   proposed to keep `@` and refuse it beside another operator: {atBeside} of those lines
-  ({pct(atBeside, atAll)}) would have needed parentheses added when typed in nimarray.
+  ({pct(atBeside, atAll)}) would have needed parentheses added when typed in narry.
 - **Nim can give the matrix product Python's strength, under another character.** An operator
   is as strong as its first character: one that starts with `*` or `%` is as strong as `*`,
   and so are twenty Unicode operators that Nim's manual lists. With the survey and the counts
   in front of him, **Pietro chose `∙`**, the dot of a dot product: `x ∙ w + b` means
   `(x ∙ w) + b` on Nim, Nimony and JavaScript, as a plain procedure. On a plain keyboard it
-  is `x.matmul(w)`. `@` is gone from nimarray.
+  is `x.matmul(w)`. `@` is gone from narry.
 - **The transpose is written more often than the product.** `.T` appears
-  {both("names", ".T")} times in the two libraries, `@` {atAll}. nimarray had only the
+  {both("names", ".T")} times in the two libraries, `@` {atAll}. narry had only the
   standard's long name, `matrixTranspose(x)`, when the formulas below were first typed, and
   it was the detour they took most. The step added `x.T` on this finding.
 - **The brackets agree with Nim's libraries.** Arraymancer, neo and manu all use `..` with its
@@ -161,11 +161,11 @@ earlier research posts compare designs; this one compares what a user types, and
   count from the end with a negative number.
 - **One element as an array with no axes is what the standard says.** "The result must be a
   zero-dimensional array". NumPy's own number is the exception, and the libraries that return
-  the number itself all know the element type when compiling, which nimarray does not.
+  the number itself all know the element type when compiling, which narry does not.
 - **{written.len} of {all.len} real formulas run, with NumPy's values**: {sameBits} to the
   last bit and {within} within four units in the last place, on both backends and on Nim,
   Nimony and JavaScript. {asIs.len} are typed almost as in NumPy, {detours.len} take a detour,
-  {waiting.len} wait for something nimarray lacks. They are a file in the repository, for the
+  {waiting.len} wait for something narry lacks. They are a file in the repository, for the
   user guide and the usage phase to reuse.
 """
 
@@ -207,7 +207,7 @@ proc thing(key: string) =
     var table = &"""**{t["title"].getStr}.** {t["question"].getStr}""" & "\n\n| library | written | |\n|---|---|---|\n"
     for c in t["cells"]:
       let lib = c["library"].getStr
-      let name = if lib == "nimarray": "**nimarray**" else: lib
+      let name = if lib == "narry": "**narry**" else: lib
       table.add &"""| {name} | {cell(c["code"].getStr)} | {c["note"].getStr} |""" & "\n"
     nbText: table
 
@@ -302,7 +302,7 @@ impossible: `x @ w + b` did not compile, with a message that showed the parenthe
 Pietro's choice the product is `∙`, a plain procedure over `matmul` with no macro and no
 plugin, `x.matmul(w)` is the ASCII way, and `@` is not defined on arrays. The name is
 `matmul`, the standard's, and not `dot`: NumPy's `dot` does something else from three axes up.
-""", nkNim, "What nimarray does today")
+""", nkNim, "What narry does today")
 
 nbText: """
 ### Division, powers, comparisons, in place
@@ -311,7 +311,7 @@ thing "division"
 nbText: """
 There is a rule in this table: **each library keeps its own language's remainder**. NumPy's
 `%` rounds down because Python's does; Julia's `%`, Rust's `%` and Arraymancer's `mod` go
-towards zero because their languages' do. nimarray's values are NumPy's, so its remainder
+towards zero because their languages' do. narry's values are NumPy's, so its remainder
 rounds down, and decision 0029 obeys the rule from the other side: Nim's words `div` and `mod`
 are not given a meaning they do not have on Nim's own numbers, and the Python meaning comes
 with the Python spelling. One thing a Nim user may trip on: in `std/rationals`, `1 // 2` makes
@@ -320,7 +320,7 @@ the fraction one half.
 nbText: """
 Comparisons split as the product does: where `*` is the matrix product, `==` is one answer
 and the item-by-item comparison is dotted (`==.` in Arraymancer, `.==` in Julia); where `*`
-is item by item, so is `==`. nimarray's `==` answers with an array of bools, as NumPy's.
+is item by item, so is `==`. narry's `==` answers with an array of bools, as NumPy's.
 """
 nbFold "The tables for a power, a comparison and an operator in place":
   thing "power"
@@ -349,7 +349,7 @@ nbText: usageTable("binary", ["*", "-", "+", "/", "**", "@", "//", "%"], "operat
 
 nbText: &"""
 The matrix product is rare beside the others, and floor division and the remainder rarer
-still: whatever nimarray decides for `//` and `%` will be typed seldom. The product is also
+still: whatever narry decides for `//` and `%` will be typed seldom. The product is also
 written in older ways, and the transpose more than any of them:
 """
 
@@ -408,7 +408,7 @@ nbText: """
 thing "element"
 nbText: """
 Every library that gives back the number itself has an array whose element type is known when
-the program is compiled: `Tensor[float]`, `Matrix[A]`, `Array2<f64>`. nimarray's dtype is a
+the program is compiled: `Tensor[float]`, `Matrix[A]`, `Array2<f64>`. narry's dtype is a
 value read when the program runs (decision 0011), so `a[1, 2]` cannot have the type `float`;
 it can be an array with no axes, or a `Scalar`. The standard, written for libraries in the
 same position, chose the array, and so did PyTorch, whose documents show `t[0][0]` printing
@@ -423,7 +423,7 @@ to say "from the end": a word in Julia, `^` in Nim.
 """
 nbText: """
 For the rest of what goes between brackets the libraries differ in spelling only, and
-nimarray's are Arraymancer's: `_` for a whole axis, a bar for a step. Two things nimarray
+narry's are Arraymancer's: `_` for a whole axis, a bar for a step. Two things narry
 does not have yet show in these tables: a mask between the brackets, and a short transpose.
 """
 nbFold "The tables for a whole axis, a step, a mask, a new axis and a transpose":
@@ -440,7 +440,7 @@ nbText: &"""
 Spellings are judged in use. So here are {all.len} formulas a user of SciPy or scikit-learn
 types sooner or later: the lines of scikit-learn and SciPy they come from, or the textbook
 form. Each is a Python function in `tools/formulas.py`, which runs it on small inputs and
-keeps NumPy's answer; each is then written in nimarray, as it is on the branch of pull
+keeps NumPy's answer; each is then written in narry, as it is on the branch of pull
 request 61, in `formulas/formulas.nim`; and a test compares the two on both backends and on
 the three targets. The comparison also ran when this page was built: **{compared} formulas,
 {sameBits} with NumPy's bits, {within} within four units in the last place** (those have a
@@ -448,7 +448,7 @@ matrix product, an `exp` or a `log`, which the referee already allows to move).
 """
 
 block:
-  var table = "| formula | in nimarray |\n|---|---|\n"
+  var table = "| formula | in narry |\n|---|---|\n"
   for f in all:
     let state = if f.waits.len > 0: "waits for " & f.waits elif f.detour.len > 0: "runs, with a detour" else: "runs"
     table.add &"| {f.title} | {state} |\n"
@@ -470,14 +470,14 @@ user must think: the last item is `^1`, the range includes its end, so the range
 `^2`. Nothing fails when it is written `^1` by mistake here (the two sides then have
 different lengths, and the subtraction fails), but in a formula where the shapes happen to
 fit, it would be one item too many, silently. Arraymancer also lets a range start or end with
-`_` (`a[_..^2]`); nimarray does not.
+`_` (`a[_..^2]`); narry does not.
 """, nkWarning, "The place to watch")
 
 nbText: """
 ### With a detour
 
 Here the formula can be computed, but not written as it is in NumPy. Each detour is something
-small that nimarray lacks.
+small that narry lacks.
 """
 for name in ["standardize", "distances-broadcast"]:
   nbText: pair(byName(name))
@@ -496,7 +496,7 @@ for name in ["logistic-gradient", "least-squares-step"]:
 nbText: """
 The second one is worth a second look. NumPy's line is `w - rate * 2 / len(y) * X.T @ (X @ w - y)`:
 a row of `*` and `/` and then `@`. Python groups it from the left, so everything before the
-`@` is one side of the product. When `@` asked for parentheses in nimarray, this line was
+`@` is one side of the product. When `@` asked for parentheses in narry, this line was
 refused, rightly, and the parentheses that fixed it had to be found by thinking about how
 Python groups, which is the thinking the formula's author did not have to do. With `∙` it is
 NumPy's line, one character changed, and the test says it has NumPy's values.
@@ -563,14 +563,14 @@ has special meaning in Nim for sequences)", and he asked what Nim's Unicode oper
 with an ASCII fallback "or just fall back to method calling". Given the table above, he chose
 **`∙` with `matmul` as ASCII**: `x ∙ w + b` groups as in Python, `a.matmul(b)` is the ASCII
 way, `@` is removed. It is carried out in
-[pull request 61](https://github.com/pietroppeter/nimarray/pull/61) and recorded in decision
+[pull request 61](https://github.com/pietroppeter/narry/pull/61) and recorded in decision
 0029; the formulas of this post are typed with it.
 """, nkQuestion, "For Pietro: what the research would change in 0029")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
-- **A collection of formulas that runs.** `formulas/formulas.nim` (nimarray),
+- **A collection of formulas that runs.** `formulas/formulas.nim` (narry),
   `tools/formulas.py` and `formulas/formulas.json` (NumPy), `reference/formulas.nim` (the
   values), `tests/test_formulas.nim` (the comparison, on the three targets). The user guide
   can show them and the usage phase can start from them; a formula that changes its spelling

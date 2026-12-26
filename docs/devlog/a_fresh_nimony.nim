@@ -46,7 +46,7 @@ proc ratio(size: int; name: string): string =
   doAssert false, name
 
 nbText: &"""
-nimarray is one source for two compilers, Nim 2 and [Nimony](https://github.com/nim-lang/nimony), and
+narry is one source for two compilers, Nim 2 and [Nimony](https://github.com/nim-lang/nimony), and
 Nimony changes every day. We build with one commit of it, the pin, which was two days old. Pietro
 asked for a fresh one, and for the habit of keeping it so.
 
@@ -144,7 +144,7 @@ more came from an experiment before this repository, and are now checked here.
 """
 
 nbText: &"""
-We timed the same {ratios(1000).len} cases with nimarray built by each commit, five passes, keeping the fastest. In the
+We timed the same {ratios(1000).len} cases with narry built by each commit, five passes, keeping the fastest. In the
 middle case the new one takes {middle(1000)} times as long at a thousand items, {middle(1_000_000)} at a million, and {middle(10)} at ten.
 The machine was noisy, and single cases moved both ways.
 
@@ -153,21 +153,21 @@ division ({ratio(1000, "a // b")} times). The C that the two commits write for `
 with nothing but `mod` in it takes about the same time with both. So we do not know the cause. The benchmark against NumPy,
 which is being built now, will look at them again.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `reference/PIN` names `c50870a`, of 25 December 2026. nimarray 0.1.1 is released with it.
-- The pin is refreshed with every release and when a phase opens: decision 0081, with the steps in *For agents building nimarray*.
+- The pin is refreshed with every release and when a phase opens: decision 0081, with the steps in *For agents building narry*.
 - Whoever meets a new difference adds a program, not only a row.
 - The programs are not run in CI. With both compilers pinned the answers cannot change.
 
-What a compiler could do with the list is not for the library to say. nimarray opens no issue elsewhere: the list is
+What a compiler could do with the list is not for the library to say. narry opens no issue elsewhere: the list is
 there, and each line of it can be run.
 
 ## Sources
 
 - [Nimony](https://github.com/nim-lang/nimony), read and built at `26f2211` and `c50870a`:
   [the commits between them](https://github.com/nim-lang/nimony/compare/26f2211...c50870a).
-- The tests of nimarray on Nimony, on the new commit: as it is, with `-d:nimarrayStop`, with a backend from outside, with one loop per
+- The tests of narry on Nimony, on the new commit: as it is, with `-d:narryStop`, with a backend from outside, with one loop per
   formula, the examples of the user guide, and the comparison with NumPy's values. All pass.
 """
 

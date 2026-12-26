@@ -1,5 +1,5 @@
 #!/bin/sh
-# Times nimarray on its own backend, on numpy-ts, and numpy-ts alone, in Node and in Chromium, and writes measured.txt:
+# Times narry on its own backend, on numpy-ts, and numpy-ts alone, in Node and in Chromium, and writes measured.txt:
 #   sh measure.sh        # from the repository's root; about three minutes, with nothing else running
 # numpy-ts comes from registry.npmjs.org into a scratch folder ($WORK); the browser is Playwright's Chromium.
 # Every line is a process, or a page, of its own: timing several ways in one spoils the later ones.
@@ -10,7 +10,7 @@ mkdir -p "$work"
 cp $here/package.json "$work/"
 (cd "$work" && npm install --no-audit --no-fund >/dev/null)
 export NODE_PATH="$work/node_modules:$NODE_PATH"
-nim js -d:release --hints:off --warnings:off --path:$here -d:nimarrayBackends=numpyts --nimcache:"$work/cache" -o:"$work/bench.js" $here/bench.nim
+nim js -d:release --hints:off --warnings:off --path:$here -d:narryBackends=numpyts --nimcache:"$work/cache" -o:"$work/bench.js" $here/bench.nim
 for case in "add 10" "add 1000" "add 10000" "add 1000000" "formula 1000" "formula 1000000" "exp 10" "exp 1000" "exp 1000000" \
             "sum 1000" "sum 1000000" "sort 1000" "sort 100000" "matmul 10" "matmul 100" "matmul 300" "step 100" "step 10000"; do
   for way in cpu numpyts alone; do echo "$case $way"; done

@@ -1,8 +1,8 @@
-## devlog: 26 Dec 2026 06:20 build.24 | Eigenvalues that were lost | Asked for twenty numbers that should be 1, 2, 3, up to 20, nimarray answered eighteen zeros and 105 twice, with no error. Why it happened, and how it was put right.
+## devlog: 26 Dec 2026 06:20 build.24 | Eigenvalues that were lost | Asked for twenty numbers that should be 1, 2, 3, up to 20, narry answered eighteen zeros and 105 twice, with no error. Why it happened, and how it was put right.
 ## kind: build
 import std/[strutils, strformat]
 import nimib, tabelline, tabelline/nimib
-import nimarray
+import narry
 import ../blocks
 import ../../tools/decompositions
 import data/eigenvalues_that_were_lost/asked
@@ -11,7 +11,7 @@ import data/the_eigenvalues_of_any_table/judged
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/schur.nim", "the solver, with the new step `balance`")
+nb.builtWith("src/narry/schur.nim", "the solver, with the new step `balance`")
 nb.builtWith("docs/devlog/data/roots_that_fly/roots.nim", "the table of a polynomial, and a toy that balances it")
 nb.builtWith("tools/decompositions.nim", "the judge")
 nb.builtWith("tools/decompositions.py", "the script that writes the hard tables, with the exact eigenvalues")
@@ -41,17 +41,17 @@ for j in all:
     if d == d: worst = max(worst, d)
 
 nbText: """
-nimarray has a function, `eigvals`, that takes a square table of numbers and gives back its *eigenvalues*: a few numbers that say what the table does (the next section explains them). For some tables it gave the wrong ones.
+narry has a function, `eigvals`, that takes a square table of numbers and gives back its *eigenvalues*: a few numbers that say what the table does (the next section explains them). For some tables it gave the wrong ones.
 
 We found out with a table whose right answer is known beforehand, because it was built to have it:
 
 | | the twenty eigenvalues |
 |---|---|
 | **the right answer** | 1, 2, 3, 4, and so on up to 20 |
-| **what nimarray answered** | 0, eighteen times, and 105, twice |
+| **what narry answered** | 0, eighteen times, and 105, twice |
 | **what it answers now** | 1.00, 2.00, 3.00, and so on up to 20.00, the worst of them off by about a tenth |
 
-So all twenty numbers were wrong. Worse, nothing said so: no error and no warning, only a list of numbers that looks like any other. NumPy, the Python library that nimarray is compared with, answers the same table correctly, so the mistake was ours.
+So all twenty numbers were wrong. Worse, nothing said so: no error and no warning, only a list of numbers that looks like any other. NumPy, the Python library that narry is compared with, answers the same table correctly, so the mistake was ours.
 
 In short:
 
@@ -187,11 +187,11 @@ nbText: """
 
 None of this is new. Osborne described it in 1960, and Parlett and Reinsch gave it this form in 1969. LAPACK, the library of linear algebra that NumPy calls for its eigenvalues, does it too. When we wrote our solver we left this step out.
 
-This is the version now in nimarray, in `src/nimarray/schur.nim`. The table is stored as one long row of numbers, two for each place (a complex number has two parts):
+This is the version now in narry, in `src/narry/schur.nim`. The table is stored as one long row of numbers, two for each place (a complex number has two parts):
 """
 
 nbFold "`balance`, whole":
-  nbText: codeOf("src/nimarray/schur.nim", "balance")
+  nbText: codeOf("src/narry/schur.nim", "balance")
 
 nbText: """
 Three details in it matter.
@@ -223,7 +223,7 @@ The right eigenvector is (1, 3, 6, 6), and the second line is wrong. When the di
 
 ## Why the tests had not seen it
 
-nimarray is tested on tables chosen to be difficult, and still these answers had passed. The reason is how an answer was checked.
+narry is tested on tables chosen to be difficult, and still these answers had passed. The reason is how an answer was checked.
 
 By definition, the table times an eigenvector is that eigenvector times its eigenvalue. So the tests computed both sides and looked at the difference. The two sides are never exactly equal, because of the rounding, so some difference has to be allowed, and we allowed an amount in proportion to the largest number of the table. With a largest number of 14 billion billions, the allowance is well over a thousand. An eigenvalue of 1 that is given as 0 makes a difference of 1. It passed.
 
@@ -231,7 +231,7 @@ Comparing with NumPy's answers would not do either: on difficult tables NumPy's 
 
 So the tests now know the **exact eigenvalues**. A script computes them once, with 120 digits in place of 16, and keeps them beside each difficult table. An answer is compared with those, one eigenvalue at a time. How much difference is allowed is computed for each eigenvalue as well. Some move a lot when the table changes a little, and no program that keeps 16 digits can do better than that. Others hardly move, and are held to nearly all their digits. The measure is a **rounding**: the difference that comes from cutting the numbers of the table to 16 digits, once.
 
-Seven tables that mix large and small numbers joined the tests. So did a wrong answer, the first table with one eigenvalue given as 0 where it is 1: the old check accepts it, and the new one has to refuse it. This is how far nimarray's answers are now from the exact ones, in roundings:"""
+Seven tables that mix large and small numbers joined the tests. So did a wrong answer, the first table with one eigenvalue given as 0 where it is 1: the old check accepts it, and the new one has to refuse it. This is how far narry's answers are now from the exact ones, in roundings:"""
 
 type JudgedRow = object
   table: string
@@ -277,12 +277,12 @@ The smallest tables take about 0.2 microseconds more, a sixth of their time. Fro
 
 ## What was checked, and what was not
 
-- The difficult tables pass on Nim, on Nimony (the compiler that is to become Nim 3) and in JavaScript, with each of the ways nimarray has to store an array.
+- The difficult tables pass on Nim, on Nimony (the compiler that is to become Nim 3) and in JavaScript, with each of the ways narry has to store an array.
 - **Balancing can make an eigenvector a little worse.** For the polynomial with the roots 1, 10, 100, up to 100,000, the eigenvalues are right with balancing and without it. The eigenvectors are 17 roundings off with it, and less than one without. NumPy's are 88 off. We do as LAPACK does, and that table is not in the tests.
 - The other examples of the [paper by James, Langou and Lowery](https://arxiv.org/abs/1401.5766) were not run.
-- Two related functions are not balanced: `eigh`, the eigenvalues of a table that is its own mirror image across the diagonal, and `svd`. LAPACK does not balance them either. So with a table that mixes large and small numbers, their smallest values can still be wrong, in nimarray and in NumPy.
+- Two related functions are not balanced: `eigh`, the eigenvalues of a table that is its own mirror image across the diagonal, and `svd`. LAPACK does not balance them either. So with a table that mixes large and small numbers, their smallest values can still be wrong, in narry and in NumPy.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - `eig` and `eigvals` are right on these tables, where they were wrong and did not say so. Both functions are newer than the last release, 0.1.2, so no released version has the mistake.
 - The tests compare the eigenvalues of `eig` with the exact ones, and a difficult table added later gets them from the same script (`tools/decompositions.py`).

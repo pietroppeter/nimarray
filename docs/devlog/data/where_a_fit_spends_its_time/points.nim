@@ -1,6 +1,6 @@
-## The rows the fits learn from: made from a seed, so that nimarray and scikit-learn learn from the same ones
-## (nimarray's random numbers are NumPy's, decision 0041). fits.py makes them the same way.
-import nimarray, nimarray/random
+## The rows the fits learn from: made from a seed, so that narry and scikit-learn learn from the same ones
+## (narry's random numbers are NumPy's, decision 0041). fits.py makes them the same way.
+import narry, narry/random
 from docs/devlog/data/a_logistic_regression_like_scikit_learns/digits import nil
 
 const cases* = [(2, 20, 100), (2, 20, 1000), (2, 20, 10_000), (2, 20, 100_000), (10, 64, 100), (10, 64, 1000), (10, 64, 1797),

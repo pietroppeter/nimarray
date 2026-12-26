@@ -1,7 +1,7 @@
 ## The keys of a telephone as sound, and back: each key plays the pitch of its row and the pitch of its column at once. Part of the
 ## post *Name that tune*, where it is the simple case: seven pitches to look for, and nothing to look up.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 
 const
   rate = 8000

@@ -1,6 +1,6 @@
 ## What an array with many axes needs beyond the toy of *Pictures of an array*: taking one
 ## index along an axis (which drops the axis), moving an axis, and a sum or a mean along an
-## axis. It is not nimarray: it is built on that post's toy.nim, a buffer, a shape, strides
+## axis. It is not narry: it is built on that post's toy.nim, a buffer, a shape, strides
 ## and an offset, with whole numbers as items. It compiles on Nim 2, on Nimony and with `nim js`.
 import std/assertions
 import ../pictures_of_an_array/toy

@@ -6,7 +6,7 @@ import ../blocks, ../benchmarks
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/backends/cpu/widebody.nim", "The blocks and the kernels, as they are in the library.")
+nb.builtWith("src/narry/backends/cpu/widebody.nim", "The blocks and the kernels, as they are in the library.")
 nb.builtWith("tests/test_wide.nim", "The test that compares the bits at each width.")
 
 const here = docsDir / "devlog" / "data" / "a_product_as_wide_as_the_processor"
@@ -71,7 +71,7 @@ there, and is put back. Nothing of it touches the memory in between.
 
 With registers of four, a tile is 6 rows by 8 columns: two registers a row, twelve in all, of the sixteen there are. With registers of eight it is 12 by 16: twenty-four of thirty-two. This is the kernel,
 written once for every width:
-""" & codeOf("src/nimarray/backends/cpu/widebody.nim", "kernelOf") & """
+""" & codeOf("src/narry/backends/cpu/widebody.nim", "kernelOf") & """
 
 `V` is a register, `take` reads one from memory and `put` writes it back. `addTimes(t, a, b)` is `t += a * b` on a whole register: four or eight multiplications and as many additions. The `target`
 in the first line tells the C compiler which processor this one function is for. No instruction is named, and there is no assembly: `V` is a vector type of gcc and clang, and they choose the
@@ -84,7 +84,7 @@ after the other. That is also why it does not matter how a table lies in memory:
 """
 
 nbFold "The blocks around the kernel":
-  nbText codeOf("src/nimarray/backends/cpu/widebody.nim", "blocksOf")
+  nbText codeOf("src/narry/backends/cpu/widebody.nim", "blocksOf")
 
 nbText: """
 A tile that hangs over the edge of the answer is made aside, in a small piece of memory, and the part inside is copied back.
@@ -92,10 +92,10 @@ A tile that hangs over the edge of the answer is made aside, in a small piece of
 ## Asking the processor
 
 When the program starts, it asks the processor once:
-""" & codeOf("src/nimarray/backends/cpu/widebody.nim", "registers", "wideProduct") & &"""
+""" & codeOf("src/narry/backends/cpu/widebody.nim", "registers", "wideProduct") & &"""
 
 Then `rowsMultiplied`, the procedure that chooses a loop for a product, has one more choice:
-""" & codeOf("src/nimarray/backends/cpu/product.nim", "wideHere", "wideFrom", "rowsMultiplied") & &"""
+""" & codeOf("src/narry/backends/cpu/product.nim", "wideHere", "wideFrom", "rowsMultiplied") & &"""
 
 ## The same bits, and why
 
@@ -159,15 +159,15 @@ nbNote("""
 plain and leave fast products to the Arraymancer backend.
 
 **Pietro's answer**, 26 December 2026: yes, chosen when the program runs. It is [decision 0096](../../decisions/#0096-the-matrix-product-may-be-as-wide-as-the-processor), and it is narrow: this one request, no assembly, the same bits, and the plain
-loops stay for everything else. A program built with `-d:nimarrayPlainProduct` has only them.
+loops stay for everything else. A program built with `-d:narryPlainProduct` has only them.
 """, nkQuestion, "Asked, and answered")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
-- **A new file, `src/nimarray/backends/cpu/widebody.nim`**, with the kernels and the blocks, and one more choice in `rowsMultiplied`. The Arraymancer backend hands its small products to the same
+- **A new file, `src/narry/backends/cpu/widebody.nim`**, with the kernels and the blocks, and one more choice in `rowsMultiplied`. The Arraymancer backend hands its small products to the same
   procedure.
-- **Decision 0096**, and a switch on the page [Switches](../../switches/), `nimarrayPlainProduct`.
+- **Decision 0096**, and a switch on the page [Switches](../../switches/), `narryPlainProduct`.
 - **The decompositions gain where they multiply tables**, which today is little: their solvers work on rows of floats of their own. The step `fast-linalg` on the roadmap is where they would use this.
 - **The page [Benchmark](../../benchmark/) has a new run** for its products.
 - **Left for a later step, and written on the roadmap**: the same on Nimony and on a Mac.

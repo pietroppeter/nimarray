@@ -2,7 +2,7 @@
 ## coefficients, the directions) is compared with the exact answer of reference/scikit_learn/, within a few roundings times how much that answer
 ## moves when the rows do; the rest follows from it, and is compared with scikit-learn's.
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/scikit_learn/linear_regression as theirLines
 import ../reference/scikit_learn/pca as theirDirections

@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/a_planet_lost_and_found/[sightings, orbit, study, pictures, check, app]
 
 nbInit
@@ -51,7 +51,7 @@ On the first evening of 1801 Giuseppe Piazzi, in Palermo, saw a small star that 
 for six weeks, fell ill, and by the time the astronomers of Europe had his numbers it was in the sun's glare. It would come out on the other
 side months later, somewhere. Where?
 
-Here are his sightings, and an orbit that nimarray fits to them in your browser:
+Here are his sightings, and an orbit that narry fits to them in your browser:
 """
 
 nbInteractive("planet", firstPanel(), """
@@ -120,7 +120,7 @@ nbMath(r"\min_{\text{orbit}} \; \sum_{i=1}^{38} \left(\text{seen}_i - \text{comp
 nbText: &"""
 If the misses changed along straight lines when the orbit changes, one step would do. They nearly do, when the step is small. So each step has three parts. Compute
 the misses. Nudge each of the six numbers a little and see how every miss answers, which gives a table of 38 rows and 6 columns. Find the change of the six numbers that removes as much of the
-misses as it can. That last part is `pinv`, the pseudoinverse, made of a singular value decomposition that nimarray has had [since yesterday](../qr-eigenvalues-and-singular-values/).
+misses as it can. That last part is `pinv`, the pseudoinverse, made of a singular value decomposition that narry has had [since yesterday](../qr-eigenvalues-and-singular-values/).
 
 {part("proc slopes*")}
 {part("proc bestOrbit*")}
@@ -187,7 +187,7 @@ marks.add Mark(long: toFloat(ourSight.long[0] % 360.0), lat: toFloat(ourSight.la
 
 nbText: &"""
 Is {f(off.along)}° much? The sightings have errors of about {f(noise)}″. Had they fallen another way, the orbit would be another. So make sixty other winters: the best orbit, plus errors of
-that size from nimarray's random numbers, fitted again each time.
+that size from narry's random numbers, fitted again each time.
 """
 nbSvg(skyMap(marks, "A closer map: sixty small dots in a row, with the place found, Gauss's and ours", nearPart),
   &"**Sixty other winters.** A closer look at the same sky. Each small dot is where we would have looked, had Piazzi's errors fallen another way. They lie along a line: the sightings know the latitude well, and the longitude to about {f(spread, 2)}°.")
@@ -284,7 +284,7 @@ So a quarrel about who was first followed, and historians still discuss it. We c
 {part("proc fromElements*")}
 That is how we can put his printed ellipse into our code: size, eccentricity, three angles and a date in, six numbers out. For seven nights of that winter it gives the places he printed, all within 1.5 minutes of arc. The build of this page checks it.
 
-## What this taught nimarray
+## What this taught narry
 
 - **Many orbits at once did away with a derivative.** Twelve nudged orbits are one array with a row each, and one call gives all the slopes. The price is in the shapes: {readFile(here / "orbit.nim").count("expandDims(")} calls of `expandDims` in `orbit.nim`, to say which axis is the orbits, which the nights and which the three directions.
 - **A number is welcome in some functions and not in others.** `x % 360.0`, `maximum(x, 0.01)` and `atan2(x, 1.0)` compile. `remainder(x, 360.0)` does not, though it is the same function as `%`. Filed on the [roadmap](../../roadmap/) as a small step, *A number in every function of two arrays*.

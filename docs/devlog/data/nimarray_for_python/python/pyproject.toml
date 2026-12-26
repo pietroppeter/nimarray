@@ -4,13 +4,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "nimarray"
+name = "narry"
 version = "0.0.0"
-description = "A try-out, not a release: nimarray as a namespace of the Python array API standard"
+description = "A try-out, not a release: narry as a namespace of the Python array API standard"
 license = "MIT"
 requires-python = ">=3.10"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nimarray"]
+packages = ["src/narry"]
 
 [tool.hatch.build.targets.wheel.hooks.custom]

@@ -1,5 +1,5 @@
-## The roots of a polynomial as the eigenvalues of a table, written with nimarray as a user would, for the post *Roots that fly*.
-import nimarray
+## The roots of a polynomial as the eigenvalues of a table, written with narry as a user would, for the post *Roots that fly*.
+import narry
 
 proc coefficients*(roots: Array): Array {.raises: ArrayError.} =
   ## Multiplies out (x - r₁)(x - r₂)…: the coefficients, the highest power first.

@@ -1,5 +1,5 @@
 ## The guide's examples on systems of equations.
-import nimarray
+import narry
 
 template tidy(x: Array): Array = round(x * 1000.0) / 1000.0 + 0.0
 

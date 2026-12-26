@@ -1,4 +1,4 @@
-## Real formulas, written with nimarray: from scikit-learn, from SciPy and from textbooks.
+## Real formulas, written with narry: from scikit-learn, from SciPy and from textbooks.
 ## The same formulas in NumPy, with NumPy's values, come from `tools/formulas.py`
 ## (`formulas/formulas.json`, `reference/formulas.nim`), and `tests/test_formulas.nim` compares
 ## the two on every backend, on Nim, Nimony and JavaScript.
@@ -7,18 +7,18 @@
 ## usage phase can start from it. To add one: write it in `tools/formulas.py`, run the script,
 ## then write it here under a line `# formula: <its name>`, and add its branch to `compute`.
 ##
-## A line `# detour:` says what the formula would be with something nimarray does not have
+## A line `# detour:` says what the formula would be with something narry does not have
 ## yet; `notYet` lists the formulas that cannot be written at all, and what each waits for.
 ## The post *How array formulas are written* reads this file and shows each formula beside
 ## NumPy's.
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 const notYet* = [
   ("median-centre", "a median, which the standard does not have"),
 ]
-  ## The formulas of `formulas/formulas.json` that nimarray cannot write yet, each with what
+  ## The formulas of `formulas/formulas.json` that narry cannot write yet, each with what
   ## it waits for.
 
 # formula: linear-predictor

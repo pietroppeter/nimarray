@@ -1,6 +1,6 @@
 ## Times the candidates, on C and on JavaScript: the best of a few runs, in milliseconds. measure.sh runs it.
 import std/[times, math, strutils]
-import nimarray
+import narry
 import roots, orbits, gamma, questions
 
 const quick = 0.6      # seconds for each line

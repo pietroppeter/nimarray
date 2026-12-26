@@ -2,7 +2,7 @@
 ## thick stroke, so a big crystal stays a small drawing. A stored crystal is drawn as its sixth, used six times.
 ## No colours here: classes, and docs/theme.nim has their rules (`.snow`).
 import std/[strutils, math]
-import nimarray
+import narry
 import stored
 
 export stored

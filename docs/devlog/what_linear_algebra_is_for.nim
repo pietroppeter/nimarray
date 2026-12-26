@@ -2,7 +2,7 @@
 ## kind: research
 import std/[strutils, strformat, json, os, math, tables]
 import nimib
-import nimarray
+import narry
 import ../blocks, ../site
 import data/what_linear_algebra_is_for/pictures
 
@@ -250,7 +250,7 @@ Wigner's and Kalman's, which are from memory of the literature. No side quest wa
 """, nkDone, "What was checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - The roadmap has 27 more side quests, 16 of them beside the stretches of this phase and 11 in the pool, each with what it waits for.
 - A side quest that tells a story reads its sources first: the new ones say so in their *done when*.

@@ -1,9 +1,9 @@
 ## Times `a + b` on ten float64, and nothing else, for the post *The price of a small array*:
-## the same program is compiled with several versions of nimarray and several options, by Nim
+## the same program is compiled with several versions of narry and several options, by Nim
 ## for C and for a browser, and by Nimony. Prints the nanoseconds of one addition, the fastest of
 ## fifty rounds. Run by measure.py.
 import std/[monotimes, times]
-import nimarray
+import narry
 when defined(nimony):
   import std/syncio   # Nimony's `echo` and `quit` live here
   {.pragma: mayFail, raises: ArrayError.}

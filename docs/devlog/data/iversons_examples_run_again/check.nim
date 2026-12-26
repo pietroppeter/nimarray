@@ -2,7 +2,7 @@
 ## not printed against what they must be. Prints one line. targets.sh runs it on Nim, on
 ## JavaScript and on Nimony; the post runs it when the page is built.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 import iverson, examples
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

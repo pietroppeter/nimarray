@@ -3,7 +3,7 @@
 import std/[strutils, strformat, os, json, math]
 import nimib
 import ../blocks
-import nimarray
+import narry
 import data/what_does_a_plus_b_times_c_cost/chart
 
 nbInit
@@ -132,7 +132,7 @@ proc checkRun(w: Walk; xlen, ylen: int; zlen: int = 0; k: int = 0) {.canFail.} =
   ## It is made in every build. Only a mistake in the strides of a view could make it fail.
   if not staysInside(xlen, w.i, w.n, w.si) or not staysInside(ylen, w.j, w.n, w.sj) or
       (zlen > 0 and not staysInside(zlen, k, w.n, 1)):
-    fail("a loop would leave the numbers of its array: a mistake of nimarray's, please report it")
+    fail("a loop would leave the numbers of its array: a mistake of narry's, please report it")
 ```
 """
 
@@ -212,7 +212,7 @@ nbText: """
 So the question becomes *how is the operand written?*, and Nim 2 can choose a procedure by that:
 """
 
-nbText: source("src/nimarray/operators.nim", "  type Given", "    proc symbol*(x1: Given{call}; x2: float")
+nbText: source("src/narry/operators.nim", "  type Given", "    proc symbol*(x1: Given{call}; x2: float")
 
 nbText: """
 `Given{call}` matches `b * c` and `sqrt(b)`. It does not match `b`, `box.b`, `rows[0]`, or a procedure that
@@ -295,7 +295,7 @@ all twelve operations, then the next 1024. What is computed in between stays in 
 This is the heart of `runInBlocks`:
 """
 
-nbText: source("src/nimarray/backends/tape.nim", "  var start = 0", "  answer = reshape")
+nbText: source("src/narry/backends/tape.nim", "  var start = 0", "  answer = reshape")
 
 nbText: &"""
 Twelve operations and a sum, on a hundred thousand floats, take {ns(at("c_after", 100_000, "tape_sum_of_chain"))} ns an item. Before it was
@@ -318,7 +318,7 @@ nbSvg(barChart(@[
   Bar(name: "twelve operations: now", value: chainAfter, colour: 2),
   Bar(name: "twelve operations: NumPy", value: chainNumpy, colour: 1)],
   "nanoseconds an item, a million float64, on C, -d:release",
-  "Bar chart: nimarray before and now, and NumPy, in nanoseconds an item"),
+  "Bar chart: narry before and now, and NumPy, in nanoseconds an item"),
   "**A million floats, before and after the step.** Built as most programs are, with `-d:release`.")
 
 block:
@@ -364,14 +364,14 @@ nbText: """
 ## What was checked, and what was not
 
 - The library's tests pass on Nim 2, Nimony and JavaScript, with the backend from outside, and on Nimony with
-  `-d:nimarrayStop`. The referee and the formulas have NumPy's values, to the bit, as before.
+  `-d:narryStop`. The referee and the formulas have NumPy's values, to the bit, as before.
 - `tests/test_reuse.nim` also passes with `--mm:arc`, `--mm:refc` and `-d:danger`. It tries second names, views, fields, items of a seq,
   transposed arrays, the two parts of complex numbers and failures halfway.
 - `tests/test_tape.nim` compares the tape with the CPU backend, digit by digit, on fifteen programs and six sizes around 1024.
 - Not checked: any compiler but gcc, any processor but one from Intel, a program with threads.
 - The danger of `sink` was seen on Nim 2.4.4. Other versions were not tried.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **A new rule in the file for agents**: on Nim 2, no parameter that takes over an `Array` with a name.
 - **A backend can say it reuses** (`capReused`): it answers `binaryOver` and `update`. One that does not say it is asked for a

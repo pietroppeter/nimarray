@@ -1,8 +1,8 @@
-## Conway's Game of Life, written with nimarray: the code of the post *Game of Life on an
+## Conway's Game of Life, written with narry: the code of the post *Game of Life on an
 ## array*. A board is an array of 0 and 1 (`uint8`), with a border of cells that stay dead.
 ## The same file compiles on Nim 2, with `nim js` and on Nimony. Nothing here is a loop over
 ## cells: every line works on the whole board.
-import nimarray
+import narry
 
 proc neighbours*(board: Array): Array {.raises: ArrayError.} =
   ## For every cell inside the border, how many of the eight cells around it are alive.

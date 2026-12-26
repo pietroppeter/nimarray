@@ -1,9 +1,9 @@
-## Times nimarray itself for the post *How array loops get fast*: one operation on floats and
+## Times narry itself for the post *How array loops get fast*: one operation on floats and
 ## on bytes, `a + b * c`, twelve operations in a chain, and four other loops. measure.sh runs
 ## it twice, on the library as it is and on a copy with prototype.diff, each built with
 ## `-d:release` and with `-d:danger`. Prints one line of JSON, nanoseconds an item.
 import timing
-import nimarray
+import narry
 
 proc floats(n: int; first: float): Array =
   var numbers: seq[float]

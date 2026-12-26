@@ -1,4 +1,4 @@
-## The second plugin of the post *A plugin that knows arrays*: it turns an expression on nimarray's own
+## The second plugin of the post *A plugin that knows arrays*: it turns an expression on narry's own
 ## `Array` into a single loop. Two things can put it to work, and it is the same program for both:
 ## `oneLoop()` of `oneloop.nim`, in a module that asks for it, or `always.nim`, a plugin on the type
 ## `Array`, in every module with an expression to join.
@@ -14,7 +14,7 @@
 ## Every name it writes is one that `bindSym` finds in the library, so nothing in the program can take
 ## its place, and an operator is known by the module that declares it, never by its name alone.
 import plugins
-import nimarray/[operators, functions, brackets, backend, ops, kernels, onepass]
+import narry/[operators, functions, brackets, backend, ops, kernels, onepass]
 
 type
   Leaf = object

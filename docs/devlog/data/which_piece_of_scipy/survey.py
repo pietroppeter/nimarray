@@ -69,7 +69,7 @@ result = {
             "every distribution's base": python_lines(scipy / "scipy/stats/_distn_infrastructure.py"),
             "igam, gamma, lanczos in C++": sum(c_lines(cephes / f) for f in ("igam.h", "gamma.h", "lanczos.h")),
             "the table of igam": c_lines(cephes / "igam_asymp_coeff.h")}},
-    "nimarray": {n: nim_lines(n + ".nim") for n in ("roots", "orbits", "gamma")},
+    "narry": {n: nim_lines(n + ".nim") for n in ("roots", "orbits", "gamma")},
     "uses_the_loop": sorted(p.relative_to(scipy / "scipy").as_posix() for p in sources(scipy / "scipy")
                             if re.search(r"^import scipy\._lib\._elementwise_iterative_method", p.read_text(), re.M)),
     "masked_writes_in_roots": len(re.findall(r"\[(?:stop|sameSign|lost|near|j|nj|at)\] = ", roots)),

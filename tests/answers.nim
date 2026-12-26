@@ -2,7 +2,7 @@
 ## (reference/scikit_learn/, reference/scipy/), the functions the optimiser
 ## walks down, and a logistic regression with its fit. Not a test.
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../tools/conformance
 import ../examples/scipy/optimize

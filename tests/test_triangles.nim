@@ -1,7 +1,7 @@
 ## `solveTriangular` and `choSolve` of the library beside SciPy's cases and the exact answers (reference/scipy/linalg.nim), on every backend, and beside the plain
 ## version of examples/scipy/linalg.nim on tables large enough to be cut in blocks.
 import std/assertions
-import nimarray
+import narry
 import ../tools/referee
 import ../reference/scipy/linalg as theirs
 from ../examples/scipy/linalg as plain import nil

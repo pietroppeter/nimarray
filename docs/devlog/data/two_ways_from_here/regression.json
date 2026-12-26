@@ -1,7 +1,7 @@
 {
  "about": "Milliseconds, the fastest of nine rounds in three passes that take turns: regression.nim and regression.py, on 20,000 rows of 50 numbers, on one thread.",
  "machine": "4 cores of a shared virtual machine, Intel Xeon at 2.10 GHz, Linux, 25 December 2026",
- "nimarray": {
+ "narry": {
   "z = X ∙ w": 0.52,
   "exp(z)": 0.19,
   "loss and gradient": 2.62,

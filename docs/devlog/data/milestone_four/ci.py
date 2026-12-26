@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 since, until = sys.argv[1:3]
-repo = "repos/pietroppeter/nimarray/actions/runs"
+repo = "repos/pietroppeter/narry/actions/runs"
 def api(path):
     for wait in (1, 4, 10, 0):                  # GitHub fails a call now and then
         r = subprocess.run(["gh", "api", path], capture_output=True, text=True)

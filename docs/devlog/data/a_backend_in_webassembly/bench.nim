@@ -1,8 +1,8 @@
-## Times nimarray on its own backend and on numpy-ts, in Node or in a browser: `CASE SIZE WAY`, where the way is `cpu`,
-## `numpyts`, or `alone` (numpy-ts called without nimarray, and each answer given back at once with `dispose`).
+## Times narry on its own backend and on numpy-ts, in Node or in a browser: `CASE SIZE WAY`, where the way is `cpu`,
+## `numpyts`, or `alone` (numpy-ts called without narry, and each answer given back at once with `dispose`).
 ## It prints `way | case | size | nanoseconds an item | a number that sums up the answer`. `measure.sh` runs it.
 import std/[strutils, math]
-import nimarray
+import narry
 
 proc argument(i: int): cstring {.importjs: "(globalThis.benchArguments || process.argv.slice(2))[#]".}
 proc now(): float {.importjs: "performance.now()".}      # milliseconds

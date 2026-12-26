@@ -15,7 +15,7 @@
 ## - `nb.builtWith(path, what)`: one more file in *Everything else this page was built with*, the
 ##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
-## - `nbArray a, caption`: a nimarray array, drawn by the library
+## - `nbArray a, caption`: a narry array, drawn by the library
 ## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
 ## - `nbHowMade text`: the fold *How this picture was made* under a drawing: the steps in words, the
 ##   code (`codeOf(file, names)` takes it from the file that has it) and the references
@@ -36,19 +36,19 @@ import nimib
 import theme, review
 import tabelline
 import nimaki
-import nimarray/backend
-import nimarray/draw
+import narry/backend
+import narry/draw
 import ../tools/humandecisions
 export theme, os   # os: every page builds paths with `/`
 
 const
-  repoUrl* = "https://github.com/pietroppeter/nimarray"
-  siteUrl* = "https://pietroppeter.github.io/nimarray/"
+  repoUrl* = "https://github.com/pietroppeter/narry"
+  siteUrl* = "https://pietroppeter.github.io/narry/"
   docsDir* = currentSourcePath().parentDir
   repoDir* = docsDir.parentDir
 
 type Pin* = object
-  ## What nimarray is measured against: `reference/PIN`, read when the pages are compiled, so
+  ## What narry is measured against: `reference/PIN`, read when the pages are compiled, so
   ## every page shows the same pin (in its footer) and a new pin is one file to change.
   arrayApi*, numpy*, scipy*, scikitLearn*, nim*, nimony*, nimonyDate*: string
 
@@ -407,7 +407,7 @@ type NoteKind* = enum
   nkPlain = "plain"        ## an aside
   nkInfo = "info"          ## information, a page to go to
   nkReference = "reference"  ## about the reference: what the Array API standard says, what NumPy does
-  nkNim = "nim"            ## about Nim and Nimony: how nimarray does it, and why
+  nkNim = "nim"            ## about Nim and Nimony: how narry does it, and why
   nkDone = "done"          ## what is done, what works, what was verified
   nkWarning = "warning"    ## something to watch out for
   nkQuestion = "question"  ## an open question, for Pietro or for a later step
@@ -597,7 +597,7 @@ proc siteDrawing*(options = drawOptions()): DrawOptions =
   result.style = false
 
 template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
-  ## A nimarray array, drawn by the library (`draw` of `nimarray/draw`) in the colours of the
+  ## A narry array, drawn by the library (`draw` of `narry/draw`) in the colours of the
   ## look, with a caption. For a page that is not about drawing; one that is uses `nbFigure`.
   nb.addSvg(draw(a, siteDrawing(options)), tcaption)
 
@@ -744,7 +744,7 @@ newNbBlock(NbAppScript):
 
 proc compileJs*(nimFile: string): string =
   ## The JavaScript of a Nim program, compiled now with `nim js -d:release`.
-  let outFile = getTempDir() / ("nimarray_" & nimFile.extractFilename.changeFileExt("js"))
+  let outFile = getTempDir() / ("narry_" & nimFile.extractFilename.changeFileExt("js"))
   let (output, code) = execCmdEx("nim js -d:release --hints:off --warnings:off " &
                                  "--out:" & quoteShell(outFile) & " " & quoteShell(nimFile))
   doAssert code == 0, "nbAppScript: nim js failed on " & nimFile & "\n" & output
@@ -785,7 +785,7 @@ template nbLooks*(looks: openArray[LookCandidate]) =
 func specimenPage(c: LookCandidate, mode: string): string =
   let nimCode = highlightNim("let a = arange(6).reshape(2, 3)\necho a.sum(axis = 0)  # [3, 5, 7]")
   &"""<div class="specimen colours-{c.id} shapes-{c.id} fonts-{c.id}{(if mode == "dark": " dark" else: "")}">""" &
-    &"""<div class="masthead"><span class="wordmark">{c.wordmark}nimarray</span>""" &
+    &"""<div class="masthead"><span class="wordmark">{c.wordmark}narry</span>""" &
     &"""<span class="section">{esc(c.name)}</span><span class="cadence">{mode}</span></div>""" &
     "<h2>Two shapes become one</h2>" &
     "<p>Broadcasting stretches a shape of <code>(3, 1)</code> over one of <code>(1, 4)</code>, " &
@@ -1049,8 +1049,8 @@ const lookHeadScript = """<script>
   var look = 'light';
   try {
     var q = new URLSearchParams(location.search).get('look');
-    if (q === 'light' || q === 'dark') localStorage.setItem('nimarray-look', q);
-    var kept = localStorage.getItem('nimarray-look');
+    if (q === 'light' || q === 'dark') localStorage.setItem('narry-look', q);
+    var kept = localStorage.getItem('narry-look');
     look = q || kept ||
       (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   } catch (e) {}
@@ -1071,7 +1071,7 @@ const bodyScript = """<script>
   b.hidden = false;
   b.addEventListener('click', function () {
     root.dataset.look = root.dataset.look === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('nimarray-look', root.dataset.look); } catch (e) {}
+    try { localStorage.setItem('narry-look', root.dataset.look); } catch (e) {}
     show();
   });
   show();
@@ -1102,7 +1102,7 @@ func pageHeader(blk: JsonNode, nb: Nb): string =
   let home = c{"home_href"}.getStr
   let backLabel = esc(c{"back_label"}.getStr)
   let back = if home.len > 0: &"""<a href="{home}">← {backLabel}</a>""" else: ""
-  let wordmark = wordmarkSvg & "nimarray"   # the mark: four tiles, a 2 by 2 array (theme.nim)
+  let wordmark = wordmarkSvg & "narry"      # the mark: four tiles, a 2 by 2 array (theme.nim)
   let wordmarkHref = c{"wordmark_href"}.getStr
   let mark = if wordmarkHref.len > 0: &"""<a class="wordmark" href="{wordmarkHref}">{wordmark}</a>"""
              else: &"""<span class="wordmark">{wordmark}</span>"""
@@ -1258,7 +1258,7 @@ func pageFooter(blk: JsonNode, nb: Nb): string =
     &"NumPy {pin.numpy}, on Nim {pin.nim} and <a href=\"{nimonyUrl}/tree/{pin.nimony}\">Nimony</a> at " &
     &"<code>{pin.shortNimony}</code> ({pin.nimonyDate}). Programs written with it are measured against " &
     &"scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}.</p>" &
-    "<p>nimarray is an independent experiment by Pietro Peterlongo with Claude. It is not affiliated with " &
+    "<p>narry is an independent experiment by Pietro Peterlongo with Claude. It is not affiliated with " &
     "the Consortium for Python Data API Standards, NumPy, SciPy, scikit-learn or the Nim project.</p>" &
     nb.doc.context{"built_html"}.getStr &
     (if highlighted.len == 0: "" else:
@@ -1284,7 +1284,7 @@ proc agentLinks(pageFile, markdown: string): string =
     result.add &"""<link rel="alternate" type="text/markdown" href="{markdown}">""" & "\n"
 
 proc usePage*(nb: var Nb, section = "", cadence = "", title = "", description = "",
-              homeHref = "", backLabel = "nimarray", wordmarkHref = "", review = true,
+              homeHref = "", backLabel = "narry", wordmarkHref = "", review = true,
               reviewPage = "", markdown = "", library = "") =
   ## The page: the look (`theme.nim`), the header (a way back, the mode switch, the wordmark,
   ## then `section`, the part of the site the page belongs to, and `cadence`, how the page lives:
@@ -1292,13 +1292,13 @@ proc usePage*(nb: var Nb, section = "", cadence = "", title = "", description = 
   ## text; `wordmarkHref` makes the wordmark a link. Every page has the review mode
   ## (`review.nim`): its version line under the lede and **✎ Review**; `review = false` leaves
   ## it out, `reviewPage` keeps the key its comments are stored under when the file is renamed.
-  ## `library`, such as `"nimarray " & nimarrayVersion`, adds *Written for nimarray 0.1.0* beside
+  ## `library`, such as `"narry " & narryVersion`, adds *Written for narry 0.1.0* beside
   ## the page's revision, on a page that sets it.
   ## The head names the `llms.txt` that covers the page and, when the page has a twin in
   ## Markdown, `markdown`: the twin's file, beside the page (decision 0031).
   ## Set `nb.doc.filename` before calling it.
   let desc = if description.len > 0: "<meta name=\"description\" content=\"" & esc(description) & "\">\n" else: ""
-  nb.doc.context["title"] = %(if title.len > 0: title else: "nimarray")
+  nb.doc.context["title"] = %(if title.len > 0: title else: "narry")
   nb.doc.context["stylesheet"] = %(desc & agentLinks(nb.doc.filename, markdown) &
     """<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>❄️</text></svg>">""" &
     "\n" & lookHeadScript & "\n" & siteCss(nb.doc.filename, extra = reviewCss))
@@ -1329,7 +1329,7 @@ proc usePost*(nb: var Nb, toc = true) =
   let p = readPost(nb.doc.thisFile.string)
   doAssert p.slug.len > 0, nb.doc.thisFile.string & ": " & firstLine
   nb.doc.filename = docsDir / "devlog" / p.slug / "index.html"
-  nb.usePage(section = "Devlog", cadence = "dated post", title = p.title & " · nimarray",
+  nb.usePage(section = "Devlog", cadence = "dated post", title = p.title & " · narry",
              description = p.lede, homeHref = "../", backLabel = "Devlog", wordmarkHref = "../../")
   nb.add newNbTitle(kicker = &"""{refTag(p.reference, p.kind)} · {p.longDate}""",
                     title = p.title, lede = p.lede)

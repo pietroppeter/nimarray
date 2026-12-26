@@ -4,7 +4,7 @@
 ##   nim r tools/guide.nim --target:nim    on one target (`nim`, `js`, `nimony`; may be repeated)
 ##   nim r tools/guide.nim --update        rewrites what each example prints (`guide/*.txt`), from Nim
 ##
-## A file of `guide/` is a program a user could type: `import nimarray`, then code. A line
+## A file of `guide/` is a program a user could type: `import narry`, then code. A line
 ## `# ---- name` starts an example, which ends at the next such line; what comes before the
 ## first is shared by the examples of the file. Beside it, `<file>.txt` holds what each
 ## example prints, under the same lines. A file whose first line is `## whole program` is one
@@ -115,13 +115,13 @@ func procName(file: string): string = "guide_" & file.replace('-', '_')
 func fileProcs(files: seq[GuideFile], announce: string): string =
   ## The imports of every file, then each file as a procedure that announces each example
   ## before running it (`announce` is the call that does it, given the example's name).
-  var imports = @["import nimarray"]
+  var imports = @["import narry"]
   for f in files:
     if f.whole: continue
     for line in f.imports:
       if line notin imports: imports.add line
   result = "when defined(nimony):\n  import std/syncio\n" & imports.join("\n") &
-    "\ninclude nimarray/compat/canfail\n"
+    "\ninclude narry/compat/canfail\n"
   for f in files:
     if f.whole: continue
     result.add "\nproc " & procName(f.name) & "() {.canFail.} =\n"
@@ -132,8 +132,8 @@ func fileProcs(files: seq[GuideFile], announce: string): string =
 proc checkProgram*(files: seq[GuideFile]): string =
   ## The program the check compiles: every file a procedure, each example announced by a line.
   result = fileProcs(files, "announce")
-  result = result.replace("include nimarray/compat/canfail\n",
-    "include nimarray/compat/canfail\n\nproc announce(name: string) =\n  echo \"" & printedMark & "\", name\n")
+  result = result.replace("include narry/compat/canfail\n",
+    "include narry/compat/canfail\n\nproc announce(name: string) =\n  echo \"" & printedMark & "\", name\n")
   for f in files:
     if f.whole: continue
     result.add "\ntry:\n  " & procName(f.name) & "()\nexcept ArrayError as e:\n  echo \"FAILED: \", e.msg\n"
@@ -162,7 +162,7 @@ proc browserProgram*(files: seq[GuideFile]): string =
     for e in f.examples: expected.add "  (" & nimText(e.id) & ", " & nimText(e.printed) & "),\n"
     runs.add "  try:\n    " & procName(f.name) & "()\n  except ArrayError as e:\n    heard.add \"FAILED: \" & e.msg\n"
   expected.add "]\n"
-  result = result.replace("include nimarray/compat/canfail\n", "include nimarray/compat/canfail\n" & """
+  result = result.replace("include narry/compat/canfail\n", "include narry/compat/canfail\n" & """
 
 var heard: seq[string]   # every line the examples printed, and the names between them
 
@@ -219,7 +219,7 @@ start()
 
 proc browserJs*(): string =
   ## `browserProgram`, compiled now with `nim js -d:release`: the script the page carries.
-  let dir = getTempDir() / "nimarray_guide_browser"
+  let dir = getTempDir() / "narry_guide_browser"
   createDir dir
   writeFile(dir / "guide_browser.nim", browserProgram(guideFiles()))
   let (output, code) = execCmdEx("nim js -d:release --hints:off --warnings:off --path:" & quoteShell(root / "src") &
@@ -258,7 +258,7 @@ proc printedBy(output: string): OrderedTable[string, string] =
 proc runOn*(t: Target, files: seq[GuideFile]): OrderedTable[string, string] =
   ## Runs every example on a target and gives what each printed. A file that does not
   ## compile or stops gives, for its examples, the compiler's or the program's last lines.
-  let dir = getTempDir() / ("nimarray_guide_" & $t)
+  let dir = getTempDir() / ("narry_guide_" & $t)
   createDir dir
   writeFile(dir / "guide_examples.nim", checkProgram(files))
   let (output, code) = run(t, dir, "guide_examples.nim")

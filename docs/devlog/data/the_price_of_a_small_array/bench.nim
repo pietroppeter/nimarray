@@ -1,10 +1,10 @@
-## Times the rungs of `ladder.nim`, then nimarray itself, for the post *The price of a small
+## Times the rungs of `ladder.nim`, then narry itself, for the post *The price of a small
 ## array*. Prints one line of JSON: nanoseconds for one whole operation (not for an item). Run
 ## by measure.py on C and in a browser, with `--path:` to src/. The clock is the one of the
 ## post *What does `a + b * c` cost?*. With `-d:pieces` it counts pieces of memory instead of
 ## timing (`-d:nimAllocStats`, C only).
 import ../what_does_a_plus_b_times_c_cost/timing
-import nimarray
+import narry
 import ladder
 
 const
@@ -113,7 +113,7 @@ proc sizes() =
     let y = ramp(n, 2.0)
     let (a, b) = (asarray(x), asarray(y))
     put "hand " & $n, n: (let c = newNumbers(x, y); sink += c[n - 1])
-    put "nimarray " & $n, n: (let c = a + b; sink += float(ord(c.isNil)))
+    put "narry " & $n, n: (let c = a + b; sink += float(ord(c.isNil)))
 
 proc section(name: string; run: proc ()): string =
   line = ""

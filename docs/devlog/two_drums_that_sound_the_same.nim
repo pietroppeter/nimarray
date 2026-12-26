@@ -2,7 +2,7 @@
 ## kind: side
 import std/[json, os, strformat, strutils, math]
 import nimib
-import nimarray
+import narry
 import ../blocks
 import data/two_drums_that_sound_the_same/[drums, pairs, carry, picture, panels, surface, membrane, listen, check]
 
@@ -379,12 +379,12 @@ nbText: &"""
 - The tones on several grids were also computed with NumPy and SciPy in a first draft, and are the same. That draft is not kept.
 - **Not checked**: the figures were pressed in a desktop Chromium at the size of a phone, and nobody has listened to the drums yet. Their samples were compared, not their charm.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`. The decompositions had their first use by a program that is not their test, and they held on the three targets.
 
 1. **A stack of tables in one call was a pleasure.** 41 pitches are 41 tables, and `svdvals` takes them as one array with three axes. So does broadcasting, all the way back to the Bessel functions.
-2. **`sqrt(2.0)` does not compile** in a module that imports only nimarray: its `sqrt` is for arrays, and the one for a number is in `std/math`. We fell into it twice in one morning. The two live together without trouble, on both compilers. The
+2. **`sqrt(2.0)` does not compile** in a module that imports only narry: its `sqrt` is for arrays, and the one for a number is in `std/math`. We fell into it twice in one morning. The two live together without trouble, on both compilers. The
    [User guide](../../guide/) says so now.
 3. **A table of a skin is nearly all zeros.** For 825 points it has 680,625 numbers, and at most five in a row are not 0. `eigh` works through all of them and finds all 825 tones, when we wanted a few. SciPy has `eigsh` for this, which only asks what the table does to a
    vector, and that needs no table at all: four slices and a subtraction. It is a good next piece of SciPy, and a side quest below.

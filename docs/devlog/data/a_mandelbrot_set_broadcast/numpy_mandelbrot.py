@@ -3,7 +3,7 @@
 # dependencies = ["numpy==2.5.5"]
 # ///
 # The same picture in NumPy, four ways, on the points of `window` in mandelbrot.nim: the
-# operations of nimarray's `turns` on two real arrays, the same with one complex array, the
+# operations of narry's `turns` on two real arrays, the same with one complex array, the
 # mask of NumPy's own quickstart (a point that left is written over with 2), and only the
 # living points (Dan Goodman's idea, as in Rougier's book). Every way is checked against the
 # first before it is timed. Prints one line of JSON, nanoseconds per point: the fastest of

@@ -15,10 +15,10 @@ let ecosystems = parseFile(docsDir / "devlog" / "data" / "how_other_languages_do
   "ecosystems.json")["rows"].to(seq[Ecosystem])
 
 nbText: &"""
-nimarray wants to be an array *interface* with a reference implementation, in a language whose
+narry wants to be an array *interface* with a reference implementation, in a language whose
 array libraries have so far each been one library. Other languages made that choice long ago, in
 every possible way. This post reads {ecosystems.len} array ecosystems from their own
-documentation and source, asks each the same questions, and ends with what nimarray takes from
+documentation and source, asks each the same questions, and ends with what narry takes from
 them. Python is left out on purpose: the Array API standard has
 [a step of its own](../../roadmap/).
 
@@ -28,23 +28,23 @@ them. Python is left out on purpose: the Array API standard has
   standard library as a view over memory someone else owns (C++ `mdspan`), or in packages (Rust,
   Eigen, xtensor, Mojo, Zig). The further from the language, the more array types there are,
   and the more an interface between them is missed.
-- **Julia is the closest to what nimarray wants**, and its lesson is double. An interface of two
+- **Julia is the closest to what narry wants**, and its lesson is double. An interface of two
   functions (`size` and `getindex`) gives a new array type everything else for free. But the
   interface is prose, nothing checks it, and Julia's own documentation warns that code written
   for arrays that start at 1 can return wrong results on arrays that do not.
-- **Burn, the Rust library most like nimarray's plan, gave up the backend as a type parameter**
-  in October 2026. Models and tensors used to be generic over a backend, as nimarray's functions
+- **Burn, the Rust library most like narry's plan, gave up the backend as a type parameter**
+  in October 2026. Models and tensors used to be generic over a backend, as narry's functions
   will be generic over a concept. Now a device picked at run time selects the backend. The
   reasons given are recompilation time and simpler code. This is the finding that matters most
-  for nimarray, and it is a question for Pietro below.
+  for narry, and it is a question for Pietro below.
 - **Functions should take a view, not the owner.** ndarray needed until version 0.17 (October
   2025) to find its `ArrayRef`; C++ put the view (`mdspan`) in the standard before any owning
   array; faer has `MatRef` and `MatMut` from the start.
 - **Laziness inside the array type is the regret of C++.** Eigen and xtensor build expressions
-  that are computed later, and both have a page of pitfalls about it. nimarray's reference
+  that are computed later, and both have a page of pitfalls about it. narry's reference
   implementation stays eager; a tracer is another backend.
 - **Fortran already has the C struct that describes a strided array**: `CFI_cdesc_t`, in the
-  standard since 2018. nimarray's C ABI (decision 0003) should read it before inventing one.
+  standard since 2018. narry's C ABI (decision 0003) should read it before inventing one.
 - **Nobody regrets a plain, slow default with a fast one behind a switch.** R swaps its BLAS
   without recompiling, Eigen and ndarray turn theirs on with a flag. That is decision 0006
   already.
@@ -244,7 +244,7 @@ nbCode:
 nbText: """
 The price is that every function is generic over sizes and storage, and error messages are long.
 The Array API standard has functions whose result has a shape known only at run time (`reshape`,
-`nonzero`), so sizes in the type cannot be nimarray's main array. They can be a second one, later.
+`nonzero`), so sizes in the type cannot be narry's main array. They can be a second one, later.
 
 ### faer: pure Rust, and fast
 
@@ -252,7 +252,7 @@ The Array API standard has functions whose result has a shape known only at run 
 linear algebra routines and a high level wrapper for ease of use, in pure rust". It does not call
 BLAS: its matrix product and its decompositions are its own, and it publishes
 [benchmarks](https://faer.veganb.tw/benchmarks/) against the libraries it does not use. It has
-three matrix types from the start, `Mat` (owns), `MatRef` and `MatMut` (borrow). For nimarray it
+three matrix types from the start, `Mat` (owns), `MatRef` and `MatMut` (borrow). For narry it
 is the proof that the plain version of a borrowed piece
 ([decision 0006](../../decisions/#0006-a-core-for-both-compilers-what-is-missing-or-borrowed-lives-here-first-behind-switches))
 need not stay slow for ever.
@@ -260,13 +260,13 @@ need not stay slow for ever.
 ### Burn: a backend trait, and what happened to it
 
 [Burn](https://github.com/tracel-ai/burn) is a deep learning framework, and the Rust project
-whose design is nearest to nimarray's plan: a `Backend` trait that a backend implements, and
+whose design is nearest to narry's plan: a `Backend` trait that a backend implements, and
 tensors written against it. Two things it does are worth copying, and one it undid.
 
 **Backends that wrap backends.** Automatic differentiation is not a feature of each backend. It
 is a backend that takes another backend and adds gradients: "Burn implements this by decorating
 a concrete backend". Fusion (joining several operations into one kernel) and remote execution
-are decorators too, and they compose. This is how a tracer can sit in front of any nimarray
+are decorators too, and they compose. This is how a tracer can sit in front of any narry
 backend without the backend knowing.
 
 **One kernel language for many chips.** With its own compiler, CubeCL, kernels are written
@@ -302,7 +302,7 @@ paid with the openness of the set of backends, for now.
 """
 
 nbNote """
-nimarray's decision 0002 is "generic over concepts": a function like `mean` is compiled again for
+narry's decision 0002 is "generic over concepts": a function like `mean` is compiled again for
 each backend it is used with, as Burn's models were. Burn found that this made every type in an
 application depend on the backend, and made a small edit recompile a lot. Nim compiles generics
 the same way Rust does (a copy per type), so the question is real for us.
@@ -391,7 +391,7 @@ broadcasting and lazy computing", with containers "inspired by NumPy". It answer
 question three times: `xarray` (rank at run time), `xtensor<T, N>` (rank in the type),
 `xtensor_fixed` (the whole shape in the type). Everything is an *expression*, and an "adaptor"
 turns memory owned by someone else into one: that is how it works on NumPy, Julia and R arrays in
-place. For nimarray it shows that one interface can serve three trade-offs of the rank, at the
+place. For narry it shows that one interface can serve three trade-offs of the rank, at the
 price of the laziness above.
 
 ### mdspan: the view comes first
@@ -475,7 +475,7 @@ typedef struct CFI_cdesc_t {
 
 A pointer, the size and type of an element, the rank, and for each dimension an extent and a
 stride. That is a strided array as a C struct, with a version field, agreed by a standard. It is
-exactly the thing nimarray's backends need to pass across a C ABI.
+exactly the thing narry's backends need to pass across a C ABI.
 
 ## APL and its family: everything is an array
 
@@ -499,7 +499,7 @@ broadcasting for functions, not only for arithmetic.
 functions work on the first axis, treating an array "as a list of its major cells", "because the
 Rank modifier then allows it to apply to later axes as well". NumPy took the opposite default
 for broadcasting (shapes are aligned from the last axis) and an `axis` argument on each
-function, and the Array API standard follows NumPy. nimarray follows the standard, so this is
+function, and the Array API standard follows NumPy. narry follows the standard, so this is
 context, not a change. The history is the subject of a
 [planned side quest](../../side-quests/).
 
@@ -567,9 +567,9 @@ additional weight of a machine learning back-propagation system". It says of its
 still early and may introduce breaking changes between minor versions".
 
 There are two lessons. An array designed for memory the CPU can see did not survive the GPU: the
-type had to be replaced, not extended. That is the reason nimarray's concepts are split by
+type had to be replaced, not extended. That is the reason narry's concepts are split by
 capability, so that an array whose data lives elsewhere is a full citizen from the first day.
-And an array type in a standard library is a promise that is hard to take back; nimarray is a
+And an array type in a standard library is a promise that is hard to take back; narry is a
 package, with a version, measured against a standard that has versions.
 
 ## Zig: no operators, on purpose
@@ -589,7 +589,7 @@ on an accelerator" that the CPU may not even be able to see. Its four words (`Sh
 `Buffer`, `Tensor`) are a clean statement of the three arrays of a
 [planned side quest](../../side-quests/): data here, data elsewhere, no data yet.
 
-For nimarray Zig is a reminder that operators are sugar. The standard names every operation as a
+For narry Zig is a reminder that operators are sugar. The standard names every operation as a
 function (`add`, `multiply`, `matmul`); the operators are defined in terms of them, never the
 other way round.
 
@@ -604,9 +604,9 @@ post. The code in other languages is quoted from the sources linked beside it, o
 R and APL snippets) written from the language's own documentation and not executed. The Nim
 examples run when the page is built.
 
-## What this changes for nimarray
+## What this changes for narry
 
-| From | What nimarray takes | Where it goes |
+| From | What narry takes | Where it goes |
 | --- | --- | --- |
 | Julia | A small required interface, with everything else derived from it; fast paths (strided memory) as separate, optional concepts | the step *The concepts* |
 | Julia | An interface nobody checks is a source of wrong results: ship a conformance test that any backend can run, beside the concepts | the step *The concepts*, proposed |
@@ -620,7 +620,7 @@ examples run when the page is built.
 | R, Eigen, ndarray, faer | A plain default, a fast version behind a switch, the two compared | confirms decision 0006 |
 | R | Broadcasting by shape, never recycling by length; an index drops a dimension and a slice keeps it, as the standard says | confirms decision 0004 |
 | Mojo | An array designed around memory the CPU can see had to be replaced for the GPU: no concept may assume a pointer. And the array belongs in a versioned package | the step *The concepts*; confirms the plan |
-| Burn | A closed set of backends is what run-time dispatch cost Burn: if nimarray ever dispatches at run time, a third party must still be able to add a backend | the question above |
+| Burn | A closed set of backends is what run-time dispatch cost Burn: if narry ever dispatches at run time, a third party must still be able to add a backend | the question above |
 | Zig | Every operator is sugar for a named function of the standard | the step *The first thirty functions* |
 | APL | Leading axes and a rank operator: not adopted, the standard chose NumPy's way | the side quest *The first arrays* |
 

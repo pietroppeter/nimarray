@@ -2,7 +2,7 @@
 ## number of one signal: by the definition, in halves, all together (sound.nim), and with loops
 ## (plain.nim). Prints one line of JSON. measure.sh runs it on C and in a browser.
 import std/[strutils, math]
-import nimarray
+import narry
 import sound, plain
 when defined(js):
   proc now(): float {.importjs: "performance.now() * 1e6".}

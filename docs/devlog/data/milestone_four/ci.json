@@ -24,7 +24,7 @@
    "longest": 161.0,
    "steps": {
     "Tests on Nimony": 29.5,
-    "Tests on Nimony, with -d:nimarrayStop": 21.5,
+    "Tests on Nimony, with -d:narryStop": 21.5,
     "Tests on Nimony, with a backend from outside": 26.0,
     "The user guide's examples, on Nimony": 24.0
    }
@@ -62,7 +62,7 @@
    "longest": 313.0,
    "steps": {
     "Tests on Nimony": 51.0,
-    "Tests on Nimony, with -d:nimarrayStop": 27.0,
+    "Tests on Nimony, with -d:narryStop": 27.0,
     "Tests on Nimony, with a backend from outside": 39.5,
     "The user guide's examples, on Nimony": 40.0,
     "Tests on Nimony, with one loop per formula": 53.0

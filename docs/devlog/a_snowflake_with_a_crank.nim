@@ -21,7 +21,7 @@ nbInteractive("crank", still(grownTo("nimarray", 4000)), """
 nbAppScript("data/a_snowflake_with_a_crank/app.nim")
 
 nbText: """
-It is [nimarray](../../) that grows it, in this page. The code was written for a [Playdate](https://play.date): a small console by Panic with a black and white screen, two buttons and a real crank.
+It is [narry](../../) that grows it, in this page. The code was written for a [Playdate](https://play.date): a small console by Panic with a black and white screen, two buttons and a real crank.
 A crank is a good way to grow something. You feel that time passes because you make it pass.
 """
 
@@ -39,7 +39,7 @@ With arrays, a step is a sum over neighbours and a few choices:
 
 """ & codeOf("crystal.nim", "around", "grow") & """
 
-The name is a seed. nimarray's random numbers are NumPy's, so a name draws the same weather everywhere, and grows the same crystal here, on a console and in Python.
+The name is a seed. narry's random numbers are NumPy's, so a name draws the same weather everywhere, and grows the same crystal here, on a console and in Python.
 
 ## A screen with no grey
 
@@ -56,7 +56,7 @@ The way out is old, from printed newspapers: **more white dots or fewer**. Take 
 
 To show a grey of 6 sixteenths, make a pixel white where its number is under 6. The square repeats over the whole screen. From a distance the eye sees grey. It is called ordered dithering, and the square carries the name of Bryce Bayer.
 
-nimarray works out the shade of every tile, again with a choice and no loop:
+narry works out the shade of every tile, again with a choice and no loop:
 
 """ & codeOf("screen.nim", "shadesOf") & """
 
@@ -81,7 +81,7 @@ The console's processor computes with `float32`, numbers of about seven digits. 
 instructions in `float32` and {millions("float64")} million in `float64`.
 
 So the crystal here is grown in `float32`. Is it still the same one? A tile turns to ice when it reaches 1, and a small error could make it do so a step earlier, change its neighbours, and grow another crystal. We asked NumPy to grow six names in both dtypes. For each name, the two have the same number of steps and
-of tiles of ice; only the sum of all the water differs, after the sixth digit. nimarray agrees with NumPy in both, to the last bit. The page checks two of the names now, in both dtypes, as it is built:
+of tiles of ice; only the sum of all the water differs, after the sixth digit. narry agrees with NumPy in both, to the last bit. The page checks two of the names now, in both dtypes, as it is built:
 """
 
 nbCode:
@@ -90,16 +90,16 @@ nbCode:
 nbText: """
 ## On the console
 
-[playdate-nim](https://github.com/samdze/playdate-nim), by Samuele Zolfanelli, lets a Nim program talk to the console: its screen, its buttons, its crank. nimarray needed no change. This is all that happens thirty times a second:
+[playdate-nim](https://github.com/samdze/playdate-nim), by Samuele Zolfanelli, lets a Nim program talk to the console: its screen, its buttons, its crank. narry needed no change. This is all that happens thirty times a second:
 
 """ & codeOf("console/src/snowflake.nim", "turn") & """
 
 The crank says how many degrees it has moved since the last time, and six degrees are a step. If the hand is quicker than the processor, the steps wait their turn. With the crank folded in, the crystal grows by itself.
 
-The whole program, nimarray included, is a file of 231 KB as a Mac made it with Nim 2.4.2 and the SDK's own C compiler. In the Simulator a step takes 5 ms, on a Mac. How long a step takes on a real console is not known yet: the program writes it on the screen, under the
+The whole program, narry included, is a file of 231 KB as a Mac made it with Nim 2.4.2 and the SDK's own C compiler. In the Simulator a step takes 5 ms, on a Mac. How long a step takes on a real console is not known yet: the program writes it on the screen, under the
 number of steps.
 
-The Simulator taught us one thing. The first time it said *The game "Snowflake" could not be loaded*, and nothing more. For the Simulator, playdate-nim turns every check of Nim on, also the two that stop a program at an infinity or a NaN. nimarray starts from an infinity
+The Simulator taught us one thing. The first time it said *The game "Snowflake" could not be loaded*, and nothing more. For the Simulator, playdate-nim turns every check of Nim on, also the two that stop a program at an infinity or a NaN. narry starts from an infinity
 on purpose, to look for the largest number, so the program stopped before its first step. Two lines in the settings turn those two checks off. The build for the console never had them.
 
 ### Put it on yours
@@ -107,9 +107,9 @@ on purpose, to look for the largest number, so the program stopped before its fi
 You need the [Playdate SDK](https://play.date/dev/), which is free and has its own licence, [Nim](https://nim-lang.org) 2.4 or later, and a Mac (on Linux, change `dylib` to `so` in the script).
 
 ```sh
-git clone https://github.com/pietroppeter/nimarray
+git clone https://github.com/pietroppeter/narry
 git clone https://github.com/samdze/playdate-nim
-sh nimarray/docs/devlog/data/a_snowflake_with_a_crank/console/build.sh "$PWD/playdate-nim"
+sh narry/docs/devlog/data/a_snowflake_with_a_crank/console/build.sh "$PWD/playdate-nim"
 ```
 
 That makes `Snowflake.pdx` in the folder of the script. Open it with the Playdate Simulator. To move it to the console, connect it with its cable, unlock it, and choose *Upload Game to Device*: on a Mac under the Playdate button that appears in the lower right corner of the Simulator, on Linux in the *Device* menu.
@@ -120,12 +120,12 @@ Without a cable, [play.date takes a zip of it](https://help.play.date/games/side
 The figure at the top is the same Nim, compiled to JavaScript: the crystal and the screen are the same two files, and a third one draws a crank for the finger. It is not the console's program running in a page. For that a page needs an emulator of the processor and of everything the console offers,
 and we found none ready for a program of ours. [One site](https://emulators.org/emulator/playdate-arm/) describes an emulator of its own that runs in a page, with its own three games.
 
-## What this taught nimarray
+## What this taught narry
 
 - **A program written for a computer runs on a console as it is.** What had to be chosen was the dtype, and that is one argument.
 - **`float32` is worth keeping good.** It was the dtype for large data; it is also the one for small machines. That it agrees with NumPy to the last bit, over hundreds of steps, was not a given.
 - **It cannot run under Nim's checks for infinities and NaNs** (`--infChecks:on`, `--nanChecks:on`). They are off unless a program asks, and an array library needs both numbers. The [user guide](../../guide/) now says so.
-- **It is large for what it does**, and why is in [How small can nimarray get?](../how-small-can-nimarray-get/), which also has the step that would make it smaller.
+- **It is large for what it does**, and why is in [How small can narry get?](../how-small-can-nimarray-get/), which also has the step that would make it smaller.
 
 **Next quests it suggests**: Life on the console, where the board is `uint8` and the crank goes *back* in time too, with the generations kept in an array; and the microphone as a picture of sound, once there are Fourier transforms.
 

@@ -1,6 +1,6 @@
-## Nim, a GPU and nimarray: the same numbers computed both ways, and the time of each.
+## Nim, a GPU and narry: the same numbers computed both ways, and the time of each.
 import std/[monotimes, times, strformat, math, os, strutils]
-import nimarray
+import narry
 import wgpu
 
 let g = openGpu()
@@ -48,7 +48,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 }"""
 
 let quick = "--quick" in commandLineParams()
-echo "operation,items,gpu_ms,gpu_with_copies_ms,nimarray_ms,farthest"
+echo "operation,items,gpu_ms,gpu_with_copies_ms,narry_ms,farthest"
 proc compare(name, wgsl: string, n, times: int, square: bool, ours: proc (a, b: Array): Array) =
   let items = if square: n * n else: n
   if uint64(items * 4) > g.largest: return

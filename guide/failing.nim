@@ -1,5 +1,5 @@
 ## The guide's examples on what happens when an array function cannot do what was asked.
-import nimarray
+import narry
 
 let table = reshape(arange(12), [3, 4])
 

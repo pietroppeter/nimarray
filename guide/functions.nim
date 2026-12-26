@@ -1,5 +1,5 @@
 ## The guide's examples on the standard's functions: along an axis, element by element, joining.
-import nimarray
+import narry
 
 let table = reshape(arange(12), [3, 4])
 

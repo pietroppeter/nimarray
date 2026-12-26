@@ -4,7 +4,7 @@
 # ///
 # How NumPy orders the additions of a float sum, written out as a model in plain Python and
 # checked against NumPy itself, bit for bit, on random views and on big ones. It is how the
-# rule that `reduce` follows in src/nimarray/backends/cpu.nim was found. The model is run
+# rule that `reduce` follows in src/narry/backends/cpu.nim was found. The model is run
 # twice: without gathering (runs are added where they lie) and with it (runs that do not
 # follow each other in memory are copied into a row of up to 8192 items, then added in pairs).
 # Run: uv run summation.py [trials]   It writes summation.json beside itself.

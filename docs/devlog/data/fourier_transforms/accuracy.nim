@@ -1,6 +1,6 @@
-## nimarray's side of accuracy.py: the transform of a signal of each length, printed in full. The signals are drawn from the same
+## narry's side of accuracy.py: the transform of a signal of each length, printed in full. The signals are drawn from the same
 ## seed on both sides, so they are the same numbers. Run by accuracy.py.
-import nimarray
+import narry
 
 proc main() {.raises: ArrayError.} =
   let r = randomState(2)

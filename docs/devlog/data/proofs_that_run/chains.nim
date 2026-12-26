@@ -1,5 +1,5 @@
 ## Runs every proof of proofs.nim on random arrays, and compares each line with the line before.
-import nimarray
+import narry
 import proofs
 export proofs
 

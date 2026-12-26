@@ -1,7 +1,7 @@
 ## whole program
 ## A program as Nimony wants it. The same file compiles on Nim 2 and with `nim js`.
 import std/syncio
-import nimarray
+import narry
 
 proc main() {.raises: ArrayError.} =
   let table = reshape(arange(12), [3, 4])

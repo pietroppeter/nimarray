@@ -1,6 +1,6 @@
 ## The membrane in the shape of an L as a surface seen as MATLAB's own example shows the logo, drawn as SVG.
 import std/[algorithm, math]
-import nimarray
+import narry
 import membrane, picture
 
 const

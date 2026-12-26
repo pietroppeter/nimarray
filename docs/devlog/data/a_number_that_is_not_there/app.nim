@@ -1,5 +1,5 @@
 ## The interactive figure of the post *A number that is not there*, compiled with `nim js` when
-## the page is built: tap a day to lose its temperature, and nimarray, in the browser, answers
+## the page is built: tap a day to lose its temperature, and narry, in the browser, answers
 ## the same question three ways. The drawing is week.nim's, the one of the page.
 import std/dom
 import week

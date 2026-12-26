@@ -1,5 +1,5 @@
 ## What a converter would do: with it a plain number goes where a function wants an array.
-import nimarray
+import narry
 converter toArray(x: float): Array = asarray(x)
 
 proc scaled(x, by: Array): Array = x * by   # a function of the user's

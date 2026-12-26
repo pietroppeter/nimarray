@@ -1,5 +1,5 @@
 {
- "about": "What each part of nimarray brings with it, counted from its import lines by checks/parts.py. `cut` is the drawing without the procedures that take an Array.",
+ "about": "What each part of narry brings with it, counted from its import lines by checks/parts.py. `cut` is the drawing without the procedures that take an Array.",
  "all": {
   "files": 42,
   "lines": 16660

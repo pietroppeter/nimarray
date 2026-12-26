@@ -2,7 +2,7 @@
 ## kind: build
 import std/[strutils, strformat, json, math]
 import nimib, tabelline, tabelline/nimib
-import nimarray
+import narry
 import ../blocks, ../benchmarks
 import ../../tools/decompositions
 import data/heal_a_picture/[heal, scene, picture]
@@ -10,8 +10,8 @@ import data/solving_a_system_by_halves/[judged, work, pictures]
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/systems.nim", "the solver")
-nb.builtWith("src/nimarray/decompositions.nim", "the functions a user calls")
+nb.builtWith("src/narry/systems.nim", "the solver")
+nb.builtWith("src/narry/decompositions.nim", "the functions a user calls")
 nb.builtWith("tests/test_systems.nim", "the test, on every backend")
 nb.builtWith("tools/decompositions.py", "the hard tables, and the exact determinants")
 
@@ -42,7 +42,7 @@ let largest = measured["large"][1]
 let seconds = formatFloat(largest["ms"].getFloat / 1000.0, ffDecimal, 1)
 
 nbText: &"""
-nimarray can solve systems of equations: `solve`, and with it `inv`, `det`, `slogdet` and `cholesky`. They were the last names missing from the standard's linear algebra extension, which is now complete.
+narry can solve systems of equations: `solve`, and with it `inv`, `det`, `slogdet` and `cholesky`. They were the last names missing from the standard's linear algebra extension, which is now complete.
 
 - **Beside NumPy, on one thread**: `solve` with 200 equations takes {beside("solve(p, x)", 200)} times NumPy's time, `inv` {beside("inv(p)", 200)}, `cholesky` {beside("cholesky(p)", 200)}. With 10 equations they take
   {beside("solve(p, x)", 10)}, {beside("inv(p)", 10)} and {beside("cholesky(p)", 10)}.
@@ -109,7 +109,7 @@ The picture is SVG written as text by a few lines of Nim, a square for each step
 [`dgetrf2`](https://github.com/Reference-LAPACK/lapack/blob/v3.12.0/SRC/dgetrf2.f). Neither was read for this post: the steps follow from the picture.
 """
 
-nbText: "This is the whole of it. The first part is the loop for up to 16 columns, with the search for the largest number; the last lines are the four steps." & codeOf("src/nimarray/systems.nim", "eliminate")
+nbText: "This is the whole of it. The first part is the loop for up to 16 columns, with the search for the largest number; the last lines are the four steps." & codeOf("src/narry/systems.nim", "eliminate")
 
 type Share = object
   n: int
@@ -128,7 +128,7 @@ nbText: """
 Counted by walking through the recursion without any numbers (`work.nim`, in this post's data folder). A product of fewer than 20,000 multiplications is done on the spot, because handing it to the library means copying its two sides.
 
 The triangles are solved by halves in the same way, `cholesky` works by halves, and `inv` is `solve` with a table of ones on the diagonal. All of them meet in one procedure:
-""" & codeOf("src/nimarray/systems.nim", "minusProduct") & """
+""" & codeOf("src/narry/systems.nim", "minusProduct") & """
 
 It also has a trick for **complex numbers**. The library's fast product is for real ones, and a complex product is four of those. Here it is one, with more numbers. A complex number lies in memory as two floats, real part and imaginary part. The left side stays as it lies. On the right, every row becomes
 two: the row itself, and the row times `i`. A row of the left side times those gives real and imaginary parts, in turn, just as the answer should lie. In numbers, `(1 + 2i)(3 + 4i)`:
@@ -193,14 +193,14 @@ let judgedTable = tabella(lines):
   colsLabel:
     name: ""
     cases: "Hard tables"
-    ours: "nimarray"
+    ours: "narry"
     numpys: "NumPy"
   fmtMarkdown "name"
   optCssTheme()
 nbTable judgedTable
 
 nbText: &"""
-Of the {determinants} determinants and logarithms, nimarray's is nearer to the exact one {closer} times and NumPy's {farther} times; the others are equally near. NumPy adds up logarithms, and `det` is the exponential of the sum.
+Of the {determinants} determinants and logarithms, narry's is nearer to the exact one {closer} times and NumPy's {farther} times; the others are equally near. NumPy adds up logarithms, and `det` is the exponential of the sum.
 Ours multiplies, and keeps the power of two apart, so that no product on the way is too large or too small for a float. That is why this prints `-2.0`, where NumPy prints `-2.0000000000000004`:
 """
 
@@ -223,9 +223,9 @@ nbCode:
 
 nbText: &"""
 The last number to divide by should be zero, and is a rounding instead, so the answer is a rounding turned upside down: about 1e16, and meaningless. On this machine NumPy refuses the table. But that is luck. When OpenBLAS is told to work as on an older processor
-(`OPENBLAS_CORETYPE=Sandybridge`), one without the instruction that multiplies and adds with a single rounding, NumPy gives the same three numbers as nimarray, to the digits it prints, and the same determinant, `6.66133814775094e-16`.
+(`OPENBLAS_CORETYPE=Sandybridge`), one without the instruction that multiplies and adds with a single rounding, NumPy gives the same three numbers as narry, to the digits it prints, and the same determinant, `6.66133814775094e-16`.
 
-nimarray rounds in the same way everywhere, so it gives the same answer everywhere: here, the unlucky one. A table that is exactly without an inverse, with two equal rows or a row of zeros, does fail. For the others there is no line to draw that is right for everybody, and `solve` does not draw one, as NumPy
+narry rounds in the same way everywhere, so it gives the same answer everywhere: here, the unlucky one. A table that is exactly without an inverse, with two equal rows or a row of zeros, does fail. For the others there is no line to draw that is right for everybody, and `solve` does not draw one, as NumPy
 does not. `matrixRank` asks the question properly. The [user guide](../../guide/#systems-of-equations) says so.
 
 ## A picture healed in one step
@@ -296,10 +296,10 @@ Below 1 is faster than NumPy. What is left between us and OpenBLAS is the last 1
 An inverse much older than NumPy, LAPACK and OpenBLAS is Iverson's, of 1967, which [*Iverson's examples, run again*](../iversons-examples-run-again/) typed line for line. `inv` agrees with it to {int(floor(-log10(his[2]["apart"].getFloat)))} digits on a table of 200 columns, and is
 {times(his[2]["iverson"].getFloat / his[2]["inv"].getFloat)} times faster there ({times(his[0]["iverson"].getFloat / his[0]["inv"].getFloat)} times on one of 10).
 
-## What this changes for nimarray
+## What this changes for narry
 
 - **The linear algebra extension of the standard is complete** on the [coverage map](../../coverage/). `matrixPower` takes negative powers.
-- Least squares by the textbook's formula is a line, `solve(X.T ∙ X, X.T ∙ y)`. It is the 56th [real formula](../how-array-formulas-are-written/) that nimarray writes; one waits, for a median.
+- Least squares by the textbook's formula is a line, `solve(X.T ∙ X, X.T ∙ y)`. It is the 56th [real formula](../how-array-formulas-are-written/) that narry writes; one waits, for a median.
 - The [user guide](../../guide/#systems-of-equations) has a section on systems, with the warning on tables that almost have no inverse.
 - A faster matrix product now makes the solver faster too. The solvers of triangles inside it are what the next step on linear algebra, SciPy's `solve_triangular` and `cho_solve` as examples, starts from.
 - Side quests that waited for this can start: *Lights out*, among others on the [roadmap](../../roadmap/).

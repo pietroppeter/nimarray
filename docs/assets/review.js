@@ -3,7 +3,7 @@
 // No dependencies. The page gives its settings on
 // <div id="review" data-page data-title data-source data-version data-commit data-updated data-library>
 // (the version, its commit and its date come from git, when the page is built; data-library, such
-// as "nimarray 0.1.0", is there only on a page that sets it).
+// as "narry 0.1.0", is there only on a page that sets it).
 // A reader sees the version as the "page revision", so that it is not taken for the library's. The
 // export's `version:` field and the keys of the stored comments keep the older word.
 // Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
@@ -153,7 +153,7 @@
 
   // part: mode
   // Reading is the default: no bar, no marks, nothing of the review mode but its version line,
-  // *Page revision 12 · edited 10 Nov 2026* (and *Written for nimarray 0.1.0*, on a page that
+  // *Page revision 12 · edited 10 Nov 2026* (and *Written for narry 0.1.0*, on a page that
   // names its library), and one button beside it, Review, under the lede or the
   // title (or where the page put `.rv-enter`). It opens the review mode, and closes it. Blocks
   // that only matter while reviewing (`.rv-only`) show only then.

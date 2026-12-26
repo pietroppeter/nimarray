@@ -4,8 +4,8 @@
 ## built and redraws them in the browser (app.nim). Classes are styled in docs/theme.nim;
 ## the only colours written here are the ones a picture's own numbers say.
 import nd
-import nimarray/values
-import nimarray/draw as lib
+import narry/values
+import narry/draw as lib
 export lib.Axis, lib.Look
 
 const
@@ -67,7 +67,7 @@ proc numberClass(v, tint: int): string =
   if seen < 120: "num on-dark" else: "num on-light"
 
 proc drawNd*(p: Picture): string =
-  ## The one rule, which is now the library's (`draw` of `src/nimarray/draw.nim`, lifted from
+  ## The one rule, which is now the library's (`draw` of `src/narry/draw.nim`, lifted from
   ## here): the picture is handed to it. With lkColour the last axis is not laid out: it is
   ## the colour of the tile.
   var o = drawOptions(memory = false, header = false, notes = true, style = false, sel = p.sel, arrows = false, tap = p.tap, look = p.look,

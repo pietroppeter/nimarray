@@ -1,17 +1,17 @@
 ## A backend from outside whose arrays are those of numpy-ts (https://github.com/dupontcyborg/numpy-ts), NumPy's
 ## functions for JavaScript with their loops in WebAssembly. JavaScript only:
 ##
-##   nim js -d:nodejs --path:<this folder> -d:nimarrayBackends=numpyts program.nim
+##   nim js -d:nodejs --path:<this folder> -d:narryBackends=numpyts program.nim
 ##
-## The numbers live in WebAssembly's memory. nimarray keeps how to read them (shape, strides, offset), so a view asks
+## The numbers live in WebAssembly's memory. narry keeps how to read them (shape, strides, offset), so a view asks
 ## numpy-ts nothing. What numpy-ts does not answer with NumPy's numbers goes to the CPU backend and back (`theirs`).
 when not defined(js): {.error: "numpy-ts is a JavaScript library: build with nim js".}
 import std/jsffi
-import nimarray/[dtypes, values, scalars, ops, shapes, reshaping, concepts]
-import nimarray/compat/[failing, numbers]
-import nimarray/backends/cpu
-import nimarray/backends/cpu/buffers
-include nimarray/compat/canfail
+import narry/[dtypes, values, scalars, ops, shapes, reshaping, concepts]
+import narry/compat/[failing, numbers]
+import narry/backends/cpu
+import narry/backends/cpu/buffers
+include narry/compat/canfail
 
 # ---- numpy-ts, as Nim sees it
 
@@ -48,7 +48,7 @@ proc lent[T](d: Data): seq[T] {.importjs: "#".}
 proc asBools(d: Data): seq[bool] {.importjs: "Array.from(#, (x) => x !== 0)".}
 
 # A function of numpy-ts by its name. It takes arrays (`NDArray`), which are a wrapper of a storage; what it throws
-# becomes nimarray's failure.
+# becomes narry's failure.
 {.emit: """
 var numpytsArray = numpyts.zeros([1]).constructor;
 var numpytsError = '';
@@ -77,7 +77,7 @@ const
     ## Every request goes to numpy-ts that has a function for it: to see how close to NumPy it is.
   counting {.booldefine: "numpytsCount".} = false
   fewest {.intdefine: "numpytsFrom".} = 1000
-    ## An array of fewer items stays out of WebAssembly: it is a typed array of JavaScript, for nimarray's own loops. A call of
+    ## An array of fewer items stays out of WebAssembly: it is a typed array of JavaScript, for narry's own loops. A call of
     ## numpy-ts costs more than those take there, and its memory comes back only when the program lets the browser breathe.
 
 when counting:
@@ -93,7 +93,7 @@ type Memory = ref object
   frozen: bool
 
 type NumpytsArray* = ref object
-  ## An array of numpy-ts and how nimarray reads it.
+  ## An array of numpy-ts and how narry reads it.
   memory: Memory
   dt: DType
   shape, strides: seq[int]     # counted in items, as numpy-ts counts them
@@ -130,7 +130,7 @@ proc offset*(a: NumpytsArray): int = a.offset
 # ---- To the CPU backend and back
 
 proc bufferOf(d: Data; dt: DType): Buffer {.canFail.} =
-  ## nimarray's buffer on numpy-ts's memory. Bools are copied: a byte is 0 or 1 there, `false` or `true` in Nim.
+  ## narry's buffer on numpy-ts's memory. Bools are copied: a byte is 0 or 1 there, `false` or `true` in Nim.
   case dt
   of dtBool: result = Buffer(frozen: false, dtype: dtBool, b: asBools(d))
   of dtInt8: result = Buffer(frozen: false, dtype: dtInt8, i8: lent[int8](d))
@@ -263,7 +263,7 @@ proc fill*(a: var NumpytsArray; dtype: DType; shape: seq[int]; s: Scalar) {.canF
   else: storage.data.fillWith(float(v.i))
   a = filled(storage, dtype, shape, rowStrides(shape))
 
-# ---- Views: nimarray's arithmetic, and no call of numpy-ts
+# ---- Views: narry's arithmetic, and no call of numpy-ts
 
 proc sharesMemory*(a, b: NumpytsArray): bool = a.memory == b.memory
 
@@ -458,7 +458,7 @@ proc write*(a: var NumpytsArray; b: NumpytsArray) {.canFail.} =
   if not ok: fail("a shape " & shapeText(b.shape) & " cannot be written into a shape " & shapeText(a.shape))
   if size(a.shape) == 0: return
   if size(a.shape) < fewest and a.dt != dtBool:
-    var c = onCpu(a)             # a short row goes through nimarray's loop, into the same memory
+    var c = onCpu(a)             # a short row goes through narry's loop, into the same memory
     write(c, onCpu(if sharesMemory(a, b): copy(b) else: b))
     return
   let source = stretched((if sharesMemory(a, b): copy(b) else: b), a.shape)
@@ -564,7 +564,7 @@ proc rowByRow(a: NumpytsArray): NumpytsArray {.canFail.} =
 proc matrixProduct*(a, b: NumpytsArray): NumpytsArray {.canFail.} =
   if a.dt != b.dt: fail("matmul of " & name(a.dt) & " and " & name(b.dt) & " without promotion")
   let shape = matmulShape(a.shape, b.shape)
-  # a table on its side times a vector is quicker in nimarray's own loop (2.5 times, on 20 by 10,000)
+  # a table on its side times a vector is quicker in narry's own loop (2.5 times, on 20 by 10,000)
   let onItsSide = (b.shape.len == 1 and a.strides[^1] != 1) or (a.shape.len == 1 and b.shape.len == 2 and b.strides[0] != 1)
   if size(a.shape) == 0 or size(b.shape) == 0 or (onItsSide and not everything) or not theirs("matmul", a.dt, a, b): return fromCpu(matrixProduct(onCpu(a), onCpu(b)))
   result = answered(ask("matmul", @[given(rowByRow(a), @[]), given(rowByRow(b), @[])]), a.dt, shape, @[], a, b)

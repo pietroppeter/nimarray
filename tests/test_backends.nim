@@ -1,10 +1,10 @@
 ## One array type, two backends (decision 0015): what is the same on both, what only one has,
 ## and what fails. The values are the referee's business (tests/test_referee.nim).
 import std/assertions
-import nimarray
-import nimarray/concepts
-import nimarray/compat/cpubackend
-import nimarray/backends/tape
+import narry
+import narry/concepts
+import narry/compat/cpubackend
+import narry/backends/tape
 
 # the concepts, checked where a reader can see it: a generic over each, used with each backend
 proc isStored[B: Stored](a: B): bool = true
@@ -35,7 +35,7 @@ proc copy(a: Bare): Bare = a
 proc fill(a: var Bare; dtype: DType; shape: seq[int]; s: Scalar) = a.n = size(shape)
 assert isStored(Bare(n: 3))
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 # On Nimony a procedure that can fail says so, and a call to it sits in a `try`: so the rest
 # of the test is a procedure, called once at the end.

@@ -1,12 +1,12 @@
-## How close is numpy-ts to NumPy? Every case of nimarray's referee (reference/values/), with every request sent to
+## How close is numpy-ts to NumPy? Every case of narry's referee (reference/values/), with every request sent to
 ## numpy-ts that has a function for it. One line per function and dtype:
 ## what was asked, the cases, the cases with a wrong answer, the farthest value in units in the last place, an example.
 ##
-##   nim js -d:nodejs --path:. -d:nimarrayBackends=numpyts -d:numpytsEverything -d:numpytsCount closeness.nim
+##   nim js -d:nodejs --path:. -d:narryBackends=numpyts -d:numpytsEverything -d:numpytsCount closeness.nim
 ##   node closeness.js            # numpy-ts as it is: small arrays are answered in JavaScript
 ##   KERNELS=all node closeness.js   # its WebAssembly loops for every size
 import std/[tables, strutils]
-import nimarray
+import narry
 import ../../../../tools/[referee, conformance]
 import ../../../../reference/values/index
 

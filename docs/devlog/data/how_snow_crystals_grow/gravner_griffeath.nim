@@ -2,7 +2,7 @@
 ## (is it part of the crystal?) and three kinds of mass: vapour, which spreads; boundary mass, a film that is neither
 ## vapour nor ice yet; and crystal mass, ice. Only the tiles next to the crystal, its boundary, exchange one for another.
 ## The steps are the paper's, in its order, and so are the names of the numbers.
-import nimarray
+import narry
 import hexgrid
 
 type Numbers* = object

@@ -4,7 +4,7 @@
 ##   reaches 2^n tiles from the middle, and the share of ice goes to 0.6353 for the rule 1 and to 5/6 for the rule 13.
 ## - Gravner and Griffeath's model: no step changes the mass, and the crystal covers the same tiles after a sixth of a turn.
 ## - Reiter's model and the sticking particles: the same crystal every time (the tiles are counted).
-import nimarray
+import narry
 import hexgrid, packard, sticking, reiter, gravner_griffeath, recipes
 
 proc share*(r: Rule; radius: int): float {.raises: ArrayError.} =

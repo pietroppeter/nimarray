@@ -1,17 +1,17 @@
 ## Backends, docs/backends/index.html: the backends there are, what each can do, and how a
 ## program adds its own (decision 0037). Kept up to date: the tables are read from the library
-## and from src/nimarray/concepts.nim when the page is built, and the example is the backend
+## and from src/narry/concepts.nim when the page is built, and the example is the backend
 ## the tests run with (tests/outside/).
 import std/[os, strutils, strformat]
 import nimib
 import tabelline, tabelline/nimib
 import blocks
-import nimarray
+import narry
 
 let root = docsDir.parentDir
-let conceptsSource = readFile(root / "src" / "nimarray" / "concepts.nim")
+let conceptsSource = readFile(root / "src" / "narry" / "concepts.nim")
 let tallySource = readFile(root / "tests" / "outside" / "tally.nim")
-let listSource = readFile(root / "tests" / "outside" / "nimarray_backends.nim")
+let listSource = readFile(root / "tests" / "outside" / "narry_backends.nim")
 
 type ConceptRow = object
   name, requests: string
@@ -37,8 +37,8 @@ doAssert concepts.len == 10, "concepts.nim has " & $concepts.len & " concepts: t
 
 nbInit
 nb.doc.filename = docsDir / "backends" / "index.html"
-nb.usePage(section = "Backends", cadence = "kept up to date", title = "Backends · nimarray", homeHref = "../",
-           description = "The backends of nimarray, what each can do, and how a program adds its own when it is built.")
+nb.usePage(section = "Backends", cadence = "kept up to date", title = "Backends · narry", homeHref = "../",
+           description = "The backends of narry, what each can do, and how a program adds its own when it is built.")
 
 nbTitle "Backends · kept up to date", "Backends", """
 An array says what it holds, its dtype, and where its numbers live, its backend. Both are
@@ -118,7 +118,7 @@ block:
   nbTable t
 
 nbNote("""
-The concepts are in `src/nimarray/concepts.nim`, each with the whole signature of its
+The concepts are in `src/narry/concepts.nim`, each with the whole signature of its
 requests. A backend that says it has a capability and lacks one of its requests does not
 compile, on Nim and on Nimony. Neither compiler names the request that is missing, so test
 a new backend one concept at a time (`tests/test_backends.nim` shows how).
@@ -140,10 +140,10 @@ that lists it, and a switch.
 | `tallyCapabilities` | a set of `Capability`: the concepts it says it satisfies |
 | the requests | the procedures of those concepts, on `TallyArray` |
 
-The module imports the library's modules it needs (`nimarray/dtypes`, `nimarray/values`,
-`nimarray/concepts` and so on), and never `nimarray` itself, which is compiled after it. It
-may compute with the CPU backend (`nimarray/backends/cpu`), as the tape does. The one the
-tests of nimarray run with is `tally`: it computes with the CPU backend and keeps, with each
+The module imports the library's modules it needs (`narry/dtypes`, `narry/values`,
+`narry/concepts` and so on), and never `narry` itself, which is compiled after it. It
+may compute with the CPU backend (`narry/backends/cpu`), as the tape does. The one the
+tests of narry run with is `tally`: it computes with the CPU backend and keeps, with each
 array, the tally of the requests that made it.
 """
 
@@ -151,7 +151,7 @@ nbFold "tests/outside/tally.nim, whole":
   nbText: "```nim\n" & tallySource.strip & "\n```"
 
 nbText: """
-**2. A module that lists it.** The program has a module named `nimarray_backends` on its path.
+**2. A module that lists it.** The program has a module named `narry_backends` on its path.
 It imports and exports the module of each backend:
 """
 
@@ -161,14 +161,14 @@ nbText: """
 **3. The switch.** The program is built with the names, with commas between them:
 
 ```sh
-nim c -d:nimarrayBackends=tally myprogram.nim
+nim c -d:narryBackends=tally myprogram.nim
 ```
 
 The backend is then one of the backends: `bkTally` is in the enum `Backend`, after the
 library's own, and every function of the library works on its arrays.
 
 ```nim
-import nimarray
+import narry
 import tally
 
 let t = asarray([1.0, 2.0, 3.0], dtFloat64, bkTally)
@@ -185,7 +185,7 @@ nbNote("""
   program runs, or just by importing a package: the build names it.
 - Two packages that each bring a backend are both named by the program that uses them.
 - A backend's name is letters only, and starts with a small letter.
-- On Nimony the module `nimarray_backends` and the switch work the same way.
+- On Nimony the module `narry_backends` and the switch work the same way.
 """, nkWarning, "What it does not do")
 
 nbText: """
@@ -201,11 +201,11 @@ costs before and after, and [decision 0037](../decisions/) is the choice.
 ## The CPU backend as a library
 
 The loops of the CPU backend are most of what a first build compiles. They can be compiled once, into a static library with a C
-interface, and linked into every program after that. In a checkout of nimarray:
+interface, and linked into every program after that. In a checkout of narry:
 
 ```sh
-nim r tools/library.nim                    # writes build/libnimarray.a and build/nimarray.h
-nim c -r -d:nimarrayLibrary=$PWD/build/libnimarray.a myprogram.nim
+nim r tools/library.nim                    # writes build/libnarry.a and build/narry.h
+nim c -r -d:narryLibrary=$PWD/build/libnarry.a myprogram.nim
 ```
 
 Nothing in the program changes, and the same file serves Nim 2 and Nimony. When to use it:
@@ -213,7 +213,7 @@ Nothing in the program changes, and the same file serves Nim 2 and Nimony. When 
 - **While you write a program**, if first builds are what you wait for: the post [What a first build costs](../devlog/what-a-first-build-costs/) has the times.
 - **Not for the program you ship**, by default. From source, the answers come a little sooner on small arrays, since a call into the library
   costs more than a call inside the program. On large arrays the difference is mostly in how memory is asked for.
-- **From C**, or from any language that calls C: `nimarray.h` says what each function does, who gives what back, and what is promised about change. An
+- **From C**, or from any language that calls C: `narry.h` says what each function does, who gives what back, and what is promised about change. An
   array can stand on memory that you already have, without a copy. `tests/library/client.c` uses all of it.
 
 [Decision 0087](../decisions/) has the choices behind the interface. Linux is tested on every change; macOS is written for and not
@@ -221,19 +221,19 @@ tried yet; Windows is not there. Releases do not have ready-made libraries yet: 
 
 ## Arraymancer's tensors, as a backend
 
-[Arraymancer](https://github.com/mratsim/Arraymancer) is the tensor library Nim users know. For a program that has it, nimarray has a
-backend whose arrays *are* its tensors: `src/nimarray/backends/arraymancer.nim`, on Nim 2 for C. The library does not import it
+[Arraymancer](https://github.com/mratsim/Arraymancer) is the tensor library Nim users know. For a program that has it, narry has a
+backend whose arrays *are* its tensors: `src/narry/backends/arraymancer.nim`, on Nim 2 for C. The library does not import it
 and does not depend on Arraymancer ([decision 0084](../decisions/)).
 
 It is added as any other. The module that lists it is two lines:
 
 ```nim
-import nimarray/backends/arraymancer
+import narry/backends/arraymancer
 export arraymancer
 ```
 
-The program is built with `-d:nimarrayBackends=arraymancer` and a few flags for the C compiler, which are in `tools/arraymancer.sh`:
-Arraymancer keeps them in a file that a program using it does not read. In a checkout of nimarray the script does all of it:
+The program is built with `-d:narryBackends=arraymancer` and a few flags for the C compiler, which are in `tools/arraymancer.sh`:
+Arraymancer keeps them in a file that a program using it does not read. In a checkout of narry the script does all of it:
 
 ```sh
 sh tools/arraymancer.sh c -d:danger -d:openmp myprogram.nim
@@ -242,12 +242,12 @@ sh tools/arraymancer.sh c -d:danger -d:openmp myprogram.nim
 An array and a tensor share their numbers, in both directions:
 
 ```nim
-import nimarray
-import nimarray/backends/arraymancer
+import narry
+import narry/backends/arraymancer
 import arraymancer/tensor
 
 var t = [[1.0, 2.0], [3.0, 4.0]].toTensor()
-let a = asarray(fromTensor(t))                    # a nimarray array on the tensor's numbers
+let a = asarray(fromTensor(t))                    # a narry array on the tensor's numbers
 a[0, 0] = 10.0
 echo t[0, 0]                                      # 10.0
 let u = asTensor(own(a.T, ArraymancerArray), float64)   # and a tensor on the array's
@@ -257,7 +257,7 @@ What to know before choosing it:
 
 - On an Intel or AMD processor its matrix product is faster than `bkCpu`'s: about 3 times for `float64` and 1.5 times for `float32`, at side 400 on one thread. `-d:openmp` spreads it over
   the cores. The page [Benchmark](../benchmark/) has the times.
-- On another processor, such as Apple's, Arraymancer has no fast code for the product, and the backend uses nimarray's own. Apple's C compiler has no OpenMP either.
+- On another processor, such as Apple's, Arraymancer has no fast code for the product, and the backend uses narry's own. Apple's C compiler has no OpenMP either.
 - `-d:openmp` needs `-d:danger`: with Nim's checks on, the C that Arraymancer gives does not compile.
 - A tensor has at most 6 axes. `-d:LASER_MAXRANK=8` allows more.
 - It does not run on Nimony or in a browser, because Arraymancer does not.
@@ -267,7 +267,7 @@ What to know before choosing it:
 The side quest [A backend in WebAssembly](../devlog/a-backend-in-webassembly/) wraps
 [numpy-ts](https://github.com/dupontcyborg/numpy-ts) for programs built with `nim js`. Its file is in the post's data
 folder and not in the package: it is an example of a backend whose numbers do not live in Nim's memory, and
-of one that gives nimarray's own loops what the library behind it answers differently from NumPy.
+of one that gives narry's own loops what the library behind it answers differently from NumPy.
 
 ## Checking a backend
 
@@ -276,9 +276,9 @@ that backend through the one array type, with the same bits. The tests of this r
 run on every backend of the build, so the same commands check a new one:
 
 ```sh
-nim r --path:tests/outside -d:nimarrayBackends=tally tests/all.nim
-nim js -d:nodejs --path:tests/outside -d:nimarrayBackends=tally -r tests/all.nim
-NIMONY_FLAGS="--path:$PWD/tests/outside -d:nimarrayBackends=tally" sh tools/nimonytest.sh
+nim r --path:tests/outside -d:narryBackends=tally tests/all.nim
+nim js -d:nodejs --path:tests/outside -d:narryBackends=tally -r tests/all.nim
+NIMONY_FLAGS="--path:$PWD/tests/outside -d:narryBackends=tally" sh tools/nimonytest.sh
 ```
 
 A case that needs a capability the backend lacks is counted apart, not failed. The

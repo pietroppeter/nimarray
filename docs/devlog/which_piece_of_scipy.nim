@@ -1,9 +1,9 @@
-## devlog: 25 Dec 2026 W research.11 | Which piece of SciPy | Three candidates typed with nimarray and compared with SciPy: a root finder, a solver for things that move, and the gamma distribution. All three work, one gives the same bits, and one says what an array is not for.
+## devlog: 25 Dec 2026 W research.11 | Which piece of SciPy | Three candidates typed with narry and compared with SciPy: a root finder, a solver for things that move, and the gamma distribution. All three work, one gives the same bits, and one says what an array is not for.
 ## kind: research
 import std/[strutils, strformat, os, json, math, tables]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 import data/which_piece_of_scipy/[roots, orbits, gamma, questions, pictures]
 
 nbInit
@@ -68,23 +68,23 @@ for name in rootNames:
 for t in [onNim, onJs, onNimony]:
   for name in ["eight", "eight-close", "foxes"]: doAssert same(t, name & " nfev") == (1, 1)
 
-let nim = survey["nimarray"]
+let nim = survey["narry"]
 let elementwise = survey["scipy"]["elementwise"]
 
 nbText: &"""
 The phase that has begun [uses the library](../two-ways-from-here/) on a piece of scikit-learn and a piece of SciPy. Which
 piece of SciPy was left open, with one warning: a piece that is too easy teaches nothing. So three candidates were typed
-with nimarray, each a small port of SciPy's own code, and compared with SciPy 1.18.1.
+with narry, each a small port of SciPy's own code, and compared with SciPy 1.18.1.
 
 ## What we found
 
-- **All three work**, on Nim, on Nimony and in JavaScript, and none needed a function that nimarray does not have. They took
+- **All three work**, on Nim, on Nimony and in JavaScript, and none needed a function that narry does not have. They took
   {nim["roots"].getInt}, {nim["orbits"].getInt} and {nim["gamma"].getInt} lines.
 - **The root finder gives SciPy's bits**, all of them, compiled to C. It solves an array of equations at once, and it leans on masks more than
-  anything written with nimarray so far.
+  anything written with narry so far.
 - **The solver takes SciPy's steps**, the same number of them, and ends as near to SciPy as SciPy is to itself on another processor.
 - **The gamma distribution should not be written with arrays.** It can be, and it is right, but a plain loop over the numbers is
-  {int(round(parseFloat(timesC["gamma 100000"][0]) / parseFloat(timesC["gamma, a loop 100000"][0])))} times as fast. nimarray has no way to say "do this to every number".
+  {int(round(parseFloat(timesC["gamma 100000"][0]) / parseFloat(timesC["gamma, a loop 100000"][0])))} times as fast. narry has no way to say "do this to every number".
 - **On Nimony `1/3` is a number of 32 bits**, also in a variable of 64. It is silent, and it is the kind of thing a phase like this is for.
 - **We recommend the root finder**, with the three functions that share its loop: `scipy.optimize.elementwise`, whole.
 
@@ -115,7 +115,7 @@ that of Halley's comet:
 """
 
 nbCode:
-  import nimarray
+  import narry
   let times = linspace(0.05, 3.1, 40)[_, newaxis]
   let shapes = asarray(@[0.0167, 0.2056, 0.5, 0.9, 0.967])
   let found = findRoot(kepler, asarray(0.0), asarray(PI), @[times, shapes])
@@ -204,13 +204,13 @@ that has different loops for different processors. We asked it for the loops of 
 """
 
 block:
-  var t = "| The largest difference in a place | nimarray and SciPy | SciPy and SciPy |\n| --- | --- | --- |\n"
+  var t = "| The largest difference in a place | narry and SciPy | SciPy and SciPy |\n| --- | --- | --- |\n"
   for (id, title) in {"eight": "The eight, with the usual tolerance (1e-3)", "eight-close": "The eight, asked for much more (1e-9)", "foxes": "Rabbits and foxes (1e-6)"}:
     t.add &"| {title} | {power(onNim[id & \" y\"][1])} | {power(moves[\"cases\"][id & \"/y\"][\"farthest\"].getFloat)} |\n"
   nbText: t
 
 nbText: &"""
-nimarray is as far from SciPy as SciPy is from itself. The second row moves more though it is computed more precisely: near the limit of what 64 bits can tell, the two
+narry is as far from SciPy as SciPy is from itself. The second row moves more though it is computed more precisely: near the limit of what 64 bits can tell, the two
 formulas differ by little more than noise, the length of the next step is made from that noise, and the walks stop at slightly different
 times. So a test should compare the places at **chosen times**, where the two agree within {power(onNim["foxes-at y"][1])} of each number.
 
@@ -243,7 +243,7 @@ everybody waits for the slowest, and every road needs a mask. The same thing as 
 """
 
 block:
-  var t = "| Milliseconds | nimarray, C | SciPy | nimarray, JavaScript |\n| --- | --- | --- | --- |\n"
+  var t = "| Milliseconds | narry, C | SciPy | narry, JavaScript |\n| --- | --- | --- | --- |\n"
   for (id, scipys, title) in [("roots 100", "roots 100", "Kepler, 100 problems"), ("roots 100000", "roots 100000", "Kepler, 100,000 problems"),
                               ("orbit 12", "orbit 12", "The eight, 12 numbers, 1e-9"), ("orbit 100000", "orbit 100000", "50,000 swings, 100,000 numbers"),
                               ("gamma 100000", "gamma 100000", "**Gamma, 100,000 numbers, with arrays**"),
@@ -255,7 +255,7 @@ block:
 
 nbText: """
 The first two candidates are within three times of SciPy. In the third, arrays lose by a lot and the loop does not. SciPy does the same: its special functions
-are C++ for *one* number, and NumPy carries them over an array. **nimarray has no such door.** A user takes the numbers out, loops, and puts them back:
+are C++ for *one* number, and NumPy carries them over an array. **narry has no such door.** A user takes the numbers out, loops, and puts them back:
 """ & code("gamma.nim", "proc gammaincLoop") & """
 
 A procedure that does it for them, with broadcasting and on any backend that has its numbers at hand, is the one thing this step found
@@ -319,9 +319,9 @@ them a NaN is a problem that failed, and the answer says so (`status` is -3). sc
 So none of our candidates needs such formulas, and there is no place for them ([decision 0070](../../decisions/)). One is written beside the
 estimator or the statistic that skips, with `isnan` and `where`. If a third program needs the same one, they move to a module of their own, outside the library.
 
-## What this changes for nimarray
+## What this changes for narry
 
-- The step *A piece of SciPy, on nimarray* builds `scipy.optimize.elementwise`, and says how it is compared: the same bits on C where the
+- The step *A piece of SciPy, on narry* builds `scipy.optimize.elementwise`, and says how it is compared: the same bits on C where the
   function uses only `+ - * /`; with a `sin` or an `exp`, the roots within a few units in the last place, and not the count of looks.
 - A function of one number carried over an array is on the list of what the phase found missing, in the step that closes it.
 - The page *Nim 2 and Nimony* has a new difference, `1/3`, and one less doubt: a procedure marked `.closure` does read the variables around it on Nimony.

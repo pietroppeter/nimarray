@@ -6,7 +6,7 @@
 ##   3. the turns of the walk are written down and done later, on strips of 16 columns that stay in the cache.
 ## The loops are compiled three times, for registers of 2, 4 and 8 floats, and the program asks the processor which to use.
 import std/[math, monotimes, times, algorithm, sequtils, strutils, os]
-import nimarray/compat/rows
+import narry/compat/rows
 import ../the_plan_for_linear_algebra/eigen
 import ../a_product_that_fits_the_cache/product
 when defined(amd64): import ../a_product_that_fits_the_cache/lanes

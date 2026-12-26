@@ -4,7 +4,7 @@
 ## `floor` is a small floor whose tiles show their neighbours; `small` is Reiter's model on a small floor, one step at a
 ## time, with noise. It also gives every picture of a floor its button, which shows the floor as the array it is kept in.
 import std/[dom, math, strutils]
-import nimarray
+import narry
 import hexgrid, packard, gravner_griffeath, recipes, reiter, floors
 
 type

@@ -1,4 +1,4 @@
-## `sklearn.linear_model.LinearRegression`, written with nimarray: the plane through a cloud of points that misses them least. One least
+## `sklearn.linear_model.LinearRegression`, written with narry: the plane through a cloud of points that misses them least. One least
 ## squares does it (`lstsq` of examples/scipy/linalg.nim), once the means are taken out.
 ##
 ## ```nim
@@ -7,7 +7,7 @@
 ## ```
 ##
 ## `fit` gives back the fitted model (decision 0078). Names are scikit-learn's in camelCase, without the underscore at the end of what was learnt.
-import nimarray
+import narry
 import ../scipy/linalg
 import checks
 

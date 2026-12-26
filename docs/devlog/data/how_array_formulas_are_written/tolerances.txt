@@ -1,4 +1,4 @@
-# How far nimarray's formulas are from NumPy's values, in units in the last place: the largest
+# How far narry's formulas are from NumPy's values, in units in the last place: the largest
 # distance among a formula's numbers, on each target (0.0: the same bits). Written by
 #   nim r -d:showUlps tests/test_formulas.nim, nim js -d:nodejs -d:showUlps -r tests/test_formulas.nim,
 #   NIMONY_FLAGS=-d:showUlps sh tools/nimonytest.sh tests/test_formulas.nim

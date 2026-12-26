@@ -1,8 +1,8 @@
 ## A program that uses the backend from outside, tally (tests/outside/): built by run.sh with
-## --path:tests/outside -d:nimarrayBackends=tally, on Nim, on JavaScript and on Nimony.
+## --path:tests/outside -d:narryBackends=tally, on Nim, on JavaScript and on Nimony.
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 import tally
 
 for backend in Backend:

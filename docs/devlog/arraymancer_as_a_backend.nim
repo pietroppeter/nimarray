@@ -1,4 +1,4 @@
-## devlog: 25 Dec 2026 AL perf.10 | Arraymancer as a backend | A nimarray array whose numbers are an Arraymancer tensor. It gives NumPy's answer in every case we have, multiplies matrices much faster and can use every core. The rest is often slower on one thread. What it took, what it cannot do, and the whole benchmark.
+## devlog: 25 Dec 2026 AL perf.10 | Arraymancer as a backend | A narry array whose numbers are an Arraymancer tensor. It gives NumPy's answer in every case we have, multiplies matrices much faster and can use every core. The rest is often slower on one thread. What it took, what it cannot do, and the whole benchmark.
 ## kind: performance
 import std/[json, strformat, strutils]
 import nimib
@@ -13,7 +13,7 @@ nb.builtWith("docs/decisions/0084-arraymancer-is-a-backend-you-ask-for.md", "The
 
 const
   here = docsDir / "devlog" / "data" / "arraymancer_as_a_backend"
-  backend = "src/nimarray/backends/arraymancer.nim"
+  backend = "src/narry/backends/arraymancer.nim"
   million = 1_000_000
 let run = readBench(here / "run.json")
 let test = readFile(docsDir.parentDir / "tests" / "arraymancer" / "test_arraymancer.nim")
@@ -41,7 +41,7 @@ nbNote(&"""
 - **On one thread the rest is often slower.** Of {run.ratios(million).len} operations on a million items, {counts(million, "arraymancer")} than the CPU backend; the typical one
   takes {typical(million, "arraymancer")} times as long. On ten items it is {typical(10, "arraymancer")} times.
 - **Four cores turn that around on large arrays**: {counts(million, "arraymancer threads")}, and the typical one takes {typical(million, "arraymancer threads")} times the time. On small ones they cost: {typical(10, "arraymancer threads")} times on ten items.
-- **It fits in a 0.1.x**, as a module that nothing imports: nimarray still depends on no package. `bkCpu` stays the default.
+- **It fits in a 0.1.x**, as a module that nothing imports: narry still depends on no package. `bkCpu` stays the default.
 - **It is for Nim 2 on C.** Arraymancer compiles neither on Nimony nor to JavaScript.
 """, nkDone, "What we found")
 
@@ -53,7 +53,7 @@ the whole array is Arraymancer's.
 
 ## An array that is a tensor
 
-A nimarray array says what it holds when the program runs, and an Arraymancer `Tensor[T]` when it is compiled. So the backend's own array
+A narry array says what it holds when the program runs, and an Arraymancer `Tensor[T]` when it is compiled. So the backend's own array
 has a tensor for each type, and uses one of them:
 
 """
@@ -80,10 +80,10 @@ The aim was NumPy's answers with Arraymancer's machinery, and the two do not agr
 |---|---|
 | the storage, the views | Arraymancer's tensors |
 | the loops over floats and `int64`, and their threads | Arraymancer's `forEach` |
-| what is computed for each item | nimarray's kernels, which have NumPy's answers |
+| what is computed for each item | narry's kernels, which have NumPy's answers |
 | the matrix product of floats | Arraymancer's, plain Nim, with no BLAS to install |
-| thin and small products | nimarray's loop, on the tensor's memory |
-| `sum`, `max` and `min` of floats | nimarray's folds, on the tensor's memory |
+| thin and small products | narry's loop, on the tensor's memory |
+| `sum`, `max` and `min` of floats | narry's folds, on the tensor's memory |
 | everything else: sorting, joining, picking, narrow integers, complex numbers | the CPU backend, on a copy |
 
 A loop is short to write. The body is ours, the walk is Arraymancer's:
@@ -119,7 +119,7 @@ times slower than our loop. Small and thin products now take ours.
 
 ## The benchmark
 
-The [benchmark](../../benchmark/) of nimarray, whole: the same cases, the same numbers, NumPy on one thread, and every answer compared. Two programs are new. **Arraymancer** is this
+The [benchmark](../../benchmark/) of narry, whole: the same cases, the same numbers, NumPy on one thread, and every answer compared. Two programs are new. **Arraymancer** is this
 backend on one thread, and **four cores** the same with OpenMP (`-d:openmp`). Both are built with `-d:danger`, for a reason below; the CPU backend is an ordinary `-d:release` build.
 
 ### The matrix product
@@ -144,7 +144,7 @@ slow for [a reason we know](../as-fast-as-numpy/) and can mend by itself.
 
 ### Everything else
 
-Each tile is an operation on a million items, by its time beside NumPy's: on the left nimarray is faster.
+Each tile is an operation on a million items, by its time beside NumPy's: on the left narry is faster.
 """
 nbSvg(tiles(run, million, "nim"), &"**The CPU backend**: {run.count(million, vFaster)} faster than NumPy, {run.count(million, vEven)} even, {run.count(million, vSlower)} slower.")
 nbSvg(tiles(run, million, "arraymancer"), &"**Arraymancer**: {run.count(million, vFaster, \"arraymancer\")} faster than NumPy, {run.count(million, vEven, \"arraymancer\")} even, {run.count(million, vSlower, \"arraymancer\")} slower.")
@@ -193,13 +193,13 @@ The four cores are beside NumPy on one core, so they say what a user gains by bu
 - **Build by itself.** The vector instructions need flags for the C compiler. They are in Arraymancer's own `nim.cfg`, which a program that uses Arraymancer does not read, so
   `tools/arraymancer.sh` repeats them.
 - **Be fast on an Apple processor.** The times above are from an Intel machine, with Linux and gcc. On an M3 Pro every answer is NumPy's too, but Arraymancer's `float64` product at
-  side 400 was 2.6 times slower than our CPU backend's, because it takes in its fast kernels only on Intel and AMD. So on other processors the backend now uses nimarray's own
+  side 400 was 2.6 times slower than our CPU backend's, because it takes in its fast kernels only on Intel and AMD. So on other processors the backend now uses narry's own
   product. The page [Benchmark](../../benchmark/) follows both machines.
 
 ## Does it fit in a 0.1?
 
-Yes. [Decision 0084](../../decisions/) says how: the module is in nimarray's package, nothing imports it, and Arraymancer is not among what nimarray requires. Who
-installs nimarray gets what they got before. A program asks for the backend with two lines and a switch; the page [Backends](../../backends/) says which.
+Yes. [Decision 0084](../../decisions/) says how: the module is in narry's package, nothing imports it, and Arraymancer is not among what narry requires. Who
+installs narry gets what they got before. A program asks for the backend with two lines and a switch; the page [Backends](../../backends/) says which.
 
 The cost is ours. The backend has about 800 lines, uses some of Arraymancer's internal modules, and has to follow every new request a backend gets. The test suite
 runs on it in CI, for about a minute, against a fixed commit of Arraymancer.
@@ -207,13 +207,13 @@ runs on it in CI, for about a minute, against a fixed commit of Arraymancer.
 
 nbNote("""
 Ship it as 0.1.2, right after 0.1.1 is published? 0.1.1 is ready and says that nothing a program types has changed, so this would not go into it. The other way is a package
-of its own, `nimarray_arraymancer`, which requires both.
+of its own, `narry_arraymancer`, which requires both.
 
-**Pietro's answer**, 25 December 2026: yes, as 0.1.2, inside nimarray's package. It is [decision 0084](../../decisions/).
+**Pietro's answer**, 25 December 2026: yes, as 0.1.2, inside narry's package. It is [decision 0084](../../decisions/).
 """, nkQuestion, "For Pietro")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - **The interface fits an array it was not written for.** No request changed, and none was added. That was the point of the step *A bridge to Arraymancer*, planned for phase 5.
 - **A backend can start small.** `fromCpu(request(onCpu(a)))` is a right answer to any request. The loops worth having come after, one at a time.
@@ -225,7 +225,7 @@ nbText: """
 
 - [Arraymancer](https://github.com/mratsim/Arraymancer), version 0.7.33 at commit `544515d`: `laser/strided_iteration/foreach.nim`, `laser/tensor/`, `laser/primitives/matrix_multiplication/`, `nim.cfg`.
 - [nimblas](https://github.com/SciNim/nimblas) and [nimlapack](https://github.com/SciNim/nimlapack), which it imports.
-- [Is nimarray as fast as NumPy?](../as-fast-as-numpy/), for the benchmark; [An open set of backends](../an-open-set-of-backends/), for how a program adds one.
+- [Is narry as fast as NumPy?](../as-fast-as-numpy/), for the benchmark; [An open set of backends](../an-open-set-of-backends/), for how a program adds one.
 """
 
 nbSave

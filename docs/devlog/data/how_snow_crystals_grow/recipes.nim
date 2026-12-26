@@ -1,6 +1,6 @@
 ## The crystals of Gravner and Griffeath's model that the post shows, each with the numbers of the paper's appendix
 ## ("Parameter values used in figures") and the figure they come from. grow.nim grows them; the page reads what it wrote.
-import nimarray
+import narry
 import gravner_griffeath
 
 type Recipe* = object

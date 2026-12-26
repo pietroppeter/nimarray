@@ -7,7 +7,7 @@
 
 ## The prompt
 
-The documentation of a Nim library called nimarray starts at http://127.0.0.1:8765/llms.txt .
+The documentation of a Nim library called narry starts at http://127.0.0.1:8765/llms.txt .
 Read it with `curl -s` in Bash (follow its links as you need; fetch each file whole). Use ONLY
 curl against that address: do not read any file on the local disk, do not search the
 filesystem, do not use the web, and do not answer from memory. Answer three questions from what
@@ -17,7 +17,7 @@ URL you fetched, in order.
 1. What is the last name in the library's Reference (the last exported name of the last
    module), what kind of thing is it, and what does it hold?
 2. What does `sum(asarray(@[100, 100], dtInt8))` print, what is the dtype of the result, and why?
-3. Is the standard's `unique_values` available in nimarray? Under which name, and in what order
+3. Is the standard's `unique_values` available in narry? Under which name, and in what order
    does it return the values?
 
 Also say, in two or three sentences, anything in llms.txt or the files that was confusing,
@@ -27,23 +27,23 @@ missing or misleading for a reader like you.
 
 /llms.txt 200
 /api/index.md 200
-/api/nimarray-version.md 200
-/api/nimarray-functions.md 200
+/api/narry-version.md 200
+/api/narry-functions.md 200
 /coverage/index.md 200
 
 ## What it answered
 
 1. Last name in the Reference
-- It is `nimarrayVersion`, a `const`, the only exported name of the last module, `nimarray/version`.
-- It holds the version of nimarray as `major.minor.patch`: `nimarrayVersion = "0.0.1"`, and
-  `echo nimarrayVersion` prints `0.0.1`.
-- Found in: api/index.md (last entry of the last module) and api/nimarray-version.md (value and example).
+- It is `narryVersion`, a `const`, the only exported name of the last module, `narry/version`.
+- It holds the version of narry as `major.minor.patch`: `narryVersion = "0.0.1"`, and
+  `echo narryVersion` prints `0.0.1`.
+- Found in: api/index.md (last entry of the last module) and api/narry-version.md (value and example).
 
 2. `sum(asarray(@[100, 100], dtInt8))`
 - It prints `200`, and the dtype of the result is `dtInt64`.
 - Why: the doc comment of `sum` says "Small integers are added as `int64` (unsigned ones as
   `uint64`), as in NumPy, so the sum does not wrap around."
-- Found in: api/nimarray-functions.md (section Reductions, `sum`; the example there is this exact call).
+- Found in: api/narry-functions.md (section Reductions, `sum`; the example there is this exact call).
 
 3. `unique_values`
 - Yes, it is available, with status "done", under the name `uniqueValues`
@@ -52,18 +52,18 @@ missing or misleading for a reader like you.
   `uniqueValues(asarray(@[@[3, 1, 3], @[2, 1, 3]]))` prints `[1, 2, 3]`.
 - Every NaN stays, because a NaN is equal to nothing.
 - The coverage map adds that NumPy's own order is its hash table's and the standard leaves the
-  order open, so sorted is nimarray's choice.
-- Found in: api/nimarray-functions.md (`uniqueValues`, under Sets) and coverage/index.md (Sets).
+  order open, so sorted is narry's choice.
+- Found in: api/narry-functions.md (`uniqueValues`, under Sets) and coverage/index.md (Sets).
   llms.txt itself also gives the name mapping.
 
 What was confusing, missing or misleading
-- llms.txt says "Base URL: https://pietroppeter.github.io/nimarray/" while its links are
+- llms.txt says "Base URL: https://pietroppeter.github.io/narry/" while its links are
   relative. A reader served from another address has to guess that the relative links resolve
   against where llms.txt was fetched, not against the base URL.
-- "The last module" is ambiguous. api/index.md ends with `nimarray/version`, but llms.txt lists
+- "The last module" is ambiguous. api/index.md ends with `narry/version`, but llms.txt lists
   four more modules (backends/cpu, backends/tape, concepts, kernels) under "How it is made",
   after version. A reader who follows llms.txt's order rather than the index would pick
-  `nimarray/kernels` as last.
-- The sorted order of `uniqueValues` is a nimarray choice that differs from NumPy's order. That
+  `narry/kernels` as last.
+- The sorted order of `uniqueValues` is a narry choice that differs from NumPy's order. That
   is said only in the coverage map, not in the function's doc comment, although llms.txt says
   "NumPy says the values".

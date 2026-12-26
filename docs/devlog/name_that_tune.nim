@@ -3,8 +3,8 @@
 import std/[strutils, strformat, json, math]
 import nimib
 import ../blocks
-import nimarray
-import nimarray/draw
+import narry
+import narry/draw
 import data/name_that_tune/[tunes, shazam, telephone, pictures, boards, check]
 from data/a_sound_as_a_picture/picture import picture
 
@@ -47,7 +47,7 @@ let lib = libraryOf(sky)
 
 nbText: &"""
 A telephone hears four seconds of a song in a noisy room, and says its name. Shazam was doing it by 2003, when its Avery Wang wrote seven pages on how. This post
-rebuilds it in about ninety lines of nimarray, and lets you try to fool it.
+rebuilds it in about ninety lines of narry, and lets you try to fool it.
 
 - **It keeps almost nothing of the sound**: only the strongest points of its picture, like the stars on a map of the sky. Noise adds false stars and hides some true ones, and enough are left.
 - **It asks for pairs of stars, and lets them vote.** A song wins when many pairs agree on *where in the song* we are.
@@ -344,7 +344,7 @@ nbText: &"""
 {targets}
 The study was run once, on Nim 2 in C, and its numbers are in `study.json`. The boards were pressed in a Chromium of the size of a phone. The melodies were typed from memory, not copied from a score.
 
-## What this taught nimarray
+## What this taught narry
 
 Nothing changes in `src/`.
 

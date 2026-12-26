@@ -1,5 +1,5 @@
 # Builds a Nim program for a Cortex-M7, the processor of a Playdate, with gcc-arm-none-eabi and Nim 2.4.
-#   build.sh SRC PROGRAM OUT [options of nim]     SRC is nimarray's src folder
+#   build.sh SRC PROGRAM OUT [options of nim]     SRC is narry's src folder
 # Alone, the program is only measured. With BOARD=board.ld it is built for QEMU's board mps2-an500 and can run:
 #   qemu-system-arm -M mps2-an500 -nographic -monitor none -serial none -semihosting-config enable=on,target=native -icount shift=0 -kernel OUT
 here="$(cd "$(dirname "$0")" && pwd)"; src="$1"; program="$2"; out="$3"; shift 3

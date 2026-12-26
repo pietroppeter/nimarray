@@ -2,9 +2,9 @@
 ## the same text on Nim, on Nimony and on JavaScript. NumPy's values for the first three are the
 ## referee's (tests/test_referee.nim); here is what NumPy has no answer for, and the text.
 import std/assertions
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 proc casts() {.canFail.} =
   # a float loses its fraction; out of the range it becomes the nearest end, a NaN 0 (decision 0047)

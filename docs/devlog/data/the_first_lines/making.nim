@@ -1,7 +1,7 @@
 ## What the first lines of a program cost, before and after: compile it with the `src` of each. The lists
 ## are seqs here, because the old library took nothing else. Nanoseconds a call, the quickest of nine rounds.
 ##     nim r -d:release --path:src making.nim
-import nimarray
+import narry
 import std/[monotimes, times, strutils]
 var kept = 0
 template ns(what: string; reps: int; body: untyped) =

@@ -4,9 +4,9 @@
 ## Run it with `nim r`, `nim js -d:nodejs -r` and `sh tools/nimonytest.sh <this file>`.
 when defined(nimony):
   import std/syncio
-import nimarray
+import narry
 
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type
   IndexKind = enum ikOne, ikRange

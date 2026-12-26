@@ -451,10 +451,10 @@ would add nothing. The moment to reach for an array is when one of these appears
 - parts of the data handed around, and copies that start to cost;
 - numbers that must go to, or come from, code that is not yours.
 
-## What this taught nimarray
+## What this taught narry
 
-1. **Speed over a seq is not nimarray's reason to exist, and its pages should not say it is.**
-   In Nim, a seq of seqs summed row by row is as fast as one block. What nimarray gives is a
+1. **Speed over a seq is not narry's reason to exist, and its pages should not say it is.**
+   In Nim, a seq of seqs summed row by row is as fast as one block. What narry gives is a
    shape, whole-array operations, views and a common currency. The step `explainer` on the
    [roadmap](../../roadmap/) now says that the explainer leads with these four.
 2. **Coming in from a seq has to be one call, and it has to refuse a ragged one.** A Nim
@@ -477,7 +477,7 @@ Two side quests this one proposes, added to the list as planned:
   new array before the next one starts. Measure it against the one loop, and see what
   recording the operations would save.
 - **What an array cannot hold**: rows of different lengths, text, a value that is missing.
-  How Awkward Array, Arrow and masked arrays answered, and what nimarray says to someone who
+  How Awkward Array, Arrow and masked arrays answered, and what narry says to someone who
   arrives with such data.
 
 The quest [Are smaller strides faster?](../../side-quests/) already on the list now has a
@@ -508,7 +508,7 @@ first number to start from: the column walk above.
 - Wikipedia, [Fortran](https://en.wikipedia.org/wiki/Fortran#Fortran_90), for what Fortran 90
   added; the standard itself was not read.
 - Not read: Jim Hugunin's paper of 1995 on Numeric, the first array for Python.
-- The code of this post: [`docs/devlog/data/why_arrays/`](https://github.com/pietroppeter/nimarray/tree/main/docs/devlog/data/why_arrays).
+- The code of this post: [`docs/devlog/data/why_arrays/`](https://github.com/pietroppeter/narry/tree/main/docs/devlog/data/why_arrays).
 """
 
 nbAppScript "data/why_arrays/app.nim"

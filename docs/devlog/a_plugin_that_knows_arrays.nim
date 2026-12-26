@@ -134,7 +134,7 @@ nbText: """
 It looks at both operands. If one of them is itself an operation, that one is written over. It never touches `a`, `keep(a)` or
 a variable, because it cannot know who else holds them.
 
-We tried it on a toy vector, next to the same vector with ordinary operators, and one that does what nimarray does since
+We tried it on a toy vector, next to the same vector with ordinary operators, and one that does what narry does since
 that step: it takes its operands over (`sink`), and counts their owners when the program runs.
 """
 
@@ -142,7 +142,7 @@ block:
   let plain = toy("plain")
   let handed = toy("handed")
   let shared = toy("shared")
-  var table = "| vectors made | ordinary | with the plugin | as nimarray does |\n|---|---:|---:|---:|\n"
+  var table = "| vectors made | ordinary | with the plugin | as narry does |\n|---|---:|---:|---:|\n"
   for i, row in plain:
     if row.len < 3: continue           # a line that shows an answer, and counts nothing
     doAssert row[0] == handed[i][0] and row[2] == handed[i][2] and row[2] == shared[i][2]
@@ -224,7 +224,7 @@ The same plugin can be put to work in two ways. We built both.
 nbText: &"""
 | | a module asks for it | on for every program |
 |---|---|---|
-| what you write | `import nimarray/oneloop`, then `oneLoop()` on a line of its own | nothing |
+| what you write | `import narry/oneloop`, then `oneLoop()` on a line of its own | nothing |
 | what changes | the formulas of that module | every formula of every program |
 | the answers | the same bits | the same bits |
 | what does not fit | runs as it is written | runs as it is written |
@@ -234,7 +234,7 @@ nbText: &"""
 A program that asks looks like this. The formula does not change:
 
 ```nim
-import nimarray, nimarray/oneloop
+import narry, narry/oneloop
 oneLoop()
 
 proc sigmoid(z: Array): Array = 1 / (1 + exp(-z))
@@ -281,7 +281,7 @@ nbSvg(barChart(@[
   Bar(name: "twelve operations: one loop", value: chainLoop, colour: 2),
   Bar(name: "twelve operations: NumPy", value: chainNumpy, colour: 1)],
   "nanoseconds an item, a million float64, Nimony",
-  "Bar chart: nimarray today, the plugin's one loop, and NumPy, for two and for twelve operations"),
+  "Bar chart: narry today, the plugin's one loop, and NumPy, for two and for twelve operations"),
   "**A million floats: shorter bars are faster.** With one loop, twelve operations cost about as much as two: most of the time goes in moving numbers to and from memory, and that happens once.")
 
 block:
@@ -334,14 +334,14 @@ We would wait for a program that needs them.
 - **The plugin changes no bit.** Every formula gives the same bits with it and without it. So do the expressions of
   `edges.nim`, {edgesJoined} that ran as one loop and {edgesNot} that could not: views, transposed arrays, broadcasting, integers, two dtypes, empty arrays, infinities and NaN, the
   recording backend, an array assigned over its own name, a call that changes an array halfway, and a failure, with its message.
-- **The library's own tests pass** with the plugin on for every program ({suite.split(": ")[1]}), also with a backend from outside. With `-d:nimarrayStop`, which makes a failure
+- **The library's own tests pass** with the plugin on for every program ({suite.split(": ")[1]}), also with a backend from outside. With `-d:narryStop`, which makes a failure
   stop the program, one test file meets the first of the two faults above; the others pass.
 - **One thing does change.** If two parts of an expression would fail, the message can be about the other one: the loop takes its arrays before it computes.
 - Not tried: `float32`, programs with threads, a newer Nimony than ours.
 - The counts and times come from `measure.sh`; the page only reads them. {measured["about"].getStr}
   Machine: {measured["machine"].getStr}.
 
-## What this taught nimarray
+## What this taught narry
 
 """ & """
 What is measured here is a prototype, in the post's folder. The library's own `oneLoop()` came from it.

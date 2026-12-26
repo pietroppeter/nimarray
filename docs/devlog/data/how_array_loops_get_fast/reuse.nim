@@ -10,7 +10,7 @@ type
   Buffer = ref object
     items: seq[float]
   Shared* = ref object
-    ## An array that shares, as nimarray's `Array` does: `b = a` is the same array, and a
+    ## An array that shares, as narry's `Array` does: `b = a` is the same array, and a
     ## view is another one on the same buffer.
     buffer: Buffer
     len: int

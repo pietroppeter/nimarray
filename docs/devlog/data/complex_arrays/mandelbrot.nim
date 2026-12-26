@@ -1,7 +1,7 @@
 ## The Mandelbrot set with a complex array: `turns` of the post *A Mandelbrot set, broadcast*, which
 ## had to carry a real array for each part, written again with one array. Beside it `living`, which
 ## computes only the points that have not left, with a mask between the brackets.
-import nimarray
+import narry
 
 proc plane*(rows, columns: int): Array {.raises: ArrayError.} =
   ## The points of the picture: the real part grows along a row, the imaginary part up a column.

@@ -3,7 +3,7 @@
 # writes what reuse_check.nim prints to reuse_check.txt and reuse_check_nimony.txt. The programs: one_loop.nim (one
 # operation, by hand) on C with -d:release and -d:danger, by Nimony and in a headless
 # Chromium; chains.nim (2, 4 and 12 operations) on C and in Chromium; browser_rows.js with
-# kernels.c in WebAssembly; library.nim on nimarray at the commit below and on the same with
+# kernels.c in WebAssembly; library.nim on narry at the commit below and on the same with
 # prototype.diff; numpy_ops.py on NumPy, with all its vector instructions and with its
 # baseline. About two minutes. Run by hand on a quiet machine, with clang and lld installed:
 # the page reads the file and times nothing.

@@ -1,4 +1,4 @@
-"""How far the transforms are from the exact ones: NumPy's, and nimarray's in C and on JavaScript. Writes accuracy.json.
+"""How far the transforms are from the exact ones: NumPy's, and narry's in C and on JavaScript. Writes accuracy.json.
 
     uv run --no-project --with numpy==2.5.5 python docs/devlog/data/fourier_transforms/accuracy.py
 

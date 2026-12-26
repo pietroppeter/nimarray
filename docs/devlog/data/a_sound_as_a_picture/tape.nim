@@ -2,7 +2,7 @@
 ## Every turn of `fourier` uses its array four times, and the tape copies what it has recorded
 ## at each use. targets.sh writes what this prints to tape.txt.
 import std/monotimes
-import nimarray
+import narry
 import sound
 
 var n = 2

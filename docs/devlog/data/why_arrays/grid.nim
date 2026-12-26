@@ -1,6 +1,6 @@
 ## Three days of temperatures, four readings a day, twice: as a sequence of sequences and as
 ## one block with a shape. The toy of the post *Why arrays?*, small enough to read whole. It
-## is not the library: nimarray's array is built in the steps of the roadmap.
+## is not the library: narry's array is built in the steps of the roadmap.
 import std/assertions
 
 # ---- a sequence of sequences

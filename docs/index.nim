@@ -1,8 +1,8 @@
-## The home page, docs/index.html: what nimarray is, where it stands, and where to go.
+## The home page, docs/index.html: what narry is, where it stands, and where to go.
 import std/[json, os, strformat]
 import nimib
 import blocks, site
-import nimarray
+import narry
 
 let phases = loadRoadmap()
 let posts = devlogPosts()
@@ -13,11 +13,11 @@ for f in parseFile(docsDir / "data" / "coverage.json")["functions"]:
 
 nbInit
 nb.doc.filename = docsDir / "index.html"
-nb.usePage(title = "nimarray", cadence = "kept up to date",
-           description = "nimarray: an array for Nim and Nimony, with the functions of the Array API standard and a reference implementation.")
+nb.usePage(title = "narry", cadence = "kept up to date",
+           description = "narry: an array for Nim and Nimony, with the functions of the Array API standard and a reference implementation.")
 
-nbTitle "An array for scientific Nim", "❄️ nimarray: one array interface and a reference implementation, for two compilers", """
-nimarray is an array library for [Nim](https://nim-lang.org): an interface that many backends
+nbTitle "An array for scientific Nim", "❄️ narry: one array interface and a reference implementation, for two compilers", """
+narry is an array library for [Nim](https://nim-lang.org): an interface that many backends
 can satisfy, and a reference implementation that runs on a CPU. One source compiles on Nim 2.4
 and on [Nimony](https://github.com/nim-lang/nimony), the new Nim compiler. It is the first step
 of an experiment: how much of SciPy and scikit-learn can be written in Nim.
@@ -26,10 +26,10 @@ of an experiment: how much of SciPy and scikit-learn can be written in Nim.
 nbText: &"""
 ## Where it stands
 
-Version {nimarrayVersion} is the first to install:
+Version {narryVersion} is the first to install:
 
 ```sh
-nimble install nimarray
+nimble install narry
 ```
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers
@@ -46,8 +46,8 @@ The [roadmap](roadmap/) says what each step does and when it is done.
 
 ## What it is measured against
 
-nimarray follows {pin.link}. The standard says which functions an array library has, and NumPy
-says which values they return: when nimarray and NumPy disagree, nimarray is wrong. Every test
+narry follows {pin.link}. The standard says which functions an array library has, and NumPy
+says which values they return: when narry and NumPy disagree, narry is wrong. Every test
 runs on both compilers. Whole programs written with it, such as a regression, are measured against
 scikit-learn {pin.scikitLearn} and SciPy {pin.scipy}.
 

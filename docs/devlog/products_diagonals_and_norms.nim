@@ -3,11 +3,11 @@
 import std/[os, strutils, strformat]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/linalg.nim", "The new module, whole, as it is today (the post quotes it as it was on 25 December 2026).")
+nb.builtWith("src/narry/linalg.nim", "The new module, whole, as it is today (the post quotes it as it was on 25 December 2026).")
 nb.builtWith("tools/reference.py", "Asks NumPy for the reference values: `build_products` and `linalg` are this step's part.")
 nb.builtWith("tools/chains.py", "Asks NumPy for the strides of chains of views: `diag0` and `diag1` are this step's part.")
 nb.builtWith("tests/test_linalg.nim", "The tests of this step beside the referee.")
@@ -176,7 +176,7 @@ nbFold "The " & $throughFlat & " lines of scikit-learn that write a diagonal as 
 
 nbNote("""
 **Should writing to `diagonal(A)` change `A` itself?** The options were *Yes, write through* (recommended: every
-other view here can be written, and nimarray has no older programs to protect) and *No, read-only as in NumPy*.
+other view here can be written, and narry has no older programs to protect) and *No, read-only as in NumPy*.
 
 **Pietro's answer**, 25 December 2026: *Yes, write through*. It is
 [decision 0095](../../decisions/#0095-a-diagonal-is-a-view-and-is-written-through), and it is carried out in this step:
@@ -271,7 +271,7 @@ nbText: """
 Two things about it are NumPy's, on purpose.
 
 **The order of the additions.** With several axes NumPy moves them to the front, in the order given, reads them
-as one row, and adds along it. The order of a sum of floats is in its last bits, so nimarray does the same,
+as one row, and adds along it. The order of a sum of floats is in its last bits, so narry does the same,
 with a permutation and a reshape:
 
 ```nim
@@ -279,7 +279,7 @@ result = normAlong(reshape(permuteDims(inFloats(x), order), target), 0, ord)
 ```
 
 **The squares overflow.** The length of a vector whose numbers are near the largest float is itself a float, but
-the squares on the way are not. NumPy answers infinity, and so does nimarray, where a careful routine would scale
+the squares on the way are not. NumPy answers infinity, and so does narry, where a careful routine would scale
 first. It is the price of the same bits everywhere, and the right answer is one line away:
 """
 
@@ -305,18 +305,18 @@ The order is a number or a word, as two forms of the function, so `ord = 1`, `or
 - `tests/test_linalg.nim` writes through diagonals, and checks identities on tables larger than the stored cases:
   the trace of `A ∙ B` is the trace of `B ∙ A`, the fifth power is five products, a cross product is at right
   angles to both.
-- **Not timed yet.** The benchmark has cases for the seven, in nimarray and in NumPy, and they give the same
+- **Not timed yet.** The benchmark has cases for the seven, in narry and in NumPy, and they give the same
   answers. Their times come with its next run: half an hour on a quiet machine, which this step did not take.
 - **Not there:** the three norms that need singular values, and negative powers. Both say so when asked.
 
-## What this changes for nimarray
+## What this changes for narry
 
 - The backends answer one more request, `diagonal`, in the group of the views. The C interface has it too
-  (`nimarray_diagonal`), with no new number: a new function breaks nothing.
+  (`narry_diagonal`), with no new number: a new function breaks nothing.
 - The sums and products of the linalg extension have a module of their own, `linalg.nim`. The decompositions get
   another, and add the three missing norms to `matrixNorm` when the singular values are there.
-- scikit-learn's own tests, run through nimarray, stopped at `diagonal` 27 times, at `trace` 13 and at `outer` 6
-  (the post [nimarray for Python](../nimarray-for-python/)). Those names are there now.
+- scikit-learn's own tests, run through narry, stopped at `diagonal` 27 times, at `trace` 13 and at `outer` 6
+  (the post [narry for Python](../nimarray-for-python/)). Those names are there now.
 - A program that comes from NumPy and wrote `np.fill_diagonal(A, 0)` writes `diagonal(A)[_] = 0`. The user guide
   and `llms.txt` say so.
 

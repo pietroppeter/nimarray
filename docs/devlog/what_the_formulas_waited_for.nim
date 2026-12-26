@@ -3,16 +3,16 @@
 import std/[strutils, strformat, sequtils]
 import nimib
 import ../blocks
-import nimarray, nimarray/draw
+import narry, narry/draw
 
 nbInit
 nb.usePost()
-nb.builtWith("src/nimarray/functions.nim", "The functions of the standard, whole, as they are today.")
-nb.builtWith("src/nimarray/brackets.nim", "What the brackets mean, as it is today.")
-nb.builtWith("src/nimarray/compat/syntax.nim", "The macro that reads an index before its type is known, on Nim 2.")
-nb.builtWith("src/nimarray/compat/plugins/index.nim", "The same on Nimony, as a plugin.")
+nb.builtWith("src/narry/functions.nim", "The functions of the standard, whole, as they are today.")
+nb.builtWith("src/narry/brackets.nim", "What the brackets mean, as it is today.")
+nb.builtWith("src/narry/compat/syntax.nim", "The macro that reads an index before its type is known, on Nim 2.")
+nb.builtWith("src/narry/compat/plugins/index.nim", "The same on Nimony, as a plugin.")
 nb.builtWith("tools/orders.py", "Asks NumPy in which order 500 answers lie in memory, and writes reference/orders.nim.")
-nb.builtWith("tests/test_orders.nim", "Compares nimarray's answers with those, on the three targets.")
+nb.builtWith("tests/test_orders.nim", "Compares narry's answers with those, on the three targets.")
 
 # the timings, as timings.nim and timings.py printed them (timings.txt)
 let timings = readFile(docsDir / "devlog" / "data" / "what_the_formulas_waited_for" / "timings.txt")
@@ -28,14 +28,14 @@ proc number(name, line, before: string): string =
   for l in part(name):
     if l.startsWith(line): return l.split(before & " ")[1].split({',', ' '})[0]
   raiseAssert "no line " & line & " in " & name
-const (was, now, theirs) = ("nimarray, before", "nimarray, after", "NumPy")
+const (was, now, theirs) = ("narry, before", "narry, after", "NumPy")
 let handLoop = number(now, "argmax 100000x10", "by hand")
 let argmaxOurs = number(now, "argmax 100000x10", ": argmax")
 let argmaxTheirs = number(theirs, "argmax 100000x10", ": argmax")
 
 nbText: &"""
 [How array formulas are written](../how-array-formulas-are-written/) typed 34 real formulas from
-scikit-learn, SciPy and textbooks with nimarray, and kept a list of what got in the way. This
+scikit-learn, SciPy and textbooks with narry, and kept a list of what got in the way. This
 step takes the small things off that list.
 
 ## The findings, first
@@ -47,10 +47,10 @@ step takes the small things off that list.
 - **`a[1 .. _]` is NumPy's `a[1:]`.** An `_` at either end of a range leaves it open, as in
   Arraymancer.
 - **`var` cannot be called `var`.** It is a word of Nim's. It is `variance` here, the first name
-  of the standard that nimarray changes ([decision 0045](../../decisions/)).
+  of the standard that narry changes ([decision 0045](../../decisions/)).
 - **The variance found something the sums had not.** On a transposed array its last bits were
   not NumPy's. The formula was right: NumPy's intermediate arrays lie in memory in the order of
-  their arguments, and nimarray's always lay in rows. Now they do as NumPy's, and as a gift
+  their arguments, and narry's always lay in rows. Now they do as NumPy's, and as a gift
   adding two transposed arrays of 1024 by 1024 went from {number(was, "add side 1024", "a.T + a.T")} to
   {number(now, "add side 1024", "a.T + a.T")} ns an item.
 - **`argmax` is right and slow.** Written from the requests a backend already answers, it takes
@@ -77,7 +77,7 @@ Libraries disagree on which one is the default, without a word in the answer:
 
 | | divides by | the other one |
 |---|---|---|
-| NumPy, the standard, nimarray | `n` | `correction = 1` (NumPy also says `ddof=1`) |
+| NumPy, the standard, narry | `n` | `correction = 1` (NumPy also says `ddof=1`) |
 | Arraymancer | `n - 1` | none |
 | Nim's `std/stats` | `n` | `varianceS`, for a sample |
 
@@ -125,7 +125,7 @@ nbCode:
 
 nbText: """
 The second row has two equal largest numbers: NumPy answers with the first, and so must
-nimarray.
+narry.
 
 A backend has no request for this. The rule of
 [The first thirty functions](../the-first-thirty-functions/) is to try the requests there are
@@ -192,7 +192,7 @@ if i.firstOpen: first = (if i.step > 0: 0 else: n - 1)
 if i.lastOpen: last = (if i.step > 0: n - 1 else: 0)
 ```
 
-The moving average is the formula that gains most. In NumPy, then in nimarray before and after:
+The moving average is the formula that gains most. In NumPy, then in narry before and after:
 
 ```python
 c[n:] = c[n:] - c[:-n]
@@ -209,9 +209,9 @@ The cases for `variance` include views, and the first version failed on one kind
 axes, transposed. 40 numbers of the variances and 13 of the standard deviations were one or two
 units off in their last place. The difference has nothing to do with statistics.
 
-Adding floats in another order changes the last bits, and nimarray already adds in NumPy's
+Adding floats in another order changes the last bits, and narry already adds in NumPy's
 order, which follows the memory. But a variance sums `d * d`, a new array. In which order does a
-*new* array lie in memory? nimarray wrote every answer in rows. NumPy keeps the order its
+*new* array lie in memory? narry wrote every answer in rows. NumPy keeps the order its
 arguments have:
 """
 
@@ -285,7 +285,7 @@ Not checked: how long an operation on two small arrays takes now that it looks a
 """, nkDone, "What was checked")
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Four functions of the standard are done: `var` (as `variance`), `std`, `argmax`, `argmin`.
 - `standardize`, `predict-class` and `nearest-centre` are written without a detour for what was

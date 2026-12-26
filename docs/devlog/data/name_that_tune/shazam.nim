@@ -1,7 +1,7 @@
 ## Names a song from a few seconds of it, the way Avery Wang described for Shazam in 2003, in whole arrays: the strengths of a sound, its
-## stars, the pairs of stars, a library of pairs in order, and the vote. It is nimarray used as any program would use it.
+## stars, the pairs of stars, a library of pairs in order, and the vote. It is narry used as any program would use it.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 
 const
   piece* = 1024                  ## samples in one column of the picture: 128 ms

@@ -207,7 +207,7 @@ class Cases:
         self.by_function.setdefault("result_type_many", []).extend(lines)
 
 
-# Every dtype of the standard, and the pairs nimarray refuses where NumPy answers float64
+# Every dtype of the standard, and the pairs narry refuses where NumPy answers float64
 # (decision 0012): uint64 with a signed integer. Those pairs have no case; the tests expect
 # the refusal.
 DTYPES = ["bool", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
@@ -420,7 +420,7 @@ def build_casting(c: Cases):
                            np.int64(info.bits) if field == "bits" else np.dtype(dt).type(getattr(info, field)))
 
     # three dtypes together: their order does not matter to NumPy, checked here, so each three has
-    # one case. The ones nimarray refuses (a uint64 with a signed integer and no float beside
+    # one case. The ones narry refuses (a uint64 with a signed integer and no float beside
     # them; decision 0012) have none
     for three in itertools.combinations_with_replacement(DTYPES, 3):
         assert len({np.result_type(*order) for order in itertools.permutations(three)}) == 1
@@ -507,7 +507,7 @@ def special_values(dtype: str) -> np.ndarray:
 
 
 def build_thirty(c: Cases):
-    # ---- creation. `empty` promises a dtype and a shape and no values: nimarray's are zeros,
+    # ---- creation. `empty` promises a dtype and a shape and no values: narry's are zeros,
     # and the case holds zeros, so only the dtype and the shape are NumPy's.
     for dt in REAL:
         for shape in [(0,), (3,), (2, 3), (), (2, 0, 2)]:
@@ -771,7 +771,7 @@ def build_thirty(c: Cases):
         c.add("count_nonzero", f"{dt}/3x4-axis0", {"x": m, "=axis": 0})
         c.add("count_nonzero", f"{dt}/2x3x4-axis1-keepdims", {"x": cube, "=axis": 1, "=keepdims": True})
         # the standard does not say in which order the values come, and NumPy's order is the
-        # one of its hash table: the case holds them sorted, as nimarray answers
+        # one of its hash table: the case holds them sorted, as narry answers
         many = mixed_values(f"unique/{dt}", dt, 60)
         for label, a in [("special", x), ("3x4", m), ("empty", x[:0]), ("one", x[:1]), ("many", many),
                          ("many-of-few", many[rng(f"unique/{dt}/i").randint(0, 5, size=40)])]:
@@ -827,7 +827,7 @@ def build_thirty(c: Cases):
 # ---------------------------------------------------------------------------------------------
 # operators and brackets (the step Operators and brackets)
 
-# What goes between the brackets, written as nimarray writes it (decisions 0026 and 0027): a
+# What goes between the brackets, written as narry writes it (decisions 0026 and 0027): a
 # whole number, `^1` from the end, a range that includes its end, `_` for a whole axis, a step
 # after a bar, `new` for a new axis. One line per shape of the array it is tried on.
 INDICES = {
@@ -845,7 +845,7 @@ INDICES = {
 
 
 def nim_index(spec: str, shape: tuple[int, ...], a=None, b=None) -> tuple:
-    """The index NumPy takes for what nimarray writes: every number counted from the start and
+    """The index NumPy takes for what narry writes: every number counted from the start and
     inside the axis, so that NumPy's own rules for negative numbers and clipping play no part.
     `a` and `b` between the brackets are arrays, `rest` is the ellipsis."""
     covers = lambda k: k.ndim if k.dtype == bool else 1
@@ -891,7 +891,7 @@ def nim_index(spec: str, shape: tuple[int, ...], a=None, b=None) -> tuple:
 def array_indices(shape: tuple[int, ...]):
     """The indices of the step An array between the brackets, for an array of the shape: what is
     written between the brackets, and the arrays `a` and `b` in it. Where NumPy puts the new axis
-    first (an array apart from another index), nimarray refuses, and there is no case."""
+    first (an array apart from another index), narry refuses, and there is no case."""
     mask = lambda label, s: (int_randoms(f"mask/{shape}/{label}", "int8", 64)[:int(np.prod(s))] % 2 == 0).reshape(s)
     at = lambda *v: np.array(v, dtype="int64")
     if shape == ():
@@ -1935,7 +1935,7 @@ def module_text(function: str, lines: list[str]) -> str:
         f"## NumPy's values for `{function}`: written by tools/reference.py, do not edit.",
         "## The text is read by tools/referee.nim; the page The referee explains the format.",
         f"const {nim_name(function)}Cases* = \"\"\"",
-        f"nimarray-reference {FORMAT}",
+        f"narry-reference {FORMAT}",
         f"numpy {np.__version__}",
         f"function {function}",
     ]

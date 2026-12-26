@@ -1,4 +1,4 @@
-## Three functions of `scipy.linalg` that the standard does not have and scikit-learn calls, written with nimarray: a system whose table is a
+## Three functions of `scipy.linalg` that the standard does not have and scikit-learn calls, written with narry: a system whose table is a
 ## triangle (`solveTriangular`), a system from its Cholesky factor (`choSolve`, with `choFactor`), and the answer that misses
 ## the least when a system has none (`lstsq`). Names and answers are SciPy's, in camelCase (tests/test_scipy_linalg.nim).
 ##
@@ -6,7 +6,7 @@
 ## let L = cholesky(K)                          # once
 ## let weights = choSolve((L, true), y)         # as often as there are right sides
 ## ```
-import nimarray except solveTriangular, choSolve       # the library has them now; these are the plain versions they are tested against
+import narry except solveTriangular, choSolve       # the library has them now; these are the plain versions they are tested against
 
 proc checkTable(a: Array; name: string) {.raises: ArrayError.} =
   if ndim(a) != 2: fail(name & ": the table has " & $ndim(a) & " axes, and must have two")

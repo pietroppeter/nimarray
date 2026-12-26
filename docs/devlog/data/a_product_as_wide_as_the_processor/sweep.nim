@@ -2,7 +2,7 @@
 ## nanoseconds a multiplication, the best of nine rounds.
 ##   sweep [float32] 12x500x500 400x400x400T ...     T: the left table lies on its side in memory
 ## prints a line for each: dtype | n | k | m | how the left lies | plain | four | eight
-import nimarray, nimarray/backends/cpu/product, std/[times, monotimes, os, strutils]
+import narry, narry/backends/cpu/product, std/[times, monotimes, os, strutils]
 
 proc run(n, k, m: int; side: bool; dt: DType) =
   let rng = randomState(7)

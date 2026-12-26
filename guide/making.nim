@@ -1,5 +1,5 @@
 ## The guide's examples on making an array, and on getting Nim's own values back.
-import nimarray
+import narry
 
 # ---- from-seq
 echo asarray([1, 2, 3])

@@ -3,13 +3,13 @@
 ## and it is not the bridge the roadmap plans (arraymancer-bridge), where the tensor itself is
 ## Arraymancer's. Built with
 ##
-##   -d:nimarrayBackends=mancer --path:arraymancer_backend --path:<Arraymancer>/src
-import nimarray/[dtypes, values, scalars, ops, shapes, concepts]
-import nimarray/compat/failing
-import nimarray/backends/cpu
+##   -d:narryBackends=mancer --path:arraymancer_backend --path:<Arraymancer>/src
+import narry/[dtypes, values, scalars, ops, shapes, concepts]
+import narry/compat/failing
+import narry/backends/cpu
 import arraymancer/laser/tensor/datatypes
 import arraymancer/laser/primitives/matrix_multiplication/gemm
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 type MancerArray* = object
   ## An array of the CPU backend. Only the matrix product is Arraymancer's.
@@ -104,7 +104,7 @@ proc gemm(a, b: var Values): Values {.canFail.} =
 proc matrixProduct*(a, b: MancerArray): MancerArray {.canFail.} =
   let two = shape(a).len == 2 and shape(b).len == 2 and shape(a)[1] == shape(b)[0]
   if two and isRealFloat(dtype(a)) and size(shape(a)) > 0 and size(shape(b)) > 0:
-    # an array of nimarray's lends no address yet, so the numbers go out and come back, as float64
+    # an array of narry's lends no address yet, so the numbers go out and come back, as float64
     var x = values(a.inner)
     var y = values(b.inner)
     result = emptyMancerArray()

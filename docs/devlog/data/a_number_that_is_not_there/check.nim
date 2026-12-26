@@ -3,7 +3,7 @@
 ## line. targets.sh runs it on Nim, on JavaScript and on Nimony; the post runs it when the
 ## page is built.
 when defined(nimony): import std/syncio
-import nimarray
+import narry
 import masked, expected
 
 proc sure(condition: bool; what: string) {.raises: ArrayError.} =

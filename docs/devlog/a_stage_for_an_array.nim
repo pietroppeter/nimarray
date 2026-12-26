@@ -1,4 +1,4 @@
-## devlog: 23 Dec 2026 A tool.1 | A stage for an array | Where nimarray starts: two compilers checked on every change, the shape borrowed from nimaki, and a look called Abaco.
+## devlog: 23 Dec 2026 A tool.1 | A stage for an array | Where narry starts: two compilers checked on every change, the shape borrowed from nimaki, and a look called Abaco.
 ## kind: tooling
 import std/[strutils, strformat, json, os]
 import nimib
@@ -47,7 +47,7 @@ shows that it is time. It has no repository of its own yet, so the parts were ta
 [nimaki](https://github.com/pietroppeter/nimaki), the newest project that has them all
 ([decision 0005](../../decisions/#0005-the-setup-is-nimaki-s-taken-part-by-part)).
 
-| Part | From nimaki | What changed for nimarray |
+| Part | From nimaki | What changed for narry |
 | --- | --- | --- |
 | `AGENTS.md`, also a page | the rules, nearly as they were | a section on writing for two compilers; no port map |
 | `tools/setup.sh` | Nim nightly, PCRE, `deps.lock` | builds the pinned Nimony; Nim 2.4 instead of 2.2 |
@@ -91,7 +91,7 @@ the day of this post.
 
 Nim has two compilers today. Nim 2 is the one everybody uses. Nimony is a new implementation,
 still changing every day, with its own standard library. Nim 2 is here to stay, and writing for
-both has advantages (Nimony checks generic code more strictly), so nimarray is written for both from the first line
+both has advantages (Nimony checks generic code more strictly), so narry is written for both from the first line
 ([decision 0002](../../decisions/#0002-one-library-for-nim-2-4-and-nimony-generic-over-concepts)).
 
 This is the test that keeps that true. A *concept* says what a type must be able to do: here,
@@ -138,7 +138,7 @@ The roadmap has {steps} steps in {roadmap.len} phases. Each bead is a step:
 nbPipeline roadmap.pipeline("../../roadmap/")
 
 nbText: """
-Phase 0 is this stage, a referee that compares nimarray's values with NumPy's, the explainer
+Phase 0 is this stage, a referee that compares narry's values with NumPy's, the explainer
 that started the idea, an article that iterates on the look, and three pieces of research
 Pietro asked for: the state of arrays and tensors in Nim and the people behind them, the Array
 API standard and its history, and how other languages do arrays. Phase 1 is the first step of the plan Pietro brought from the
@@ -161,7 +161,7 @@ is an element.
 - Paper is boxwood and ink is walnut.
 - Peony pink is the reference: what the standard says and what NumPy does, and the step being
   built now.
-- Indigo is nimarray: Nim, Nimony, links.
+- Indigo is narry: Nim, Nimony, links.
 - Brass warns, and jade says done.
 
 Three beads on a rod mark a heading, a rod with beads is a rule, and a step of the roadmap is a
@@ -193,7 +193,7 @@ block:
     Row(token: "paper", light: light.paper, dark: dark.paper, role: "boxwood: the page"),
     Row(token: "ink", light: light.ink, dark: dark.ink, role: "walnut: text, and the frame of the mark"),
     Row(token: "primary", light: light.primary, dark: dark.primary, role: "peony pink: the reference, and the step being built"),
-    Row(token: "secondary", light: light.secondary, dark: dark.secondary, role: "indigo: nimarray, Nim, links, headings"),
+    Row(token: "secondary", light: light.secondary, dark: dark.secondary, role: "indigo: narry, Nim, links, headings"),
     Row(token: "warning", light: light.warning, dark: dark.warning, role: "brass: something to watch (never text)"),
     Row(token: "success", light: light.success, dark: dark.success, role: "jade: done"),
   ]
@@ -269,7 +269,7 @@ A note is a sheet set apart. Its colour says what it is about. These are all sev
 nbNote "An aside, with no kind: `nkPlain`.", nkPlain, "Plain"
 nbNote "Information, or a page to go to: `nkInfo`.", nkInfo, "Info"
 nbNote "What the Array API standard says, or what NumPy does: `nkReference`, in peony pink.", nkReference, "The reference"
-nbNote "How nimarray does it in Nim and Nimony, and why: `nkNim`, in indigo.", nkNim, "Nim"
+nbNote "How narry does it in Nim and Nimony, and why: `nkNim`, in indigo.", nkNim, "Nim"
 nbNote "What is done, and what was checked: `nkDone`, in jade.", nkDone, "Done"
 nbNote "Something to watch out for: `nkWarning`, in brass.", nkWarning, "Warning"
 nbNote "What is still open, for Pietro or for a later step: `nkQuestion`.", nkQuestion, "Question"
@@ -377,7 +377,7 @@ A rule is a rod with its beads:
 
 nbNote """
 The look was made in one sitting, without Pietro. Is Abaco the right name and the right
-palette, or should nimarray look like something else? The step `look` of the roadmap is an
+palette, or should narry look like something else? The step `look` of the roadmap is an
 article that tries variations side by side, to choose from.
 
 **Pietro's answer**, 23 December 2026, on the palette: the primary colour, then a red lacquer,
@@ -391,7 +391,7 @@ of [The look, iterated](../the-look-iterated/) he chose Tessere, the tiles of a 
 """, nkQuestion, "For Pietro"
 
 nbText: """
-## What this changes for nimarray
+## What this changes for narry
 
 - Every later step has a place: a branch, a post, a row of the roadmap, and tests on two
   compilers.

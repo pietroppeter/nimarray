@@ -1,7 +1,7 @@
 ## The drawing of the post Which piece of SciPy: three bodies on an eight, with a dot at every step the solver
 ## chose. It names no colour of its own, only the tokens of the look.
 import std/strutils
-import nimarray
+import narry
 
 proc n(x: float): string = formatFloat(x, ffDecimal, 1)
 

@@ -1,7 +1,7 @@
 ## scikit-learn's linear regression: written by tools/fits.py, do not edit.
 ## The text is in the referee's format (tools/referee.nim).
 const linearRegressionCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 scipy 1.18.1
 scikit-learn 1.10.0

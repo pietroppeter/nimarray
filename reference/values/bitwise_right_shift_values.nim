@@ -1,7 +1,7 @@
 ## NumPy's values for `bitwise_right_shift`: written by tools/reference.py, do not edit.
 ## The text is read by tools/referee.nim; the page The referee explains the format.
 const bitwiseRightShiftCases* = """
-nimarray-reference 1
+narry-reference 1
 numpy 2.5.5
 function bitwise_right_shift
 case int8/every-distance

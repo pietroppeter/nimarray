@@ -1,9 +1,9 @@
 ## The lines a user types first: a list in plain brackets wherever a list goes, a backend without a
 ## dtype before it, and `like`, which takes both from another array (decision 0094).
-import nimarray
+import narry
 import std/assertions
 when defined(nimony): import std/syncio
-include nimarray/compat/canfail
+include narry/compat/canfail
 
 template says(a: Array; text: string; d: DType; b: Backend = bkCpu) =
   block:

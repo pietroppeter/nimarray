@@ -201,7 +201,7 @@ template nbReview*(tpage = "", ttitle = "", tsource = "", tscript = "", tlibrary
   ## notebook: its source file (named in the export, and the key the comments are kept under in
   ## the browser), its title and its version. `tpage` keeps the key when the file is renamed;
   ## `tscript` is the address of a shared `review.js`: empty, the script is inlined and the page
-  ## stays one file. `tlibrary`, such as `"nimarray 0.1.0"`, adds *Written for nimarray 0.1.0*:
+  ## stays one file. `tlibrary`, such as `"narry 0.1.0"`, adds *Written for narry 0.1.0*:
   ## empty, nothing is shown.
   nb.review(tpage, ttitle, tsource, tscript, library = tlibrary)
 

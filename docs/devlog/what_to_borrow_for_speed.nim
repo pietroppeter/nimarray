@@ -61,7 +61,7 @@ borrowing, and what each way costs. The choice is Pietro's, and his answer is at
 - **What is fast in a fast library is the matrix product.** NumPy carries a LAPACK of its own, for when it finds no other. It has the same methods and a plain product under them, and at 500 columns it takes {liteSlower:.1f} times as long as OpenBLAS for a table's eigenvectors.
 - **Ours was slow for reasons of its own.** The same method, reading memory in another order, takes {ms(eighOf(2, 500))} ms where the plan's trial took {ms(eighOf(0, 500))}. With the processor's wider registers it takes {ms(eighOf(4, 500))}. OpenBLAS takes {ms(blas("openblas", "eigh", 500))}.
 - **In a browser NumPy borrows nothing fast either.** It runs there on that same plain copy.
-- **One door is open already.** A program on our [Arraymancer backend](../arraymancer-as-a-backend/) can ask an installed LAPACK today, with nothing new in nimarray.
+- **One door is open already.** A program on our [Arraymancer backend](../arraymancer-as-a-backend/) can ask an installed LAPACK today, with nothing new in narry.
 
 ## Two old names
 
@@ -263,15 +263,15 @@ Which of these, and for whom? This is a hard decision, costly to take back, so i
 2. *Where do we send someone who wants full speed?* Of "to a backend that uses the library on their machine", "to a backend that carries its own copy" and "nowhere yet", he chose **nowhere yet**: the documentation says that large decompositions are slower, and we look again when someone asks.
 3. *What do we do in a browser?* Of "carry NumPy's plain LAPACK as 90 KB of WebAssembly", "try our own new order in JavaScript first" and "nothing", he chose **nothing**: a browser gets the same plain code.
 
-In the words of the table, that is the first row, *Nothing*, everywhere. So nimarray borrows nothing for speed for now: [decision 0093](../../decisions/#0093-nothing-is-borrowed-for-speed-yet) has the rounds, and the roadmap's steps for the decompositions build them plain, in blocks on our own product.
+In the words of the table, that is the first row, *Nothing*, everywhere. So narry borrows nothing for speed for now: [decision 0093](../../decisions/#0093-nothing-is-borrowed-for-speed-yet) has the rounds, and the roadmap's steps for the decompositions build them plain, in blocks on our own product.
 """, nkQuestion, "For Pietro")
 
 nbText: &"""
-## What this changes for nimarray
+## What this changes for narry
 
 - **`linalg-solve` and `linalg-factor` write their loops on the matrix product**, in blocks. That is where the speed is, whoever makes the product.
 - **`linalg-factor` starts from `wider.nim`**, not from the plan's trial, once it is compared with a textbook. The singular values were not tried.
-- **The step *A matrix product as wide as the processor* matters more than we thought**: every decomposition stands on it. It also has a question to settle first. Pietro said today that our own backends stay minimal, and the record of it leaves a processor's own instructions to other backends (decision 0088, in [pull request 211](https://github.com/pietroppeter/nimarray/pull/211)).
+- **The step *A matrix product as wide as the processor* matters more than we thought**: every decomposition stands on it. It also has a question to settle first. Pietro said today that our own backends stay minimal, and the record of it leaves a processor's own instructions to other backends (decision 0088, in [pull request 211](https://github.com/pietroppeter/narry/pull/211)).
 - **No Fourier library and no `exp` is borrowed.**
 - **Nothing is borrowed for speed for now** (decision 0093): no BLAS, no LAPACK, no copy inside, on C and in a browser. The question comes back when someone asks, or at the step that makes ready-made libraries.
 
