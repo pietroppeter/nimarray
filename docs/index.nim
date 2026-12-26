@@ -26,7 +26,7 @@ of an experiment: how much of SciPy and scikit-learn can be written in Nim.
 nbText: &"""
 ## Where it stands
 
-Version {narryVersion} is the first to install:
+narry was nimarray until version {narryVersion}. Before its first release under the new name, install it from the repository:
 
 ```sh
 nimble install "https://github.com/pietroppeter/narry@#head"
