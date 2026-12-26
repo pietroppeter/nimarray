@@ -1,0 +1,368 @@
+{
+ "about": "The phase about linear algebra on the day it closed: its steps and side quests as the roadmap had them, and the coverage map. Copied here, so that the post stays as it was.",
+ "steps": [
+  {
+   "id": "plan-4",
+   "kind": "plan",
+   "title": "The plan for phase 4",
+   "post": "the-plan-for-linear-algebra",
+   "pr": "206"
+  },
+  {
+   "id": "first-lines",
+   "kind": "build",
+   "title": "What a user types first",
+   "post": "the-first-lines",
+   "pr": "219"
+  },
+  {
+   "id": "benchmark",
+   "kind": "tooling",
+   "title": "How fast is narry beside NumPy?",
+   "post": "as-fast-as-numpy",
+   "pr": "189"
+  },
+  {
+   "id": "benchmark-two-machines",
+   "kind": "tooling",
+   "title": "The benchmark on a Mac, and with Arraymancer",
+   "post": "two-machines-one-benchmark",
+   "pr": "197"
+  },
+  {
+   "id": "slow-loops",
+   "kind": "build",
+   "title": "The slow loops that need nothing borrowed",
+   "post": "the-slow-loops",
+   "pr": "200"
+  },
+  {
+   "id": "c-abi",
+   "kind": "build",
+   "title": "The backend behind a C ABI: a static library, or from source",
+   "post": "what-a-first-build-costs",
+   "pr": "207"
+  },
+  {
+   "id": "wide-product",
+   "kind": "build",
+   "title": "A matrix product as wide as the processor",
+   "post": "a-product-as-wide-as-the-processor",
+   "pr": "233"
+  },
+  {
+   "id": "table-by-vector",
+   "kind": "build",
+   "title": "A table on its side, times a vector",
+   "post": "a-table-times-a-vector",
+   "pr": "222"
+  },
+  {
+   "id": "numbers-welcome",
+   "kind": "build",
+   "title": "A number in every function of two arrays",
+   "post": "a-number-in-every-function",
+   "pr": "274"
+  },
+  {
+   "id": "short-rows",
+   "kind": "build",
+   "title": "Short rows, and the other dtypes in a browser",
+   "post": "short-rows",
+   "pr": "277"
+  },
+  {
+   "id": "borrowing",
+   "kind": "research",
+   "title": "What to borrow for linear algebra, and how",
+   "post": "what-to-borrow-for-speed",
+   "pr": "217"
+  },
+  {
+   "id": "same-decomposition",
+   "kind": "research",
+   "title": "When are two decompositions the same?",
+   "post": "when-two-decompositions-are-the-same",
+   "pr": "214"
+  },
+  {
+   "id": "linalg-products",
+   "kind": "build",
+   "title": "Products, norms and what needs no decomposition",
+   "post": "products-diagonals-and-norms",
+   "pr": "220"
+  },
+  {
+   "id": "linalg-solve",
+   "kind": "build",
+   "title": "Solving a linear system",
+   "post": "solving-a-system-by-halves",
+   "pr": "239"
+  },
+  {
+   "id": "linalg-factor",
+   "kind": "build",
+   "title": "QR, eigenvalues and singular values",
+   "post": "qr-eigenvalues-and-singular-values",
+   "pr": "221"
+  },
+  {
+   "id": "linalg-beyond",
+   "kind": "build",
+   "title": "A triangle, a least squares, and who asks for them",
+   "post": "a-triangle-and-a-least-squares",
+   "pr": "266"
+  },
+  {
+   "id": "decomposition-models",
+   "kind": "build",
+   "title": "Two models that stand on a decomposition",
+   "post": "a-pca-and-a-line",
+   "pr": "269"
+  },
+  {
+   "id": "triangles",
+   "kind": "build",
+   "title": "Solving with a triangle, in the library",
+   "post": "a-triangle-and-a-least-squares",
+   "pr": "273"
+  },
+  {
+   "id": "fft",
+   "kind": "build",
+   "title": "Fourier transforms",
+   "post": "fourier-transforms",
+   "pr": 254
+  },
+  {
+   "id": "linalg-eig",
+   "kind": "build",
+   "title": "The eigenvalues of any table",
+   "post": "the-eigenvalues-of-any-table",
+   "pr": 226
+  },
+  {
+   "id": "eig-balance",
+   "kind": "build",
+   "title": "Balance a table before its eigenvalues",
+   "post": "eigenvalues-that-were-lost",
+   "pr": "262"
+  },
+  {
+   "id": "uses-research",
+   "kind": "research",
+   "title": "What linear algebra and Fourier transforms are for",
+   "post": "what-linear-algebra-is-for",
+   "pr": 236
+  },
+  {
+   "id": "fast-linalg",
+   "kind": "build",
+   "title": "What our own linear algebra still wastes",
+   "post": "whole-numbers-in-a-browser",
+   "pr": "280"
+  },
+  {
+   "id": "fresh-pin",
+   "kind": "tooling",
+   "title": "A fresh Nimony, and a way to keep it fresh",
+   "post": "a-fresh-nimony",
+   "pr": "187"
+  },
+  {
+   "id": "arraymancer-bridge",
+   "kind": "build",
+   "title": "A bridge to Arraymancer",
+   "post": "arraymancer-as-a-backend",
+   "pr": "192"
+  },
+  {
+   "id": "backends-impact",
+   "kind": "research",
+   "title": "What other backends changed for SciPy and scikit-learn",
+   "post": "what-a-backend-brings",
+   "pr": 209
+  },
+  {
+   "id": "small-devices-research",
+   "kind": "research",
+   "title": "Arrays on small devices",
+   "post": "arrays-on-small-devices",
+   "pr": "208"
+  },
+  {
+   "id": "how-small",
+   "kind": "research",
+   "title": "How small can narry get?",
+   "post": "how-small-can-nimarray-get",
+   "pr": "211"
+  },
+  {
+   "id": "javascript-arrays",
+   "kind": "research",
+   "title": "Array libraries in JavaScript",
+   "post": "array-libraries-in-javascript",
+   "pr": "234"
+  },
+  {
+   "id": "rename",
+   "kind": "tooling",
+   "title": "nimarray becomes narry",
+   "post": "from-nimarray-to-narry",
+   "pr": "276"
+  }
+ ],
+ "quests": [
+  {
+   "id": "side-few-numbers",
+   "title": "A picture in few numbers",
+   "post": "a-picture-in-few-numbers",
+   "pr": "248"
+  },
+  {
+   "id": "side-matmul-tiles",
+   "title": "A matrix product that fits the cache",
+   "post": "a-product-that-fits-the-cache",
+   "pr": "196"
+  },
+  {
+   "id": "side-playdate",
+   "title": "narry on a Playdate",
+   "post": "a-snowflake-with-a-crank",
+   "pr": "211"
+  },
+  {
+   "id": "side-snow-crystals",
+   "title": "How snow crystals grow",
+   "post": "how-snow-crystals-grow",
+   "pr": "227"
+  },
+  {
+   "id": "side-javascript-backend",
+   "title": "A JavaScript library as a backend",
+   "post": "a-backend-in-webassembly",
+   "pr": "255"
+  },
+  {
+   "id": "side-lost-planet",
+   "title": "A planet lost, and found with least squares",
+   "post": "a-planet-lost-and-found",
+   "pr": "252"
+  },
+  {
+   "id": "side-two-drums",
+   "title": "Two drums that sound the same",
+   "post": "two-drums-that-sound-the-same",
+   "pr": "250"
+  },
+  {
+   "id": "side-roots-that-fly",
+   "title": "Roots that fly",
+   "post": "roots-that-fly",
+   "pr": "249"
+  },
+  {
+   "id": "side-name-that-tune",
+   "title": "Name that tune",
+   "post": "name-that-tune",
+   "pr": "263"
+  }
+ ],
+ "linalg": [
+  "cholesky",
+  "cross",
+  "det",
+  "diagonal",
+  "eigh",
+  "eigvalsh",
+  "eig",
+  "eigvals",
+  "inv",
+  "matmul",
+  "matrixNorm",
+  "matrixPower",
+  "matrixRank",
+  "matrixTranspose",
+  "outer",
+  "pinv",
+  "qr",
+  "slogdet",
+  "solve",
+  "svd",
+  "svdvals",
+  "tensordot",
+  "trace",
+  "vecdot",
+  "vectorNorm"
+ ],
+ "fft": [
+  "fft",
+  "ifft",
+  "fftn",
+  "ifftn",
+  "rfft",
+  "irfft",
+  "rfftn",
+  "irfftn",
+  "hfft",
+  "ihfft",
+  "fftfreq",
+  "rfftfreq",
+  "fftshift",
+  "ifftshift"
+ ],
+ "done": 222,
+ "names": 226,
+ "linalg_done": true,
+ "fft_done": true,
+ "quests_before": 61,
+ "quests_after": 50,
+ "merged": [
+  [
+   "The paths of the points that leave",
+   "How deep can a picture go?"
+  ],
+  [
+   "A crystal that falls",
+   "Snow in three dimensions"
+  ],
+  [
+   "Neighbours in one walk",
+   "The game of life, on a GPU"
+  ],
+  [
+   "What a magnet scanner measures",
+   "A picture from its shadows"
+  ],
+  [
+   "A real weather store",
+   "Axes with names"
+  ],
+  [
+   "The pull of Jupiter",
+   "Things that move: an eight for three stars"
+  ]
+ ],
+ "dropped": [
+  [
+   "The ufunc, from `ofunc` to today",
+   "The step A function of one number, for a whole array, asks the same question and has to answer it."
+  ],
+  [
+   "Life in one line of APL",
+   "Life and Iverson's language have a post each."
+  ],
+  [
+   "Rule 110, a row at a time",
+   "Close to Game of Life on an array."
+  ],
+  [
+   "One loop in a browser",
+   "Nothing more is done for speed in a browser for now (decision 0093), and the loops there are up to twenty times faster than when it was proposed."
+  ],
+  [
+   "Where does a new array's time go?",
+   "The price of a small array and What does a + b * c cost? answer most of it."
+  ]
+ ]
+}

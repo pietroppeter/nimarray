@@ -113,8 +113,8 @@
    "what": "Proposed by The price of a small array. NumPy keeps freed small blocks of memory, seven of each size, and hands them out again. The same as a toy in Nim, beside Nim's own allocator: what it saves, what it keeps from the system, and whether a browser gains anything.",
    "done_when": "The post ships with its measurements, and it says what it taught nimarray.",
    "status": "planned",
-   "into": "side-new-memory",
-   "on": "2026-12-26"
+   "on": "2026-12-26",
+   "why": "The price of a small array and What does a + b * c cost? answer most of it."
   },
   {
    "id": "side-sharing-memory",
@@ -243,6 +243,128 @@
    "done_when": "The post ships and its code runs when the page is built.",
    "status": "planned",
    "why": "The look it was named after was not chosen.",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-buddhabrot",
+   "needs": [
+    "masks"
+   ],
+   "kind": "side",
+   "title": "The paths of the points that leave",
+   "what": "Proposed by A Mandelbrot set, broadcast. For every point that leaves the Mandelbrot set, mark each place it passes through on its way out: the marks make another picture, the Buddhabrot. It adds many times at the same place, which a write at a list of places does not do and the standard has no name for (NumPy has `add.at` and `bincount`).",
+   "done_when": "The post ships, its code runs when the page is built, and it says what it taught narry.",
+   "status": "planned",
+   "into": "side-deep-zoom",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-falling-crystal",
+   "kind": "side",
+   "title": "A crystal that falls",
+   "what": "Proposed by How snow crystals grow. Nakaya called a snow crystal a letter from the sky: its shape records the weather it fell through. Change the vapour and the melting of Gravner and Griffeath's model while one crystal grows, as a path through a cloud would, and test the two halves of the sentence: do the six arms stay alike, and do two paths give two crystals? In the page, a reader draws the path.",
+   "done_when": "The post ships, a reader can choose the weather while a crystal grows in the page, and it says what it taught narry.",
+   "status": "planned",
+   "into": "side-snow-3d",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-neighbour-sums",
+   "kind": "side",
+   "title": "Neighbours in one walk",
+   "what": "Proposed by How snow crystals grow, where a step of a model made of roll and where went over the floor about a hundred times. The sum of a tile's neighbours written three ways (six rolls, slices of a padded array, a loop by hand as a toy in the post's folder), timed on the three targets and on the recording backend, for Life and for the hexagonal floor. Does a request for it earn its place among the few a backend answers, or do slices do?",
+   "done_when": "The post ships with the timings of the three ways on the three targets, and says whether to propose a request.",
+   "status": "planned",
+   "into": "side-life-on-a-gpu",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-inside-a-scanner",
+   "needs": [
+    "fft"
+   ],
+   "kind": "side",
+   "title": "What a magnet scanner measures",
+   "what": "Proposed by What linear algebra and Fourier transforms are for. A magnetic resonance scanner does not measure a picture. It measures its transform, a point at a time, and the picture is one inverse transform away. Measure only the middle and the picture is soft; only the edge, and it is an outline; every second line, and it folds over itself. The reader chooses what is measured.",
+   "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+   "status": "planned",
+   "into": "side-shadows",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-weather-store",
+   "needs": [
+    "cpu-backend"
+   ],
+   "kind": "side",
+   "title": "A real weather store",
+   "what": "Proposed by Labels and chunks. Once the CPU backend is there: read a published Zarr store of weather data into narry arrays, with a small reader in the post's folder (the description, the chunks, and one codec to decompress them), and only the chunks a question needs. It shows what an array made from existing bytes must look like before the C ABI step fixes it, and hands the store's dimension_names to the names layer if Axes with names is done.",
+   "done_when": "The post ships, a map and a time series are read from the real store when the page is built or from a copy kept beside it, and it says what it taught narry.",
+   "status": "planned",
+   "into": "side-named-axes",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-nine-bodies",
+   "kind": "side",
+   "title": "The pull of Jupiter",
+   "what": "Proposed by A planet lost, and found with least squares, whose ellipse is alone with the sun. Let the sun, the planets and Ceres pull each other, all the pairs in one array, step by step through a century. How fast Ceres leaves its ellipse, what a careless way of stepping does to the energy, and what the reader sees when Jupiter is made ten times heavier.",
+   "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
+   "status": "planned",
+   "into": "side-eight",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-ufunc",
+   "kind": "side",
+   "title": "The ufunc, from `ofunc` to today",
+   "what": "Proposed by How NumPy started. Jim Hugunin's function object of 1995, with its reduction, accumulation and outer product, beside the requests a narry backend answers (`apply`, `reduce`, `scan`): what thirty years added, and whether a function of narry should be an object too.",
+   "done_when": "The post ships, with its sources, its examples run when the page is built, and it says what it taught narry.",
+   "status": "planned",
+   "why": "The step A function of one number, for a whole array, asks the same question and has to answer it.",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-apl-life",
+   "kind": "side",
+   "title": "Life in one line of APL",
+   "what": "Proposed by Game of Life on an array. The most famous line of APL is a Game of Life, by John Scholes. Take it apart symbol by symbol, from its sources, and write each piece with narry: it rotates the board where that post moves a window, so it needs `roll` (a toy in its folder if the library has none yet), and it says what an outer product of functions would be here.",
+   "done_when": "The post ships, with its sources, its code runs when the page is built, and it says what it taught narry.",
+   "status": "planned",
+   "why": "Life and Iverson's language have a post each.",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-rule-110",
+   "needs": [
+    "functions"
+   ],
+   "kind": "side",
+   "title": "Rule 110, a row at a time",
+   "what": "Proposed by Game of Life on an array. The game in one dimension: a row of cells, and a rule that looks at a cell and its two neighbours. Three views of the row make a number from 0 to 7 for each cell, and `take` reads the next cell from a table of eight. All 256 rules from one line, each drawn as an array of generations by cells.",
+   "done_when": "The post ships and its code runs when the page is built.",
+   "status": "planned",
+   "why": "Close to Game of Life on an array.",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-one-loop-browser",
+   "kind": "side",
+   "title": "One loop in a browser",
+   "what": "Proposed by A plugin that knows arrays. Nobody counts the owners of an array in JavaScript, so there every operation still makes a new one. A macro of Nim 2 can read a whole expression, as the Nimony plugin of that post does: write over what an operator has just made, then join the operations in one loop, and measure both in a browser, on ten items and on a million. Its counts on the formulas are in that post: 24 expressions, 9 of one shape and of float64, 7 more if a number inside an array is read once.",
+   "done_when": "The post ships with its measurements, the macro changes no bit of any formula, and it says whether the library should do any of it.",
+   "status": "planned",
+   "why": "Nothing more is done for speed in a browser for now (decision 0093), and the loops there are up to twenty times faster than when it was proposed.",
+   "on": "2026-12-26"
+  },
+  {
+   "id": "side-new-memory",
+   "kind": "side",
+   "title": "Where does a new array's time go?",
+   "what": "Proposed by What does `a + b * c` cost?. Asking for 8 MB cost a quarter of the time of the one loop there. Follow one request for memory down to the system: the pages, the zeros, what Nim's allocator keeps and what it gives back, and what a pool of buffers would save, on C and in a browser. It takes in the quest A drawer for small blocks: NumPy keeps freed small blocks, seven of each size, and hands them out again; the same as a toy in Nim beside Nim's own allocator.",
+   "done_when": "The post ships with its measurements and how they were made.",
+   "status": "planned",
+   "why": "The price of a small array and What does a + b * c cost? answer most of it.",
    "on": "2026-12-26"
   }
  ]
