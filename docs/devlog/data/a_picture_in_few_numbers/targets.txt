@@ -1,0 +1,3 @@
+Nim 2.4.4, C | parts: ok (6 pictures; NumPy; 300 attempts to do better; the first part without svd)
+Nim 2.4.4, JavaScript on Node | parts: ok (6 pictures; NumPy; 300 attempts to do better; the first part without svd)
+Nimony c50870a | parts: ok (6 pictures; NumPy; 300 attempts to do better; the first part without svd)
