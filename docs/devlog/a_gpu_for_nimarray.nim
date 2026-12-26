@@ -1,4 +1,4 @@
-## devlog: 26 Dec 2026 05:10 research.20 | A GPU for nimarray | What a GPU is, why a Mac has one, where people get the big ones and what they cost. Then our first sums on a GPU, from Nim.
+## devlog: 26 Dec 2026 04:35 research.20 | A GPU for nimarray | What a GPU is, why a Mac has one, where people get the big ones and what they cost. Then our first sums on a GPU, from Nim.
 ## kind: research
 import std/[json, math, os, strformat, strutils]
 import nimib
