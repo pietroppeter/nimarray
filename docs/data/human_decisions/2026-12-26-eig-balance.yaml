@@ -1,0 +1,9 @@
+- at: 2026-12-26 06:46
+  phase: 4
+  about: posts
+  context: "The post Eigenvalues that were lost opened with the wrong answer, and with words it did not explain."
+  decision: "Say clearly what was wrong, and do not take any knowledge of the subject for granted."
+  kind: review
+  weight: own
+  toward: show
+  source: 7wLj2BmzY558zSCH9yX4xU

@@ -893,7 +893,8 @@ nbSave
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
   this taught nimarray`) and `## Sources`.
-- Explain each concept from scratch, with a small example that runs on the page.
+- Explain each concept from scratch, with a small example that runs on the page. The words of the subject too
+  (an eigenvalue, balancing, LAPACK). A post about a mistake opens with the right answer beside the wrong one (Pietro, 26 December 2026).
 - A post about code shows the code: what is small in full, copied from the source, and for
   each piece why it exists and why it is built that way. A design cannot be judged from a
   description of it (Pietro's review of *One array, two backends*).
