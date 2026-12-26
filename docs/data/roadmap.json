@@ -1087,7 +1087,18 @@
           "what": "Asked by Pietro (26 December 2026): how do array libraries work in JavaScript? From their sources: what the language gives (typed arrays, and what was proposed and did not arrive), the libraries that add shape and strides in plain JavaScript (ndarray, NumJs, stdlib, math.js), the ones that compute elsewhere (TensorFlow.js and ONNX Runtime Web on WebGL, WebGPU and WebAssembly; NumPy itself through Pyodide), which projects depend on each, and a measurement of the main ones in Node beside nimarray compiled with `nim js`. It ends by saying which one is the best candidate to wrap as a backend for JavaScript (the side quest A JavaScript library as a backend).",
           "done_when": "The post ships with its sources, the dependents of each library, the measurement, and the candidate to wrap with the reasons.",
           "owner": "Research array libraries in JavaScript",
-          "status": "started"
+          "status": "done",
+          "post": "array-libraries-in-javascript",
+          "pr": "234"
+        },
+        {
+          "id": "wasm-backend-research",
+          "kind": "research",
+          "title": "Our CPU backend in WebAssembly",
+          "needs": ["javascript-arrays"],
+          "what": "Proposed by Pietro (26 December 2026): research WebAssembly for the JavaScript side, starting by testing our own CPU backend there. The library with a C interface (decision 0087) compiled to WebAssembly and reached from a program compiled with `nim js`: does the referee pass, how fast are its loops with and without vector instructions beside the loops of `nim js` and beside numpy-ts, what a call across costs, and where the numbers should live (copied in and out for each call, or in WebAssembly's memory from the start, as numpy-ts does), with who frees them, since `nim js` runs no destructor behind a reference. It ends by proposing whether this becomes a backend, and how a program asks for it.",
+          "done_when": "The post ships with the referee's result in WebAssembly, the times beside `nim js` and numpy-ts in Node and in a browser, and a proposal.",
+          "status": "planned"
         },
         {
           "id": "gpu-research",
@@ -1935,7 +1946,7 @@
         "id": "side-javascript-backend",
         "kind": "side",
         "title": "A JavaScript library as a backend",
-        "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript says which one and why. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
+        "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript proposes numpy-ts first (476 of NumPy's functions, the standard's dtypes, kernels in WebAssembly), and jax-js later for a GPU; Pietro chooses. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
         "done_when": "The post ships, the backend passes the conformance test for the capabilities it says it has, and the times beside the reference backend are on the page.",
         "status": "planned"
       },
