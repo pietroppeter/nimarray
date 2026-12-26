@@ -2,7 +2,7 @@
 ## kind: build
 import std/[strutils, strformat]
 import nimib, tabelline, tabelline/nimib
-import nimarray, nimarray/draw
+import nimarray
 import ../blocks
 import ../../tools/decompositions
 import data/eigenvalues_that_were_lost/asked
@@ -21,6 +21,13 @@ let before = readFile(here / "before.txt").strip.splitLines
 let now = askAll()
 doAssert before.len == 3 and now[1] == "1.00, 2.00, 3.00", now[1]
 doAssert before[1] != now[1] and before[2] != now[2]
+
+proc fives(line: string): string =
+  ## The real parts, five on a line: a phone is narrow.
+  let parts = line.split(", ")
+  for k, p in parts:
+    result.add p.splitWhitespace[0]
+    if k < parts.len - 1: result.add (if k mod 5 == 4: "\n" else: ", ")
 
 let all = judgedAll()
 var worst = 0.0
@@ -43,16 +50,16 @@ Three tables whose eigenvalues are known without a computer. This is what `eigva
 **The roots 1 to 20 of a polynomial**, as a table. Before:
 
 ```text
-{before[0]}
+{fives(before[0])}
 ```
 
 Now:
 
 ```text
-{now[0]}
+{fives(now[0])}
 ```
 
-The tenth to the nineteenth are right to about two digits, as NumPy's are: this table is hard for everyone, and [that post](../roots-that-fly/) shows why.
+Their imaginary parts, not shown, are under a ten thousandth. The ones from 11 to 18 are off by up to a tenth, and NumPy's are no exact match either: this table is hard for everyone, and [that post](../roots-that-fly/) shows why.
 
 **A steep triangle**, with 1, 2 and 3 on its diagonal and numbers up to 10³⁰ under it. The eigenvalues of a triangle are the numbers on its diagonal. Before:
 
@@ -99,12 +106,20 @@ So choose the units that make the numbers alike. Take each place in turn, and mu
 """
 
 let steep = fromRoots(@[1.0, 10.0, 100.0, 1000.0])
-nbFigure "**Before.** The largest number is a million times the smallest one that is not zero.":
-  draw(steep)
-
 let even = balanced(steep)
-nbFigure "**After**, with the same eigenvalues. The zeros and the diagonal stay as they are; the ones have grown and the large numbers have shrunk.":
-  draw(even)
+proc written(a: Array): string =
+  ## A table as a Markdown table, with the digits a reader needs.
+  let v = values(a).f
+  let n = a.shape[1]
+  result = "|" & repeat(" |", n) & "\n|" & repeat("---:|", n) & "\n"
+  for i in 0 ..< a.shape[0]:
+    for j in 0 ..< n:
+      let x = v[i * n + j]
+      result.add "| " & (if x == float(int(x)): insertSep($int(x), ',') else: formatFloat(x, ffDecimal, 1)) & " "
+    result.add "|\n"
+
+nbText: "**Before**: the largest number is over a million, and the ones are lost beside it when the table is a little larger.\n\n" & written(steep)
+nbText: "**After**, with the same eigenvalues: the ones have grown and the large numbers have shrunk. The zeros and the diagonal stay as they are.\n\n" & written(even)
 
 nbText: """
 (`fromRoots` multiplies a polynomial out, and `balanced` is the toy of *Roots that fly*; both files are at the end of the page.)
