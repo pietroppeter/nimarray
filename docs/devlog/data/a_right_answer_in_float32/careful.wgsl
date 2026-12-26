@@ -345,7 +345,7 @@ fn c_atanh(x: f32) -> f32 {
   if (a == 1.0) { return sign_of(inf(), x); }
   if (a < 0.5) { let z = x * x; return x + x * z * (0.333333331 + z * (0.20000029 + z * (0.142844674 + z * (0.11136861 + z * (0.087996577 + z * (0.095771537 + z * (-0.00148891919 + z * 0.178984888))))))); }
   let y = 0.5 * c_log1p(2.0 * a / (1.0 - a));
-  return select(y, -y, x < 0.0);           // not sign_of: Mesa's driver then answers nonsense (see the post)
+  return select(y, -y, x < 0.0);           // not sign_of: through wgpu on Mesa's llvmpipe the answer is then nonsense
 }
 
 // ---- A power
