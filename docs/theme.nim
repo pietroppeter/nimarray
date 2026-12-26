@@ -384,6 +384,28 @@ details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bot
 .pipeline-label { margin: 1.4rem 0 -.8rem; color: var(--muted); font: 600 .72rem var(--display); letter-spacing: .08em; text-transform: uppercase; }
 .pipeline-legend { color: var(--muted); font-size: .85rem; margin-top: -.8rem; }
 
+/* the phases at a glance: a sheet each, with a small tile for every step */
+.phases { display: grid; gap: .6rem; margin: 1.4rem 0; padding: 0; list-style: none; }
+.phases li { position: relative; margin: 0; padding: .7rem 1rem .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); }
+.phases li.started { border-color: var(--primary); background: var(--primary-soft); }
+.phases p { margin: 0; }
+.phases .name { font: 650 1.02rem/1.3 var(--display); }
+.phases .name a { color: var(--ink); text-decoration: none; }
+.phases .name a::before { content: ""; position: absolute; inset: 0; }   /* the whole sheet is the link */
+.phases .name a::after { content: " →"; color: var(--secondary); }
+.phases li:hover { border-color: var(--secondary); }
+.phases li:focus-within { outline: 2px solid var(--secondary); outline-offset: 2px; }
+.phases .name a:focus-visible { outline: none; }
+.phases .gives { font-size: .92rem; line-height: 1.45; margin-top: .15rem; }
+.phases .now { font: 600 .84rem/1.4 var(--display); margin-top: .3rem; }
+.phases .steps { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: .5rem; }
+.phases .mosaic { display: flex; flex-wrap: wrap; gap: 3px; }
+.phases .mosaic i { width: .72rem; height: .72rem; background: var(--neutral-2); border: 1px solid var(--neutral-4); }
+.phases .mosaic i.done { background: var(--success); border-color: var(--success); }
+.phases .mosaic i.started { background: var(--primary); border-color: var(--primary); }
+.phases .mosaic i.blocked { background: var(--warning); border-color: var(--warning); }
+.phases .count { flex: none; color: var(--muted); font: 600 .78rem/1 var(--display); font-variant-numeric: tabular-nums; }
+
 /* a status, in words and a colour */
 .status { font: 600 .76rem var(--display); letter-spacing: .03em; padding: .1rem .5rem; white-space: nowrap; background: var(--shade); border-radius: 999px; }
 .status.done { background: var(--success-soft); }

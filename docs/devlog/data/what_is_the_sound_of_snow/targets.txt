@@ -1,0 +1,3 @@
+Nim 2.4.4, C | snow: ok
+Nim 2.4.4, JavaScript on Node | snow: ok
+Nimony fe50052 | snow: ok

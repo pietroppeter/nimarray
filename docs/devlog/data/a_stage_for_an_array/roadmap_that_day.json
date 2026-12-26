@@ -1,0 +1,29 @@
+{
+  "about": "The steps of the roadmap when the post A stage for an array was written, 23 December 2026 (commit e34fc28), with where each stood.",
+  "phases": [
+    {
+      "id": "0",
+      "title": "Before the first array",
+      "steps": [
+        {"id": "stage", "status": "started"},
+        {"id": "reference", "status": "planned"},
+        {"id": "explainer", "status": "planned"},
+        {"id": "look", "status": "planned"},
+        {"id": "nim-arrays", "status": "planned"},
+        {"id": "array-api-standard", "status": "planned"},
+        {"id": "other-languages", "status": "planned"}
+      ]
+    },
+    {
+      "id": "1",
+      "title": "An array for logistic regression",
+      "steps": [
+        {"id": "concepts", "status": "planned"},
+        {"id": "cpu-backend", "status": "planned"},
+        {"id": "functions", "status": "planned"},
+        {"id": "random", "status": "planned"},
+        {"id": "c-abi", "status": "planned"}
+      ]
+    }
+  ]
+}
