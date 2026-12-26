@@ -946,7 +946,10 @@
           "title": "Solving a linear system",
           "what": "A decomposition with pivoting, and what stands on it: `solve`, `inv`, `det`, `slogdet`, and `cholesky`. The plain version, correct first (decision 0006), compared with NumPy's as the step When are two decompositions the same? decided. The formula normal-equations is written. The side quest Iverson's examples, run again has a Gauss and Jordan inverse of 1967 in nimarray (docs/devlog/data/iversons_examples_run_again/iverson.nim): `inv` agrees with it, and is faster. The side quest Heal a picture has a system with a picture for an answer: every missing pixel is the mean of its neighbours (docs/devlog/data/heal_a_picture/oracle.py builds it, and heal.nim finds the answer another way). Write it in blocks on our own matrix product, as solve.nim of the post What to borrow for speed does: systems are the largest tables that scikit-learn's examples ask for, up to 6,309 equations. Left by the step Products, norms and what needs no decomposition: a negative power in `matrixPower`, which is the power of the inverse, and fails until there is `inv`.",
           "done_when": "Their rows say done, and normal-equations has NumPy's values in the formulas' test.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "done",
+          "post": "solving-a-system-by-halves",
+          "pr": "239"
         },
         {
           "id": "linalg-factor",
