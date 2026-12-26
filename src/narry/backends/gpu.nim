@@ -8,7 +8,7 @@
 ##
 ## **Nothing is computed when it is asked for.** Each operation is a kernel (`gpu/kernels.nim`) written on a list, and the list is
 ## handed over when somebody reads a number, or when it is long. Only reading waits. The GPU goes through the list in order, so a write into
-## an array is one more kernel, and what was read before it had the old numbers (decision 0120).
+## an array is one more kernel, and what was read before it had the old numbers (decision 0121).
 ##
 ## **What has no kernel is answered by the processor**: the numbers come back, the CPU backend answers, and the answer goes to the
 ## GPU. It is always right and never fast, and `gpuCounts()` says how often.

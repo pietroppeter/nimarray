@@ -38,7 +38,7 @@
     {
       "name": "narryWgpu",
       "set": "`-d:narryWgpu=<folder>`, by `tools/gpu.sh`",
-      "chooses": "Where wgpu-native is, the C library of WebGPU: the folder with its `include` and `lib`. Only the GPU backend reads it (decision 0120), which a program asks for with `-d:narryBackends=gpu`.",
+      "chooses": "Where wgpu-native is, the C library of WebGPU: the folder with its `include` and `lib`. Only the GPU backend reads it (decision 0121), which a program asks for with `-d:narryBackends=gpu`.",
       "read": "`src/narry/backends/gpu/device.nim`",
       "ci": "the job *gpu*, on Linux and on a Mac, and the job *nimony*, a run of the tests with the GPU backend"
     },

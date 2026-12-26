@@ -208,7 +208,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   arrays are Arraymancer's tensors. `sh tools/arraymancer.sh r tests/all.nim` fetches Arraymancer at its commit and runs the whole suite on it, as CI
   does. A new request is written there too: `fromCpu(request(onCpu(a)))` is always a right answer. In a module that `forEach` loops fill, count what is
   written for C: each is two loops, for each operation and dtype (the first version made a C file of 74 MB).
-- **The GPU backend** (`src/narry/backends/gpu.nim`; decision 0120) is imported by nothing too. `sh tools/gpu.sh r tests/all.nim` fetches wgpu-native and runs the suite on it, and
+- **The GPU backend** (`src/narry/backends/gpu.nim`; decision 0121) is imported by nothing too. `sh tools/gpu.sh r tests/all.nim` fetches wgpu-native and runs the suite on it, and
   `NIMONY_FLAGS="$(sh tools/gpu.sh --flags)" sh tools/nimonytest.sh` does on Nimony. Without a GPU it needs `mesa-vulkan-drivers`. In `gpu/`: `through_wgpu.c` has every call to WebGPU and all the state (Nimony refuses a global that
   is not synchronised), `kernels.nim` the text of the kernels, `careful.nim` the functions that pass the judge (decision 0117).
   - A new elementwise operation is a line in `formula` there, and an empty text sends it to the processor. A new request is `sent(request(byProcessor(a)))` until it has a kernel.

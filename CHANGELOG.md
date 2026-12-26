@@ -10,7 +10,7 @@ site's Decisions page).
   write sees it too, where it failed before. It also keeps the numbers of every array the program holds, so a loop that carries arrays computes each round once.
 - **A backend can have fewer dtypes** (decision 0115), as a GPU does: it names them in one constant. What a program makes there without naming a dtype is `float32` or `int32`, and a dtype it names fails when
   the backend lacks it, with the ones it has. Nothing changes on the backends of the library.
-- **A GPU as a backend**, for a program that asks for it (`import narry/backends/gpu`, built with `tools/gpu.sh`; the page *Backends*; decision 0120): arrays in the GPU's memory, through WebGPU, on a Mac and on Linux, with Nim 2 and
+- **A GPU as a backend**, for a program that asks for it (`import narry/backends/gpu`, built with `tools/gpu.sh`; the page *Backends*; decision 0121): arrays in the GPU's memory, through WebGPU, on a Mac and on Linux, with Nim 2 and
   with Nimony. Numbers of 32 bits only. It pays on large arrays that stay there (the post *An array in a GPU's memory*).
 - **The examples keep the dtype of their data**: a logistic regression or an optimiser given `float32` computes and answers in `float32`, where it turned everything into `float64`.
 - **`acosh` of a number below -1 is NaN with every C library.** On Alpine Linux, whose C library is musl, it was a number.

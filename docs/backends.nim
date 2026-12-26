@@ -286,7 +286,7 @@ What to know before choosing it:
 ## A GPU, as a backend
 
 `src/narry/backends/gpu.nim` keeps its arrays in the memory of the machine's GPU and computes there, on Nim 2 and on Nimony, for C. It goes through WebGPU: the same program
-uses Metal on a Mac and Vulkan on Linux. The library does not import it ([decision 0120](../decisions/#0120-a-gpu-is-a-backend-that-a-program-asks-for)). The module that lists it:
+uses Metal on a Mac and Vulkan on Linux. The library does not import it ([decision 0121](../decisions/#0121-a-gpu-is-a-backend-that-a-program-asks-for)). The module that lists it:
 
 ```nim
 import narry/backends/gpu

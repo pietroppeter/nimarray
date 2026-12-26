@@ -1153,13 +1153,39 @@ proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
   else:
     result = compute(c, backend, got, notYet, lacking)
 
+const anotherLibrary = defined(macosx)
+  ## Whether `exp`, `log1p` and `pow` are not those of the C library that NumPy's answers were made with: Apple's have another last digit.
+
+proc nearWithAnotherLibrary(c: RefCase; got: RefArray): bool =
+  ## Whether an answer is NumPy's but for the last digit of a function of the C library, where that digit was made larger afterwards:
+  ##
+  ## - `logaddexp` adds a logarithm to its largest argument, and the two may nearly cancel: the distance is measured beside the largest argument (decision 0117);
+  ## - a number a few units below the largest there is may come out as the one after it, which is infinity.
+  result = false
+  if not anotherLibrary or c.tol == 0 or got.dtype != c.expected.dtype or got.shape != c.expected.shape or got.f.len != c.expected.f.len: return
+  let one = (if isSingle(got.dtype): 1.1920928955078125e-07 else: 2.220446049250313e-16)
+  let top = (if isSingle(got.dtype): 3.4028234663852886e38 else: 1.7976931348623157e308)
+  result = true
+  for k in 0 ..< got.f.len:
+    let want = c.expected.f[k]
+    if ulpDistance(got.f[k], want, isSingle(got.dtype)) <= float(c.tol): continue
+    if abs(want) >= top * (1.0 - float(c.tol) * one) and abs(want) <= top and got.f[k] == want * 2.0: continue
+    var largest = 0.0
+    if c.function == "logaddexp":
+      for x in c.args:
+        if x.kind == "array":
+          for i in 0 ..< x.arr.f.len:
+            if (i == k or x.arr.f.len == 1) and abs(x.arr.f[i]) > largest: largest = abs(x.arr.f[i])
+        elif x.kind == "float" and abs(x.floatValue) > largest: largest = abs(x.floatValue)
+    if not (abs(got.f[k] - want) <= float(c.tol) * one * largest): result = false
+
 proc isTiny(x: float): bool = x != 0.0 and abs(x) < 1.1754943508222875e-38
 
 proc nearOnGpu(c: RefCase; backend: Backend; got: RefArray): bool =
   ## Whether an answer that is not NumPy's is one that a backend with 32 bits may give.
   ##
   ## - Below 1.2e-38 an argument may be read as 0 and an answer may be 0 (decision 0117): many GPUs have nothing there.
-  ## - A sum is added in another order (decision 0120). What an order can change grows with the numbers that are added, and not with their sum: so
+  ## - A sum is added in another order (decision 0121). What an order can change grows with the numbers that are added, and not with their sum: so
   ##   the distance is compared with the same sum of their sizes, one unit in the last place of it.
   ## - The mean that a variance is measured from is a rounding away too, and that counts squared.
   result = false
@@ -1226,7 +1252,7 @@ proc conformance*(backend: Backend; quiet: bool): Tally =
         notSame = notSame + v.notSameBits
         if v.maxUlp > maxUlp: maxUlp = v.maxUlp
         if c.tol > tolerance: tolerance = c.tol
-        if not v.ok and not nearOnGpu(c, backend, got):
+        if not v.ok and not nearOnGpu(c, backend, got) and not nearWithAnotherLibrary(c, got):
           result.errors = result.errors + 1
           for m in v.messages: echo "ERROR ", name(backend), ": ", m
       elif failure.len > 0:

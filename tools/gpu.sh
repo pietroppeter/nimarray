@@ -1,5 +1,5 @@
 #!/bin/sh
-# Nim with the GPU backend (decision 0120): fetches wgpu-native, the C library of WebGPU, the first time, then runs `nim`
+# Nim with the GPU backend (decision 0121): fetches wgpu-native, the C library of WebGPU, the first time, then runs `nim`
 # with the flags the backend needs and the arguments it is given.
 #   sh tools/gpu.sh r tests/all.nim                  # the whole suite, every test on this backend too
 #   sh tools/gpu.sh r tests/gpu/test_gpu.nim

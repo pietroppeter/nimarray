@@ -160,7 +160,7 @@ jobs:
         if: matrix.part == 'variants'
         run: sh tools/librarytest.sh nimony
 
-      # decision 0120: the backend that computes on a GPU, here one that Mesa plays with the processor
+      # decision 0121: the backend that computes on a GPU, here one that Mesa plays with the processor
       - name: Tests on Nimony, with the GPU backend
         if: matrix.part == 'variants'
         run: |
@@ -177,7 +177,7 @@ jobs:
         if: matrix.part == 'library'
         run: nim r --hints:off tools/guide.nim --target:nimony
 
-  # decision 0120: the backend that computes on a GPU, against a pinned wgpu-native. On Linux there is no GPU, and Mesa plays one
+  # decision 0121: the backend that computes on a GPU, against a pinned wgpu-native. On Linux there is no GPU, and Mesa plays one
   # with the processor; the Mac has Apple's own, whose functions and memory are what a user has. Both, because they fail
   # in different places (the post "A right answer in float32")
   gpu:
