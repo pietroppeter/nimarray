@@ -32,21 +32,6 @@ proc plain*(op: BinaryOp; a, b: float64): float64 {.inline.} =
   of bMaximum: result = (if a > b or a != a: a else: b)
   else: result = (if a < b or a != a: a else: b)
 
-when defined(js):
-  # A browser's engine writes a small procedure into the loop that calls it, but only so many times for each loop: the
-  # matrix product has eight, and waited for calls. Where the operation is known when the program is built, which is in
-  # every loop, it is written there by Nim (the post Where a fit spends its time).
-  template plain*(op: static BinaryOp; a, b: float64): float64 =
-    when op == bAdd: a + b
-    elif op == bSubtract: a - b
-    elif op == bMultiply: a * b
-    elif op == bDivide: a / b
-    else:
-      let x = a
-      let y = b
-      when op == bMaximum: (if x > y or x != x: x else: y)
-      else: (if x < y or x != x: x else: y)
-
 proc plain*(op: BinaryOp; a, b: float32): float32 {.inline.} =
   # each operation as a float64, then rounded: on C it is the float32 operation itself
   case op
@@ -65,6 +50,52 @@ proc plain*(op: BinaryOp; a, b: uint8): uint8 {.inline.} = plainInteger(op, a, b
 proc plain*(op: BinaryOp; a, b: uint16): uint16 {.inline.} = plainInteger(op, a, b, result)
 proc plain*(op: BinaryOp; a, b: uint32): uint32 {.inline.} = plainInteger(op, a, b, result)
 proc plain*(op: BinaryOp; a, b: uint64): uint64 {.inline.} = plainInteger(op, a, b, result)
+
+when defined(js):
+  # A browser's engine writes a small procedure into the loop that calls it, but only so many times for each loop: the
+  # matrix product has eight, and waited for calls. Where the operation is known when the program is built, which is in
+  # every loop, it is written there by Nim (the posts Where a fit spends its time, and Short rows).
+  template plain*(op: static BinaryOp; a, b: float64): float64 =
+    when op == bAdd: a + b
+    elif op == bSubtract: a - b
+    elif op == bMultiply: a * b
+    elif op == bDivide: a / b
+    else:
+      let x = a
+      let y = b
+      when op == bMaximum: (if x > y or x != x: x else: y)
+      else: (if x < y or x != x: x else: y)
+
+  template plain*(op: static BinaryOp; a, b: float32): float32 =
+    when op == bAdd: single(float(a) + float(b))
+    elif op == bSubtract: single(float(a) - float(b))
+    elif op == bMultiply: single(float(a) * float(b))
+    elif op == bDivide: single(float(a) / float(b))
+    else:
+      let x = a
+      let y = b
+      when op == bMaximum: (if x > y or x != x: x else: y)
+      else: (if x < y or x != x: x else: y)
+
+  template plainWritten(T: untyped) =
+    template plain*(op: static BinaryOp; a, b: T): T =
+      when op == bAdd: plus(a, b)
+      elif op == bSubtract: minus(a, b)
+      elif op == bMultiply: times(a, b)
+      else:
+        let x = a
+        let y = b
+        when op == bMaximum: (if x >= y: x else: y)
+        else: (if x <= y: x else: y)
+
+  plainWritten(int8)
+  plainWritten(int16)
+  plainWritten(int32)
+  plainWritten(int64)
+  plainWritten(uint8)
+  plainWritten(uint16)
+  plainWritten(uint32)
+  plainWritten(uint64)
 
 type Plain* = concept
   ## A type of numbers that has the plain operations, and that can be compared: what a loop over a

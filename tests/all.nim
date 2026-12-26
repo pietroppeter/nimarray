@@ -38,10 +38,11 @@ import test_tape
 import test_pieces
 import test_copies
 import test_identities
+import test_short_rows
 import test_wide
 import test_linalg
 import test_fourier
 import test_systems
 import test_one_loop
 
-echo "ok: 40 test files"
+echo "ok: 41 test files"

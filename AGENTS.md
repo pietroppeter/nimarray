@@ -261,6 +261,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   JavaScript) and name how an item is read: `xget(i)` wide, `xown(i)` at its own width. `perFloatArithmetic`
   and its like make the operation a constant. Then `pairs` walks the items through the strides, and `quickPairs` does the
   same for a body so short that C should do several items at a time.
+  - **A loop over many short rows** (the post *Short rows*) uses `eachRun` (`buffers.nim`), whose innermost axis has a loop of its own. Where an item waits for the one before, take a number of
+    each of 128 rows in turn (`rowsAtOnce` in `folds.nim`): each row keeps its order, so its bits, and no `if` is guessed. Time such a loop on sorted numbers too: a time that depends on the numbers is a guess.
+    Never put `eachRun` under `pairs`, `quickPairs` or `folding`: with one loop more, gcc does the items of `-a` one at a time, and clang those of a sum of `uint8`.
+    On Nimony a name injected by `eachRun` does not pass through a second template: write the loop out there.
   - **No index is checked inside a loop, in any build** (decisions 0054 and 0061). `checkWalk` checks
     the whole walk before it starts, against the lengths of the rows: `pairs` and `quickPairs` call it, and a loop
     that does not use them calls it, or `checkPlaces`, by itself. Never remove it.
@@ -291,7 +295,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
   gcc does not negate bools many at a time: read them with `asBytes`. Time a loop with gcc and with clang, a Mac's compiler: the loop for `max` that is good for one is bad for the other.
 - **A small procedure inside a loop may stay a call in a browser**: an engine writes only so much code into one function, and the matrix
-  product was seven times slower for its eight calls to `plain`. There, `plain` on `float64` is a template with the operation known at compile time.
+  product was seven times slower for its eight calls to `plain`. There, `plain` is a template with the operation known at compile time, for every dtype. And there a 64-bit integer is a BigInt: a sum of
+  narrower integers goes through a float first, a million items at a time (`narrowSum` in `folds.nim`), which is exact.
 - **A matrix product has four loops, and one order** (`backends/cpu/product.nim`; the post *A table times a vector*): `rowsMultiplied` chooses by the shape and by how the
   left side lies in memory, and in each loop every item of the answer takes its products from the first to the last. A new loop keeps that. After a change there, run the
   post's `bits.nim` on the library before and after (the same text, with gcc, with clang and for JavaScript) and its `measure.sh`, which also times the products the step was
@@ -748,6 +753,7 @@ narry.nimble            the package, for Nim 2; CHANGELOG.md the releases
 tests/                  tests; tests/all.nim runs them all: Nim, Nimony, JavaScript
 tests/test_withnumbers.nim  a number in every function of two arrays, on every backend
 tests/test_copies.nim   on JavaScript: no operation copies the numbers it has just made
+tests/test_short_rows.nim  the largest, smallest and sum of rows of 1 to 40 numbers, against one number at a time
 tests/test_triangles.nim  solveTriangular and choSolve beside SciPy's cases and the plain version, on every backend
 tests/test_systems.nim  solve, inv, det, slogdet and cholesky on the hard tables, on every backend
 tests/test_factors.nim  the decompositions of the library on the hard tables, on every backend
