@@ -1547,7 +1547,8 @@
         "title": "A picture in few numbers",
         "what": "Proposed by The plan for linear algebra. A singular value decomposition writes a picture as a sum of simple ones, each a column times a row, the most important first. Move a slider on the page and see how few of them are enough, for a drawing, for a mosaic, and for noise, which never gets simple. It is the shortest way to see what a decomposition is for.",
         "done_when": "The post ships, its code runs when the page is built, and it says what it taught nimarray.",
-        "status": "planned"
+        "status": "started",
+        "owner": "Draw a picture in few numbers"
       },
       {
         "id": "side-telephone-keys",
