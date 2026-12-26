@@ -1,4 +1,4 @@
-## devlog: 26 Dec 2026 14:30 research.22 | Are sparse tables worth it? | A table that is nearly all zeros can be kept without the zeros. Four uses were measured on real tables: one needs it, two have a plainer way, and one needs only a product. A third of the models ask their table for two products only, and that is a small door to open.
+## devlog: 26 Dec 2026 14:30 research.23 | Are sparse tables worth it? | A table that is nearly all zeros can be kept without the zeros. Four uses were measured on real tables: one needs it, two have a plainer way, and one needs only a product. A third of the models ask their table for two products only, and that is a small door to open.
 ## kind: research
 import std/[json, os, strformat, strutils, math, algorithm]
 import nimib
@@ -391,7 +391,7 @@ The other libraries point the same way. JAX calls its sparse part experimental a
 """
 
 nbNote(&"""
-**A few models, by the door of products.** Decision [0117](../../decisions/#0117-sparse-tables-come-in-by-two-products), proposed:
+**A few models, by the door of products.** Decision [0118](../../decisions/#0118-sparse-tables-come-in-by-two-products), proposed:
 
 - **narry gets nothing.** No sparse backend, and no new request.
 - **algy gets one sparse table** (rows, as in the toy), with its two products and a way in and out, and the concept of *a table that can multiply*. A table of positions, for categories, is the second one. A program can bring its own.
