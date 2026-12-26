@@ -150,6 +150,11 @@ block:
     t.add "| **" & $(i + 1) & ". " & stretch["title"].getStr & "** | " & steps.join("; ") & " | " & quests.join("; ") & " |\n"
   nbText: t
 
+nbNote("""
+**Pietro's answer** (26 December 2026, in a review of this page): linear algebra and Fourier transforms are full of playful uses, and the side quests here are too few: at least twice as many, if not three times.
+Carried out in [What linear algebra and Fourier transforms are for](../what-linear-algebra-is-for/), which plans 27 more, 16 of them beside these stretches. The table above is as it was written.
+""", nkQuestion, "More side quests")
+
 block:
   proc tests(names: varargs[string]): int =
     for a in asks["asks"]:
