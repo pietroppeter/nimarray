@@ -1230,7 +1230,8 @@
           "title": "The plan for phase 5",
           "what": "The step that opens the phase (decision 0050): an article that discusses what the phase will do and why. It starts from the outline above and the steps already here, and settles the order. To answer in it: how a program says compute this now, which a GPU backend needs and the recording one already lacks; what the default float is where there is no float64; what the referee allows a float32 answer; what a kernel for the solvers would be, since the decompositions and the Fourier transforms are plain Nim that takes the numbers out; and which side quests on shaders run beside the build steps.",
           "done_when": "The article ships, and the roadmap shows the order it argues for.",
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "started"
         },
         {
           "id": "wasm-backend-research",
