@@ -2515,7 +2515,18 @@
         "what": "Asked by Pietro (26 December 2026), who remembered Mamy Ratsimbazafy's Trace of Radiance on the Nim forum. A small ray tracer written with narry: every ray is a row of a table, and a whole table bends through a ball of glass at once. Why a ball of glass turns the world upside down, with a ball to play with. What it costs beside a loop for each ray, and which backend is the strongest at it: the library's own, Arraymancer, a GPU.",
         "done_when": "The post ships, the reader moves the ball in the browser, its code runs when the page is built, the rays obey the law of refraction and the known focus of a ball, the same program is timed on several backends, and it says what it taught narry.",
         "owner": "Trace rays through a glass ball",
-        "status": "started"
+        "status": "done",
+        "beside": "5",
+        "post": "rays-through-a-glass-ball",
+        "pr": "315"
+      },
+      {
+        "id": "side-rainbow",
+        "kind": "side",
+        "title": "A rainbow from one drop",
+        "what": "Proposed by Rays through a glass ball. A drop of rain is a ball of water, and blue light bends in it a little more than red. The procedure `meet` of that post, with an index for each colour and light from the sun: where the rays crowd together after one bounce inside, there is the rainbow, at 42 degrees, and after two bounces the second one, with its colours turned round. Move the sun and see how much of the arc stands above the ground.",
+        "done_when": "The post ships, its code runs when the page is built, the angles of both rainbows come out where they were measured, the reader moves the sun in the browser, and it says what it taught narry.",
+        "status": "planned"
       }
     ]
   }
