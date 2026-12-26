@@ -27,7 +27,7 @@
 ## The numbers are made here, in plain Nim, and handed to the backend whole: a backend needs
 ## nothing new to hold random numbers.
 import std/math
-import dtypes, values, backend
+import dtypes, values, backend, defaults
 import compat/failing
 include compat/canfail
 
@@ -300,6 +300,7 @@ proc randomSample*(rng: RandomState; size: openArray[int]; backend: Backend = de
   while k < n:
     v.f.add nextFloat(rng)
     k = k + 1
+  settled(v, backend)
   result = asarray(v, backend)
 
 proc randomSample*(rng: RandomState; size: int; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -353,6 +354,7 @@ proc uniform*(rng: RandomState; low, high: float; size: openArray[int]; backend:
   while k < n:
     v.f.add low + range * nextFloat(rng)
     k = k + 1
+  settled(v, backend)
   result = asarray(v, backend)
 
 proc uniform*(rng: RandomState; low, high: float; size: int; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -384,6 +386,7 @@ proc standardNormal*(rng: RandomState; size: openArray[int]; backend: Backend = 
   while k < n:
     v.f.add nextGauss(rng)
     k = k + 1
+  settled(v, backend)
   result = asarray(v, backend)
 
 proc standardNormal*(rng: RandomState; size: int; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -433,6 +436,7 @@ proc normal*(rng: RandomState; loc, scale: float; size: openArray[int]; backend:
   while k < n:
     v.f.add loc + scale * nextGauss(rng)
     k = k + 1
+  settled(v, backend)
   result = asarray(v, backend)
 
 proc normal*(rng: RandomState; loc, scale: float; size: int; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -461,6 +465,7 @@ proc exponential*(rng: RandomState; scale: float; size: openArray[int]; backend:
   while k < n:
     v.f.add scale * (-ln(1.0 - nextFloat(rng)))
     k = k + 1
+  settled(v, backend)
   result = asarray(v, backend)
 
 proc exponential*(rng: RandomState; scale: float; size: int; backend: Backend = defaultBackend): Array {.canFail.} =
@@ -548,15 +553,30 @@ proc randint*(rng: RandomState; low, high: int): int {.canFail.} =
 proc randint*(rng: RandomState; high: int): int {.canFail.} =
   result = randint(rng, 0, high)
 
-proc randint*(rng: RandomState; low, high: int; size: openArray[int]; dtype: DType = dtInt64;
+proc randint*(rng: RandomState; low, high: int; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+  var v = integers(rng, int64(low), int64(high), @size, dtInt64)
+  settled(v, backend)
+  result = asarray(v, backend)
+
+proc randint*(rng: RandomState; low, high: int; size: openArray[int]; dtype: DType;
               backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(integers(rng, int64(low), int64(high), @size, dtype), backend)
 
-proc randint*(rng: RandomState; low, high: int; size: int; dtype: DType = dtInt64;
+proc randint*(rng: RandomState; low, high: int; size: int; backend: Backend = defaultBackend): Array {.canFail.} =
+  var v = integers(rng, int64(low), int64(high), @[size], dtInt64)
+  settled(v, backend)
+  result = asarray(v, backend)
+
+proc randint*(rng: RandomState; low, high: int; size: int; dtype: DType;
               backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(integers(rng, int64(low), int64(high), @[size], dtype), backend)
 
-proc randint*(rng: RandomState; high: int; size: openArray[int]; dtype: DType = dtInt64;
+proc randint*(rng: RandomState; high: int; size: openArray[int]; backend: Backend = defaultBackend): Array {.canFail.} =
+  var v = integers(rng, 0'i64, int64(high), @size, dtInt64)
+  settled(v, backend)
+  result = asarray(v, backend)
+
+proc randint*(rng: RandomState; high: int; size: openArray[int]; dtype: DType;
               backend: Backend = defaultBackend): Array {.canFail.} =
   result = asarray(integers(rng, 0'i64, int64(high), @size, dtype), backend)
 
@@ -581,6 +601,7 @@ proc order(rng: RandomState; n: int): seq[int] =
 proc indexArray(places: seq[int]; backend: Backend): Array {.canFail.} =
   var v = emptyValues(dtInt64, @[places.len])
   for p in places: v.i.add int64(p)
+  settled(v, backend)
   result = asarray(v, backend)
 
 proc permutation*(rng: RandomState; n: int; backend: Backend = defaultBackend): Array {.canFail.} =

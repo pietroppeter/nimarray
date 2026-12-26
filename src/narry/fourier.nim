@@ -11,7 +11,7 @@
 ##
 ## Every number of an answer is a sum over the whole signal, so its last digits are not NumPy's: it is within a few
 ## roundings of the largest number of the answer (decision 0009).
-import dtypes, values, shapes, backend, functions, operators, waves
+import dtypes, values, shapes, backend, functions, operators, waves, defaults
 import compat/[failing, handing]
 from std/math import sqrt
 include compat/canfail
@@ -29,7 +29,7 @@ proc scaleOf(norm: string; n: int; back: bool): float {.canFail.} =
 proc given(x: Array; complexNumbers: bool): Values {.canFail.} =
   ## The numbers of a signal, as floats, or as pairs of them.
   var d = dtype(x)
-  if not isRealFloat(d) and not isComplex(d): d = dtFloat64
+  if not isRealFloat(d) and not isComplex(d): d = fitted(dtFloat64, backend(x))
   if complexNumbers and not isComplex(d): d = resultType(d, dtComplex64)
   hand(result, values(astype(x, d, copy = false)))
 
@@ -317,7 +317,7 @@ proc fftfreq*(n: int; d: float = 1.0; backend: Backend = defaultBackend): Array 
   ## [0.0, 0.2, 0.4, -0.4, -0.2] [0.0, 0.5, -1.0, -0.5]
   ## dtFloat32
   ## ```
-  result = bothSides(n, d, dtFloat64, backend)
+  result = bothSides(n, d, fitted(dtFloat64, backend), backend)
 
 proc fftfreq*(n: int; d: float = 1.0; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = bothSides(n, d, dtype, backend)
@@ -335,7 +335,7 @@ proc rfftfreq*(n: int; d: float = 1.0; backend: Backend = defaultBackend): Array
   ## ```text
   ## [0.0, 0.125, 0.25, 0.375, 0.5] [0.0, 0.2, 0.4]
   ## ```
-  result = oneSide(n, d, dtFloat64, backend)
+  result = oneSide(n, d, fitted(dtFloat64, backend), backend)
 
 proc rfftfreq*(n: int; d: float = 1.0; dtype: DType; backend: Backend = defaultBackend): Array {.canFail.} =
   result = oneSide(n, d, dtype, backend)

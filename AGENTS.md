@@ -197,7 +197,13 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   list of `backendsbody.nim`, and the conformance test passing on the targets it supports.
   **From outside**: the page *Backends* (`docs/backends.nim`) says how, and
   `tests/outside/tally.nim` is one, which the tests run with
-  (`--path:tests/outside -d:narryBackends=tally`, on the three targets, in CI).
+  (`--path:tests/outside -d:narryBackends=tally,half`, on the three targets, in CI).
+- **A backend may lack dtypes** (decision 0115): it says which it has in `<name>DTypes`, as `tests/outside/half.nim`, which has no number of 64 bits. So no function writes
+  `dtFloat64` or `dtInt64` for a dtype the program did not name: it is `fitted(dtInt64, backend)` (`src/narry/defaults.nim`, which every module may import), and positions
+  that the library makes itself are too (`positionsOn` in `functions.nim`). A dtype that was named goes through as it is and fails in `checkHeld`. An optional `dtype` is therefore a second overload, never a default of
+  `dtFloat64`. An example computes in `floatOf(x)` (`examples/floats.nim`).
+- A test that needs a dtype starts its loop over the backends with `if not held(dtFloat64, backend): continue`. What must hold with less is in `tests/test_half_the_digits.nim`. The referee asks a backend without 64 bits the
+  same cases, with whole numbers in 32 bits and NumPy's answer rounded (`asked` in `tools/conformance.nim`).
 - **The Arraymancer backend** (`src/narry/backends/arraymancer.nim`; decision 0084) is in the package and imported by nothing: its
   arrays are Arraymancer's tensors. `sh tools/arraymancer.sh r tests/all.nim` fetches Arraymancer at its commit and runs the whole suite on it, as CI
   does. A new request is written there too: `fromCpu(request(onCpu(a)))` is always a right answer. In a module that `forEach` loops fill, count what is
@@ -641,7 +647,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   of the JavaScript is the browser). `nim r tools/guide.nim` runs the user guide's examples
   the same three ways. After a change to `backend.nim`, `dispatch.nim`, the concepts or the
   macro, run the tests also with the backend from outside: add
-  `--path:tests/outside -d:narryBackends=tally` (on Nimony, in `NIMONY_FLAGS`, with the
+  `--path:tests/outside -d:narryBackends=tally,half` (on Nimony, in `NIMONY_FLAGS`, with the
   whole path).
 - Nimony checks the body of a generic when it is declared; Nim 2 only when it is used. So an
   error can show on Nimony alone: fix the code, do not work around the compiler.
@@ -737,6 +743,7 @@ src/narry/              the library; version.nim has the version
   reshaping.nim         NumPy's rule for a reshape without a copy (ported)
   ops.nim               the elementwise operations, as two enums
   concepts.nim          what a backend's array must have: Stored, Elementwise, Indexed, Viewed, Shaped, Reduced, Arranged, Multiplied, Masked
+  defaults.nim          which dtypes a backend holds, and what becomes of one nobody named
   backend.nim           every request to a backend under its name, documented; exports Backend and Array
   dispatch.nim          what a macro writes from the list of backends: Backend, Array, a branch per backend
   backends/             cpu.nim (the reference implementation; its loops in cpu/, a file per family), linked.nim (the same names, from the library), tape.nim (records, then runs on cpu.nim), arraymancer.nim (Arraymancer's tensors, for a program that asks)
@@ -781,7 +788,8 @@ tests/test_wide.nim     the product in blocks gives the bits of the plain loops,
 tests/test_float32.nim  every elementwise function in float32, on every backend, within the limits of decision 0117
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library
-tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
+tests/outside/          two backends that live outside src/ (tally.nim; half.nim, with no number of 64 bits) and the module that lists them
+tests/test_half_the_digits.nim  float32 in, float32 out in the examples; the default dtypes of each backend
 reference/PIN           what narry is measured against
 reference/values/       NumPy's values, a Nim module per function (written by tools/reference.py)
 reference/chains.nim    NumPy's strides and sharing on chains of views (written by tools/chains.py)

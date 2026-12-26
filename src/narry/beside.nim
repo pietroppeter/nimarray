@@ -1,6 +1,6 @@
 ## Internal: a plain number beside an array, as an array with no axes, of the dtype NumPy gives it. The
 ## operators and the functions that take a number (`withnumbers.nim`) make it here.
-import dtypes, scalars, complexnumbers, ops, backend, functions
+import dtypes, scalars, complexnumbers, ops, backend, functions, defaults
 import compat/failing
 include compat/canfail
 
@@ -26,14 +26,14 @@ proc beside*(x: Array; v: float): Array {.canFail.} =
   ## The number as an array with no axes, of the dtype it takes beside `x`: `x`'s own when
   ## `x` holds floats, `float64` otherwise.
   if holdsFloats(x): result = filled(dtype(x), @[], scalar(v), backend(x))
-  else: result = filled(dtFloat64, @[], scalar(v), backend(x))
+  else: result = filled(fitted(dtFloat64, backend(x)), @[], scalar(v), backend(x))
 
 proc beside*(x: Array; v: int; comparing: bool = false): Array {.canFail.} =
   ## The whole number as an array with no axes: of `x`'s dtype, or `int64` beside bools. It
   ## fails when the dtype cannot hold it; a comparison then compares as `int64` instead, as
   ## NumPy does (`a < 300` is true for every `uint8`).
   let d = dtype(x)
-  if d == dtBool or (comparing and not holds(d, v)): result = filled(dtInt64, @[], scalar(v), backend(x))
+  if d == dtBool or (comparing and not holds(d, v)): result = filled(fitted(dtInt64, backend(x)), @[], scalar(v), backend(x))
   else: result = filled(d, @[], fit(scalar(v), d), backend(x))
 
 proc beside*(x: Array; v: bool): Array {.canFail.} =
@@ -43,7 +43,7 @@ proc beside*(x: Array; v: bool): Array {.canFail.} =
 proc beside*(x: Array; v: Complex[float]): Array {.canFail.} =
   ## A complex number, as an array with no axes that goes beside `x`: of `x`'s dtype when `x` is
   ## complex; `complex64` beside `float32`, `complex128` beside every other dtype.
-  let d = (if isComplex(dtype(x)): dtype(x) else: complexDType(dtype(x)))
+  let d = (if isComplex(dtype(x)): dtype(x) else: fitted(complexDType(dtype(x)), backend(x)))
   result = filled(d, @[], scalar(v), backend(x))
 
 proc beside*(op: BinaryOp; x: Array; v: float): Array {.canFail.} = beside(x, v)

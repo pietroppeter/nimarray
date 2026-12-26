@@ -3,6 +3,7 @@
 ## referee's (tests/test_referee.nim); here is what NumPy has no answer for, and the text.
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -10,6 +11,7 @@ proc casts() {.canFail.} =
   # a float loses its fraction; out of the range it becomes the nearest end, a NaN 0 (decision 0047)
   let x = asarray(@[0.0, 1.9, -1.9, 127.9, 128.0, -128.9, -129.0, 3.0e9, -3.0e9, 1.0e19, -1.0e19, 1.0e300, inf, -inf, nan])
   for backend in Backend:
+    if not held(dtInt64, backend): continue
     for source in [dtFloat64, dtFloat32]:
       let y = astype(to(x, backend), source)
       assert $astype(y, dtInt8) == "[0, 1, -1, 127, 127, -128, -128, 127, -128, 127, -128, 127, 127, -128, 0]"

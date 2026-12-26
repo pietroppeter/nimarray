@@ -7,6 +7,7 @@
 ## let weights = choSolve((L, true), y)         # as often as there are right sides
 ## ```
 import narry except solveTriangular, choSolve       # the library has them now; these are the plain versions they are tested against
+import ../floats
 
 proc checkTable(a: Array; name: string) {.raises: ArrayError.} =
   if ndim(a) != 2: fail(name & ": the table has " & $ndim(a) & " axes, and must have two")
@@ -22,7 +23,7 @@ proc rightSides(b: Array; rows: int; name: string): Array {.raises: ArrayError.}
 proc common(a, b: Array): DType {.raises: ArrayError.} =
   ## The dtype of the answer: whole numbers are divided as floats.
   result = resultType(a, b)
-  if isdtype(result, "integral") or isdtype(result, "bool"): result = dtFloat64
+  if isdtype(result, "integral") or isdtype(result, "bool"): result = floatOf(result, backend(a))
 
 # ---- a triangle
 

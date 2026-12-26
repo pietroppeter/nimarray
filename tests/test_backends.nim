@@ -2,6 +2,7 @@
 ## and what fails. The values are the referee's business (tests/test_referee.nim).
 import std/assertions
 import narry
+import narry/defaults
 import narry/concepts
 import narry/compat/cpubackend
 import narry/backends/tape
@@ -41,6 +42,7 @@ include narry/compat/canfail
 # of the test is a procedure, called once at the end.
 proc main() {.canFail.} =
   for backend in Backend:
+    if not held(dtFloat64, backend): continue
     # the same program on each backend: the functions do not name one
     let a = asarray(@[1.0, 4.0, 9.0], dtFloat64, backend)
     let b = asarray(@[1, 2, 3], dtInt32, backend)

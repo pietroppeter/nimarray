@@ -1,10 +1,8 @@
 ---
 title: A backend without 64 bits makes float32 when no dtype is asked for
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what a user types
-look: "`zeros(3, bkGpu)` and `asarray([1.0, 2.0], bkGpu)` are float32, where on every other backend they are float64. The other way is that they fail until the program writes `dtFloat32`, so that nobody gets fewer digits without asking."
 ---
 
 ## Context

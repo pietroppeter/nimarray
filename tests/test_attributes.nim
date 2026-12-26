@@ -6,6 +6,7 @@ import std/assertions
 when defined(nimony):
   import std/syncio
 import narry
+import narry/defaults
 import ../tools/referee
 import ../tools/conformance
 import ../reference/values/index
@@ -27,6 +28,7 @@ proc check(want: RefArray): int {.canFail.} =
   var n = 1
   for length in want.shape: n = n * length
   for here in Backend:
+    if not held(numbers.dtype, here): continue
     let a = asarray(numbers, here)
     assert backend(a) == here
     assert name(dtype(a)) == want.dtype
@@ -34,6 +36,7 @@ proc check(want: RefArray): int {.canFail.} =
     assert ndim(a) == want.shape.len
     assert size(a) == n
     for there in Backend:
+      if not held(numbers.dtype, there): continue
       let b = to(a, there)
       assert backend(b) == there
       assert dtype(b) == dtype(a) and shape(b) == shape(a)

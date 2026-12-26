@@ -2,6 +2,7 @@
 ## with NumPy's: what is a copy, what is written, what is refused, and that no write is lost.
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -18,7 +19,7 @@ proc reading() {.canFail.} =
   for backend in Backend:
     let a = asarray(@[4, -1, 7, -3], backend = backend)
     assert $a[a < 0] == "[-1, -3]" and $a[@[2, 0, 0]] == "[7, 4, 4]" and $a[[3, 1]] == "[-3, -1]"
-    assert dtype(a[a < 0]) == dtInt64 and backend(a[a < 0]) == backend and backend(a[@[0]]) == backend
+    assert dtype(a[a < 0]) == fitted(dtInt64, backend) and backend(a[a < 0]) == backend and backend(a[@[0]]) == backend
     let empty = a[a > 100]
     assert shape(empty) == @[0] and shape(a[newSeq[int](0)]) == @[0]
     let m = reshape(arange(24, backend = backend), @[2, 3, 4])

@@ -10,6 +10,7 @@
 ## `fit` gives back the fitted model, and does not change the settings it was called on (decision 0078). Names are
 ## scikit-learn's in camelCase, without the underscore at the end of what was learnt: `coef_` is `coef`.
 import narry
+import ../floats
 import ../scipy/optimize
 import ../scipy/special
 
@@ -73,10 +74,10 @@ proc fit*(s: LogisticRegression; X, y: Array): FittedLogisticRegression {.raises
   let labels = uniqueInverse(y)
   let found = shape(labels.values)[0]
   if found < 2: fail("y must have two classes or more, and has " & $found)
-  let rows = astype(X, dtFloat64)
+  let rows = astype(X, floatOf(X))
   # a column for each class, with a 1 in the rows of that class; two classes need only one, the second's
   let first = if found == 2: 1 else: 0
-  let Y = astype(expandDims(labels.inverseIndices, axis = 1) == arange(first, found, like = labels.inverseIndices), dtFloat64)
+  let Y = astype(expandDims(labels.inverseIndices, axis = 1) == arange(first, found, like = labels.inverseIndices), dtype(rows))
   let d = shape(X)[1]
   let (k, p) = (found - first, if s.fitIntercept: d + 1 else: d)
 
@@ -113,7 +114,7 @@ proc decisionFunction*(m: FittedLogisticRegression; X: Array): Array {.raises: A
 proc predict*(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =
   ## The class of each row.
   let z = m.decisionFunction(X)
-  let which = if m.isTwo: astype(z > 0.0, dtInt64) else: argmax(z, axis = 1)
+  let which = if m.isTwo: where(z > 0.0, 1, 0) else: argmax(z, axis = 1)
   result = take(m.classes, which, axis = 0)
 
 proc predictProba*(m: FittedLogisticRegression; X: Array): Array {.raises: ArrayError.} =

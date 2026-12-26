@@ -19,7 +19,7 @@
 ## `shr` are Nim's words, for the logic of bools and for the bits of integers; a power is `^`
 ## (decision 0046). `∙` is the matrix product (decision 0029), as strong as `*`; `matmul` is
 ## its ASCII spelling.
-import dtypes, values, scalars, complexnumbers, ops, shapes, concepts, backend, functions, brackets, beside, withnumbers
+import dtypes, values, scalars, complexnumbers, ops, shapes, concepts, backend, functions, brackets, beside, withnumbers, defaults
 import compat/[failing, owners]
 include compat/canfail
 
@@ -46,7 +46,7 @@ proc reusing(op: BinaryOp; x1, x2: Array; first, second: bool): Array {.canFail.
   if d1 == d2 and operandDType(op, d1) == d1: result = binaryOver(op, x1, x2, first, second)
   else:
     # what a conversion makes has no name either
-    let t = operandDType(op, resultType(d1, d2))
+    let t = fitted(operandDType(op, resultType(d1, d2)), backend(x1))
     result = binaryOver(op, astype(x1, t, copy = false), astype(x2, t, copy = false),
                         first or d1 != t, second or d2 != t)
 
@@ -614,7 +614,7 @@ proc updated(op: BinaryOp; x1, x2: Array): bool {.canFail.} =
   let d = dtype(x1)
   result = false
   if not isPlain(op, d): return
-  let t = resultType(d, dtype(x2))
+  let t = fitted(resultType(d, dtype(x2)), backend(x1))
   if t == d and operandDType(op, d) == d: result = update(op, x1, astype(x2, d, copy = false))
 
 proc applied(op: BinaryOp; x1: Array; x2: float): Array {.canFail.} =

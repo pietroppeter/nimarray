@@ -1,7 +1,7 @@
 ## What a program asks about a dtype and about the library: the limits of a dtype (`finfo`,
 ## `iinfo`), `canCast` and `resultType` with an array or a plain number standing for a dtype, and
 ## the standard's inspection functions, on `arrayNamespaceInfo()`.
-import dtypes, values, scalars, complexnumbers, backend, functions
+import dtypes, values, scalars, complexnumbers, backend, functions, defaults
 import compat/[failing, floattext]
 include compat/canfail
 
@@ -124,18 +124,19 @@ proc resultType*(a, b: Array): DType {.canFail.} =
   ## dtFloat32 dtInt16 dtFloat32
   ## dtInt8 dtFloat64 dtFloat32 dtInt64
   ## ```
-  result = resultType(dtype(a), dtype(b))
+  result = fitted(resultType(dtype(a), dtype(b)), a.backend)
 
 proc resultType*(a: Array; b: DType): DType {.canFail.} =
-  result = resultType(dtype(a), b)
+  result = fitted(resultType(dtype(a), b), a.backend)
 
 proc resultType*(a: DType; b: Array): DType {.canFail.} =
-  result = resultType(a, dtype(b))
+  result = fitted(resultType(a, dtype(b)), b.backend)
 
 proc resultType*(arrays: openArray[Array]): DType {.canFail.} =
   var dtypes: seq[DType] = @[]
   for a in arrays: dtypes.add dtype(a)
   result = resultType(dtypes)
+  if arrays.len > 0: result = fitted(result, arrays[0].backend)
 
 proc resultType*(a: DType; number: float): DType =
   result = (if kind(a) == dkFloat or kind(a) == dkComplex: a else: dtFloat64)
@@ -150,13 +151,13 @@ proc resultType*(a: DType; number: bool): DType =
   result = a
 
 proc resultType*(a: Array; number: float): DType =
-  result = resultType(dtype(a), number)
+  result = fitted(resultType(dtype(a), number), a.backend)
 
 proc resultType*(a: Array; number: Complex[float]): DType =
-  result = resultType(dtype(a), number)
+  result = fitted(resultType(dtype(a), number), a.backend)
 
 proc resultType*(a: Array; number: int): DType =
-  result = resultType(dtype(a), number)
+  result = fitted(resultType(dtype(a), number), a.backend)
 
 proc resultType*(a: Array; number: bool): DType =
   result = dtype(a)
@@ -237,7 +238,8 @@ proc devices*(info: NamespaceInfo): seq[Backend] =
 
 proc defaultDtypes*(info: NamespaceInfo; device: Backend = defaultBackend): DefaultDTypes =
   ## The dtypes an array gets when none is asked for: the standard's `default_dtypes`. They are
-  ## NumPy's, and the same on every backend.
+  ## NumPy's on every backend that has them; one with no number of 64 bits, such as a GPU, has
+  ## `float32`, `complex64` and `int32`.
   ##
   ## ```nim
   ## let d = arrayNamespaceInfo().defaultDtypes
@@ -246,11 +248,11 @@ proc defaultDtypes*(info: NamespaceInfo; device: Backend = defaultBackend): Defa
   ## ```text
   ## dtFloat64 dtInt64 dtInt64
   ## ```
-  result = DefaultDTypes(realFloating: dtFloat64, complexFloating: dtComplex128,
-                         integral: dtInt64, indexing: dtInt64)
+  result = DefaultDTypes(realFloating: fitted(dtFloat64, device), complexFloating: fitted(dtComplex128, device),
+                         integral: fitted(dtInt64, device), indexing: fitted(dtInt64, device))
 
 proc dtypes*(info: NamespaceInfo; device: Backend = defaultBackend): seq[DType] =
-  ## The dtypes an array can hold: the standard's `dtypes`. All of them, or those of a kind or of
+  ## The dtypes an array can hold on a backend: the standard's `dtypes`. All of them, or those of a kind or of
   ## several, named as for `isdtype`. (Python gives a dictionary by name; `name(d)` is the name.)
   ##
   ## ```nim
@@ -262,7 +264,7 @@ proc dtypes*(info: NamespaceInfo; device: Backend = defaultBackend): seq[DType] 
   ## ```
   result = @[]
   for d in DType:
-    result.add d
+    if held(d, device): result.add d
 
 proc dtypes*(info: NamespaceInfo; kinds: openArray[string]; device: Backend = defaultBackend): seq[DType] {.canFail.} =
   result = @[]

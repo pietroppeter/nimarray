@@ -4,6 +4,7 @@
 ## referee's business (tests/test_referee.nim).
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -22,6 +23,7 @@ template bothCompared(f: untyped; x, v: untyped) =
 
 proc main() {.canFail.} =
   for here in Backend:
+    if not held(dtInt8, here): continue
     let bytes = asarray(@[1, 2, 3], dtInt8, here)
     let floats = asarray(@[0.5, 1.5, 4.0], dtFloat32, here)
     let waves = asarray(@[1 + 2'j, 3 - 1'j], here)

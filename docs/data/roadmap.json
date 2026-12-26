@@ -1258,13 +1258,15 @@
           "id": "no-64-bits",
           "kind": "build",
           "title": "A backend with no float64",
-          "what": "What decision 0115 (proposed) changes in the interface, built without a GPU: a small backend in tests/outside/ that holds only bool, int32, uint32 and float32 and computes on the processor. Each backend says its dtypes and its default ones, and everything that names no dtype asks it: new arrays, whole numbers divided, sums of small integers, positions. The examples take their dtype from their data, as scikit-learn's do, in place of turning everything into float64.",
+          "what": "What decision 0115 changes in the interface, built without a GPU: a small backend in tests/outside/ that holds only bool, int32, uint32 and float32 and computes on the processor. Each backend says its dtypes and its default ones, and everything that names no dtype asks it: new arrays, whole numbers divided, sums of small integers, positions. The examples take their dtype from their data, as scikit-learn's do, in place of turning everything into float64.",
           "done_when": "The whole suite runs on this backend for the dtypes it has, on the three targets; a dtype it lacks fails with a message that names the ones it has; and the examples answer in float32 when they are given float32.",
           "needs": [
             "plan-5"
           ],
           "owner": "Set up the narry stage",
-          "status": "started"
+          "status": "done",
+          "post": "a-backend-with-no-float64",
+          "pr": 299
         },
         {
           "id": "float32-answers",
@@ -1306,7 +1308,8 @@
             "no-64-bits",
             "float32-answers"
           ],
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "started"
         },
         {
           "id": "one-kernel",

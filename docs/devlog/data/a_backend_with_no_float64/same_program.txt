@@ -1,0 +1,19 @@
+bkCpu
+  days          dtInt64  [1, 2, 3, 4, 5, 6]
+  days / 7      dtFloat64  0.14285714285714285
+  mean          dtFloat64  0.5
+  how many      dtInt64  3
+  argsort       dtInt64  [0, 1, 2, 3, 4, 5]
+  sum of bools  dtInt64  3
+bkHalf
+  days          dtInt32  [1, 2, 3, 4, 5, 6]
+  days / 7      dtFloat32  0.1428571492433548
+  mean          dtFloat32  0.5
+  how many      dtInt32  3
+  argsort       dtInt32  [0, 1, 2, 3, 4, 5]
+  sum of bools  dtInt32  3
+a dtype that is named
+  the backend half has no float64. It holds bool, int32, uint32, float32
+  the backend half has no float64. It holds bool, int32, uint32, float32
+  [1.5, 2.5]
+  8000000000 does not fit int32

@@ -5,6 +5,7 @@
 ## of their range.
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -21,7 +22,7 @@ proc hard(rows, columns: int; backend: Backend): Array {.canFail.} =
     elif seed mod 13 == 0: v.add 0.0
     elif seed mod 17 == 0: v.add -0.0
     else: v.add float(seed mod 2001 - 1000) / 8.0
-  result = reshape(asarray(v, backend), [rows, columns])
+  result = reshape(asarray(v, backend = backend), [rows, columns])
 
 proc checkFloats(table: Array) {.canFail.} =
   let rows = shape(table)[0]
@@ -40,11 +41,13 @@ proc checkFloats(table: Array) {.canFail.} =
 
 proc checkWhole(table: Array) {.canFail.} =
   ## The sums of the rows and of the columns: they are int64 or uint64, compared as floats, which hold them exactly here.
+  ## On a backend with no 64 bits a sum wraps around at 32, so only numbers that are small stay in the question.
   let rows = shape(table)[0]
   let columns = shape(table)[1]
-  let v = values(astype(table, dtFloat64))
-  let across = values(astype(sum(table, axis = 1), dtFloat64))
-  let down = values(astype(sum(table, axis = 0), dtFloat64))
+  let float = fitted(dtFloat64, backend(table))
+  let v = values(astype(table, float))
+  let across = values(astype(sum(table, axis = 1), float))
+  let down = values(astype(sum(table, axis = 0), float))
   var everything = 0.0
   for r in 0 ..< rows:
     var total = 0.0
@@ -55,7 +58,7 @@ proc checkWhole(table: Array) {.canFail.} =
     var total = 0.0
     for r in 0 ..< rows: total = total + v.f[r * columns + c]
     assert down.f[c] == total
-  assert toFloat(astype(sum(table), dtFloat64)) == everything
+  assert toFloat(astype(sum(table), float)) == everything
 
 proc main() {.canFail.} =
   for backend in Backend:
@@ -68,6 +71,10 @@ proc main() {.canFail.} =
         checkFloats(table[_|2])
         checkFloats(hard(columns, rows, backend).T)
         let numbers = where(isnan(table), 0.0, table)
+        if not held(dtInt64, backend):
+          checkWhole(astype(numbers, dtInt32))
+          checkWhole(astype(abs(numbers), dtUint32).T)
+          continue
         checkWhole(astype(numbers * 200.0, dtInt16))
         checkWhole(astype(numbers * 10000000.0, dtInt32))
         checkWhole(astype(abs(numbers) * 30000000.0, dtUint32).T)

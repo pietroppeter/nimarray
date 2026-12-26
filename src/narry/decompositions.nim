@@ -12,7 +12,7 @@
 ## choice of a whole plane. So the vectors here are not NumPy's number by number, and may differ between two versions
 ## of narry. What holds is what the decomposition says: the parts give the table back. The eigenvalues and the singular
 ## values are NumPy's, within rounding.
-import dtypes, values, shapes, backend, functions, factors, schur, systems
+import dtypes, values, shapes, backend, functions, factors, schur, systems, defaults
 import compat/[rows, failing, handing]
 from std/math import sqrt, ln, round
 include compat/canfail
@@ -33,7 +33,7 @@ proc stackOf(x: Array; name: string; square: bool): Stack {.canFail.} =
   let s = shape(x)
   if s.len < 2: fail(name & " wants a table, or a stack of tables: this array has " & $s.len & " axes")
   let kept = dtype(x)
-  let working = if isRealFloat(kept) or isComplex(kept): kept else: dtFloat64
+  let working = if isRealFloat(kept) or isComplex(kept): kept else: fitted(dtFloat64, backend(x))
   hand(result, Stack(v: values(astype(x, working, copy = false)), dtype: working, backend: backend(x), lead: @[],
                      rows: s[s.len - 2], cols: s[s.len - 1], w: (if isComplex(working): 2 else: 1), count: 1, finite: true))
   if square and result.rows != result.cols:
@@ -328,7 +328,7 @@ proc floor(x: Array; rtol: float; given: bool): float {.canFail.} =
 proc counted(x: Array; rtol: float; given: bool): Array {.canFail.} =
   let s = svdvals(x)
   let n = shape(s)
-  if n[n.len - 1] == 0: return zeros(n[0 ..< n.len - 1], dtInt64, backend(x))
+  if n[n.len - 1] == 0: return zeros(n[0 ..< n.len - 1], fitted(dtInt64, backend(x)), backend(x))
   let least = multiply(max(s, n.len - 1, true), asarray(floor(x, rtol, given), dtype(s), backend(x)))
   result = countNonzero(greater(s, least), n.len - 1)
 
@@ -414,7 +414,7 @@ proc sidesOf(x1, x2: Array; name: string): Sides {.canFail.} =
   result.n = n
   if not one: result.m = bs[bs.len - 1]
   let kept = dtype(x2)
-  result.dtype = resultType(result.s.dtype, (if isRealFloat(kept) or isComplex(kept): kept else: dtFloat64))
+  result.dtype = resultType(result.s.dtype, (if isRealFloat(kept) or isComplex(kept): kept else: fitted(dtFloat64, backend(x1))))
   if isComplex(result.dtype): result.w = 2
   hand(result.b, values(astype(x2, result.dtype, copy = false)))
   var sideLead: seq[int] = @[]

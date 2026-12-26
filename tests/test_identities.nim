@@ -4,6 +4,7 @@
 ## so do floats and complex numbers that are small whole numbers. Floats that are not do not:
 ## what is their answer is the referee's question (`tests/test_referee.nim`).
 import narry, narry/compat/failing
+import narry/defaults
 import std/assertions
 when defined(nimony): import std/syncio
 include narry/compat/canfail
@@ -56,7 +57,7 @@ proc questions(rng: RandomState; dtype: DType; n: int; backend: Backend) {.canFa
   ## the only item that matters is put last, or in a place of its own.
   let mask = rng.randint(0, 2, @[n], backend = backend) == 1
   let k = rng.randint(0, n)
-  assert same(countNonzero(mask) + countNonzero(not mask), asarray(n, dtInt64, backend))
+  assert same(countNonzero(mask) + countNonzero(not mask), asarray(n, fitted(dtInt64, backend), backend))
   assert same(countNonzero(mask), countNonzero(mask[0 ..< k]) + countNonzero(mask[k .. _]))
   assert same(countNonzero(mask), countNonzero(flip(mask)))
   assert toInt(countNonzero(ones(@[n], dtype, backend))) == n
@@ -159,7 +160,7 @@ proc main() {.canFail.} =
   let rng = randomState(1979)
   for backend in Backend:
     for dtype in DType:
-      if dtype == dtBool or dtype == dtComplex64: continue
+      if dtype == dtBool or dtype == dtComplex64 or not held(dtype, backend): continue
       for n in [0, 1, 2, 9, 130, 1025, 9000]: lists(rng, dtype, n, backend)
       for n in [1, 127, 128, 129, 300, 1025]:
         questions(rng, dtype, n, backend)

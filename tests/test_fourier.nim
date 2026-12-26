@@ -3,6 +3,7 @@
 import std/assertions
 import std/math
 import narry
+import narry/defaults
 when defined(nimony): import std/syncio
 include narry/compat/canfail
 
@@ -129,6 +130,7 @@ proc edges() {.canFail.} =
 proc backends() {.canFail.} =
   let x = randomState(9).uniform(-1.0, 1.0, [3, 10])
   for b in Backend:
+    if not held(dtComplex128, b): continue
     let y = asarray(x, backend = b)
     assert backend(fft(y)) == b and backend(irfftn(rfftn(y))) == b and backend(fftshift(y)) == b
     assert same(asarray(rfft(y), backend = bkCpu), rfft(x))

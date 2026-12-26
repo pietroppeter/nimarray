@@ -3,6 +3,7 @@
 ## walks down, and a logistic regression with its fit. Not a test.
 import std/assertions
 import narry
+import narry/defaults
 import ../tools/referee
 import ../tools/conformance
 import ../examples/scipy/optimize
@@ -18,8 +19,20 @@ proc toArray*(a: RefArray; backend: Backend): Array {.raises: ArrayError.} =
 proc given*(c: RefCase; name: string; backend: Backend): Array {.raises: ArrayError.} =
   toArray(arrayArg(c, name), backend)
 
+proc heldBy*(c: RefCase; backend: Backend): bool =
+  ## Does the backend have the dtype of every array the case gives?
+  result = true
+  var ok = true
+  for a in c.args:
+    if a.kind == "array" and not held(dtypeNamed(a.arr.dtype, ok), backend): result = false
+
 proc wanted*(c: RefCase; name: string; backend: Backend): Array {.raises: ArrayError.} =
-  toArray(answer(c, name), backend)
+  ## An answer, rounded to 32 bits for a backend that has no more.
+  var ok = true
+  var v = toValues(answer(c, name), ok)
+  assert ok
+  settled(v, backend)
+  result = asarray(v, backend)
 
 proc toRef*(v: Values): RefArray =
   RefArray(dtype: name(v.dtype), shape: v.shape, f: v.f, i: v.i, u: v.u)

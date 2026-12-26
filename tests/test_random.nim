@@ -4,6 +4,7 @@
 ## what fails, and that `shuffle` writes in place.
 import std/assertions
 import narry
+import narry/defaults
 
 include narry/compat/canfail
 
@@ -68,9 +69,9 @@ proc main() {.canFail.} =
 
   for backend in Backend:
     let r = randomState(1)
-    # floats are float64, of the shape asked for, on the backend asked for
+    # floats are float64 where the backend has it, of the shape asked for, on the backend asked for
     let a = r.randomSample(@[2, 3], backend)
-    assert dtype(a) == dtFloat64 and sameInts(shape(a), @[2, 3]) and backend(a) == backend
+    assert dtype(a) == fitted(dtFloat64, backend) and sameInts(shape(a), @[2, 3]) and backend(a) == backend
     assert sameInts(shape(r.rand(4, backend)), @[4]) and sameInts(shape(r.rand(2, 5, backend)), @[2, 5])
     assert sameInts(shape(r.randn(@[2, 1, 2], backend)), @[2, 1, 2])
     assert backend(r.normal(0.0, 1.0, 3, backend)) == backend
@@ -81,10 +82,12 @@ proc main() {.canFail.} =
     for x in values(r.uniform(-2.0, 3.0, 500, backend)).f: assert x >= -2.0 and x < 3.0
     # integers have the dtype asked for and stay in the range
     for d in [dtInt8, dtInt16, dtInt32, dtInt64]:
+      if not held(d, backend): continue
       let b = r.randint(-5, 6, @[200], d, backend)
       assert dtype(b) == d and backend(b) == backend
       for x in values(b).i: assert x >= -5'i64 and x < 6'i64
     for d in [dtUint8, dtUint16, dtUint32, dtUint64]:
+      if not held(d, backend): continue
       let b = r.randint(3, 9, 200, d, backend)
       assert dtype(b) == d
       for x in values(b).u: assert x >= 3'u64 and x < 9'u64
@@ -92,7 +95,7 @@ proc main() {.canFail.} =
     assert sameInts(shape(r.randint(10, @[2, 2], backend = backend)), @[2, 2])
     # a permutation holds each number once, on the backend asked for or the array's own
     let p = r.permutation(50, backend)
-    assert dtype(p) == dtInt64 and backend(p) == backend
+    assert dtype(p) == fitted(dtInt64, backend) and backend(p) == backend
     assert sameInts(toInts(sort(p)), toInts(arange(50)))
     let m = reshape(arange(12, backend = backend), @[4, 3])
     let pm = r.permutation(m)
@@ -105,7 +108,7 @@ proc main() {.canFail.} =
     assert size(uniqueValues(c)) == 10
     let letters = asarray(@[1.5, 2.5, 3.5], backend = backend)
     let cl = r.choice(letters, 7)
-    assert dtype(cl) == dtFloat64 and backend(cl) == backend and sameInts(shape(cl), @[7])
+    assert dtype(cl) == fitted(dtFloat64, backend) and backend(cl) == backend and sameInts(shape(cl), @[7])
     assert sameInts(shape(r.choice(letters)), @[])
     let sure = asarray(@[0.0, 1.0, 0.0], backend = backend)
     assert toFloat(r.choice(letters, sure)) == 2.5               # a probability of 1 is always drawn
