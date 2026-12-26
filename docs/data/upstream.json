@@ -324,7 +324,11 @@
         {"title": "wgpuDevicePoll answers with 8 bits, and its header says 32", "kind": "fault", "state": "ready",
          "what": "`wgpu.h` declares the answer as a `WGPUBool`, a whole number of 32 bits, and the library gives a `bool` of Rust, which fills 8. On Intel's processors the rest is whatever was in the register, so *not done yet* can be read as a yes. Seen in v29.0.1.1 on Linux, and still so on its main branch on 26 December 2026. The post [One kernel for a whole formula](../devlog/one-kernel-for-a-whole-formula/#the-times) says how it showed.",
          "gives": "One line of care less in our C, and a wait that waits for everybody else.",
-         "here": ["src/narry/backends/gpu/through_wgpu.c"]}
+         "here": ["src/narry/backends/gpu/through_wgpu.c"]},
+        {"title": "The GPU's own small products cannot be asked for", "kind": "question", "state": "noted",
+         "what": "`wgpu.h` lists `WGPUNativeFeature_CooperativeMatrix` and a Mac says it has it, but asking for it always fails: the library passes on that experimental features are off, and a program cannot say otherwise. With that one word changed it worked. The post [A matrix product in blocks](../devlog/a-product-in-blocks/#what-we-tried) has the times: here it helped at side 1,024 and not at 2,048.",
+         "gives": "A way to try them on an NVIDIA card, where they may matter more.",
+         "here": ["docs/devlog/data/a_product_in_blocks/try.c"]}
       ]
     },
     {

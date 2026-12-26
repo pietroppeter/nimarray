@@ -1,0 +1,44 @@
+# The workflow that ran the programs of this folder on GitHub's Mac, on 26 December 2026. It was removed after the trial.
+name: GPU products
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  products:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/nim
+          curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-macosx_arm64.tar.xz"
+          tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
+          export PATH="$HOME/.local/nim/bin:$PATH"
+          D=docs/devlog/data/a_product_in_blocks
+          sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:products $D/products.nim
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install numpy mlx
+          for run in 1 2; do echo "===== begin $run"; ./products; /tmp/v/bin/python $D/numpys.py | grep " x "; done
+          echo "===== end"
+          sh tools/gpu.sh r --hints:off --warnings:off tests/gpu/test_gpu.nim
+          echo "===== kernels"
+          cp -r $D k; cd k; python3 gen.py kernels; sh build.sh .. $(ls -d ../deps/wgpu/*/ | head -1)
+          for run in 1 2; do echo "===== begin $run"; ./try kernels/plain.wgsl $(ls kernels/*.wgsl | grep -v "plain\|coop"); done
+          echo "===== end"
+  # wgpu-native as released does not let a program ask for the GPU's own small products: one word changed, built here
+  cooperative:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone -q --depth 1 --branch v29.0.1.1 --recurse-submodules --shallow-submodules https://github.com/gfx-rs/wgpu-native w
+          cd w
+          sed -i '' 's/wgt::ExperimentalFeatures::disabled()/unsafe { wgt::ExperimentalFeatures::enabled() }/' src/*.rs
+          grep -n "ExperimentalFeatures::" src/*.rs
+          cargo build --release 2>&1 | tail -3
+          mkdir -p rel/lib rel/include/webgpu; cp target/release/libwgpu_native.a rel/lib/; cp ffi/wgpu.h ffi/webgpu-headers/webgpu.h rel/include/webgpu/
+          cd ..; cp -r docs/devlog/data/a_product_in_blocks k; cd k
+          python3 gen.py kernels
+          sh build.sh .. ../w/rel
+          for run in 1 2; do echo "===== begin $run"; COOP=1 ./try kernels/plain.wgsl kernels/block4x4.wgsl kernels/loose4x4.wgsl kernels/coop*.wgsl; done
+          echo "===== end"

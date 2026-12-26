@@ -115,9 +115,10 @@ proc get*(r: Room; at: int; numbers: pointer; bytes: int) {.canFail.} =
   complain()
   if ok == 0'i32: fail("the GPU did not hand its numbers back")
 
-proc textStart(s: string): pointer =
-  when defined(nimony): result = readRawData(s)
-  else: result = unsafeAddr s[0]
+template textStart(s: string): pointer =
+  # not a procedure: Nimony keeps a short text inside the variable, so its address is good only where the variable lives
+  when defined(nimony): cast[pointer](readRawData(s))
+  else: cast[pointer](unsafeAddr s[0])
 
 proc findKernel*(name: string): uint64 = narry_gpu_kernel(textStart(name), int64(name.len))
   ## The kernel that was compiled under this name, or 0.

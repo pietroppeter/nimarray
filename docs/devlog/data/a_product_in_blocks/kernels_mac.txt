@@ -1,0 +1,331 @@
+# What try.c printed there for the kernels of gen.py, two runs
+===== kernels
+===== begin 1
+gpu Apple Paravirtual device, Metal, cooperative 0
+   256 x    256 x  256  plain.wgsl         checked        1.98 ms     17.0 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  block4x4.wgsl      checked        1.25 ms     26.8 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  block8x4.wgsl      checked        0.85 ms     39.6 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x4.wgsl      checked        0.81 ms     41.4 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x8.wgsl      checked        0.97 ms     34.6 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x4.wgsl      checked        1.10 ms     30.6 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x8.wgsl      checked        1.23 ms     27.3 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles32.wgsl       checked        1.08 ms     31.1 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles64.wgsl       checked        1.13 ms     29.7 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  plain.wgsl         unchecked      1.37 ms     24.5 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  block4x4.wgsl      unchecked      1.04 ms     32.2 GFlops  apart 1.9e-06, 1260 of 65536 
+   256 x    256 x  256  block8x4.wgsl      unchecked      1.08 ms     31.1 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x4.wgsl      unchecked      0.94 ms     35.8 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x8.wgsl      unchecked      0.95 ms     35.2 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x4.wgsl      unchecked      0.85 ms     39.7 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x8.wgsl      unchecked      1.27 ms     26.5 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles32.wgsl       unchecked      1.40 ms     24.0 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles64.wgsl       unchecked      0.96 ms     34.9 GFlops  apart 0.0e+00, 0 of 65536 
+   512 x    512 x  512  plain.wgsl         checked        6.31 ms     42.6 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  block4x4.wgsl      checked        2.05 ms    131.1 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  block8x4.wgsl      checked        1.73 ms    155.3 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x4.wgsl      checked        2.22 ms    121.0 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x8.wgsl      checked        2.50 ms    107.3 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x4.wgsl      checked        2.10 ms    127.6 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x8.wgsl      checked        3.20 ms     84.0 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles32.wgsl       checked        3.10 ms     86.7 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles64.wgsl       checked        1.92 ms    139.7 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  plain.wgsl         unchecked      4.54 ms     59.2 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  block4x4.wgsl      unchecked      2.38 ms    112.6 GFlops  apart 1.9e-06, 3320 of 262144 
+   512 x    512 x  512  block8x4.wgsl      unchecked      2.44 ms    110.0 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x4.wgsl      unchecked      2.77 ms     96.7 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x8.wgsl      unchecked      2.09 ms    128.3 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x4.wgsl      unchecked      2.30 ms    116.9 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x8.wgsl      unchecked      3.23 ms     83.1 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles32.wgsl       unchecked      2.07 ms    129.6 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles64.wgsl       unchecked      1.95 ms    137.4 GFlops  apart 0.0e+00, 0 of 262144 
+  1024 x   1024 x 1024  plain.wgsl         checked       23.10 ms     93.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  block4x4.wgsl      checked        5.08 ms    423.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  block8x4.wgsl      checked        4.30 ms    499.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x4.wgsl      checked        7.01 ms    306.3 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x8.wgsl      checked        7.29 ms    294.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x4.wgsl      checked        8.50 ms    252.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x8.wgsl      checked        9.20 ms    233.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles32.wgsl       checked        7.56 ms    284.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles64.wgsl       checked        7.12 ms    301.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  plain.wgsl         unchecked     15.71 ms    136.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  block4x4.wgsl      unchecked      3.50 ms    614.1 GFlops  apart 3.8e-06, 9903 of 1048576 
+  1024 x   1024 x 1024  block8x4.wgsl      unchecked      3.41 ms    630.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x4.wgsl      unchecked      4.50 ms    477.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x8.wgsl      unchecked      4.38 ms    490.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x4.wgsl      unchecked      6.31 ms    340.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x8.wgsl      unchecked      8.15 ms    263.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles32.wgsl       unchecked      5.95 ms    361.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles64.wgsl       unchecked      5.37 ms    399.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  2048 x   2048 x 2048  plain.wgsl         checked      174.87 ms     98.2 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  block4x4.wgsl      checked       20.79 ms    826.5 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  block8x4.wgsl      checked       21.54 ms    797.7 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x4.wgsl      checked       27.93 ms    615.0 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x8.wgsl      checked       28.80 ms    596.6 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x4.wgsl      checked       23.68 ms    725.4 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x8.wgsl      checked       34.97 ms    491.3 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles32.wgsl       checked       31.25 ms    549.8 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles64.wgsl       checked       24.77 ms    693.6 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  plain.wgsl         unchecked    118.78 ms    144.6 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  block4x4.wgsl      unchecked     18.95 ms    906.4 GFlops  apart 3.8e-06, 27527 of 4194304 
+  2048 x   2048 x 2048  block8x4.wgsl      unchecked     20.34 ms    844.6 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x4.wgsl      unchecked     27.85 ms    616.8 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x8.wgsl      unchecked     22.37 ms    768.0 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x4.wgsl      unchecked     23.32 ms    736.9 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x8.wgsl      unchecked     34.26 ms    501.5 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles32.wgsl       unchecked     26.88 ms    639.1 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles64.wgsl       unchecked     19.48 ms    881.8 GFlops  apart 0.0e+00, 0 of 4194304 
+100000 x     32 x    8  plain.wgsl         checked        1.79 ms     28.7 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  block4x4.wgsl      checked        1.23 ms     41.7 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  block8x4.wgsl      checked        1.24 ms     41.3 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x4.wgsl      checked        1.50 ms     34.2 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x8.wgsl      checked        1.64 ms     31.2 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x4.wgsl      checked        1.17 ms     43.8 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x8.wgsl      checked        1.84 ms     27.8 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles32.wgsl       checked        1.28 ms     40.0 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles64.wgsl       checked        1.82 ms     28.1 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  plain.wgsl         unchecked      1.56 ms     32.7 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  block4x4.wgsl      unchecked      1.34 ms     38.2 GFlops  apart 4.8e-07, 39896 of 800000 
+100000 x     32 x    8  block8x4.wgsl      unchecked      1.53 ms     33.5 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x4.wgsl      unchecked      1.54 ms     33.2 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x8.wgsl      unchecked      2.14 ms     23.9 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x4.wgsl      unchecked      1.63 ms     31.5 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x8.wgsl      unchecked      2.64 ms     19.4 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles32.wgsl       unchecked      1.69 ms     30.2 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles64.wgsl       unchecked      2.00 ms     25.6 GFlops  apart 0.0e+00, 0 of 800000 
+    32 x 100000 x    8  plain.wgsl         checked       22.80 ms      2.2 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block4x4.wgsl      checked       12.47 ms      4.1 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block8x4.wgsl      checked       13.98 ms      3.7 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x4.wgsl      checked       16.96 ms      3.0 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x8.wgsl      checked       26.65 ms      1.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x4.wgsl      checked       23.29 ms      2.2 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x8.wgsl      checked       53.96 ms      0.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles32.wgsl       checked       17.91 ms      2.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles64.wgsl       checked       17.84 ms      2.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  plain.wgsl         unchecked     19.30 ms      2.7 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block4x4.wgsl      unchecked     11.34 ms      4.5 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block8x4.wgsl      unchecked     13.81 ms      3.7 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x4.wgsl      unchecked     16.01 ms      3.2 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x8.wgsl      unchecked     21.73 ms      2.4 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x4.wgsl      unchecked     20.82 ms      2.5 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x8.wgsl      unchecked     54.31 ms      0.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles32.wgsl       unchecked     15.33 ms      3.3 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles64.wgsl       unchecked     13.68 ms      3.7 GFlops  apart 0.0e+00, 0 of 256 
+100000 x     32 x   32  plain.wgsl         checked        3.11 ms     65.9 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  block4x4.wgsl      checked        2.76 ms     74.2 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  block8x4.wgsl      checked        1.31 ms    156.7 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x4.wgsl      checked        1.44 ms    142.6 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x8.wgsl      checked        2.18 ms     94.0 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x4.wgsl      checked        1.83 ms    111.7 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x8.wgsl      checked        2.98 ms     68.8 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles32.wgsl       checked        1.83 ms    112.2 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles64.wgsl       checked        2.11 ms     96.9 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  plain.wgsl         unchecked      3.51 ms     58.4 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  block4x4.wgsl      unchecked      1.52 ms    134.9 GFlops  apart 9.5e-07, 186908 of 3200000 
+100000 x     32 x   32  block8x4.wgsl      unchecked      1.58 ms    129.7 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x4.wgsl      unchecked      1.44 ms    142.4 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x8.wgsl      unchecked      2.20 ms     92.9 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x4.wgsl      unchecked      1.52 ms    134.9 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x8.wgsl      unchecked      2.45 ms     83.6 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles32.wgsl       unchecked      1.57 ms    130.9 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles64.wgsl       unchecked      2.07 ms     98.9 GFlops  apart 0.0e+00, 0 of 3200000 
+  4096 x    256 x  256  plain.wgsl         checked        7.05 ms     76.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  block4x4.wgsl      checked        2.01 ms    267.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  block8x4.wgsl      checked        1.67 ms    320.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x4.wgsl      checked        2.06 ms    260.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x8.wgsl      checked        2.04 ms    263.8 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x4.wgsl      checked        2.35 ms    228.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x8.wgsl      checked        2.76 ms    194.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles32.wgsl       checked        2.22 ms    241.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles64.wgsl       checked        2.53 ms    211.9 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  plain.wgsl         unchecked      7.30 ms     73.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  block4x4.wgsl      unchecked      2.26 ms    237.4 GFlops  apart 1.9e-06, 20057 of 1048576 
+  4096 x    256 x  256  block8x4.wgsl      unchecked      2.01 ms    267.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x4.wgsl      unchecked      2.50 ms    214.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x8.wgsl      unchecked      2.53 ms    212.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x4.wgsl      unchecked      2.18 ms    246.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x8.wgsl      unchecked      3.09 ms    173.9 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles32.wgsl       unchecked      2.46 ms    218.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles64.wgsl       unchecked      2.22 ms    242.2 GFlops  apart 0.0e+00, 0 of 1048576 
+    64 x     64 x   64  plain.wgsl         checked        0.97 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  block4x4.wgsl      checked        0.84 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  block8x4.wgsl      checked        0.92 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x4.wgsl      checked        0.94 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x8.wgsl      checked        0.80 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x4.wgsl      checked        0.81 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x8.wgsl      checked        0.80 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles32.wgsl       checked        0.95 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles64.wgsl       checked        0.94 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  plain.wgsl         unchecked      0.85 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  block4x4.wgsl      unchecked      0.82 ms      0.6 GFlops  apart 4.8e-07, 142 of 4096 
+    64 x     64 x   64  block8x4.wgsl      unchecked      0.73 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x4.wgsl      unchecked      0.57 ms      0.9 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x8.wgsl      unchecked      0.81 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x4.wgsl      unchecked      0.92 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x8.wgsl      unchecked      1.00 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles32.wgsl       unchecked      0.97 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles64.wgsl       unchecked      0.93 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+===== begin 2
+gpu Apple Paravirtual device, Metal, cooperative 0
+   256 x    256 x  256  plain.wgsl         checked        1.63 ms     20.6 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  block4x4.wgsl      checked        0.93 ms     36.1 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  block8x4.wgsl      checked        1.13 ms     29.8 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x4.wgsl      checked        1.38 ms     24.4 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x8.wgsl      checked        1.46 ms     23.0 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x4.wgsl      checked        0.91 ms     37.0 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x8.wgsl      checked        1.15 ms     29.2 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles32.wgsl       checked        1.12 ms     29.9 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles64.wgsl       checked        1.18 ms     28.4 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  plain.wgsl         unchecked      1.25 ms     26.8 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  block4x4.wgsl      unchecked      0.96 ms     35.1 GFlops  apart 1.9e-06, 1260 of 65536 
+   256 x    256 x  256  block8x4.wgsl      unchecked      0.89 ms     37.9 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x4.wgsl      unchecked      0.90 ms     37.2 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose4x8.wgsl      unchecked      1.03 ms     32.6 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x4.wgsl      unchecked      0.96 ms     34.9 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  loose8x8.wgsl      unchecked      1.10 ms     30.5 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles32.wgsl       unchecked      2.74 ms     12.3 GFlops  apart 0.0e+00, 0 of 65536 
+   256 x    256 x  256  tiles64.wgsl       unchecked      0.81 ms     41.6 GFlops  apart 0.0e+00, 0 of 65536 
+   512 x    512 x  512  plain.wgsl         checked        7.01 ms     38.3 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  block4x4.wgsl      checked        1.44 ms    186.7 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  block8x4.wgsl      checked        1.73 ms    155.1 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x4.wgsl      checked        1.93 ms    139.1 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x8.wgsl      checked        1.77 ms    151.8 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x4.wgsl      checked        1.67 ms    160.3 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x8.wgsl      checked        2.36 ms    113.6 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles32.wgsl       checked        1.98 ms    135.4 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles64.wgsl       checked        1.85 ms    144.8 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  plain.wgsl         unchecked      4.30 ms     62.4 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  block4x4.wgsl      unchecked      1.74 ms    154.5 GFlops  apart 1.9e-06, 3320 of 262144 
+   512 x    512 x  512  block8x4.wgsl      unchecked      1.73 ms    154.9 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x4.wgsl      unchecked      1.89 ms    141.7 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose4x8.wgsl      unchecked      1.63 ms    164.6 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x4.wgsl      unchecked      1.78 ms    150.9 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  loose8x8.wgsl      unchecked      2.24 ms    119.7 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles32.wgsl       unchecked      1.42 ms    188.5 GFlops  apart 0.0e+00, 0 of 262144 
+   512 x    512 x  512  tiles64.wgsl       unchecked      1.33 ms    202.1 GFlops  apart 0.0e+00, 0 of 262144 
+  1024 x   1024 x 1024  plain.wgsl         checked       22.89 ms     93.8 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  block4x4.wgsl      checked        3.35 ms    641.8 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  block8x4.wgsl      checked        3.34 ms    643.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x4.wgsl      checked        4.41 ms    486.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x8.wgsl      checked        4.78 ms    449.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x4.wgsl      checked        4.85 ms    442.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x8.wgsl      checked        7.69 ms    279.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles32.wgsl       checked        7.08 ms    303.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles64.wgsl       checked        6.45 ms    333.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  plain.wgsl         unchecked     14.91 ms    144.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  block4x4.wgsl      unchecked      3.72 ms    577.7 GFlops  apart 3.8e-06, 9903 of 1048576 
+  1024 x   1024 x 1024  block8x4.wgsl      unchecked      3.54 ms    606.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x4.wgsl      unchecked      4.29 ms    500.9 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose4x8.wgsl      unchecked      3.81 ms    564.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x4.wgsl      unchecked      4.16 ms    515.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  loose8x8.wgsl      unchecked      6.73 ms    319.3 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles32.wgsl       unchecked      6.02 ms    356.8 GFlops  apart 0.0e+00, 0 of 1048576 
+  1024 x   1024 x 1024  tiles64.wgsl       unchecked      5.40 ms    397.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  2048 x   2048 x 2048  plain.wgsl         checked      175.10 ms     98.1 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  block4x4.wgsl      checked       20.52 ms    837.2 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  block8x4.wgsl      checked       20.58 ms    834.9 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x4.wgsl      checked       27.13 ms    633.1 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x8.wgsl      checked       26.51 ms    648.0 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x4.wgsl      checked       23.41 ms    733.8 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x8.wgsl      checked       34.25 ms    501.7 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles32.wgsl       checked       29.86 ms    575.4 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles64.wgsl       checked       24.42 ms    703.6 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  plain.wgsl         unchecked    118.81 ms    144.6 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  block4x4.wgsl      unchecked     19.66 ms    873.9 GFlops  apart 3.8e-06, 27527 of 4194304 
+  2048 x   2048 x 2048  block8x4.wgsl      unchecked     19.91 ms    862.7 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x4.wgsl      unchecked     26.81 ms    640.7 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose4x8.wgsl      unchecked     22.19 ms    774.1 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x4.wgsl      unchecked     22.74 ms    755.4 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  loose8x8.wgsl      unchecked     34.41 ms    499.3 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles32.wgsl       unchecked     27.24 ms    630.7 GFlops  apart 0.0e+00, 0 of 4194304 
+  2048 x   2048 x 2048  tiles64.wgsl       unchecked     19.33 ms    889.0 GFlops  apart 0.0e+00, 0 of 4194304 
+100000 x     32 x    8  plain.wgsl         checked        1.63 ms     31.4 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  block4x4.wgsl      checked        1.52 ms     33.6 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  block8x4.wgsl      checked        1.49 ms     34.4 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x4.wgsl      checked        1.73 ms     29.7 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x8.wgsl      checked        2.23 ms     23.0 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x4.wgsl      checked        1.21 ms     42.3 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x8.wgsl      checked        2.23 ms     23.0 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles32.wgsl       checked        1.37 ms     37.5 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles64.wgsl       checked        2.05 ms     24.9 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  plain.wgsl         unchecked      1.88 ms     27.3 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  block4x4.wgsl      unchecked      1.32 ms     38.8 GFlops  apart 4.8e-07, 39896 of 800000 
+100000 x     32 x    8  block8x4.wgsl      unchecked      1.42 ms     36.2 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x4.wgsl      unchecked      1.63 ms     31.4 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose4x8.wgsl      unchecked      1.76 ms     29.1 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x4.wgsl      unchecked      1.92 ms     26.6 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  loose8x8.wgsl      unchecked      2.67 ms     19.2 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles32.wgsl       unchecked      1.29 ms     39.7 GFlops  apart 0.0e+00, 0 of 800000 
+100000 x     32 x    8  tiles64.wgsl       unchecked      1.82 ms     28.1 GFlops  apart 0.0e+00, 0 of 800000 
+    32 x 100000 x    8  plain.wgsl         checked       23.85 ms      2.1 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block4x4.wgsl      checked       12.52 ms      4.1 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block8x4.wgsl      checked       14.02 ms      3.7 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x4.wgsl      checked       17.07 ms      3.0 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x8.wgsl      checked       27.01 ms      1.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x4.wgsl      checked       24.79 ms      2.1 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x8.wgsl      checked       56.38 ms      0.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles32.wgsl       checked       18.24 ms      2.8 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles64.wgsl       checked       18.11 ms      2.8 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  plain.wgsl         unchecked     20.13 ms      2.5 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block4x4.wgsl      unchecked     11.27 ms      4.5 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  block8x4.wgsl      unchecked     14.00 ms      3.7 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x4.wgsl      unchecked     16.37 ms      3.1 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose4x8.wgsl      unchecked     22.83 ms      2.2 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x4.wgsl      unchecked     21.21 ms      2.4 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  loose8x8.wgsl      unchecked     54.72 ms      0.9 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles32.wgsl       unchecked     15.79 ms      3.2 GFlops  apart 0.0e+00, 0 of 256 
+    32 x 100000 x    8  tiles64.wgsl       unchecked     13.34 ms      3.8 GFlops  apart 0.0e+00, 0 of 256 
+100000 x     32 x   32  plain.wgsl         checked        3.09 ms     66.3 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  block4x4.wgsl      checked        1.43 ms    142.8 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  block8x4.wgsl      checked        1.36 ms    150.8 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x4.wgsl      checked        1.40 ms    145.9 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x8.wgsl      checked        1.65 ms    123.7 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x4.wgsl      checked        1.28 ms    159.8 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x8.wgsl      checked        2.31 ms     88.6 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles32.wgsl       checked        1.77 ms    116.0 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles64.wgsl       checked        2.13 ms     96.0 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  plain.wgsl         unchecked      4.15 ms     49.3 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  block4x4.wgsl      unchecked      2.12 ms     96.8 GFlops  apart 9.5e-07, 186908 of 3200000 
+100000 x     32 x   32  block8x4.wgsl      unchecked      1.63 ms    125.3 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x4.wgsl      unchecked      1.63 ms    125.6 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose4x8.wgsl      unchecked      2.17 ms     94.6 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x4.wgsl      unchecked      1.54 ms    133.2 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  loose8x8.wgsl      unchecked      2.61 ms     78.6 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles32.wgsl       unchecked      1.76 ms    116.2 GFlops  apart 0.0e+00, 0 of 3200000 
+100000 x     32 x   32  tiles64.wgsl       unchecked      1.74 ms    117.8 GFlops  apart 0.0e+00, 0 of 3200000 
+  4096 x    256 x  256  plain.wgsl         checked        6.65 ms     80.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  block4x4.wgsl      checked        1.82 ms    295.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  block8x4.wgsl      checked        1.65 ms    326.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x4.wgsl      checked        1.98 ms    271.7 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x8.wgsl      checked        2.05 ms    261.8 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x4.wgsl      checked        2.27 ms    236.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x8.wgsl      checked        2.76 ms    194.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles32.wgsl       checked        2.39 ms    224.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles64.wgsl       checked        2.17 ms    247.2 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  plain.wgsl         unchecked      7.26 ms     74.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  block4x4.wgsl      unchecked      2.18 ms    245.9 GFlops  apart 1.9e-06, 20057 of 1048576 
+  4096 x    256 x  256  block8x4.wgsl      unchecked      2.15 ms    249.5 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x4.wgsl      unchecked      2.67 ms    200.8 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose4x8.wgsl      unchecked      2.44 ms    220.4 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x4.wgsl      unchecked      2.30 ms    233.6 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  loose8x8.wgsl      unchecked      2.83 ms    190.0 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles32.wgsl       unchecked      2.25 ms    238.1 GFlops  apart 0.0e+00, 0 of 1048576 
+  4096 x    256 x  256  tiles64.wgsl       unchecked      2.00 ms    268.7 GFlops  apart 0.0e+00, 0 of 1048576 
+    64 x     64 x   64  plain.wgsl         checked        0.53 ms      1.0 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  block4x4.wgsl      checked        0.80 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  block8x4.wgsl      checked        0.79 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x4.wgsl      checked        1.01 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x8.wgsl      checked        0.80 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x4.wgsl      checked        0.89 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x8.wgsl      checked        0.96 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles32.wgsl       checked        0.80 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles64.wgsl       checked        0.78 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  plain.wgsl         unchecked      0.75 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  block4x4.wgsl      unchecked      0.71 ms      0.7 GFlops  apart 4.8e-07, 142 of 4096 
+    64 x     64 x   64  block8x4.wgsl      unchecked      0.65 ms      0.8 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x4.wgsl      unchecked      1.22 ms      0.4 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose4x8.wgsl      unchecked      1.00 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x4.wgsl      unchecked      0.89 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  loose8x8.wgsl      unchecked      0.90 ms      0.6 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles32.wgsl       unchecked      0.97 ms      0.5 GFlops  apart 0.0e+00, 0 of 4096 
+    64 x     64 x   64  tiles64.wgsl       unchecked      0.75 ms      0.7 GFlops  apart 0.0e+00, 0 of 4096 
+===== end

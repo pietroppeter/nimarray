@@ -6,7 +6,8 @@
 ## - `itemKernel`: an item of the answer from an item of each of some arrays, by the steps of a `Recipe`: one operation, or a
 ##   whole formula;
 ## - `foldKernel`: up to `foldLen` items along an axis become one (a sum, the largest). An item may be computed by a recipe too;
-## - `productKernel`: an item of a matrix product.
+## - `blockKernel`: a block of a matrix product, up to four rows by four columns, and `productKernel`, one item of it: the plain way,
+##   kept as the check.
 ##
 ## What a kernel is told (how many items there are, shapes, strides, offsets, the numbers of the formula) comes in one row of
 ## whole numbers, so a kernel is compiled once for each formula, and not for each shape or each number.
@@ -387,3 +388,47 @@ proc productKernel*(d: DType): string =
     "    ia += at * told[16 + d]; ib += at * told[24 + d];\n  }\n" &
     "  var s = " & t & "(0);\n  for (var j = 0; j < told[2]; j++) { s += xs[ia] * ys[ib]; ia += told[6]; ib += told[7]; }\n" &
     "  zs[i] = s;\n}\n"
+
+# The same product in blocks. The plain kernel reads a row and a column for each item, so each number is fetched from far away once for
+# every item it is needed for. A worker that makes four rows by four columns fetches a number once for four items, and adds the
+# products of each item in the same order.
+#
+# Told: 0 to 2 the rows and the columns of an answer and the items along the axis that goes, 3 the axes of the stack, 4 and 5 where the
+# two sides start, 6 and 7 their steps along the axis that goes, 8 the left side's from row to row, 9 the right side's from column to
+# column, 10 how many blocks one answer is high, 11 how many answers, 12 how many groups are asked for in a row, 13 how many groups
+# an answer is wide, 14 how many blocks a group is wide, and from 16, 24 and 32 on the lengths of the stack and the strides of the two sides along it.
+
+const blockLen* = 40     ## how many whole numbers the kernel of a block is told
+
+proc blockKernel*(d: DType; high, wide: int): string =
+  ## A block of `high` rows by `wide` columns, each of them 1 or 4.
+  let t = typeName(d)
+  let row = (if wide == 4: "vec4<" & t & ">" else: t)       # a row of the block
+  # a row of the right side, as wide as the block
+  let right = (if wide == 4: row & "(ys[ib], ys[ib + sb], ys[ib + 2 * sb], ys[ib + 3 * sb])" else: "ys[ib]")
+  result = binding(0, "xs", "read", t) & binding(1, "ys", "read", t) & binding(2, "zs", "read_write", t) &
+    binding(3, "told", "read", "i32") &
+    "@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) g: vec3u, @builtin(local_invocation_index) me: u32) {\n" &
+    "  let group = i32(g.x) + i32(g.y) * told[12]; let l = i32(me); let w = told[14];\n" &
+    "  let down = (group / told[13]) * (64 / w) + l / w;\n" &
+    "  let row = (down % told[10]) * " & $high & "; let col = ((group % told[13]) * w + l % w) * " & $wide & ";\n" &
+    "  let stack = down / told[10];\n" &
+    "  if (stack >= told[11] || row >= told[0] || col >= told[1]) { return; }\n" &
+    "  var ia = told[4] + row * told[8]; var ib = told[5] + col * told[9]; var left = stack;\n" &
+    "  for (var d = told[3] - 1; d >= 0; d--) {\n" &
+    "    let at = left % told[16 + d]; left = left / told[16 + d];\n    ia += at * told[24 + d]; ib += at * told[32 + d];\n  }\n" &
+    "  let ka = told[6]; let kb = told[7]; let sb = told[9];\n"
+  for i in 0 ..< high: result.add "  var s" & $i & " = " & row & "(); var a" & $i & " = ia + " & $i & " * told[8];\n"
+  result.add "  var k = 0;\n  for (; k + 4 <= told[2]; k += 4) {\n"
+  for j in 0 .. 3: result.add "    let y" & $j & " = " & right & "; ib += kb;\n"
+  for i in 0 ..< high:
+    let (a, s) = ("a" & $i, "s" & $i)
+    for j in 0 .. 3: result.add "    " & s & " += xs[" & a & "] * y" & $j & "; " & a & " += ka;\n"
+  result.add "  }\n  for (; k < told[2]; k++) {\n    let y = " & right & "; ib += kb;\n"
+  for i in 0 ..< high: result.add "    s" & $i & " += xs[a" & $i & "] * y; a" & $i & " += ka;\n"
+  result.add "  }\n  let z = (stack * told[0] + row) * told[1] + col;\n"
+  for i in 0 ..< high:
+    for j in 0 ..< wide:
+      result.add "  if (row + " & $i & " < told[0] && col + " & $j & " < told[1]) { zs[z + " & $i & " * told[1] + " & $j & "] = s" & $i &
+        (if wide == 4: "[" & $j & "]" else: "") & "; }\n"
+  result.add "}\n"

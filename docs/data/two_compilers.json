@@ -861,6 +861,18 @@
    "programs": [
     "lone_underscore"
    ]
+  },
+  {
+   "id": "short-text-inside",
+   "area": "Memory",
+   "title": "Where the letters of a short text are",
+   "nim2": "In a piece of memory of their own: their address stays good while the text lives.",
+   "nimony": "A text of a few letters is inside the variable that holds it, so a procedure that is given a text and returns the address of its letters returns an address that is no longer good.",
+   "do": "Ask for the address where the variable lives: a template in place of a procedure (`textStart` in `src/narry/backends/gpu/device.nim`). No compiler warns: kernels with short names were not found again, and compiled each time.",
+   "checked": "here, at the pin, in A matrix product in blocks (26 December 2026)",
+   "programs": [
+    "short_text_inside"
+   ]
   }
  ]
 }
