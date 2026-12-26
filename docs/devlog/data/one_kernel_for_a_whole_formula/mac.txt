@@ -1,0 +1,172 @@
+gpu | Apple Paravirtual device, through Metal
+first | tanh-of-a-product | 84.24 | 36.21
+time | tanh-of-a-product | 1000 | 6.5 | 149.3 | 105.2 | 4 | 1 | true
+time | tanh-of-a-product | 10000 | 56.6 | 122.1 | 79.8 | 4 | 1 | true
+time | tanh-of-a-product | 100000 | 726.6 | 161.4 | 113.7 | 4 | 1 | true
+time | tanh-of-a-product | 1000000 | 8400.3 | 995.8 | 393.2 | 4 | 1 | true
+time | tanh-of-a-product | 10000000 | 70041.0 | 18463.4 | 2720.1 | 4 | 1 | true
+first | central-difference | 107.23 | 41.01
+time | central-difference | 1000 | 3.2 | 146.3 | 138.2 | 3 | 2 | true
+time | central-difference | 10000 | 2.7 | 156.9 | 143.4 | 3 | 2 | true
+time | central-difference | 100000 | 23.2 | 200.8 | 185.7 | 3 | 2 | true
+time | central-difference | 1000000 | 204.0 | 644.7 | 529.1 | 3 | 2 | true
+time | central-difference | 10000000 | 4018.0 | 3901.0 | 2013.2 | 3 | 2 | true
+first | sigmoid | 143.56 | 43.84
+time | sigmoid | 1000 | 4.8 | 158.4 | 136.4 | 4 | 1 | true
+time | sigmoid | 10000 | 37.4 | 128.3 | 105.6 | 4 | 1 | true
+time | sigmoid | 100000 | 371.2 | 185.8 | 145.7 | 4 | 1 | true
+time | sigmoid | 1000000 | 3727.9 | 729.6 | 395.0 | 4 | 1 | true
+time | sigmoid | 10000000 | 46371.7 | 6392.8 | 2263.9 | 4 | 1 | true
+first | two-branches-recorded | 89.13 | 40.06
+time | two-branches-recorded | 1000 | 9.6 | 200.3 | 135.0 | 7 | 1 | true
+time | two-branches-recorded | 10000 | 76.5 | 188.5 | 128.1 | 7 | 1 | true
+time | two-branches-recorded | 100000 | 793.7 | 273.3 | 139.6 | 7 | 1 | true
+time | two-branches-recorded | 1000000 | 7559.5 | 1766.2 | 277.4 | 7 | 1 | true
+time | two-branches-recorded | 10000000 | 97463.2 | 35139.4 | 1822.9 | 7 | 1 | true
+first | clip-probabilities | 60.54 | 22.38
+time | clip-probabilities | 1000 | 1.1 | 152.9 | 152.5 | 3 | 2 | true
+time | clip-probabilities | 10000 | 2.8 | 142.0 | 118.6 | 3 | 2 | true
+time | clip-probabilities | 100000 | 22.5 | 185.3 | 153.3 | 3 | 2 | true
+time | clip-probabilities | 1000000 | 243.9 | 463.0 | 303.4 | 3 | 2 | true
+time | clip-probabilities | 10000000 | 4249.0 | 3626.9 | 1851.8 | 3 | 2 | true
+first | mean-squared-error | 143.14 | 51.15
+time | mean-squared-error | 1000 | 1.6 | 140.4 | 127.7 | 5 | 3 | true
+time | mean-squared-error | 10000 | 5.4 | 143.8 | 154.6 | 5 | 3 | true
+time | mean-squared-error | 100000 | 39.3 | 200.1 | 176.1 | 6 | 4 | true
+time | mean-squared-error | 1000000 | 453.5 | 661.3 | 343.0 | 6 | 4 | true
+time | mean-squared-error | 10000000 | 6763.2 | 5134.7 | 1963.7 | 7 | 5 | true
+first | log-loss | 100.75 | 111.61
+time | log-loss | 1000 | 11.2 | 275.6 | 265.7 | 13 | 3 | true
+time | log-loss | 10000 | 89.9 | 258.6 | 268.0 | 13 | 3 | true
+time | log-loss | 100000 | 1002.9 | 372.1 | 344.2 | 14 | 4 | true
+time | log-loss | 1000000 | 9485.4 | 1980.7 | 1193.1 | 14 | 4 | true
+time | log-loss | 10000000 | 100179.3 | 18204.2 | 9886.7 | 15 | 5 | true
+first | hinge-loss | 26.06 | 46.69
+time | hinge-loss | 1000 | 5.1 | 200.7 | 189.9 | 6 | 3 | true
+time | hinge-loss | 10000 | 6.0 | 199.1 | 164.0 | 6 | 3 | true
+time | hinge-loss | 100000 | 116.1 | 278.5 | 294.0 | 7 | 4 | true
+time | hinge-loss | 1000000 | 724.3 | 782.1 | 331.7 | 7 | 4 | true
+time | hinge-loss | 10000000 | 8189.4 | 7284.6 | 2104.9 | 8 | 5 | true
+first | trapezoid | 17.86 | 63.03
+time | trapezoid | 1000 | 2.5 | 130.7 | 279.3 | 6 | 2 | true
+time | trapezoid | 10000 | 8.6 | 163.7 | 295.1 | 6 | 2 | true
+time | trapezoid | 100000 | 59.0 | 236.6 | 273.9 | 7 | 3 | true
+time | trapezoid | 1000000 | 827.1 | 1146.1 | 986.2 | 7 | 3 | true
+time | trapezoid | 10000000 | 9976.1 | 8441.8 | 6080.1 | 8 | 4 | true
+first | mean-of-finite-recorded | 105.70 | 89.81
+time | mean-of-finite-recorded | 1000 | 3.0 | 177.6 | 190.2 | 8 | 6 | true
+time | mean-of-finite-recorded | 10000 | 9.8 | 326.2 | 315.5 | 8 | 6 | true
+time | mean-of-finite-recorded | 100000 | 206.7 | 381.9 | 380.1 | 10 | 8 | true
+time | mean-of-finite-recorded | 1000000 | 793.4 | 794.6 | 740.6 | 10 | 8 | true
+time | mean-of-finite-recorded | 10000000 | 8181.7 | 6927.8 | 5413.5 | 12 | 10 | true
+first | logsumexp | 25.96 | 96.16
+time | logsumexp | 1000 | 5.2 | 228.8 | 298.7 | 8 | 5 | true
+time | logsumexp | 10000 | 45.5 | 239.4 | 272.6 | 8 | 5 | true
+time | logsumexp | 100000 | 441.1 | 366.8 | 372.4 | 10 | 7 | true
+time | logsumexp | 1000000 | 3960.9 | 896.7 | 772.1 | 10 | 7 | true
+time | logsumexp | 10000000 | 45428.6 | 5921.5 | 3292.4 | 12 | 9 | true
+first | softmax | 69.31 | 29.13
+time | softmax | 1000 | 8.2 | 180.0 | 209.2 | 5 | 4 | true
+time | softmax | 10000 | 82.9 | 133.7 | 126.2 | 5 | 4 | true
+time | softmax | 100000 | 692.2 | 314.3 | 341.7 | 5 | 4 | true
+time | softmax | 1000000 | 7186.2 | 1165.6 | 984.9 | 5 | 4 | true
+time | softmax | 10000000 | 71354.1 | 10059.6 | 8357.8 | 5 | 4 | true
+first | standardize | 65.03 | 92.40
+time | standardize | 1000 | 21.1 | 303.3 | 305.7 | 11 | 7 | true
+time | standardize | 10000 | 77.2 | 384.7 | 363.9 | 14 | 10 | true
+time | standardize | 100000 | 985.6 | 610.0 | 533.9 | 14 | 10 | true
+time | standardize | 1000000 | 7475.0 | 1620.3 | 1101.4 | 17 | 13 | true
+time | standardize | 10000000 | 69371.6 | 34477.5 | 31696.9 | 17 | 13 | true
+first | normalize-rows | 1.40 | 61.74
+time | normalize-rows | 1000 | 3.0 | 116.2 | 132.4 | 4 | 3 | true
+time | normalize-rows | 10000 | 15.2 | 153.4 | 162.5 | 4 | 3 | true
+time | normalize-rows | 100000 | 146.0 | 265.1 | 269.0 | 4 | 3 | true
+time | normalize-rows | 1000000 | 1581.9 | 1046.7 | 1002.9 | 4 | 3 | true
+time | normalize-rows | 10000000 | 18090.4 | 6889.3 | 5076.0 | 4 | 3 | true
+counts | (kernels: 1654204, lists: 46966, waits: 46966, rooms: 505, byProcessor: 0, compiled: 55)
+gpu | Apple Paravirtual device, through Metal
+first | tanh-of-a-product | 45.87 | 12.16
+time | tanh-of-a-product | 1000 | 6.3 | 130.8 | 126.8 | 4 | 1 | true
+time | tanh-of-a-product | 10000 | 56.6 | 142.2 | 111.2 | 4 | 1 | true
+time | tanh-of-a-product | 100000 | 581.3 | 299.6 | 160.8 | 4 | 1 | true
+time | tanh-of-a-product | 1000000 | 7466.3 | 936.2 | 362.3 | 4 | 1 | true
+time | tanh-of-a-product | 10000000 | 70213.3 | 18579.2 | 2398.4 | 4 | 1 | true
+first | central-difference | 34.37 | 16.64
+time | central-difference | 1000 | 1.3 | 121.4 | 91.1 | 3 | 2 | true
+time | central-difference | 10000 | 2.7 | 132.5 | 128.3 | 3 | 2 | true
+time | central-difference | 100000 | 19.4 | 176.2 | 139.7 | 3 | 2 | true
+time | central-difference | 1000000 | 225.1 | 542.4 | 438.3 | 3 | 2 | true
+time | central-difference | 10000000 | 3586.6 | 3518.4 | 1838.4 | 3 | 2 | true
+first | sigmoid | 38.15 | 16.45
+time | sigmoid | 1000 | 4.8 | 131.2 | 113.0 | 4 | 1 | true
+time | sigmoid | 10000 | 38.1 | 150.5 | 116.2 | 4 | 1 | true
+time | sigmoid | 100000 | 414.0 | 160.8 | 138.9 | 4 | 1 | true
+time | sigmoid | 1000000 | 3815.7 | 840.9 | 482.5 | 4 | 1 | true
+time | sigmoid | 10000000 | 46241.8 | 6359.4 | 2275.9 | 4 | 1 | true
+first | two-branches-recorded | 36.82 | 14.43
+time | two-branches-recorded | 1000 | 9.4 | 149.1 | 114.0 | 7 | 1 | true
+time | two-branches-recorded | 10000 | 75.0 | 158.0 | 112.1 | 7 | 1 | true
+time | two-branches-recorded | 100000 | 809.8 | 251.2 | 107.3 | 7 | 1 | true
+time | two-branches-recorded | 1000000 | 7758.5 | 1702.9 | 275.6 | 7 | 1 | true
+time | two-branches-recorded | 10000000 | 115018.0 | 39320.5 | 1820.4 | 7 | 1 | true
+first | clip-probabilities | 31.91 | 11.60
+time | clip-probabilities | 1000 | 1.1 | 162.9 | 135.0 | 3 | 2 | true
+time | clip-probabilities | 10000 | 3.4 | 154.9 | 142.9 | 3 | 2 | true
+time | clip-probabilities | 100000 | 19.2 | 166.5 | 123.5 | 3 | 2 | true
+time | clip-probabilities | 1000000 | 215.2 | 428.9 | 280.6 | 3 | 2 | true
+time | clip-probabilities | 10000000 | 3572.8 | 3585.4 | 1618.2 | 3 | 2 | true
+first | mean-squared-error | 44.05 | 20.94
+time | mean-squared-error | 1000 | 1.9 | 135.4 | 115.0 | 5 | 3 | true
+time | mean-squared-error | 10000 | 5.2 | 155.5 | 155.2 | 5 | 3 | true
+time | mean-squared-error | 100000 | 40.7 | 228.8 | 190.3 | 6 | 4 | true
+time | mean-squared-error | 1000000 | 512.2 | 683.6 | 378.6 | 6 | 4 | true
+time | mean-squared-error | 10000000 | 6381.9 | 4795.6 | 1840.1 | 7 | 5 | true
+first | log-loss | 23.89 | 38.95
+time | log-loss | 1000 | 11.4 | 246.3 | 238.9 | 13 | 3 | true
+time | log-loss | 10000 | 85.7 | 277.0 | 284.1 | 13 | 3 | true
+time | log-loss | 100000 | 991.2 | 300.7 | 269.3 | 14 | 4 | true
+time | log-loss | 1000000 | 9557.4 | 1934.8 | 1132.1 | 14 | 4 | true
+time | log-loss | 10000000 | 107495.5 | 16416.7 | 9835.1 | 15 | 5 | true
+first | hinge-loss | 9.11 | 28.80
+time | hinge-loss | 1000 | 2.2 | 206.0 | 180.8 | 6 | 3 | true
+time | hinge-loss | 10000 | 6.2 | 230.8 | 212.4 | 6 | 3 | true
+time | hinge-loss | 100000 | 44.0 | 265.5 | 211.8 | 7 | 4 | true
+time | hinge-loss | 1000000 | 664.3 | 857.3 | 401.4 | 7 | 4 | true
+time | hinge-loss | 10000000 | 9539.1 | 7151.0 | 2040.1 | 8 | 5 | true
+first | trapezoid | 15.33 | 41.09
+time | trapezoid | 1000 | 2.5 | 214.5 | 341.8 | 6 | 2 | true
+time | trapezoid | 10000 | 20.0 | 260.8 | 384.6 | 6 | 2 | true
+time | trapezoid | 100000 | 64.0 | 408.1 | 417.5 | 7 | 3 | true
+time | trapezoid | 1000000 | 1131.6 | 1206.8 | 995.5 | 7 | 3 | true
+time | trapezoid | 10000000 | 19615.7 | 9460.4 | 6095.7 | 8 | 4 | true
+first | mean-of-finite-recorded | 105.61 | 93.07
+time | mean-of-finite-recorded | 1000 | 2.9 | 483.0 | 410.4 | 8 | 6 | true
+time | mean-of-finite-recorded | 10000 | 9.3 | 404.8 | 402.3 | 8 | 6 | true
+time | mean-of-finite-recorded | 100000 | 205.3 | 549.2 | 445.1 | 10 | 8 | true
+time | mean-of-finite-recorded | 1000000 | 731.9 | 1113.4 | 833.6 | 10 | 8 | true
+time | mean-of-finite-recorded | 10000000 | 10853.6 | 7093.1 | 5430.4 | 12 | 10 | true
+first | logsumexp | 22.70 | 75.25
+time | logsumexp | 1000 | 17.0 | 277.7 | 343.4 | 8 | 5 | true
+time | logsumexp | 10000 | 50.6 | 364.3 | 432.3 | 8 | 5 | true
+time | logsumexp | 100000 | 436.9 | 421.9 | 401.0 | 10 | 7 | true
+time | logsumexp | 1000000 | 3953.0 | 775.3 | 790.9 | 10 | 7 | true
+time | logsumexp | 10000000 | 43629.3 | 5812.9 | 3253.7 | 12 | 9 | true
+first | softmax | 32.36 | 15.42
+time | softmax | 1000 | 8.1 | 134.6 | 186.2 | 5 | 4 | true
+time | softmax | 10000 | 63.1 | 136.2 | 160.7 | 5 | 4 | true
+time | softmax | 100000 | 643.4 | 265.0 | 299.3 | 5 | 4 | true
+time | softmax | 1000000 | 7083.6 | 1141.4 | 997.8 | 5 | 4 | true
+time | softmax | 10000000 | 67075.1 | 9222.5 | 8328.1 | 5 | 4 | true
+first | standardize | 13.14 | 31.99
+time | standardize | 1000 | 12.8 | 303.2 | 264.4 | 11 | 7 | true
+time | standardize | 10000 | 86.6 | 383.5 | 353.2 | 14 | 10 | true
+time | standardize | 100000 | 988.1 | 716.2 | 532.4 | 14 | 10 | true
+time | standardize | 1000000 | 6871.4 | 1589.0 | 1006.5 | 17 | 13 | true
+time | standardize | 10000000 | 71083.5 | 34793.2 | 28757.4 | 17 | 13 | true
+first | normalize-rows | 1.48 | 16.53
+time | normalize-rows | 1000 | 3.0 | 119.8 | 123.7 | 4 | 3 | true
+time | normalize-rows | 10000 | 15.8 | 146.9 | 139.6 | 4 | 3 | true
+time | normalize-rows | 100000 | 137.9 | 223.2 | 198.9 | 4 | 3 | true
+time | normalize-rows | 1000000 | 1397.7 | 669.6 | 625.3 | 4 | 3 | true
+time | normalize-rows | 10000000 | 16291.2 | 6676.8 | 5001.6 | 4 | 3 | true
+counts | (kernels: 1564748, lists: 45399, waits: 45399, rooms: 499, byProcessor: 0, compiled: 55)

@@ -3,8 +3,8 @@
 ## `sh tools/gpu.sh c -d:danger -r docs/devlog/data/one_kernel_for_a_whole_formula/timed.nim` (some minutes).
 ##
 ## A line `time | formula | items | cpu | each | joined | kernels each | kernels joined | same bits` has microseconds for
-## the formula, its numbers on the GPU: eight answers are asked for, then there is one wait, and the time is divided by eight. It is
-## the middle one of many turns. A line
+## the formula, its numbers on the GPU: eight answers are asked for, then there is one wait, and the time is divided by eight. Of
+## ten million items it is one answer and one wait, because eight would fill the memory. It is the middle one of many turns. A line
 ## `first | formula | each | joined` has the milliseconds of the first time, when its kernels are compiled.
 ## With `-d:bitsOnly` it only compares the bits, on 100,000 items.
 import narry
@@ -46,7 +46,7 @@ proc middle(turns: int; job: Job; x, y: Array; onGpu: bool): float =
   while all.len < turns and (spent < 300_000.0 or all.len < 3):
     let start = getMonoTime()
     var held: seq[Array] = @[]               # what nobody holds is never computed
-    for k in 1 .. (if onGpu: 8 else: 1): held.add job.run(x, y)
+    for k in 1 .. (if onGpu and size(x) < 10_000_000: 8 else: 1): held.add job.run(x, y)
     if onGpu: gpuWait()
     let t = us(start)
     all.add t / float(held.len)
