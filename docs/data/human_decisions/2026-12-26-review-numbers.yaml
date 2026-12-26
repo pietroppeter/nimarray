@@ -19,3 +19,13 @@
   corrects: "2026-12-26 06:57"
   record: "0082"
   source: FPqFipZwdXFewUaPduUAXe
+- at: 2026-12-26 10:28
+  phase: 5
+  about: framework
+  context: "Asked whether the numbered sections, the numbered figures and the blocks for a long page, under Operetta on Upstream debt, should be split like the review mode."
+  decision: "Not sure whether to split them or to put them in nimib. The agents put them under nimib, with one ask left under Operetta."
+  kind: steer
+  weight: handed
+  toward: factory
+  record: "0082"
+  source: RLyqXPj54efyw8kZtfx5AP
