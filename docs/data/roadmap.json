@@ -948,7 +948,8 @@
           "title": "A number in every function of two arrays",
           "what": "Found by A planet lost, and found with least squares: `x % 360.0`, `maximum(x, 0.01)` and `atan2(x, 1.0)` take a plain number on either side, and `remainder(x, 360.0)`, the function under `%`, does not compile. Go through the standard's functions of two arrays, list the ones that refuse a number, and give them the forms `maximum` has.",
           "done_when": "Every function of two arrays that the standard allows a number in takes one on either side, with the dtype NumPy gives, on the three targets.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "short-rows",
