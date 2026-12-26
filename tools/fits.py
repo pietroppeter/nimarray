@@ -52,7 +52,8 @@ import scipy.optimize.elementwise
 import scipy.special
 import sklearn
 from sklearn._loss.loss import HalfBinomialLoss, HalfMultinomialLoss
-from sklearn.linear_model import LogisticRegression
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.linear_model._linear_loss import LinearModelLoss
 
 from reference import FORMAT, ROOT, argument_text, array_text
@@ -618,7 +619,6 @@ def least_squares_case(name: str, a, b, cond=None) -> list[str]:
     for k in kept:
         exact += V[k, :].H * (U[:, k].H * B) / S[k]
     left = B - A * exact
-    length = lambda m: mpmath.sqrt(mpmath.fsum(abs(v) ** 2 for v in m))
     smallest = S[kept[-1]] if kept else mpmath.mpf(1)
     reach = (S[0] * length(exact) + length(B)) / smallest + S[0] * length(left) / smallest ** 2
     exact_residues = residues
@@ -731,9 +731,136 @@ def linalg_lines() -> list[str]:
 
 
 # ---------------------------------------------------------------------------------------------
+# two models that stand on a decomposition
+#
+# As above, each answer that can be worked out has an exact one, and a reach. The mean is taken out with 120 digits too, so
+# `reach` also counts what a rounding of the mean does.
+
+
+def centred(a) -> tuple[mpmath.matrix, mpmath.matrix]:
+    """The columns less their means, and the means as a row."""
+    A = many_digits(a)
+    means = mpmath.matrix([[mpmath.fsum(A[:, j]) / A.rows for j in range(A.cols)]])
+    return A - mpmath.ones(A.rows, 1) * means, means
+
+
+def length(m) -> mpmath.mpf:
+    return mpmath.sqrt(mpmath.fsum(abs(v) ** 2 for v in m))
+
+
+def linear_case(name: str, X, y, new, **settings) -> list[str]:
+    fit = LinearRegression(**settings).fit(X, y)
+    intercept = settings.get("fit_intercept", True)
+    A, xmean = centred(X) if intercept else (many_digits(X), mpmath.zeros(1, X.shape[1]))
+    B, ymean = centred(y) if intercept else (many_digits(y), mpmath.zeros(1, 1 if y.ndim == 1 else y.shape[1]))
+    wide = A.rows < A.cols
+    U, S, V = mpmath.svd_r(A.T if wide else A)
+    if wide:
+        U, V = V.T, U.T
+    kept = [k for k in range(len(S)) if S[k] > settings.get("tol", 1e-6) * S[0]]
+    assert len(kept) == fit.rank_, name
+    coef = mpmath.zeros(A.cols, B.cols)
+    for k in kept:
+        coef += V[k, :].T * (U[:, k].T * B) / S[k]
+    at = ymean - xmean * coef
+    size, smallest = length(many_digits(X)), S[kept[-1]]
+    reach = (size * length(coef) + length(many_digits(y))) / smallest + size * length(B - A * coef) / smallest ** 2
+    answers = {"coef": fit.coef_, "intercept": np.asarray(fit.intercept_, dtype=float), "rank": int(fit.rank_), "singular": fit.singular_,
+               "predictions": fit.predict(new), "score": float(fit.score(X, y)),
+               "exactCoef": rounded(coef.T, fit.coef_), "exactIntercept": rounded(at, np.asarray(fit.intercept_, dtype=float)) if intercept else 0.0, "reach": float(reach)}
+    return program(name, {"X": X, "y": y, "new": new, "fitIntercept": intercept}, answers)
+
+
+def pca_case(name: str, X, new, **settings) -> list[str]:
+    fit = PCA(**settings).fit(X)
+    k = fit.n_components_
+    A, means = centred(X)
+    wide = A.rows < A.cols
+    U, S, V = mpmath.svd_r(A.T if wide else A)
+    if wide:
+        V = U.T
+    size = length(many_digits(X))
+    by_table = fit._fit_svd_solver == "covariance_eigh"
+    spread = [v ** 2 if by_table else v for v in S] + [mpmath.mpf(0)] * (len(S) < A.cols)      # and the directions in which nothing lies
+    reach = [(size ** 2 if by_table else size) / min(abs(spread[i] - v) for j, v in enumerate(spread) if j != i) if len(spread) > 1 else mpmath.mpf(1)
+             for i in range(k)]
+    exact = V[:k, :] if k else mpmath.matrix(0, A.cols)
+    for i in range(k):
+        largest = max(range(A.cols), key=lambda j: abs(exact[i, j]))
+        if exact[i, largest] < 0:
+            exact[i, :] = -exact[i, :]
+    ours = {"n_components": "nComponents", "whiten": "whiten", "svd_solver": "svdSolver"}
+    turned = fit.transform(new)
+    answers = {"n": int(k), "solver": fit._fit_svd_solver, "components": fit.components_, "explainedVariance": fit.explained_variance_,
+               "explainedVarianceRatio": fit.explained_variance_ratio_, "singularValues": fit.singular_values_, "mean": fit.mean_,
+               "noiseVariance": float(fit.noise_variance_), "transformed": turned, "back": fit.inverse_transform(turned),
+               "exactComponents": rounded(exact, fit.components_), "exactSingularValues": np.array([float(v) for v in S[:k]]),
+               "reach": np.array([float(v) for v in reach])}
+    return program(name, {"X": X, "new": new} | {ours[a]: v for a, v in settings.items()}, answers)
+
+
+def linear_cases() -> list[str]:
+    with mpmath.workdps(120):
+        r = np.random.RandomState(5)
+        numbers = lambda *shape: r.random_sample(shape) * 4 - 2
+        lines = ["function linearRegression"]
+
+        def line(name, X, y=None, **settings):
+            nonlocal lines
+            if y is None:
+                y = X @ numbers(X.shape[1]) + 3 + numbers(X.shape[0]) / 4
+            lines += linear_case(name, X, y, numbers(4, X.shape[1]) if X.dtype.kind == "f" else X[:4], **settings)
+
+        line("one-column", numbers(12, 1))
+        line("three-columns", numbers(30, 3))
+        line("no-intercept", numbers(30, 3), fit_intercept=False)
+        X = numbers(20, 3)
+        line("two-answers", X, X @ numbers(3, 2) + numbers(20, 2) / 4)
+        line("two-answers-no-intercept", X, X @ numbers(3, 2) + numbers(20, 2) / 4, fit_intercept=False)
+        line("a-column-twice", X[:, [0, 1, 2, 1]])
+        line("more-columns-than-rows", numbers(4, 7))
+        line("far-from-zero", numbers(25, 2) + [1000.0, -5000.0])
+        line("uneven-columns", numbers(25, 3) * [1.0, 1000.0, 0.01])
+        line("a-loose-tolerance", numbers(25, 3) * [1.0, 1.0, 0.01], tol=0.1)
+        line("whole-numbers", r.randint(-9, 10, (15, 3)), r.randint(-9, 10, 15))
+        return lines
+
+
+def pca_cases() -> list[str]:
+    with mpmath.workdps(120):
+        r = np.random.RandomState(6)
+        numbers = lambda *shape: r.random_sample(shape) * 4 - 2
+
+        def cloud(n, d):
+            """Rows that spread more in some directions than in others, away from zero."""
+            return numbers(n, d) * (1 + np.arange(d)[::-1]) @ (np.eye(d) + numbers(d, d) / 4) + numbers(d) * 3
+
+        lines = ["function pca"]
+
+        def add(name, X, **settings):
+            nonlocal lines
+            lines += pca_case(name, X, X[:3] + 0.5, **settings)
+
+        add("all", cloud(20, 4))
+        add("two-of-four", cloud(20, 4), n_components=2)
+        add("two-of-six-whitened", cloud(25, 6), n_components=2, whiten=True)
+        add("most-of-the-spread", cloud(25, 6), n_components=0.9)
+        add("tall", cloud(60, 3))                                    # by its table of covariances
+        add("tall-by-its-singular-values", cloud(60, 3), svd_solver="full")
+        add("tall-two-whitened", cloud(80, 4), n_components=2, whiten=True)
+        add("tall-most-of-the-spread", cloud(80, 5), n_components=0.8)
+        add("more-columns-than-rows", cloud(6, 9), n_components=4)
+        add("small-by-its-covariances", cloud(12, 4), n_components=3, svd_solver="covariance_eigh")
+        add("one-column", cloud(9, 1))
+        return lines
+
+
+# ---------------------------------------------------------------------------------------------
 # writing: where each file goes, the constant it exports, what it holds
 
 FILES = [("scikit_learn/logistic_regression.nim", "logisticRegressionCases", "scikit-learn's logistic regression", regression_cases),
+         ("scikit_learn/linear_regression.nim", "linearRegressionCases", "scikit-learn's linear regression", linear_cases),
+         ("scikit_learn/pca.nim", "pcaCases", "scikit-learn's PCA", pca_cases),
          ("scipy/optimize.nim", "optimizeCases", "SciPy's L-BFGS-B on functions whose lowest point is known", optimize_cases),
          ("scipy/elementwise.nim", "elementwiseCases", "scipy.optimize.elementwise: roots, minima and where to look for them", elementwise_cases),
          ("scipy/special.nim", "specialCases", "scipy.special: the functions a logistic regression stands on", special_cases),
