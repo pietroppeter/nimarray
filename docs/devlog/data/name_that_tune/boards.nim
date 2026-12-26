@@ -91,15 +91,20 @@ type Dialled* = object
 
 const keyNoises* = [0.0, 2.0, 5.0, 10.0]
 
+proc aloud*(d: Dialled; number: string; rng: RandomState): Array {.raises: ArrayError.} =
+  ## The keys in the noise, for a person: each sounds for 0.4 s. A tenth of a second is enough for the program, but a telephone's
+  ## loudspeaker may lose it.
+  let clean = dial(number, held = 4 * pressed, rest = 2 * silent)
+  clean + keyNoises[d.noise] * loudness(clean[0 ..< pressed]) * rng.randn(clean.shape[0])
+
 proc press*(d: var Dialled; key: char; rng: RandomState): Array {.raises: ArrayError.} =
-  ## The sound of one key in the noise, after reading it.
-  let clean = dial($key)
-  let sound = clean + keyNoises[d.noise] * loudness(clean[0 ..< pressed]) * rng.randn(clean.shape[0])
+  ## The sound of one key in the noise, after reading the first tenth of a second of it.
+  let sound = d.aloud($key, rng)
   if d.keys.len >= 12:
     d.keys = ""
     d.read = ""
   d.keys.add key
-  let s = sevenPitches(sound)
+  let s = sevenPitches(sound[0 ..< pressed + silent])
   d.read.add keys[toInt(keysIn(s)[0])]
   d.strength = toFloats(s[0, _])
   sound
@@ -112,6 +117,8 @@ proc dialPanel*(d: Dialled): string =
   var read = ""
   for i, c in d.read: read.add (if c == d.keys[i]: $c else: "<u>" & $c & "</u>")
   result.add "</div><p class=\"app-facts\"><span>you pressed <b>" & d.keys & "</b></span> <span>it read <b>" & read & "</b></span></p>"
+  if d.keys.len > 0:
+    result.add "<div class=\"app-buttons\">" & button("▶ play the whole number", "data-number=\"1\"") & "</div>"
   var names: seq[string]
   for h in rows: names.add $h
   for h in columns: names.add $h

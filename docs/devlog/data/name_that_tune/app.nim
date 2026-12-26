@@ -3,7 +3,7 @@
 import std/[dom, strutils]
 import nimarray
 import ../a_sound_as_a_picture/audio
-import tunes, shazam, boards
+import tunes, shazam, telephone, boards
 
 proc now(): int {.importjs: "(Date.now() % 1000000007)".}
 
@@ -66,10 +66,16 @@ proc mountDial(root: Element) =
   let rng = randomState(now())
   var d = Dialled(strength: newSeq[float](7))
   proc render() = root.innerHTML = dialPanel(d).cstring
+  proc hear(sound: Array) =
+    # a moment of silence first: a phone may lose the start of a sound
+    play(concat([zeros(pressed), sound]), rate, proc (part: float) = discard, proc () = discard)
   root.addEventListener("click", proc (ev: Event) =
     let target = Element(ev.target)
     let (key, hiss) = (target.attr("data-key"), target.attr("data-hiss"))
-    if key.len > 0: play(d.press(key[0], rng), rate, proc (part: float) = discard, proc () = discard)
+    if key.len > 0: hear(d.press(key[0], rng))
+    elif target.attr("data-number").len > 0:
+      hear(d.aloud(d.keys, rng))
+      return
     elif hiss.len > 0:
       d = Dialled(noise: parseInt(hiss), strength: newSeq[float](7))
     else: return
