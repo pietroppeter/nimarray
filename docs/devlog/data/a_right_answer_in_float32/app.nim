@@ -13,7 +13,7 @@ proc pause(): Future[void] {.importjs: "new Promise(r => setTimeout(r, 0))".}
 proc copyText(s: cstring) {.importjs: "navigator.clipboard.writeText(#)".}
 
 proc distance(j: Judgement): string =
-  if j.oddWrong > 0 and j.worst < 1e6: &"{j.worst:.1f}, and wrong for {j.oddAt:.4g}"
+  if j.oddWrong > 0 and j.worst < 1e6: &"{j.worst:.1f}, with ∞ or NaN wrong"
   elif j.worst >= 1e6: "over a million"
   elif j.worst >= 100: insertSep($int(j.worst), ',')
   else: &"{j.worst:.1f}"
@@ -53,7 +53,7 @@ proc ask(root: Element) {.async.} =
       let j = judged(f, got, want, (if f.two: a else: x), b)
       let fine = j.worst <= most and j.oddWrong == 0
       if not fine: inc bad[i]
-      cells.add "<td>" & (if fine: "✓ " else: "✗ ") & distance(j) & "</td>"
+      cells.add "<td>" & (if fine: "✓&nbsp;" else: "✗&nbsp;") & distance(j) & "</td>"
       lines.add line(f, (if i == 0: "its own" else: "ours"), j)
     rows.add "<tr><td><code>" & f.name & "</code></td>" & cells & "</tr>"
     show(rows, &"Asking the GPU: {count} functions…")

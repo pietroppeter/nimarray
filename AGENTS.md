@@ -249,6 +249,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   everything else but `Reused`. **A write is recorded as a new step of the whole array**, and a part knows how it is read from its whole (`Place`, `path`), so parts see writes and can be
   written, as views do. A new way to read an array in place is a `Call` beside `cReshape`, with a branch in `read`, `shapeRead` and its strides. A test of a function runs on every backend
   (`for backend in Backend`).
+- **A backend that computes with 32 bits** (decision 0117) is at most 4 units in the last place from the exact answer, and half a unit for plain arithmetic: `tests/test_float32.nim` asks it. A GPU's own functions do not
+  pass; `careful.wgsl` of the post *A right answer in float32* has ones that do, on Metal, DirectX, Vulkan and in Chrome. A driver may rearrange additions, so ask again on each machine, and always on a Mac.
 - **The sums and products of the linalg extension are in `linalg.nim`**, and take NumPy's order (`numpy/linalg/_linalg.py`): a norm over
   several axes reads them as one row, in the order given; `matrixPower` takes NumPy's products. A negative power is the power of `inv`.
 - **Floats are added in NumPy's order** (`reduce` in `cpu.nim`, `pairwiseSum` in
@@ -769,6 +771,7 @@ tests/test_factors.nim  the decompositions of the library on the hard tables, on
 tests/test_fourier.nim   the transforms: the definition, the way back, every length to 130, stacks, what fails
 tests/test_identities.nim  what holds whatever the numbers are, on random arrays of any size
 tests/test_wide.nim     the product in blocks gives the bits of the plain loops, at each width of register the processor has
+tests/test_float32.nim  every elementwise function in float32, on every backend, within the limits of decision 0117
 tests/arraymancer/      the module that lists the Arraymancer backend, and its own test
 tests/library/          a C program that uses the library
 tests/outside/          a backend that lives outside src/ (tally.nim) and the module that lists it
@@ -796,6 +799,7 @@ tools/                  setup.sh, nimonytest.sh, onelooptest.sh, links.nim, drif
   decompositions.py     asks NumPy for the decompositions of hard tables, writes reference/decompositions/ (uv)
   decompositions.nim    judges a decomposition by what it must satisfy, on the three targets
   referee.nim           reads the values and compares, on the three targets
+  judge32.nim           what a right float32 is: the numbers to ask, the distance, the limit of each function
   difftest.nim          the comparison, with its self test
   differences.nim       asks both compilers the programs of reference/differences/ again, and says what changed
   conformance.nim       the referee's cases on every backend, and the promotion table

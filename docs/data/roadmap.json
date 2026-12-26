@@ -1275,7 +1275,9 @@
             "plan-5"
           ],
           "owner": "Set up the narry stage",
-          "status": "started"
+          "status": "done",
+          "post": "a-right-answer-in-float32",
+          "pr": 999
         },
         {
           "id": "wasm-backend-research",
@@ -1292,7 +1294,7 @@
           "id": "gpu-first",
           "kind": "build",
           "title": "A first backend on a GPU",
-          "what": "Proposed by the post A GPU for narry: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. It is the recording of the step before with another way to run: a kernel for each operation, as text, all handed over with one wait. Item by item, sums, a plain matrix product and new shapes on the GPU; every other request is answered by the processor and goes back, so that the whole suite passes from the first day, and a counter says how often. The buffers are given back when nobody holds the array. Asking again and again whether the GPU is done took 0.4 ms where being told took 1.4, on GitHub's Mac: see what a wait can cost at best. Nothing in narry imports the module, as with Arraymancer (decision 0084). Whether Nimony can compile it is tried first; if not, the exception is written in a record. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
+          "what": "Proposed by the post A GPU for narry: a backend that writes down the operations and runs them on a GPU through WebGPU (wgpu-native), so that one program works on a Mac, on Linux and on Windows. It is the recording of the step before with another way to run: a kernel for each operation, as text, all handed over with one wait. Item by item, sums, a plain matrix product and new shapes on the GPU; every other request is answered by the processor and goes back, so that the whole suite passes from the first day, and a counter says how often. The buffers are given back when nobody holds the array. Asking again and again whether the GPU is done took 0.4 ms where being told took 1.4, on GitHub's Mac: see what a wait can cost at best. Its functions start from careful.wgsl of the post A right answer in float32, which pass the judge where the GPU's own do not. Nothing in narry imports the module, as with Arraymancer (decision 0084). Whether Nimony can compile it is tried first; if not, the exception is written in a record. Pietro chose WebGPU over MLX, Apple's own library (26 December 2026).",
           "done_when": "The whole suite passes for the dtypes it has, in CI, on GitHub's free Linux runner (a GPU played by the processor) and on its free Mac runner (Apple's), with what each costs on a run; and a post shows from which size each operation is faster than on the processor, from three starting points: numbers already there, numbers copied each time, many operations with one wait.",
           "needs": [
             "gpu-research",
