@@ -8,7 +8,7 @@ date: 2026-12-24
 ## Context
 
 nimaki and gleam-in-nim have no API reference: each has one entry point, and Pele and Gleam
-document the rest. nimarray is a library with a few hundred names that people call. Pietro
+document the rest. narry is a library with a few hundred names that people call. Pietro
 (24 December 2026): "probably here we should have them and keep them up to date? (One way to
 do them would be like in tabelline)", and "I like docs with small examples".
 

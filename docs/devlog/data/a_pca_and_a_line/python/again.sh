@@ -3,7 +3,7 @@
 # The package, the C door and the pytest plugin are those of the post *narry for Python*; this folder adds what was missing then.
 # Needs uv. Writes ../tests.json: how many passed, and what stopped the others.
 set -eu
-here=$(cd "$(dirname "$0")" && pwd); first=$(cd "$here/../../nimarray_for_python" && pwd); src=$(cd "$here/../../../../../src" && pwd)
+here=$(cd "$(dirname "$0")" && pwd); first=$(cd "$here/../../narry_for_python" && pwd); src=$(cd "$here/../../../../../src" && pwd)
 mkdir -p "$1/nim" "$1/pkg/narry"; out=$(realpath "$1")
 cp "$first/capi.nim" "$here/door.nim" "$out/nim"; cp "$first/door.nim" "$out/nim/first_door.nim"
 cp "$first"/python/src/narry/*.py "$out/pkg/narry"; cat "$here/linalg.py" >> "$out/pkg/narry/__init__.py"

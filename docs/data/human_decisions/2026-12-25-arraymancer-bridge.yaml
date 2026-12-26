@@ -11,7 +11,7 @@
 - at: 2026-12-25 12:43
   phase: 4
   about: speed
-  context: "The benchmark timed one backend of nimarray beside NumPy."
+  context: "The benchmark timed one backend of narry beside NumPy."
   decision: "If the Arraymancer backend works, run the benchmark on it too."
   kind: steer
   weight: own
@@ -20,7 +20,7 @@
   phase: 4
   about: backends
   context: "The backend works, and is faster mostly for the matrix product. The other ways were a package of its own, or later. The agents recommended this one."
-  decision: "Ship it as 0.1.2, inside nimarray's package."
+  decision: "Ship it as 0.1.2, inside narry's package."
   kind: design
   weight: ok
   record: "0084"

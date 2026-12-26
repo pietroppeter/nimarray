@@ -2,9 +2,9 @@
   phase: 4
   about: functions
   context: "The solver of triangles was inside the library, and a program could only reach a slow version written as an example."
-  decision: "solveTriangular and choSolve join nimarray, though the standard does not have them."
+  decision: "solveTriangular and choSolve join narry, though the standard does not have them."
   kind: design
   weight: ok
-  asked: "Add solving with a triangle to nimarray itself?"
+  asked: "Add solving with a triangle to narry itself?"
   record: "0111"
   source: JWmrAA3b7NsPqVdwPPrBYM

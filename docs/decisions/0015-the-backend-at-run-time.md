@@ -18,7 +18,7 @@ Burn, the Rust framework whose design was nearest to this plan, undid exactly th
 selects the backend. Burn's reason was that the generic backend "tied application code to a
 large dependency chain during compilation"; it reports rebuilds "up to 15× faster". What it
 paid: some checks moved to run time, and "Out-of-tree backends are not supported in Burn 0.22".
-The post asked Pietro what nimarray should do.
+The post asked Pietro what narry should do.
 
 ## Decision
 
@@ -28,7 +28,7 @@ rounds. Pietro's answers, in his words:
 - **The backend is chosen at run time, not by a type parameter.** After the fact about Burn's
   rebuild times: "I already feel like the answer should be at runtime."
 - **The set of backends is closed for now.** Asked whether a third party should be able to ship
-  a backend as its own package from the start, or whether backends live inside nimarray and
+  a backend as its own package from the start, or whether backends live inside narry and
   opening is a later decision: "I would tend to say we could start with closed and open it up
   later. I usually see no need for generality before making things work in specific cases (we
   are not Julia ;)). Especially if the cost of opening up later is limited".

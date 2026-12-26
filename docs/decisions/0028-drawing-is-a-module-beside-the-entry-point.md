@@ -24,11 +24,11 @@ draws one array; one that does not import the module carries nothing of it.
 
 Proposed, waiting for Pietro. The options he was given for where it lives:
 
-- **A. A module of nimarray that `import nimarray` leaves out** (recommended, and what the
-  step built): `import nimarray/draw` gives `draw(a)`, SVG text, and `drawText(a)`, plain
+- **A. A module of narry that `import narry` leaves out** (recommended, and what the
+  step built): `import narry/draw` gives `draw(a)`, SVG text, and `drawText(a)`, plain
   text. It is released, tested on the three targets and documented with the library, so it
   cannot fall behind it; a program that draws nothing pays nothing.
-- **B. Part of `import nimarray`**: `draw` is always there, as `$` is. One import less to
+- **B. Part of `import narry`**: `draw` is always there, as `$` is. One import less to
   know about; every program can name it, and Nim leaves it out of a program that does not
   call it. The entry point then promises a drawing API to everybody.
 - **C. A package of its own**: the library stays smaller on paper, and the drawing needs its

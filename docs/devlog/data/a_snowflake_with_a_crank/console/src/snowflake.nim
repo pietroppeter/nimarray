@@ -9,7 +9,7 @@ import ../../crystal, ../../screen
 const
   edge = 60                    ## the size of the release post's crystals
   degreesPerStep = 6.0
-  names = ["nimarray", "Nim", "Nimony", "NumPy", "SciNim", "Pietro"]
+  names = ["narry", "Nim", "Nimony", "NumPy", "SciNim", "Pietro"]
   starts = ["ne", "fio", "kri", "sno", "al", "bri", "mi", "la", "zu", "ge"]
   ends = ["ve", "cco", "sta", "wy", "ba", "na", "lo", "ra", "mi", "lu"]
 

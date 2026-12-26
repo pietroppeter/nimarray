@@ -117,8 +117,8 @@
 - at: 2026-12-23 20:06
   phase: 0
   about: dependencies
-  context: "First quiz, on what nimarray may depend on. The fact given was that Nimony has no package manager."
-  decision: "Corrected the fact (Nimony has pnak), and decided nimarray is not limited to what both standard libraries share: it can carry a compatibility layer and code meant for upstream."
+  context: "First quiz, on what narry may depend on. The fact given was that Nimony has no package manager."
+  decision: "Corrected the fact (Nimony has pnak), and decided narry is not limited to what both standard libraries share: it can carry a compatibility layer and code meant for upstream."
   kind: design
   weight: own
   corrects: "the agent's fact"
@@ -137,7 +137,7 @@
   phase: 0
   about: dependencies
   context: "Third round: switches multiply the combinations to test."
-  decision: "The compatibility layer lives in nimarray for now and can be taken out later; not every combination of switches is tested; a page lists the main switches."
+  decision: "The compatibility layer lives in narry for now and can be taken out later; not every combination of switches is tested; a page lists the main switches."
   kind: design
   weight: own
   toward: simple
@@ -387,7 +387,7 @@
   phase: 1
   about: docs
   context: "nimaki and gleam-in-nim have no API docs; here people will call the library."
-  decision: "nimarray gets API docs, kept up to date, in the way of tabelline, with small examples."
+  decision: "narry gets API docs, kept up to date, in the way of tabelline, with small examples."
   kind: start
   weight: own
   toward: living
@@ -426,7 +426,7 @@
   phase: 1
   about: goal
   context: "Said while deciding on errors."
-  decision: "The general idea of nimarray: do something familiar to Python users."
+  decision: "The general idea of narry: do something familiar to Python users."
   kind: steer
   weight: own
   toward: familiar
@@ -633,7 +633,7 @@
   phase: 1
   about: scope
   context: "The research on where arrays are used met xarray and Zarr."
-  decision: "Research whether parts of xarray and Zarr belong in nimarray."
+  decision: "Research whether parts of xarray and Zarr belong in narry."
   kind: start
   weight: own
   toward: research
@@ -859,7 +859,7 @@
   phase: 1
   about: drawing
   context: "A card: where the drawing of arrays lives in the library."
-  decision: "In a module of its own beside the entry point: import nimarray/draw."
+  decision: "In a module of its own beside the entry point: import narry/draw."
   kind: design
   weight: ok
   record: "0028"

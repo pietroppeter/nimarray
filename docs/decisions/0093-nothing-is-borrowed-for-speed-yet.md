@@ -27,7 +27,7 @@ options, each with what follows from it. He answered each with the number of an 
 
 ## Decision
 
-- **nimarray borrows nothing for speed for now**, on C and in a browser: no BLAS, no LAPACK, no copy of either inside, no switch in our backend that
+- **narry borrows nothing for speed for now**, on C and in a browser: no BLAS, no LAPACK, no copy of either inside, no switch in our backend that
   links one.
 - **Large decompositions are plain Nim**, and three to five times slower than NumPy's is accepted. The documentation says so.
 - **We point nobody to a faster library yet.** The Arraymancer backend stays what decision 0084 made it; reaching a LAPACK through it is not something

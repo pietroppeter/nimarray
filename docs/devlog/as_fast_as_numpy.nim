@@ -10,7 +10,7 @@ nb.builtWith("tools/bench/bench.nim", "The cases, in narry.")
 nb.builtWith("tools/bench/bench.py", "The same cases, in NumPy.")
 nb.builtWith("tools/bench/run.py", "What builds and runs them, and compares the answers.")
 nb.builtWith("docs/benchmarks.nim", "What reads a run and draws it.")
-nb.builtWith("docs/decisions/0080-how-nimarray-is-timed-beside-numpy.md", "The record of how it is measured.")
+nb.builtWith("docs/decisions/0080-how-narry-is-timed-beside-numpy.md", "The record of how it is measured.")
 
 const
   here = docsDir / "devlog" / "data" / "as_fast_as_numpy"

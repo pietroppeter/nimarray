@@ -2,8 +2,8 @@
 - at: 2026-12-24 22:20
   phase: 1
   about: functions
-  context: "A card on how a user asks for random numbers: NumPy's old names in import nimarray (recommended and built), the same names behind an import of their own, or the names of NumPy's new generator."
-  decision: "Unanswered when he handed the evening's decisions to the agents, who kept NumPy's old names in import nimarray. Open to his review."
+  context: "A card on how a user asks for random numbers: NumPy's old names in import narry (recommended and built), the same names behind an import of their own, or the names of NumPy's new generator."
+  decision: "Unanswered when he handed the evening's decisions to the agents, who kept NumPy's old names in import narry. Open to his review."
   kind: design
   weight: handed
   toward: familiar

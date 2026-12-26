@@ -23,7 +23,7 @@ The step *The concepts* first built the other way (raise on Nim 2, stop the prog
 and asked Pietro, with three choices. His answer, on 24 December 2026: "On the error decision
 I am tempted to go with raise in both as I think I am doing with yammy. Can we make this a
 decision that is easy to revert or adapt (or better the user can pick?). The idea in general
-with nimarray is do something familiar to Python users".
+with narry is do something familiar to Python users".
 
 [yammy](https://github.com/pietroppeter/yammy) does raise on both: on Nimony its parser is
 marked in one line (`{.push raises.}`) and raises an error code, with the message kept aside.
@@ -33,12 +33,12 @@ marked in one line (`{.push raises.}`) and raises an error code, with the messag
 - **A failure raises `ArrayError`, with a message, on Nim 2 (C and JavaScript) and on
   Nimony.** `try` and `except ArrayError as e` read the same on both, and `e.msg` says what
   did not fit: what a Python user expects.
-- **The user can pick.** A program built with `-d:nimarrayStop` gets the other behaviour: a
+- **The user can pick.** A program built with `-d:narryStop` gets the other behaviour: a
   failure stops the program with its message, nothing raises, and on Nimony nothing has to be
   marked.
 - Every failure of the library goes through one procedure, `fail(message)`, in one
-  compatibility module (`src/nimarray/compat/failing.nim`, decision 0006). A procedure of the
-  library that can fail carries the pragma `{.canFail.}` (`src/nimarray/compat/canfail.nim`,
+  compatibility module (`src/narry/compat/failing.nim`, decision 0006). A procedure of the
+  library that can fail carries the pragma `{.canFail.}` (`src/narry/compat/canfail.nim`,
   included): it is `raises: ArrayError` on Nimony and nothing on Nim 2 or with the switch.
 - Every check has a twin that answers instead of failing, for code that wants to ask first:
   `promote(a, b, ok)` beside `resultType(a, b)`, `has(backend, capability)`, `sameShape`,
@@ -48,7 +48,7 @@ marked in one line (`{.push raises.}`) and raises an error code, with the messag
 ## Consequences
 
 - On Nimony, a user's procedure that computes with arrays is marked
-  `{.raises: ArrayError.}`, or catches, or the program is built with `-d:nimarrayStop`. An
+  `{.raises: ArrayError.}`, or catches, or the program is built with `-d:narryStop`. An
   unmarked one does not compile: *cannot call a routine marked as `.raises` outside of a
   `try`..`except` block*. On Nim 2 and JavaScript nothing changes for the user.
 - The library's own tests are written that way: the body of a test is a procedure marked

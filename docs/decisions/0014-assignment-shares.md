@@ -35,7 +35,7 @@ explicit copy, a read-only mark, or only a page that explains it, he chose the f
   meant (a rule for every backend, or the reference implementation with the concepts promising
   nothing): "Back to sharing: reference only". Another backend may copy, or have no writes at
   all, so code written against the concepts does not rely on two names sharing.
-- nimarray's own functions never change their inputs, unless the name of the function says so.
+- narry's own functions never change their inputs, unless the name of the function says so.
   Pietro accepted this rule the same day. With it, sharing cannot surprise a caller of the
   library: only the user's own writes go through a second name.
 
