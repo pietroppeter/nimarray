@@ -28,3 +28,9 @@ more powerful ones". The same day he said yes to recording it.
 - A proposal to borrow something for speed says first why it is not a backend of its own.
 - Decision 0006 (plain Nim by default, what is borrowed behind a switch) stays. This one says how large the plain part should grow.
 - A change that makes the plain backend much larger says by how much, and what it buys.
+
+## One more reason, added on 26 December 2026
+
+The decision is as it was. Pietro gave another reason for it: "one additional reason I do not want to push too much performance in this library is because that
+kind of work requires real expertise to steer AI correctly and I lack it. AI can steer itself with benchmark but those easily lie and the one that it runs the easiest
+on Claude VM are not that much representative." The page *Benchmark* says so at its top.
