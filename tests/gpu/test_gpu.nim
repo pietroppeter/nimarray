@@ -1,7 +1,7 @@
 ## The GPU backend (`src/narry/backends/gpu.nim`), beside the suite: when it waits, what it asks the processor for, and what
 ## becomes of its memory. Run it with `sh tools/gpu.sh r tests/gpu/test_gpu.nim`.
 import narry, narry/compat/failing
-from narry/backends/gpu import gpuCounts, gpuName, gpuTogether, gpuWait, gpuPatience
+from narry/backends/gpu import gpuCounts, gpuName, gpuTogether, gpuWait, gpuPatience, gpuPlainProducts
 import std/[assertions, monotimes]
 import narry/defaults
 import ../../tools/referee
@@ -197,6 +197,57 @@ proc randomPrograms() {.canFail.} =
         assert sameBits(answers[0][k], answers[way][k])
   gpuTogether(16)
 
+proc products() {.canFail.} =
+  ## A product in blocks gives what the plain one gives, for sizes around a block and around a piece, for vectors and stacks, and for
+  ## tables that lie in memory in other ways. The numbers are whole and small, so that no order of the additions can show.
+  let sizes = [1, 1, 2, 3, 4, 5, 8, 9, 33]
+  let longs = [1, 3, 4, 5, 7, 31, 1023, 1024, 1537]
+  let r = randomState(5)
+  let pick = r.randint(0, 9, [120, 8])
+  for turn in 0 ..< 120:
+    proc at(k: int): int {.canFail.} = int(toFloat(item(pick, [turn, k])))
+    let along = longs[at(0)]
+    let dtype = [dtFloat32, dtInt32, dtUint32][at(1) mod 3]
+    var a = @[sizes[at(2)], along]
+    var b = @[along, sizes[at(3)]]
+    case at(4)
+    of 0: a = @[along]
+    of 1: b = @[along]
+    of 2: a = @[3] & a
+    of 3: b = @[2, 1] & b
+    of 4:
+      a = @[2, 3] & a
+      b = @[3] & b
+    else: discard
+    var sides: seq[Array] = @[]
+    for side in 0 .. 1:
+      let shape = (if side == 0: a else: b)
+      var items = 1
+      for n in shape: items = items * n
+      let row = astype(arange(float(items * 2), bkCpu) * float(at(5 + side) + 1) % 13.0, dtype).to(bkGpu)
+      case at(6 + side)
+      of 0, 1, 2: sides.add reshape(row[0 ..< items], shape)
+      of 3, 4: sides.add reshape(row[_|2], shape)
+      of 5, 6: sides.add flip(reshape(row[0 ..< items], shape))
+      else:
+        if shape.len == 1: sides.add row[0 ..< items]
+        else:
+          var other = shape
+          other[shape.len - 1] = shape[shape.len - 2]
+          other[shape.len - 2] = shape[shape.len - 1]
+          sides.add matrixTranspose(reshape(row[0 ..< items], other))
+    gpuPlainProducts(true)
+    let plain = values(matmul(sides[0], sides[1]))
+    gpuPlainProducts(false)
+    let blocks = values(matmul(sides[0], sides[1]))
+    if not sameBits(plain, blocks): echo "ERROR another product in turn ", turn
+    assert sameBits(plain, blocks)
+  # and a long one with fractions, beside the same in 64 bits: in pieces it is nearer than from the first to the last
+  let x = r.randomSample([3, 100_000])
+  let exact = matmul(x, matrixTranspose(x))
+  let gx = astype(x, dtFloat32).to(bkGpu)
+  assert toFloat(max(abs(matmul(gx, matrixTranspose(gx)).to(bkCpu) / exact - 1.0))) < 2e-6
+
 proc aWaitWaits() {.canFail.} =
   ## After a wait the GPU has nothing left to do: a second one, which goes to sleep until it is told, is over at once.
   let x = ones([700, 700], backend = bkGpu)
@@ -249,6 +300,7 @@ proc all() {.canFail.} =
   manyArrays()
   everyFormula()
   randomPrograms()
+  products()
   aWaitWaits()
   theProcessorAnswers()
   longSums()
