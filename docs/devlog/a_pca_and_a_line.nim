@@ -264,7 +264,7 @@ nbText: """
 - `examples/scikit_learn/` has two more models, `pca.nim` and `linear_regression.nim`, tested on every backend.
 - The linear algebra holds up in use. Nothing was missing from the library for these two models, and nothing in it had to be changed.
 - The names of an example's options can clash with the library's on Nimony: `full`, for a full decomposition, was taken for the function `full`. They are `fullSvd` and `autoSolver` here, and the rule is in the [notes for agents](../../agents/).
-- `solveTriangular` and `choSolve`, which the last step wrote as an example, will join the library ([decision 0111](../../decisions/#0111-the-triangles-join-the-library)).
+- `solveTriangular` and `choSolve`, which the last step wrote as an example, will join the library ([decision 0111](../../decisions/#0111-solving-with-a-triangle-joins-the-library)).
 
 ## Sources
 
