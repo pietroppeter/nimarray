@@ -2048,7 +2048,8 @@
        "title": "Roots that fly",
        "what": "Proposed by What linear algebra and Fourier transforms are for. Wilkinson's polynomial has the roots 1, 2, ... 20, as far apart as roots can be. He changed one coefficient by less than a billionth of itself and half of them left the real line, which he called the most traumatic experience of his career. The roots of a polynomial are the eigenvalues of a small table, so `eig` draws them: a slider for the change, the roots moving on the plane, and the same done to the table instead, which hardly moves them.",
        "done_when": "The post ships, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught nimarray.",
-       "status": "planned"
+       "status": "started",
+       "owner": "Watch the roots of a polynomial fly"
       },
       {
        "id": "side-circles-that-draw",
