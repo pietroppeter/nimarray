@@ -30,7 +30,7 @@ proc findDevice(): Future[JsObject] {.importjs: """(async () => {
     const a = navigator.gpu && await navigator.gpu.requestAdapter();
     if (!a) return null;
     const i = a.info || {}, d = await a.requestDevice();
-    return {d, f: navigator.gpu.getPreferredCanvasFormat(), n: [i.vendor, i.architecture, i.description].filter(s => s).join(' ')};
+    return {d, f: navigator.gpu.getPreferredCanvasFormat(), n: [i.vendor, i.architecture, i.description].filter((s, at, all) => s && all.indexOf(s) === at).join(' ')};
   } catch (e) { return null; }
 })(@)""".}
 proc none(a: JsObject): bool {.importjs: "(# === null)".}
