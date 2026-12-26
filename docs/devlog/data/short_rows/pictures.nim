@@ -18,9 +18,9 @@ func grid(top: float; title: string; when0: proc(r, c: int): int {.noSideEffect.
       let (x, y) = (left + float(c) * cell, top + 10.0 + float(r) * cell)
       let at = when0(r, c)
       let first = at <= rows
-      result.add "<rect fill=\"var(" & (if first: "--secondary" else: "--surface") & ")\" stroke=\"var(--line)\" x=\"" & n(x) & "\" y=\"" & n(y) &
+      result.add "<rect fill=\"var(" & (if first: "--secondary-soft" else: "--surface") & ")\" stroke=\"var(" & (if first: "--secondary" else: "--line") & ")\" x=\"" & n(x) & "\" y=\"" & n(y) &
         "\" width=\"" & n(cell - 3.0) & "\" height=\"" & n(cell - 3.0) & "\"/>"
-      result.add "<text class=\"lab\" text-anchor=\"middle\"" & (if first: " style=\"fill: var(--paper)\"" else: "") & " x=\"" & n(x + 13.5) & "\" y=\"" & n(y + 18.0) & "\">" & $at & "</text>"
+      result.add "<text class=\"lab\" text-anchor=\"middle\" x=\"" & n(x + 13.5) & "\" y=\"" & n(y + 18.0) & "\">" & $at & "</text>"
     result.add "<text class=\"lab\" x=\"" & n(left + float(columns) * cell + 12.0) & "\" y=\"" & n(top + 28.0 + float(r) * cell) & "\">largest of row " & $(r + 1) & "</text>"
 
 proc ordersPicture*(): string =
