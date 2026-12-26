@@ -6,9 +6,10 @@
 ## or a reshape is a view, which copies nothing and asks the GPU for nothing. The way itself (`way`) is an array of the CPU
 ## backend with no numbers in it: the rules of views are written once.
 ##
-## **Nothing is computed when it is asked for.** Each operation is a kernel (`gpu/kernels.nim`) written on a list, and the list is
-## handed over when somebody reads a number, or when it is long. Only reading waits. The GPU goes through the list in order, so a write into
-## an array is one more kernel, and what was read before it had the old numbers (decision 0121).
+## **Nothing is computed when it is asked for.** An operation that goes item by item is written down as a formula (`Numbers`), and so is a
+## sum. When somebody needs the numbers, the whole formula becomes one kernel (`gpu/kernels.nim`), up to a size, and the kernel
+## goes on a list, which is handed over when somebody reads a number, or when it is long. Only reading waits. The GPU goes through
+## the list in order (decision 0121).
 ##
 ## **What has no kernel is answered by the processor**: the numbers come back, the CPU backend answers, and the answer goes to the
 ## GPU. It is always right and never fast, and `gpuCounts()` says how often.
@@ -21,11 +22,34 @@ import gpu/[device, kernels]
 include ../compat/canfail
 
 type
-  GpuBuffer = ref object
-    ## The numbers, one after the other, 4 bytes each.
-    room: Room
+  Given = object
+    ## An array as an operation reads it: its numbers, and how to walk them along the shape of the answer.
+    numbers: Numbers
+    strides: seq[int]
+    offset: int
+
+  Numbers = ref object
+    ## The numbers of a buffer, 4 bytes each: in a room of the GPU's memory, or not there yet, and then this is the
+    ## operation that gives them.
+    dt: DType
     items: int
+    there: bool            # they are in the room
+    room: Room
     here: seq[Buffer]      # none, or the same numbers in the processor's memory: kept for a small array that was read
+    # the operation, until its numbers are there
+    what: int              # its number, `kFill` for one number everywhere
+    text: string           # its formula, in WGSL
+    bits: int32            # of `kFill`: the number
+    source: DType          # the dtype it works on
+    given: seq[Given]
+    shape: seq[int]        # what it walks: the shape of its answer, or for a fold of what is folded
+    strides: seq[int]      # where each item of the answer goes
+    stay, go: seq[int]     # of a fold: the axes that stay and the ones that go, each in the order they have in memory
+    taken: bool            # a kernel of another array has computed it on the way
+
+  GpuBuffer = ref object
+    ## What an array and its views share.
+    numbers: Numbers
 
   GpuArray* = object
     ## The GPU backend's array: its numbers, and how to read them.
@@ -40,7 +64,13 @@ const gpuCapabilities* = {capElementwise, capIndexed, capViews, capShaped, capRe
 
 const keptHere = 65536     # up to how many items the numbers that were read stay in the processor's memory too
 
-export device.gpuCounts, device.GpuCounts, device.gpuName, device.gpuWait, device.gpuPatience
+const
+  mostRooms = 6            # how many arrays a kernel reads: WebGPU promises eight, and the answer and what it is told are two
+  mostReads = 8            # how many ways to read them
+  mostTold = 12            # how many numbers that are the same for every item
+  mostWaiting = 16         # how many formulas wait for somebody to need them
+
+export device.gpuCounts, device.GpuCounts, device.gpuName, device.gpuPatience
 
 # ---- Ways to read numbers that are elsewhere
 
@@ -48,16 +78,28 @@ proc wayOf(dtype: DType; shape, order: seq[int]): CpuArray {.canFail.} =
   ## How an array that is alone in its buffer is read, with its axes in this order (`memoryOrder`).
   result = fresh(newBuffer(dtype, 0), shape, order)
 
+proc numbersOf(dtype: DType; items: int): Numbers =
+  ## Numbers that are nowhere yet.
+  result = Numbers(dt: dtype, items: items, there: false, room: noRoom(), here: @[], what: 0, text: "", bits: 0'i32, source: dtype,
+                   given: @[], shape: @[], strides: @[], stay: @[], go: @[], taken: false)
+
+proc giveRoom(n: Numbers) {.canFail.} =
+  ## Memory for the numbers. What is in it is whatever was there.
+  n.room = newRoom(4 * max(n.items, 1))
+  n.there = true
+
 proc newArray(dtype: DType; shape, order: seq[int]): GpuArray {.canFail.} =
-  ## An array whose numbers nobody has written yet.
-  let n = size(shape)
-  result = GpuArray(buf: GpuBuffer(room: newRoom(4 * max(n, 1)), items: n, here: @[]), way: wayOf(dtype, shape, order))
+  ## An array whose numbers nobody has written yet, with a room for them.
+  let numbers = numbersOf(dtype, size(shape))
+  giveRoom(numbers)
+  let way = wayOf(dtype, shape, order)     # on a line of its own: Nim 2 loses an object whose making fails halfway
+  result = GpuArray(buf: GpuBuffer(numbers: numbers), way: way)
 
 proc withWay(a: GpuArray; way: CpuArray): GpuArray = GpuArray(buf: a.buf, way: way)
 
 proc emptyGpuArray*(): GpuArray =
   ## An array with no item, to `load` values into.
-  result = GpuArray(buf: GpuBuffer(room: noRoom(), items: 0, here: @[]), way: emptyCpuArray())
+  result = GpuArray(buf: GpuBuffer(numbers: numbersOf(dtFloat32, 0)), way: emptyCpuArray())
 
 proc dtype*(a: GpuArray): DType = a.way.dt
   ## The dtype of the array.
@@ -79,8 +121,9 @@ proc sent(c0: CpuArray): GpuArray {.canFail.} =
   let n = size(shape)
   var straight = CpuArray(buf: c.buf, dt: c.dt, shape: shape, strides: reordered(c.strides, order), offset: c.offset, readOnly: false)
   if c.offset != 0 or bufferLen(c.buf) != n or not isContiguous(shape, straight.strides): straight = copy(straight)
-  result = newArray(c.dt, c.shape, order)
   let x = straight.buf
+  result = newArray(c.dt, c.shape, order)
+  let room = result.buf.numbers
   if n > 0:
     case x.dtype
     of dtBool:
@@ -88,15 +131,11 @@ proc sent(c0: CpuArray): GpuArray {.canFail.} =
       let z = rowToWrite(wide)
       let xs = rowOf(x.b)
       for k in 0 ..< n: z[k] = (if xs[k]: 1'u32 else: 0'u32)
-      put(result.buf.room, 0, z, 4 * n)
-    of dtInt32: put(result.buf.room, 0, rowOf(x.i32), 4 * n)
-    of dtUint32: put(result.buf.room, 0, rowOf(x.u32), 4 * n)
-    else: put(result.buf.room, 0, rowOf(x.f32), 4 * n)
-  if n <= keptHere: result.buf.here = @[x]
-
-proc changed(a: GpuArray) =
-  ## The GPU has written, or will, into the numbers: what is in the processor's memory is old.
-  if a.buf.here.len > 0: a.buf.here = @[]
+      put(room.room, 0, z, 4 * n)
+    of dtInt32: put(room.room, 0, rowOf(x.i32), 4 * n)
+    of dtUint32: put(room.room, 0, rowOf(x.u32), 4 * n)
+    else: put(room.room, 0, rowOf(x.f32), 4 * n)
+  if n <= keptHere: room.here = @[x]
 
 proc load*(a: var GpuArray; v: Values) {.canFail.} =
   ## Values, copied into the GPU's memory.
@@ -106,16 +145,6 @@ proc load*(a: var GpuArray; v: Values) {.canFail.} =
 
 # ---- Running a kernel
 
-const
-  kUnary = 0
-  kBinary = 64
-  kCast = 128
-  kSelect = 132
-  kWriteWhere = 133
-  kFill = 134
-  kFold = 135
-  kProduct = 151
-
 proc number(d: DType): int =
   case d
   of dtBool: result = 0
@@ -123,18 +152,21 @@ proc number(d: DType): int =
   of dtUint32: result = 2
   else: result = 3
 
-template theKernel(what: int; d: DType; form: int; text: untyped): int =
-  ## The number of the kernel for what is asked on a dtype. It is compiled the first time: that costs more than running it.
-  let place = (what * 4 + number(d)) * 4 + form
-  if not hasKernel(place): compile(place, text)
-  place
+const                      # the numbers of the operations
+  kUnary = 0
+  kBinary = 64
+  kCast = 128
+  kSelect = 132
+  kWriteWhere = 133
+  kFill = 134
+  kFold = 135
 
-proc start(told: var seq[int32]; items: int; groupsWide, groupsHigh: var int) =
+proc start(told: var seq[int32]; long, items: int; groupsWide, groupsHigh: var int) =
   ## The first two numbers a kernel is told, and how many groups of workers there are: at most 65,535 beside each other.
   let groups = (items + workers - 1) div workers
   groupsWide = min(groups, 65535)
   groupsHigh = (groups + groupsWide - 1) div groupsWide
-  told = newSeq[int32](toldLen)
+  told = newSeq[int32](long)
   told[0] = int32(items)
   told[1] = int32(groupsWide * workers)
 
@@ -158,29 +190,315 @@ proc merged(shape: var seq[int]; strides: var seq[seq[int]]) =
   shape = kept
   strides = steps
 
-type ItemJob = object
-  ## An item by item kernel, laid out: what it is told, and which form of it.
-  told: seq[int32]
-  flat: bool
-  x, y: int
-  fits: bool       # false: more axes than a kernel walks
+# ---- From formulas to kernels
 
-proc jobOf(shape0: seq[int]; strides0: seq[seq[int]]; offsets, slots: seq[int]): ItemJob =
-  ## `strides0`, `offsets`: of each array along `shape0`; `slots`: the place of each in what the kernel is told.
-  var shape = shape0
-  var strides = strides0
+type Plan = object
+  ## A formula, laid out as one kernel.
+  recipe: Recipe
+  rooms: seq[Numbers]      # what the kernel reads
+  reads: seq[Given]        # and how: two views of one array are one room
+  told: seq[Numbers]       # the arrays that are one number everywhere
+  bits: seq[int32]
+  steps: seq[Numbers]      # the arrays that the steps give; the last is the answer
+
+var mostTogether {.threadvar.}: int     # how many operations one kernel may join; 0 until a program says it
+var waiting {.threadvar.}: seq[Numbers]     # the formulas that no other formula has taken: somebody may need them
+
+proc most(): int = (if mostTogether == 0: 16 else: mostTogether)
+
+proc gpuTogether*(operations: int) = mostTogether = max(operations, 1)
+  ## How many operations of a formula one kernel may do, 16 unless a program says otherwise. With 1 each has a kernel of its own;
+  ## the numbers are the same.
+
+proc sameWay(a, b: seq[int]): bool =
+  result = a.len == b.len
+  if result:
+    for k in 0 ..< a.len:
+      if a[k] != b[k]: result = false
+
+proc argOf(p: var Plan; g: Given): Arg =
+  ## Where the kernel finds the number of an argument; what computes it is added to the plan, once.
+  let n = g.numbers
+  if n.there:
+    for k in 0 ..< p.reads.len:
+      if p.reads[k].numbers == n and p.reads[k].offset == g.offset and sameWay(p.reads[k].strides, g.strides):
+        return Arg(kind: akRead, at: k)
+    var room = 0
+    while room < p.rooms.len and p.rooms[room] != n: room = room + 1
+    if room == p.rooms.len:
+      p.rooms.add n
+      p.recipe.rooms.add n.dt
+    p.reads.add g
+    p.recipe.reads.add room
+    result = Arg(kind: akRead, at: p.reads.len - 1)
+  elif n.what == kFill:
+    for k in 0 ..< p.told.len:
+      if p.told[k] == n: return Arg(kind: akTold, at: k)
+    p.told.add n
+    p.bits.add n.bits
+    p.recipe.told.add n.dt
+    result = Arg(kind: akTold, at: p.told.len - 1)
+  else:
+    for k in 0 ..< p.steps.len:
+      if p.steps[k] == n: return Arg(kind: akStep, at: k)
+    var args: seq[Arg] = @[]
+    for k in 0 ..< n.given.len: args.add argOf(p, n.given[k])
+    p.recipe.steps.add Step(what: n.what, text: n.text, args: args, source: n.source, answer: n.dt)
+    p.steps.add n
+    result = Arg(kind: akStep, at: p.steps.len - 1)
+
+proc emptyPlan(): Plan =
+  result = Plan(recipe: Recipe(rooms: @[], reads: @[], told: @[], steps: @[]), rooms: @[], reads: @[], told: @[], bits: @[], steps: @[])
+
+proc tooLarge(p: Plan): bool =
+  result = p.rooms.len > mostRooms or p.reads.len > mostReads or p.bits.len > mostTold or p.steps.len > most()
+
+proc largest(given: seq[Given]): int =
+  ## Which argument has the longest formula, or -1 when all of them are there.
+  result = -1
+  var length = 0
+  for k in 0 ..< given.len:
+    var p = emptyPlan()
+    discard argOf(p, given[k])
+    if p.steps.len > length:
+      length = p.steps.len
+      result = k
+
+proc oneWas(p: Plan; besides: Numbers): int =
+  ## A step that a kernel has computed before, on the way to another array, or -1. The last of them: the others may be a part of it.
+  result = -1
+  if besides.taken: return               # all of this one is computed again, and this time it stays
+  for k in 0 ..< p.steps.len:
+    if p.steps[k].taken: result = k
+
+proc leaveWaiting(n: Numbers) =
+  var kept: seq[Numbers] = @[]
+  for w in waiting:
+    if w != n: kept.add w
+  waiting = kept
+
+proc shapeAlong(s, axes: seq[int]): seq[int] =
+  ## The numbers of some axes, in the order they are named.
+  result = @[]
+  for axis in axes: result.add s[axis]
+
+proc fits(shape: seq[int]; strides: seq[seq[int]]): bool =
+  ## Whether a kernel can walk the arrays: at most `maxAxes` axes, after those that continue each other became one.
+  var s = shape
+  var all = strides
+  if shape.len > maxAxes: merged(s, all)
+  result = s.len <= maxAxes
+
+proc toldTo(p: Plan; told: var seq[int32]; shape: seq[int]; strides: seq[seq[int]]; offsets, steps: seq[int]) =
+  ## The shape, the ways to read and the numbers of the formula, at their places (`kernels.nim`).
+  told[3] = int32(shape.len)
+  for d in 0 ..< shape.len: told[8 + d] = int32(shape[d])
+  for w in 0 ..< strides.len:
+    let at = waysAt + wayLen * w
+    told[at] = int32(offsets[w])
+    told[at + 1] = int32(steps[w])
+    for d in 0 ..< shape.len: told[at + 2 + d] = int32(strides[w][d])
+  for k in 0 ..< p.bits.len: told[waysAt + wayLen * (p.reads.len + 1) + k] = p.bits[k]
+
+proc longOf(p: Plan): int = waysAt + wayLen * (p.reads.len + 1) + p.bits.len
+
+proc runItems(p: Plan; answer: DType; shape0, strides0: seq[int]; offset: int; into: Room; over: bool) {.canFail.} =
+  ## The plan for every item of a shape, into a room.
+  if size(shape0) == 0: return
+  let order = memoryOrder(shape0, [strides0])
+  var shape = reordered(shape0, order)
+  var strides: seq[seq[int]] = @[]
+  var offsets: seq[int] = @[]
+  for r in p.reads:
+    strides.add reordered(r.strides, order)
+    offsets.add r.offset
+  strides.add reordered(strides0, order)
+  offsets.add offset
   merged(shape, strides)
-  result = ItemJob(told: @[], flat: shape.len <= 1, x: 1, y: 1, fits: shape.len <= maxAxes)
-  if not result.fits: return
-  start(result.told, size(shape), result.x, result.y)
-  result.told[3] = int32(shape.len)
-  for j in 0 ..< slots.len:
-    result.told[4 + slots[j]] = int32(offsets[j])
-    if result.flat: result.told[8 + slots[j]] = (if shape.len == 0: 0'i32 else: int32(strides[j][0]))
+  if shape.len > maxAxes: fail("a write into an array of " & $shape.len & " axes: the backend gpu walks " & $maxAxes)
+  let flat = shape.len <= 1
+  var steps: seq[int] = @[]
+  for s in strides: steps.add(if shape.len == 1: s[0] else: 0)
+  var told: seq[int32] = @[]
+  var x = 1
+  var y = 1
+  start(told, longOf(p), size(shape), x, y)
+  toldTo(p, told, shape, strides, offsets, steps)
+  let name = nameOf(p.recipe, (if over: "w" else: "i") & (if flat: "1." else: "n.") & $number(answer))
+  var kernel = findKernel(name)
+  if kernel == 0'u64: kernel = compile(name, itemKernel(p.recipe, answer, flat, over))
+  var rooms: seq[uint64] = @[]
+  for r in p.rooms: rooms.add handle(r.room)
+  rooms.add handle(into)
+  run(kernel, rooms, told, x, y)
+  for s in p.steps: s.taken = true
+
+proc done(n: Numbers) =
+  ## The numbers are there, or will be when the list is run: the formula is not needed any more, nor the arrays it reads.
+  n.given = @[]
+  leaveWaiting(n)
+
+proc computeItems(n: Numbers) {.canFail.} =
+  ## A formula that goes item by item, in one kernel when it fits in one. When it does not, the longest of its arguments is
+  ## computed first, and so is a step that an earlier kernel has computed on the way to something else: what many formulas
+  ## need is not computed again for each.
+  while true:
+    var p = emptyPlan()
+    if n.what == kFill:
+      let one = argOf(p, Given(numbers: n, strides: @[], offset: 0))
+      p.recipe.steps.add Step(what: kFill, text: "a", args: @[one], source: n.dt, answer: n.dt)
+    else: discard argOf(p, Given(numbers: n, strides: @[], offset: 0))
+    let again = oneWas(p, n)
+    if again >= 0: computeItems(p.steps[again])
+    elif tooLarge(p) and largest(n.given) >= 0: computeItems(n.given[largest(n.given)].numbers)
     else:
-      for d in 0 ..< shape.len: result.told[16 + 8 * slots[j] + d] = int32(strides[j][d])
-  if not result.flat:
-    for d in 0 ..< shape.len: result.told[8 + d] = int32(shape[d])
+      var room = newRoom(4 * max(n.items, 1))
+      runItems(p, n.dt, n.shape, n.strides, 0, room, false)
+      n.room = move(room)
+      n.there = true
+      done(n)
+      return
+
+proc keepShort(n: Numbers) {.canFail.} =
+  ## Computes arguments of a new formula until the rest of it fits in one kernel.
+  while true:
+    var p = emptyPlan()
+    discard argOf(p, Given(numbers: n, strides: @[], offset: 0))
+    if not tooLarge(p) or largest(n.given) < 0: return
+    computeItems(n.given[largest(n.given)].numbers)
+
+proc folded(op: ReduceOp; p: Plan; last: Arg; source, answer: DType; shape: seq[int]; strides: seq[seq[int]]; steps: seq[int]; count: int;
+            together: bool; into: Room) {.canFail.} =
+  ## Folds `count` items for each item of `shape`. The items are folded `foldLen` at a time, and then the answers of that, until
+  ## one is left: like the rounds of a tournament. The first round may compute the items by a formula.
+  let n = size(shape)
+  let runs = (count + foldLen - 1) div foldLen
+  var offsets: seq[int] = @[]
+  for r in p.reads: offsets.add r.offset
+  var told: seq[int32] = @[]
+  var x = 1
+  var y = 1
+  start(told, longOf(p), n * runs, x, y)
+  toldTo(p, told, shape, strides, offsets, steps)
+  told[2] = int32(count)
+  told[4] = int32(runs)
+  told[5] = (if together: 1'i32 else: 0'i32)
+  let name = nameOf(p.recipe, "f" & $ord(op) & "." & $number(source) & $number(answer) & "." & $ord(last.kind) & "." & $last.at)
+  var kernel = findKernel(name)
+  if kernel == 0'u64: kernel = compile(name, foldKernel(op, p.recipe, last, source, answer))
+  var rooms: seq[uint64] = @[]
+  for r in p.rooms: rooms.add handle(r.room)
+  if runs == 1:
+    rooms.add handle(into)
+    run(kernel, rooms, told, x, y)
+  else:
+    let between = numbersOf(answer, n * runs)
+    giveRoom(between)
+    rooms.add handle(between.room)
+    run(kernel, rooms, told, x, y)
+    var next = emptyPlan()
+    let one = argOf(next, Given(numbers: between, strides: @[runs], offset: 0))
+    folded(op, next, one, answer, answer, @[n], @[@[runs]], @[1], runs, true, into)
+
+proc computeFold(n: Numbers) {.canFail.} =
+  ## A fold, with the formula of what it folds in the same kernel when that can be walked along the axes of the fold.
+  let op = ReduceOp(n.what - kFold)
+  let g = n.given[0]
+  let stayShape0 = shapeAlong(n.shape, n.stay)
+  let goShape0 = shapeAlong(n.shape, n.go)
+  var room = newRoom(4 * max(n.items, 1))
+  while not n.there:
+    var p = emptyPlan()
+    let last = argOf(p, g)
+    let again = oneWas(p, n)
+    if again >= 0:
+      computeItems(p.steps[again])
+      continue
+    if last.kind == akStep and (tooLarge(p) or p.steps.len >= most()):
+      computeItems(g.numbers)
+      continue
+    var stayShape = stayShape0
+    var goShape = goShape0
+    var stay: seq[seq[int]] = @[]
+    var go: seq[seq[int]] = @[]
+    # after the ways to read comes the array as it would lie in memory: it says in which order NumPy adds
+    var ways = p.reads
+    ways.add g
+    for w in ways:
+      var steps = w.strides
+      for k in 0 ..< steps.len:
+        if n.shape[k] == 1: steps[k] = 0
+      stay.add shapeAlong(steps, n.stay)
+      go.add shapeAlong(steps, n.go)
+    merged(stayShape, stay)
+    merged(goShape, go)
+    if goShape.len > 1 or stayShape.len > maxAxes:
+      if last.kind == akStep: computeItems(g.numbers)
+      else:
+        # what goes is not one row in memory: put it in rows first
+        var turned = n.stay
+        for k in 0 ..< n.go.len: turned.add n.go[k]
+        let rows = numbersOf(n.source, size(n.shape))
+        rows.what = kCast + number(n.source)
+        rows.text = "a"
+        rows.source = n.source
+        rows.shape = shapeAlong(n.shape, turned)
+        rows.strides = rowStrides(rows.shape)
+        rows.given = @[Given(numbers: g.numbers, strides: shapeAlong(g.strides, turned), offset: g.offset)]
+        computeItems(rows)
+        let count = size(goShape0)
+        var q = emptyPlan()
+        let one = argOf(q, Given(numbers: rows, strides: @[count], offset: 0))
+        folded(op, q, one, n.source, n.dt, @[n.items], @[@[count]], @[1], count, true, room)
+        n.there = true
+    else:
+      let count = (if goShape.len == 0: 1 else: goShape[0])
+      var steps: seq[int] = @[]
+      for w in go: steps.add(if goShape.len == 0: 0 else: w[0])
+      let step = steps[steps.len - 1]
+      var together = true
+      for s in stay[stay.len - 1]:
+        if abs(s) < abs(step) and s != 0: together = false
+      var strides: seq[seq[int]] = @[]
+      for w in 0 ..< p.reads.len: strides.add stay[w]
+      steps.setLen(p.reads.len)
+      folded(op, p, last, n.source, n.dt, stayShape, strides, steps, count, together, room)
+      for s in p.steps: s.taken = true
+      n.there = true
+  n.room = move(room)
+  done(n)
+
+proc compute(n: Numbers) {.canFail.} =
+  ## Puts what gives the numbers on the list, if it is not there yet.
+  if n.there: return
+  if n.what >= kFold: computeFold(n)
+  else: computeItems(n)
+
+proc wait(n: Numbers) {.canFail.} =
+  ## A new formula waits, and what it takes does not wait for itself any more. When many wait, the ones that nobody can name are
+  ## forgotten, and the oldest of the others is computed.
+  for k in 0 ..< n.given.len: leaveWaiting(n.given[k].numbers)
+  waiting.add n
+  if waiting.len > mostWaiting:
+    var kept: seq[Numbers] = @[]
+    for k in 0 ..< waiting.len:
+      if not alone(waiting[k]) or k == waiting.len - 1: kept.add waiting[k]
+    waiting = kept
+    if waiting.len > mostWaiting:
+      let oldest = waiting[0]
+      compute(oldest)
+
+proc gpuWait*() {.canFail.} =
+  ## Computes what the program has asked for and still holds, and waits until the GPU has done it: for measuring. A program that
+  ## reads its numbers does not need it.
+  var k = 0
+  var held: seq[Numbers] = @[]
+  while k < waiting.len:
+    if not alone(waiting[k]): held.add waiting[k]
+    k = k + 1
+  waiting = @[]
+  for n in held: compute(n)
+  waitForAll()
 
 proc along(a: GpuArray; shape: seq[int]): seq[int] {.canFail.} =
   ## The strides of the array read as a larger shape.
@@ -188,102 +506,172 @@ proc along(a: GpuArray; shape: seq[int]): seq[int] {.canFail.} =
   result = broadcastStrides(a.way.shape, a.way.strides, shape, ok)
   if not ok: fail("the shape " & shapeText(a.way.shape) & " does not broadcast to " & shapeText(shape))
 
-template itemByItem(what: int; text: string; given: openArray[GpuArray]; answer: DType; whole: seq[int];
-                    made: var GpuArray; done: var bool) =
-  ## An array computed item by item from others. `done` says whether there was a kernel for it.
-  block:
-    let formulaText = text
-    if formulaText.len > 0:
-      var strides: seq[seq[int]] = @[]
-      for g in given: strides.add along(g, whole)
-      let order = memoryOrder(whole, strides)
-      made = newArray(answer, whole, order)
-      if size(whole) == 0: done = true
-      else:
-        var laid: seq[seq[int]] = @[]
-        var offsets: seq[int] = @[]
-        var slots: seq[int] = @[]
-        var dtypes: seq[DType] = @[]
-        var rooms: seq[uint64] = @[]
-        for j in 0 ..< given.len:
-          laid.add reordered(strides[j], order)
-          offsets.add given[j].way.offset
-          slots.add j
-          dtypes.add given[j].way.dt
-          rooms.add handle(given[j].buf.room)
-        laid.add reordered(made.way.strides, order)
-        offsets.add 0
-        slots.add 3
-        rooms.add handle(made.buf.room)
-        let job = jobOf(reordered(whole, order), laid, offsets, slots)
-        if job.fits:
-          run(theKernel(what, given[given.len - 1].way.dt, ord(job.flat), itemKernel(formulaText, dtypes, answer, job.flat, false)),
-              rooms, job.told, job.x, job.y)
-          done = true
+proc givenTo(a: GpuArray; whole: seq[int]): Given {.canFail.} =
+  ## The array as an operation over a shape reads it. A formula stays one when it is read item for item, as it is; before any other
+  ## way to read it (a view, a broadcast) it is computed. So is a fold.
+  let n = a.buf.numbers
+  let steps = along(a, whole)
+  if not n.there and n.what != kFill:
+    let asItIs = n.what < kFold and a.way.offset == 0 and sameWay(n.shape, whole) and sameWay(n.strides, a.way.strides)
+    if not asItIs: compute(n)
+  result = Given(numbers: n, strides: steps, offset: a.way.offset)
 
-proc writeOver(what: int; text: string; a: GpuArray; given: seq[GpuArray]) {.canFail.} =
-  ## Writes into the array, item by item, from what is there (`a` in the formula) and from what is given (`b` and `c`).
-  let shape = a.way.shape
-  if size(shape) == 0: return
-  var strides: seq[seq[int]] = @[]
-  for g in given: strides.add along(g, shape)
-  strides.add a.way.strides
-  let order = memoryOrder(shape, strides)
-  var laid: seq[seq[int]] = @[]
-  for s in strides: laid.add reordered(s, order)
-  var offsets: seq[int] = @[]
-  var slots: seq[int] = @[]
-  var dtypes: seq[DType] = @[]
-  var rooms: seq[uint64] = @[]
-  for j in 0 ..< given.len:
-    offsets.add given[j].way.offset
-    slots.add j + 1
-    dtypes.add given[j].way.dt
-    rooms.add handle(given[j].buf.room)
-  offsets.add a.way.offset
-  slots.add 3
-  rooms.add handle(a.buf.room)
-  let job = jobOf(reordered(shape, order), laid, offsets, slots)
-  if not job.fits: fail("a write into an array of " & $shape.len & " axes: the backend gpu walks " & $maxAxes)
-  changed(a)
-  run(theKernel(what, a.way.dt, 2 + ord(job.flat), itemKernel(text, dtypes, a.way.dt, job.flat, true)), rooms, job.told, job.x, job.y)
+proc itemByItem(what: int; text: string; given: seq[GpuArray]; answer: DType; whole: seq[int]; done: var bool): GpuArray {.canFail.} =
+  ## An array computed item by item from others, when somebody needs it. `done` says whether there is a kernel for it.
+  done = text.len > 0
+  result = given[0]
+  if done:
+    var strides: seq[seq[int]] = @[]
+    for g in given: strides.add along(g, whole)
+    let order = memoryOrder(whole, strides)
+    let n = numbersOf(answer, size(whole))
+    refuseSize(4 * n.items)
+    let way = wayOf(answer, whole, order)
+    if n.items == 0: giveRoom(n)
+    else:
+      n.what = what
+      n.text = text
+      n.source = given[given.len - 1].way.dt
+      n.shape = whole
+      n.strides = way.strides
+      if whole.len > maxAxes:
+        # so many axes are walked only when some of them continue each other
+        strides.add way.strides
+        done = fits(whole, strides)
+        if not done: return
+        for g in given: compute(g.buf.numbers)
+      for g in given:
+        let t = givenTo(g, whole)
+        n.given.add t
+      if whole.len > maxAxes: compute(n)
+      else:
+        keepShort(n)
+        wait(n)
+    result = GpuArray(buf: GpuBuffer(numbers: n), way: way)
+
+proc everywhere(dtype: DType; shape: seq[int]; bits: int32): GpuArray {.canFail.} =
+  ## One number everywhere: a formula that reads it is told the number.
+  let n = numbersOf(dtype, size(shape))
+  refuseSize(4 * n.items)
+  let way = wayOf(dtype, shape, @[])
+  n.what = kFill
+  n.bits = bits
+  n.shape = shape
+  n.strides = way.strides
+  if n.items == 0: giveRoom(n)
+  result = GpuArray(buf: GpuBuffer(numbers: n), way: way)
 
 proc copy*(a: GpuArray): GpuArray {.canFail.} =
   ## The same numbers in a room of their own, in reading order.
-  result = newArray(a.way.dt, a.way.shape, @[])
-  let place = result
-  writeOver(kCast + number(a.way.dt), "b", place, @[a])
+  let n = numbersOf(a.way.dt, size(a.way.shape))
+  let way = wayOf(a.way.dt, a.way.shape, @[])
+  if n.items == 0: giveRoom(n)
+  else:
+    n.what = kCast + number(a.way.dt)
+    n.text = "a"
+    n.shape = a.way.shape
+    n.strides = way.strides
+    let t = givenTo(a, a.way.shape)
+    n.given = @[t]
+    if n.shape.len > maxAxes: compute(n)
+    else:
+      keepShort(n)
+      wait(n)
+  result = GpuArray(buf: GpuBuffer(numbers: n), way: way)
 
-proc apart(b, a: GpuArray): GpuArray {.canFail.} =
-  ## `b`, in a room of its own if it shares `a`'s: a kernel may not read and write one room under two names.
-  if b.buf == a.buf: result = copy(b)
-  else: result = b
+# ---- Writing
+
+proc bitsOf(s: Scalar; d: DType): int32 {.canFail.} =
+  ## One number as the 32 bits it has in a room.
+  let v = fit(s, d)
+  case d
+  of dtFloat32: result = cast[int32](float32(v.f))
+  of dtUint32: result = cast[int32](uint32(v.u))
+  else: result = int32(v.i)
+
+proc ownRoom(a: GpuArray) {.canFail.} =
+  ## Before a write: the numbers are there, and no formula that still waits reads them. One that does keeps the old numbers, and
+  ## the array gets a copy.
+  compute(a.buf.numbers)
+  if not alone(a.buf.numbers):
+    let n = numbersOf(a.buf.numbers.dt, a.buf.numbers.items)
+    n.what = kCast + number(n.dt)
+    n.text = "a"
+    n.source = n.dt
+    n.shape = @[n.items]
+    n.strides = @[1]
+    n.given = @[Given(numbers: a.buf.numbers, strides: @[1], offset: 0)]
+    if n.items == 0: giveRoom(n)
+    else: computeItems(n)
+    a.buf.numbers = n
+  a.buf.numbers.here = @[]
+
+proc writeOver(what: int; text: string; a: GpuArray; given: seq[GpuArray]) {.canFail.} =
+  ## Writes into the array, item by item, from what is there (`a` in the text) and from what is given (`b` and `c`).
+  let shape = a.way.shape
+  if size(shape) == 0: return
+  compute(a.buf.numbers)
+  # a kernel may not read and write one room under two names: what reads this one is computed before
+  var sources: seq[Given] = @[]
+  for g in given:
+    var from0 = g
+    if g.buf == a.buf: from0 = copy(g)
+    let t = givenTo(from0, shape)
+    if not t.numbers.there:
+      var p = emptyPlan()
+      discard argOf(p, t)
+      for r in p.rooms:
+        if r == a.buf.numbers: compute(t.numbers)
+    sources.add t
+  ownRoom(a)
+  while true:
+    var p = emptyPlan()
+    var args = @[Arg(kind: akNow, at: 0)]
+    for t in sources: args.add argOf(p, t)
+    p.recipe.steps.add Step(what: what, text: text, args: args, source: a.way.dt, answer: a.way.dt)
+    let again = oneWas(p, a.buf.numbers)
+    if again >= 0: computeItems(p.steps[again])
+    elif (tooLarge(p) or p.steps.len >= most()) and largest(sources) >= 0: computeItems(sources[largest(sources)].numbers)
+    else:
+      runItems(p, a.way.dt, shape, a.way.strides, a.way.offset, a.buf.numbers.room, true)
+      return
 
 # ---- Numbers of the GPU, fetched
 
-proc fetched(b: GpuBuffer; dtype: DType): Buffer {.canFail.} =
+proc fetched(n: Numbers): Buffer {.canFail.} =
   ## All the numbers of a buffer, in the processor's memory. This is what waits for the GPU.
-  if b.here.len > 0: return b.here[0]
-  let n = b.items
-  result = newBuffer(dtype, n)
-  if n > 0:
-    case dtype
+  if n.here.len > 0: return n.here[0]
+  let count = n.items
+  result = newBuffer(n.dt, count)
+  let same = not n.there and n.what == kFill       # one number everywhere needs no GPU
+  if not same: compute(n)
+  if count > 0:
+    case n.dt
     of dtBool:
-      var wide = newSeq[uint32](n)
+      var wide = newSeq[uint32](count)
       let x = rowToWrite(wide)
-      get(b.room, 0, x, 4 * n)
+      if not same: get(n.room, 0, x, 4 * count)
       let z = rowToWrite(result.b)
-      for k in 0 ..< n: z[k] = x[k] != 0'u32
-    of dtInt32: get(b.room, 0, rowToWrite(result.i32), 4 * n)
-    of dtUint32: get(b.room, 0, rowToWrite(result.u32), 4 * n)
-    else: get(b.room, 0, rowToWrite(result.f32), 4 * n)
-  if n <= keptHere: b.here = @[result]
+      for k in 0 ..< count: z[k] = (if same: n.bits != 0'i32 else: x[k] != 0'u32)
+    of dtInt32:
+      let z = rowToWrite(result.i32)
+      if same: (for k in 0 ..< count: z[k] = n.bits)
+      else: get(n.room, 0, z, 4 * count)
+    of dtUint32:
+      let z = rowToWrite(result.u32)
+      if same: (for k in 0 ..< count: z[k] = cast[uint32](n.bits))
+      else: get(n.room, 0, z, 4 * count)
+    else:
+      let z = rowToWrite(result.f32)
+      if same: (for k in 0 ..< count: z[k] = cast[float32](n.bits))
+      else: get(n.room, 0, z, 4 * count)
+  if count <= keptHere: n.here = @[result]
 
 proc onCpu(a: GpuArray): CpuArray {.canFail.} =
   ## The array on the CPU backend, to read. Of a small part of a large array only the part travels.
-  if a.buf.here.len == 0 and 2 * size(a.way.shape) < a.buf.items: return onCpu(copy(a))
+  if a.buf.numbers.here.len == 0 and 2 * size(a.way.shape) < a.buf.numbers.items: return onCpu(copy(a))
   let w = a.way
-  result = CpuArray(buf: fetched(a.buf, w.dt), dt: w.dt, shape: w.shape, strides: w.strides, offset: w.offset, readOnly: true)
+  result = CpuArray(buf: fetched(a.buf.numbers), dt: w.dt, shape: w.shape, strides: w.strides, offset: w.offset, readOnly: true)
 
 proc byProcessor(a: GpuArray): CpuArray {.canFail.} =
   ## The same, for a request that has no kernel.
@@ -296,21 +684,19 @@ proc values*(a: GpuArray): Values {.canFail.} = values(onCpu(a))
 # ---- Elementwise
 
 proc unary*(op: UnaryOp; a: GpuArray): GpuArray {.canFail.} =
-  ## Writes the operation on the list.
+  ## Writes the operation down.
   if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
-  result = a
   var done = false
-  itemByItem(kUnary + ord(op), formula(op, dtype(a)), [a], resultDType(op, dtype(a)), a.way.shape, result, done)
+  result = itemByItem(kUnary + ord(op), formula(op, dtype(a)), @[a], resultDType(op, dtype(a)), a.way.shape, done)
   if not done: result = sent(unary(op, byProcessor(a)))
 
 proc binary*(op: BinaryOp; a, b: GpuArray): GpuArray {.canFail.} =
-  ## Writes the operation on the list. The shapes broadcast.
+  ## Writes the operation down. The shapes broadcast.
   if dtype(a) != dtype(b):
     fail(name(op) & " of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
   if not supports(op, dtype(a)): fail(refusal(name(op), dtype(a)))
-  result = a
   var done = false
-  itemByItem(kBinary + ord(op), formula(op, dtype(a)), [a, b], resultDType(op, dtype(a)), broadcastShapes(a.way.shape, b.way.shape), result, done)
+  result = itemByItem(kBinary + ord(op), formula(op, dtype(a)), @[a, b], resultDType(op, dtype(a)), broadcastShapes(a.way.shape, b.way.shape), done)
   if not done: result = sent(binary(op, byProcessor(a), onCpu(b)))
 
 proc astype*(a: GpuArray; to: DType; copy: bool): GpuArray {.canFail.} =
@@ -319,19 +705,16 @@ proc astype*(a: GpuArray; to: DType; copy: bool): GpuArray {.canFail.} =
   let refused = castRefusal(dtype(a), to)
   if refused.len > 0: fail(refused)
   if to notin gpuDTypes: fail("the backend gpu has no " & name(to))
-  result = a
   var done = false
-  itemByItem(kCast + number(to), castFormula(dtype(a), to), [a], to, a.way.shape, result, done)
+  result = itemByItem(kCast + number(to), castFormula(dtype(a), to), @[a], to, a.way.shape, done)
   if not done: result = sent(astype(byProcessor(a), to, true))
 
 proc select*(c, a, b: GpuArray): GpuArray {.canFail.} =
   ## Of two arrays, item by item, the first where the condition is true.
   if dtype(c) != dtBool: fail("the condition of where holds " & name(dtype(c)) & ", not bools")
   if dtype(a) != dtype(b): fail("where of " & name(dtype(a)) & " and " & name(dtype(b)) & " without promotion")
-  result = a
   var done = false
-  itemByItem(kSelect, "select(c, b, a != 0u)", [c, a, b], dtype(a), broadcastShapes(broadcastShapes(c.way.shape, a.way.shape), b.way.shape),
-             result, done)
+  result = itemByItem(kSelect, "select(c, b, a != 0u)", @[c, a, b], dtype(a), broadcastShapes(broadcastShapes(c.way.shape, a.way.shape), b.way.shape), done)
   if not done: result = sent(select(byProcessor(c), onCpu(a), onCpu(b)))
 
 # ---- Indexed
@@ -349,23 +732,17 @@ proc placeOf(a: GpuArray; index: openArray[int]): int {.canFail.} =
 proc item*(a: GpuArray; index: openArray[int]): Scalar {.canFail.} =
   ## One number: this waits for the GPU.
   let at = placeOf(a, index)
-  if a.buf.here.len > 0 or a.buf.items <= keptHere: return item(onCpu(a), index)
+  let n = a.buf.numbers
+  if n.here.len > 0 or n.items <= keptHere: return item(onCpu(a), index)
   let one = newBuffer(dtInt32, 1)
-  get(a.buf.room, 4 * at, rowToWrite(one.i32), 4)
+  compute(n)
+  get(n.room, 4 * at, rowToWrite(one.i32), 4)
   let bits = one.i32[0]
   result = Scalar(dtype: dtype(a), f: 0.0, im: 0.0, i: 0'i64, u: 0'u64)
   case dtype(a)
   of dtFloat32: result.f = float(cast[float32](bits))
   of dtUint32: result.u = uint64(cast[uint32](bits))
   else: result.i = int64(bits)
-
-proc bitsOf(s: Scalar; d: DType): int32 {.canFail.} =
-  ## One number as the 32 bits it has in a room.
-  let v = fit(s, d)
-  case d
-  of dtFloat32: result = cast[int32](float32(v.f))
-  of dtUint32: result = cast[int32](uint32(v.u))
-  else: result = int32(v.i)
 
 proc writeable*(a: GpuArray): bool = writeable(a.way)
   ## Whether the array can be written.
@@ -383,8 +760,8 @@ proc setItem*(a: var GpuArray; index: openArray[int]; s: Scalar) {.canFail.} =
   refuseWrite(a)
   let at = placeOf(a, index)
   let bits = @[bitsOf(s, dtype(a))]
-  changed(a)
-  put(a.buf.room, 4 * at, rowOf(bits), 4)
+  ownRoom(a)
+  put(a.buf.numbers.room, 4 * at, rowOf(bits), 4)
 
 proc refuseWrite(a, b: GpuArray) {.canFail.} =
   refuseWrite(a)
@@ -396,7 +773,7 @@ proc write*(a: var GpuArray; b: GpuArray) {.canFail.} =
   var ok = false
   discard broadcastStrides(b.way.shape, b.way.strides, a.way.shape, ok)
   if not ok: fail("a shape " & shapeText(b.way.shape) & " cannot be written into a shape " & shapeText(a.way.shape))
-  writeOver(kCast + number(dtype(a)), "b", a, @[apart(b, a)])
+  writeOver(kCast + number(dtype(a)), "b", a, @[b])
 
 proc writeWhere*(a: var GpuArray; mask, b: GpuArray) {.canFail.} =
   ## Writes the numbers of `b` where the mask is true.
@@ -407,7 +784,7 @@ proc writeWhere*(a: var GpuArray; mask, b: GpuArray) {.canFail.} =
   if not ok: fail("a mask of shape " & shapeText(mask.way.shape) & " on an array of shape " & shapeText(a.way.shape))
   discard broadcastStrides(b.way.shape, b.way.strides, a.way.shape, ok)
   if not ok: fail("a shape " & shapeText(b.way.shape) & " cannot be written into a shape " & shapeText(a.way.shape))
-  writeOver(kWriteWhere, "select(a, c, b != 0u)", a, @[apart(mask, a), apart(b, a)])
+  writeOver(kWriteWhere, "select(a, c, b != 0u)", a, @[mask, b])
 
 proc scatter*(a: var GpuArray; places: GpuArray; axis, axes: int; b: GpuArray) {.canFail.} =
   ## Writes the items of `b` at positions: on the processor, and the whole array goes back.
@@ -422,7 +799,7 @@ proc update*(op: BinaryOp; a: var GpuArray; b: GpuArray): bool {.canFail.} =
   var ok = false
   discard broadcastStrides(b.way.shape, b.way.strides, a.way.shape, ok)
   if not ok or a.way.shape.len > maxAxes: return false
-  writeOver(kBinary + ord(op), formula(op, dtype(a)), a, @[apart(b, a)])
+  writeOver(kBinary + ord(op), formula(op, dtype(a)), a, @[b])
   result = true
 
 proc binaryOver*(op: BinaryOp; a, b: GpuArray; first, second: bool; place: var Place): GpuArray {.canFail.} =
@@ -443,7 +820,7 @@ proc sharesMemory*(a, b: GpuArray): bool = a.buf == b.buf
 
 proc memory*(a: GpuArray): Values {.canFail.} =
   ## The whole buffer as one row.
-  values(withWay(a, wayOf(dtype(a), @[a.buf.items], @[])))
+  values(withWay(a, wayOf(dtype(a), @[a.buf.numbers.items], @[])))
 
 # ---- Shaped
 
@@ -475,49 +852,9 @@ proc fill*(a: var GpuArray; dtype: DType; shape: seq[int]; s: Scalar) {.canFail.
   for n in shape:
     if n < 0: fail("a shape with a negative length: " & shapeText(shape))
   if dtype notin gpuDTypes: fail("the backend gpu has no " & name(dtype))
-  a = newArray(dtype, shape, @[])
-  let n = size(shape)
-  if n > 0:
-    var told: seq[int32] = @[]
-    var x = 1
-    var y = 1
-    start(told, n, x, y)
-    told[2] = bitsOf(s, dtype)
-    run(theKernel(kFill, dtInt32, 0, fillKernel()), [handle(a.buf.room)], told, x, y)
+  a = everywhere(dtype, shape, bitsOf(s, dtype))
 
 # ---- Reduced
-
-proc shapeAlong(s, axes: seq[int]): seq[int] =
-  ## The numbers of some axes, in the order they are named.
-  result = @[]
-  for axis in axes: result.add s[axis]
-
-proc folded(op: ReduceOp; from0: DType; answer: DType; x: Room; shape, strides: seq[int]; offset, count, step: int; together: bool;
-            z: GpuArray) {.canFail.} =
-  ## Folds `count` items, `step` apart, for each item of `shape`. The items are folded `foldLen` at a time, and then the answers of
-  ## that, until one is left: like the rounds of a tournament.
-  let n = size(shape)
-  let runs = (count + foldLen - 1) div foldLen
-  var told: seq[int32] = @[]
-  var wide = 1
-  var high = 1
-  start(told, n * runs, wide, high)
-  told[2] = int32(count)
-  told[3] = int32(shape.len)
-  told[4] = int32(offset)
-  told[5] = int32(step)
-  told[6] = int32(runs)
-  told[7] = (if together: 1'i32 else: 0'i32)
-  for d in 0 ..< shape.len:
-    told[8 + d] = int32(shape[d])
-    told[16 + d] = int32(strides[d])
-  let k = theKernel(kFold + ord(op), from0, 0, foldKernel(op, from0, answer))
-  if runs == 1:
-    run(k, [handle(x), handle(z.buf.room)], told, wide, high)
-  else:
-    let between = newRoom(4 * n * runs)
-    run(k, [handle(x), handle(between)], told, wide, high)
-    folded(op, answer, answer, between, @[n], @[runs], 0, runs, 1, true, z)
 
 proc startOf(op: ReduceOp): Scalar =
   ## The answer when there is nothing to fold.
@@ -539,50 +876,31 @@ proc reduce*(op: ReduceOp; a: GpuArray; axes: seq[int]; keepdims: bool): GpuArra
     result = a
     fill(result, answer, shape, startOf(op))
     return
-  # the axes that stay and the ones that go, each in the order they have in memory
-  var stay: seq[int] = @[]
-  var go: seq[int] = @[]
   var steps = a.way.strides
   for k in 0 ..< whole.len:
     if whole[k] == 1: steps[k] = 0
   let order = memoryOrder(whole, [steps])
+  let n = numbersOf(answer, size(shape))
   for k in 0 ..< whole.len:
     let axis = (if order.len == 0: k else: order[k])
-    if reduced[axis]: go.add axis
-    else: stay.add axis
-  var stayShape: seq[int] = @[]
-  var from0: seq[int] = @[]
-  var to: seq[int] = @[]
+    if reduced[axis]: n.go.add axis
+    else: n.stay.add axis
   # the answer has the order of the axes that stay
-  result = newArray(answer, shape, @[])
-  let into = rowStrides(shapeAlong(whole, stay))
-  for k in 0 ..< stay.len:
+  let into = rowStrides(shapeAlong(whole, n.stay))
+  var way = wayOf(answer, shape, @[])
+  for k in 0 ..< n.stay.len:
     var place = 0
-    for axis in 0 ..< stay[k]:
+    for axis in 0 ..< n.stay[k]:
       if keepdims or not reduced[axis]: place = place + 1
-    result.way.strides[place] = into[k]
-    stayShape.add whole[stay[k]]
-    from0.add steps[stay[k]]
-    to.add into[k]
-  var stayStrides = @[from0, to]
-  merged(stayShape, stayStrides)
-  var goShape = shapeAlong(whole, go)
-  var goStrides = @[shapeAlong(steps, go)]
-  merged(goShape, goStrides)
-  if goShape.len > 1 or stayShape.len > maxAxes:
-    # what goes is not one row in memory: put it in rows first
-    var turned: seq[int] = @[]
-    for axis in stay: turned.add axis
-    for axis in go: turned.add axis
-    let rows = copy(permute(a, turned))
-    folded(op, dtype(a), answer, rows.buf.room, @[size(shape)], @[size(goShape)], 0, size(goShape), 1, true, result)
-  else:
-    let count = (if goShape.len == 0: 1 else: goShape[0])
-    let step = (if goShape.len == 0: 0 else: goStrides[0][0])
-    var together = true
-    for s in stayStrides[0]:
-      if abs(s) < abs(step) and s != 0: together = false
-    folded(op, dtype(a), answer, a.buf.room, stayShape, stayStrides[0], a.way.offset, count, step, together, result)
+    way.strides[place] = into[k]
+  n.what = kFold + ord(op)
+  n.source = dtype(a)
+  n.given = @[givenTo(a, whole)]
+  n.shape = whole
+  n.strides = into
+  if n.stay.len > maxAxes or whole.len > maxAxes: compute(n)
+  else: wait(n)
+  result = GpuArray(buf: GpuBuffer(numbers: n), way: way)
 
 proc scan*(op: ReduceOp; a: GpuArray; axis: int): GpuArray {.canFail.} = sent(scan(op, byProcessor(a), axis))
   ## A running fold along an axis, on the processor.
@@ -637,7 +955,7 @@ proc matrixProduct*(a, b: GpuArray): GpuArray {.canFail.} =
   var told: seq[int32] = @[]
   var x = 1
   var y = 1
-  start(told, n, x, y)
+  start(told, toldLen, n, x, y)
   told[2] = int32(count)
   told[3] = int32(shape.len)
   told[4] = int32(a.way.offset)
@@ -658,4 +976,9 @@ proc matrixProduct*(a, b: GpuArray): GpuArray {.canFail.} =
     let inB = d - last + max(nb - 2, 0)
     if inA >= 0 and a.way.shape[inA] > 1: told[16 + d] = int32(a.way.strides[inA])
     if inB >= 0 and b.way.shape[inB] > 1: told[24 + d] = int32(b.way.strides[inB])
-  run(theKernel(kProduct, dtype(a), 0, productKernel(dtype(a))), [handle(a.buf.room), handle(b.buf.room), handle(result.buf.room)], told, x, y)
+  compute(a.buf.numbers)
+  compute(b.buf.numbers)
+  let name = "product " & $number(dtype(a))
+  var kernel = findKernel(name)
+  if kernel == 0'u64: kernel = compile(name, productKernel(dtype(a)))
+  run(kernel, [handle(a.buf.numbers.room), handle(b.buf.numbers.room), handle(result.buf.numbers.room)], told, x, y)

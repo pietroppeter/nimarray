@@ -1,0 +1,11 @@
+# The last digit of a sum on a GPU.
+- at: 2026-12-26 18:51
+  phase: 5
+  about: backends
+  context: "A GPU adds in another order than NumPy, with a crowd of workers, so a long sum may end in another last digit. The other option was to send every long sum back to the processor: NumPy's digits, and slow."
+  decision: "A long sum on a GPU may differ from NumPy's in the last digit."
+  kind: design
+  weight: ok
+  asked: "May a long sum on a GPU differ from NumPy's in the last digit?"
+  record: "0121"
+  source: 1yZn1rSMP3tHA5bvVS5yq2

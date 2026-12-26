@@ -1,0 +1,15 @@
+gpu | Apple Paravirtual device, through Metal
+bits | tanh-of-a-product | 2529 | 100000
+bits | central-difference | 0 | 99998
+bits | sigmoid | 0 | 100000
+bits | two-branches-recorded | 0 | 100000
+bits | clip-probabilities | 0 | 100000
+bits | mean-squared-error | 0 | 1
+bits | log-loss | 0 | 1
+bits | hinge-loss | 0 | 1
+bits | trapezoid | 0 | 1
+bits | mean-of-finite-recorded | 0 | 1
+bits | logsumexp | 0 | 1
+bits | softmax | 0 | 100000
+bits | standardize | 9901 | 100000
+bits | normalize-rows | 5397 | 100000

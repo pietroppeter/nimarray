@@ -11,8 +11,10 @@
 #include <time.h>
 #include "wgpu.h"
 
-#define SLOT 256                 /* the bytes that one kernel may be told: what WebGPU allows two of them to be apart */
-#define SLOTS 256                /* how many kernels are written on the list before it is handed over */
+#define SLOT 256                 /* what the kernels are told comes in pieces of so many bytes: what WebGPU allows two to be apart */
+#define SLOTS 512                /* the pieces of one list */
+#define LONG 256                 /* how many kernels are written on the list before it is handed over */
+#define NAMES 1024               /* the drawers in which kernels are looked for */
 #define KEPT (512u << 20)        /* how many bytes nobody uses are kept, to be used again */
 
 typedef struct Room {            /* a piece of the GPU's memory */
@@ -22,7 +24,13 @@ typedef struct Room {            /* a piece of the GPU's memory */
   struct Room *next;             /* the next one that nobody uses */
 } Room;
 
-typedef struct Kernel { WGPUComputePipeline pipeline; WGPUBindGroupLayout layout; } Kernel;
+typedef struct Kernel {          /* a kernel that was compiled, under the name of its recipe */
+  WGPUComputePipeline pipeline;
+  WGPUBindGroupLayout layout;
+  struct Kernel *next;           /* the next one in the same drawer */
+  size_t length;
+  char name[];
+} Kernel;
 
 static WGPUInstance instance;
 static WGPUAdapter adapter;
@@ -30,15 +38,16 @@ static WGPUDevice device;
 static WGPUQueue queue;
 static WGPUCommandEncoder encoder;       /* the list, and the part of it that takes kernels */
 static WGPUComputePassEncoder pass;
-static WGPUBuffer told;                  /* what every kernel of the list is told, SLOT bytes each */
+static WGPUBuffer told;                  /* what every kernel of the list is told, in pieces of SLOT bytes */
 static unsigned char telling[SLOT * SLOTS];
 static int written;                      /* how many kernels are on the list */
+static int slot;                         /* the first piece that is free */
 static uint64_t list = 1;
 static Room *unused;
 static uint64_t unusedBytes, largest;
 static char gpuName[256], backendName[32], problem[1024];
-static int64_t counts[5];                /* kernels run, lists handed over, waits, rooms made, requests answered by the processor */
-static Kernel *compiled[4096];           /* the kernels there are, by a number of the caller's */
+static int64_t counts[6];                /* kernels run, lists handed over, waits, rooms made, requests answered by the processor, kernels compiled */
+static Kernel *compiled[NAMES];
 
 static WGPUStringView text(const char *s, size_t n) { WGPUStringView v; v.data = s; v.length = n; return v; }
 
@@ -158,13 +167,14 @@ static void closePass(void) {
 void narry_gpu_hand_over(void) {
   if (encoder == NULL) return;
   closePass();
-  if (written > 0) wgpuQueueWriteBuffer(queue, told, 0, telling, (size_t)written * SLOT);
+  if (written > 0) wgpuQueueWriteBuffer(queue, told, 0, telling, (size_t)slot * SLOT);
   WGPUCommandBuffer commands = wgpuCommandEncoderFinish(encoder, NULL);
   wgpuQueueSubmit(queue, 1, &commands);
   wgpuCommandBufferRelease(commands);
   wgpuCommandEncoderRelease(encoder);
   encoder = NULL;
   written = 0;
+  slot = 0;
   list += 1;
   counts[1] += 1;
   wgpuDevicePoll(device, 0, NULL);              /* gives back what the GPU has finished with */
@@ -189,7 +199,8 @@ static void waitForIt(const int *done) {
   int64_t start = nanoseconds();
   counts[2] += 1;
   while (nanoseconds() - start < patience) {
-    WGPUBool idle = wgpuDevicePoll(device, 0, NULL);
+    /* wgpu.h says that the answer has 32 bits, and the library fills 8 of them: on Intel's processors the others are whatever was there */
+    int idle = (unsigned char)wgpuDevicePoll(device, 0, NULL) != 0;
     if (done == NULL ? idle : *done) return;
   }
   do wgpuDevicePoll(device, 1, NULL); while (done != NULL && !*done);
@@ -280,9 +291,21 @@ int32_t narry_gpu_get(uint64_t room, int64_t at, void *numbers, int64_t bytes) {
 
 /* ---- Kernels */
 
-/* Compiles a kernel from its text, whose function is `main`, for this GPU. From then on it has a number, below 4096. */
-int32_t narry_gpu_has_kernel(int32_t number) { return compiled[number] != NULL; }
-void narry_gpu_kernel(int32_t number, const char *wgsl, int64_t length) {
+static Kernel **drawer(const char *name, int64_t length) {
+  uint32_t h = 2166136261u;
+  for (int64_t i = 0; i < length; i++) h = (h ^ (unsigned char)name[i]) * 16777619u;
+  return &compiled[h % NAMES];
+}
+
+/* The kernel of that name, or 0: compiling one takes longer than running it, so each is compiled once. */
+uint64_t narry_gpu_kernel(const char *name, int64_t length) {
+  for (Kernel *k = *drawer(name, length); k != NULL; k = k->next)
+    if (k->length == (size_t)length && memcmp(k->name, name, (size_t)length) == 0) return (uint64_t)(uintptr_t)k;
+  return 0;
+}
+
+/* Compiles a kernel from its text, whose function is `main`, for this GPU, and keeps it under a name. 0 when it does not compile. */
+uint64_t narry_gpu_compile(const char *name, int64_t nameLength, const char *wgsl, int64_t length) {
   WGPUShaderSourceWGSL source;
   memset(&source, 0, sizeof source);
   source.chain.sType = WGPUSType_ShaderSourceWGSL;
@@ -295,20 +318,28 @@ void narry_gpu_kernel(int32_t number, const char *wgsl, int64_t length) {
   memset(&p, 0, sizeof p);
   p.compute.module = module;
   p.compute.entryPoint = text("main", 4);
-  Kernel *k = calloc(1, sizeof(Kernel));
-  if (k == NULL) return;
+  Kernel *k = calloc(1, sizeof(Kernel) + (size_t)nameLength);
+  if (k == NULL) return 0;
   k->pipeline = wgpuDeviceCreateComputePipeline(device, &p);
   k->layout = wgpuComputePipelineGetBindGroupLayout(k->pipeline, 0);
   wgpuShaderModuleRelease(module);
-  if (problem[0] == 0) compiled[number] = k;
+  counts[5] += 1;
+  if (problem[0] != 0) { free(k); return 0; }
+  k->length = (size_t)nameLength;
+  memcpy(k->name, name, (size_t)nameLength);
+  Kernel **first = drawer(name, nameLength);
+  k->next = *first;
+  *first = k;
+  return (uint64_t)(uintptr_t)k;
 }
 
 /* Writes a kernel on the list: the rooms are its bindings 0, 1, ..., and what it is told, `count` whole numbers, is the next one.
    It runs on x times y groups. */
-void narry_gpu_run(int32_t number, const uint64_t *rooms, int32_t roomCount, const int32_t *numbers, int32_t count, int32_t x, int32_t y) {
-  Kernel *k = compiled[number];
+void narry_gpu_run(uint64_t kernel, const uint64_t *rooms, int32_t roomCount, const int32_t *numbers, int32_t count, int32_t x, int32_t y) {
+  Kernel *k = (Kernel *)(uintptr_t)kernel;
   WGPUBindGroupEntry entries[8];
-  if (written == SLOTS) narry_gpu_hand_over();
+  int pieces = (count * 4 + SLOT - 1) / SLOT;
+  if (written == LONG || slot + pieces > SLOTS) narry_gpu_hand_over();
   startList();
   if (pass == NULL) pass = wgpuCommandEncoderBeginComputePass(encoder, NULL);
   memset(entries, 0, sizeof entries);
@@ -319,11 +350,11 @@ void narry_gpu_run(int32_t number, const uint64_t *rooms, int32_t roomCount, con
     entries[i].buffer = r->buffer;
     entries[i].size = r->bytes;
   }
-  memcpy(telling + written * SLOT, numbers, (size_t)count * 4);
+  memcpy(telling + slot * SLOT, numbers, (size_t)count * 4);
   entries[roomCount].binding = (uint32_t)roomCount;
   entries[roomCount].buffer = told;
-  entries[roomCount].offset = (uint64_t)written * SLOT;
-  entries[roomCount].size = SLOT;
+  entries[roomCount].offset = (uint64_t)slot * SLOT;
+  entries[roomCount].size = (uint64_t)pieces * SLOT;
   WGPUBindGroupDescriptor wish;
   memset(&wish, 0, sizeof wish);
   wish.layout = k->layout;
@@ -335,5 +366,6 @@ void narry_gpu_run(int32_t number, const uint64_t *rooms, int32_t roomCount, con
   wgpuComputePassEncoderDispatchWorkgroups(pass, (uint32_t)x, (uint32_t)y, 1);
   wgpuBindGroupRelease(group);
   written += 1;
+  slot += pieces;
   counts[0] += 1;
 }

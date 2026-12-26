@@ -1,13 +1,17 @@
 ## The GPU backend (`src/narry/backends/gpu.nim`), beside the suite: when it waits, what it asks the processor for, and what
 ## becomes of its memory. Run it with `sh tools/gpu.sh r tests/gpu/test_gpu.nim`.
 import narry, narry/compat/failing
-from narry/backends/gpu import gpuCounts, gpuName
-import std/assertions
+from narry/backends/gpu import gpuCounts, gpuName, gpuTogether, gpuWait, gpuPatience
+import std/[assertions, monotimes]
+import narry/defaults
+import ../../tools/referee
+import ../../reference/formulas as values
+import ../../formulas/formulas
 when defined(nimony): import std/syncio
 include narry/compat/canfail
 
 proc onlyReadingWaits() {.canFail.} =
-  ## A thousand operations are lists handed over, and the program waits once, at the end.
+  ## A thousand operations are some kernels, and the program waits once, at the end.
   var x = ones([100, 100], backend = bkGpu)
   let before = gpuCounts()
   for turn in 1 .. 250:
@@ -16,7 +20,7 @@ proc onlyReadingWaits() {.canFail.} =
   let asked = gpuCounts()
   assert asked.waits == before.waits
   assert asked.byProcessor == before.byProcessor
-  assert asked.kernels - before.kernels >= 1000
+  assert asked.kernels - before.kernels in 60 .. 80         # sixteen operations in each
   assert toFloat(item(x, [3, 4])) == 2.0
   assert gpuCounts().waits == before.waits + 1
   # and a small array that was read stays here: no wait for the next number
@@ -26,11 +30,11 @@ proc onlyReadingWaits() {.canFail.} =
 proc memoryIsUsedAgain() {.canFail.} =
   ## The room of an array that nobody holds goes to the next one.
   var x = zeros([1000], backend = bkGpu)
-  for turn in 1 .. 20: x = x + 1.0
+  for turn in 1 .. 100: x = x + 1.0
   let before = gpuCounts()
   for turn in 1 .. 1000: x = x + 1.0
   assert gpuCounts().rooms == before.rooms
-  assert toFloat(item(x, [999])) == 1020.0
+  assert toFloat(item(x, [999])) == 1100.0
 
 proc viewsAskNothing() {.canFail.} =
   ## A slice or a transpose is another way to read the same room.
@@ -53,6 +57,160 @@ proc writesKeepTheirOrder() {.canFail.} =
   # a write from a view of the same room reads all of it before it writes
   x[1 .. 5] = x[0 .. 4]
   assert $x == "[-1.0, -1.0, -1.0, -1.0, 3.0, 4.0]"
+
+proc oneKernel() {.canFail.} =
+  ## A formula is one kernel, compiled once whatever its numbers and its shape are.
+  let a = arange(1000.0, bkGpu) * 0.001
+  discard item(a, [0])                                    # they are there
+  let b = 1.0 - a
+  gpuWait()
+  let before = gpuCounts()
+  let x = tanh(a * b) + 0.01 * a
+  assert gpuCounts().kernels == before.kernels            # nobody has asked for a number
+  let read = toFloat(item(x, [500]))
+  assert abs(read - 0.2499187) < 1.0e-6
+  let after = gpuCounts()
+  assert after.kernels == before.kernels + 1
+  assert after.compiled == before.compiled + 1
+  let y = tanh(a[0 .. 9] * b[0 .. 9]) + 5.0 * a[0 .. 9]
+  assert abs(toFloat(item(y, [0]))) < 1.0e-6
+  assert gpuCounts().compiled == after.compiled
+  # and with the sum at its end
+  let now = gpuCounts()
+  let s = sum((a - b) ^ 2)
+  assert abs(toFloat(s) - 333.334) < 0.001
+  assert gpuCounts().kernels == now.kernels + 2           # 1,000 numbers take two rounds of 128
+
+proc nothingAgainAndAgain() {.canFail.} =
+  ## What many formulas need is computed by the first on the way, then once for all the others.
+  let a = arange(10.0, bkGpu)
+  let shared = exp(a * -1.0)
+  let before = gpuCounts()
+  for k in 1 .. 5: assert toFloat(item(shared + float(k), [0])) == 1.0 + float(k)
+  assert gpuCounts().kernels == before.kernels + 6        # five answers, and `shared` in the second round
+
+proc oldNumbersStay() {.canFail.} =
+  ## A formula that waits has the numbers of before a write, whichever array is written, and through a view too.
+  let a = ones([4, 4], backend = bkGpu)
+  let b = a * 2.0
+  let doubled = b + a
+  let total = sum(b * a)
+  a[1] = 7.0
+  b[_, 2] = 0.0
+  assert toFloat(total) == 32.0
+  assert toFloat(sum(doubled)) == 48.0
+  assert toFloat(sum(a)) == 40.0 and toFloat(sum(b)) == 24.0
+  # and what is written may be a formula of the array itself
+  a[1] = a[1] * 2.0 - a[0]
+  assert $a[1] == "[13.0, 13.0, 13.0, 13.0]"
+  let c = zeros([3], backend = bkGpu)
+  let kept = c + 1.0
+  c[0] = 5.0
+  assert $c == "[5.0, 0.0, 0.0]" and $kept == "[1.0, 1.0, 1.0]"
+
+proc manyArrays() {.canFail.} =
+  ## A formula of more arrays than a kernel may read, and one longer than a kernel may be.
+  var parts: seq[Array] = @[]
+  for k in 1 .. 20: parts.add full([5], float(k), backend = bkGpu) * asarray([1.0, 2.0, 3.0, 4.0, 5.0], bkGpu)
+  var total = parts[0]
+  for k in 1 ..< 20: total = total + parts[k] * parts[k - 1]
+  assert $total == "[2661.0, 10642.0, 23943.0, 42564.0, 66505.0]"
+
+proc sameBits(a, b: Values): bool =
+  ## The same numbers to the last bit; one NaN is as good as another.
+  result = a.f.len == b.f.len and a.i.len == b.i.len and a.u.len == b.u.len
+  if result:
+    for k in 0 ..< a.f.len:
+      if cast[uint64](a.f[k]) != cast[uint64](b.f[k]) and (a.f[k] == a.f[k] or b.f[k] == b.f[k]): result = false
+    for k in 0 ..< a.i.len:
+      if a.i[k] != b.i[k]: result = false
+    for k in 0 ..< a.u.len:
+      if a.u[k] != b.u[k]: result = false
+
+proc everyFormula() {.canFail.} =
+  ## The formulas of `formulas/`, joined and with a kernel for each operation: the same bits.
+  let file = parseReference(formulaCases)
+  var compared = 0
+  for c in file.cases:
+    var ok = true
+    var there = c.label != "one-hot"                      # it names float64
+    for a in c.args: there = there and held(fitted(dtypeNamed(a.arr.dtype, ok), bkGpu), bkGpu)
+    if c.label == "low-pass" or c.label == "roots-of-unity" or c.label == "fourier-by-definition": there = false
+    if not there: continue
+    var answers: seq[Values] = @[]
+    for most in [1, 16]:
+      gpuTogether(most)
+      var arguments: seq[Array] = @[]
+      for a in c.args:
+        var v = emptyValues(dtypeNamed(a.arr.dtype, ok), a.arr.shape)
+        v.f = a.arr.f
+        v.i = a.arr.i
+        v.u = a.arr.u
+        settled(v, bkGpu)
+        arguments.add asarray(v, bkGpu)
+      var known = false
+      answers.add values(compute(c.label, arguments, known))
+    if not sameBits(answers[0], answers[1]): echo "ERROR other bits when joined: ", c.label
+    assert sameBits(answers[0], answers[1])
+    compared = compared + 1
+  gpuTogether(16)
+  assert compared >= 50
+
+proc randomPrograms() {.canFail.} =
+  ## Programs that nobody would write: thirty steps each, picked by a small generator of numbers, over arrays that are read whole, in part,
+  ## turned and written over. The same bits, joined and not.
+  for program in 1 .. 40:
+    var answers: seq[seq[Values]] = @[]
+    for most in [1, 2, 7, 16]:
+      gpuTogether(most)
+      var state = uint32(program * 7919)
+      var pool: seq[Array] = @[]
+      for k in 0 .. 3: pool.add reshape(remainder(arange(36.0, bkGpu) * (1.7 + float(k)), 5.0) - 2.0, [6, 6])
+      for step in 1 .. 30:
+        var picked: seq[int] = @[]
+        for k in 0 .. 3:
+          state = state * 1664525'u32 + 1013904223'u32
+          picked.add int((state shr 8) mod 1000'u32)
+        let a = pool[picked[0] mod pool.len]
+        let b = pool[picked[1] mod pool.len]
+        case picked[2] mod 14
+        of 0: pool.add a + b
+        of 1: pool.add a * b - 0.3
+        of 2: pool.add tanh(a) * b
+        of 3: pool.add where(a < b, a, 0.5 * b)
+        of 4: pool.add a.T - b
+        of 5: pool.add a - mean(b, axis = 0)
+        of 6: pool.add a * sum(b, axis = 1, keepdims = true) / 40.0
+        of 7: pool.add maximum(a[_ | -1], b)
+        of 8: a[picked[3] mod 6] = b[1] * 0.5
+        of 9: a[_, 1 .. 4] = b[_, 0 .. 3] + a[_, 2 .. 5]
+        of 10: pool.add sqrt(abs(a * b) + 0.1) + max(b) * 0.01
+        of 11: pool.add a * 0.5 + sum(sin(b) * a) * 0.001
+        of 12: pool.add astype(a > b, dtFloat32) - b
+        else: pool.add clip(a * b, -3.0, 3.0)
+      var read: seq[Values] = @[]
+      for k in 0 ..< pool.len: read.add values(pool[(k * 5 + program) mod pool.len])
+      answers.add read
+    for way in 1 .. 3:
+      for k in 0 ..< answers[0].len:
+        if not sameBits(answers[0][k], answers[way][k]): echo "ERROR other bits in program ", program, " way ", way, " array ", k
+        assert sameBits(answers[0][k], answers[way][k])
+  gpuTogether(16)
+
+proc aWaitWaits() {.canFail.} =
+  ## After a wait the GPU has nothing left to do: a second one, which goes to sleep until it is told, is over at once.
+  let x = ones([700, 700], backend = bkGpu)
+  let y = matmul(x, x)
+  gpuPatience(1_000_000_000)
+  let start = getMonoTime()
+  gpuWait()
+  let first = getMonoTime()
+  gpuPatience(0)
+  gpuWait()
+  let second = getMonoTime()
+  gpuPatience(2_000_000)
+  assert second.ticks - first.ticks < first.ticks - start.ticks
+  assert toFloat(y[3, 4]) == 700.0
 
 proc theProcessorAnswers() {.canFail.} =
   ## What has no kernel is right all the same, and counted.
@@ -85,11 +243,18 @@ proc all() {.canFail.} =
   memoryIsUsedAgain()
   viewsAskNothing()
   writesKeepTheirOrder()
+  oneKernel()
+  nothingAgainAndAgain()
+  oldNumbersStay()
+  manyArrays()
+  everyFormula()
+  randomPrograms()
+  aWaitWaits()
   theProcessorAnswers()
   longSums()
   when failuresCanBeCaught: aRoomTooLarge()
   let c = gpuCounts()
-  echo "GPU: ", gpuName(), ", ", c.kernels, " kernels in ", c.lists, " lists, ", c.waits, " waits, ", c.rooms, " rooms"
+  echo "GPU: ", gpuName(), ", ", c.kernels, " kernels (", c.compiled, " compiled) in ", c.lists, " lists, ", c.waits, " waits, ", c.rooms, " rooms"
 
 when failuresCanBeCaught:
   try: all()

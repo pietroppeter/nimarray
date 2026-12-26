@@ -317,6 +317,17 @@
       ]
     },
     {
+      "name": "wgpu-native",
+      "url": "https://github.com/gfx-rs/wgpu-native",
+      "why": "The C library of WebGPU that the GPU backend stands on.",
+      "items": [
+        {"title": "wgpuDevicePoll answers with 8 bits, and its header says 32", "kind": "fault", "state": "ready",
+         "what": "`wgpu.h` declares the answer as a `WGPUBool`, a whole number of 32 bits, and the library gives a `bool` of Rust, which fills 8. On Intel's processors the rest is whatever was in the register, so *not done yet* can be read as a yes. Seen in v29.0.1.1 on Linux, and still so on its main branch on 26 December 2026. The post [One kernel for a whole formula](../devlog/one-kernel-for-a-whole-formula/#the-times) says how it showed.",
+         "gives": "One line of care less in our C, and a wait that waits for everybody else.",
+         "here": ["src/narry/backends/gpu/through_wgpu.c"]}
+      ]
+    },
+    {
       "name": "Operetta", "url": "https://pietroppeter.github.io/claude-artifacts/a-month-with-claude/",
       "why": "Pietro's name for the parts that his projects with agents share. It is mostly about how the work goes, and documentation is a key ingredient of it: it asks what the pages of a project must do, and nimib owns how. It has no repository yet, so these are copied from one project to the next.",
       "items": [
