@@ -1,10 +1,8 @@
 ---
 title: Solving with a triangle joins the library
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
-touches: what a user types
-look: solveTriangular and choSolve would be two names of nimarray that the standard does not have. The other way is to leave them in the examples, where they give the same answers and take tens of times longer.
 ---
 
 ## Context

@@ -1,0 +1,20 @@
+{
+ "about": "scikit-learn 1.10.0's own tests on nimarray, with its linear algebra: when every error is a ValueError, and when a table without an inverse has an error of its own; written by python/again.sh",
+ "oneError": {
+  "passed": 768,
+  "failed": 2,
+  "skipped": 29,
+  "why": [
+   {
+    "what": "test_ridge_cholesky_singular_array_api: ValueError: solve: the table has no inverse: one of its rows is a sum of multiples of the others, so",
+    "tests": 2
+   }
+  ]
+ },
+ "named": {
+  "passed": 770,
+  "failed": 0,
+  "skipped": 29,
+  "why": []
+ }
+}

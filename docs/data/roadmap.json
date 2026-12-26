@@ -739,6 +739,7 @@
           "steps": [
             "linalg-beyond",
             "decomposition-models",
+            "triangles",
             "every-number",
             "uses-research",
             "numbers-welcome"
@@ -998,7 +999,20 @@
           "title": "Two models that stand on a decomposition",
           "what": "The phase's own test by use: a PCA (the directions in which the points spread most) and a linear regression by least squares, as scikit-learn writes them, in examples/scikit_learn/, with its names and answers. PCA fixes the signs of its directions after the decomposition (svd_flip), so its numbers can be compared one by one. Then scikit-learn's own tests are run again on nimarray with the try-out of the post nimarray for Python: 136 stopped at a name of linear algebra.",
           "done_when": "Both models give scikit-learn's answers on the three targets, and of the 136 tests that stopped, the post says how many pass and why the others do not.",
-          "status": "planned"
+          "owner": "Set up the nimarray stage",
+          "status": "done",
+          "post": "a-pca-and-a-line",
+          "pr": "269"
+        },
+        {
+          "id": "triangles",
+          "kind": "build",
+          "needs": ["linalg-beyond"],
+          "title": "Solving with a triangle, in the library",
+          "what": "`solveTriangular` and `choSolve` as functions of nimarray (decision 0111), over `down` and `up` of src/nimarray/systems.nim, for stacks as `solve` does, a triangle being the lower one unless `upper = true`. The example in examples/scipy/linalg.nim stays, as the plain version they are tested against, and its cases (reference/scipy/linalg.nim) are theirs too. The user guide lists them beside `solve`; the coverage map stays the standard's.",
+          "done_when": "Both pass SciPy's cases on every backend and the three targets, and at 200 equations `choSolve` takes a small part of the time of `solve`.",
+          "owner": "Set up the nimarray stage",
+          "status": "started"
         },
         {
           "id": "fft",
@@ -1253,7 +1267,7 @@
          ],
          "kind": "build",
          "title": "The Python package",
-         "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python.",
+         "what": "The release for Python that Pietro asked for (25 December 2026), not made yet: the article of the step `python-release` is research and a try-out. nimarray for Python as decision 0073 has it: a C library called with ctypes, the names of the Array API standard written in Python, wheels for each system. The try-out is in docs/devlog/data/nimarray_for_python/: its door, its Python layer and its checks are a start. Build with nimlang once it brings Nim 2.4 and takes Nim's flags, else with cibuildwheel. Until phase 4 it may lend NumPy's linear algebra, said plainly. To look at: four special cases of the standard that NumPy passes and the try-out does not (the sign of a NaN, `tanh` and `acosh` of complex numbers with a NaN or an infinity), and the free-threaded Python. From the post A PCA and a line: scikit-learn's Ridge catches LinAlgError when a system has no single answer, and goes another way; nimarray has one kind of error, so the package has to tell that one from the others (a kind of ArrayError, or a field in it), and not by its words.",
          "done_when": "The wheels pass scikit-learn's array API tests and the referee, each on its own system, and the package waits for Pietro to publish it.",
          "status": "planned"
         },
