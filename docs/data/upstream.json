@@ -241,7 +241,7 @@
          "gives": "Class weights, histograms and trees without leaving the array's library.",
          "here": ["docs/devlog/data/are_sparse_tables_worth_it/positions.nim"]},
         {"title": "Tables that are nearly all zeros", "kind": "question", "state": "noted",
-         "what": "The standard says nothing about sparse arrays, and leaves how an array is stored to each library. narry has none, and proposes to leave them to the library after it, by the door of two products (decision 0118).",
+         "what": "The standard says nothing about sparse arrays, and leaves how an array is stored to each library. narry has none, and leaves them to the library after it, by the door of two products (decision 0118).",
          "needed": "scikit-learn, for words in texts. It takes SciPy's sparse tables, on the processor only: the array standard's part of it is for full ones.",
          "talk": "Open since September 2024, by a developer of PyData/Sparse: [840](https://github.com/data-apis/array-api/issues/840), a way to hand a sparse array to another library as the lists inside it and a description.",
          "gives": "Little for us today. With two libraries that have sparse arrays, one could read the other's.",

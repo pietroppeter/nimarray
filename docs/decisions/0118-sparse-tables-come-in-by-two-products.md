@@ -1,7 +1,7 @@
 ---
 title: Sparse tables come in by two products
 domain: The design of the library
-status: proposed
+status: accepted
 date: 2026-12-26
 touches: what a user types
 look: "A few models take a sparse table, and the rest say no. The other two ways are none, which leaves words in texts out beyond a few thousand of them, and all, as scikit-learn, where one test in eight is about them."
@@ -23,6 +23,8 @@ The working names of the two libraries after narry are algy (after SciPy) and le
 2. **algy has a concept for a table that can multiply** (the two products and the sizes), one sparse table kept by rows, and a table of positions for categories. A program can bring its own, such as the slices of a grid.
 3. **learny's models that learn by products take any table that can multiply**: linear models, naive Bayes, k-means, the main directions of a table. The others take an `Array`, and refuse the rest with a message that says so.
 4. **It is built with the first model of learny that is given texts**, not before.
+
+Pietro accepted it on 26 December 2026 as a start, and asked not to overdo sparse tables: anything past these four points is a new question for him.
 
 ## Consequences
 

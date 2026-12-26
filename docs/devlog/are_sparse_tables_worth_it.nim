@@ -391,7 +391,7 @@ The other libraries point the same way. JAX calls its sparse part experimental a
 """
 
 nbNote(&"""
-**A few models, by the door of products.** Decision [0118](../../decisions/#0118-sparse-tables-come-in-by-two-products), proposed:
+**A few models, by the door of products.** Decision [0118](../../decisions/#0118-sparse-tables-come-in-by-two-products):
 
 - **narry gets nothing.** No sparse backend, and no new request.
 - **algy gets one sparse table** (rows, as in the toy), with its two products and a way in and out, and the concept of *a table that can multiply*. A table of positions, for categories, is the second one. A program can bring its own.
@@ -402,12 +402,14 @@ nbNote(&"""
 The two other answers are *none* (then learny cannot learn from words, beyond a few thousand of them) and *all* (as scikit-learn, at the cost counted above).
 
 **What would change it**: a program of ours that solves equations on a mesh would need the sparse table split in triangles. It is not planned.
+
+**Pietro's answer**, 26 December 2026: a few, those that only multiply. It is just a start, and we should not overdo it with sparse tables. The [decision](../../decisions/#0118-sparse-tables-come-in-by-two-products) is accepted, and nothing is built until the first model of learny is given texts.
 """, nkQuestion, "For Pietro: none, a few, or all?")
 
 nbText: """
 ## What this changes for narry
 
-- **Nothing in the library.** The question is answered by the libraries after it, and by a decision that waits for Pietro.
+- **Nothing in the library.** The question is answered by the libraries after it, and by a [decision](../../decisions/#0118-sparse-tables-come-in-by-two-products).
 - **A rule for models that learn by products**: write them so that the table is only multiplied, and never filled, centred or copied. Then the door can be opened later by changing the types, as it was here.
 - **One more reason to count into bins.** Adding at positions, which the standard lacks, is what the second of the two products does. It was already on the page [*Upstream debt*](../../upstream/), and now has this post beside it.
 - **A trap of generic procedures**, `a[_, 0]` on Nim 2, is written down with a program that shows it.
