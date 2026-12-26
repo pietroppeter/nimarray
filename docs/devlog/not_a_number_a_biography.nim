@@ -62,8 +62,8 @@ nbCode:
   echo x, " ", x == x, " ", x != x
 
 nbNote(&"""
-- **NaN is a second try.** Machines had such a value before, and nobody used it, because it stopped the program. NaN lets the program go on.
-- **It differs from itself so that it could be found**, in languages that had no word for it. William Kahan, its main author, says so.
+- **NaN is not the first of its kind.** A computer of 1964 already added with one, by the same table as today. What was new in 1977 was a rule that programs could count on.
+- **It differs from itself so that it could be found**, in languages that had no word for it. William Kahan, its main author, says so, and calls it an abomination.
 - **{equal.len} of the {school.len} languages and libraries we asked say that it does equal itself**, and several of the others have a second, quiet kind of equality
   for it. A sort and a set cannot work without.
 - **Three of the twelve sort a list wrongly when it holds one NaN**: Python, JavaScript and Nim.
@@ -103,18 +103,36 @@ is not one value: it is 14 of our 256 tiles, and 9,007,199,254,740,990 of the pa
 
 ## Its ancestors
 
-The idea is older than the name. Kahan's [notes of 1997](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF) give the family tree in two sentences:
+The idea is older than the name, and it was had at least three times.
 
-> Konrad Zuse tried similar ideas in the late 1930s; Seymour Cray built "Indefinites" into the CDC 6600 in 1963; then DEC put "Reserved Operands" into
-> their PDP-11 and VAX. But nobody used them because they trap when touched.
+**A lamp, 1941.** Konrad Zuse, a civil engineer in Berlin, built computers out of telephone relays, with floating-point numbers much like ours. His Z3 had a pattern for infinity, and
+∞ + 5 was ∞. For 0/0, ∞ − ∞ and ∞/∞ it had no number to give. It [lit a special lamp and stopped](https://psc.informatik.uni-jena.de/publ/2012-Zuse-fp-numbers-CACM-jfhw.pdf).
 
-To *trap* is to stop the program on the spot. That sounds prudent. But think of a program that looks for the place where a formula is zero, by trying one number after
-another. Sooner or later it tries one where the formula has a square root of something negative. It should shrug and try elsewhere; a machine
-that traps ends the search.
+**The indefinite, 1964.** Seymour Cray's CDC 6600, the fastest computer of its day, had a pattern for it: an exponent of 1777, in base eight, was an *indefinite*. James Thornton, who designed the machine with him, prints
+[the tables](https://archive.computerhistory.org/resources/text/CDC/cdc.6600.thornton.design_of_a_computer_the_control_data_6600.1970.102630394.pdf) in his book. This is its addition, where W is any ordinary number:
+
+| Xj + Xk | W | +∞ | −∞ | IND |
+|---|---|---|---|---|
+| **W** | W | +∞ | −∞ | IND |
+| **+∞** | +∞ | +∞ | IND | IND |
+| **−∞** | −∞ | IND | −∞ | IND |
+| **IND** | IND | IND | IND | IND |
+
+Write NaN for IND, and it is the addition of the computer you are reading this on. There was even an instruction that asked "is it indefinite?".
+
+**The reserved operand, 1970s.** DEC's PDP-11 and VAX had a pattern that stopped the program when it was touched.
+
+So why did NaN have to be invented again? William Kahan, who did it, was asked in [a long interview of 2005](https://history.siam.org/pdfs2/Kahan_final.pdf). The 6600 was inclined to stop at an indefinite, too. One could tell
+it not to, but Fortran had no word for such a thing, and its compiler had no idea that "an indefinite was indefinite". What came out depended on the circumstances. These values, he says, were
+"not so much undefined as inscrutable". The pattern was there. What was missing was a rule that a program could count on.
+
+And stopping is no answer either: "you can't stop a computer. Or at least if you do stop a computer you are sure going to regret it sooner or later." Think of a program that looks for the place where a formula is zero, by trying one number after
+another. Sooner or later it tries one where the formula has a square root of something negative. It should shrug and try elsewhere. A machine that stops ends the search.
 
 ## Born in 1977, for a chip
 
-In 1976 Intel began to design a chip for floating-point arithmetic, the 8087, and John Palmer, who led the effort, called in Kahan, a professor at Berkeley. NaN's
+In 1976 Intel began to design a chip for floating-point arithmetic, the 8087, and John Palmer, who led the effort, called in Kahan, a professor at Berkeley. Kahan
+says he chose the best ideas he could find and invented "very, very little"; but he counts "the way NaNs should work" among the inventions. The
 rules, he writes, were "deduced, not invented arbitrarily, in 1977 during the design of the Intel 8087".
 
 Other companies heard of it, and a committee of the IEEE met to agree on one arithmetic for all microprocessors. Kahan, his student Jerome Coonen
@@ -149,6 +167,7 @@ Three reasons, and the first is not the one most people expect.
 **To be found.** A program needs a way to ask whether a number is NaN, and in the languages of the time there was no word for the question. But if NaN is the only number that differs
 from itself, every language can already ask. `x == x` and `x != x`, Kahan writes, "provide the only simple unexceptional distinction between NaNs and numbers in
 languages that lack a word for NaN and a predicate IsNaN(x)". narry's `isnan` is still that, `a != a`.
+He never pretended that it was pretty. In the interview it is "a certain kind of abomination": languages did not know NaN, and so it "had to be unequal to itself".
 
 **To be on the safe side.** NaN is not smaller than 5, not larger than 5, and not equal to it. Any comparison that promises something about it answers *false*. Is 0 / 0 the same as the square
 root of -1? Nobody knows, so "yes" would be a promise. (This is the usual way to explain it. It is ours here: we did not find it in what we read of Kahan's.)
@@ -272,22 +291,25 @@ nbHowMade """
 """
 
 nbText: """
-Two that we met in [The plan for a GPU](../the-plan-for-a-gpu/), and the one that Chromium plays on the processor:
+Two that we met in [The plan for a GPU](../the-plan-for-a-gpu/), the one that Chromium plays on the processor, and an iPhone, asked with the button above:
 
-| a is NaN | the rules | Apple's, through Metal | llvmpipe, on Linux | SwiftShader, in Chromium |
-|---|---|---|---|---|
-| `a == a` | false | **true** | false | false |
-| `a * 0` | NaN | **0** | **0** | **0** |
-| `max(a, 1)` | NaN or 1 | 1 | 1 | 1 |
-| its bits | NaN | NaN | NaN | NaN |
+| a is NaN | the rules | iPhone | Apple's M1, through Metal | llvmpipe, on Linux | SwiftShader, in Chromium |
+|---|---|---|---|---|---|
+| `a == a` | false | **true** | **true** | false | false |
+| `a < 1 or a ≥ 1` | false | **true** | not asked | not asked | false |
+| `a * 0` | NaN | NaN | **0** | **0** | **0** |
+| `max(a, 1)` | NaN or 1 | 1 | 1 | 1 | 1 |
+| its bits | NaN | NaN | NaN | NaN | NaN |
 
-On Apple's the oldest trick, `x != x`, finds nothing. narry's kernels look at the bits, and that is why.
+The two from Apple agree on the worst one: there the oldest trick, `x != x`, finds nothing. The iPhone also says that NaN is either smaller than 1 or not smaller, as any decent number would be. And yet it multiplies it by 0 correctly,
+which the other three do not. **No two kinds of GPU here break the same rules**, except the two that are played by a processor. Only the bits are right everywhere, and narry's kernels look at the bits.
 
 ## What was checked, and what was not
 
 - The fifteen lines give NumPy 2.5.5's answers on both backends, and on C, JavaScript and Nimony. The answers of the twelve come from running them, once, in the versions listed in `at_school.json`; Julia was read and not run.
 - narry was searched for a NaN that gets lost. In a row of 1 to 8,193 numbers, a NaN was put in each place where a loop could miss it, and then the largest, smallest, sum, sort, `argmax`, running sum and product were asked, in `float64` and `float32`. No answer was wrong.
-- The table of GPUs has a machine of each kind and no phone. The button is for that.
+- The table of GPUs has one machine of each kind, asked once. The iPhone's answers came through the browser inside an app, and we do not know which chip it has.
+- The tables of the CDC 6600 were read in Thornton's book. For Zuse's Z3 we read a letter by a computer scientist, and for DEC's machines only what Kahan says of them.
 
 ## What this taught narry
 
@@ -300,8 +322,11 @@ No new quest is proposed. The one that waits on the same shelf is *The number th
 ## Sources
 
 - W. Kahan: [Why do we need a floating-point arithmetic standard?](https://people.eecs.berkeley.edu/~wkahan/ieee754status/why-ieee.pdf), 12 February 1981, for the arcsine, Mars and the humane system; [Lecture
-  Notes on the Status of IEEE Standard 754](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF), 1 October 1997, pages 7 to 9, for the ancestors, 1977, `x == x` and the largest;
+  Notes on the Status of IEEE Standard 754](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF), 1 October 1997, pages 7 to 9, for 1977, `x == x` and the largest;
   [Fclass](https://people.eecs.berkeley.edu/~wkahan/ieee754status/Fclass.pdf), 23 March 2002, for the silent `==`.
+- [An interview with William M. Kahan](https://history.siam.org/pdfs2/Kahan_final.pdf), by Thomas Haigh for SIAM, 5 to 8 August 2005, for the indefinite, the reserved operand, what was invented and the abomination.
+- J. E. Thornton, [Design of a Computer: The Control Data 6600](https://archive.computerhistory.org/resources/text/CDC/cdc.6600.thornton.design_of_a_computer_the_control_data_6600.1970.102630394.pdf), 1970, pages 77 to 80 and Table V.
+- Jürgen F. H. Winkler, [Konrad Zuse and Floating-Point Numbers](https://psc.informatik.uni-jena.de/publ/2012-Zuse-fp-numbers-CACM-jfhw.pdf), a letter to the Communications of the ACM, 2012, for the lamp of the Z3.
 - Charles Severance, [An Interview with the Old Man of Floating-Point](https://people.eecs.berkeley.edu/~wkahan/ieee754status/754story.html), 20 February 1998, for the committee and the signaling NaN.
 - C FP group, [Min-max functions](https://www.open-std.org/JTC1/SC22/wg14/www/docs/n2273.pdf), WG14 N2273, 30 June 2018, for the two kinds of largest; and the documentation of [Rust's `f64`](https://github.com/rust-lang/rust/blob/master/library/core/src/num/f64.rs), which says which year's rule each function follows.
 - The [WGSL specification](https://www.w3.org/TR/WGSL/), and the manuals and release notes linked above of PostgreSQL, ECMAScript, Julia, NumPy and Python.

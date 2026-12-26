@@ -1,5 +1,5 @@
 ## Seven questions to a GPU about a NaN, as formulas of WGSL, and what the rules of IEEE 754 answer. Used by app.nim in the
-## reader's page and by the page itself, which has the answers of three machines from the post *The plan for a GPU*.
+## reader's page and by the page itself, which shows the answers of four machines.
 import std/strutils
 
 type Question* = object
