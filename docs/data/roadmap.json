@@ -986,7 +986,7 @@
           "owner": "Set up the nimarray stage",
           "status": "done",
           "post": "a-triangle-and-a-least-squares",
-          "pr": 0
+          "pr": "266"
         },
         {
           "id": "decomposition-models",
