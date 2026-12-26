@@ -2504,6 +2504,15 @@
         "done_when": "The post ships, the reader turns the town and asks for another one in the browser, its code runs when the page is built, and it says what it taught narry.",
         "owner": "Build a town for the snow globe",
         "status": "started"
+      },
+      {
+        "id": "side-glass-ball",
+        "kind": "side",
+        "title": "Rays through a glass ball",
+        "what": "Asked by Pietro (26 December 2026), who remembered Mamy Ratsimbazafy's Trace of Radiance on the Nim forum. A small ray tracer written with narry: every ray is a row of a table, and a whole table bends through a ball of glass at once. Why a ball of glass turns the world upside down, with a ball to play with. What it costs beside a loop for each ray, and which backend is the strongest at it: the library's own, Arraymancer, a GPU.",
+        "done_when": "The post ships, the reader moves the ball in the browser, its code runs when the page is built, the rays obey the law of refraction and the known focus of a ball, the same program is timed on several backends, and it says what it taught narry.",
+        "owner": "Trace rays through a glass ball",
+        "status": "started"
       }
     ]
   }
