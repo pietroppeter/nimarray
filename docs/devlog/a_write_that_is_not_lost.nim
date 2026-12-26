@@ -230,7 +230,7 @@ nbText: """
 One thing went wrong while building it. On the CPU backend a part of an array is a view, so it sees a later
 write. On the tape a part was recorded before the write, and showed the old numbers: one program, two
 answers. The tape now counts the writes, and an array remembers how many there were when it was read:
-""" & source("src/narry/backends/tape.nim", "proc refuseStale", "proc leafStep")
+""" & source("docs/devlog/data/a_write_that_is_not_lost/tape_that_day.nim", "proc refuseStale", "proc leafStep")
 
 nbCode:
   let first = r[0 .. 1]

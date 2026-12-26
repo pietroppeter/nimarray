@@ -1,4 +1,4 @@
-## The recording backend runs operations item by item together, 1024 items at a time, and keeps
+## The recording backend runs operations item by item together, 8192 items at a time, and keeps
 ## an array that is used twice as one step (decision 0054). Neither may show: each program here
 ## runs on it and on the CPU backend, and the numbers have to be the same bits.
 import narry, narry/compat/failing
@@ -61,7 +61,7 @@ proc sameNumbers(x, y: Array): bool {.canFail.} =
 
 proc programs() {.canFail.} =
   for p in Program:
-    for n in [1, 2, 1023, 1024, 1025, 2500]:
+    for n in [1, 2, 8191, 8192, 8193, 20000]:
       let ours = answer(p, n, bkTape)
       assert sameNumbers(ours, answer(p, n, bkCpu)), $p & " " & $n
       # read again, and used after it was read
@@ -71,8 +71,8 @@ proc programs() {.canFail.} =
 
 proc keepsWhatIsHeld() {.canFail.} =
   ## Running writes over what is computed in between, never over what a program holds.
-  let a = counted(@[3000], bkTape)
-  let c = counted(@[3000], bkCpu)
+  let a = counted(@[20000], bkTape)
+  let c = counted(@[20000], bkCpu)
   let t = a * 2.0
   let u = t + 1.0
   let w = u * t
@@ -112,22 +112,22 @@ proc failuresLeaveItUsable() {.canFail.} =
     assert $values(t + 1) == "[3, 5, 7]"
 
   when failuresCanBeCaught:
-    # what was recorded in between is read again too, a loop of a thousand items included
-    let b = counted(@[3000], bkTape)
+    # what was recorded in between is read again too, what ran in blocks included
+    let b = counted(@[20000], bkTape)
     let u = (b + 1.0) * 2.0
     let v = u * u
-    let bad = take(v - u, asarray(@[4000], dtInt64, bkTape), 0) * 2.0
+    let bad = take(v - u, asarray(@[20001], dtInt64, bkTape), 0) * 2.0
     assert fails(values(bad)) and fails(values(bad))
-    let c = counted(@[3000], bkCpu)
+    let c = counted(@[20000], bkCpu)
     assert sameNumbers(v, ((c + 1.0) * 2.0) * ((c + 1.0) * 2.0)) and sameNumbers(u, (c + 1.0) * 2.0)
 
 proc computesOnce() {.canFail.} =
   ## A loop that carries arrays and reads one number a round: when the tape forgets what it computed
   ## on the way, every round computes all the rounds before it, and this takes hours.
   for backend in [bkTape, bkCpu]:
-    var w = zeros(@[2000], backend = backend)
-    var speed = zeros(@[2000], backend = backend)
-    let aim = counted(@[2000], backend)
+    var w = zeros(@[10000], backend = backend)
+    var speed = zeros(@[10000], backend = backend)
+    let aim = counted(@[10000], backend)
     var last = 0.0
     for k in 1 .. 1500:
       let slope = w - aim

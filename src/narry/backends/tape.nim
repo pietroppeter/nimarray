@@ -14,8 +14,8 @@
 ## A step names the steps it reads, so an array is one step and what leads to it. An array used
 ## twice is one step read twice, and what nobody holds any more is forgotten. And because the
 ## whole expression is known when the tape runs, operations item by item are run together,
-## 1024 items at a time (`runInBlocks`; decision 0054): what they compute in between is small, and
-## never leaves the processor's nearest cache.
+## 8192 items at a time (`runInBlocks`; decisions 0054 and 0116): what they compute in between is small, and
+## never leaves the processor's caches.
 ##
 ## **What was computed is remembered** (decision 0116): when the tape runs, the numbers of every array
 ## that the program still holds are kept, not only of the one that is read. So a loop that carries
@@ -83,7 +83,7 @@ type
     place: Place
 
 const
-  blockLen = 1024       # how many items at a time
+  blockLen = 8192       # how many items at a time
   longest = 1000        # how many steps in a row before the tape is run without being asked
 
 proc newStep(kind: StepKind; inputs: seq[Step]; dtype: DType; shape: seq[int]): Step =
@@ -268,14 +268,16 @@ proc lastsOf(t: Tape): seq[int] =
       else: result[q] = q
     p = p - 1
 
-proc runInBlocks(t: Tape; group: seq[int]; done: seq[CpuArray]; answer: var CpuArray): bool {.canFail.} =
+proc runInBlocks(t: Tape; group: seq[int]; done: seq[CpuArray]; wanted: seq[bool]; answers: var seq[CpuArray]): bool {.canFail.} =
   ## The steps of a group, `blockLen` items at a time: each block goes through all of them
   ## before the next one starts. False, with nothing computed, when it is not worth it or would
   ## not be the same: few items, or an array that is not read straight through (stretched, or
-  ## in another order, which a later sum would see).
+  ## in another order, which a later sum would see). `wanted` says, for each step of the group, whether
+  ## somebody will read it: those have an answer of their own, and the last always is.
   let last = t.steps[group[group.len - 1]]
   let n = size(last.shape)
-  if group.len < 2 or n <= blockLen: return false
+  # where nobody counts who holds an array, every step has to have its numbers: nothing is gained
+  if not ownersAreCounted or group.len < 2 or n <= blockLen: return false
   var inGroup: seq[bool] = @[]
   var given: seq[CpuArray] = @[]                   # what the group reads, as one row each
   for x in done:
@@ -291,12 +293,17 @@ proc runInBlocks(t: Tape; group: seq[int]; done: seq[CpuArray]; answer: var CpuA
           given[q] = reshape(x, @[n], copyIfNeeded)
         else: return false
   let none = emptyCpuArray()
-  var row = emptyCpuArray()
-  fill(row, last.dtype, @[n], fit(scalar(0), last.dtype))
+  var rows: seq[CpuArray] = @[]
+  for k in 0 ..< group.len:
+    var row = emptyCpuArray()
+    let dtype = t.steps[group[k]].dtype
+    if wanted[k]: fill(row, dtype, @[n], fit(scalar(0), dtype))
+    rows.add row
   var start = 0
   while start < n:
     let stop = min(start + blockLen, n)
-    for p in group:
+    for k in 0 ..< group.len:
+      let p = group[k]
       var x: seq[CpuArray] = @[]
       for q in t.reads[p]:
         if not inGroup[q] and shape(given[q]).len > 0: x.add slice(given[q], 0, start, stop, 1)
@@ -305,10 +312,14 @@ proc runInBlocks(t: Tape; group: seq[int]; done: seq[CpuArray]; answer: var CpuA
           # read once: nobody else holds it now, and the answer may be written over it
           if inGroup[q] and t.readers[q] == 1: given[q] = none
       given[p] = compute(t.steps[p], x)
-    var place = slice(row, 0, start, stop, 1)
-    write(place, given[group[group.len - 1]])
+      if wanted[k]:
+        var place = slice(rows[k], 0, start, stop, 1)
+        write(place, given[p])
     start = stop
-  answer = reshape(row, last.shape, copyIfNeeded)
+  answers = @[]
+  for k in 0 ..< group.len:
+    if wanted[k]: answers.add reshape(rows[k], last.shape, copyIfNeeded)
+    else: answers.add none
   result = true
 
 proc keep(s: Step; numbers: CpuArray) =
@@ -341,23 +352,28 @@ proc runAll(t: Tape) {.canFail.} =
   while p <= final:
     groups[lasts[p]].add p
     if lasts[p] == p:
-      var answer = none
-      if runInBlocks(t, groups[p], done, answer):
-        done[p] = answer
-        # what was computed in between has no numbers of its own. When the program holds it, it
-        # stays recorded, and so does what it reads
-        var k = groups[p].len - 1
-        while k >= 0:
+      # each step of the group forgets what it reads, the last one first: one that is still held then
+      # is held by the program, or by an array that the program has not read yet
+      var wanted: seq[bool] = @[]
+      for q in groups[p]: wanted.add q == p
+      var k = groups[p].len - 1
+      while k >= 0:
+        let q = groups[p][k]
+        if q != p: wanted[k] = not alone(t.steps[q])
+        t.steps[q].inputs = @[]
+        k = k - 1
+      var answers: seq[CpuArray] = @[]
+      if runInBlocks(t, groups[p], done, wanted, answers):
+        for k in 0 ..< groups[p].len:
           let q = groups[p][k]
-          if q == p or alone(t.steps[q]): t.steps[q].inputs = @[]
-          k = k - 1
+          if q == p: done[p] = answers[k]
+          elif wanted[k]: keep(t.steps[q], answers[k])
         for q in groups[p]:
           for r in t.reads[q]:
             if lasts[r] != p or r == p: readOnce(r)
       else:
         for q in groups[p]:
           var x: seq[CpuArray] = @[]
-          t.steps[q].inputs = @[]
           for r in t.reads[q]:
             x.add done[r]
             readOnce(r)
@@ -793,7 +809,7 @@ proc pick*(a: TapeArray; axis, at: int): TapeArray {.canFail.} =
   result = partOf(a, Reading(call: cPick, ints: @[ax, at]), dtype(a), left, strides)
 
 proc diagonal*(a: TapeArray; offset: int): TapeArray {.canFail.} =
-  ## Records the diagonals of the last two axes: from one item of a diagonal to the next there is a
+  ## Records the diagonals of the last two axes. From one item of a diagonal to the next there is a
   ## step down and a step across.
   ##
   ## ```nim
@@ -832,7 +848,7 @@ proc broadcastTo*(a: TapeArray; shape: seq[int]): TapeArray {.canFail.} =
 # ---- Written
 
 proc writeable*(a: TapeArray): bool =
-  ## Whether the array can be written: not when it, or what it is a part of, was marked read-only, nor when it was
+  ## Whether the array can be written. Not when it, or what it is a part of, was marked read-only, nor when it was
   ## read as a larger shape.
   ##
   ## ```nim
@@ -908,7 +924,7 @@ proc write*(a: var TapeArray; b: TapeArray) {.canFail.} =
   recordWrite(a, cWrite, @[b], @[])
 
 proc writeWhere*(a: var TapeArray; mask, b: TapeArray) {.canFail.} =
-  ## Records a write through a mask: the array becomes `where(mask, b, a)`, for every name and every
+  ## Records a write through a mask. The array becomes `where(mask, b, a)`, for every name and every
   ## part it has.
   ##
   ## ```nim
@@ -969,7 +985,7 @@ proc setItem*(a: var TapeArray; index: openArray[int]; s: Scalar) {.canFail.} =
   ## Records one number written into the array.
   ##
   ## ```nim
-  ## let a = asarray([1, 2, 3], backend = bkTape)
+  ## var a = asarray([1, 2, 3], backend = bkTape)
   ## setItem(a, [1], scalar(20))
   ## echo a
   ## ```
