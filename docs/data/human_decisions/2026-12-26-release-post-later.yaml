@@ -1,0 +1,27 @@
+# The announcement waits for a later release, and what its post will hold.
+- at: 2026-12-26 10:26
+  phase: 6
+  about: posts
+  context: "The release post was ready and waited for his word to go out."
+  decision: "Keep the announcement for a later release, and look for something snowy to show linear algebra and the Fourier transforms with."
+  kind: steer
+  weight: own
+  source: GegDGCC9e9URkntgEBNRNS
+- at: 2026-12-26 17:58
+  phase: 6
+  about: figures
+  context: "A first snow globe, with crystals that ring when tapped, was proposed as the opening of the release post, in place of the snowflake to press."
+  decision: "The snowflake stays at the top as it was. The globe goes at the end, holds a town or a landscape made with narry, and is shaken with the phone itself."
+  kind: design
+  weight: own
+  toward: play
+  source: VV2Z1Q1G9semkuQd1dEURs
+- at: 2026-12-26 18:00
+  phase: 6
+  about: figures
+  context: "Whether the snowflake's figure should also be heard. He is more curious about the sound that real snow makes."
+  decision: "If not in one figure, three of them: the snowflake for the array operations, the sound for the Fourier transforms, the globe for linear algebra."
+  kind: design
+  weight: own
+  toward: play
+  source: WszPCUpjeFvRg1qZ9gCot5

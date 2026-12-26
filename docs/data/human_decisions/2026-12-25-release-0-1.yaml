@@ -33,3 +33,116 @@
   kind: steer
   weight: own
   source: StSnwztxVs7dcnFPQvjouZ
+- at: 2026-12-25 09:58
+  phase: 6
+  about: targets
+  context: "Nimony had just gained most of what yammy's page said was missing. The release post had no word on the two compilers."
+  decision: "The post gets a section on Nim 2 and Nimony: a library written with agents targets both, and its compatibility layer points out the differences, so that the two can converge."
+  kind: steer
+  weight: own
+  toward: nim
+  source: WW3v8gu1z2S9n7USP7gJ5T
+- at: 2026-12-25 10:51
+  phase: 6
+  about: roadmap
+  context: "The draft presented nimarray as an array library that follows NumPy."
+  decision: "It is an array interface library first: the standard is the reference, NumPy the first backend."
+  kind: steer
+  weight: own
+- at: 2026-12-25 11:06
+  phase: 6
+  about: roadmap
+  context: "What the readers of the release post should do with it."
+  decision: "A section on the choices he is not sure about, asking for feedback, led by two lists between the brackets. Readers use it, and point to what they made."
+  kind: steer
+  weight: own
+  source: 5CKaCPrQqiJCkeTjZCd9mM
+- at: 2026-12-25 12:11
+  phase: 6
+  about: roadmap
+  context: "The draft was titled nimarray 0.1, and a snowflake for you."
+  decision: "The title is nimarray 0.1, a Christmas release, and its subtitle names the targets, not the snowflake."
+  kind: review
+  weight: own
+  source: 6VnR9kJ6Y3AWqeu1R1ZKBh
+- at: 2026-12-25 17:01
+  phase: 6
+  about: roadmap
+  context: "He reviewed the draft of the release post on the site's review mode: sixteen comments. The snowflake came with no introduction, and the reasons before the contents."
+  decision: "The gist of the snowflake first and its details later; then what the library contains, why and how it was made. Grown crystals fall down the page, and unlock a batch of snow. Sections have numbers."
+  kind: review
+  weight: own
+- at: 2026-12-25 17:01
+  phase: 6
+  about: operators
+  context: "The draft listed four choices he was not sure about. Two of them were the underscore for a whole axis and minus x squared."
+  decision: "Those two are settled for him and leave the list. Two lists between the brackets and the symbol of the matrix product stay, and he asks the community for feedback on them."
+  kind: review
+  weight: own
+  toward: nim
+- at: 2026-12-25 17:02
+  phase: 6
+  about: roadmap
+  context: "0.1.2 was ready, and the post spoke of 0.1.1."
+  decision: "The post is about 0.1.2, with its three backends."
+  kind: steer
+  weight: own
+- at: 2026-12-25 17:27
+  phase: 6
+  about: figures
+  context: "The snowflake to press had buttons for three names and for a link, and a line that gave away what comes later. The snow fell in straight lines."
+  decision: "An invitation to grow three, without the spoiler. Each crystal stays below, small and with its text. Letting it snow leaves only a way to stop it or to move it to the background, and stopping starts again. The snow has to fall like snow."
+  kind: design
+  weight: own
+- at: 2026-12-25 17:27
+  phase: 6
+  about: figures
+  context: "A drawing of an array showed the code that drew it inside its frame. He had asked for the code below the picture, as nimib writes it, on 24 December."
+  decision: "The code goes outside the figure, on every page."
+  kind: rule
+  weight: own
+  corrects: "nbFigure, which had the code inside its frame"
+
+- at: 2026-12-25 17:52
+  phase: 6
+  about: figures
+  context: "He could not reach the snow in the app of the release post: the last button came only after a wait, and a text sent while a crystal grew threw that crystal away."
+  decision: "The app gets a title, its explanation inside, a way to clear the text, and a counter of the array operations it does. What explains the crystal stays in the article, and the fold explains only the app."
+  kind: review
+  weight: own
+- at: 2026-12-25 17:52
+  phase: 6
+  about: figures
+  context: "With the code outside the frame and under the picture, he could not tell that the two belong together."
+  decision: "The code goes above the picture it draws, on every page."
+  kind: rule
+  weight: own
+  corrects: "nbFigure, which had the code under the picture"
+- at: 2026-12-25 18:18
+  phase: 6
+  about: figures
+  context: "The release post said in a sentence that a line of code makes the picture under it. The caption and the line are already the body of the block nbFigure."
+  decision: "Show that block as it is written, as nimib does with nimibCode, in place of the sentence. And the post is to be read as by someone who sees it for the first time: an adversarial review in another thread."
+  kind: review
+  weight: own
+- at: 2026-12-25 18:34
+  phase: 6
+  about: posts
+  context: "A reader new to the project found six points in the release post that touch his own words or its structure, and each was put to him with keep as a possible answer."
+  decision: "Two sentences on automatic programming stay as he said them. The line on Arraymancer's author is softened, Operetta links its first sketch, the opening counts the functions of the first backend, four headings are renamed, the part on raises moves to the user guide and one section is cut short."
+  kind: review
+  weight: own
+- at: 2026-12-25 19:01
+  phase: 6
+  about: posts
+  context: "He was not sure of his selection of favourite articles in the release post and asked which ones Claude would highlight. Of six named, he liked three."
+  decision: "Three of Claude's picks go under his own list, marked as Claude's: the optimiser beside SciPy's, the proofs that run, the line that learns."
+  kind: review
+  weight: chose
+- at: 2026-12-25 23:21
+  phase: 6
+  about: look
+  context: "The release post grows a snow crystal with the library, and the release came out on Christmas day."
+  decision: "The snowflake is the emoji of the library, on the site, the README and the release post."
+  kind: design
+  weight: own

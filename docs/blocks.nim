@@ -16,7 +16,7 @@
 ##   fold at the end of a post (its data folder is already there)
 ## - `nbSvg svg, caption`: a drawing the page made itself (SVG text), with a caption
 ## - `nbArray a, caption`: a narry array, drawn by the library
-## - `nbFigure caption: code`: a drawing and, under it, the code that drew it, as written
+## - `nbFigure caption: code`: a drawing and, under the figure, the code that drew it, as written
 ## - `nbHowMade text`: the fold *How this picture was made* under a drawing: the steps in words, the
 ##   code (`codeOf(file, names)` takes it from the file that has it) and the references
 ## - `nbShown code, printed`: Nim code and what it prints, run elsewhere (the user guide's examples)
@@ -452,7 +452,7 @@ newNbBlock(NbCard of NbContainer):
       &"""<span class="head">{title}</span>""" & nbContainerToHtml(blk, nb) & "</div>"
 
 func kindTag*(kind: string): string =
-  ## The kind of a post or of a step (`research`, `plan`, `build`, `tooling`, `performance`, `side`)
+  ## The kind of a post or of a step (`research`, `plan`, `build`, `tooling`, `performance`, `side`, `release`)
   ## as a small tag: its word, and a tile in the colour of the kind. For a table cell or a
   ## sentence, as `status`.
   &"""<span class="kind {kind}">{kind}</span>"""
@@ -592,7 +592,7 @@ proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
 template nbSvg*(tsvg: string, tcaption = "", tcode = "") =
   ## A drawing made by the page itself: SVG text written by code, shown inline with a caption in
   ## Markdown. A drawing takes its colours from the tokens (`currentColor`, `var(--primary)`).
-  ## `tcode` is the Nim that drew it, shown under the drawing.
+  ## `tcode` is the Nim that drew it, shown above the figure, outside its frame.
   nb.addSvg(tsvg, tcaption, tcode)
 
 proc siteDrawing*(options = drawOptions()): DrawOptions =
@@ -607,11 +607,19 @@ template nbArray*(a: Array, tcaption = "", options = drawOptions()) =
   nb.addSvg(draw(a, siteDrawing(options)), tcaption)
 
 template nbFigure*(tcaption: string, body: untyped) =
-  ## A drawing with, under it, the code that drew it, as it is written in the page, and then
-  ## the caption. The code is Nim whose last line gives the SVG text of a drawing, such as
+  ## A drawing with its caption and, above the figure and outside its frame, the code that drew
+  ## it, as it is written in the page: a code block like nimib's own. The code is Nim whose last line gives the SVG text of a drawing, such as
   ## `draw(a, memory = true)`; the page takes the drawing's own colours away and gives it the
   ## colours of the look (`withoutStyle`).
   let figureCode = getCode(body)
+  let figureSvg: string = block:
+    body
+  nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
+
+template nbFigureCode*(tcaption: string, body: untyped) =
+  ## `nbFigure`, showing the whole call as it is written in the page, `nbFigure` and its caption included, as nimib's
+  ## `nimibCode` does: for a post that shows how its own pictures are asked for.
+  let figureCode = "nbFigure " & astToStr(tcaption) & ":\n" & getCode(body).strip(chars = {'\n'}).indent(2)
   let figureSvg: string = block:
     body
   nb.addSvg(withoutStyle(figureSvg), tcaption, figureCode)
@@ -904,7 +912,7 @@ type Post* = object
   hour*: string       ## what orders the posts of a day, never shown: `17:45` (UTC), or the letter of a post of the first three days
   day*: DateTime
 
-const postKinds* = ["research", "plan", "build", "tooling", "performance", "side"]
+const postKinds* = ["research", "plan", "build", "tooling", "performance", "side", "release"]
   ## `side` is a side quest (the page Side quests has the guidelines)
 
 const firstLine = "the first line must be `## devlog: 26 Dec 2026 17:45 side.17 | title | lede`: the day, the hour (UTC) and the post's number"
@@ -979,7 +987,7 @@ newNbBlock(NbKinds):
 const kindMeanings* = [("research", "what exists, and what it teaches"), ("plan", "what comes next"),
   ("build", "a piece of the library"), ("tooling", "what the work stands on"),
   ("performance", "how fast it is, and why"),
-  ("side", "a side quest")]
+  ("side", "a side quest"), ("release", "a version to install")]
   ## The kinds a post can have (`postKinds`), each with what it means, in a few words.
 
 template nbKinds*() =

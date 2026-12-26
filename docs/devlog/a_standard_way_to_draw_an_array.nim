@@ -206,8 +206,8 @@ A page of this site shows a drawing with the block `nbFigure`. Its body is the c
 draws, and it adds three things **around** the picture, none inside it:
 
 1. the frame;
-2. the code under the picture, which is the body as it is written in the page;
-3. the caption under that, which is a sentence written by hand for this post.
+2. the caption in it, which is a sentence written by hand for this post;
+3. the code above the figure, which is the body as it is written in the page.
 
 ```nim
 nbFigure "Twelve numbers, read as three rows of four.":
@@ -590,7 +590,7 @@ is not moved: it draws something else, the memory of a list as cells and pointer
 its own code.
 
 A page of this site now shows a drawing with the block `nbFigure`, with the code that drew
-it under it; `nbArray(a, caption)` is the short form, without the code.
+it above it; `nbArray(a, caption)` is the short form, without the code.
 
 ## What was checked, and what was not
 

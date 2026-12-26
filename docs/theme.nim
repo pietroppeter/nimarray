@@ -209,11 +209,14 @@ body > header { padding: .7rem 0 0; }
 .kind.build, .kind-tile.build, .note.post.build { --kind: var(--primary); }          /* the library grows: the colour of what is built */
 .kind.research, .kind-tile.research, .note.post.research { --kind: var(--secondary); }  /* what exists, and what it teaches */
 .kind.side, .kind-tile.side, .note.post.side { --kind: var(--warning); }            /* a side quest */
+.kind.release, .kind-tile.release, .note.post.release { --kind: var(--ink); }          /* a version: the only tag that is full */
 .kind.performance, .kind-tile.performance, .note.post.performance { --kind: color-mix(in oklab, var(--primary) 45%, var(--warning)); }  /* how fast, and why: between the purple and the gold */
 .kind.tooling, .kind-tile.tooling, .note.post.tooling { --kind: var(--success); }      /* what the work stands on; plan stays grey until there is a plan post */
 .kind { display: inline-flex; align-items: center; gap: .4em; padding: .1rem .5rem; white-space: nowrap; vertical-align: .05em;
   font: 600 .72rem/1.5 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink);
   background: color-mix(in oklab, var(--kind) 16%, var(--paper)); border-radius: var(--sheet); }
+.kind.release { background: var(--ink); color: var(--paper); }
+.kind.release::before { background: var(--warning); }
 .kind::before { content: ""; width: .6em; height: .6em; flex: none; background: var(--kind); border-radius: var(--dot); }
 .note.post { border-left: 4px solid var(--kind); }
 .note.post .head::before { content: none; }   /* the tag's tile says the kind: no second dot */
@@ -285,7 +288,8 @@ figcaption { color: var(--muted); font: 500 .86rem/1.4 var(--display); margin-to
 .figure-number:hover { text-decoration: underline; }
 figure.diagram { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--sheet); overflow-x: auto; }
 figure.diagram svg { display: block; margin: 0 auto; }
-figure.diagram pre.drawn { margin: .8rem 0 0; }
+/* a drawing and, under its frame, the code that drew it (nbFigure): a code block like any other */
+pre.drawn + figure.diagram { margin-top: -.6rem; }
 /* a diagram drawn by nimaki (nbMermaid): its --pele-* variables read the tokens of the look */
 .pele {
   --pele-bg: var(--surface); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--neutral-7);
@@ -537,6 +541,36 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons button { min-height: 44px; padding: 0 .7rem; font: 500 .84rem var(--mono); color: var(--ink); background: var(--paper);
   border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
+.app-name { min-height: 44px; flex: 1 1 9rem; min-width: 0; box-sizing: border-box; padding: 0 .7rem; font: 500 1rem var(--display); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
+.app-field { position: relative; display: flex; flex: 1 1 9rem; min-width: 0; }
+.app-field .app-name { padding-right: 44px; width: 100%; }
+.app-field .app-clear { position: absolute; top: 0; right: 0; width: 44px; padding: 0; font-size: 1.3rem; line-height: 1; color: var(--neutral-8); background: none; border: 0; }
+.app-name:focus { outline: 2px solid var(--secondary); outline-offset: 1px; }
+.app-name::placeholder { color: var(--muted); }
+/* a snow crystal (the post narry 0.1): it is night in both modes, as in a photograph */
+.flake { width: 100%; max-width: 30rem; height: auto; }
+.flake .sky { fill: color-mix(in oklab, var(--photo-dark) 82%, var(--secondary)); }
+.flake .ice0 { fill: color-mix(in oklab, var(--photo-light) 50%, var(--secondary)); }
+.flake .ice1 { fill: color-mix(in oklab, var(--photo-light) 60%, var(--secondary)); }
+.flake .ice2 { fill: color-mix(in oklab, var(--photo-light) 70%, var(--secondary)); }
+.flake .ice3 { fill: color-mix(in oklab, var(--photo-light) 80%, var(--secondary)); }
+.flake .ice4 { fill: color-mix(in oklab, var(--photo-light) 90%, var(--secondary)); }
+.flake .ice5 { fill: var(--photo-light); }
+/* the crystals a reader has grown, falling down the page: small masks cut from the ice, in front of the text and never in its way */
+.snowfall { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.snowfall.behind { z-index: -1; }
+.snowfall span { position: absolute; top: 0; left: 0; background: color-mix(in oklab, var(--photo-light) 28%, var(--secondary)); will-change: transform;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+/* the crystals a reader has grown, small and side by side, each with its text */
+.app-flakes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .5rem; margin: .5rem 0; }
+.app-flakes:empty { display: none; }
+.app-flakes figure { margin: 0; min-width: 0; }
+.app-flakes span { display: block; aspect-ratio: 1; background: color-mix(in oklab, var(--photo-dark) 82%, var(--secondary)); }
+.app-flakes i { display: block; width: 100%; height: 100%; background: color-mix(in oklab, var(--photo-light) 85%, var(--secondary)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.app-flakes figcaption { margin: .2rem 0 0; font: 600 .8rem/1.3 var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app form[hidden], .app button[hidden] { display: none; }
+@media print { .snowfall { display: none; } }
 /* the keys of a telephone (the post Name that tune), and what was read wrong */
 .app-keys.app-buttons { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 260px; }
 .app-keys button { font-size: 1.1rem; }

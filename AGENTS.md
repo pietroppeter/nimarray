@@ -107,7 +107,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   passed over leaves (Pietro, 26 December 2026). What leaves goes to `docs/data/side_quests_gone.json`, with its reason.
 - **A release** (decision 0077): bump `narry.nimble`, `src/narry/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
-  `main` when Pietro says so.
+  `main` when Pietro says so: he publishes the release on GitHub, which makes the tag. Send him the address of the release page with only the tag and the title in it,
+  and the notes apart, as a block to copy (an address that holds the notes too does not work). Its post, of kind `release`, can come after the tag: what a user
+  can do now, with something to play with, and what is missing. What it says about Pietro is in his words, asked for and
+  never guessed, and he sees it as a private preview before it is on the devlog.
 - **A thread's title follows its goal** (Pietro asked, 26 December 2026): it changes when the goal does, not at every step. A step keeps
   the `owner` it was claimed with, so the title a thread had before goes in the `was` column of `docs/devlog/data/what_two_releases_took/sessions.tsv`.
 - **The effort is counted, not logged** (the post *What two releases took*). What was done is in the roadmap, the pull requests and the posts. To count again, bring `sessions.tsv` and `said.json`
@@ -402,9 +405,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   drawing. It writes its own digits for a float, so the three targets draw the same text:
   keep it free of `$` on a float. A drawing has classes and no colour for its tiles;
   `drawCss()` has the rules, on CSS variables, and `docs/theme.nim` maps them to the tokens.
-- A page shows a drawing with `nbFigure "caption": draw(a, memory = true)`: the picture, then
-  the code as it is written in the page, then the caption. `nbArray(a, caption)` is the short
-  form without the code, for a page that is not about drawing. A post keeps a drawing of its
+- A page shows a drawing with `nbFigure "caption": draw(a, memory = true)`: the code as it is
+  written in the page, as a code block like any other, then, under it, the picture with its caption in its
+  frame (Pietro, 25 December 2026: the code is never inside a figure, and it comes before what it draws). `nbArray(a, caption)` is the short
+  form without the code, for a page that is not about drawing. `nbFigureCode` shows the whole call, with `nbFigure` and its caption, as nimib's `nimibCode` does. A post keeps a drawing of its
   own only for what the library does not draw.
 - **An operator is a function under another name** (`src/narry/operators.nim`): `a + b`
   is `add(a, b)`, and it adds nothing but the spelling. A number on either side becomes an
@@ -898,7 +902,7 @@ docs/                   the site: every page is a nimib notebook, built by Nim 2
   the first three days have a letter in place of the hour. A post begun with a letter alone still builds if it is dated
   25 December 2026 or before, and gets its number in the next pull request that touches it. Two posts with one number fail the
   build.
-- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `performance` for one that is mainly about speed, `side` for a
+- Its second line is `## kind: research` (or `plan`, `build`, `tooling`, `performance` for one that is mainly about speed, `release`, `side` for a
   side quest). The kind is all a post has to say: the devlog list, the home page and the post
   itself show it as a tag with its word and its colour (`kindTag`, `nbPostCard`), and the
   roadmap does the same for a step.
