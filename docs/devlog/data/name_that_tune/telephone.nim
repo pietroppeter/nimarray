@@ -11,15 +11,15 @@ const
   columns* = [1209, 1336, 1477]
   keys* = "123456789*0#"         ## row after row
 
-proc dial*(number: string): Array {.raises: ArrayError.} =
-  ## The sound of the keys pressed one after the other.
-  let t = arange(pressed) / rate
+proc dial*(number: string; held = pressed; rest = silent): Array {.raises: ArrayError.} =
+  ## The sound of the keys pressed one after the other: each is `held` samples long, with `rest` samples of silence after it.
+  let t = arange(held) / rate
   var parts: seq[Array] = @[]
   for key in number:
     var at = 0
     while keys[at] != key: inc at
     parts.add 0.4 * sin(2.0 * pi * t * rows[at div 3]) + 0.4 * sin(2.0 * pi * t * columns[at mod 3])
-    parts.add zeros(silent)
+    parts.add zeros(rest)
   concat(parts)
 
 proc sevenPitches*(sound: Array): Array {.raises: ArrayError.} =

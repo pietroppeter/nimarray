@@ -1,0 +1,11 @@
+# The Array API standard, on the page Upstream debt.
+- at: 2026-12-26 07:00
+  phase: 6
+  about: framework
+  context: "scikit-learn solves with a triangle through SciPy for NumPy's arrays, and with the standard's plain solve for any other library, because the standard has no triangular solve."
+  decision: "Start tracking what could be in the Array API standard and is not. Building SciPy and scikit-learn will find more."
+  kind: start
+  weight: own
+  toward: living
+  record: "0082"
+  source: D3v8PEE6ezsEsTRPq7viXh

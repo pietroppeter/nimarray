@@ -658,6 +658,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that works around another project where a change there would remove the workaround, or copies a piece from a sister project, adds an
   item; a file marked `## upstream:` must be in one, or the page does not build. When a pin moves, look at that
   project's items again: one that landed takes our copy with it. The page only tracks: what is sent is Pietro's choice.
+- **What the Array API standard could have is on the same page** (Pietro, 26 December 2026), as a project of its own. A step that builds a piece of SciPy or
+  scikit-learn, or a post, that needs a function the standard does not have adds an item there: what is missing, who needs it and how they get by
+  (`needed`: look at `sklearn/utils/_array_api.py` and at what SciPy takes from array-api-extra), where the standard discusses it (`talk`: search its
+  issues, the closed ones too, and say so when there is none), and what nimarray does. Something the standard left out on purpose is a `question`.
 - A backend sits behind a C ABI: a static library by default, and a backend written in Nim can
   also be compiled from source with the program (decision 0003).
 
@@ -893,7 +897,8 @@ nbSave
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
   data go in `nbFold`. End with `## What this changes for nimarray` (in a side quest, `## What
   this taught nimarray`) and `## Sources`.
-- Explain each concept from scratch, with a small example that runs on the page.
+- Explain each concept from scratch, with a small example that runs on the page. The words of the subject too
+  (an eigenvalue, balancing, LAPACK). A post about a mistake opens with the right answer beside the wrong one (Pietro, 26 December 2026).
 - A post about code shows the code: what is small in full, copied from the source, and for
   each piece why it exists and why it is built that way. A design cannot be judged from a
   description of it (Pietro's review of *One array, two backends*).
