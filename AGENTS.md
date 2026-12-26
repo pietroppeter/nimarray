@@ -28,9 +28,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - Everything outside this repository is read only: no issues, comments or pull requests on Nim,
   Nimony, NumPy, the standard or any other project. What we find about them goes in a post.
 
-- **narry was called nimarray** until 26 December 2026 (decision 0113). The new name is used everywhere but in history: decision records up to 0112, the
-  human decisions, the changelog of releases up to 0.1.2, the titles of threads, and the addresses of three posts. Do not rename those. A branch or a pull request that still says
-  nimarray comes across with `python3 docs/devlog/data/from_nimarray_to_narry/rename.py --sync origin/main`. A measurement that takes the library from a commit
+- **narry was called nimarray** until 26 December 2026 (decision 0113). The new name is used everywhere, in old decision records and in the titles of threads too. The old one stays only in patches,
+  in the changelog of releases up to 0.1.2, in links to a file at an old commit, and where a text is about the rename. A branch or a pull request that still says nimarray
+  comes across with `python3 docs/devlog/data/from_nimarray_to_narry/rename.py --sync origin/main`. A measurement that takes the library from a commit
   before the rename (`git archive`) runs from a checkout of that commit's time.
 
 ## Steps
@@ -78,6 +78,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   phase it belongs to, not to the one under way, unless the milestone needs it. A step of a later phase that is
   done early moves to the phase it was done in, and the later phase's goal and milestone are looked at again: they may be
   about something else by then (Pietro, 26 December 2026). Only the research a phase starts from stays with it.
+- **A decision that changes what a planned step will do rewrites that step** in the same pull request (the look back at phase 4: a step that was to borrow fast code kept its text for most of a day after decision 0093 chose to borrow nothing).
 - **No step collects leftovers.** What a step leaves undone is written into the step that will
   build it, or becomes a step of its own with a *done when* (the look back at phase 1).
 - **Before a release, read what users of the library found awkward** (the milestone posts, the steps with what waits) and decide
@@ -102,7 +103,7 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   needs and the library lacks is a toy in the post's own data folder. The page *Side quests*
   (`docs/side_quests.nim`) has the guidelines and the planned ones; both change as we learn:
   update the page in the pull request that learns something about side quests. **A finished quest proposes at most one new one**, only if it is
-  better than one already in the pool, and **the list is cleaned up at the plan and at the milestone of each phase**: alike quests are merged, answered ones dropped, and one that two clean-ups
+  better than one already in the pool, and **the list is cleaned up at the plan and at the milestone of each phase**: alike quests are merged, answered ones dropped, and one that the clean-ups of two different phases
   passed over leaves (Pietro, 26 December 2026). What leaves goes to `docs/data/side_quests_gone.json`, with its reason.
 - **A release** (decision 0077): bump `narry.nimble`, `src/narry/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
@@ -290,6 +291,9 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   that gives a seq. Hand it on with `hand(result, f(x))` (`compat/handing.nim`) where a small array passes, and fill
   a `var` object field by field. Look for `nimCopy` in what `nim js` writes when a loop is slow there: an array that went through it is kept by the engine as a list of objects, and every loop over it afterwards is several times slower (`svd` was six times; `give` in `factors.nim`). `tests/test_copies.nim`
   counts the copies of 1,000 items or more and wants none: a new function goes in it.
+- **In JavaScript a place in a table may be a float.** An engine may keep `200` as a float once it has been through an object, and then every index of a loop is converted: turns took more than twice as long. A table that plain
+  Nim works on (`Grid`) says `asPlace` (`compat/rows.nim`) of its sizes when it is made, and a small loop called many times says it of its arguments. To look for it, run one function in a program of its own under `node --trace-deopt` and search for *not a Smi*. The
+  benchmark hides it, because of what runs before (the post *Whole numbers in a browser*).
 - **A small procedure that a loop calls from another module is `{.inline.}`.** Nim 2 writes a C file for each module, and a call in a loop makes C do
   the items one at a time: `single` without it made every `float32` loop up to seven times slower (the post *The slow loops, one reason each*).
 - **A question that depends on the numbers is dear in a loop**: write it as arithmetic, or ask it for a block of 128 items at a time (`asking` in `cpu.nim`).
@@ -312,6 +316,8 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
   `docs/devlog/data/where_a_fit_spends_its_time/watch.nim` (its first comment says how): it times every request, on C and on JavaScript.
 - **Pieces of memory are counted** (`tests/test_pieces.nim`, Nim 2 on C): a new array is six, a view four. A change that
   asks for more fails there.
+- **A change to a loop that others share runs the whole benchmark**, on C and in JavaScript (`tools/bench/bench.nim`, each group on the version before and after), before its post is written. The tests cannot see it: the answers are the same (the look back at phase 4: `-a` became three times slower that way,
+  and `a + b` six times in a browser).
 - **Before and after a change to a loop**, run `docs/devlog/data/every_loop_over_plain_rows/bench.nim` (its `measure.sh` says
   how, a size can be given), on C and on JavaScript: what is faster on one can be slower on the other. A change to what
   the loops read (the buffer, the rows) or to the files they are in is a change to every loop: `a + b` became six times slower on JavaScript that way, and C did not move (the post *How snow crystals grow*).
@@ -896,6 +902,8 @@ nbSave
 
 - A post tells one step as it happened. It is dated and not rewritten afterwards; typos, links
   and small corrections are fine. What must stay true goes in a living page or in this file.
+- **A dated post reads its numbers, and quotes the code of `src/`, from its own data folder**: copy them there on the day. A post that reads the coverage map or a procedure of the library stops building, or says something untrue, when they
+  change. Only what must stay true, such as a proof, runs on the library of today.
 - **When Pietro answers a question a post asks** (an `nkQuestion` note), the post records the
   answer in that note: **Pietro's answer**, the date, what he chose, and a link to where it is
   carried out.

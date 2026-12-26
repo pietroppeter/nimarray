@@ -1,5 +1,5 @@
 #!/bin/sh
-# Takes the timings of the post *Where a fit spends its time* and writes measured.json: the fits of points.nim on nimarray 0.1.0
+# Takes the timings of the post *Where a fit spends its time* and writes measured.json: the fits of points.nim on narry 0.1.0
 # (the commit below) and on this checkout, on C and on JavaScript (Node), and in scikit-learn; what each request took
 # (profile.nim); and the same fits with borrowed products and `exp` (borrowed.nim). Four minutes or so, on a quiet machine:
 # the programs are built side by side, and run one after the other. The page reads the file. It needs uv, clang with wasm-ld,

@@ -263,7 +263,7 @@ nbText: """
 ## What this changes for narry
 
 - Seven rows of the [coverage map](../../coverage/) say done. The [user guide](../../guide/#decompositions) has a section on them, with the warning about signs.
-- 89 of the 136 tests of scikit-learn that narry did not pass stopped at one of these ([narry for Python](../nimarray-for-python/)). They are run again in the step
+- 89 of the 136 tests of scikit-learn that narry did not pass stopped at one of these ([narry for Python](../narry-for-python/)). They are run again in the step
   that builds PCA and linear regression on top.
 - `matrixNorm` has the three norms that are singular values, `2`, `-2` and `"nuc"`, which [the step on products and norms](../products-diagonals-and-norms/) left failing until now. They are NumPy's within 8 units in the last place on the referee's cases.
 - `eig`, for a table that is not symmetric, is the next step, and reuses the mirrors and the turns.

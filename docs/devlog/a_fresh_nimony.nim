@@ -155,7 +155,7 @@ which is being built now, will look at them again.
 
 ## What this changes for narry
 
-- `reference/PIN` names `c50870a`, of 25 December 2026. nimarray 0.1.1 is released with it.
+- `reference/PIN` names `c50870a`, of 25 December 2026. narry 0.1.1 is released with it.
 - The pin is refreshed with every release and when a phase opens: decision 0081, with the steps in *For agents building narry*.
 - Whoever meets a new difference adds a program, not only a row.
 - The programs are not run in CI. With both compilers pinned the answers cannot change.

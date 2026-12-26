@@ -60,7 +60,7 @@ the post [One array, two backends](../devlog/one-array-two-backends/) tells how.
   on backends, made when the library is compiled, and the conformance test
   (`tools/conformance.nim`) is the check on values, made on every backend.
 - Adding a backend inside the library is a module, a name in the enum `Backend`, a field in
-  `Array`, and a branch in each `case` of `src/nimarray/backend.nim`: the compiler lists the
+  `Array`, and a branch in each `case` of `src/narry/backend.nim`: the compiler lists the
   branches that are missing.
 - On JavaScript, Nim copies an object that is returned through another object. An array whose
   numbers sit directly in the variant part is copied at every operation (the post measured

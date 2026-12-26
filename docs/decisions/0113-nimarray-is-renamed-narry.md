@@ -4,7 +4,7 @@ domain: How we work
 status: accepted
 date: 2026-12-26
 touches: what a user types
-look: Old posts are renamed too, because their code runs on every build and a reader copies it. The other way is to leave their words as they were, beside code that says narry.
+look: Old records and old posts are renamed too, so that one name is enough to read them. The other way is to leave them as they were written.
 ---
 
 ## Context
@@ -20,8 +20,9 @@ Few people have installed the library, and it has not been announced. The change
 
 - **The name is narry**, everywhere it is typed: the package, `import narry`, the switches (`-d:narryStop`), the module `narry_backends`, the C interface (`narry.h`, `narry_add`, `NARRY_ABI`), the repository and the site.
 - **There is no second name.** No module `nimarray` that hands on to the new one, and no old switch that still works.
-- **History keeps the old name**: decision records up to 0112, the human decisions, the changelog up to 0.1.2, the titles of threads, and what a dated post says of a release.
-- **A post follows the library.** Its code runs when the page is built, so it says `import narry`, and so do its words. Its address stays, also where the old name is in it.
+- **Nothing else keeps the old name**: old decision records, the human decisions, the titles of threads, the posts and their addresses all say narry, because they are read by people who know only that name. A post's
+  code also runs when the page is built. The first version of this record left history as it was; Pietro read the result on the same day, and found it less readable.
+- **Four exceptions**: patches, which fit a commit that says nimarray; the changelog up to 0.1.2; links to a file as it was at an old commit; and what is said about the rename itself.
 - **The rename is a program**, `docs/devlog/data/from_nimarray_to_narry/rename.py`, which also brings an open branch across.
 - **Nobody takes the old repository's name.** GitHub leads the old address to the new one for as long as no other repository has it.
 

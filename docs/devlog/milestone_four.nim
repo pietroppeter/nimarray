@@ -300,7 +300,7 @@ The next phase opens with {stepLink("plan-4")}, an article that puts its steps i
 
 nbNote("""
 **May the step for the C ABI come right after this phase, before linear algebra?** It makes the library callable from C, and the Python package and the bridge to Arraymancer both wait for it.
-[narry for Python](../nimarray-for-python/) recommends it.
+[narry for Python](../narry-for-python/) recommends it.
 
 - *Moved up*: a Python package comes sooner, and lends NumPy's linear algebra until ours exists. It is also the door through which a borrowed BLAS would share memory.
 - *Left where it is*: linear algebra comes sooner, and with it more models of scikit-learn, in Nim.
@@ -328,7 +328,7 @@ nbText: """
 - The history of the roadmap and the merges, read from git by `history.py`, and the runs of CI, read by `ci.py` (both in the fold below).
 - The times of a fit are from [Where a fit spends its time](../where-a-fit-spends-its-time/), which says how they were taken.
 - What was awkward is from the posts of the phase, linked above, and was tried again on 25 December with the library of version 0.1.
-- The counts of scikit-learn's tests are from [narry for Python](../nimarray-for-python/).
+- The counts of scikit-learn's tests are from [narry for Python](../narry-for-python/).
 """
 
 nbSave

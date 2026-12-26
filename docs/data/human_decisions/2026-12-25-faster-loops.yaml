@@ -11,7 +11,7 @@
   phase: 2
   about: functions
   context: "The brackets needed two requests with a name of their own: one item along an axis, and the items where a mask is true."
-  decision: "They are called pick and takeWhere, and import nimarray gives them."
+  decision: "They are called pick and takeWhere, and import narry gives them."
   kind: design
   weight: handed
   record: "0061"

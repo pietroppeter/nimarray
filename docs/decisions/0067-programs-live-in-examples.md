@@ -1,5 +1,5 @@
 ---
-title: The programs written with nimarray live in examples/, and see only what a user sees
+title: The programs written with narry live in examples/, and see only what a user sees
 domain: How we work
 status: accepted
 date: 2026-12-25
@@ -7,12 +7,12 @@ date: 2026-12-25
 
 ## Context
 
-The usage phase (decision 0066) writes two things with nimarray: a logistic regression in scikit-learn's
+The usage phase (decision 0066) writes two things with narry: a logistic regression in scikit-learn's
 style, with its optimiser, and a piece of SciPy. Its goal says that neither ends up in the library. Its
 step [Answers of scikit-learn and SciPy to compare with](../devlog/two-answers-for-every-fit/) had to say where
 they go. Four places were weighed:
 
-- **In `src/nimarray/`**, as modules the entry point leaves out. They would be shipped, documented and kept
+- **In `src/narry/`**, as modules the entry point leaves out. They would be shipped, documented and kept
   working like the library, and could use what the library keeps to itself, which hides the gaps we look for.
 - **In the data folder of the post that builds them**, as the side quests do. A dated post is not rewritten, and
   the regression needs the optimiser that another post builds.
@@ -25,7 +25,7 @@ they go. Four places were weighed:
 1. **They live in `examples/`**, a folder for each library they follow, a module for each piece:
    `examples/scikit_learn/logistic_regression.nim`, `examples/scipy/optimize.nim`. The answers they are compared
    with have the same path under `reference/`.
-2. **An example imports `nimarray`, the modules a user may import (`nimarray/draw`), Nim's standard library and other examples.**
+2. **An example imports `narry`, the modules a user may import (`narry/draw`), Nim's standard library and other examples.**
    Nothing marked *Internal*, and no backend's module. When it needs something more, that is a gap: it is written
    down, and not worked around by reaching inside.
 3. **`src/` never imports an example**, and an example is not in the Reference, nor in what the package installs.

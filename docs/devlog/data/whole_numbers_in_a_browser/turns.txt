@@ -1,0 +1,102 @@
+gcc|32|whole|0.417
+gcc|32|pairs whole|0.372
+gcc|32|strips 16|0.443
+gcc|32|pairs 16|0.417
+gcc|32|strips 32|0.414
+gcc|32|pairs 32|0.372
+gcc|32|strips 64|0.414
+gcc|32|pairs 64|0.372
+gcc|32|strips 128|0.414
+gcc|32|pairs 128|0.371
+gcc|32|carried 4|0.646
+gcc|32|carried 8|0.639
+gcc|200|whole|0.441
+gcc|200|pairs whole|0.348
+gcc|200|strips 16|0.567
+gcc|200|pairs 16|0.469
+gcc|200|strips 32|0.488
+gcc|200|pairs 32|0.405
+gcc|200|strips 64|0.461
+gcc|200|pairs 64|0.343
+gcc|200|strips 128|0.402
+gcc|200|pairs 128|0.305
+gcc|200|carried 4|0.576
+gcc|200|carried 8|0.578
+gcc|504|whole|0.507
+gcc|504|pairs whole|0.429
+gcc|504|strips 16|0.603
+gcc|504|pairs 16|0.536
+gcc|504|strips 32|0.573
+gcc|504|pairs 32|0.462
+gcc|504|strips 64|0.530
+gcc|504|pairs 64|0.420
+gcc|504|strips 128|0.520
+gcc|504|pairs 128|0.417
+gcc|504|carried 4|0.750
+gcc|504|carried 8|0.819
+clang|32|whole|0.407
+clang|32|pairs whole|0.632
+clang|32|strips 16|0.720
+clang|32|pairs 16|0.636
+clang|32|strips 32|0.677
+clang|32|pairs 32|0.613
+clang|32|strips 64|0.677
+clang|32|pairs 64|0.614
+clang|32|strips 128|0.698
+clang|32|pairs 128|0.632
+clang|32|carried 4|0.430
+clang|32|carried 8|0.328
+clang|200|whole|0.441
+clang|200|pairs whole|0.654
+clang|200|strips 16|0.780
+clang|200|pairs 16|0.654
+clang|200|strips 32|0.750
+clang|200|pairs 32|0.633
+clang|200|strips 64|0.783
+clang|200|pairs 64|0.652
+clang|200|strips 128|0.695
+clang|200|pairs 128|0.649
+clang|200|carried 4|0.518
+clang|200|carried 8|0.337
+clang|504|whole|0.520
+clang|504|pairs whole|0.734
+clang|504|strips 16|0.841
+clang|504|pairs 16|0.705
+clang|504|strips 32|0.814
+clang|504|pairs 32|0.693
+clang|504|strips 64|0.806
+clang|504|pairs 64|0.683
+clang|504|strips 128|0.762
+clang|504|pairs 128|0.679
+clang|504|carried 4|0.608
+clang|504|carried 8|0.444
+js|32|whole|2.043
+js|32|pairs whole|1.537
+js|32|strips 16|2.026
+js|32|pairs 16|1.417
+js|32|strips 32|2.224
+js|32|pairs 32|1.537
+js|32|strips 64|2.222
+js|32|pairs 64|1.536
+js|32|strips 128|2.228
+js|32|pairs 128|1.536
+js|200|whole|1.794
+js|200|pairs whole|1.335
+js|200|strips 16|2.091
+js|200|pairs 16|1.430
+js|200|strips 32|2.312
+js|200|pairs 32|1.575
+js|200|strips 64|2.103
+js|200|pairs 64|1.438
+js|200|strips 128|2.013
+js|200|pairs 128|1.380
+js|504|whole|1.821
+js|504|pairs whole|1.377
+js|504|strips 16|2.110
+js|504|pairs 16|1.479
+js|504|strips 32|2.372
+js|504|pairs 32|1.616
+js|504|strips 64|2.150
+js|504|pairs 64|1.487
+js|504|strips 128|2.038
+js|504|pairs 128|1.410

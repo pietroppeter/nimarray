@@ -1,0 +1,193 @@
+{
+ "about": "The runs of CI in the phase about linear algebra, in seconds. Written by ci.py.",
+ "since": "2026-12-25T09:11",
+ "until": "2026-12-26T09:42",
+ "runs": 328,
+ "finished": 275,
+ "cancelled": 53,
+ "run_again": 0,
+ "failed": [
+  {
+   "at": "2026-12-25T10:03:58Z",
+   "title": "A release post for narry 0.1",
+   "on": "a pull request",
+   "jobs": [
+    "pages",
+    "nimony (variants)",
+    "nim (library)",
+    "nimony (library)",
+    "nim (variants)"
+   ],
+   "steps": [
+    "Run jiro4989/setup-nim-action@v2"
+   ]
+  },
+  {
+   "at": "2026-12-25T10:06:26Z",
+   "title": "Say \"Page revision\", not \"Version\", in the review mode; CI survives nim-lang.org",
+   "on": "a pull request",
+   "jobs": [
+    "nim (library)",
+    "nimony (variants)",
+    "nim (variants)",
+    "pages",
+    "nimony (library)"
+   ],
+   "steps": [
+    "Run jiro4989/setup-nim-action@v2"
+   ]
+  },
+  {
+   "at": "2026-12-25T17:58:24Z",
+   "title": "The CPU backend as a static library with a C interface, and what a first build costs",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  },
+  {
+   "at": "2026-12-25T18:22:26Z",
+   "title": "What to borrow for speed: the research, and decision 0093 (nothing yet)",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  },
+  {
+   "at": "2026-12-25T18:59:34Z",
+   "title": "QR, eigenvalues and singular values: seven functions in plain Nim, and a post",
+   "on": "a pull request",
+   "jobs": [
+    "nimony (library)"
+   ],
+   "steps": [
+    "Tests on Nimony, with -d:narryStop"
+   ]
+  },
+  {
+   "at": "2026-12-25T23:22:31Z",
+   "title": "A release post for narry 0.1",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  },
+  {
+   "at": "2026-12-26T05:09:22Z",
+   "title": "Roots that fly: Wilkinson's polynomial with a slider (side.22)",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  },
+  {
+   "at": "2026-12-26T05:12:40Z",
+   "title": "A primer on NVIDIA's names, and side quests on shaders",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  },
+  {
+   "at": "2026-12-26T08:40:38Z",
+   "title": "Short rows, and the other dtypes in a browser",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  },
+  {
+   "at": "2026-12-26T08:54:41Z",
+   "title": "Short rows, and the other dtypes in a browser",
+   "on": "a pull request",
+   "jobs": [
+    "pages"
+   ],
+   "steps": [
+    "Build the pages"
+   ]
+  }
+ ],
+ "first_twenty": {
+  "deploy": {
+   "median": 11.0,
+   "longest": 12.0,
+   "runs": 7
+  },
+  "nim (library)": {
+   "median": 88.0,
+   "longest": 117.0,
+   "runs": 20
+  },
+  "nim (variants)": {
+   "median": 111.0,
+   "longest": 141.0,
+   "runs": 20
+  },
+  "nimony (library)": {
+   "median": 166.0,
+   "longest": 557.0,
+   "runs": 20
+  },
+  "nimony (variants)": {
+   "median": 172.0,
+   "longest": 457.0,
+   "runs": 20
+  },
+  "pages": {
+   "median": 149.0,
+   "longest": 211.0,
+   "runs": 20
+  }
+ },
+ "last_twenty": {
+  "deploy": {
+   "median": 9.0,
+   "longest": 10.0,
+   "runs": 7
+  },
+  "nim (library)": {
+   "median": 126.5,
+   "longest": 186.0,
+   "runs": 20
+  },
+  "nim (variants)": {
+   "median": 333.5,
+   "longest": 457.0,
+   "runs": 20
+  },
+  "nimony (library)": {
+   "median": 144.5,
+   "longest": 422.0,
+   "runs": 20
+  },
+  "nimony (variants)": {
+   "median": 219.5,
+   "longest": 661.0,
+   "runs": 20
+  },
+  "pages": {
+   "median": 251.0,
+   "longest": 327.0,
+   "runs": 20
+  }
+ }
+}

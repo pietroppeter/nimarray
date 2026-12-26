@@ -1,0 +1,411 @@
+diff --git a/src/narry/factors.nim b/src/narry/factors.nim
+index bbbcb38..71f38c7 100644
+--- a/src/narry/factors.nim
++++ b/src/narry/factors.nim
+@@ -12,6 +12,7 @@
+ ## knows that all of them are finite.
+ import std/math
+ import compat/[rows, failing, handing]
++import dtypes, values, backend, functions
+ include compat/canfail
+ 
+ type
+@@ -125,6 +126,16 @@ proc addTimes*(y: Row[float]; yo: int; x: Row[float]; xo, n, w: int; re, im: flo
+       y[yo + k + 1] = y[yo + k + 1] + (re * q + im * p)
+       k = k + 2
+ 
++proc addFour(y: Row[float]; yo: int; x: Row[float]; xo, step, n: int; a, b, c, d: float) {.inline.} =
++  ## y = y + a x0 + b x1 + c x2 + d x3, for four rows of x, `step` floats apart: y is read and written once, not four times.
++  let x1 = xo + step
++  let x2 = x1 + step
++  let x3 = x2 + step
++  var k = 0
++  while k < n:
++    y[yo + k] = y[yo + k] + a * x[xo + k] + b * x[x1 + k] + c * x[x2 + k] + d * x[x3 + k]
++    k = k + 1
++
+ proc along*(x: Row[float]; xo: int; y: Row[float]; yo, n, w: int; conjugate: bool; re, im: var float) {.inline.} =
+   ## The sum of the products of `x` (its conjugate, when asked) and `y`.
+   var k = 0
+@@ -191,6 +202,90 @@ proc turnFor(f, g: float; c, s, r: var float) {.inline.} =
+     s = y / d
+     r = d * top
+ 
++# ---------------------------------------------------------------------------------------------
++# a product, subtracted: what the fast part of a large decomposition is made of
++
++const fromProduct {.intdefine.} = 20_000
++  ## From this many multiplications on, a product is worth the copies that hand it to the backend.
++
++type
++  Place* = object
++    ## Where a block of a table starts: the row of floats it lies in, the place of its first float, and how many floats further
++    ## its next row is.
++    x*: Row[float]
++    o*, s*: int
++
++proc at*(p: Place; r, c, w: int): Place {.inline.} =
++  ## The block that starts `r` rows down and `c` columns to the right.
++  hand(result, Place(x: p.x, o: p.o + r * p.s + c * w, s: p.s))
++
++proc whole*(a: var Grid): Place =
++  hand(result, Place(x: rowToWrite(a.at), o: 0, s: a.cols * a.w))
++
++proc minusProduct*(z, x, y: Place; rows, steps, cols, w: int) {.canFail.} =
++  ## z = z - x y, where `x` has `steps` columns and `y` as many rows.
++  ##
++  ## A complex product is a real one with more numbers: a row of `x` stays as it lies, real part and imaginary part in turn, and every row
++  ## of `y` becomes two, itself and itself times i. The row of the answer is then real and imaginary parts in turn as well.
++  if rows == 0 or steps == 0 or cols == 0: return
++  if rows * steps * cols * w * w < fromProduct:
++    var r = 0
++    while r < rows:
++      var k = 0
++      if w == 1:
++        while k + 3 < steps:
++          let q = x.o + r * x.s + k
++          addFour(z.x, z.o + r * z.s, y.x, y.o + k * y.s, y.s, cols, -x.x[q], -x.x[q + 1], -x.x[q + 2], -x.x[q + 3])
++          k = k + 4
++      while k < steps:
++        let q = x.o + r * x.s + k * w
++        addTimes(z.x, z.o + r * z.s, y.x, y.o + k * y.s, cols * w, w, -x.x[q], (if w == 2: -x.x[q + 1] else: 0.0))
++        k = k + 1
++      r = r + 1
++    return
++  let inner = steps * w
++  let wide = cols * w
++  var left = emptyValues(dtFloat64, @[rows, inner])
++  hand(left.f, unwritten[float](rows * inner))
++  var right = emptyValues(dtFloat64, @[inner, wide])
++  hand(right.f, unwritten[float](inner * wide))
++  let a = rowToWrite(left.f)
++  let b = rowToWrite(right.f)
++  var r = 0
++  while r < rows:
++    let source = x.o + r * x.s
++    var c = 0
++    while c < inner:
++      a[r * inner + c] = x.x[source + c]
++      c = c + 1
++    r = r + 1
++  var k = 0
++  while k < steps:
++    let source = y.o + k * y.s
++    let to = k * w * wide
++    var c = 0
++    while c < wide:
++      b[to + c] = y.x[source + c]
++      c = c + 1
++    if w == 2:
++      c = 0
++      while c < wide:
++        b[to + wide + c] = -y.x[source + c + 1]
++        b[to + wide + c + 1] = y.x[source + c]
++        c = c + 2
++    k = k + 1
++  var made = emptyValues(dtFloat64, @[])
++  hand(made, values(matmul(asarray(left, bkCpu), asarray(right, bkCpu))))
++  let p = rowOf(made.f)
++  r = 0
++  while r < rows:
++    let to = z.o + r * z.s
++    var c = 0
++    while c < wide:
++      z.x[to + c] = z.x[to + c] - p[r * wide + c]
++      c = c + 1
++    r = r + 1
++
+ # ---------------------------------------------------------------------------------------------
+ # mirrors
+ 
+@@ -260,13 +355,13 @@ proc aim(m: var Mirrors; k: int): float =
+   if w == 2: v[start + 1] = 0.0
+   if closer: result = result / 1.0e200
+ 
+-proc reflect(m: Mirrors; k: int; a: var Grid; fromCol: int; conjugate: bool; work: var seq[float]) =
+-  ## Mirror `k` on the columns of `a` from `fromCol` on: a = a - tau v (vᴴ a), with the conjugate of tau when asked.
++proc reflect(m: Mirrors; k: int; a: var Grid; fromCol, toCol: int; conjugate: bool; work: var seq[float]) =
++  ## Mirror `k` on the columns of `a` from `fromCol` up to `toCol`, which it leaves out: a = a - tau v (vᴴ a), with the conjugate of tau when asked.
+   let re = m.re[k]
+   let im = if conjugate: -m.im[k] else: m.im[k]
+   if re == 0.0 and im == 0.0: return
+   let w = a.w
+-  let n = (a.cols - fromCol) * w
++  let n = (toCol - fromCol) * w
+   let x = rowToWrite(a.at)
+   let v = rowOf(m.v.at)
+   let t = rowToWrite(work)
+@@ -287,20 +382,136 @@ proc reflect(m: Mirrors; k: int; a: var Grid; fromCol: int; conjugate: bool; wor
+     addTimes(x, (i * a.cols + fromCol) * w, t, 0, n, w, -(re * vr - im * vi), -(re * vi + im * vr))
+     i = i + 1
+ 
+-proc reflectAll(m: Mirrors; a: var Grid; corner: bool) =
++const
++  together {.intdefine.} = 32
++    ## How many mirrors are used at once on a large table.
++  fromTogether {.intdefine.} = 48
++    ## A table with fewer rows than this takes its mirrors one at a time.
++
++proc reflectBlock(m: Mirrors; k0, count: int; a: var Grid; fromCol: int; conjugate: bool) {.canFail.} =
++  ## The product of `count` mirrors from `k0` on, times the columns of `a` from `fromCol` on; its conjugate transpose, when asked. Several
++  ## mirrors in a row are 1 - V T Vᴴ, with the vectors in the columns of V and a small triangle T: so all the work is two products.
++  let w = a.w
++  let top = m.first + k0
++  let rows = a.rows - top
++  let cols = a.cols - fromCol
++  if rows <= 0 or cols <= 0: return
++  let v = rowOf(m.v.at)
++  # T, a column at a time: -tau T (Vᴴ v) above the diagonal, tau on it
++  var small = Grid(rows: 0, cols: 0, w: w, at: @[])
++  give(small, newGrid(count, count, w))
++  let t = rowToWrite(small.at)
++  var j = 0
++  while j < count:
++    let tr = m.re[k0 + j]
++    let ti = m.im[k0 + j]
++    let from1 = m.first + k0 + j         # the vector of mirror j is zero before
++    let vj = ((k0 + j) * m.v.cols + from1) * w
++    var i = 0
++    while i < j:                         # row i of T times the products of the vectors before with this one
++      var re = 0.0
++      var im = 0.0
++      along(v, ((k0 + i) * m.v.cols + from1) * w, v, vj, (m.v.cols - from1) * w, w, true, re, im)
++      let q = (i * count + j) * w
++      t[q] = re
++      if w == 2: t[q + 1] = im
++      i = i + 1
++    i = 0
++    while i < j:
++      var sr = 0.0
++      var si = 0.0
++      var l = i
++      while l < j:
++        let p = (i * count + l) * w
++        let q = (l * count + j) * w
++        if w == 1: sr = sr + t[p] * t[q]
++        else:
++          sr = sr + (t[p] * t[q] - t[p + 1] * t[q + 1])
++          si = si + (t[p] * t[q + 1] + t[p + 1] * t[q])
++        l = l + 1
++      let q = (i * count + j) * w
++      if w == 1: t[q] = -(tr * sr)
++      else:
++        t[q] = -(tr * sr - ti * si)
++        t[q + 1] = -(tr * si + ti * sr)
++      i = i + 1
++    let q = (j * count + j) * w
++    t[q] = tr
++    if w == 2: t[q + 1] = ti
++    j = j + 1
++  # the vectors, in rows and conjugated for Vᴴ, and in columns for V
++  var across = Grid(rows: 0, cols: 0, w: w, at: @[])
++  give(across, newGrid(count, rows, w))
++  var down = Grid(rows: 0, cols: 0, w: w, at: @[])
++  give(down, newGrid(rows, count, w))
++  var i = 0
++  while i < count:
++    j = 0
++    while j < rows:
++      let p = ((k0 + i) * m.v.cols + top + j) * w
++      let q = (i * rows + j) * w
++      let r = (j * count + i) * w
++      across.at[q] = v[p]
++      down.at[r] = v[p]
++      if w == 2:
++        across.at[q + 1] = -v[p + 1]
++        down.at[r + 1] = v[p + 1]
++      j = j + 1
++    i = i + 1
++  var made = Grid(rows: 0, cols: 0, w: w, at: @[])          # -Vᴴ a, then T Vᴴ a
++  give(made, newGrid(count, cols, w))
++  let here = at(whole(a), top, fromCol, w)
++  minusProduct(whole(made), whole(across), here, count, rows, cols, w)
++  let x = rowToWrite(made.at)
++  let wide = cols * w
++  i = 0
++  while i < count:                       # in place: a row needs only the rows not yet written over
++    let r = if conjugate: count - 1 - i else: i
++    let d = (r * count + r) * w
++    let dr = -t[d]
++    let di = if w == 1: 0.0 elif conjugate: t[d + 1] else: -t[d + 1]
++    j = r * wide
++    if w == 1:
++      while j < (r + 1) * wide:
++        x[j] = dr * x[j]
++        j = j + 1
++    else:
++      while j < (r + 1) * wide:
++        let p = x[j]
++        let q = x[j + 1]
++        x[j] = dr * p - di * q
++        x[j + 1] = dr * q + di * p
++        j = j + 2
++    var l = if conjugate: 0 else: r + 1
++    let stop = if conjugate: r else: count
++    while l < stop:
++      let p = (if conjugate: l * count + r else: r * count + l) * w
++      let ti = if w == 1: 0.0 elif conjugate: -t[p + 1] else: t[p + 1]
++      addTimes(x, r * wide, x, l * wide, wide, w, -t[p], -ti)
++      l = l + 1
++    i = i + 1
++  minusProduct(here, whole(down), whole(made), rows, count, cols, w)
++
++proc reflectAll(m: Mirrors; a: var Grid; corner: bool) {.canFail.} =
+   ## The product of all the mirrors, times `a`. `corner` says that `a` is the identity but for the block that a
+   ## mirror and the ones after it touch, so the columns before it can be left alone.
++  var k = m.v.rows
++  if a.rows >= fromTogether:
++    while k > 0:
++      let count = min(together, k)
++      k = k - count
++      reflectBlock(m, k, count, a, (if corner: min(m.first + k, a.cols) else: 0), false)
++    return
+   var work: seq[float] = @[]
+   hand(work, unwritten[float](a.cols * a.w))
+-  var k = m.v.rows - 1
+-  while k >= 0:
+-    reflect(m, k, a, (if corner: min(m.first + k, a.cols) else: 0), false, work)
++  while k > 0:
+     k = k - 1
++    reflect(m, k, a, (if corner: min(m.first + k, a.cols) else: 0), a.cols, false, work)
+ 
+ # ---------------------------------------------------------------------------------------------
+ # QR
+ 
+-proc triangle(a: var Grid): Mirrors =
++proc triangle(a: var Grid): Mirrors {.canFail.} =
+   ## Mirrors that take every column of `a` to its part above the diagonal. `a` becomes R.
+   let count = min(a.rows, a.cols)
+   let w = a.w
+@@ -317,7 +528,8 @@ proc triangle(a: var Grid): Mirrors =
+         p = p + 1
+       i = i + 1
+     let beta = aim(result, k)
+-    reflect(result, k, a, k + 1, true, work)
++    let stop = if a.rows >= fromTogether: min((k div together + 1) * together, a.cols) else: a.cols
++    reflect(result, k, a, k + 1, stop, true, work)
+     i = k
+     while i < a.rows:
+       var p = 0
+@@ -327,6 +539,9 @@ proc triangle(a: var Grid): Mirrors =
+       i = i + 1
+     a.at[(k * a.cols + k) * w] = beta
+     k = k + 1
++    if stop < a.cols and (k == stop or k == count):      # the columns to the right wait for a whole block of mirrors
++      let first = (k - 1) div together * together
++      reflectBlock(result, first, k - first, a, stop, true)
+ 
+ proc firstRows(a: Grid; count: int): Grid =
+   hand(result, newGrid(count, a.cols, a.w))
+@@ -335,7 +550,7 @@ proc firstRows(a: Grid; count: int): Grid =
+     result.at[k] = a.at[k]
+     k = k + 1
+ 
+-proc qrOf*(a: Grid; complete: bool; q, r: var Grid) =
++proc qrOf*(a: Grid; complete: bool; q, r: var Grid) {.canFail.} =
+   ## Q and R: `q` has as many columns as the smaller side of `a`, or, when `complete`, as many as its rows.
+   var left = Grid(rows: 0, cols: 0, w: a.w, at: @[])
+   give(left, copied(a))
+@@ -609,7 +824,7 @@ proc twoDiagonals(a: var Grid; d, e: var seq[float]; right: var Mirrors): Mirror
+         p = p + 1
+       i = i + 1
+     d[k] = aim(result, k)
+-    reflect(result, k, a, k + 1, true, work)
++    reflect(result, k, a, k + 1, n, true, work)
+     if k + 1 < n:
+       var j = k + 1
+       while j < n:                       # the conjugate of the row
+diff --git a/src/narry/systems.nim b/src/narry/systems.nim
+index a450090..9ca40e1 100644
+--- a/src/narry/systems.nim
++++ b/src/narry/systems.nim
+@@ -19,23 +19,6 @@ when not defined(nimony) and (defined(release) or defined(danger)):
+ 
+ const few = 16
+   ## A table of up to this many columns is not cut in two.
+-const fromProduct = 20_000
+-  ## From this many multiplications on, a product is worth the copies that hand it to the backend.
+-
+-type
+-  Place = object
+-    ## Where a block of a table starts: the row of floats it lies in, the place of its first float, and how many floats further
+-    ## its next row is.
+-    x: Row[float]
+-    o, s: int
+-
+-proc at(p: Place; r, c, w: int): Place {.inline.} =
+-  ## The block that starts `r` rows down and `c` columns to the right.
+-  hand(result, Place(x: p.x, o: p.o + r * p.s + c * w, s: p.s))
+-
+-proc whole(a: var Grid): Place =
+-  hand(result, Place(x: rowToWrite(a.at), o: 0, s: a.cols * a.w))
+-
+ proc over(re, im: var float; pr, pi: float; w: int) {.inline.} =
+   ## A number divided by another, `pr + pi i`: by its larger part first, so that no square of a small number is asked for.
+   if w == 1: re = re / pr
+@@ -72,65 +55,6 @@ proc rowOver(b: Place; r, m: int; p: Place; c, w: int) =
+       b.x[k + 1] = im
+       k = k + 2
+ 
+-proc minusProduct(z, x, y: Place; rows, steps, cols, w: int) {.canFail.} =
+-  ## z = z - x y, where `x` has `steps` columns and `y` as many rows.
+-  ##
+-  ## A complex product is a real one with more numbers: a row of `x` stays as it lies, real part and imaginary part in turn, and every row
+-  ## of `y` becomes two, itself and itself times i. The row of the answer is then real and imaginary parts in turn as well.
+-  if rows == 0 or steps == 0 or cols == 0: return
+-  if rows * steps * cols * w * w < fromProduct:
+-    var r = 0
+-    while r < rows:
+-      var k = 0
+-      while k < steps:
+-        let q = x.o + r * x.s + k * w
+-        addTimes(z.x, z.o + r * z.s, y.x, y.o + k * y.s, cols * w, w, -x.x[q], (if w == 2: -x.x[q + 1] else: 0.0))
+-        k = k + 1
+-      r = r + 1
+-    return
+-  let inner = steps * w
+-  let wide = cols * w
+-  var left = emptyValues(dtFloat64, @[rows, inner])
+-  hand(left.f, unwritten[float](rows * inner))
+-  var right = emptyValues(dtFloat64, @[inner, wide])
+-  hand(right.f, unwritten[float](inner * wide))
+-  let a = rowToWrite(left.f)
+-  let b = rowToWrite(right.f)
+-  var r = 0
+-  while r < rows:
+-    let source = x.o + r * x.s
+-    var c = 0
+-    while c < inner:
+-      a[r * inner + c] = x.x[source + c]
+-      c = c + 1
+-    r = r + 1
+-  var k = 0
+-  while k < steps:
+-    let source = y.o + k * y.s
+-    let to = k * w * wide
+-    var c = 0
+-    while c < wide:
+-      b[to + c] = y.x[source + c]
+-      c = c + 1
+-    if w == 2:
+-      c = 0
+-      while c < wide:
+-        b[to + wide + c] = -y.x[source + c + 1]
+-        b[to + wide + c + 1] = y.x[source + c]
+-        c = c + 2
+-    k = k + 1
+-  var made = emptyValues(dtFloat64, @[])
+-  hand(made, values(matmul(asarray(left, bkCpu), asarray(right, bkCpu))))
+-  let p = rowOf(made.f)
+-  r = 0
+-  while r < rows:
+-    let to = z.o + r * z.s
+-    var c = 0
+-    while c < wide:
+-      z.x[to + c] = z.x[to + c] - p[r * wide + c]
+-      c = c + 1
+-    r = r + 1
+-
+ # ---------------------------------------------------------------------------------------------
+ # triangles
+ 

@@ -40,7 +40,7 @@ def crystal(option):
 with ThreadPoolExecutor(2) as pool: runs = dict(zip(["float32", "float64"], pool.map(crystal, ["-d:narrow", "-d:wide"])))
 def first(*command): return subprocess.run(command, capture_output=True, text=True).stdout.splitlines()[0]
 commit = first("git", "-C", str(root), "rev-parse", "--short", "HEAD")
-json.dump({"about": "Written by measure.py: bytes of each program on a Cortex-M7, and a crystal of 650 steps on QEMU's mps2-an500.",
+json.dump({"about": "Written by measure.py: bytes of each program on a Cortex-M7, and a crystal of 510 steps on QEMU's mps2-an500.",
            "commit": commit, "gcc": first("arm-none-eabi-gcc", "--version"), "nim": first("nim", "-v"), "qemu": first("qemu-system-arm", "--version"),
            "sizes": sizes, "crystal": runs}, open(here / "measured.json", "w"), indent=1)
 print({k: v["program"] for k, v in sizes.items()}, runs)

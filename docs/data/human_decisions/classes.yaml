@@ -54,7 +54,7 @@ towards:
     what: "How the work itself is run: the threads, the plan, the decisions."
 subjects:
   - name: goal
-    what: "What nimarray is for."
+    what: "What narry is for."
   - name: framework
     what: "How the work is run: threads, plans, reviews, decisions."
   - name: roadmap
@@ -92,7 +92,7 @@ subjects:
   - name: speed
     what: "How fast it is, and what is done for it."
   - name: reference
-    what: "The standard, NumPy, and how nimarray is compared with them."
+    what: "The standard, NumPy, and how narry is compared with them."
   - name: dependencies
     what: "What the library borrows."
   - name: targets

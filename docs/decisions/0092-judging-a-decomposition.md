@@ -4,7 +4,7 @@ domain: The reference
 status: accepted
 date: 2026-12-25
 touches: what a user types
-look: Whether nimarray leaves the sign of an eigenvector as it falls, as NumPy does. The other way is to fix it inside, as scikit-learn's svd_flip does afterwards.
+look: Whether narry leaves the sign of an eigenvector as it falls, as NumPy does. The other way is to fix it inside, as scikit-learn's svd_flip does afterwards.
 ---
 
 ## Context
@@ -22,7 +22,7 @@ gives other vectors with the instructions of another processor, all of them righ
 - **Distances are counted in roundings**, as LAPACK's tests do: over the size of the table, its rows or columns, and the epsilon of its dtype. The limit is 30, for every table and dtype.
 - **Shapes, dtypes and refusals are NumPy's.** A table that holds a NaN or an infinity must be refused or answered with NaN, never with plain numbers.
 - The judge is `judge` in `tools/decompositions.nim`. The hard tables, with one right answer each, are in `reference/decompositions/`, written by `tools/decompositions.py`.
-- **nimarray does not fix the sign of a vector.** The documentation of `eigh`, `svd` and `qr` says that the sign is free. A program that wants a rule applies it.
+- **narry does not fix the sign of a vector.** The documentation of `eigh`, `svd` and `qr` says that the sign is free. A program that wants a rule applies it.
 
 ## Consequences
 

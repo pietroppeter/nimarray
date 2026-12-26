@@ -3,12 +3,12 @@
 import std/[json, math, strformat, strutils]
 import nimib
 import ../blocks
-import data/how_small_can_nimarray_get/bytes
+import data/how_small_can_narry_get/bytes
 
 nbInit
 nb.usePost()
 
-let measured = parseFile(docsDir / "devlog" / "data" / "how_small_can_nimarray_get" / "measured.json")
+let measured = parseFile(docsDir / "devlog" / "data" / "how_small_can_narry_get" / "measured.json")
 proc size(build: string): string = $int(round(measured["sizes"][build]["program"].getFloat / 1000)) & " KB"
 proc part(build, name: string): string = $int(round(measured["sizes"][build]["parts"][name].getFloat / 1000)) & " KB"
 let (narrow, wide) = (measured["crystal"]["float32"], measured["crystal"]["float64"])

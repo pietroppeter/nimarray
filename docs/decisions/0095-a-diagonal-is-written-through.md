@@ -14,7 +14,7 @@ column to the right, so it is the same numbers read with one stride, the sum of 
 NumPy gives that view, and marks it read-only. The reason is history: until NumPy 1.7 `diagonal`
 returned a copy, and programs wrote into it without harm. When it became a view, in 1.9, it was
 made read-only so that those programs would fail and not change their tables. NumPy's documentation
-of `diagonal` says that in some future release it will be a view that can be written. nimarray has no such programs to protect.
+of `diagonal` says that in some future release it will be a view that can be written. narry has no such programs to protect.
 
 Every other view here is written through: `a[1, _]`, `a.T`, `real(z)` (decisions 0014, 0029, 0053).
 What a diagonal is written for is common: `diagonal(K) += alpha` is `K + alpha * I` without a second
@@ -40,5 +40,5 @@ two options below: "Yes, write through" (the option recommended).
 - `diagonal` is in the lists of functions that give a view (`compat/leftside.nim`, `compat/plugins/leftside.nim`), so
   a write into the diagonal of a copy fails as it should: `diagonal(a[mask])[0] = 1`.
 - There is no `fillDiagonal`: `diagonal(a)[_] = x` is it.
-- The C interface has one more function, `nimarray_diagonal`, with no new number (decision 0087).
+- The C interface has one more function, `narry_diagonal`, with no new number (decision 0087).
 - `trace` is the sum of that view, so it copies nothing.

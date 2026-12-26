@@ -115,7 +115,7 @@ The machine is shared and the times on four threads move from run to run, so sma
 
 ## Why narry's fit is slower
 
-In [narry for Python](../nimarray-for-python/) a logistic regression took 2 to 3 times as long as with NumPy, with Arraymancer too. We looked for the reason with nimarray 0.1.2, on 100,000 rows of 20.
+In [narry for Python](../narry-for-python/) a logistic regression took 2 to 3 times as long as with NumPy, with Arraymancer too. We looked for the reason with narry 0.1.2, on 100,000 rows of 20.
 
 **Not the path.** For NumPy's arrays scikit-learn uses a loss of its own in compiled code, and every other array gets one written with the standard's functions. That looked like the answer. It is not: we sent
 NumPy's arrays down the second path too, and they took {ms(path.f("numpy_same_path_ms"))} ms, beside {ms(path.f("numpy_compiled_ms"))} on their own.

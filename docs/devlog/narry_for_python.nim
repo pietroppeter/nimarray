@@ -7,7 +7,7 @@ import ../blocks
 nbInit
 nb.usePost()
 
-let here = docsDir / "devlog" / "data" / "nimarray_for_python"
+let here = docsDir / "devlog" / "data" / "narry_for_python"
 let
   results = parseFile(here / "results.json")
   wheels = parseFile(here / "wheels.json")
@@ -364,7 +364,7 @@ One by one:
 
 ## What we recommend
 
-1. **nimarray 0.1 for Nim, now**, as one package. While this post was being written Pietro asked for exactly that: a 0.1 with a Christmas post to
+1. **narry 0.1 for Nim, now**, as one package. While this post was being written Pietro asked for exactly that: a 0.1 with a Christmas post to
    announce it. The day is being planned with him.
 2. **Then the C ABI step**, brought forward from phase 5, because the Python package and the bridge to Arraymancer both wait for it.
 3. **narry 0.x for Python** after that: the C library as the door, nimlang as the builder once it has the first two updates, and a check on each system. It can come before phase 4 if it borrows NumPy's linear algebra and says so.

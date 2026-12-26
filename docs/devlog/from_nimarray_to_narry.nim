@@ -1,4 +1,4 @@
-## devlog: 26 Dec 2026 08:30 tool.9 | From nimarray to narry | The library has a new name. Where it comes from, how many things had to change, and the snowflake that could not.
+## devlog: 26 Dec 2026 08:30 tool.9 | From nimarray to narry | The library has a new name. Where it comes from, how many things had to change, and the snowflake that was not itself afterwards.
 ## kind: tooling
 import std/[json, strformat, strutils]
 import nimib
@@ -27,18 +27,20 @@ nbCode:
 
 nbText: &"""
 - The old name was written **{n(counts["times"])} times**, in {n(counts["files"])} of the {n(counts["allFiles"])} files of the repository. A program changed them all, in seconds.
-- It is still written {keptAll} times, on purpose: that is history.
-- One thing refused the new name, and it is a snowflake.
+- The old name stays in {keptAll} places, on purpose, and it leaves Nim's list of packages.
+- One thing took the new name and was not itself afterwards: a snowflake.
 
 ## Why narry
 
-*Nary* is an old word of English dialect, and it means [not one](https://www.merriam-webster.com/dictionary/nary). It comes from *ne'er a*, and people mostly say *nary a*: they came home with nary a scratch.
-So the name is also a motto. With narry you write **nary a loop**, and the library brings **nary a dependency**.
+It is *n* and *array*, with one *a* lost on the way. The *n* is for Nim, or for as many dimensions as you like.
 
-It is also *n* and *array*, with one *a* lost on the way. The *n* is for Nim, or for as many dimensions as you like.
+*Nary* is also an old word of English dialect, and it means [not one](https://www.merriam-webster.com/dictionary/nary). It comes from *ne'er a*, and people mostly say *nary a*: they came home with nary a scratch.
+So the name is a motto too. With narry you write **nary a loop**, and the library brings **nary a dependency**.
 
-That makes the other Narry funnier. Fans of the band One Direction join the names of its members in pairs, and [Narry](https://fanlore.org/wiki/Narry) is Niall and Harry. So a library for
-any number of dimensions shares its name with a piece of **One Direction**. Whoever searches the web for narry will meet them first, and we wish them a good time. Add *nim* to the search to find us.
+And then there is the other Narry. Fans of the band **One Direction** join the names of its members in pairs, and [Narry](https://fanlore.org/wiki/Narry) is Niall and Harry. It fits better than it seems. An array may have as many
+dimensions as you like, but in memory its numbers stand in a single row, one after the other. Every array has one direction. The secret is out.
+
+Whoever searches the web for narry will meet the band first, and we wish them a good time. Add *nim* to the search to find us.
 
 It had rivals, all free among Nim's packages on 26 December 2026:
 
@@ -77,31 +79,37 @@ nbText: &"""
 The last row is the surprise. A name does not stay a name: it becomes `import narry/draw`, `-d:narryStop`, `narry_backends`, `libnarry.a`, `NARRY_ABI`, and a function in C for each thing a backend can do.
 One file even got shorter: the codes in `narry.h` are written by a program that fills its lines, and three letters fewer in each code save two lines.
 
-narry has no release yet, so for now it is installed from its repository, as the [user guide](../../guide/) says. The releases up to 0.1.2 are still nimarray's.
-
 For a program that uses the library the change is one word, wherever it stands. There is no module with the old name that hands on to the new one: a few people have installed 0.1, and a second name would be with us for years.
 **An old switch is the one to watch**: `-d:nimarrayStop` is not an error, it is simply no longer read.
 
-## What kept the old name
+## What happens to nimarray
+
+**It leaves Nim's list of packages.** At the next release, the first one called narry, the entry *nimarray* becomes *narry*, and `nimble install narry` works. Until then narry is installed from its repository, as the [user guide](../../guide/) says.
+We leave no alias behind. The name nimarray had a short life, nobody depends on it, and whoever has a use for it can take it. Version 0.1 stays in the repository, at its tag.
+
+In our own pages nothing is called nimarray any more, whatever its date: not the decision records, not the posts, not the titles of the threads that built it. The old name stays only here:
 
 | What | Times | Why |
 | --- | --- | --- |
-| decision records | {kept("decision records")} | a record is not rewritten |
-| the human decisions, and the side quests that left | {parseInt(kept("human decisions")) + parseInt(kept("side quests that left"))} | they say what was decided then |
-| addresses of posts, titles of threads, releases, a snowflake | {kept("addresses of posts, titles of threads, releases, a snowflake")} | they are the names of something else |
 | patches | {kept("patches for an old commit")} | they fit a commit that says nimarray |
 | the changelog up to 0.1.2 | {kept("releases")} | those releases are nimarray's |
+| words about the rename, links to an old commit | {kept("words about the rename, and links to an old commit")} | they would be wrong with the new name |
 
-The posts of this devlog did change, though they are dated and we do not rewrite them. Their code runs every time the site is built, and a reader copies it: a post that says `import nimarray` would be wrong twice.
+And on this page, of course, which cannot tell the story without it.
 
-## The snowflake that refused
+## The snowflake that changed with its name
 
-In [A snowflake with a crank](../a-snowflake-with-a-crank/) every name grows a crystal of its own, because the name is the seed of the random weather around it. The first name on its screen is the library's.
-Rename the library there, and another flake falls. So that post keeps its old flake, and here is the new one:
+In [A snowflake with a crank](../a-snowflake-with-a-crank/) every name grows a crystal of its own, because the letters of the name choose the weather around it. The first name on its screen is the library's.
+We renamed it like everything else, and another flake fell. Here is the one that post had until today, and the one it has now:
 """
 
-nbSvg(still(grownTo("nimarray", 4000)), "The crystal of *nimarray*.")
+nbSvg(still(grownTo("nimarray", 4000)), "The crystal of *nimarray*, in its last appearance.")
 nbSvg(still(grownTo("narry", 4000)), "The crystal of *narry*. Same rules, other weather.")
+
+nbText: """
+It is the only place where the rename changed a result. The numbers we had measured with the old flake were for the wrong crystal, so NumPy grew the new one again, and so did the emulated processor of [How small can narry get?](../how-small-can-narry-get/).
+The flake of narry reaches the edge in 510 steps, where nimarray's took 650. A shorter name is not the reason, but we like to think so.
+"""
 
 nbHowMade """
 Both are grown when this page is built, by the code of [A snowflake with a crank](../a-snowflake-with-a-crank/): the letters of the name choose the weather, and `grow` is repeated until the crystal reaches the edge.
@@ -111,8 +119,11 @@ The model is Clifford A. Reiter's, *A Local Cellular Model for Snow Crystal Grow
 nbText: """
 ## A rename that can be run twice
 
-Several threads work on this library at once, and a change to eight hundred files collides with all of them. So the rename is not an edit but a program, `rename.py`, in the fold at the end of this page.
+Several threads work on this library at once, and a change to nine hundred files collides with all of them. So the rename is not an edit but a program, `rename.py`, in the fold at the end of this page.
 When others move `main` forward, it runs again on the newer one.
+
+It did run twice for good. The first time it left history alone: decision records, titles of threads, the addresses of three posts. Then we read the result, and a record that says nimarray beside a page that says narry is only
+harder to read. So the program lost its exceptions and ran again. The counts on this page are of the whole change.
 
 A branch that began before the rename has the opposite problem: to git, nearly every file changed under it. The way across is to rename all three sides first, and compare only then:
 
@@ -136,12 +147,13 @@ nbText: """
 - **The repository** leads from its old address to the new one by itself: [GitHub redirects](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository) links, clones and pushes,
   until somebody makes a new repository with the old name. We will not.
 - **The site does not.** The same page of GitHub says that the address of a project's site is the exception, so a link to a page of the old site no longer works. Every page is at the new address,
-  under the same path. We could have put a page at each old address to lead readers on, and did not: the site had been there for three days, and nobody had announced it.
+  under the same path, except three posts that had the old name in their address. We could have put a page at each old address to lead readers on, and did not: the site had been there for three days, and nobody had announced it.
 
 ## What this changes for narry
 
 - The name, in every place where it is typed ([decision 0113](../../decisions/#0113-nimarray-is-renamed-narry)).
-- The working rules say what keeps the old name, so that nobody tidies up history.
+- One name in everything we wrote, whatever its date. The few places that keep the old one are in the working rules.
+- At the next release, one entry less for nimarray in Nim's list of packages, and one for narry.
 - Measurements that take an older library out of git, to time it beside the new one, now have to be run from a checkout of their time.
 
 ## Sources
