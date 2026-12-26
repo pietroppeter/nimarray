@@ -820,10 +820,11 @@
    "title": "A list in brackets beside a named argument",
    "nim2": "`zeros([2], backend = b)` compiles, with any overloads.",
    "nimony": "The compiler stops (*[Bug] addArgsInstConverters*) when the last overload it tries has no argument of that name. The list becomes an `openArray` by a conversion, so every overload is tried a second time with its arguments in order, and the order of the last one is used to build the call, not that of the one chosen (`src/nimony/semcall.nim`).",
-   "do": "Declare last the overload that has every name, or add one that nobody can call (`src/nimarray/compat/lastnames.nim`). A seq instead of a list compiles.",
-   "checked": "here, at the pin, in The first lines a user types (25 December 2026)",
+   "do": "Declare last the overload that has every name, or add one that nobody can call (`src/nimarray/compat/lastnames.nim`). A seq instead of a list compiles. The same happens when a list is named and the last overload has another argument without a default before it: put the optional list after the ones the other overloads have (`fftn(x, axes, s)`).",
+   "checked": "here, at the pin, in The first lines a user types (25 December 2026) and Fourier transforms (26 December 2026)",
    "programs": [
-    "list_and_name"
+    "list_and_name",
+    "list_after_a_gap"
    ]
   }
  ]

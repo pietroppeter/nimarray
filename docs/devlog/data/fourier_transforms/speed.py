@@ -14,7 +14,7 @@ def clock(name, numbers, call):
     call()
     best, rounds, begun = 1e300, 0, time.perf_counter()
     calls = max(1, 20000 // numbers)
-    while rounds < 5 or time.perf_counter() - begun < 0.15:
+    while rounds < 5 or time.perf_counter() - begun < 0.08:
         start = time.perf_counter()
         for _ in range(calls):
             call()

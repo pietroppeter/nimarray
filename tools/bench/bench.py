@@ -352,6 +352,31 @@ def decompositions(n):
     }, n**3)
 
 
+def transforms(n):
+    rng, f = np.random.RandomState(1), np.fft
+    a = rng.uniform(0.5, 2.0, n)
+    z = a + 1j * rng.uniform(0.5, 2.0, n)
+    t, w = a.reshape(-1, 10), z.reshape(-1, 10)
+    put({
+        "fft(z)": lambda: f.fft(z),
+        "ifft(z)": lambda: f.ifft(z),
+        "rfft(a)": lambda: f.rfft(a),
+        "irfft(z, n)": lambda: f.irfft(z, n),
+        "hfft(z, n)": lambda: f.hfft(z, n),
+        "ihfft(a)": lambda: f.ihfft(a),
+        "fft(w)": lambda: f.fft(w),
+        "rfft(t)": lambda: f.rfft(t),
+        "fftn(w)": lambda: f.fftn(w),
+        "ifftn(w)": lambda: f.ifftn(w),
+        "rfftn(t)": lambda: f.rfftn(t),
+        "irfftn(w)": lambda: f.irfftn(w),
+        "fftfreq(n)": lambda: np.abs(f.fftfreq(n)),
+        "rfftfreq(n)": lambda: f.rfftfreq(n),
+        "fftshift(a)": lambda: f.fftshift(a),
+        "ifftshift(a)": lambda: f.ifftshift(a),
+    }, n)
+
+
 def calls(n):
     rng = np.random.RandomState(1)
     t = rng.uniform(0.5, 2.0, 12).reshape(3, 4)

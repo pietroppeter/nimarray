@@ -273,9 +273,17 @@ With all of NumPy's threads, {about["cores"].getInt} here, the product of side 4
 
 `qr`, `eigh`, `svd` and what stands on them. The size is the side of a square table, and what is compared is what has one right answer: the values, or
 the numbers without their signs. NumPy calls LAPACK, which works in blocks; nimarray's are plain Nim, the same on every backend
-([QR, eigenvalues and singular values](../devlog/qr-eigenvalues-and-singular-values/)). This group was timed by itself, after the rest of the run.
+([QR, eigenvalues and singular values](../devlog/qr-eigenvalues-and-singular-values/)). This group was timed by itself, after the rest of the run and on a slightly slower processor: read the times beside NumPy's, which ran next to them.
 """
 compared "decompositions", @[10, 50, 200]
+nbText: """
+
+## Fourier transforms
+
+One signal of so many numbers: `z` complex, `a` real; and the same numbers as a table of ten columns, `w` and `t`. NumPy calls PocketFFT, in C++; nimarray's are plain Nim, the same on every backend
+([Fourier transforms](../devlog/fourier-transforms/)). This group was timed by itself, after the rest of the run and on a slightly slower processor: read the times beside NumPy's, which ran next to them.
+"""
+compared "transforms", @threeSizes
 nbText: """
 
 ## Views and single numbers

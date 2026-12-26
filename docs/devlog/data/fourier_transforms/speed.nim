@@ -21,7 +21,7 @@ proc main() {.raises: ArrayError.} =
       var best = 1e300
       var rounds = 0
       let begun = now()
-      while rounds < 5 or now() - begun < 150.0:
+      while rounds < 5 or now() - begun < 80.0:
         var calls = 1
         if numbers < 20000: calls = 20000 div numbers
         let start = now()

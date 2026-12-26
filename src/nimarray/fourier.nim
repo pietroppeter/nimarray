@@ -377,7 +377,7 @@ proc ifftshift*(x: Array): Array {.canFail.} =
   ## echo ifftshift(fftshift(arange(5))), " ", fftshift(fftshift(arange(5)))
   ## ```
   ## ```text
-  ## [0, 1, 2, 3, 4] [4, 0, 1, 2, 3]
+  ## [0, 1, 2, 3, 4] [1, 2, 3, 4, 0]
   ## ```
   result = moved(x, allAxes(x), true)
 
