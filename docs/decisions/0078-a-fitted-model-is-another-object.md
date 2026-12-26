@@ -10,7 +10,7 @@ date: 2026-12-25
 In scikit-learn a model is one object. It is made with its settings, `fit` writes what it learns into it, and gives the same object back. What was learnt has an underscore at the end,
 `coef_`, to tell it from a setting. Asked to `predict` before `fit`, it raises `NotFittedError` when the program runs.
 
-The logistic regression in `examples/scikit_learn/` is the first of these written with nimarray. Whoever writes the next one will copy its shape. Nim does not allow a name that ends with
+The logistic regression in `examples/scikit_learn/` is the first of these written with narry. Whoever writes the next one will copy its shape. Nim does not allow a name that ends with
 an underscore, and has types that are checked before the program runs.
 
 ## Decision

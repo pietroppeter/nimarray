@@ -7,7 +7,7 @@ date: 2026-12-25
 
 ## Context
 
-nimarray has a backend in plain Nim, one that records, and one that hands the work to Arraymancer for a program that asks (decision 0084). A
+narry has a backend in plain Nim, one that records, and one that hands the work to Arraymancer for a program that asks (decision 0084). A
 question comes back with each new idea: does it belong in our backends, or behind the interface? Pietro said it on 25 December 2026, asking whether to
 keep embedded in mind: "I like to think the backends we give here are zero deps and “minimal” but still fast enough and the interface gives you access to
 more powerful ones". The same day he said yes to recording it.
@@ -21,7 +21,7 @@ more powerful ones". The same day he said yes to recording it.
   on the page *Benchmark*.
 - **The interface is the way to more power.** A program that needs more asks for another backend, and its formulas stay as they are.
 - **Small devices are kept in mind, not promised.** The reference backend must keep compiling for a 32-bit processor without an operating system, as it does
-  today (*How small can nimarray get?*). Nothing is said about size or speed there.
+  today (*How small can narry get?*). Nothing is said about size or speed there.
 
 ## Consequences
 

@@ -7,7 +7,7 @@ date: 2026-12-25
 
 ## Context
 
-nimarray is one source for Nim 2 and Nimony (decision 0002), and Nimony changes every day. The page
+narry is one source for Nim 2 and Nimony (decision 0002), and Nimony changes every day. The page
 *Nim 2 and Nimony* held 74 differences, most of them checked once, by the step that met them.
 Checking them again meant writing them again.
 
@@ -32,6 +32,6 @@ The pin is refreshed from time to time, as a habit. How is this thread's reading
 - A pull request that meets a difference adds its program beside its row.
 - The programs run by hand when the pin moves, not in CI: with both versions fixed, their answers
   cannot change.
-- The list says what a compiler could change. nimarray reports nothing by itself: that stays
+- The list says what a compiler could change. narry reports nothing by itself: that stays
   Pietro's choice.
 - A new pin still waits for Pietro (decision 0007).

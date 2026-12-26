@@ -7,7 +7,7 @@ date: 2026-12-23
 
 ## Context
 
-nimarray is built by threads that do not share a memory. A choice made in one conversation is
+narry is built by threads that do not share a memory. A choice made in one conversation is
 lost to the next, which then makes it again, sometimes the other way.
 
 ## Decision

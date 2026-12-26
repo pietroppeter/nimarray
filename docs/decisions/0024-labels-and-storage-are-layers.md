@@ -8,7 +8,7 @@ date: 2026-12-24
 ## Context
 
 Pietro asked, on 24 December 2026, "whether it make sense to put some of the functionalities
-of xarray and zarr in nimarray". xarray gives the axes of an array names and its positions
+of xarray and zarr in narry". xarray gives the axes of an array names and its positions
 labels; Zarr stores an array in compressed chunks. The post
 [Labels and chunks](../devlog/labels-and-chunks/) took both apart and read what other
 ecosystems did with the pieces:
@@ -28,7 +28,7 @@ ecosystems did with the pieces:
   thing: an array made from existing bytes, a type and a shape, without a copy.
 
 The post gave four options: keep both out and try each as a side quest (A), names inside
-`Array` (B), a names module in nimarray now (C), a small xarray and a Zarr package as projects
+`Array` (B), a names module in narry now (C), a small xarray and a Zarr package as projects
 of their own (D).
 
 ## Decision
@@ -42,9 +42,9 @@ out, try as side quests".
   values read when the program runs, and calls the standard's functions. It is tried first as
   the side quest *Axes with names*, on the real `Array`, outside `src/`.
 - **Labels, alignment, groups and datasets are a library of their own**, not planned.
-- **Zarr is a package beside nimarray**, with its own dependencies for the codecs. It is tried
+- **Zarr is a package beside narry**, with its own dependencies for the codecs. It is tried
   first as the side quest *A real weather store*, outside `src/`.
-- **What nimarray owes them is in the array's memory**: an array from existing bytes without a
+- **What narry owes them is in the array's memory**: an array from existing bytes without a
   copy, decided in the step *The backend behind a C ABI*.
 
 ## Consequences
@@ -54,7 +54,7 @@ out, try as side quests".
   the axis.
 - The names layer becomes a test of the library: a container built on the standard's
   functions alone. What it misses is a finding for the roadmap.
-- Whether the wrapper becomes a module of nimarray, a package, or stays a quest is decided
+- Whether the wrapper becomes a module of narry, a package, or stays a quest is decided
   after the quest, with its code to judge from. The same for a Zarr package.
 - Options B, C and D stay open: a later record can take one of them up, with the quests' code
   to judge from.

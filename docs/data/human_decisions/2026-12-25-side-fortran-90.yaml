@@ -2,7 +2,7 @@
 - at: 2026-12-25 02:15
   phase: 2
   about: functions
-  context: "Fortran 90's sum, product, largest and smallest take a mask that says which items count. The Array API standard has no such argument, and nimarray writes it with the brackets, or with where for a total per row."
+  context: "Fortran 90's sum, product, largest and smallest take a mask that says which items count. The Array API standard has no such argument, and narry writes it with the brackets, or with where for a total per row."
   decision: "No mask argument in the reductions: the guide shows the two ways there are."
   kind: design
   weight: handed

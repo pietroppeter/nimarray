@@ -22,11 +22,11 @@ off by default; or keep ours plain and leave fast products to the Arraymancer ba
 ## Decision
 
 - **The product of two tables of `float64` or `float32` may use the processor's wide registers in our own CPU backend**
-  (`src/nimarray/backends/cpu/wide.nim`). The program asks the processor it runs on, once, and takes the widest kernel it has.
+  (`src/narry/backends/cpu/wide.nim`). The program asks the processor it runs on, once, and takes the widest kernel it has.
 - **It is an exception to 0088, and a narrow one.** It is for this one request. No instruction is named and nothing is written in
   assembly: the kernels use the vector types of gcc and clang. No package is needed.
 - **The plain loops stay, and are the product everywhere else**: JavaScript, Nimony, another C compiler, a processor that is not Intel's
-  or AMD's, a small or thin product. A program built with `-d:nimarrayPlainProduct` has only them.
+  or AMD's, a small or thin product. A program built with `-d:narryPlainProduct` has only them.
 - **Not one bit of an answer may differ between the two.** Each item takes its products from the first to the last, each one rounded, so
   the answer does not depend on the processor. A product and its sum in one rounding stays out.
 

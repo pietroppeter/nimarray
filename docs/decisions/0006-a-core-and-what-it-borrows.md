@@ -20,7 +20,7 @@ and Pietro corrected them on 23 December 2026, before the record reached `main`.
   [yammy](https://github.com/pietroppeter/yammy), Pietro's YAML parser, compiles on Nim and on
   Nimony from one source: what Nimony's standard library lacks is in one module
   (`src/yammy/nimony.nim`), imported under `when defined(nimony)`. That module has its own
-  `parseFloat`. At nimarray's pin Nimony's `strutils` has one too, and yammy stops compiling
+  `parseFloat`. At narry's pin Nimony's `strutils` has one too, and yammy stops compiling
   there: `ambiguous call: 'parseFloat'`. That is the idea working, not a fault: yammy's page
   lists what is missing in Nimony, and Andreas Rumpf wrote in
   [yammy's forum thread](https://forum.nim-lang.org/t/14343) that he gave that list to his
@@ -52,7 +52,7 @@ In Pietro's words, from the chat of 23 December 2026:
   the one you get; a switch swaps in the fast one. The fast one is tested by computing the same
   thing both ways and comparing. The coordinator proposed this and explained it with that
   example; Pietro: "Ok good for me".
-- **It lives in nimarray.** "For the moment it lives in nimarray. We can take it out later."
+- **It lives in narry.** "For the moment it lives in narry. We can take it out later."
 - **Not every combination of switches.** "I don't think you need to have all the combination of
   switches. Some switches are orthogonal, but yeah, this is a consideration, and we should be
   careful."
@@ -70,7 +70,7 @@ clones them into `deps/`, and Nim 2 builds the pages, as in nimaki (decision 000
 
 ## Consequences
 
-- `src/` has no package dependency today, and `nimarray.nimble` requires only Nim. With pnak a
+- `src/` has no package dependency today, and `narry.nimble` requires only Nim. With pnak a
   dependency is now possible on both compilers; taking the first one is a new decision.
 - A piece that is kept here for upstream is a debt with a date: when the pin moves, each one is
   checked against the new standard libraries, and removed when upstream has it. yammy's

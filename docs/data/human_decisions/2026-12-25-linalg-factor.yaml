@@ -3,7 +3,7 @@
   phase: 4
   about: functions
   context: "A vector of a decomposition may point either way. NumPy leaves its sign as it falls, and scikit-learn fixes it afterwards with svd_flip. The agents recommended to leave it."
-  decision: "nimarray leaves the sign of a vector as it falls."
+  decision: "narry leaves the sign of a vector as it falls."
   kind: design
   weight: ok
   toward: familiar

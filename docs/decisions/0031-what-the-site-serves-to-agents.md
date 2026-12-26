@@ -16,7 +16,7 @@ look at how Great Docs from Posit does it. The post
   sit under a path, as a GitHub Pages project site needs.
 - It is read by agents at work, when something points them to it, and by almost nothing else:
   in Ahrefs' study of 137,210 sites, 97% of the files were not requested once in a month.
-  Publishing one does not make agents find nimarray.
+  Publishing one does not make agents find narry.
 - Our site has no file for an agent. One agent's fetch tool read 100,000 of the 114,393
   characters of the Reference and missed its last module. The Reference as one Markdown file
   is 112,004 characters: also too long. As an index (18,315) and a file per module (the
@@ -24,7 +24,7 @@ look at how Great Docs from Posit does it. The post
 - Great Docs also serves `llms-full.txt` (1.1 MB on its own site), a Markdown twin of every
   page, skills at `.well-known/agent-skills/`, an inventory and, behind a switch, WebMCP.
 - tabelline already serves an `llms.txt`, its reference as `api.md` and `api.json`, and two
-  skills, and nimarray's `tools/apidoc.nim` is a port of tabelline's.
+  skills, and narry's `tools/apidoc.nim` is a port of tabelline's.
 
 The post gave four options: the index only (A); the index and the Reference in Markdown (B);
 B and every page in Markdown with a button to copy it (C); everything Great Docs has (D).
@@ -41,8 +41,8 @@ Reference in Markdown".
 - Every page names the `llms.txt` in its head, and its Markdown twin where it has one.
 - A file meant for an agent is read whole in one fetch: CI checks a limit on its length, and
   that every link of `llms.txt` leads somewhere.
-- The guide for agents that use nimarray (roadmap step `agents-guide`) is written as a skill,
-  `skills/nimarray/SKILL.md`: the page is that file rendered, and the same file installs in an
+- The guide for agents that use narry (roadmap step `agents-guide`) is written as a skill,
+  `skills/narry/SKILL.md`: the page is that file rendered, and the same file installs in an
   agent. A rule enters it with a case that fails without it.
 - No `llms-full.txt`, no inventory, no WebMCP.
 

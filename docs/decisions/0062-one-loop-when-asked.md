@@ -25,7 +25,7 @@ plugin was rewritten to work on the library's own operators, and tried in two wa
 
 Pietro chose it on 25 December 2026, among asked for, on for every program, and not now. It is in the library, as experimental.
 
-- **A module asks for it**: `oneLoop()`, on a line of its own, after `import nimarray/oneloop`. The formulas do not change.
+- **A module asks for it**: `oneLoop()`, on a line of its own, after `import narry/oneloop`. The formulas do not change.
 - **On Nim 2 and in a browser the same line does nothing**, so a program stays one source. There the operators are the plain ones.
 - **An expression joins when** it has two operations or more among `+ - * /`, `x ^ 2`, a minus in front and the common functions
   of one number; and, when the program runs, its arrays are `float64`, on the CPU backend, each in one block, of one shape or a single number.

@@ -16,11 +16,11 @@ memory that already exists comes in, and what happens when several threads call.
 ## Decision
 
 - **The functions of C are the requests a backend answers** (`concepts.nim`), one for one, on handles. The functions of the standard stay in Nim,
-  on the program's side. A program is built with `-d:nimarrayLibrary=<the file>`, and `backends/linked.nim` takes the place of `backends/cpu.nim`: same
+  on the program's side. A program is built with `-d:narryLibrary=<the file>`, and `backends/linked.nim` takes the place of `backends/cpu.nim`: same
   names, same array type, same tests.
 - **From source is what happens without the switch**, until there is a library to download. A default that first asks for a file that nobody has given you would
   be a worse start than a build of fifteen seconds.
-- **The interface has a number**, `nimarrayAbi`, which is `NIMARRAY_ABI` in `nimarray.h`. It rises when something that is there changes or goes. New functions, and new codes at the
+- **The interface has a number**, `narryAbi`, which is `NARRY_ABI` in `narry.h`. It rises when something that is there changes or goes. New functions, and new codes at the
   end of an enum, come without a new number. A program checks it when it starts. At version 0 any release may raise it.
 - **Memory that already exists is borrowed**, not copied: an address, a dtype, a shape, strides in items, and a function to call when nobody reads it any more.
   For this the numbers of a buffer are no longer a `seq` on C (`compat/numbers.nim`): a `seq` keeps a header before its first number, so it cannot stand on memory of others.
@@ -29,8 +29,8 @@ memory that already exists comes in, and what happens when several threads call.
 
 ## Consequences
 
-- The enums of `dtypes.nim`, `ops.nim`, `CopyMode` and `Place` only grow at their end. `tools/library.nim` stops when `nimarray.h` has other codes or other functions than the library.
-- A new request to a backend is written in three more places: `capi.nim`, `nimarray.h` and `backends/linked.nim`. The suite, linked to the library, says when one is missing.
+- The enums of `dtypes.nim`, `ops.nim`, `CopyMode` and `Place` only grow at their end. `tools/library.nim` stops when `narry.h` has other codes or other functions than the library.
+- A new request to a backend is written in three more places: `capi.nim`, `narry.h` and `backends/linked.nim`. The suite, linked to the library, says when one is missing.
 - With the library, `oneLoop()` (decision 0062) does nothing: the one loop would use another mathematical library than the functions it stands for, and change last bits.
 - A Python package can stand on this, or on functions of the standard added beside these. That is the step *The Python package*, with decision 0073.
 - In a browser there is no library: JavaScript always builds from source (decision 0008).

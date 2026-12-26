@@ -4,7 +4,7 @@
   phase: 2
   about: side quests
   context: "The quest needs a picture to damage: a photograph, or one drawn by the page."
-  decision: "A bay with a lighthouse, drawn with nimarray: the truth is known, so the healing can be measured, and nobody's rights are involved. A real photograph stays a quest of its own."
+  decision: "A bay with a lighthouse, drawn with narry: the truth is known, so the healing can be measured, and nobody's rights are involved. A real photograph stays a quest of its own."
   kind: design
   weight: handed
   toward: play

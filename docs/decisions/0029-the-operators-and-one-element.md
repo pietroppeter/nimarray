@@ -50,13 +50,13 @@ survey):
 Three things follow. There are two traditions for the product: `*` is the product and the
 elementwise one is marked (Arraymancer, neo, and MATLAB and Julia before them), or `*` is
 elementwise and the product is spelled apart (NumPy, the standard, Rust's ndarray). The
-standard puts nimarray in the second, and no Nim library read uses `@`. Every library keeps
+standard puts narry in the second, and no Nim library read uses `@`. Every library keeps
 its own language's remainder under its own language's spelling. And on one element the
 standard itself says what this record proposes: "for any index, or combination of indices,
 which select a single value, the result must be a zero-dimensional array containing the
 selected value" (`indexing.rst`, 2025.12); NumPy's number is the exception. The libraries
 that return the element can, because they know its type when the program is compiled;
-nimarray's dtype is a value (decision 0011).
+narry's dtype is a value (decision 0011).
 
 **What Nim offers for the product**, from the research step: an operator that starts with
 `*` or `%` is as strong as `*` (`*@`, R's `%*%`), and Nim has Unicode operators, twenty of
@@ -92,7 +92,7 @@ over nothing, and the general operation is `tensordot`.
    and never mean something else on an array.
 3. **One element through the brackets is a view, like every other part.** `a[1, 2]` shares
    the numbers; `toFloat(a[1, 2])`, `toInt` and `toBool` give a Nim number, and
-   `copy(a[1, 2])` an array of its own. This is where nimarray differs from NumPy on purpose
+   `copy(a[1, 2])` an array of its own. This is where narry differs from NumPy on purpose
    (decision 0004 asks for a record): the values are the same, the sharing is not.
 
 **Points 2 and 3 were accepted by Pietro** the same day, as built: asked "Accept the other two
