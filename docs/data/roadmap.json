@@ -1249,7 +1249,8 @@
           "needs": [
             "plan-5"
           ],
-          "status": "planned"
+          "owner": "Set up the narry stage",
+          "status": "started"
         },
         {
           "id": "no-64-bits",
