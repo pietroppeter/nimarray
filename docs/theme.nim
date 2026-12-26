@@ -526,6 +526,10 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons button { min-height: 44px; padding: 0 .7rem; font: 500 .84rem var(--mono); color: var(--ink); background: var(--paper);
   border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
+/* the keys of a telephone (the post Name that tune), and what was read wrong */
+.app-keys.app-buttons { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 260px; }
+.app-keys button { font-size: 1.1rem; }
+.app-facts u { text-decoration: none; background: var(--warning-soft); }
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
 /* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */
 .arr .hdr rect { fill: var(--neutral-2); }
