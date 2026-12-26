@@ -108,6 +108,10 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **A release** (decision 0077): bump `narry.nimble`, `src/narry/version.nim` and `tests/test_version.nim`, add the
   section of `CHANGELOG.md`, run `nim r tools/installcheck.nim`, and merge. `vX.Y.Z` is tagged on a green
   `main` when Pietro says so.
+- **A thread's title follows its goal** (Pietro asked, 26 December 2026): it changes when the goal does, not at every step. A step keeps
+  the `owner` it was claimed with, so the title a thread had before goes in the `was` column of `docs/devlog/data/what_two_releases_took/sessions.tsv`.
+- **The effort is counted, not logged** (the post *What two releases took*). What was done is in the roadmap, the pull requests and the posts. To count again, bring `sessions.tsv` and `said.json`
+  of that folder up to date and run its `collect.py`, whose first comment says how. Pietro's messages are counted, never copied.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the devlog, decision records), not in a chat.
 

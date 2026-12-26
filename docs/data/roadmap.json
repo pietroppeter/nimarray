@@ -825,6 +825,7 @@
           "title": "Close the phase",
           "steps": [
             "rename",
+            "effort-so-far",
             "milestone-5"
           ],
           "side": [],
@@ -1187,6 +1188,17 @@
           "status": "done",
           "post": "from-nimarray-to-narry",
           "pr": "276"
+        },
+        {
+          "id": "effort-so-far",
+          "kind": "tooling",
+          "title": "What two releases took",
+          "what": "Asked by Pietro (26 December 2026): a recap of the effort at the release 0.2.0, before the long article of phase 6. The time, the threads, the pull requests, the usage at list price and Pietro's own share, with a script that counts them again.",
+          "done_when": "A short post says what it took and what it does not know, and one command makes its numbers again.",
+          "owner": "Recap the effort up to 0.2.0",
+          "status": "done",
+          "post": "what-two-releases-took",
+          "pr": "282"
         },
         {
           "id": "milestone-5",
