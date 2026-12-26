@@ -1962,7 +1962,10 @@
         "what": "Proposed by Pietro (26 December 2026): wrap an array library of JavaScript as another backend, for programs compiled with `nim js`. The research Array libraries in JavaScript proposes numpy-ts first (476 of NumPy's functions, the standard's dtypes, kernels in WebAssembly), and jax-js later for a GPU; numpy-ts goes first, and Pietro may still change the order. A backend from outside (as tests/outside/tally.nim is), which passes what it can of the conformance test and is timed beside the reference backend in a browser.",
         "done_when": "The post ships, the backend passes the conformance test for the capabilities it says it has, and the times beside the reference backend are on the page.",
         "owner": "Wrap a JavaScript array library as backend",
-        "status": "started"
+        "status": "done",
+        "beside": "4",
+        "post": "a-backend-in-webassembly",
+        "pr": "PRNUMBER"
       },
       {
        "id": "side-lost-planet",

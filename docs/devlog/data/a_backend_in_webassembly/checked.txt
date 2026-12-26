@@ -1,0 +1,10 @@
+the referee, at the default:
+conformance numpyts: 168 of 168 functions compared, 16853 of 16898 cases, 45 not yet, 0 need a capability it lacks, 252878 values, 0 errors
+the referee, numpy-ts at every size:
+conformance numpyts: 168 of 168 functions compared, 16853 of 16898 cases, 45 not yet, 0 need a capability it lacks, 252878 values, 0 errors
+the referee, WebAssembly at every size:
+conformance numpyts: 168 of 168 functions compared, 16853 of 16898 cases, 45 not yet, 0 need a capability it lacks, 252878 values, 0 errors
+nimarray's tests, at the default:
+ok: 34 test files
+nimarray's tests, numpy-ts at every size:
+ok: 34 test files

@@ -262,6 +262,13 @@ What to know before choosing it:
 - A tensor has at most 6 axes. `-d:LASER_MAXRANK=8` allows more.
 - It does not run on Nimony or in a browser, because Arraymancer does not.
 
+## A library of JavaScript, as a backend
+
+The side quest [A backend in WebAssembly](../devlog/a-backend-in-webassembly/) wraps
+[numpy-ts](https://github.com/dupontcyborg/numpy-ts) for programs built with `nim js`. Its file is in the post's data
+folder and not in the package: it is an example of a backend whose numbers do not live in Nim's memory, and
+of one that gives nimarray's own loops what the library behind it answers differently from NumPy.
+
 ## Checking a backend
 
 A backend is in when it passes the conformance test: every case NumPy answered, computed on

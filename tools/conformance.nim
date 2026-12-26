@@ -916,7 +916,7 @@ proc compute(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: v
     got = toRef(values(apply(op, asarray(x1, backend), asarray(x2, backend))))
     result = true
 
-proc answer(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool;
+proc answer*(c: RefCase; backend: Backend; got: var RefArray; notYet, lacking: var bool;
             failure: var string): bool =
   ## `compute`, with a failure of the library caught: it is an error of the case, with its
   ## message, not the end of the test.
