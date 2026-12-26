@@ -582,6 +582,7 @@ svg.drum { display: block; width: 100%; max-width: 560px; height: auto; margin: 
 .drum-skin { fill: var(--surface); stroke: none; }
 .drum-edge { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
 .drum-fold { fill: none; stroke: var(--neutral-5); stroke-width: 1; stroke-dasharray: 3 3; }
+.drum-old, .drum-new { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; } .drum-new { fill: color-mix(in oklab, var(--primary) 35%, var(--surface)); }
 .drum-up { fill: var(--primary); } .drum-down { fill: var(--secondary); }
 .drum-tile { fill: var(--primary); fill-opacity: 0; } .drum-tile.drum-below { fill: var(--secondary); }
 .drum-pull { stroke: var(--secondary); stroke-width: 3; }
@@ -596,6 +597,7 @@ svg.drum { display: block; width: 100%; max-width: 560px; height: auto; margin: 
 .drum-mark { fill: none; stroke: var(--ink); stroke-width: 2; }
 .drum-hit { cursor: pointer; touch-action: manipulation; }
 .surface { stroke: var(--paper); stroke-width: .5; stroke-linejoin: round; }
+.surface-floor { fill: color-mix(in oklab, var(--secondary) 30%, var(--surface)); }
 .surface-0 { fill: color-mix(in oklab, var(--primary) 0%, var(--secondary)); }
 .surface-1 { fill: color-mix(in oklab, var(--primary) 11%, var(--secondary)); }
 .surface-2 { fill: color-mix(in oklab, var(--primary) 22%, var(--secondary)); }

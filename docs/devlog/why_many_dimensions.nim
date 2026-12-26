@@ -9,6 +9,7 @@ nbInit
 nb.usePost()
 nb.builtWith("docs/devlog/data/pictures_of_an_array/toy.nim", "The toy array of *Pictures of an array*, which this post builds on.")
 nb.builtWith("docs/devlog/data/pictures_of_an_array/reshape_rule.nim", "The rule for a reshape, which that toy imports.")
+nb.builtWith("docs/devlog/data/a_sound_as_a_picture/loudspeaker.nim", "The browser's loudspeaker, from the post A sound as a picture.")
 
 let here = docsDir / "devlog" / "data" / "why_many_dimensions"
 

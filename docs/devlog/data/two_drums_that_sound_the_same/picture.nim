@@ -102,6 +102,50 @@ func triangles*(a, b: Drum; names: openArray[string]; numbers = true): string =
         result.add label(x, y + 4, $(n + 1), "drum-number")
   result = s.whole(result, names[0] & " and " & names[1] & ", made of triangles")
 
+func folding*(d: Drum): string =
+  ## How a drum is folded: its first triangle with a letter for each side, then a picture for each fold, with the new triangle in colour
+  ## and the side it was folded over drawn thick, and last the drum.
+  let s = stage([d, d, d, d, d, d, d, d, d], 3)
+  # the first triangle, large, and its sides
+  let (corners, size) = ([(26.0, s.tall - 24), (26.0 + s.tall - 58, s.tall - 24), (26.0, 34.0)], (s.tall - 58) / 2)
+  result = s.title(0, "The triangle") & "<path class=\"drum-edge\" d=\"M" & d1(corners[0][0]) & " " & d1(corners[0][1]) & "L" & d1(corners[1][0]) & " " &
+    d1(corners[1][1]) & "L" & d1(corners[2][0]) & " " & d1(corners[2][1]) & "Z\"/>" &
+    label(26 + size + 9, s.tall - 24 - size - 4, "a", "drum-number") & label(15, s.tall - 20 - size, "b", "drum-number") &
+    label(26 + size, s.tall - 8, "c", "drum-number")
+  # the order in which `unfold` finds the triangles
+  var found = @[(copy: 0, parent: 0, side: -1)]
+  var there = @[0]
+  var k = 0
+  while k < there.len:
+    for side in 0 .. 2:
+      let next = d.folds.other(side, there[k])
+      if next notin there:
+        found.add (copy: next, parent: there[k], side: side)
+        there.add next
+    inc k
+  for n in 0 .. found.len:
+    let p = s.drums[n + 1]
+    if n == found.len:
+      result.add s.title(n + 1, "Drum A") & p.skin & p.folds & p.edge
+      break
+    result.add s.title(n + 1, if n == 0: "Start: 1" else: $(found[n].parent + 1) & " over " & "abc"[found[n].side] & ": " & $(found[n].copy + 1))
+    for m in 0 .. n:
+      let t = d.triangles[found[m].copy]
+      var path = ""
+      for c, corner in t:
+        let (x, y) = p.at(float(corner.i), float(corner.j))
+        path.add (if c == 0: "M" else: "L") & d1(x) & " " & d1(y)
+      result.add "<path class=\"" & (if m == n: "drum-new" else: "drum-old") & "\" d=\"" & path & "Z\"/>"
+    if n > 0:
+      let t = d.triangles[found[n].copy]
+      let (a, b) = (t[(found[n].side + 1) mod 3], t[(found[n].side + 2) mod 3])
+      let (from1, to1) = (p.at(float(a.i), float(a.j)), p.at(float(b.i), float(b.j)))
+      result.add "<path class=\"drum-pull\" d=\"M" & d1(from1[0]) & " " & d1(from1[1]) & "L" & d1(to1[0]) & " " & d1(to1[1]) & "\"/>"
+    for m in 0 .. n:
+      let (x, y) = p.middle(d.triangles[found[m].copy])
+      result.add label(x, y + 4, $(found[m].copy + 1), "drum-sum")
+  result = s.whole(result, "Drum A, folded from one triangle in six folds")
+
 func sums*(b: Drum; name: string; signs: Signs): string =
   ## The second drum alone: each triangle says which triangles of the first it is made of.
   let s = stage([b], 1)

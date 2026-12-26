@@ -8,7 +8,8 @@ import data/two_drums_that_sound_the_same/[drums, pairs, carry, picture, panels,
 
 nbInit
 nb.usePost()
-nb.builtWith("docs/devlog/data/a_sound_as_a_picture/audio.nim", "The browser's loudspeaker, from the post A sound as a picture.")
+nb.builtWith("docs/devlog/data/a_sound_as_a_picture/audio.nim", "The browser's loudspeaker for an array, from the post A sound as a picture.")
+nb.builtWith("docs/devlog/data/a_sound_as_a_picture/loudspeaker.nim", "The loudspeaker itself, from the same post.")
 
 let here = docsDir / "devlog" / "data" / "two_drums_that_sound_the_same"
 let fine = parseFile(here / "fine.json")
@@ -20,6 +21,17 @@ proc numbers(j: JsonNode): seq[float] =
 
 let published = numbers(measured["computed"]["lowest"])
 let finest = numbers(fine["finest"])
+
+let foldTable = block:
+  var t = "| Folded over | Drum A | Drum B |\n|---|---|---|\n"
+  for side in 0 .. 2:
+    t.add "| side " & "abc"[side]
+    for which in 0 .. 1:
+      t.add " | "
+      for n, pair in sevenFolds[which][side]:
+        t.add (if n > 0: ", " else: "") & &"{pair[0] + 1} and {pair[1] + 1}"
+    t.add " |\n"
+  t
 
 let gridTable = block:
   var t = "| Points in each drum | 1st | 2nd | 3rd | Largest difference between the drums |\n|---:|---:|---:|---:|---:|\n"
@@ -52,6 +64,11 @@ let hearing = block:
 let (coarseL, fineL) = (ell(8), ell(16))
 let (coarseLow, fineLow) = (toFloat(coarseL.tones[0]), toFloat(fineL.tones[0]))
 let tunedL = tuneIt()
+let lowestOfLogo = block:       # where the two waves are lowest, when the top is at 160, on MATLAB's floor of 201 by 201 points
+  let side = (arange(201) - 100) / 100.0
+  let (x, y) = (broadcastTo(side[_, newaxis], [201, 201]).reshape([-1]), broadcastTo(side[newaxis, _], [201, 201]).reshape([-1]))
+  let h = where(x > 0 and y < 0, 0.0, heights(tunedL.eigenvalue, tunedL.mix, x, y, 2))
+  toFloat(min(h) / max(h)) * 160
 let waveTable = block:
   var t = "| Waves | Lowest eigenvalue | How far the edge is from still |\n|---:|---:|---:|\n"
   for n in [1, 2, 4, 6, 8, 10, 12]:
@@ -87,7 +104,6 @@ which tones that hit made: those of A point up, those of B point down.
 
 nbInteractive("drums", hitPanel(pairOf("drums"), false), """
 **The bars of the two drums always stand at the same places.** Only their heights change, with the drum and with the spot. The first press takes a moment: your browser is tuning the drums.
-(No sound on a phone? Look at its silent switch.)
 """)
 
 nbHowMade """
@@ -110,7 +126,9 @@ O. Giraud and K. Thas, *Hearing shapes of drums*, 2010 (pair 7₃).
 nbText: """
 ## A question of 1966
 
-A string has one lowest tone and its multiples. A skin is richer: it can move in many ways at once, and each way, called a **mode**, has its own pitch. Which pitches, depends on the shape. So a drum
+A string has one lowest tone and its multiples, and you can hear how long it is: press a finger on a guitar string to shorten it, and the note goes up. That is what a note is, a length you can hear.
+
+A skin is richer: it can move in many ways at once, and each way, called a **mode**, has its own pitch. Which pitches, depends on the shape. So a drum
 gives a list of numbers, and Mark Kac asked in the *American Mathematical Monthly* whether the list gives back the drum: *Can one hear the shape of a drum?*
 
 He credits others for it. He had heard the problem from Salomon Bochner some ten years before, and when he told it to Lipman Bers, Bers answered at once: "You mean, if you had
@@ -123,20 +141,33 @@ Two flat ones came in 1992. Carolyn Gordon, David Webb and Scott Wolpert found t
 
 ## Seven triangles, folded
 
-Take half a square, a triangle. Fold it over one of its sides and trace it; fold the copy over another side, and so on, seven triangles in all. Which side to fold over, and when, is a list of pairs. Two lists give two
-drums:
+To compute with a drum, a program needs its shape as data. Both drums are made of seven copies of one triangle, half a square, and each copy is the mirror image of the one beside it, as if the paper had been folded there. So a shape
+is a short table: for each side of the triangle, which copies are mirror images in it. Here is drum A, fold by fold:
 """
 
 let (A, B) = (sevens(0, 16), sevens(1, 16))
 
+nbSvg folding(A), "Triangle 1 has sides a, b and c. \"1 over c: 5\" means: fold triangle 1 over its side c, and the mirror image is triangle 5. The side it is folded over is thick and blue, and the new triangle is purple. A copy keeps the letters of its sides."
+
+nbText: &"""
+Written down, the folds are this table, and it is all the program is told. Drum B is the same triangle with another table:
+
+{foldTable}
+
+The same two drums, side by side:
+"""
+
 nbSvg triangles(A, B, ["Drum A", "Drum B"]), "The dashed lines are folds: two triangles that meet at one are mirror images in it. Both drums have the same area, seven triangles, and an edge of the same length. No turning or flipping makes one into the other."
 
 nbHowMade """
-The lists of pairs, one for each side of the triangle, are data:
+The table above, as the program has it. It counts the triangles from 0, and side a comes first:
 """ & codeOf("pairs.nim", "sevenFolds") & """
 
 `unfold` starts with one triangle and mirrors its corners until all seven are there. Every place is a pair of whole numbers, so nothing is rounded:
 """ & codeOf("drums.nim", "mirrored", "unfold") & """
+
+The picture of the folds walks through the triangles in the same order:
+""" & codeOf("picture.nim", "folding") & """
 
 **References**: O. Giraud and K. Thas, *Hearing shapes of drums*, 2010, appendix A. P. Buser, J. Conway, P. Doyle and K.-D. Semmler, *Some planar isospectral domains*, 1994.
 """
@@ -307,11 +338,12 @@ The lowest mode is the same on both arms of the L, so only waves with that symme
 {waveTable}
 Twelve waves and {2 * (2 * 12 + 4)} points on the edge, and the first eight digits have settled. The grid with {fineL.points} points has not settled the third.
 
-**And the logo?** In Moler's words, "after being so careful to satisfy the boundary conditions, the logo uses only the first two terms in the sum. This artistic license gives the edge of the logo a more interesting, curved shape." Here is the sum, wave by wave:
+**And the logo?** In Moler's words, "after being so careful to satisfy the boundary conditions, the logo uses only the first two terms in the sum. This artistic license gives the edge of the logo a more interesting, curved shape." Here is the sum, wave by wave, drawn as [MATLAB's own example](https://www.mathworks.com/help/matlab/visualize/creating-the-matlab-logo.html) draws the logo: from the same side and as high,
+with the missing square lying flat on the left.
 """
 
 nbInteractive("membrane", membranePanel(tunedL, 2), """
-**The L from above its missing corner, in the colours of this site.** Two waves give the curved edge of the logo; each one after them pulls the edge down to rest.
+**The L as the logo shows it, in the colours of this site.** Two waves give the curved edge of the logo; each one after them pulls the edge down to rest.
 """)
 
 nbHowMade """
@@ -319,11 +351,14 @@ The tone and the mixture of eight waves are computed when a button is pressed, a
 """ & codeOf("membrane.nim", "mixture", "heights") & """
 
 Each tile of a 20 by 20 floor is drawn at its height, the far ones first so that the near ones cover them, and its colour says how high it is:
-""" & codeOf("surface.nim", "surface") & """
+""" & codeOf("surface.nim", "surface") & &"""
+
+The height, the side it is seen from and the shape of the box are the numbers of MATLAB's example, which stretches the top to 160 above a floor of 200 by 200 and starts its picture at −53.4. Two of our waves, with the top at 160, go down to
+{f(lowestOfLogo, 1).replace("-", "−")}: it is the same surface.
 
 "The first two terms" here are the first two that are the same on both arms. The waves between them have amount 0 in this mode.
 
-**References**: C. Moler, *The MathWorks Logo is an Eigenfunction of the Wave Equation*, 2003. The logo itself belongs to MathWorks and is not shown here: it is in Moler's article, lit from the side.
+**References**: C. Moler, *The MathWorks Logo is an Eigenfunction of the Wave Equation*, 2003. The logo itself belongs to MathWorks and is not shown here: it is in Moler's article, lit from the side. [*Creating the MATLAB Logo*](https://www.mathworks.com/help/matlab/visualize/creating-the-matlab-logo.html), in MATLAB's documentation.
 """
 
 nbText: &"""
@@ -364,7 +399,7 @@ One side quest is proposed, **The lowest tones of a big drum**: Lanczos' walk fi
 - Peter Buser, John Conway, Peter Doyle and Klaus-Dieter Semmler, [*Some planar isospectral domains*](https://arxiv.org/abs/1005.1839), 1994: transplantation, the other pairs, and the homophonic one.
 - Olivier Giraud and Koen Thas, [*Hearing shapes of drums: mathematical and physical aspects of isospectrality*](https://arxiv.org/abs/1101.1239), Reviews of Modern Physics 82 (2010): the folding rules, the experiments and the table of their results. What is said here
   of Wu, Sprung and Martorell, of Betcke and Trefethen, of Sridhar and Kudrolli and of Even and Pieranski is from this review; their papers were not read.
-- Cleve Moler, [*The MathWorks Logo is an Eigenfunction of the Wave Equation*](https://www.mathworks.com/company/technical-articles/the-mathworks-logo-is-an-eigenfunction-of-the-wave-equation.html), 2003.
+- Cleve Moler, [*The MathWorks Logo is an Eigenfunction of the Wave Equation*](https://www.mathworks.com/company/technical-articles/the-mathworks-logo-is-an-eigenfunction-of-the-wave-equation.html), 2003. The view of the drawing is from [*Creating the MATLAB Logo*](https://www.mathworks.com/help/matlab/visualize/creating-the-matlab-logo.html).
 - John Milnor's page of 1964 and Åke Pleijel's proof are told after Kac. Not read either: Toby Driscoll, *Eigenmodes of isospectral drums*, SIAM Review 39 (1997), who computed 25 tones of the pair to twelve digits, as the review says.
 - This repository: [QR, eigenvalues and singular values](../qr-eigenvalues-and-singular-values/), whose functions this post uses, and [What linear algebra and Fourier transforms are for](../what-linear-algebra-is-for/), which proposed it.
 """

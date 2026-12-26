@@ -4,6 +4,7 @@
 ## file only keeps what was pressed, and plays the sound.
 import std/[dom, strutils]
 import nd, scenes, slicer, panels
+import ../a_sound_as_a_picture/loudspeaker
 
 proc attr(node: Element; name: string): string =
   ## The attribute `name` of the element or of the nearest one around it that has it.
@@ -79,48 +80,23 @@ proc mountSlicer(root: Element; scene: Scene) =
   app.render()
 
 # -------------------------------------------------------------------------------- the sound
-# The browser's own loudspeaker: a buffer of numbers from -1 to 1 for each channel, and a
-# source that plays it once.
-type
-  AudioContext {.importc.} = ref object
-  AudioBuffer {.importc.} = ref object
-  AudioSource {.importc.} = ref object
-  Samples {.importc.} = ref object
-
-proc newAudioContext(): AudioContext {.importjs: "new (window.AudioContext || window.webkitAudioContext)()".}
-proc resume(c: AudioContext) {.importjs: "#.resume()".}
-proc createBuffer(c: AudioContext; channels, length, rate: int): AudioBuffer {.importjs: "#.createBuffer(#, #, #)".}
-proc channel(b: AudioBuffer; i: int): Samples {.importjs: "#.getChannelData(#)".}
-proc put(s: Samples; i: int; v: float) {.importjs: "#[#] = #".}
-proc source(c: AudioContext; b: AudioBuffer): AudioSource {.importjs: "Object.assign(#.createBufferSource(), {buffer: #})".}
-proc toLoudspeaker(s: AudioSource; c: AudioContext) {.importjs: "#.connect(#.destination)".}
-proc start(s: AudioSource) {.importjs: "#.start()".}
-proc halt(s: AudioSource) {.importjs: "#.stop()".}
-
 type SoundApp = ref object
   root: Element
   sound: Toy
   take: Take
-  context: AudioContext
-  playing: AudioSource
 
-proc play(app: SoundApp; part: Toy) =
+proc play(part: Toy) =
   ## Hands the part to the loudspeaker: a sample from -32768 to 32767 becomes -1 to 1.
-  if app.context == nil: app.context = newAudioContext()
-  app.context.resume()
-  if app.playing != nil: app.playing.halt()
-  let channels = if part.shape.len == 2: part.shape[1] else: 1
-  let buffer = app.context.createBuffer(channels, part.shape[0], rate)
-  for c in 0 ..< channels:
+  var channels: seq[seq[float]]
+  for c in 0 ..< (if part.shape.len == 2: part.shape[1] else: 1):
     let one = if part.shape.len == 2: part.pick(1, c) else: part
-    let samples = buffer.channel(c)
+    var row = newSeq[float](one.shape[0])
     var where = one.offset
-    for i in 0 ..< one.shape[0]:
-      samples.put(i, one.buffer.items[where] / 32768)
+    for sample in row.mitems:
+      sample = float(one.buffer.items[where]) / 32768
       where = where + one.strides[0]
-  app.playing = app.context.source(buffer)
-  app.playing.toLoudspeaker(app.context)
-  app.playing.start()
+    channels.add row
+  playSamples(channels, rate, proc (part: float) = discard, proc () = discard)
 
 proc mountSound(root: Element) =
   let app = SoundApp(root: root, sound: tune(), take: tkBoth)
@@ -128,7 +104,7 @@ proc mountSound(root: Element) =
     let take = Element(ev.target).attr("data-take")
     if take.len == 0: return
     app.take = Take(parseInt(take))
-    try: app.play(app.sound.takeOf(app.take))
+    try: play(app.sound.takeOf(app.take))
     except CatchableError: discard   # a page that may not play sound still shows the part
     app.root.innerHTML = soundPanel(app.sound, app.take, true).cstring)
   root.innerHTML = soundPanel(app.sound, app.take).cstring
