@@ -990,7 +990,8 @@
           "title": "Fourier transforms",
           "what": "The 14 names of the fft extension, plain Nim: a transform for any length, the real and the Hermitian ones, in n dimensions, `fftfreq`, `rfftfreq`, `fftshift`, `ifftshift`. Complex numbers are there (the post Complex arrays): write the inner loop on the parts, two floats, and never on `Number`, which costs an object an item in a browser. From the side quest A sound as a picture (docs/devlog/data/a_sound_as_a_picture/): a transform for powers of two with loops on two seqs of floats (`plain.nim`) takes 9.5 ns a number on C for 125 signals of 512 where NumPy's own takes 6.4, and 54 in a browser; whole arrays (`sound.nim`) take 60. Many signals in one call, along an axis, is the shape a spectrogram asks for. Its `check.nim` is a start for the tests: the definition, the way back and the loops check each other. And make `==` of two `Complex[float]` a `func`: with a `proc`, two seqs of them cannot be compared on Nimony.",
           "done_when": "The rows of the fft extension say done, with NumPy's values within the tolerance the measurement allows.",
-          "status": "planned"
+          "status": "started",
+          "owner": "Build the Fourier transforms"
         },
         {
           "id": "linalg-eig",
