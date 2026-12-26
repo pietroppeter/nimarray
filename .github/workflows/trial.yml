@@ -1,0 +1,19 @@
+# The workflow that ran bench.nim on GitHub's Mac, which has Apple's GPU, on 26 December 2026. It was removed after the trial:
+# GitHub ran it from .github/workflows/.
+name: Rays on a Mac
+on:
+  push:
+    branches: [claude/project-thread-0gino0]
+jobs:
+  rays:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/nim
+          curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-macosx_arm64.tar.xz"
+          tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
+          export PATH="$HOME/.local/nim/bin:$PATH"
+          sysctl -n machdep.cpu.brand_string hw.ncpu
+          bash docs/devlog/data/rays_through_a_glass_ball/measure.sh mac
