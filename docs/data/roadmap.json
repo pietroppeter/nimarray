@@ -2421,6 +2421,18 @@
         "status": "started"
       },
       {
+        "id": "side-sound-of-snow",
+        "needs": [
+          "fft"
+        ],
+        "kind": "side",
+        "title": "What is the sound of snow?",
+        "what": "Asked by Pietro (26 December 2026): what is the sound of snow, and have there been studies of it? There have, of three sounds. A flake that lands on water traps a bubble, which rings too high for us to hear; cold snow squeaks under a boot; and a fresh cover swallows the sounds around it. What each study measured, read at its source, and each sound computed with narry's Fourier transforms and played in the page, slowed down where our ears need it.",
+        "done_when": "The post ships, it reads the studies it names before it tells what they found, its sounds are computed with narry and play only when pressed, it says which part is measured and which is a model, and it says what it taught narry.",
+        "owner": "Research the sound of snow",
+        "status": "started"
+      },
+      {
         "id": "side-shapes-from-distances",
         "needs": [
           "gpu-research"
