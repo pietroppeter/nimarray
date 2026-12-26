@@ -211,9 +211,12 @@ page. It is adapted from [nimaki](https://github.com/pietroppeter/nimaki)'s.
 - **The GPU backend** (`src/narry/backends/gpu.nim`; decision 0121) is imported by nothing too. `sh tools/gpu.sh r tests/all.nim` fetches wgpu-native and runs the suite on it, and
   `NIMONY_FLAGS="$(sh tools/gpu.sh --flags)" sh tools/nimonytest.sh` does on Nimony. Without a GPU it needs `mesa-vulkan-drivers`. In `gpu/`: `through_wgpu.c` has every call to WebGPU and all the state (Nimony refuses a global that
   is not synchronised), `kernels.nim` the text of the kernels, `careful.nim` the functions that pass the judge (decision 0117).
+  - **An operation is written down, not run** (decision 0122): `Numbers` is either a room or the operation that gives it, and `compute` turns a formula into one kernel (`Plan`, `Recipe`). Before anything touches a room, `compute` the numbers; before
+    a write, `ownRoom`. What reads `x.room` without it reads whatever was there.
+  - A step hands a float to the next through `kept` (`kernels.nim`), or the driver's compiler rewrites the formula and its last bit moves. A number of the program is told, never written in a kernel's text. A change there runs `randomPrograms` in `tests/gpu/test_gpu.nim`, on a Mac too (CI does):
+    it found a zero of the wrong sign on its first run.
   - A new elementwise operation is a line in `formula` there, and an empty text sends it to the processor. A new request is `sent(request(byProcessor(a)))` until it has a kernel.
-  - A kernel never reads and writes one room under two names (`apart`), is told everything in 48 whole numbers, so that it is compiled once and not for each shape, and cannot fail: what must fail is checked before.
-  - What changes the numbers of an array calls `changed`, or an old copy on the processor is read (`here`).
+  - A kernel never reads and writes one room under two names (`writeOver`), is told everything in one row of whole numbers, so that it is compiled once and not for each shape, and cannot fail: what must fail is checked before.
   - WGSL has reserved words (`as`), no constant for a NaN, and drivers that take NaN for impossible: look at the bits (`is_nan`).
 - A test does not name a backend where it means a capability: `has(backend, capViews)`, not
   `backend == bkCpu`, so that it holds for a backend it has never heard of.

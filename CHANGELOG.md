@@ -11,7 +11,8 @@ site's Decisions page).
 - **A backend can have fewer dtypes** (decision 0115), as a GPU does: it names them in one constant. What a program makes there without naming a dtype is `float32` or `int32`, and a dtype it names fails when
   the backend lacks it, with the ones it has. Nothing changes on the backends of the library.
 - **A GPU as a backend**, for a program that asks for it (`import narry/backends/gpu`, built with `tools/gpu.sh`; the page *Backends*; decision 0121): arrays in the GPU's memory, through WebGPU, on a Mac and on Linux, with Nim 2 and
-  with Nimony. Numbers of 32 bits only. It pays on large arrays that stay there (the post *An array in a GPU's memory*).
+  with Nimony. Numbers of 32 bits only. It pays on large arrays that stay there (the post *An array in a GPU's memory*). A formula such as
+  `mean((x - y) ^ 2)` is joined into as few kernels as possible, with the same bits (decision 0122).
 - **The examples keep the dtype of their data**: a logistic regression or an optimiser given `float32` computes and answers in `float32`, where it turned everything into `float64`.
 - **An operation that fails gives back all its memory on Nim 2.** One that a backend refused, such as `n ^ -1` with whole numbers, kept 32 bytes each time.
 - **`acosh` of a number below -1 is NaN with every C library.** On Alpine Linux, whose C library is musl, it was a number.

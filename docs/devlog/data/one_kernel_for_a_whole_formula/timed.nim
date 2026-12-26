@@ -3,11 +3,13 @@
 ## `sh tools/gpu.sh c -d:danger -r docs/devlog/data/one_kernel_for_a_whole_formula/timed.nim` (some minutes).
 ##
 ## A line `time | formula | items | cpu | each | joined | kernels each | kernels joined | same bits` has microseconds for
-## the formula, its numbers on the GPU, with one wait at its end: the middle one of many turns. A line
-## `first | formula | operations | each | joined` has the milliseconds of the first time, when its kernels are compiled.
+## the formula, its numbers on the GPU: eight answers are asked for, then there is one wait, and the time is divided by eight. It is
+## the middle one of many turns. A line
+## `first | formula | each | joined` has the milliseconds of the first time, when its kernels are compiled.
+## With `-d:bitsOnly` it only compares the bits, on 100,000 items.
 import narry
 import ../../../../formulas/formulas
-from narry/backends/gpu import gpuName, gpuWait, gpuCounts, gpuTogether
+from narry/backends/gpu import gpuName, gpuWait, gpuCounts, gpuTogether, gpuPatience
 import std/[monotimes, times, strformat, algorithm]
 
 proc us(start: MonoTime): float = float((getMonoTime() - start).inNanoseconds) / 1000.0
@@ -35,6 +37,7 @@ let jobs = @[
 ]
 
 echo "gpu | ", gpuName()
+gpuPatience(1_000_000)       # asks again and again: to be told takes 5 ms on a Mac
 
 proc middle(turns: int; job: Job; x, y: Array; onGpu: bool): float =
   ## The middle time of some turns, which stop after 0.3 seconds.
@@ -42,10 +45,12 @@ proc middle(turns: int; job: Job; x, y: Array; onGpu: bool): float =
   var spent = 0.0
   while all.len < turns and (spent < 300_000.0 or all.len < 3):
     let start = getMonoTime()
-    let z = job.run(x, y)
+    var held: seq[Array] = @[]               # what nobody holds is never computed
+    for k in 1 .. (if onGpu: 8 else: 1): held.add job.run(x, y)
     if onGpu: gpuWait()
-    all.add us(start)
-    spent += all[^1]
+    let t = us(start)
+    all.add t / float(held.len)
+    spent += t
   sort(all)
   result = all[all.len div 2]
 
@@ -56,7 +61,7 @@ proc kernels(job: Job; x, y: Array): int =
   result = gpuCounts().kernels - before
 
 for job in jobs:
-  for n in [1000, 10_000, 100_000, 1_000_000, 10_000_000]:
+  for n in (when defined(bitsOnly): @[100_000] else: @[1000, 10_000, 100_000, 1_000_000, 10_000_000]):
     let shape = (if job.table: @[n div 10, 10] else: @[n])
     let x = astype(reshape((arange(float(n), bkCpu) * 7.0) % 1013.0 * (8.0 / 1013.0) - 4.0, shape), dtFloat32)
     let y = astype(reshape((arange(float(n), bkCpu) * 11.0) % 997.0 * (0.98 / 997.0) + 0.01, shape), dtFloat32)
@@ -73,6 +78,12 @@ for job in jobs:
       first[way] = us(start) / 1000.0
       answers.add values(z).f
       count[way] = kernels(job, gx, gy)
+    when defined(bitsOnly):
+      var other = 0
+      for i in 0 ..< answers[0].len:
+        if cast[uint64](answers[0][i]) != cast[uint64](answers[1][i]): other += 1
+      echo &"bits | {job.name} | {other} | {answers[0].len}"
+      continue
     # taking turns, so that a slower moment of the machine is in both
     var each: seq[float] = @[]
     var joined: seq[float] = @[]

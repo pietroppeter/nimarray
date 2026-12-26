@@ -4,7 +4,7 @@ domain: The design of the library
 status: proposed
 date: 2026-12-26
 touches: what stays inside
-look: "The numbers of a sum. A GPU adds in another order than NumPy, so its sum may differ in the last digit or two, and the tests allow it by a rule written here. The other way is to give the numbers back to the processor for every sum that is not one short row: the same digits as NumPy, and slow."
+look: "What has no kernel is answered by the processor, without a word: right, and slow. The other way is that such a request fails on a GPU, so that a program finds out at once. (The rule for the last digit of a long sum, the first thing to look at here, has Pietro's yes.)"
 ---
 
 ## Context
@@ -31,3 +31,4 @@ it has no kernel for, where it lives, and how right its answers must be. The pos
 - The same program can give another last digit on a GPU than on the processor. On two GPUs too: WGSL lets each compiler rearrange a little.
 - Memory is given back when the last array that reads it goes, by Nim's destructors, and is used again for the next array of that size.
 - Joining several operations into one kernel (the step `one-kernel`) needs a recording of our own in front of the list.
+- **Pietro said yes to the rule for long sums** (26 December 2026). The rest of this record is still proposed, and [decision 0122](#0122-on-a-gpu-a-formula-is-one-kernel-with-the-bits-of-its-steps) replaces its second point.

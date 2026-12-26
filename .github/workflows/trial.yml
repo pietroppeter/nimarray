@@ -14,9 +14,10 @@ jobs:
           curl -sSfL --retry 5 --retry-all-errors -o nim.tar.xz "https://github.com/nim-lang/nightlies/releases/download/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9/nim-2.4.4-macosx_arm64.tar.xz"
           tar -xJf nim.tar.xz -C ~/.local/nim --strip-components 1
           export PATH="$HOME/.local/nim/bin:$PATH"
-          sh tools/gpu.sh r --hints:off --warnings:off tests/gpu/test_gpu.nim || true
           sh tools/gpu.sh c -d:danger --hints:off --warnings:off -o:timed docs/devlog/data/one_kernel_for_a_whole_formula/timed.nim
           echo "===== begin 1"; ./timed; echo "===== begin 2"; ./timed; echo "===== end"
-      - run: |
-          export PATH="$HOME/.local/nim/bin:$PATH"
-          sh tools/gpu.sh r --hints:off --warnings:off tests/all.nim
+          # the same with `kept` doing nothing: which bits move when the driver's compiler sees the whole formula
+          sed -i '' 's/return bitcast<f32>(bitcast<u32>(x) ^ u32(told\[6\]));/return x;/' src/narry/backends/gpu/kernels.nim
+          grep -c "return x; }" src/narry/backends/gpu/kernels.nim
+          sh tools/gpu.sh c -d:danger -d:bitsOnly --hints:off --warnings:off -o:moved docs/devlog/data/one_kernel_for_a_whole_formula/timed.nim
+          echo "===== moved"; ./moved; echo "===== end"
