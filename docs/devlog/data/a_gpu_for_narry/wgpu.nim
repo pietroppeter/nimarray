@@ -163,6 +163,7 @@ proc upload*(g: Gpu, a: openArray[float32]): Numbers =
 proc free*(a: Numbers) = wgpuBufferRelease(a.buffer)
 
 proc wait*(g: Gpu) = discard wgpuDevicePoll(g.device, 1, nil)
+proc over*(g: Gpu): bool = wgpuDevicePoll(g.device, 0, nil) != 0   ## Whether everything handed over is done, without waiting.
 
 proc run*(g: Gpu, k: Kernel, arrays: openArray[Numbers], x: int, y = 1) =
   ## Hands the kernel to the GPU, on x times y groups. It returns before the GPU has finished.

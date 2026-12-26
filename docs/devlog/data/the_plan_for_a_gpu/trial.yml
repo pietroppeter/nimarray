@@ -1,0 +1,23 @@
+# The workflow that ran trial.nim on GitHub's free Mac, from a branch. It is not in .github/workflows/: it ran twice, and is over.
+name: GPU trial
+on:
+  push:
+    branches: [claude/project-thread-qu1sg0]
+jobs:
+  trial:
+    strategy:
+      matrix: {os: [macos-15]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/nim
+        with:
+          nim-version: 2.4.4
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          curl -sSfL -o w.zip https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-macos-aarch64-release.zip
+          unzip -q w.zip -d wgpu
+          sysctl -n machdep.cpu.brand_string
+          nim c -d:danger --hints:off --warnings:off "-d:wgpuHome=$PWD/wgpu" -o:trial docs/devlog/data/the_plan_for_a_gpu/trial.nim
+          ./trial; echo =====; ./trial
