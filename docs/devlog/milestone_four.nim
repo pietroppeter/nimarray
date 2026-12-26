@@ -148,6 +148,7 @@ block:
   proc minutes(s: string): int = parseInt(s[8 .. 9]) * 1440 + parseInt(s[11 .. 12]) * 60 + parseInt(s[14 .. 15])
   for s in usage.steps:
     if s.id == "milestone-4" or s.post.len == 0: continue
+    if s.id == "python-release": continue # it moved to this phase after the post was written
     var took = ""
     for h in history["steps"]:
       if h["id"].getStr == s.id and h["started"].getStr.len > 0 and h["done"].getStr.len > 0:
@@ -283,10 +284,11 @@ block:
       "5": "Yes. Its first step, the C ABI, is wanted sooner: see below.",
       "6": "Partly done. Version 0.1 for Nim is made, long before the library is complete, and that was right. What is left is the Python package, a complete version, and the look back at the whole experiment."}:
     let p = phase(id)
+    let before = outlineOf24December(id)
     var proof = ""
     for m in milestones:
-      if m.after == id: proof = &"**{m.id}.** {m.title}"
-    table.add &"| **{id}.** {p.title} | {proof} | {verdict} |\n"
+      if m.after == id: proof = &"**{m.id}.** " & (if before.milestone.len > 0: before.milestone else: m.title)
+    table.add &"| **{id}.** {(if before.title.len > 0: before.title else: p.title)} | {proof} | {verdict} |\n"
   nbText: table
 
 nbText: &"""
