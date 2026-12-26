@@ -619,14 +619,14 @@ compares what the model decides (which tiles are crystal) and reports the differ
 Carried out: a line in the guidelines of the [Side quests](../../side-quests/) page.
 
 **A step of a model like this is about a hundred walks over the floor.** On C a step of Gravner and Griffeath's
-model on {tiles} tiles takes {micro("c", "step"):.0f} microseconds: `around`, six rolls and five additions, takes
-{micro("c", "around"):.0f}, one `roll` {micro("c", "roll"):.1f} and one addition {micro("c", "add"):.1f}. So a
-step costs what {micro("c", "step") / micro("c", "add"):.0f} additions cost. Each is fast; a loop written by hand
+model on {tiles} tiles takes {wholeNumber(micro("c", "step"))} microseconds: `around`, six rolls and five additions, takes
+{wholeNumber(micro("c", "around"))}, one `roll` {micro("c", "roll"):.1f} and one addition {micro("c", "add"):.1f}. So a
+step costs what {wholeNumber(micro("c", "step") / micro("c", "add"))} additions cost. Each is fast; a loop written by hand
 would visit each tile once. `oneLoop()` cannot join them, because `roll` and `where` are not elementwise
 arithmetic. Filed: the side quest *Neighbours in one walk*, below.
 
 **JavaScript had become six times slower, and a side quest found it.** The same step took
-{micro("js", "step") / 1000:.1f} milliseconds on Node, {micro("js", "step") / micro("c", "step"):.0f} times C, where
+{micro("js", "step") / 1000:.1f} milliseconds on Node, {wholeNumber(micro("js", "step") / micro("c", "step"))} times C, where
 the [Benchmark](../../benchmark/) page led us to expect ten to fifteen. The benchmark's own program gave the reason:
 `a + b` on a thousand items took 2.6 nanoseconds an item at the commit of the page's last run, and 17 two pull
 requests later, when the CPU backend became a library too and its buffer changed. C did not change, the benchmark
@@ -635,7 +635,7 @@ found the cause within minutes (on JavaScript every new array was copied once mo
 same evening, with a test that counts copies
 ([pull request 225](https://github.com/pietroppeter/nimarray/pull/225)). Measured again with the fix, the step
 takes {fixed["js"]["step"].getFloat / 1000:.1f} milliseconds on Node,
-{fixed["js"]["step"].getFloat / fixed["c"]["step"].getFloat:.0f} times C that run, and the figures of this page are
+{wholeNumber(fixed["js"]["step"].getFloat / fixed["c"]["step"].getFloat)} times C that run, and the figures of this page are
 built with it. The rule in [For agents](../../agents/) on timing a loop before and after a change now says what
 counts as a change.
 

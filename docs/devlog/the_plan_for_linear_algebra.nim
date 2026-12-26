@@ -44,7 +44,7 @@ This is what we will do, in which order, and why. The steps are on the [roadmap]
 
 ## In short
 
-- **Plain Nim goes further than we thought.** We tried one decomposition before planning. Up to about 50 columns it is as fast as LAPACK, the library NumPy calls. At 500 columns it takes {times(500):.0f} times as long.
+- **Plain Nim goes further than we thought.** We tried one decomposition before planning. Up to about 50 columns it is as fast as LAPACK, the library NumPy calls. At 500 columns it takes {wholeNumber(times(500))} times as long.
 - **So we build first and borrow later.** The plain versions do not wait for the decision on what to borrow, and that decision becomes a smaller one: it is about large tables.
 - **First we say what a right answer is.** Two correct decompositions have different numbers in them. That is a step of its own, before the first one is built.
 - **We use what we build, again.** Two models of scikit-learn join the phase, and so do its own tests: {asks["failed"].getInt} of them stop today because a name of linear algebra is missing.
