@@ -70,7 +70,8 @@ const toKnow = """
 - Fourier transforms have no prefix: `fft`, `ifft`, `rfft`, `irfft`, `fftn`, `fftfreq`, `fftshift` and the others of the standard. `irfft(z, n = 7)` for an
   odd length. `fftn(x, axes = [0, 1], s = [8, 8])`: `axes` comes before `s`, so name them. Compare with NumPy within a few epsilons of the largest number of the answer.
 - Systems of equations: `solve(A, b)` (not `inv(A) ∙ b`), `inv`, `det`, and `slogdet(x).sign`, `.logabsdet`. `b` with one axis is one right side; a
-  table has one in each column. `solve` and `inv` raise for a table without an inverse, and `cholesky` for one that is not positive.
+  table has one in each column. For many right sides over time keep `L = cholesky(A)` and call `choSolve(L, b)`; `solveTriangular(L, b)` reads the lower half
+  unless `upper = true` (SciPy: the upper one). `solve` and `inv` raise for a table without an inverse, and `cholesky` for one that is not positive.
 - Where an array's numbers live is its backend, a value: `bkCpu` computes, `bkTape` records.
   A program adds its own when it is built (`-d:nimarrayBackends=name`; the page Backends).
 - The Reference is made from the source and its examples are run on every push: trust it over

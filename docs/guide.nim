@@ -666,6 +666,18 @@ table is soon too small or too large for a float, and `slogdet` gives its sign a
 example "systems/det"
 
 say """
+When one table meets many right sides, one after the other, most of the work of `solve` can be done once. For a symmetric positive table, keep its `cholesky` and
+hand it to `choSolve`. Here the first two bills could not wait for the third:
+"""
+
+example "systems/factor"
+
+say """
+`choSolve` solves two triangles, and `solveTriangular(L, b)` solves one. Both read the lower half of the table, as `cholesky` gives it, or the upper one with
+`upper = true`. The Array API standard has neither: the names are SciPy's, whose `solve_triangular` reads the *upper* half when nothing is said.
+"""
+
+say """
 **A table without an inverse** makes `solve` and `inv` fail. But a rounding on the way can leave a very small number where a zero should be, and then
 they answer, with numbers that mean nothing. NumPy does the same. When a table may be of that kind, ask first: `matrixRank(A)` is smaller than its side, or
 `matrixNorm(A, ord = 2) / matrixNorm(A, ord = -2)`, how many times larger an error may become, is near 1e16.
@@ -1103,6 +1115,8 @@ there are, where Arraymancer divides by one less. Write `correction = 1` for tha
 | `np.fft.fft(x)`, `np.fft.rfft(x, n=512)` | `fft(x)`, `rfft(x, n = 512)` |
 | `np.fft.fftn(x, s=(8, 8), axes=(0, 1))` | `fftn(x, axes = [0, 1], s = [8, 8])` |
 | `np.linalg.solve(A, b)`, `np.linalg.inv(A)` | `solve(A, b)`, `inv(A)` |
+| `scipy.linalg.solve_triangular(L, b, lower=True)` | `solveTriangular(L, b)` |
+| `scipy.linalg.cho_solve((L, True), b)` | `choSolve(L, b)` |
 | `x ** 2` | `x ^ 2` |
 | `-x ** 2` is `-(x ** 2)` | `-x ^ 2` is `(-x) ^ 2`: write `-(x ^ 2)` |
 | `(a > 1) & (a < 4)` | `a > 1 and a < 4` |

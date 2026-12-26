@@ -2,7 +2,7 @@
 ## kind: build
 import std/[strutils, strformat, json, math]
 import nimib, tabelline, tabelline/nimib
-import nimarray
+import nimarray except solveTriangular, choSolve
 import ../blocks
 import ../../tools/[referee, conformance]
 import ../../reference/scipy/linalg as theirs

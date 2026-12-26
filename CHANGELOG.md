@@ -33,6 +33,8 @@ What a user types first is shorter (decision 0094). A program written for 0.1 ne
 - **The CPU backend as a static library**, for a program that asks: `nim r tools/library.nim` builds it, and `-d:nimarrayLibrary=<the file>` links it, on Nim and on
   Nimony. C programs can use it too, with `nimarray.h`, also on memory that they already have (the page *Backends*; decision 0087).
 - **In a browser, reading an array out and picking with a mask copy less.** The numbers were copied once or twice more on the way.
+- **`solveTriangular(L, b)` and `choSolve(L, b)`**, which the standard does not have (decision 0111): a system whose table is a triangle, and one whose table's `cholesky` was kept. With 200 equations and one
+  right side they take about a tenth and a sixth of the time of `solve`. They read the lower half unless `upper = true`.
 
 ## 0.1.2 (25 December 2026)
 
