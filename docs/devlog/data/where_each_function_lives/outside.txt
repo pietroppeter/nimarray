@@ -1,0 +1,5 @@
+median 8.210914
+bincount 5.7624
+lu 2.414003
+lu inside 0.573011
+cov 0.505772

@@ -1435,6 +1435,34 @@
       ],
       "steps": [
         {
+          "id": "homes",
+          "kind": "research",
+          "title": "Where each function lives",
+          "what": "Asked by Pietro (26 December 2026): SciPy repeats linear algebra and Fourier transforms, scikit-learn repeats clusters, and our own libraries should not. Go through every public name of SciPy and scikit-learn, compare the doubles, and propose one home for each: narry, our SciPy or our scikit-learn.",
+          "done_when": "The post ships with every overlap listed and compared, the rule is a decision record waiting for Pietro, and a program uses the three together without an ambiguous name on the three targets.",
+          "owner": "Decide where each function lives",
+          "status": "done",
+          "post": "where-each-function-lives",
+          "pr": "287"
+        },
+        {
+          "id": "all-forms",
+          "kind": "build",
+          "title": "Every form of a name in narry",
+          "what": "Decision 0114: a name lives in one library, with all its forms. SciPy has forms that the standard lacks: a second table for `eigh`, `eigvalsh`, `eig` and `eigvals`, and pivoting for `qr`. And LU (`lu_factor`, `lu_solve`), which `solve` has inside and keeps to itself. Each comes with the first example that calls it: linear discriminant analysis calls `eigh(a, b)`, spectral clustering `qr` with pivoting. To decide: the names of LU, and what a pivoted `qr` gives back.",
+          "done_when": "The forms that an example calls are in the library, judged on hard tables as the other decompositions are, on the three targets.",
+          "status": "planned"
+        },
+        {
+          "id": "sparse-research",
+          "kind": "research",
+          "title": "Are sparse tables worth it?",
+          "what": "Asked by Pietro (26 December 2026): sparse tables may not always be needed, or worth it. Where each function lives counted them: most of scikit-learn's mentions of `scipy.sparse` only ask whether a table is sparse, and all the models take an ordinary table. Find out which uses really need one (words counted in texts, categories turned into columns, graphs of neighbours, solvers of large systems), how large and how empty a table must be before it wins, in time and in memory, and what it costs every model to accept one. Then whether we make them, for which models, and whether they are a type of algy's or a backend of narry's. The proposal for the standard and what array libraries do are part of it.",
+          "done_when": "The post ships with each use measured on a real table, and a recommendation that Pietro can answer: none, a few models, or all.",
+          "owner": "Research if sparse tables are worth it",
+          "status": "started"
+        },
+        {
           "id": "random-new",
           "needs": [
             "random"
