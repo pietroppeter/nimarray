@@ -541,7 +541,6 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-buttons button { min-height: 44px; padding: 0 .7rem; font: 500 .84rem var(--mono); color: var(--ink); background: var(--paper);
   border: 1px solid var(--neutral-5); border-radius: var(--sheet); cursor: pointer; }
 .app-buttons button:hover { border-color: var(--secondary); background: var(--secondary-soft); }
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
 .app-name { min-height: 44px; flex: 1 1 9rem; min-width: 0; box-sizing: border-box; padding: 0 .7rem; font: 500 1rem var(--display); color: var(--ink);
   background: var(--paper); border: 1px solid var(--neutral-5); border-radius: var(--sheet); }
 .app-field { position: relative; display: flex; flex: 1 1 9rem; min-width: 0; }
@@ -572,12 +571,10 @@ figure.interactive { padding: 1rem; background: var(--surface); border: 1px soli
 .app-flakes figcaption { margin: .2rem 0 0; font: 600 .8rem/1.3 var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app form[hidden], .app button[hidden] { display: none; }
 @media print { .snowfall { display: none; } }
-=======
 /* the keys of a telephone (the post Name that tune), and what was read wrong */
 .app-keys.app-buttons { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 260px; }
 .app-keys button { font-size: 1.1rem; }
 .app-facts u { text-decoration: none; background: var(--warning-soft); }
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 .app-buttons .app-back { font-family: var(--display); color: var(--neutral-8); border-style: dashed; }
 /* cells of memory that are not numbers, and the walk of a question (the post Why arrays?) */
 .arr .hdr rect { fill: var(--neutral-2); }

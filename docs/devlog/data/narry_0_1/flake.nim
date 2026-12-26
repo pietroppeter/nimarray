@@ -27,7 +27,7 @@ proc weatherOf*(name: string): Weather {.raises: ArrayError.} =
   result = Weather(vapour: toFloats(rng.uniform(0.36, 0.6, @[rings])),
                    extra: toFloats(rng.uniform(0.0, 0.0025, @[rings])))
 
-proc around(x: Array): Array {.raises: ArrayError.} =
+proc around*(x: Array): Array {.raises: ArrayError.} =
   ## The sum of the six neighbours of every cell.
   result = roll(x, 1, 0) + roll(x, -1, 0) + roll(x, 1, 1) + roll(x, -1, 1) +
            roll(roll(x, 1, 0), -1, 1) + roll(roll(x, -1, 0), 1, 1)

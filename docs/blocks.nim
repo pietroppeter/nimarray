@@ -368,20 +368,13 @@ newNbBlock(NbToc):
     var items = ""
     var openSub = false
     var section, part = 0
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-=======
     let numbered = blk.numbered or nb.doc.context{"numbered"}.getBool   # a post is numbered by `usePost`
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
     for b in nb.doc.blocksFlattened:
       if not (b of NbText): continue
       for (level, text) in headingsOf(b.NbText.text):
         if level == 2: (inc section; part = 0)
         else: inc part
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-        let number = if not blk.numbered: ""
-=======
         let number = if not numbered: ""
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
                      elif level == 2: &"""<span class="number">{section}</span> """
                      else: &"""<span class="number">{section}.{part}</span> """
         let link = &"""<a href="#{slugify(text)}">{number}{esc(text)}</a>"""
@@ -394,11 +387,7 @@ newNbBlock(NbToc):
           items.add "<li>" & link & "</li>"
     if openSub: items.add "</ol>"
     if items.len > 0: items.add "</li>"
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-    &"""<nav class="toc{(if blk.numbered: " numbered" else: "")}" id="contents" aria-label="{blk.title}"><p class="toc-title">{blk.title}</p><ol>{items}</ol></nav>"""
-=======
     &"""<nav class="toc{(if numbered: " numbered" else: "")}" id="contents" aria-label="{blk.title}"><p class="toc-title">{blk.title}</p><ol>{items}</ol></nav>"""
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 
 proc addToc*(nb: var Nb, title = "Contents", numbered = false) =
   nb.doc.context["toc"] = %true   # the headings get their arrow back to it (`addHeadingIds`)
@@ -408,11 +397,7 @@ proc addToc*(nb: var Nb, title = "Contents", numbered = false) =
 template nbToc*(ttitle = "Contents", tnumbered = false) =
   ## The contents of the page: its `##` and `###` headings, found when the page is saved.
   ## `tnumbered = true` gives every section its number (2, 2.1), here and at its heading, for a
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-  ## page whose sections a reader will want to refer to.
-=======
   ## page whose sections a reader will want to refer to. A devlog post is numbered already (`usePost`).
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
   nb.addToc(ttitle, tnumbered)
 
 # ----------------------------------------------------------------------------------------- notes
@@ -590,15 +575,9 @@ newNbBlock(NbSvg):
   code: string
   number: int
   toHtml:
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-    (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
-     else: "") & &"""<figure class="diagram">{blk.svg}""" &
-      (if blk.caption.len > 0: &"<figcaption>{inline(blk.caption)}</figcaption>" else: "") & "</figure>"
-=======
     figureOpen("diagram", blk.number) & blk.svg &
       (if blk.code.len > 0: "<pre class=\"drawn\"><code class=\"nohighlight nim hljs\">" & highlightNim(blk.code) & "</code></pre>"
        else: "") & figureCaption(blk.caption, blk.number) & "</figure>"
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 
 proc addSvg*(nb: var Nb, svg: string, caption = "", code = "") =
   doAssert svg.strip.startsWith("<svg"), "nbSvg: the text must be one <svg> element"

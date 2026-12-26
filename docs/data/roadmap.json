@@ -1277,31 +1277,6 @@
           "status": "planned"
         },
         {
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-         "id": "python-release",
-         "kind": "research",
-         "title": "Research: how narry could be released for Python",
-         "what": "Asked by Pietro (25 December 2026): when narry is released as a Nim package it should be released for Python too. How: the way nimaki does it (a C ABI and ctypes) and `uv add nimlang` (nimpy and zig cc), and what nimlang needs first. What it allows: scikit-learn computing on a Nim array, narry's own or Arraymancer's behind it. And whether to release early: a 0.x of what there is, or single parts on their own. This step is the research only, and its article releases nothing: narry for Python is the step `python-package`, which is not done.",
-         "done_when": "The post ships with its sources and a try-out of a wheel that scikit-learn is asked to use, says what works and what is missing, and recommends a way and an order. Nothing is published.",
-         "owner": "Research releasing nimarray for Python",
-         "status": "done",
-         "post": "nimarray-for-python",
-         "pr": 169
-        },
-        {
-         "id": "release-0-1",
-         "kind": "tooling",
-         "title": "nimarray 0.1 for Nim",
-         "what": "A first version for Nim before the library is complete, as one package (the post narry for Python; Pietro asked on 25 December 2026 whether parts should have been released already). `nimble install` from a checkout works today. To add: a changelog, a check that installs the package in a folder of its own and runs the referee on it on the three targets (nimaki's tools/installcheck.nim is one to copy), and a first line that says what it is: an experiment. Pietro asked for it on 25 December 2026, with a Christmas post to announce it. The day, the tag and the request to nimble's list of packages are Pietro's.",
-         "done_when": "The check passes on the installed package, the changelog is written, and Pietro has tagged the version or said when.",
-         "status": "done",
-         "owner": "Release nimarray 0.1 with a Christmas post",
-         "post": "narry-0-1",
-         "pr": 177
-        },
-        {
-=======
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
           "id": "python-doors",
           "kind": "research",
           "title": "The ways to offer a library to Python",

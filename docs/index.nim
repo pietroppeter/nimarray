@@ -29,11 +29,7 @@ nbText: &"""
 narry was nimarray until version {narryVersion}. Before its first release under the new name, install it from the repository:
 
 ```sh
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-nimble install narry
-=======
 nimble install "https://github.com/pietroppeter/narry@#head"
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 ```
 
 It has {done} of the {wanted} names of the Array API standard, with NumPy's values, and operators, brackets, random numbers

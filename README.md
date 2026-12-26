@@ -9,11 +9,7 @@ compiler.
 algebra beyond products is missing, and names and syntax can still change ([changelog](CHANGELOG.md)).
 
 ```sh
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-nimble install narry
-=======
 nimble install "https://github.com/pietroppeter/narry@#head"
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 ```
 
 ```nim
@@ -26,14 +22,9 @@ echo table[_, ^1 .. 0 | -1]                 # Python's table[:, ::-1]
 echo table ∙ table.T                        # the matrix product
 ```
 
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-Start with the [user guide](https://pietroppeter.github.io/narry/guide/), or with
-[a snowflake that grows from your name](https://pietroppeter.github.io/narry/devlog/narry-0-1/).
-=======
 narry was called nimarray until 26 December 2026 ([why, and what changed](https://pietroppeter.github.io/narry/devlog/from-nimarray-to-narry/)).
 
 Start with the [user guide](https://pietroppeter.github.io/narry/guide/).
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 
 narry is the first step of an experiment: how much of SciPy and scikit-learn can be written
 in Nim. It follows the [Array API standard](https://data-apis.org/array-api/latest/) for which

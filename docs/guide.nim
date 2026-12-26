@@ -116,11 +116,7 @@ its answer is an array too, one with no axes, which prints as a single number.
 To run it, install the library with nimble, which comes with Nim:
 
 ```sh
-<<<<<<< 5a3de1df89e88d8174df018915a7df44a0d8e7ca
-nimble install narry
-=======
 nimble install "https://github.com/pietroppeter/narry@#head"
->>>>>>> 141a3649c5c5f16354b008638c7f3e1007192d04
 nim r hello.nim
 ```
 
