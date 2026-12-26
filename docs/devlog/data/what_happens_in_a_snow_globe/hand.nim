@@ -33,8 +33,7 @@ proc moving*(what: Gesture; t: float): tuple[pushed, turning: Array] {.raises: A
 
 proc feels*(hand: var Hand; pushed, turning: Array; seconds: float): Felt {.raises: ArrayError.} =
   ## Turns the globe for a moment. Things in it fall where the Earth pulls, and away from where the glass is pushed.
-  result.pull = (asarray([0.0, -1.0, 0.0]) - pushed) ∙ hand.held
-  result.turning = turning ∙ hand.held
+  result = Felt(pull: (asarray([0.0, -1.0, 0.0]) - pushed) ∙ hand.held, turning: turning ∙ hand.held)
   let angle = toFloat(vectorNorm(turning)) * seconds
   if angle > 0.0:
     let about = crossed(turning * (seconds / angle))

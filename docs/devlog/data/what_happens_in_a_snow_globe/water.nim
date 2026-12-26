@@ -166,7 +166,8 @@ proc newWater*(): Water {.raises: ArrayError.} =
   let (swirls, fades) = swirlsOf(p)
   let (m, weight) = (shape(swirls)[0], sums(p))
   # a turn as a whole about each axis, as polynomials: only x, y and z
-  var whole, round: seq[Array]
+  var whole: seq[Array] = @[]
+  var round: seq[Array] = @[]
   for axis in 0 .. 2:
     whole.add concat([zeros([3, 1]), crossed(axis), zeros([3, p.len - 4])], axis = 1)
     # twice the turn times the water, as a cross product
@@ -185,8 +186,7 @@ proc startCarry*(w: Water): Carrying {.raises: ArrayError.} =
   let here = w.powers.at(x)
   # (part or slope, place, swirl)
   let all = here.T ∙ matrixTranspose(reshape(w.slopes, [m, 12, w.powers.len]).permuteDims([1, 0, 2]))
-  result.arrows = all[0 .. 2, _, _] * reshape(weight, [1, q, 1])
-  result.along = all
+  Carrying(arrows: all[0 .. 2, _, _] * reshape(weight, [1, q, 1]), along: all)
 
 proc carryOf*(w: var Water; by: Carrying; j: int) {.raises: ArrayError.} =
   ## What the swirl `j` does to each other one when it carries it along, seen as a mixture of swirls.

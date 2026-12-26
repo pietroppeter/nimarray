@@ -24,8 +24,9 @@ proc newHeap*(x: seq[float]; wide, grip: float): Heap =
   result.head = newSeq[int32](across * across * across)
   for i in 0 ..< result.head.len: result.head[i] = -1'i32
 
-# every place below is inside its row, so nothing is checked: in a browser the checks cost more than the work
-{.push checks: off.}
+# every place below is inside its row, so nothing is checked: in a browser the checks cost more than the work. (Nimony has no such switch.)
+when not defined(nimony):
+  {.push checks: off.}
 
 proc place(h: Heap; v: float): int {.inline.} = max(0, min(h.across - 1, int((v + 1.0) / 2.0 * float(h.across))))
 
@@ -131,4 +132,5 @@ proc settle*(h: var Heap; turns: int; least: float) =
       h.x[l] = h.was[l]
       h.x[m] = h.was[m]
 
-{.pop.}
+when not defined(nimony):
+  {.pop.}

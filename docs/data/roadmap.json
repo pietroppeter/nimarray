@@ -2581,7 +2581,7 @@
         "what": "Asked by Pietro (26 December 2026), who shook a first globe on a phone and found it a little jerky, and without real gravity. How snow moves in a ball of water: why a flake falls at one speed, why pushing a full globe in a straight line hardly stirs it and a twist does, how the water comes to rest, and how snow piles up on whichever side is down. A globe computed with narry that feels how the phone is held, turned and shaken, and what makes its motion smooth.",
         "done_when": "The post ships, the snow falls where the phone says down is and a shake or a twist stirs it, what the water does is checked against formulas that are known, its code runs when the page is built, it reads the sources it names before it tells their story, and it says what it taught narry.",
         "owner": "Make snow globe gravity feel real",
-        "status": "started"
+        "status": "done", "beside": "5", "post": "what-happens-in-a-snow-globe", "pr": "315"
       }
     ]
   }

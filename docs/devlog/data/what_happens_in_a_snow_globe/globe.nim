@@ -22,6 +22,7 @@ type
     rate*: float             ## the viscosity, for a globe of radius 1
     load*: float             ## what all the snow weighs in the water, beside the water's own mass, for each radius cubed
     turning*: Array          ## how fast the glass turns about x, y and z
+    small*: float            ## how large the eddies are that the swirls cannot hold; 0 leaves them out
     shear*: float            ## how fast neighbouring water parts, at a flake, in the mean
     uneven: Array            ## (axis, flake): how a flake lies on a heap, which is never quite flat
     pull, here, u, slopes: Array   ## of the step under way
@@ -31,7 +32,7 @@ type
 const
   step* = 1.0 / 30.0         ## every step is as long, however fast the screen is: what is drawn lies between two
   gravity* = 9.80665
-  small* = 0.17 * 0.28       ## Smagorinsky's constant times half a wave of the smallest swirls: what is smaller is only guessed
+  unseen* = 0.17 * 0.28      ## Smagorinsky's constant times half a wave of the smallest swirls: what is smaller is only guessed
   lasting = 0.15             ## seconds a small eddy pushes the same way
 
 proc usual*(): Glass =
@@ -51,18 +52,16 @@ proc scattered*(n: int; most: float; rng: RandomState): Array {.raises: ArrayErr
 proc newGlobe*(glass: Glass; seed = 30): Globe {.raises: ArrayError.} =
   let rng = randomState(seed)
   let (n, wide) = (glass.many, glass.flake / glass.radius)
-  result = Globe(glass: glass, water: newWater(), falls: fallingFlat(glass) / glass.radius,
-                 rate: glass.sticky / glass.dense / (glass.radius * glass.radius), turning: zeros(3))
-  result.load = PI * wide * wide * (glass.thick / glass.radius) * float(n) * glass.heavier / glass.dense
-  result.much = zeros(size(result.water.fades))
-  result.x = scattered(n, 1.0 - wide, rng)
+  let water = newWater()
+  let x = scattered(n, 1.0 - wide, rng)
   let way = rng.randn(3, n)
-  result.faces = way / vectorNorm(way, axis = 0)
-  result.eddies = zeros([3, n])
-  result.smooth = zeros([3, n])
-  result.chance = rng
-  result.uneven = rng.normal(0.0, 0.3, [3, n])
-  result.heap = newHeap(toFloats(result.x), wide, 0.45)
+  let still = zeros([3, n])
+  Globe(glass: glass, water: water, much: zeros(size(water.fades)), x: x, faces: way / vectorNorm(way, axis = 0),
+        heap: newHeap(toFloats(x), wide, 0.45), falls: fallingFlat(glass) / glass.radius,
+        rate: glass.sticky / glass.dense / (glass.radius * glass.radius),
+        load: PI * wide * wide * (glass.thick / glass.radius) * float(n) * glass.heavier / glass.dense, turning: zeros(3), small: unseen, shear: 0.0,
+        uneven: rng.normal(0.0, 0.3, [3, n]), pull: zeros(3), here: still, u: still, slopes: still, eddies: still, smooth: still,
+        chance: rng)
 
 proc turn*(g: var Globe; turning: Array) {.raises: ArrayError.} =
   ## The glass turns at another speed; the water does not know yet, and seen from the glass it turns the other way.
@@ -86,7 +85,7 @@ proc start*(g: var Globe; pull: Array) {.raises: ArrayError.} =
   let keeps = math.exp(-step / lasting)
   g.eddies = keeps * g.eddies + math.sqrt(1.0 - keeps * keeps) * g.chance.normal(0.0, 1.0, shape(g.x))
   g.smooth = keeps * g.smooth + (1.0 - keeps) * g.eddies
-  let goes = u + sinks + small * shears * g.smooth
+  let goes = u + sinks + g.small * shears * g.smooth
   # a flake that is carried around does not leave its circle: half a step on, the water pulls another way
   let bends = sum(swapped(reshape(slopes, [3, 3, -1])) * goes, axis = 1)
   g.heap.go(toFloats(g.x + (goes + bends * (step / 2.0)) * step))
@@ -101,7 +100,7 @@ proc finish*(g: var Globe) {.raises: ArrayError.} =
   let through = (g.x - before) / step - g.u
   let drag = (2.0 * through + sum(through * g.faces, axis = 0) * g.faces) / (3.0 * g.falls)
   let each = g.load / float(g.glass.many) * gravity / g.glass.radius
-  g.much = g.water.after(g.much, g.turning, step, g.rate + small * small * g.shear) + g.water.pushed(g.here, drag * (each * step))
+  g.much = g.water.after(g.much, g.turning, step, g.rate + g.small * g.small * g.shear) + g.water.pushed(g.here, drag * (each * step))
   # the water turns the flat sides (Jeffery, 1922, for a disc with no thickness), and one that lies down looks along the pull
   let bent = sum(reshape(g.slopes, [3, 3, -1]) * g.faces, axis = 1)
   let turned = g.faces - (bent + crossed(g.turning) ∙ g.faces) * step
